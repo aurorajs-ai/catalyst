@@ -62,7 +62,9 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
     fields: new Map([
       ['f-code', { id: 'f-code', entityId: ENTITY_ID, code: 'CODE', valueType: 'TEXT' }],
     ]),
-    operators: new Map([['op-equals', { id: 'op-equals', code: 'EQUALS', valueKind: 'SINGLE' }]]),
+    operators: new Map([
+      ['op-equals', { id: 'op-equals', code: 'EQUALS', valueKind: 'SINGLE', valueTypes: ['TEXT'] }],
+    ]),
     actionTypes: new Map([
       [
         't-hold',

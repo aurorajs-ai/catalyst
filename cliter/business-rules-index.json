@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-20T14:10:29.982Z",
+  "generatedAt": "2026-10-20T14:21:36.214Z",
   "totalFiles": 36,
-  "totalRules": 255,
-  "activeRules": 195,
-  "derogatedRules": 60,
+  "totalRules": 259,
+  "activeRules": 196,
+  "derogatedRules": 63,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -49,7 +49,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-002": {
       "id": "BR-AUTOMATION-RULES-ENGINE-002",
@@ -94,7 +94,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-003": {
       "id": "BR-AUTOMATION-RULES-ENGINE-003",
@@ -139,7 +139,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-004": {
       "id": "BR-AUTOMATION-RULES-ENGINE-004",
@@ -184,7 +184,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-005": {
       "id": "BR-AUTOMATION-RULES-ENGINE-005",
@@ -229,7 +229,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-006": {
       "id": "BR-AUTOMATION-RULES-ENGINE-006",
@@ -274,7 +274,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-007": {
       "id": "BR-AUTOMATION-RULES-ENGINE-007",
@@ -319,7 +319,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-008": {
       "id": "BR-AUTOMATION-RULES-ENGINE-008",
@@ -364,7 +364,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-009": {
       "id": "BR-AUTOMATION-RULES-ENGINE-009",
@@ -409,7 +409,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-010": {
       "id": "BR-AUTOMATION-RULES-ENGINE-010",
@@ -454,7 +454,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-011": {
       "id": "BR-AUTOMATION-RULES-ENGINE-011",
@@ -499,7 +499,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-012": {
       "id": "BR-AUTOMATION-RULES-ENGINE-012",
@@ -544,7 +544,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-013": {
       "id": "BR-AUTOMATION-RULES-ENGINE-013",
@@ -589,7 +589,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-014": {
       "id": "BR-AUTOMATION-RULES-ENGINE-014",
@@ -634,7 +634,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-015": {
       "id": "BR-AUTOMATION-RULES-ENGINE-015",
@@ -679,7 +679,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-016": {
       "id": "BR-AUTOMATION-RULES-ENGINE-016",
@@ -724,7 +724,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-017": {
       "id": "BR-AUTOMATION-RULES-ENGINE-017",
@@ -769,7 +769,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-018": {
       "id": "BR-AUTOMATION-RULES-ENGINE-018",
@@ -814,7 +814,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-019": {
       "id": "BR-AUTOMATION-RULES-ENGINE-019",
@@ -859,7 +859,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-020": {
       "id": "BR-AUTOMATION-RULES-ENGINE-020",
@@ -902,9 +902,9 @@
         "buzón",
         "mailbox"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-021": {
       "id": "BR-AUTOMATION-RULES-ENGINE-021",
@@ -949,7 +949,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-022": {
       "id": "BR-AUTOMATION-RULES-ENGINE-022",
@@ -992,9 +992,9 @@
         "buzón",
         "mailbox"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-RULES-ENGINE-023": {
       "id": "BR-AUTOMATION-RULES-ENGINE-023",
@@ -1039,7 +1039,142 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-20"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-024": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-024",
+      "title": "Sustituye a BR-AUTOMATION-RULES-ENGINE-020: El registro asegura en cada arranque el catálogo del motor: crea lo que falta y nunca borra; el identificador se fija al crear, la etiqueta es del cliente y los metadatos que declara el código (`valueType` e `isLine` del campo, `parameters` del tipo de acción, `valueKind` y `valueTypes` del operador) son del código y el registro los reescribe.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-20"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-025": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-025",
+      "title": "Sustituye a BR-AUTOMATION-RULES-ENGINE-022: Los valores de condición, cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara el código antes de escribir; un valor `BOOLEAN` solo puede ser `true` o `false`, y una lista vacía o con un elemento vacío se rechaza.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-20"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-026": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-026",
+      "title": "Una columna de condición solo usa un operador que declara el tipo de valor de su campo; el guardado rechaza cualquier otra combinación antes de escribir.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-20"
     },
     "BR-AUTOMATION-STATE-MACHINE-001": {
       "id": "BR-AUTOMATION-STATE-MACHINE-001",
@@ -4818,13 +4953,105 @@
         "aprobar y reprocesar",
         "approve and reprocess"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
       "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-033": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-033",
       "title": "La discrepancia de un campo solo cuenta en la primera evaluación de negocio tras un paso 2; las re-evaluaciones posteriores (guardado manual, transición manual a `EXTRACTED`) no la ven y un paso 2 nuevo la vuelve a levantar (extiende BR-BPP-PURCHASE-INVOICE-HEADER-031)",
+      "filePath": "cliter/business-partner-portal/business-rules/purchase-invoice-header.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/purchase-invoice-header",
+        "business-partner-portal/business-partner"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/purchase-invoice-header/**",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
+        "backend/src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number/**",
+        "backend/src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number/**",
+        "backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql",
+        "cliter/business-partner-portal/purchase-invoice-header.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/**",
+        "backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts",
+        "backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.ts",
+        "backend/src/database/migrations/drizzle/20261006161538_business_partner_tin_keys/**",
+        "backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/**",
+        "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
+        "cliter/business-partner-portal/business-partner.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
+      ],
+      "keywords": [
+        "purchase invoice",
+        "factura de compra",
+        "invoice number",
+        "número de factura interno",
+        "sequence",
+        "secuencia",
+        "trigger",
+        "yearly reset",
+        "reinicio anual",
+        "purchase invoice extracted",
+        "factura extraída",
+        "extension event",
+        "evento de extensión",
+        "emitAsync",
+        "handler failure",
+        "fallo de manejador",
+        "invoice trace",
+        "traza de factura",
+        "in review",
+        "en revisión",
+        "extra fields",
+        "campos adicionales",
+        "clave de CIF",
+        "tin keys",
+        "normalización de CIF",
+        "tax id normalization",
+        "identificación de factura",
+        "invoice identification",
+        "veredicto",
+        "verdict",
+        "factura duplicada",
+        "duplicate invoice",
+        "forzar duplicada",
+        "force duplicate",
+        "impuesto sin casar",
+        "unmatched tax",
+        "impuesto ambiguo",
+        "ambiguous tax",
+        "cuota de impuesto",
+        "tax amount",
+        "retención",
+        "withholding",
+        "suplido",
+        "pass-through",
+        "suma de líneas",
+        "totals check",
+        "tolerancia de redondeo",
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-20"
+    },
+    "BR-BPP-PURCHASE-INVOICE-HEADER-034": {
+      "id": "BR-BPP-PURCHASE-INVOICE-HEADER-034",
+      "title": "Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-032: la identificación evalúa la tabla de identificación, después el paso 2 (solo en la primera pasada) y la comprobación de campos obligatorios, y después la tabla de negocio, que publica un campo por cada campo personalizado de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`, «alguna línea…») y un campo de discrepancia `BOOLEAN` por cada campo del diccionario (una lista con un valor por línea para los campos de línea)",
       "filePath": "cliter/business-partner-portal/business-rules/purchase-invoice-header.md",
       "bounded_contexts": [
         "business-partner-portal"
@@ -16757,6 +16984,9 @@
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
       "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026",
       "BR-AUTOMATION-STATE-MACHINE-001",
       "BR-AUTOMATION-STATE-MACHINE-002",
       "BR-AUTOMATION-STATE-MACHINE-003",
@@ -16813,6 +17043,7 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
       "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -17093,7 +17324,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-field": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17118,7 +17352,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-operator": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17143,7 +17380,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-action-type": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17168,7 +17408,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-rule": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17193,7 +17436,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-condition": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17218,7 +17464,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-action": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17243,7 +17492,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-mailbox": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17268,7 +17520,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-destination-code": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17293,7 +17548,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/rules-engine-destination-code-mailbox": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17318,7 +17576,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "automation/state-machine-machine": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -17409,7 +17670,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "business-partner-portal/extraction-field": [
       "BR-BPP-EXTRACTION-FIELD-001",
@@ -17472,7 +17734,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "business-partner-portal/supplier-document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -17940,7 +18203,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "rules engine": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17965,7 +18231,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "regla": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -17990,7 +18259,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "rule": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18015,7 +18287,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "condición": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18040,7 +18315,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "condition": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18065,7 +18343,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "acción": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18090,7 +18371,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "action": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18115,7 +18399,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "prioridad": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18140,7 +18427,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "priority": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18165,7 +18455,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "código de destino": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18190,7 +18483,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "destination code": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18215,7 +18511,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "buzón": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18240,7 +18539,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "mailbox": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -18265,7 +18567,10 @@
       "BR-AUTOMATION-RULES-ENGINE-020",
       "BR-AUTOMATION-RULES-ENGINE-021",
       "BR-AUTOMATION-RULES-ENGINE-022",
-      "BR-AUTOMATION-RULES-ENGINE-023"
+      "BR-AUTOMATION-RULES-ENGINE-023",
+      "BR-AUTOMATION-RULES-ENGINE-024",
+      "BR-AUTOMATION-RULES-ENGINE-025",
+      "BR-AUTOMATION-RULES-ENGINE-026"
     ],
     "máquina de estados": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -18918,7 +19223,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "factura de compra": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18953,7 +19259,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "invoice number": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18988,7 +19295,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "número de factura interno": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19023,7 +19331,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "sequence": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19058,7 +19367,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "secuencia": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19093,7 +19403,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "trigger": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19128,7 +19439,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "yearly reset": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19163,7 +19475,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "reinicio anual": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19198,7 +19511,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "purchase invoice extracted": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19233,7 +19547,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "factura extraída": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19268,7 +19583,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "extension event": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19303,7 +19619,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "evento de extensión": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19338,7 +19655,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "emitasync": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19373,7 +19691,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "handler failure": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19408,7 +19727,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "fallo de manejador": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19443,7 +19763,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "invoice trace": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19478,7 +19799,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "traza de factura": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19513,7 +19835,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "in review": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19548,7 +19871,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "en revisión": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19583,7 +19907,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "extra fields": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19618,7 +19943,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "campos adicionales": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19653,7 +19979,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "clave de cif": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19688,7 +20015,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "tin keys": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19723,7 +20051,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "normalización de cif": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19758,7 +20087,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "tax id normalization": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19793,7 +20123,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "identificación de factura": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19828,7 +20159,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "invoice identification": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19863,7 +20195,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "veredicto": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19898,7 +20231,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "verdict": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19933,7 +20267,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "factura duplicada": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19968,7 +20303,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "duplicate invoice": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20003,7 +20339,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "forzar duplicada": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20038,7 +20375,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "force duplicate": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20073,7 +20411,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "impuesto sin casar": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20108,7 +20447,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "unmatched tax": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20143,7 +20483,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "impuesto ambiguo": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20178,7 +20519,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "ambiguous tax": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20213,7 +20555,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "cuota de impuesto": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20248,7 +20591,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "tax amount": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20283,7 +20627,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "retención": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20318,7 +20663,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "withholding": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20353,7 +20699,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "suplido": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20388,7 +20735,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "pass-through": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20423,7 +20771,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "suma de líneas": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20458,7 +20807,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "totals check": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20493,7 +20843,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "tolerancia de redondeo": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20528,7 +20879,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "rounding tolerance": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20563,7 +20915,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "discrepancia": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20598,7 +20951,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "discrepancy": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20633,7 +20987,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "campo de línea": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20668,7 +21023,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "line field": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20703,7 +21059,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "campo personalizado de línea": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20738,7 +21095,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "line custom field": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20773,7 +21131,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "aprobar y reprocesar": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20808,7 +21167,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "approve and reprocess": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -20843,7 +21203,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
       "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-034"
     ],
     "supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27773,7 +28134,10 @@
         "BR-AUTOMATION-RULES-ENGINE-020",
         "BR-AUTOMATION-RULES-ENGINE-021",
         "BR-AUTOMATION-RULES-ENGINE-022",
-        "BR-AUTOMATION-RULES-ENGINE-023"
+        "BR-AUTOMATION-RULES-ENGINE-023",
+        "BR-AUTOMATION-RULES-ENGINE-024",
+        "BR-AUTOMATION-RULES-ENGINE-025",
+        "BR-AUTOMATION-RULES-ENGINE-026"
       ]
     },
     {
@@ -27801,7 +28165,10 @@
         "BR-AUTOMATION-RULES-ENGINE-020",
         "BR-AUTOMATION-RULES-ENGINE-021",
         "BR-AUTOMATION-RULES-ENGINE-022",
-        "BR-AUTOMATION-RULES-ENGINE-023"
+        "BR-AUTOMATION-RULES-ENGINE-023",
+        "BR-AUTOMATION-RULES-ENGINE-024",
+        "BR-AUTOMATION-RULES-ENGINE-025",
+        "BR-AUTOMATION-RULES-ENGINE-026"
       ]
     },
     {
@@ -27829,7 +28196,10 @@
         "BR-AUTOMATION-RULES-ENGINE-020",
         "BR-AUTOMATION-RULES-ENGINE-021",
         "BR-AUTOMATION-RULES-ENGINE-022",
-        "BR-AUTOMATION-RULES-ENGINE-023"
+        "BR-AUTOMATION-RULES-ENGINE-023",
+        "BR-AUTOMATION-RULES-ENGINE-024",
+        "BR-AUTOMATION-RULES-ENGINE-025",
+        "BR-AUTOMATION-RULES-ENGINE-026"
       ]
     },
     {
@@ -27857,7 +28227,10 @@
         "BR-AUTOMATION-RULES-ENGINE-020",
         "BR-AUTOMATION-RULES-ENGINE-021",
         "BR-AUTOMATION-RULES-ENGINE-022",
-        "BR-AUTOMATION-RULES-ENGINE-023"
+        "BR-AUTOMATION-RULES-ENGINE-023",
+        "BR-AUTOMATION-RULES-ENGINE-024",
+        "BR-AUTOMATION-RULES-ENGINE-025",
+        "BR-AUTOMATION-RULES-ENGINE-026"
       ]
     },
     {
@@ -28163,7 +28536,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28202,6 +28576,7 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
         "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034",
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",
         "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -28260,7 +28635,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28298,7 +28674,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28336,7 +28713,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28374,7 +28752,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28412,7 +28791,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28450,7 +28830,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28488,7 +28869,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28526,7 +28908,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28564,7 +28947,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28602,7 +28986,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28640,7 +29025,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28678,7 +29064,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28716,7 +29103,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28754,7 +29142,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {
@@ -28792,7 +29181,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
         "BR-BPP-PURCHASE-INVOICE-HEADER-032",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-034"
       ]
     },
     {

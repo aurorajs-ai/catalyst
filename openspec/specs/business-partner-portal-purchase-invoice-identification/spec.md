@@ -532,7 +532,8 @@ SHALL be declared once and shared by both entities. The business entity SHALL ad
 `STATE`, the condition "the supplier belongs to the legal entity of the invoice", one field per
 active custom-field definition of the header, one line field per active custom-field definition of
 the line, and one discrepancy field per field of the extraction field dictionary; the identification
-entity SHALL NOT offer them, because it is evaluated before step 2.
+entity SHALL NOT offer them, because it is evaluated before step 2. A custom-field definition of type
+`BOOLEAN` and every discrepancy field SHALL be offered as a `BOOLEAN` field with no options.
 
 #### Scenario: Same vocabulary in both tables
 
@@ -549,6 +550,11 @@ entity SHALL NOT offer them, because it is evaluated before step 2.
 - **WHEN** the client opens the supplier-identification entity
 - **THEN** `STATE`, the supplier/legal-entity condition, the custom-field fields, the line custom-field
   fields and the discrepancy fields are not offered
+
+#### Scenario: Business-only yes/no fields are BOOLEAN
+
+- **WHEN** the client opens the business entity
+- **THEN** its `BOOLEAN` custom fields and its discrepancy fields are `BOOLEAN` fields, with no options
 
 ### Requirement: Identification evaluates the identification rules and then the business rules between resolve and verdict
 
@@ -686,15 +692,18 @@ At boot, the business entity SHALL declare one field per active custom-field def
 purchase invoice header, with code `CF_<key>`, and one line field per active custom-field definition
 of the purchase invoice line, with code `LINE_CF_<key>`. The key SHALL be used exactly as the
 definition stores it, with no case change or other normalisation, so two keys that differ only in
-case are two fields. Both SHALL map the definition type the same way: `TEXT`, `DATE` and `BOOLEAN` as
-`TEXT`, `NUMBER` as `NUMBER` (the stored value as a number), `SELECT` as `OPTIONS` over the
+case are two fields. Both SHALL map the definition type the same way: `TEXT` and `DATE` as `TEXT`,
+`BOOLEAN` as `BOOLEAN` with no options (the stored boolean is compared by its text form, `true` or
+`false`), `NUMBER` as `NUMBER` (the stored value as a number), `SELECT` as `OPTIONS` over the
 definition's active options, compared by option code; `MULTISELECT` and `ENCRYPTED` SHALL register no
 value field. The label SHALL be the English text of the definition label, else the first available,
 else the key. A header field SHALL resolve the persisted value of the invoice, null without one. A line
 field SHALL resolve, through the evaluation's options, a list with one value per stored position of
 the invoice in ascending position number, null for a position without value; a condition on it holds
 when some position holds (BR-AUTOMATION-RULES-ENGINE-018). A definition created or associated after
-boot SHALL appear only after a restart, because the registration runs once per process.
+boot SHALL appear only after a restart, because the registration runs once per process. A rule saved while a `BOOLEAN`
+definition was offered as `TEXT` (`CF_<key> EQUALS true` or `EQUALS false`) SHALL give the same result once the field
+is `BOOLEAN`, with no change to the stored rule.
 
 #### Scenario: Header custom field code is the key
 
@@ -723,9 +732,23 @@ boot SHALL appear only after a restart, because the registration runs once per p
 - **WHEN** an active line or header definition is `MULTISELECT` or `ENCRYPTED`
 - **THEN** no `CF_<key>` or `LINE_CF_<key>` field is declared for it
 
+#### Scenario: A BOOLEAN custom field is a BOOLEAN field
+
+- **WHEN** the application boots with an active header definition `flag` and an active line definition
+  `flag`, both of type `BOOLEAN`
+- **THEN** the business entity declares `CF_flag` and `LINE_CF_flag` as `BOOLEAN` fields without options
+- **AND** an active definition of type `DATE` is still declared as a `TEXT` field
+
+#### Scenario: A rule stored on the former TEXT field keeps its result
+
+- **WHEN** a rule `CF_flag EQUALS true` was saved while the field was `TEXT`, the application reboots
+  with the field as `BOOLEAN`, and an invoice stores the value `true`
+- **THEN** the condition holds, as it did before
+- **AND** for an invoice without a value (null) neither `EQUALS true` nor `EQUALS false` holds, as before
+
 ### Requirement: The business table publishes one discrepancy field per dictionary field
 
-At boot, the business entity SHALL declare one discrepancy field, of type `OPTIONS`, for each field of
+At boot, the business entity SHALL declare one discrepancy field, of type `BOOLEAN`, for each field of
 the extraction field dictionary (BR-BPP-EXTRACTION-FIELD-001): the seeded FIXED fields and every active
 custom-field definition of the header and of the line, whatever its type. The codes SHALL be:
 
@@ -736,8 +759,9 @@ custom-field definition of the header and of the line, whatever its type. The co
 | CUSTOM, HEADER, key `agencyCode` | `DISCREPANCY_CF_agencyCode` (key verbatim) | scalar |
 | CUSTOM, LINE, key `locator` | `DISCREPANCY_LINE_CF_locator` (key verbatim) | line field |
 
-Every discrepancy field SHALL offer exactly two options: code `true` with label `Yes` and code `false`
-with label `No`; a rule reads `DISCREPANCY_<field> EQUALS true`. A HEADER discrepancy SHALL resolve
+Every discrepancy field SHALL take no options, because a `BOOLEAN` field has none; a rule reads
+`DISCREPANCY_<field> EQUALS true`, and a rule saved while the field was `OPTIONS` Yes/No SHALL give the
+same result with no change to the stored rule. A HEADER discrepancy SHALL resolve
 `true` when the step 2 read of that field (same scope, origin and code) is marked discrepant
 (BR-BPP-PURCHASE-INVOICE-HEADER-027) and `false` otherwise, also when the item carries no reads. A
 LINE discrepancy SHALL be a line field that resolves one boolean per position of the invoice, in
@@ -758,8 +782,7 @@ in the trace.
   `agencyCode` and one active line definition `locator`
 - **THEN** the business entity declares 23 discrepancy fields, among them
   `DISCREPANCY_SUPPLIER_INVOICE_NUMBER`, `DISCREPANCY_LINE_QUANTITY`, `DISCREPANCY_CF_agencyCode` and
-  `DISCREPANCY_LINE_CF_locator`, all of them `OPTIONS` fields with the options Yes (`true`) and No
-  (`false`), the line ones (`DISCREPANCY_LINE_QUANTITY`, `DISCREPANCY_LINE_CF_locator`) declared as line fields
+  `DISCREPANCY_LINE_CF_locator`, all of them `BOOLEAN` fields without options, the line ones (`DISCREPANCY_LINE_QUANTITY`, `DISCREPANCY_LINE_CF_locator`) declared as line fields
 
 #### Scenario: A new custom field appears without a code change
 
@@ -795,6 +818,14 @@ in the trace.
 - **WHEN** a business rule `DISCREPANCY_SUPPLIER_INVOICE_NUMBER EQUALS true` → `MOVE_TO_STATE IN_REVIEW`
   exists and step 2 marked `supplierInvoiceNumber` discrepant
 - **THEN** the resumed pipeline moves the invoice to `IN_REVIEW`
+
+#### Scenario: A rule stored on the former OPTIONS field keeps its result
+
+- **WHEN** a rule `DISCREPANCY_SUPPLIER_INVOICE_NUMBER EQUALS true` was saved while the field was
+  `OPTIONS` Yes/No, the application reboots with the field as `BOOLEAN`, and step 2 marks
+  `supplierInvoiceNumber` discrepant
+- **THEN** the condition holds, as it did before
+- **AND** for an invoice whose field is not discrepant `EQUALS true` does not hold and `EQUALS false` holds
 
 ### Requirement: A discrepancy counts only in the first business evaluation after step 2
 

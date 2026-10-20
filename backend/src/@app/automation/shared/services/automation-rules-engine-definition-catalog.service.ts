@@ -88,6 +88,7 @@ export class AutomationRulesEngineDefinitionCatalogService {
             id: operator.id,
             code: operator.code,
             valueKind: operator.valueKind as AutomationRulesEngineValueKind,
+            valueTypes: operator.valueTypes as AutomationRulesEngineValueType[],
           },
         ]),
       ),

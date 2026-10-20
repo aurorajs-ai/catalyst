@@ -2,6 +2,7 @@ import {
   BusinessPartnerPortalExtractionFieldOriginEnum as Origin,
   BusinessPartnerPortalExtractionFieldScopeEnum as Scope,
 } from '@api/graphql.js';
+import { automationRulesEngineEquals } from '@app/automation/shared/index.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import {
@@ -106,7 +107,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
       expect(byCode.get('CF_agencyCode')?.isLine).toBeFalsy();
       expect(byCode.get('LINE_CF_locator')).toMatchObject({ valueType: 'OPTIONS', isLine: true });
       expect(discrepancies).toHaveLength(23);
-      expect(discrepancies.every((f) => f.valueType === 'OPTIONS')).toBe(true);
+      expect(discrepancies.every((f) => f.valueType === 'BOOLEAN')).toBe(true);
       expect(new Set(fields.map((f) => f.code)).size).toBe(fields.length);
       expect(byCode.has('DISCREPANCY_SUPPLIER_INVOICE_NUMBER')).toBe(true);
       expect(byCode.has('DISCREPANCY_ORIGINAL_SUPPLIER_INVOICE_NUMBER')).toBe(true);
@@ -127,30 +128,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
       expect(isLine('LINE_CF_locator')).toBe(true);
     });
 
-    it('offers exactly Yes (true) and No (false) as the options of every discrepancy field', async () => {
+    it('declares every discrepancy field, header and line, as BOOLEAN without options', () => {
       const discrepancies = fieldsOf(
         [definition({ key: 'agencyCode' })],
         [definition({ id: 'l', key: 'locator' })],
       ).filter((f) => f.code.startsWith('DISCREPANCY_'));
 
+      expect(discrepancies.length).toBeGreaterThan(0);
       for (const field of discrepancies) {
-        expect(await field.options!({ limit: 50 })).toEqual([
-          { code: 'true', label: 'Yes' },
-          { code: 'false', label: 'No' },
-        ]);
+        expect(field.valueType).toBe('BOOLEAN');
+        expect(field.options).toBeUndefined();
       }
-    });
-
-    it('filters the Yes/No options by codes and by search', async () => {
-      const { options: resolver } = find([], [], 'DISCREPANCY_SUPPLIER_INVOICE_NUMBER');
-
-      expect(await resolver!({ codes: ['true'], limit: 50 })).toEqual([
-        { code: 'true', label: 'Yes' },
-      ]);
-      expect(await resolver!({ search: 'no', limit: 50 })).toEqual([
-        { code: 'false', label: 'No' },
-      ]);
-      expect(await resolver!({ limit: 1 })).toHaveLength(1);
     });
 
     it('orders the fields: header values, line values, then discrepancies', () => {
@@ -197,7 +185,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
     it.each([
       ['TEXT', 'TEXT'],
       ['DATE', 'TEXT'],
-      ['BOOLEAN', 'TEXT'],
+      ['BOOLEAN', 'BOOLEAN'],
       ['NUMBER', 'NUMBER'],
       ['SELECT', 'OPTIONS'],
     ])('maps a %s definition to a %s value field, header and line', (type, valueType) => {
@@ -209,6 +197,27 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
       expect(fields.find((f) => f.code === 'CF_k')?.valueType).toBe(valueType);
       expect(fields.find((f) => f.code === 'LINE_CF_k')?.valueType).toBe(valueType);
       expect(fields.find((f) => f.code === 'LINE_CF_k')?.isLine).toBe(true);
+    });
+
+    it('declares a BOOLEAN custom field, header and line, without options and keeps DATE as TEXT', () => {
+      const fields = fieldsOf(
+        [
+          definition({ id: 'h', key: 'flag', type: 'BOOLEAN' }),
+          definition({ id: 'd', key: 'day', type: 'DATE' }),
+        ],
+        [
+          definition({ id: 'l', key: 'flag', type: 'BOOLEAN' }),
+          definition({ id: 'e', key: 'day', type: 'DATE' }),
+        ],
+      );
+      const byCode = new Map(fields.map((f) => [f.code, f]));
+
+      expect(byCode.get('CF_flag')?.valueType).toBe('BOOLEAN');
+      expect(byCode.get('CF_flag')?.options).toBeUndefined();
+      expect(byCode.get('LINE_CF_flag')?.valueType).toBe('BOOLEAN');
+      expect(byCode.get('LINE_CF_flag')?.options).toBeUndefined();
+      expect(byCode.get('CF_day')?.valueType).toBe('TEXT');
+      expect(byCode.get('LINE_CF_day')?.valueType).toBe('TEXT');
     });
 
     it.each(['MULTISELECT', 'ENCRYPTED'])(
@@ -519,6 +528,43 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
       ];
 
       expect(await resolve('DISCREPANCY_LINE_QUANTITY', reads)).toEqual([true, false, false]);
+    });
+  });
+
+  describe('rules stored on the former TEXT and OPTIONS fields keep their result', () => {
+    const holds = (fact: unknown, value: 'true' | 'false') =>
+      automationRulesEngineEquals(fact, { value, values: null });
+
+    it('keeps `CF_<key> EQUALS true` and `EQUALS false` for a stored boolean and for no value', async () => {
+      const field = find([definition({ key: 'flag', type: 'BOOLEAN' })], [], 'CF_flag');
+
+      valueStore.readByKey.mockResolvedValue({ flag: true });
+      const stored = await field.resolve(item(), options);
+      expect(holds(stored, 'true')).toBe(true);
+      expect(holds(stored, 'false')).toBe(false);
+
+      valueStore.readByKey.mockResolvedValue({ flag: false });
+      const unset = await field.resolve(item(), options);
+      expect(holds(unset, 'true')).toBe(false);
+      expect(holds(unset, 'false')).toBe(true);
+
+      valueStore.readByKey.mockResolvedValue({});
+      const missing = await field.resolve(item(), options);
+      expect(missing).toBeNull();
+      expect(holds(missing, 'true')).toBe(false);
+      expect(holds(missing, 'false')).toBe(false);
+    });
+
+    it('keeps `DISCREPANCY_<field> EQUALS true` and `EQUALS false` for a header discrepancy', async () => {
+      const field = find([], [], 'DISCREPANCY_SUPPLIER_INVOICE_NUMBER');
+
+      const discrepant = await field.resolve(item([read({ isDiscrepant: true })]), options);
+      expect(holds(discrepant, 'true')).toBe(true);
+      expect(holds(discrepant, 'false')).toBe(false);
+
+      const agreeing = await field.resolve(item([read({ isDiscrepant: false })]), options);
+      expect(holds(agreeing, 'true')).toBe(false);
+      expect(holds(agreeing, 'false')).toBe(true);
     });
   });
 });

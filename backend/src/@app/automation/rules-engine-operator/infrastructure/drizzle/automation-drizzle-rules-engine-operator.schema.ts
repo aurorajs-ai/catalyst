@@ -12,6 +12,10 @@ export const automationRulesEngineOperatorTable = pgTable(
     code: varchar('code', { length: 64 }).notNull(),
     label: varchar('label', { length: 128 }).notNull(),
     valueKind: varchar('value_kind').notNull().default('SINGLE'),
+    valueTypes: varchar('value_types')
+      .array()
+      .notNull()
+      .default(['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE']),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

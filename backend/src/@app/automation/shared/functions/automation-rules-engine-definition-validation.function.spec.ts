@@ -30,11 +30,37 @@ describe('automationRulesEngineValidateDefinition', () => {
         { id: 'f-partner', entityId: 'entity-1', code: 'PARTNER', valueType: 'REFERENCE' },
       ],
       ['f-foreign', { id: 'f-foreign', entityId: 'entity-2', code: 'CODE', valueType: 'TEXT' }],
+      ['f-flag', { id: 'f-flag', entityId: 'entity-1', code: 'IS_URGENT', valueType: 'BOOLEAN' }],
     ]),
+    // Like the built-ins: only EQUALS (and NOT_EQUALS) declares BOOLEAN.
     operators: new Map([
-      ['op-equals', { id: 'op-equals', code: 'EQUALS', valueKind: 'SINGLE' }],
-      ['op-exists', { id: 'op-exists', code: 'EXISTS', valueKind: 'NONE' }],
-      ['op-in', { id: 'op-in', code: 'IN', valueKind: 'LIST' }],
+      [
+        'op-equals',
+        {
+          id: 'op-equals',
+          code: 'EQUALS',
+          valueKind: 'SINGLE',
+          valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+        },
+      ],
+      [
+        'op-exists',
+        {
+          id: 'op-exists',
+          code: 'EXISTS',
+          valueKind: 'NONE',
+          valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+        },
+      ],
+      [
+        'op-in',
+        {
+          id: 'op-in',
+          code: 'IN',
+          valueKind: 'LIST',
+          valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+        },
+      ],
     ]),
     actionTypes: new Map([
       [
@@ -288,6 +314,74 @@ describe('automationRulesEngineValidateDefinition', () => {
         automationRulesEngineValidateDefinition(desired, catalog()),
       ).resolves.toBeUndefined();
     });
+
+    it('rejects allowed values on a BOOLEAN column: its field takes no free value', async () => {
+      const desired = payload();
+      desired.columns[0]!.fieldId = 'f-flag';
+      desired.columns[0]!.allowedValues = ['true'];
+
+      await expectRejection(desired, 'rulesEngineDefinitionAllowedValuesForbidden', {
+        columnId: 'c-code',
+      });
+    });
+
+    describe('operator and field type (BR-AUTOMATION-RULES-ENGINE-026)', () => {
+      it('rejects a condition column whose operator does not declare its field type, naming column, operator and type', async () => {
+        const desired = payload();
+        desired.columns[0]!.fieldId = 'f-flag';
+        desired.columns[0]!.operatorId = 'op-in';
+
+        await expectRejection(desired, 'rulesEngineDefinitionOperatorTypeMismatch', {
+          columnId: 'c-code',
+          operatorCode: 'IN',
+          valueType: 'BOOLEAN',
+        });
+      });
+
+      it('rejects it even when no row fills a cell of that column', async () => {
+        const desired = payload();
+        desired.columns[0]!.fieldId = 'f-flag';
+        desired.columns[0]!.operatorId = 'op-exists';
+        desired.rows[0]!.cells = [{ columnId: 'c-hold', parameters: { days: 7 } }];
+
+        await expectRejection(desired, 'rulesEngineDefinitionOperatorTypeMismatch', {
+          columnId: 'c-code',
+          operatorCode: 'EXISTS',
+          valueType: 'BOOLEAN',
+        });
+      });
+
+      it('rejects it before any options resolver is asked and before the allowed values are judged', async () => {
+        const desired = payload();
+        desired.columns[0]!.fieldId = 'f-flag';
+        desired.columns[0]!.operatorId = 'op-in';
+        desired.columns[0]!.allowedValues = ['true'];
+        desired.columns.push({
+          id: 'c-state',
+          kind: CONDITION,
+          fieldId: 'f-state',
+          operatorId: 'op-equals',
+        });
+        desired.rows[0]!.cells.push({ columnId: 'c-state', value: 'GONE' });
+
+        await expectRejection(desired, 'rulesEngineDefinitionOperatorTypeMismatch', {
+          columnId: 'c-code',
+        });
+        expect(findOptionCodes).not.toHaveBeenCalled();
+      });
+
+      it('accepts IN and EXISTS on a TEXT field, and EQUALS on a BOOLEAN field', async () => {
+        const desired = payload();
+        desired.columns.push(
+          { id: 'c-in', kind: CONDITION, fieldId: 'f-code', operatorId: 'op-in' },
+          { id: 'c-flag', kind: CONDITION, fieldId: 'f-flag', operatorId: 'op-equals' },
+        );
+
+        await expect(
+          automationRulesEngineValidateDefinition(desired, catalog()),
+        ).resolves.toBeUndefined();
+      });
+    });
   });
 
   describe('cells', () => {
@@ -368,7 +462,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       });
     });
 
-    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-022)', () => {
+    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-025)', () => {
       /** A definition whose only condition column is `<field> IN`, with one row filling it. */
       const listPayload = (
         values: string[] | null | undefined,
@@ -546,6 +640,30 @@ describe('automationRulesEngineValidateDefinition', () => {
           automationRulesEngineValidateDefinition(desired, catalog()),
         ).resolves.toBeUndefined();
       });
+
+      it.each(['true', 'false'])('accepts the BOOLEAN value %j', async (value) => {
+        const desired = payload();
+        desired.columns[0]!.fieldId = 'f-flag';
+        desired.rows[0]!.cells[0]!.value = value;
+
+        await expect(
+          automationRulesEngineValidateDefinition(desired, catalog()),
+        ).resolves.toBeUndefined();
+      });
+
+      it.each(['yes', '1', 'TRUE', 'False', ' true'])(
+        'rejects the BOOLEAN value %j, naming column and value',
+        async (value) => {
+          const desired = payload();
+          desired.columns[0]!.fieldId = 'f-flag';
+          desired.rows[0]!.cells[0]!.value = value;
+
+          await expectRejection(desired, 'rulesEngineDefinitionValueNotBoolean', {
+            columnId: 'c-code',
+            value,
+          });
+        },
+      );
 
       it('rejects a value outside the allowed list, naming the column and the value', async () => {
         const desired = payload();

@@ -18,8 +18,20 @@ const catalog: RulesEngineCatalog = {
     { id: 'f-partner', code: 'PARTNER', label: 'Partner', valueType: ValueType.REFERENCE },
   ],
   operators: [
-    { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
-    { id: 'o-exists', code: 'EXISTS', label: 'exists', valueKind: ValueKind.NONE },
+    {
+      id: 'o-eq',
+      code: 'EQUALS',
+      label: 'equals',
+      valueKind: ValueKind.SINGLE,
+      valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+    },
+    {
+      id: 'o-exists',
+      code: 'EXISTS',
+      label: 'exists',
+      valueKind: ValueKind.NONE,
+      valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+    },
   ],
   actionTypes: [
     {
