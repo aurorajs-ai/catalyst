@@ -3,10 +3,10 @@ id: T-302
 title: >-
   Añadir al motor de reglas el tipo de parámetro de texto largo y usarlo en el
   cuerpo del reenvío del PDF
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 17:27'
-updated_date: '2026-10-20 18:18'
+updated_date: '2026-10-20 19:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -88,5 +88,10 @@ Evidencia de los criterios (PR #501, commit 53d440256):
 - #4: catalyst-automation/SKILL.md documenta el tipo; el registro de skills no cambia porque el frontmatter no cambió (42 SKILL.md, 42 filas).
 - #5: consentimiento del propietario registrado en el comentario anterior.
 - DoD: tests acotados en verde; hr:lint-barrels sin violaciones en los ficheros del commit; Prettier sin cambios; judgment-day con dos jueces, cero hallazgos; PR #501 abierta a main.
+---
+
+created: 2026-10-20 19:47
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
