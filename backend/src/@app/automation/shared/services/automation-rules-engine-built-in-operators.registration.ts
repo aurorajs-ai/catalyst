@@ -7,29 +7,38 @@ import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import {
   automationRulesEngineEquals,
   automationRulesEngineExists,
+  automationRulesEngineIn,
   automationRulesEngineNotEquals,
   automationRulesEngineNotExists,
+  automationRulesEngineNotIn,
 } from '../functions/automation-rules-engine-operators.function.js';
 
 const BUILT_IN_OPERATORS: AutomationRulesEngineOperatorDeclaration[] = [
-  { code: 'EXISTS', label: 'Exists', requiresValue: false, evaluate: automationRulesEngineExists },
+  { code: 'EXISTS', label: 'Exists', valueKind: 'NONE', evaluate: automationRulesEngineExists },
   {
     code: 'NOT_EXISTS',
     label: 'Does not exist',
-    requiresValue: false,
+    valueKind: 'NONE',
     evaluate: automationRulesEngineNotExists,
   },
-  { code: 'EQUALS', label: 'Equals', requiresValue: true, evaluate: automationRulesEngineEquals },
+  { code: 'EQUALS', label: 'Equals', valueKind: 'SINGLE', evaluate: automationRulesEngineEquals },
   {
     code: 'NOT_EQUALS',
     label: 'Does not equal',
-    requiresValue: true,
+    valueKind: 'SINGLE',
     evaluate: automationRulesEngineNotEquals,
+  },
+  { code: 'IN', label: 'Is one of', valueKind: 'LIST', evaluate: automationRulesEngineIn },
+  {
+    code: 'NOT_IN',
+    label: 'Is none of',
+    valueKind: 'LIST',
+    evaluate: automationRulesEngineNotIn,
   },
 ];
 
 /**
- * Registers the four PRD operators at bootstrap through the same registrar port a consumer uses for
+ * Registers the six built-in operators at bootstrap through the same registrar port a consumer uses for
  * a new operator (design D5), so the engine has no operator hard-wired into the evaluator.
  */
 @Injectable()

@@ -21,7 +21,10 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import { AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind } from '@src/src/app/aurora.types';
+import {
+  AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
+  AutomationRulesEngineOperatorValueKindEnum as ValueKind,
+} from '@src/src/app/aurora.types';
 import {
   canRestrictValues,
   columnLabel,
@@ -697,7 +700,7 @@ export class RulesEngineDefinitionEditor {
         name: label || column.id,
         isAction: column.kind === ColumnKind.ACTION,
         canRestrict:
-          !!field && !!operator && canRestrictValues(field.valueType, operator.requiresValue),
+          !!field && !!operator && canRestrictValues(field.valueType, operator.valueKind),
       };
     });
   });
@@ -792,17 +795,24 @@ export class RulesEngineDefinitionEditor {
     this.retarget(columnId, { fieldId: fieldId || null, allowedValues: null }, true);
   }
 
-  /** Cells and allowed values survive an operator of the same shape; a flip of "takes a value" voids them. */
+  /**
+   * Cells are voided when the value kind changes (`NONE`, `SINGLE`, `LIST`: a single value is not a
+   * list). Allowed values still restrict each element across `SINGLE` and `LIST`, so only `NONE`
+   * drops them.
+   */
   protected setOperator(columnId: string, operatorId: string | null | undefined): void {
     const operators = this.catalog().operators;
     const before = this.working().columns.find((column) => column.id === columnId)?.operatorId;
-    const requiresBefore = operators.find((operator) => operator.id === before)?.requiresValue;
-    const requiresAfter = operators.find((operator) => operator.id === operatorId)?.requiresValue;
-    const reshaped = requiresBefore !== requiresAfter;
+    const kindBefore = operators.find((operator) => operator.id === before)?.valueKind;
+    const kindAfter = operators.find((operator) => operator.id === operatorId)?.valueKind;
+    const reshaped = kindBefore !== kindAfter;
 
     this.retarget(
       columnId,
-      { operatorId: operatorId || null, ...(reshaped ? { allowedValues: null } : {}) },
+      {
+        operatorId: operatorId || null,
+        ...(kindAfter === ValueKind.NONE ? { allowedValues: null } : {}),
+      },
       reshaped,
     );
   }

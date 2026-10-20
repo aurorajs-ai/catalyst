@@ -86,6 +86,8 @@
     "rulesEngineConditionFieldForeign": "The field \"{{fieldId}}\" does not belong to the entity of this rule.",
     "rulesEngineConditionValueRequired": "The operator \"{{operatorCode}}\" requires a value.",
     "rulesEngineConditionValueForbidden": "The operator \"{{operatorCode}}\" takes no value.",
+    "rulesEngineConditionValuesRequired": "The operator \"{{operatorCode}}\" requires a list of values with at least one element.",
+    "rulesEngineConditionValuesForbidden": "The operator \"{{operatorCode}}\" takes no list of values.",
     "rulesEngineActionTypeForeign": "The action type \"{{actionTypeId}}\" does not belong to the entity of this rule.",
     "rulesEngineOptionsTargetInvalid": "Exactly one target is required: a field, or an action type together with one of its parameters.",
     "rulesEngineOptionsEntityUnknown": "The rules engine entity \"{{entityId}}\" does not exist.",
@@ -107,6 +109,7 @@
     "rulesEngineDefinitionCellKindMismatch": "The cell of the row \"{{rowId}}\" in the column \"{{columnId}}\" holds data that does not belong to the kind of its column.",
     "rulesEngineDefinitionValueTooLong": "The value in the column \"{{columnId}}\" has more than {{max}} characters.",
     "rulesEngineDefinitionValueNotNumber": "The value \"{{value}}\" in the column \"{{columnId}}\" is not a number.",
+    "rulesEngineDefinitionValueBlank": "A value in the list of the column \"{{columnId}}\" is empty.",
     "rulesEngineDefinitionValueNotAllowed": "The value \"{{value}}\" is not one of the allowed values of the column \"{{columnId}}\".",
     "rulesEngineDefinitionValueUnknownOption": "The value \"{{value}}\" in the column \"{{columnId}}\" is not an existing option.",
     "rulesEngineDefinitionParametersInvalid": "The parameters of the row \"{{rowId}}\" in the column \"{{columnId}}\" must be an object.",
@@ -141,7 +144,8 @@
     "ValueType.TEXT": "Text",
     "ValueType.NUMBER": "Number",
     "ValueType.OPTIONS": "Options",
-    "ValueType.REFERENCE": "Reference"
+    "ValueType.REFERENCE": "Reference",
+    "IsLine": "Line field"
   },
   "rules-engine-operator": {
     "RowId": "Row ID",
@@ -152,7 +156,11 @@
     "RulesEngineOperator": "Rules engine operator",
     "RulesEngineOperatorDetails": "Rules engine operator details",
     "RulesEngineOperatorDetailsDescription": "Fill in the rules engine operator information.",
-    "NoRulesEngineOperatorsFound": "No rules engine operators found."
+    "NoRulesEngineOperatorsFound": "No rules engine operators found.",
+    "ValueKind": "Value kind",
+    "ValueKind.NONE": "No value",
+    "ValueKind.SINGLE": "Single value",
+    "ValueKind.LIST": "List of values"
   },
   "rules-engine-action-type": {
     "RowId": "Row ID",
@@ -171,6 +179,7 @@
     "Title": "Rules",
     "Subtitle": "Compose the rules of an entity as decision tables and set the order they run in.",
     "StringListEmailPlaceholder": "name@example.com",
+    "StringListValuePlaceholder": "Add a value",
     "StringListInvalidEmail": "{{value}} is not a valid email address.",
     "CellAnyValue": "Any value",
     "CellNoAction": "No action",
@@ -215,7 +224,9 @@
       "ALLOWED_VALUES_FORBIDDEN": "Allowed values only apply to text or number fields with an operator that takes a value.",
       "ALLOWED_VALUES_INVALID": "Allowed values must be a non-empty list of different values.",
       "VALUE_REQUIRED": "A value is required. Clear the cell to accept any value.",
+      "VALUES_REQUIRED": "Add at least one value to the list. Clear the cell to accept any value.",
       "VALUE_FORBIDDEN": "This operator takes no value.",
+      "VALUE_BLANK": "A list value is empty. Fill it or remove it.",
       "VALUE_TOO_LONG": "A value can have up to 255 characters.",
       "VALUE_NOT_NUMBER": "The value must be a number.",
       "VALUE_NOT_ALLOWED": "The value is not among the allowed values of the column.",

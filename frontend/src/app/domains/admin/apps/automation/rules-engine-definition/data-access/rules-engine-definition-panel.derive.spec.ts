@@ -1,5 +1,6 @@
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
+  AutomationRulesEngineOperatorValueKindEnum as ValueKind,
   AutomationRulesEngineFieldValueTypeEnum as ValueType,
 } from '@src/src/app/aurora.types';
 import {
@@ -32,8 +33,9 @@ const catalog: RulesEngineCatalog = {
     { id: 'f-partner', code: 'PARTNER', label: 'Partner', valueType: ValueType.REFERENCE },
   ],
   operators: [
-    { id: 'o-eq', code: 'EQUALS', label: 'equals', requiresValue: true },
-    { id: 'o-exists', code: 'EXISTS', label: 'exists', requiresValue: false },
+    { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
+    { id: 'o-exists', code: 'EXISTS', label: 'exists', valueKind: ValueKind.NONE },
+    { id: 'o-in', code: 'IN', label: 'is one of', valueKind: ValueKind.LIST },
   ],
   actionTypes: [
     {
@@ -139,7 +141,55 @@ function codesOf(draft: DefinitionDraft): string[] {
   return issuesOf(draft).map((issue) => issue.code);
 }
 
+// A definition whose only condition is `CODE IN`, the cell of its single row holding the values.
+function listSource(values: string[] | null): RulesEngineDefinitionSource {
+  return {
+    id: 'd-list',
+    entityId: 'e-1',
+    name: 'Lists',
+    sort: 1,
+    columns: [
+      {
+        id: 'c-list',
+        kind: ColumnKind.CONDITION,
+        sort: 1,
+        fieldId: 'f-code',
+        operatorId: 'o-in',
+        actionTypeId: null,
+        allowedValues: null,
+      },
+    ],
+    rows: [
+      {
+        id: 'r-1',
+        sort: 1,
+        isActive: true,
+        cells: [{ id: 'x-1', columnId: 'c-list', value: null, values, parameters: null }],
+      },
+    ],
+  };
+}
+
+function listDraft(values: string[] | null): DefinitionDraft {
+  return draftFromDefinition(listSource(values));
+}
+
 describe('draftFromDefinition', () => {
+  it('should copy the values of a list cell without sharing the stored array', () => {
+    const stored = listSource(['A-1', 'B-2']);
+    const draft = draftFromDefinition(stored);
+
+    expect(draft.rows[0].cells['c-list']).toEqual({
+      value: null,
+      values: ['A-1', 'B-2'],
+      parameters: null,
+    });
+
+    draft.rows[0].cells['c-list'].values!.push('C-3');
+
+    expect(stored.rows![0]!.cells![0]!.values).toEqual(['A-1', 'B-2']);
+  });
+
   it('should order columns and rows by sort, not by arrival order', () => {
     const draft = persistedDraft();
 
@@ -170,8 +220,8 @@ describe('draftFromDefinition', () => {
     const [first, second] = persistedDraft().rows;
 
     expect(first.cells).toEqual({
-      'c-code': { value: 'A-1', parameters: null },
-      'c-hold': { value: null, parameters: { days: 7 } },
+      'c-code': { value: 'A-1', values: null, parameters: null },
+      'c-hold': { value: null, values: null, parameters: { days: 7 } },
     });
     expect(Object.keys(second.cells)).toEqual(['c-code']);
     expect('c-state' in second.cells).toBe(false);
@@ -257,7 +307,7 @@ describe('draftToSavePayload', () => {
     const [first] = draftToSavePayload(persistedDraft()).rows;
 
     expect(first.cells).toStrictEqual([
-      { columnId: 'c-code', value: 'A-1' },
+      { columnId: 'c-code', value: 'A-1', values: null },
       { columnId: 'c-hold', parameters: { days: 7 } },
     ]);
   });
@@ -265,7 +315,7 @@ describe('draftToSavePayload', () => {
   it('should send no cell for an absent one, so the server reads "any value"', () => {
     const [, second] = draftToSavePayload(persistedDraft()).rows;
 
-    expect(second.cells).toStrictEqual([{ columnId: 'c-code', value: 'B-2' }]);
+    expect(second.cells).toStrictEqual([{ columnId: 'c-code', value: 'B-2', values: null }]);
   });
 
   it('should list the cells of a row in column order whatever the order they were filled in', () => {
@@ -307,14 +357,23 @@ describe('draftToSavePayload', () => {
       actionTypeId: null,
       allowedValues: null,
     });
-    draft.rows[0].cells['c-exists'] = { value: null, parameters: null };
+    draft.rows[0].cells['c-exists'] = { value: null, values: null, parameters: null };
 
     const [first] = draftToSavePayload(draft).rows;
 
     expect(first.cells.find((cell) => cell.columnId === 'c-exists')).toStrictEqual({
       columnId: 'c-exists',
       value: null,
+      values: null,
     });
+  });
+
+  it('should send the elements of a list cell as values and no value', () => {
+    const draft = listDraft(['A-1', 'B-2']);
+
+    expect(draftToSavePayload(draft).rows[0].cells).toStrictEqual([
+      { columnId: 'c-list', value: null, values: ['A-1', 'B-2'] },
+    ]);
   });
 });
 
@@ -368,9 +427,24 @@ describe('definitionDirtyParts', () => {
     });
   });
 
+  it('should report rows only for an edited list cell, and nothing for an equal copy of it', () => {
+    const original = listDraft(['A-1', 'B-2']);
+    const copy = structuredClone(original);
+
+    expect(definitionDirtyParts(original, copy)).toEqual({ structure: false, rows: false });
+
+    for (const values of [['A-1'], ['B-2', 'A-1'], ['A-1', 'B-2', 'C-3'], null]) {
+      const edited = structuredClone(original);
+      edited.rows[0].cells['c-list'] = { value: null, values, parameters: null };
+
+      expect(definitionDirtyParts(original, edited)).toEqual({ structure: false, rows: true });
+    }
+  });
+
   it('should report rows only for an edited action parameter', () => {
     const current = edited(
-      (draft) => (draft.rows[0].cells['c-hold'] = { value: null, parameters: { days: 8 } }),
+      (draft) =>
+        (draft.rows[0].cells['c-hold'] = { value: null, values: null, parameters: { days: 8 } }),
     );
 
     expect(definitionDirtyParts(persistedDraft(), current)).toEqual({
@@ -382,11 +456,19 @@ describe('definitionDirtyParts', () => {
   it('should ignore the key order of an action parameters object', () => {
     const original = edited(
       (draft) =>
-        (draft.rows[0].cells['c-hold'] = { value: null, parameters: { days: 7, text: 'x' } }),
+        (draft.rows[0].cells['c-hold'] = {
+          value: null,
+          values: null,
+          parameters: { days: 7, text: 'x' },
+        }),
     );
     const current = edited(
       (draft) =>
-        (draft.rows[0].cells['c-hold'] = { value: null, parameters: { text: 'x', days: 7 } }),
+        (draft.rows[0].cells['c-hold'] = {
+          value: null,
+          values: null,
+          parameters: { text: 'x', days: 7 },
+        }),
     );
 
     expect(definitionDirtyParts(original, current)).toEqual({ structure: false, rows: false });
@@ -407,7 +489,8 @@ describe('definitionDirtyParts', () => {
 
   it('should report rows when a cell is added or removed', () => {
     const added = edited(
-      (draft) => (draft.rows[1].cells['c-state'] = { value: 'NEW', parameters: null }),
+      (draft) =>
+        (draft.rows[1].cells['c-state'] = { value: 'NEW', values: null, parameters: null }),
     );
     const removed = edited((draft) => delete draft.rows[0].cells['c-code']);
 
@@ -437,7 +520,7 @@ describe('definitionDirtyParts', () => {
         actionTypeId: null,
         allowedValues: null,
       });
-      draft.rows[0].cells['c-amount'] = { value: '5', parameters: null };
+      draft.rows[0].cells['c-amount'] = { value: '5', values: null, parameters: null };
     });
 
     expect(definitionDirtyParts(persistedDraft(), current)).toEqual({
@@ -458,9 +541,9 @@ describe('definitionDirtyParts', () => {
 describe('conditionControlKind', () => {
   const control = (
     valueType: ValueType,
-    requiresValue = true,
+    valueKind = ValueKind.SINGLE,
     allowedValues: string[] | null = null,
-  ) => conditionControlKind({ valueType, requiresValue, allowedValues });
+  ) => conditionControlKind({ valueType, valueKind, allowedValues });
 
   it('should pick the control by the value type of the field', () => {
     expect(control(ValueType.TEXT)).toBe(CELL_CONTROL.TEXT);
@@ -470,17 +553,26 @@ describe('conditionControlKind', () => {
   });
 
   it('should offer the allowed values as a selection list for TEXT and NUMBER', () => {
-    expect(control(ValueType.TEXT, true, ['1', '2'])).toBe(CELL_CONTROL.ALLOWED_VALUES);
-    expect(control(ValueType.NUMBER, true, ['1', '2'])).toBe(CELL_CONTROL.ALLOWED_VALUES);
+    expect(control(ValueType.TEXT, ValueKind.SINGLE, ['1', '2'])).toBe(CELL_CONTROL.ALLOWED_VALUES);
+    expect(control(ValueType.NUMBER, ValueKind.SINGLE, ['1', '2'])).toBe(
+      CELL_CONTROL.ALLOWED_VALUES,
+    );
   });
 
   it('should not turn an empty allowed-values list into a selection list', () => {
-    expect(control(ValueType.TEXT, true, [])).toBe(CELL_CONTROL.TEXT);
+    expect(control(ValueType.TEXT, ValueKind.SINGLE, [])).toBe(CELL_CONTROL.TEXT);
   });
 
   it('should use a toggle for an operator that takes no value, whatever else the column says', () => {
-    expect(control(ValueType.TEXT, false)).toBe(CELL_CONTROL.TOGGLE);
-    expect(control(ValueType.REFERENCE, false, ['1'])).toBe(CELL_CONTROL.TOGGLE);
+    expect(control(ValueType.TEXT, ValueKind.NONE)).toBe(CELL_CONTROL.TOGGLE);
+    expect(control(ValueType.REFERENCE, ValueKind.NONE, ['1'])).toBe(CELL_CONTROL.TOGGLE);
+  });
+
+  it('should use a list input for an operator that takes a list, whatever else the column says', () => {
+    expect(control(ValueType.TEXT, ValueKind.LIST)).toBe(CELL_CONTROL.LIST);
+    expect(control(ValueType.NUMBER, ValueKind.LIST, ['1', '2'])).toBe(CELL_CONTROL.LIST);
+    expect(control(ValueType.OPTIONS, ValueKind.LIST)).toBe(CELL_CONTROL.LIST);
+    expect(control(ValueType.REFERENCE, ValueKind.LIST)).toBe(CELL_CONTROL.LIST);
   });
 });
 
@@ -578,7 +670,7 @@ describe('validateDraft', () => {
     it('should require a value when the operator takes one, an empty string counting as none', () => {
       for (const value of [null, '']) {
         const draft = persistedDraft();
-        draft.rows[0].cells['c-code'] = { value, parameters: null };
+        draft.rows[0].cells['c-code'] = { value, values: null, parameters: null };
 
         expect(issuesOf(draft)).toEqual([
           { code: DRAFT_ISSUE.VALUE_REQUIRED, columnId: 'c-code', rowId: 'r-1' },
@@ -589,7 +681,7 @@ describe('validateDraft', () => {
     it('should forbid a value when the operator takes none', () => {
       const draft = persistedDraft();
       draft.columns[1].operatorId = 'o-exists';
-      draft.rows[0].cells['c-state'] = { value: 'X', parameters: null };
+      draft.rows[0].cells['c-state'] = { value: 'X', values: null, parameters: null };
 
       expect(issuesOf(draft)).toEqual([
         { code: DRAFT_ISSUE.VALUE_FORBIDDEN, columnId: 'c-state', rowId: 'r-1' },
@@ -599,14 +691,14 @@ describe('validateDraft', () => {
     it('should accept a present cell with no value for an operator that takes none', () => {
       const draft = persistedDraft();
       draft.columns[1].operatorId = 'o-exists';
-      draft.rows[0].cells['c-state'] = { value: null, parameters: null };
+      draft.rows[0].cells['c-state'] = { value: null, values: null, parameters: null };
 
       expect(issuesOf(draft)).toEqual([]);
     });
 
     it('should reject a value outside the allowed values of its column', () => {
       const draft = persistedDraft();
-      draft.rows[0].cells['c-code'] = { value: 'Z-9', parameters: null };
+      draft.rows[0].cells['c-code'] = { value: 'Z-9', values: null, parameters: null };
 
       expect(issuesOf(draft)).toEqual([
         { code: DRAFT_ISSUE.VALUE_NOT_ALLOWED, columnId: 'c-code', rowId: 'r-1' },
@@ -625,7 +717,7 @@ describe('validateDraft', () => {
       });
 
       for (const value of ['abc', ' ', 'Infinity']) {
-        draft.rows[0].cells['c-amount'] = { value, parameters: null };
+        draft.rows[0].cells['c-amount'] = { value, values: null, parameters: null };
 
         expect(issuesOf(draft)).toContainEqual({
           code: DRAFT_ISSUE.VALUE_NOT_NUMBER,
@@ -635,7 +727,7 @@ describe('validateDraft', () => {
       }
 
       for (const value of ['5', '-2.5', '1e3']) {
-        draft.rows[0].cells['c-amount'] = { value, parameters: null };
+        draft.rows[0].cells['c-amount'] = { value, values: null, parameters: null };
 
         expect(issuesOf(draft)).toEqual([]);
       }
@@ -644,13 +736,105 @@ describe('validateDraft', () => {
     it('should reject a value over 255 characters and accept exactly 255', () => {
       const draft = persistedDraft();
       draft.columns[0].allowedValues = null;
-      draft.rows[0].cells['c-code'] = { value: 'x'.repeat(256), parameters: null };
+      draft.rows[0].cells['c-code'] = { value: 'x'.repeat(256), values: null, parameters: null };
 
       expect(codesOf(draft)).toEqual([DRAFT_ISSUE.VALUE_TOO_LONG]);
 
-      draft.rows[0].cells['c-code'] = { value: 'x'.repeat(255), parameters: null };
+      draft.rows[0].cells['c-code'] = { value: 'x'.repeat(255), values: null, parameters: null };
 
       expect(codesOf(draft)).toEqual([]);
+    });
+
+    it('should forbid values on an operator that takes none or a single value', () => {
+      for (const operatorId of ['o-exists', 'o-eq']) {
+        const draft = listDraft(['A-1']);
+        draft.columns[0].operatorId = operatorId;
+        // A `SINGLE` cell also carries its value, so the only thing wrong is the list beside it.
+        draft.rows[0].cells['c-list'].value = operatorId === 'o-eq' ? 'A-1' : null;
+
+        expect(issuesOf(draft)).toEqual([
+          { code: DRAFT_ISSUE.VALUE_FORBIDDEN, columnId: 'c-list', rowId: 'r-1' },
+        ]);
+      }
+    });
+
+    it('should accept an empty values list for the operators that take no list', () => {
+      const draft = listDraft([]);
+      draft.columns[0].operatorId = 'o-eq';
+      draft.rows[0].cells['c-list'] = { value: 'A-1', values: [], parameters: null };
+
+      expect(issuesOf(draft)).toEqual([]);
+    });
+
+    it('should forbid a single value on an operator that takes a list', () => {
+      const draft = listDraft(['A-1']);
+      draft.rows[0].cells['c-list'] = { value: 'A-1', values: ['A-1'], parameters: null };
+
+      expect(issuesOf(draft)).toEqual([
+        { code: DRAFT_ISSUE.VALUE_FORBIDDEN, columnId: 'c-list', rowId: 'r-1' },
+      ]);
+    });
+
+    describe('list cells', () => {
+      const listIssues = (draft: DefinitionDraft) => issuesOf(draft);
+
+      it('should accept a list with one element or more', () => {
+        expect(listIssues(listDraft(['A-1']))).toEqual([]);
+        expect(listIssues(listDraft(['A-1', 'B-2', 'C-3']))).toEqual([]);
+      });
+
+      it('should require at least one element, an absent list and an empty one both counting', () => {
+        for (const values of [null, []]) {
+          expect(listIssues(listDraft(values))).toEqual([
+            { code: DRAFT_ISSUE.VALUES_REQUIRED, columnId: 'c-list', rowId: 'r-1' },
+          ]);
+        }
+      });
+
+      it('should reject an empty element inside a non-empty list', () => {
+        expect(listIssues(listDraft(['A-1', '']))).toEqual([
+          { code: DRAFT_ISSUE.VALUE_BLANK, columnId: 'c-list', rowId: 'r-1' },
+        ]);
+      });
+
+      it('should judge each element with the checks of a single value', () => {
+        expect(codesOf(listDraft(['A-1', 'x'.repeat(256)]))).toEqual([DRAFT_ISSUE.VALUE_TOO_LONG]);
+        expect(codesOf(listDraft(['x'.repeat(255)]))).toEqual([]);
+      });
+
+      it('should reject an element that is not a number for a NUMBER field', () => {
+        const draft = listDraft(['1', '2.5']);
+        draft.columns[0].fieldId = 'f-amount';
+
+        expect(codesOf(draft)).toEqual([]);
+
+        draft.rows[0].cells['c-list'] = { value: null, values: ['1', 'abc'], parameters: null };
+
+        expect(issuesOf(draft)).toEqual([
+          { code: DRAFT_ISSUE.VALUE_NOT_NUMBER, columnId: 'c-list', rowId: 'r-1' },
+        ]);
+      });
+
+      it('should reject an element outside the allowed values of its column', () => {
+        const draft = listDraft(['A-1', 'B-2']);
+        draft.columns[0].allowedValues = ['A-1', 'B-2'];
+
+        expect(codesOf(draft)).toEqual([]);
+
+        draft.rows[0].cells['c-list'] = { value: null, values: ['A-1', 'Z-9'], parameters: null };
+
+        expect(issuesOf(draft)).toEqual([
+          { code: DRAFT_ISSUE.VALUE_NOT_ALLOWED, columnId: 'c-list', rowId: 'r-1' },
+        ]);
+      });
+
+      it('should still refuse allowed values on an OPTIONS list, whose codes the server resolves', () => {
+        const draft = listDraft(['OPEN', 'GONE']);
+        draft.columns[0].fieldId = 'f-state';
+        draft.columns[0].allowedValues = ['OTHER'];
+
+        expect(codesOf(draft)).toEqual([DRAFT_ISSUE.ALLOWED_VALUES_FORBIDDEN]);
+      });
     });
 
     it('should accept a row with no cells, since an absent cell means any value', () => {
@@ -678,7 +862,13 @@ describe('validateDraft', () => {
           allowedValues: null,
         },
       ];
-      draft.rows = [{ id: 'r-1', isActive: true, cells: { 'c-act': { value: null, parameters } } }];
+      draft.rows = [
+        {
+          id: 'r-1',
+          isActive: true,
+          cells: { 'c-act': { value: null, values: null, parameters } },
+        },
+      ];
       return draft;
     }
 
@@ -759,7 +949,7 @@ describe('validateDraft', () => {
     const draft = persistedDraft();
     draft.name = '';
     draft.columns[1].operatorId = null;
-    draft.rows[1].cells['c-code'] = { value: 'Z-9', parameters: null };
+    draft.rows[1].cells['c-code'] = { value: 'Z-9', values: null, parameters: null };
 
     expect(codesOf(draft)).toEqual([
       DRAFT_ISSUE.NAME_INVALID,
@@ -812,12 +1002,12 @@ describe('cellDisplayText', () => {
     const draft = persistedDraft();
     const state = columnOf(draft, 'c-state');
 
-    expect(cellDisplayText({ value: 'OPEN', parameters: null }, state, catalog, labelOf)).toBe(
-      'Open',
-    );
-    expect(cellDisplayText({ value: 'GONE', parameters: null }, state, catalog, labelOf)).toBe(
-      'GONE',
-    );
+    expect(
+      cellDisplayText({ value: 'OPEN', values: null, parameters: null }, state, catalog, labelOf),
+    ).toBe('Open');
+    expect(
+      cellDisplayText({ value: 'GONE', values: null, parameters: null }, state, catalog, labelOf),
+    ).toBe('GONE');
   });
 
   it('should mark a present cell of an operator without value', () => {
@@ -826,7 +1016,7 @@ describe('cellDisplayText', () => {
 
     expect(
       cellDisplayText(
-        { value: null, parameters: null },
+        { value: null, values: null, parameters: null },
         columnOf(draft, 'c-state'),
         catalog,
         labelOf,
@@ -873,7 +1063,7 @@ describe('cellDisplayText', () => {
 
     expect(
       cellDisplayText(
-        { value: null, parameters: { recipients: ['a@b.com', 'c@d.com'] } },
+        { value: null, values: null, parameters: { recipients: ['a@b.com', 'c@d.com'] } },
         draft.columns[0],
         catalog,
         labelOf,
@@ -881,7 +1071,7 @@ describe('cellDisplayText', () => {
     ).toBe('Recipients: a@b.com, c@d.com');
     expect(
       cellDisplayText(
-        { value: null, parameters: { partnerCode: 'P-1' } },
+        { value: null, values: null, parameters: { partnerCode: 'P-1' } },
         draft.columns[1],
         catalog,
         labelOf,
@@ -889,7 +1079,7 @@ describe('cellDisplayText', () => {
     ).toBe('Partner: Acme Ltd');
     expect(
       cellDisplayText(
-        { value: null, parameters: { days: 2, text: 'hi' } },
+        { value: null, values: null, parameters: { days: 2, text: 'hi' } },
         draft.columns[2],
         catalog,
         labelOf,
@@ -905,9 +1095,43 @@ describe('cellDisplayText', () => {
       actionTypeId: 'a-fail',
     };
 
-    expect(cellDisplayText({ value: null, parameters: null }, failColumn, catalog, labelOf)).toBe(
-      '✓',
-    );
+    expect(
+      cellDisplayText(
+        { value: null, values: null, parameters: null },
+        failColumn,
+        catalog,
+        labelOf,
+      ),
+    ).toBe('✓');
+  });
+});
+
+describe('cellDisplayText of a list cell', () => {
+  const labels: Record<string, string> = { OPEN: 'Open', 'P-1': 'Acme Ltd' };
+  const labelOf = (code: string) => labels[code];
+  const display = (draft: DefinitionDraft) =>
+    cellDisplayText(draft.rows[0].cells['c-list'], draft.columns[0], catalog, labelOf);
+
+  it('should join the elements of a TEXT list', () => {
+    expect(display(listDraft(['A-1', 'B-2']))).toBe('A-1, B-2');
+  });
+
+  it('should show each element of an OPTIONS list through its label, keeping an unknown code', () => {
+    const draft = listDraft(['OPEN', 'GONE']);
+    draft.columns[0].fieldId = 'f-state';
+
+    expect(display(draft)).toBe('Open, GONE');
+  });
+
+  it('should show each element of a REFERENCE list through its label', () => {
+    const draft = listDraft(['P-1']);
+    draft.columns[0].fieldId = 'f-partner';
+
+    expect(display(draft)).toBe('Acme Ltd');
+  });
+
+  it('should show nothing for a list cell with no elements', () => {
+    expect(display(listDraft([]))).toBe('');
   });
 });
 
@@ -947,16 +1171,20 @@ describe('columnLabel', () => {
 
 describe('canRestrictValues', () => {
   it('should allow a restriction for a free-value field compared to a value', () => {
-    expect(canRestrictValues(ValueType.TEXT, true)).toBe(true);
-    expect(canRestrictValues(ValueType.NUMBER, true)).toBe(true);
+    expect(canRestrictValues(ValueType.TEXT, ValueKind.SINGLE)).toBe(true);
+    expect(canRestrictValues(ValueType.NUMBER, ValueKind.SINGLE)).toBe(true);
+  });
+
+  it('should allow a restriction for a list operator, where it limits each element', () => {
+    expect(canRestrictValues(ValueType.TEXT, ValueKind.LIST)).toBe(true);
   });
 
   it('should refuse it for options and references, which already pick from a list', () => {
-    expect(canRestrictValues(ValueType.OPTIONS, true)).toBe(false);
-    expect(canRestrictValues(ValueType.REFERENCE, true)).toBe(false);
+    expect(canRestrictValues(ValueType.OPTIONS, ValueKind.SINGLE)).toBe(false);
+    expect(canRestrictValues(ValueType.REFERENCE, ValueKind.LIST)).toBe(false);
   });
 
   it('should refuse it when the operator takes no value', () => {
-    expect(canRestrictValues(ValueType.TEXT, false)).toBe(false);
+    expect(canRestrictValues(ValueType.TEXT, ValueKind.NONE)).toBe(false);
   });
 });

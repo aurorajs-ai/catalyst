@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-19 10:35'
-updated_date: '2026-10-19 10:40'
+updated_date: '2026-10-19 22:53'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -47,17 +47,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un campo declara en su registro que es de línea; el motor no lo deduce al ver un array, con tests
-- [ ] #2 Un campo de línea se evalúa en cada posición de forma aislada: basta una posición que cumpla la condición para que la condición se cumpla (por ejemplo, línea 1 NOT_IN [A, B, C] → la regla se cumple aunque las demás líneas estén bien), con tests
-- [ ] #3 Los operadores IN y NOT_IN comparan un valor escalar con una lista de valores declarada en la condición, en campos de cabecera y de línea, con tests
-- [ ] #4 La condición y la celda de la tabla de decisión guardan una lista de valores, y el editor de la tabla de decisión permite escribirla
-- [ ] #5 Las reglas y los campos existentes dan el mismo resultado que antes, con tests
+- [x] #1 Un campo declara en su registro que es de línea; el motor no lo deduce al ver un array, con tests
+- [x] #2 Un campo de línea se evalúa en cada posición de forma aislada: basta una posición que cumpla la condición para que la condición se cumpla (por ejemplo, línea 1 NOT_IN [A, B, C] → la regla se cumple aunque las demás líneas estén bien), con tests
+- [x] #3 Los operadores IN y NOT_IN comparan un valor escalar con una lista de valores declarada en la condición, en campos de cabecera y de línea, con tests
+- [x] #4 La condición y la celda de la tabla de decisión guardan una lista de valores, y el editor de la tabla de decisión permite escribirla
+- [x] #5 Las reglas y los campos existentes dan el mismo resultado que antes, con tests
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->

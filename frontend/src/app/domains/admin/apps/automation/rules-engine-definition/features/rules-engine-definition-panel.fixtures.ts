@@ -7,6 +7,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TranslocoTestingModule, type Translation } from '@jsverse/transloco';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
+  AutomationRulesEngineOperatorValueKindEnum as ValueKind,
   AutomationRulesEngineFieldValueTypeEnum as ValueType,
 } from '@src/src/app/aurora.types';
 import type { DocumentNode, OperationDefinitionNode } from 'graphql';
@@ -27,7 +28,9 @@ export const fields = [
   { id: 'f-other', entityId: 'e-2', code: 'OTHER', label: 'Other', valueType: ValueType.TEXT },
 ];
 
-export const operators = [{ id: 'o-eq', code: 'EQUALS', label: 'equals', requiresValue: true }];
+export const operators = [
+  { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
+];
 
 export const actionTypes = [
   {

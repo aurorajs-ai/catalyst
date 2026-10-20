@@ -2,9 +2,11 @@ import {
   AutomationRulesEngineDefinitionColumnKindEnum,
   type AutomationSaveRulesEngineDefinitionInput,
 } from '@api/graphql.js';
-import type {
-  AutomationRulesEngineParameterType,
-  AutomationRulesEngineValueType,
+import {
+  AUTOMATION_RULES_ENGINE_VALUE_KIND,
+  type AutomationRulesEngineParameterType,
+  type AutomationRulesEngineValueKind,
+  type AutomationRulesEngineValueType,
 } from '@bridges/automation/rules-engine/index.js';
 import { assertAutomationRulesEngineCondition } from './automation-rules-engine-condition-guard.function.js';
 import { automationStateMachineBadRequest } from './automation-state-machine-bad-request.function.js';
@@ -30,7 +32,10 @@ export interface AutomationRulesEngineValidationCatalog {
     string,
     { id: string; entityId: string; code: string; valueType: AutomationRulesEngineValueType }
   >;
-  operators: ReadonlyMap<string, { id: string; code: string; requiresValue: boolean }>;
+  operators: ReadonlyMap<
+    string,
+    { id: string; code: string; valueKind: AutomationRulesEngineValueKind }
+  >;
   actionTypes: ReadonlyMap<
     string,
     {
@@ -131,7 +136,7 @@ function validateColumn(
   const allowedValues = column.allowedValues!;
   const takesFreeValue = field.valueType === 'TEXT' || field.valueType === 'NUMBER';
 
-  if (!operator.requiresValue || !takesFreeValue) {
+  if (operator.valueKind === AUTOMATION_RULES_ENGINE_VALUE_KIND.NONE || !takesFreeValue) {
     throw automationStateMachineBadRequest(
       'rulesEngineDefinitionAllowedValuesForbidden',
       `Column ${column.id} cannot declare allowed values: its operator takes no value or its field offers options`,
@@ -180,14 +185,38 @@ function validateConditionCell(
     fieldEntityId: field.entityId,
     operator,
     value: cell.value,
+    values: cell.values,
   });
 
-  const value = cell.value;
+  // A `LIST` cell is judged element by element, with the same checks and keys as a single value.
+  if (Array.isArray(cell.values) && cell.values.length) {
+    for (const value of cell.values) {
+      // An empty element is as absent as an empty single value, but only the guard may skip that one.
+      if (value === '') {
+        throw automationStateMachineBadRequest(
+          'rulesEngineDefinitionValueBlank',
+          `A value in the list of column ${column.id} is empty`,
+          { columnId: column.id },
+        );
+      }
 
-  if (value === undefined || value === null || value === '') {
+      validateConditionValue(value, column, field, pending);
+    }
+
     return;
   }
 
+  if (cell.value !== undefined && cell.value !== null && cell.value !== '') {
+    validateConditionValue(cell.value, column, field, pending);
+  }
+}
+
+function validateConditionValue(
+  value: string,
+  column: DesiredColumn,
+  field: { code: string; valueType: AutomationRulesEngineValueType },
+  pending: PendingOptionCheck[],
+): void {
   if (value.length > VALUE_MAX_LENGTH) {
     throw automationStateMachineBadRequest(
       'rulesEngineDefinitionValueTooLong',
@@ -237,7 +266,7 @@ function validateActionCell(
   catalog: AutomationRulesEngineValidationCatalog,
   pending: PendingOptionCheck[],
 ): void {
-  if (isPresent(cell.value)) {
+  if (isPresent(cell.value) || isPresent(cell.values)) {
     throw automationStateMachineBadRequest(
       'rulesEngineDefinitionCellKindMismatch',
       `The cell of row ${rowId} in action column ${column.id} carries a value`,
@@ -343,6 +372,8 @@ function validateActionCell(
  * "Columns and cells are validated before any write"). Everything that needs no lookup runs first;
  * the options resolvers, which reach the consumer's data, are asked only once the payload is
  * otherwise sound. The first rejection is thrown as a translated 400.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-022
  */
 export async function automationRulesEngineValidateDefinition(
   desired: AutomationSaveRulesEngineDefinitionInput,

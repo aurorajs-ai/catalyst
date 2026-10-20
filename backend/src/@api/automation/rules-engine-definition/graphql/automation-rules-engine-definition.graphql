@@ -107,6 +107,7 @@ The value of one row in one column: value for a condition column, parameters for
 input AutomationSaveRulesEngineDefinitionCellInput {
   columnId: ID!
   value: GraphQLString
+  values: [GraphQLString!]
   parameters: JSON
 }
 

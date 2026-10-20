@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-operator.aurora.yaml
  */
+import { AutomationRulesEngineOperatorValueKindEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class AutomationRulesEngineOperatorDto {
@@ -34,11 +35,11 @@ export class AutomationRulesEngineOperatorDto {
   label: string;
 
   @ApiProperty({
-    type: Boolean,
+    enum: AutomationRulesEngineOperatorValueKindEnum,
     description:
-      'True when the operator compares the fact against a condition value (EQUALS), false when it takes none (EXISTS). The condition create and update-by-id handlers read it to require or forbid the value. readOnly: only the registration writes it, so no client can change what an operator takes.',
+      'What the operator takes as comparison operand: NONE (no value, EXISTS), SINGLE (one value, EQUALS) or LIST (a list of values, IN). The condition create and update-by-id handlers read it to require or forbid the value or the values. readOnly: only the registration writes it, so no client can change what an operator takes. The column default SINGLE exists only so the migration can add the column to existing rows; the backfill and every registration overwrite it.',
   })
-  requiresValue: boolean;
+  valueKind: AutomationRulesEngineOperatorValueKindEnum;
 
   @ApiProperty({
     type: String,

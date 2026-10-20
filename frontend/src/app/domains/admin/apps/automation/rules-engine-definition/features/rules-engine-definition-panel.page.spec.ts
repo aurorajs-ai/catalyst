@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { CurrentAccountService } from '@aurora';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
+  AutomationRulesEngineOperatorValueKindEnum as ValueKind,
   AutomationRulesEngineFieldValueTypeEnum as ValueType,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
@@ -376,6 +377,57 @@ describe('RulesEngineDefinitionPanelPage (list)', () => {
       await settle(fixture);
 
       expect(rowTexts(fixture, 0).join(' ')).toContain('Partner One');
+    });
+
+    it('resolves every element of a list cell in the same call as the single values', async () => {
+      const inOperator = { id: 'o-in', code: 'IN', label: 'is one of', valueKind: ValueKind.LIST };
+      const definition = partnerDefinition();
+
+      definition.columns[0].operatorId = 'o-in';
+      definition.rows = [
+        {
+          id: 'p-1',
+          sort: 0,
+          isActive: true,
+          cells: [
+            {
+              id: 'a',
+              columnId: 'c-partner',
+              value: null,
+              values: ['P-1', 'P-2'],
+              parameters: null,
+            },
+          ],
+        },
+      ] as unknown as typeof definition.rows;
+
+      const { fixture, backend } = await setup({
+        overrides: {
+          AutomationGetRulesEngineFields: () => of({ data: { objects: [partnerField] } }),
+          AutomationGetRulesEngineOperators: () => of({ data: { objects: [inOperator] } }),
+          AutomationGetRulesEngineDefinitionsForPanel: () =>
+            of({ data: { objects: [definition] } }),
+          AutomationGetOptionsRulesEngineEntity: () =>
+            of({
+              data: {
+                automationGetOptionsRulesEngineEntity: [
+                  { code: 'P-1', label: 'Partner One' },
+                  { code: 'P-2', label: 'Partner Two' },
+                ],
+              },
+            }),
+        },
+      });
+
+      const calls = backend.callsOf('AutomationGetOptionsRulesEngineEntity');
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0].variables.payload).toEqual({
+        entityId: 'e-1',
+        fieldCode: 'PARTNER',
+        codes: ['P-1', 'P-2'],
+      });
+      expect(rowTexts(fixture, 0).join(' | ')).toContain('Partner One, Partner Two');
     });
 
     it('keeps each column its own label when two fields store the same code', async () => {
