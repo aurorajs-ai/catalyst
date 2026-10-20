@@ -51,6 +51,7 @@ import {
   buildReadStateScript,
   buildReportsRoleArgv,
   buildScramVerifier,
+  isDatabaseStarting,
   parseApplyResult,
   parseRoleState,
   passwordMatches,
@@ -113,11 +114,12 @@ interface Run {
   token: string;
 }
 
-/** The first `ERROR:` line of psql's stderr (else the first line), then truncated. */
+/** The line of psql's stderr that carries the error (`ERROR:`, `FATAL:` or `psql: error:`), else the first non-empty one, truncated. */
 function firstError(stderr: string): string {
-  const lines = stderr.trim().split('\n');
+  const lines = stderr.split('\n').filter((line) => line.trim() !== '');
+  const carrier = lines.find((line) => /ERROR:|FATAL:|psql: error:/.test(line)) ?? lines[0] ?? '';
 
-  return (lines.find((line) => line.startsWith('ERROR:')) ?? lines[0]).slice(0, STDERR_LIMIT);
+  return carrier.trim().slice(0, STDERR_LIMIT);
 }
 
 function tail(text: string): string {
@@ -474,7 +476,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       );
 
     let state = await this.privileged(run, argv, buildReadStateScript(role));
-    for (let attempt = 1; state.exitCode !== 0 && attempt < ROLE_ATTEMPTS; attempt++) {
+    for (let attempt = 1; state.exitCode !== 0 && isDatabaseStarting(state.stderr) && attempt < ROLE_ATTEMPTS; attempt++) {
       await this.sleep(ROLE_RETRY_DELAY_MS);
       state = await this.privileged(run, argv, buildReadStateScript(role));
     }

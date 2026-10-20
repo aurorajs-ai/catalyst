@@ -13,7 +13,7 @@ import {
 } from '../../src/deploy/domain/reports-role.js';
 
 const FILE = 'backend/.env.prod.enc';
-const MAIN = { host: 'pguuid', port: '5432', schema: 'prod_db' };
+const MAIN = { port: '5432', schema: 'prod_db' };
 const PASSWORD = String.raw`p'a\ss$catalyst$word`;
 
 function scram(password: string, iterations = 4096, salt = Buffer.from('0123456789abcdef')): string {
@@ -124,8 +124,14 @@ describe('readReportsRoleDeclaration', () => {
 });
 
 describe('readReportsRoleDeclaration, other database', () => {
+  it('fails on any declared REPORTS_DATABASE_HOST, since provision derives the host from its own resource', () => {
+    expect(() => declare({ REPORTS_DATABASE_HOST: 'any-host' })).to.throw(
+      /REPORTS_DATABASE_HOST must not be declared[\s\S]*derives[\s\S]*by hand[\s\S]*REPORTS_DATABASE_USER/,
+    );
+    expect(() => declare({ REPORTS_DATABASE_HOST: 'any-host' })).to.not.throw(/any-host/);
+  });
+
   for (const [key, other] of [
-    ['REPORTS_DATABASE_HOST', 'other-host'],
     ['REPORTS_DATABASE_PORT', '6543'],
     ['REPORTS_DATABASE_SCHEMA', 'other_db'],
   ]) {
@@ -137,11 +143,11 @@ describe('readReportsRoleDeclaration, other database', () => {
   it('passes when the values equal the main connection, or are absent', () => {
     expect(declare({})).to.deep.equal({ password: 'secret', user: 'reports_ro' });
     expect(
-      declare({ REPORTS_DATABASE_HOST: 'pguuid', REPORTS_DATABASE_PORT: '5432', REPORTS_DATABASE_SCHEMA: 'prod_db' }),
+      declare({ REPORTS_DATABASE_PORT: '5432', REPORTS_DATABASE_SCHEMA: 'prod_db' }),
     ).to.deep.equal({ password: 'secret', user: 'reports_ro' });
   });
 
-  it('treats an empty value as absent', () => {
+  it('treats an empty host as absent', () => {
     expect(declare({ REPORTS_DATABASE_HOST: '' })).to.not.equal(undefined);
   });
 });

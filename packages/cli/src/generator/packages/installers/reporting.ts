@@ -114,7 +114,8 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
     '   falls back to the main DATABASE_* connection. With the Coolify provider, `catalyst provision`',
     '   creates that role (CONNECT, USAGE and SELECT on public, plus default SELECT on future tables)',
     '   when the environment file declares both REPORTS_DATABASE_USER and REPORTS_DATABASE_PASSWORD',
-    '   and the environment has a `back.database`. Any other database: create the role yourself.',
+    '   and the environment has a `back.database`; then REPORTS_DATABASE_HOST must not be declared and',
+    '   PORT / SCHEMA, if declared, must equal the main ones. Any other database: create the role yourself.',
   ];
   return renderBanner(lines);
 }

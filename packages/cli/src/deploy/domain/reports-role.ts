@@ -10,6 +10,7 @@ import { createHash, createHmac, pbkdf2Sync, randomBytes, timingSafeEqual } from
  */
 
 const USER_KEY = 'REPORTS_DATABASE_USER';
+const HOST_KEY = 'REPORTS_DATABASE_HOST';
 const PASSWORD_KEY = 'REPORTS_DATABASE_PASSWORD';
 const PRINTABLE_ASCII = /^[\u0020-\u007E]+$/;
 const SCRAM_ITERATIONS = 4096;
@@ -19,15 +20,13 @@ const VERIFIER_MARKER = 'REPORTS_ROLE_VERIFIER=';
 const RESULT_LINE = /^REPORTS_ROLE=(created|aligned|unchanged)$/m;
 const SCRAM_VERIFIER = /^SCRAM-SHA-256\$(\d+):([^$:]+)\$([^$:]+):([^$:]+)$/;
 
-/** The main connection's values the reporting pool may restate; the host is unknown until the resource exists. */
+/** The main connection's values the reporting pool may restate (the host is derived from the resource, so it is never restated). */
 export interface MainConnection {
-  host?: string;
   port: string;
   schema: string;
 }
 
 const POOL_LOCATION_KEYS = [
-  { key: 'REPORTS_DATABASE_HOST', main: 'host' },
   { key: 'REPORTS_DATABASE_PORT', main: 'port' },
   { key: 'REPORTS_DATABASE_SCHEMA', main: 'schema' },
 ] as const;
@@ -94,6 +93,12 @@ export function readReportsRoleDeclaration(options: {
     );
   }
 
+  if ((options.decrypted[HOST_KEY] ?? '') !== '') {
+    throw new Error(
+      `${HOST_KEY} must not be declared in ${options.file} while provision manages the role: provision derives the reporting host from the PostgreSQL resource it manages. If the reports role lives in another database, create it there by hand and remove ${USER_KEY} and ${PASSWORD_KEY} from the file.`,
+    );
+  }
+
   for (const { key, main } of POOL_LOCATION_KEYS) {
     const declared = options.decrypted[key] ?? '';
     if (declared !== '' && declared !== options.main[main]) {
@@ -117,6 +122,13 @@ export function buildReportsRoleArgv(options: { container: string; database: str
     'psql', '-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1',
     `--username=${options.user}`, `--dbname=${options.database}`,
   ];
+}
+
+/** Stderr signs that the database container is still coming up, the only failures worth waiting for. */
+const NOT_READY = /No such container|is not running|is restarting|database system is (?:starting up|shutting down)|connection refused|No such file or directory/i;
+
+export function isDatabaseStarting(stderr: string): boolean {
+  return NOT_READY.test(stderr);
 }
 
 /** Prints whether the role exists and its stored password verifier (never the password). */
@@ -147,6 +159,17 @@ export function parseRoleState(stdout: string): RoleState {
   return { exists: true, verifier: verifier || undefined };
 }
 
+/** The two keys a SCRAM-SHA-256 verifier stores, derived from the password, salt and iteration count. */
+function scramKeys(password: string, salt: Buffer, iterations: number): { serverKey: Buffer; storedKey: Buffer } {
+  const salted = pbkdf2Sync(password, salt, iterations, 32, 'sha256');
+  const clientKey = createHmac('sha256', salted).update('Client Key').digest();
+
+  return {
+    serverKey: createHmac('sha256', salted).update('Server Key').digest(),
+    storedKey: createHash('sha256').update(clientKey).digest(),
+  };
+}
+
 /**
  * Whether the stored verifier is the one `password` produces, so an unchanged password is not
  * rewritten (and not reported). SCRAM-SHA-256 and md5 are the two formats PostgreSQL stores.
@@ -160,9 +183,7 @@ export function passwordMatches(verifier: string | undefined, password: string, 
   const scram = SCRAM_VERIFIER.exec(verifier);
   if (scram) {
     const [, iterations, salt, storedKey] = scram;
-    const salted = pbkdf2Sync(password, Buffer.from(salt, 'base64'), Number(iterations), 32, 'sha256');
-    const clientKey = createHmac('sha256', salted).update('Client Key').digest();
-    const computed = createHash('sha256').update(clientKey).digest();
+    const computed = scramKeys(password, Buffer.from(salt, 'base64'), Number(iterations)).storedKey;
     const stored = Buffer.from(storedKey, 'base64');
 
     return stored.length === computed.length && timingSafeEqual(stored, computed);
@@ -180,10 +201,7 @@ export function passwordMatches(verifier: string | undefined, password: string, 
  * a pre-hashed verifier as is, so the plaintext password never leaves this process.
  */
 export function buildScramVerifier(password: string, salt: Buffer = randomBytes(16)): string {
-  const salted = pbkdf2Sync(password, salt, SCRAM_ITERATIONS, 32, 'sha256');
-  const clientKey = createHmac('sha256', salted).update('Client Key').digest();
-  const storedKey = createHash('sha256').update(clientKey).digest();
-  const serverKey = createHmac('sha256', salted).update('Server Key').digest();
+  const { serverKey, storedKey } = scramKeys(password, salt, SCRAM_ITERATIONS);
 
   return `SCRAM-SHA-256$${SCRAM_ITERATIONS}:${salt.toString('base64')}$${storedKey.toString('base64')}:${serverKey.toString('base64')}`;
 }
