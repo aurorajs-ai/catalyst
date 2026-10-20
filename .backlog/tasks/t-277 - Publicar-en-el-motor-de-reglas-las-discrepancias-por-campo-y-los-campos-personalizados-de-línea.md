@@ -3,10 +3,10 @@ id: T-277
 title: >-
   Publicar en el motor de reglas las discrepancias por campo y los campos
   personalizados de línea
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-20 12:10'
+updated_date: '2026-10-20 12:16'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -135,5 +135,10 @@ Corrección del 2026-10-20: T-277 se fusionó (PR #486) antes de que llegara T-2
 created: 2026-10-20 12:10
 ---
 2026-10-20: quitada la dependencia de T-298, que estaba invertida. T-298 (criterio #4) migra al tipo BOOLEAN las discrepancias que publica esta tarea, así que es T-298 quien necesita a T-277, no al revés. T-277 ya está fusionada (PR #486).
+---
+
+created: 2026-10-20 12:16
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
