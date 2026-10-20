@@ -42,6 +42,13 @@ export class AutomationRulesEngineOperatorDto {
   valueKind: AutomationRulesEngineOperatorValueKindEnum;
 
   @ApiProperty({
+    type: Array,
+    description:
+      "The field value types the operator accepts (TEXT, NUMBER, OPTIONS, REFERENCE, BOOLEAN). The save of a definition rejects a condition column whose operator does not list its field's type, and the admin panel offers only the operators that list it. Owned by the code: the registration declares it (required, never inferred) and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default (the four non-boolean types) exists only so the migration can add the column to existing rows; every boot overwrites it with the declared list.",
+  })
+  valueTypes: string[];
+
+  @ApiProperty({
     type: String,
     description:
       'Timestamp when the operator was created. Automatically set by the system. Part of the audit trail.',

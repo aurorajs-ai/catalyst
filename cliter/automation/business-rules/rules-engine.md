@@ -12,7 +12,7 @@ aggregates:
   - automation/rules-engine-mailbox
   - automation/rules-engine-destination-code
   - automation/rules-engine-destination-code-mailbox
-last_updated: 2026-10-18
+last_updated: 2026-10-20
 keywords:
   - motor de reglas
   - rules engine
@@ -1365,7 +1365,7 @@ Sin e2e: el fixture no declara ningún campo de línea (decisión D10 del cambio
 
 | Campo     | Valor                                                                                                |
 | --------- | ---------------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                             |
+| Estado    | `derogated`                                                                                             |
 | Severidad | `blocking`                                                                                           |
 | Origen    | `openspec/changes/archive/2026-10-20-add-rules-engine-line-fields-and-list-operators/proposal.md`    |
 | Efecto en | automation/rules-engine-entity, -field, -action-type, -operator                                      |
@@ -1492,6 +1492,9 @@ Además: una declaración inválida (incluido un operador sin `valueKind` o con 
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-021 — Una definición (tabla de decisión) genera una regla por fila al guardarse; una celda de condición vacía no genera condición y una presente pasa a su condición su `value` o su `values`; las reglas, condiciones y acciones solo se escriben desde su definición.
 
 | Campo     | Valor                                                                                                |
@@ -1592,7 +1595,7 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-012**; todo lo que esa regla fijaba sig
 
 | Campo     | Valor                                                                                                |
 | --------- | ---------------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                             |
+| Estado    | `derogated`                                                                                             |
 | Severidad | `blocking`                                                                                           |
 | Origen    | `openspec/changes/archive/2026-10-20-add-rules-engine-line-fields-and-list-operators/proposal.md`    |
 | Efecto en | automation/rules-engine-definition, -definition-column, -definition-cell                             |
@@ -1697,6 +1700,9 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-015**; todo lo que esa regla fijaba sig
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-023 — Una condición solo usa campos de la entidad de su regla y lleva `value`, `values` o ninguno según el `valueKind` de su operador; una acción solo usa tipos de acción de la entidad de su regla.
 
 | Campo     | Valor                                                                                                |
@@ -1779,3 +1785,345 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-017**; el invariante de campo y de tipo
 **Severidad `blocking`**: una condición sobre un campo de otra entidad o una acción de otro tipo se guardaría sin que ninguna clave foránea lo impida y fallaría después en cada evaluación; un operando mal formado cambia el significado de la condición (un `IN` sin lista nunca casaría y su `NOT_IN` casaría siempre).
 
 **Diferencias título vs. código**: la regla se impone en los handlers de create y en el guardado, no en la base de datos; el registro del catálogo y cualquier escritura directa por servicios no pasan por ellos. Los casos 9 (cadena enviada como `values`), 12 y 13 salen del código: el 9 lo cubre solo el test de la validación (`:431`), el 12 y el 13 no tienen test propio.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-024 — Sustituye a BR-AUTOMATION-RULES-ENGINE-020: El registro asegura en cada arranque el catálogo del motor: crea lo que falta y nunca borra; el identificador se fija al crear, la etiqueta es del cliente y los metadatos que declara el código (`valueType` e `isLine` del campo, `parameters` del tipo de acción, `valueKind` y `valueTypes` del operador) son del código y el registro los reescribe.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/proposal.md (Backlog T-298); sustituye a BR-AUTOMATION-RULES-ENGINE-020 |
+| Efecto en | automation/rules-engine-entity, -field, -action-type, -operator |
+
+### Enunciado
+
+Sucesora de **BR-AUTOMATION-RULES-ENGINE-020**; todo lo que esa regla fijaba sigue vigente y cambia el alcance de los metadatos del código: ahora también lo son los `valueTypes` del operador (los tipos de valor de campo que acepta), y `BOOLEAN` es un tipo de valor de campo declarable. El registro asegura en cada arranque las filas del catálogo (`rules-engine-entity`, `-field`, `-action-type`, `-operator`): crea las que faltan y nunca borra ninguna. El identificador (`entityType`, `code`) se fija al crear. La etiqueta es del cliente y el registro nunca la pisa. Los metadatos que declara el código (`valueType` e `isLine` del campo, `parameters` del tipo de acción, `valueKind` y `valueTypes` del operador) son del código: el registro los reescribe cuando la declaración cambia y el cliente no puede editarlos.
+
+Además: una declaración inválida (incluido un operador sin `valueKind` válido o sin una lista `valueTypes` no vacía de tipos conocidos, un campo `BOOLEAN` con resolutor de opciones o un parámetro de acción de tipo `BOOLEAN`) o un segundo registro de la misma entidad u operador en el mismo proceso falla el arranque antes de escribir; y el cliente no puede crear ni eliminar filas del catálogo, porque esas operaciones no existen en la API.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Primer arranque de una entidad | En UNA transacción se crean la entidad, sus campos (con `valueType` e `isLine`, `false` si no lo declaran) y sus tipos de acción (con sus `parameters`, `NULL` si no declaran), más `MOVE_TO_STATE` con sus parámetros si enlaza `stateMachine` |
+| 2 | Arranque posterior, todo lo declarado existe y los metadatos coinciden | No escribe nada (un `isLine` no declarado frente a un `false` guardado coincide) |
+| 3 | El `valueType` declarado de un campo difiere del guardado (por ejemplo, un campo guardado como `TEXT` que ahora declara `BOOLEAN`) | Actualiza esa fila con solo `{ id, valueType }`; nada más |
+| 4 | El `isLine` declarado de un campo difiere del guardado (pasa a `true`, o un campo guardado como de línea deja de declararlo) | Actualiza esa fila con solo `{ id, isLine }`; nunca la etiqueta |
+| 5 | Los `parameters` declarados de un tipo de acción difieren de los guardados, o ya no declara ninguno | Actualiza con solo `{ id, parameters }`; sin parámetros declarados los reescribe a `NULL` |
+| 6 | `MOVE_TO_STATE` guardado sin sus parámetros / con ellos | Se reescriben sus `parameters` / no se escribe nada |
+| 7 | Operador inexistente | Se crea con su `valueKind` y su `valueTypes`; se rellena el registro en memoria |
+| 8 | Operador existente con un `valueKind` distinto del declarado | Se actualiza con solo `{ id, valueKind }`; se rellena el registro en memoria |
+| 9 | Operador existente con unos `valueTypes` distintos de los declarados | Se actualiza con solo `{ id, valueTypes }`; nunca la etiqueta; se rellena el registro en memoria |
+| 10 | Operador existente con `valueKind` y `valueTypes` distintos de los declarados | Una sola actualización con `{ id, valueKind, valueTypes }` |
+| 11 | Operador existente con el mismo `valueKind` y los mismos `valueTypes` | No se escribe nada; se rellena el registro en memoria |
+| 12 | La etiqueta guardada de una entidad, un campo, un tipo de acción o un operador difiere de la declarada (el cliente la editó) | Se conserva: la etiqueta nunca entra en la diferencia |
+| 13 | El consumidor añade un campo o una acción | Se crea solo lo que falta, bajo la entidad existente |
+| 14 | El consumidor deja de declarar un campo o acción | La fila permanece, sin tocar y con sus últimos metadatos (ver BR-005) |
+| 15 | Localización de lo existente | La entidad por `entityType`; campos y tipos de acción por `code` dentro de esa entidad; un código nuevo es una fila nueva |
+| 16 | Las escrituras de metadatos de campos y tipos de acción, y las creaciones | Van en la misma transacción y con el mismo manejador; el registro de un operador no usa transacción (es una sola fila) |
+| 17 | Declaración con `entityType`, código de campo, de acción o de parámetro vacío o en blanco | `Error` plano `Invalid rules engine declaration for "<entityType>": ...`; nada escrito |
+| 18 | Declaración con código de campo, de acción o de parámetro (dentro de su acción) duplicado | Mismo `Error`; nada escrito |
+| 19 | Acción del consumidor con el código reservado `MOVE_TO_STATE` | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachine`) |
+| 20 | Campo o parámetro con tipo ausente o desconocido, u opciones incoherentes con el tipo (solo `OPTIONS` y `REFERENCE` llevan resolutor de opciones; `BOOLEAN` no) | Mismo `Error`; nada escrito. `isLine` no tiene validación: un campo de línea puede ser de cualquier tipo y sigue exigiendo resolutor de opciones si es `OPTIONS` o `REFERENCE` |
+| 21 | Campo `BOOLEAN` sin resolutor de opciones, también de línea | Se acepta: `BOOLEAN` no lleva opciones |
+| 22 | Campo `BOOLEAN` con resolutor de opciones | Mismo `Error` nombrando la entidad y el campo; nada escrito |
+| 23 | Parámetro de acción de tipo `BOOLEAN` | Mismo `Error` nombrando entidad, acción y parámetro; nada escrito: `BOOLEAN` es solo un tipo de campo |
+| 24 | Operador con código vacío, con `valueKind` ausente o desconocido (distinto de `NONE`, `SINGLE`, `LIST`), o con `valueTypes` ausente, que no es una lista, vacía o con un tipo desconocido | `Error` plano `Invalid rules engine operator declaration: ...` antes de escribir |
+| 25 | Operador con `valueTypes` que lista los cinco tipos, `BOOLEAN` incluido | Se acepta |
+| 26 | Segundo registro de la misma `entityType` o del mismo código de operador en el proceso | `Error` antes de escribir; el primero se conserva |
+| 27 | Los seis operadores propios | Se inscriben por el mismo puerto que un consumidor, cada uno con su `valueKind` y su `valueTypes`: `EXISTS`, `NOT_EXISTS`, `IN` y `NOT_IN` declaran `TEXT`, `NUMBER`, `OPTIONS` y `REFERENCE`; `EQUALS` y `NOT_EQUALS` esos cuatro y `BOOLEAN` |
+| 28 | Fallo de escritura del catálogo de una entidad | La transacción se revierte y el registro en memoria no se rellena |
+| 29 | Cliente: crear o eliminar en entidad, campo, operador o tipo de acción (GraphQL y REST) | La operación no existe (`create` excluido en capas `api` y `ui`; `delete` y `deleteById` excluidos; GraphQL responde `Cannot query field`, REST 404) |
+| 30 | Cliente: editar la etiqueta (`updateById`) | Procede; `entityType`, `code` y `entityId` son `createOnly` |
+| 31 | Cliente: enviar `valueType`, `isLine`, `parameters`, `valueKind` o `valueTypes` en un `updateById` | Rechazado con error que nombra el campo (`readOnly`); la fila conserva lo que escribió el código |
+
+### Implementa
+
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:70` — `toStoredParameters`: lo que el catálogo guarda de un parámetro (sin su resolutor de opciones) y `null` si no hay.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:97` — `registerEntity`: valida (`:100`), comprueba duplicado en proceso (`:101`) y abre la transacción única (`:103`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:110` — busca la entidad por `entityType` y solo la crea si falta (`:117`); nunca la actualiza.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:125` — lee los campos existentes de ESA entidad por `code`; crea los que faltan con `valueType` (incluido `BOOLEAN`) e `isLine` (`:134-142`, `isLine ?? false` en `:141`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:149` — diferencia de campo: solo `valueType` e `isLine` (`:151-152`), la etiqueta ausente a propósito; actualiza solo si hay diferencia (`:157`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:162` — lee los tipos de acción existentes; añade `MOVE_TO_STATE` si la declaración trae `stateMachine` (`:174`); crea los que faltan (`:185`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:193` — diferencia de tipo de acción: solo `parameters`; actualiza solo si hay diferencia (`:198`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:204` — rellena el registro en memoria solo tras asegurar el catálogo.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:208` — `registerOperator`: valida (`:209`), comprueba duplicado (`:210`), busca la fila (`:216`), la crea si falta con su `valueKind` y su `valueTypes` (`:225-229`), o actualiza solo lo que difiere de `{ valueKind, valueTypes }` (`:232-243`, la etiqueta ausente), y rellena el registro (`:246`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.ts:42` — validación pura previa a cualquier escritura de la entidad: tipo de campo conocido (`:82`, con `VALUE_TYPES` en `:12`, `BOOLEAN` incluido), tipo de parámetro conocido (`:121`, con `PARAMETER_TYPES` en `:21`, sin `BOOLEAN` a propósito) y resolutor solo en `OPTIONS` y `REFERENCE` (`checkResolver`, `:55`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.ts:140` — validación del operador: `valueKind` ausente o desconocido (`:147`, con `VALUE_KINDS` en `:29`) y `valueTypes` ausente, no lista, vacío o con un tipo desconocido (`:153-165`).
+- `backend/src/@bridges/automation/rules-engine/ports/automation-rules-engine-declaration.dto.ts:10` — `AutomationRulesEngineValueType` con `BOOLEAN`; `:17` el tipo de parámetro lo excluye; `:114` `AUTOMATION_RULES_ENGINE_VALUE_KIND`; `:138` `valueTypes` obligatorio en la declaración del operador.
+- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.ts:18` — `assertEntityNotRegistered` / `assertOperatorNotRegistered` (`:24`) y registro en memoria por código.
+- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.ts:18` — `COMPARABLE_VALUE_TYPES` y los seis operadores propios (`:25-67`), cada uno con su `valueKind` y su `valueTypes` (`EQUALS` y `NOT_EQUALS` añaden `BOOLEAN`, `:44` y `:51`), inscritos por el mismo puerto que usaría un consumidor (`:83`).
+- `cliter/automation/rules-engine-entity.aurora.yaml:63`, `rules-engine-field.aurora.yaml:93`, `rules-engine-operator.aurora.yaml:88` y `rules-engine-action-type.aurora.yaml:79` — `excludedOperations`: `create`, `delete`, `deleteById` y demás; solo queda `updateById`.
+- `cliter/automation/rules-engine-entity.aurora.yaml:34`, `rules-engine-field.aurora.yaml:32` y `:49`, `rules-engine-action-type.aurora.yaml:32` y `:49`, `rules-engine-operator.aurora.yaml:33` — `createOnly`: identificadores fijados al crear.
+- `cliter/automation/rules-engine-field.aurora.yaml:67` (`valueType`, con `BOOLEAN` en `:65`) y `:74` (`isLine`), `rules-engine-action-type.aurora.yaml:61` (`parameters`), `rules-engine-operator.aurora.yaml:50` (`valueKind`) y `:65` (`valueTypes`) — `readOnly`: solo los escribe el registro.
+- `backend/src/database/migrations/drizzle/20261020110638_add-rules-engine-operator-value-types/migration.sql` — añade la columna `value_types` del operador (valor por defecto `TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE`, que el registro reescribe en el primer arranque).
+
+### Tests
+
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:151` — `'creates the entity, its fields and its action types in ONE transaction, all on the same handle'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:203` — `'creates a field with its isLine flag, false when undeclared'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:222` — `'stores the declared parameters without their resolvers'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:231` — `'adds the MOVE_TO_STATE action type only when the declaration binds a state machine'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:288` — `'writes nothing when every row already exists, and never updates a client-edited label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:305` — `'reads the existing fields and action types of THE found entity'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:318` — `'creates only the codes that are missing, under the existing entity'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:338` — `'keeps in the catalog a code the declaration no longer lists, creating nothing for it'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:372` — `'rewrites only the value type of a field whose declared type changed, never its label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:388` — `'rewrites only isLine of a field declared as a line field, never its label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:399` — `'rewrites isLine back to false when a stored line field is declared without the flag'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:412` — `'writes nothing when a stored line field is declared as a line field again'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:425` — `'rewrites only the parameters of an action type whose declaration changed, never its label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:443` — `'clears the stored parameters when the declaration no longer has any'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:454` — `'writes the metadata on the same transaction handle as the creates'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:477` — `'syncs the MOVE_TO_STATE parameters of a row stored without them'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:492` — `'writes nothing when MOVE_TO_STATE already holds its parameters'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:508` — `'writes nothing and registers nothing for an invalid declaration'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:519` — `'rejects a second registration of the same entityType before any write'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:530` — `'does not fill the registry when the catalog write fails'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:540` — `'ensures the operator row with its valueKind and valueTypes and fills the registry'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:559` — `'writes nothing when the row exists with the declared valueKind and valueTypes, but still fills the registry'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:575` — `'rewrites only the valueKind of an existing operator whose declaration changed, never its label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:593` — `'rewrites only the valueTypes of an existing operator whose declaration changed, never its label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:614` — `'rewrites valueKind and valueTypes together when both differ'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:638` — `'rejects an empty code and a second registration of the same code before any write'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:43` — `'accepts a line field, with or without options, and a field without isLine'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:98` — `'rejects a duplicated field code naming the entity and the code'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:125` — `'rejects a consumer action coded MOVE_TO_STATE, which the engine reserves'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:178` — `it.each` `'rejects a missing or unknown field value type (%j) naming the entity and the field'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:190` — `it.each` `'rejects a %s field without a resolver naming the entity and the field'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:303` — `'rejects a duplicated parameter code naming entity, action and code'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:357` — `it.each` `'accepts valueKind %s'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:363` — `it.each` `'rejects a missing or unknown valueKind (%j) naming the operator'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:372` — `'accepts every value type, BOOLEAN included'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:380` — `it.each` `'rejects a missing, non-array, empty or unknown valueTypes (%j) naming the operator'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:215` — `'accepts a BOOLEAN field without a resolver, also as a line field'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:231` — `'rejects a BOOLEAN field that declares a resolver naming the entity and the field'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:241` — `'rejects a BOOLEAN parameter naming entity, action and parameter'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.spec.ts:59` — `'rejects a second registration of the same entityType naming it, keeping the first'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.spec.ts:67` — `'rejects a second registration of the same operator code naming it, keeping the first'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:36` — `'registers exactly the six built-in operators through the registrar token, once each'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:50` — `'declares the value kind of each operator: none, a single value or a list'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:65` — `'declares the field value types each operator accepts: BOOLEAN only for EQUALS and NOT_EQUALS'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:855` — `'holds the fixture entity with its fields, its actions and MOVE_TO_STATE'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:864` — `'persists the declared value types of the fields and the typed parameters of the actions'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:896` — `'holds only what an entity declared, with MOVE_TO_STATE only when it opted in'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:910` — `'registers the six built-in operators through the same path with their value kinds'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:941` — `'re-registering on a later boot creates nothing, keeps a client label and keeps dropped codes'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1012` — `'syncs the code-owned metadata on reboot without touching a label or a dropped code'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1072` — `'writes nothing to the catalog on a reboot when the metadata is unchanged'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1138` — `'fails the boot for the same entity type registered twice in one process'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1144` — `'fails the boot naming the entity and the code, before any write, on a duplicate field code'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1166` — `'rejects a consumer action that uses the reserved MOVE_TO_STATE code'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1186` — `it.each` `'exposes no create or delete operation for the %s catalog over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1200` — `'rejects a client that sends a value type, a line flag, a value kind or parameters, and keeps what the code wrote'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1268` — `it.each` `'exposes no REST route to %s/%s'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-020** — derogada por esta regla: los metadatos del código no incluían los `valueTypes` del operador y un operador sin ellos no fallaba el arranque.
+- **BR-AUTOMATION-RULES-ENGINE-011** — derogada antes por 020: los metadatos del código no incluían `isLine` ni `valueKind` y el operador no sincronizaba.
+- **BR-AUTOMATION-RULES-ENGINE-005** — la consecuencia de conservar códigos que el código ya no declara.
+- **BR-AUTOMATION-RULES-ENGINE-018** — lo que el motor hace con `isLine` en la evaluación (lo lee de la declaración en memoria, no de la fila que este registro escribe).
+- **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de condiciones lee el `valueKind` que este registro guarda.
+- **BR-AUTOMATION-RULES-ENGINE-026** — el guardado de una definición lee los `valueTypes` que este registro guarda para rechazar un operador que no admite el tipo de su campo.
+- **BR-AUTOMATION-RULES-ENGINE-025** — los tipos de valor de campo (`BOOLEAN` incluido) y de parámetro que declara el código y contra los que el guardado juzga cada valor.
+- **BR-AUTOMATION-STATE-MACHINE-005** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
+- **BR-AUTOMATION-STATE-MACHINE-006** — mismo criterio: el cliente no crea ni elimina máquinas ni categorías.
+
+**Severidad `blocking`**: sobrescribir la etiqueta en cada arranque destruiría lo que edita el cliente; no reescribir los metadatos del código dejaría al cliente (y a la guarda de condiciones y al guardado de definiciones) ante un `valueKind`, unos `valueTypes`, un tipo de valor o unos parámetros que ya no existen; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
+
+**Diferencias título vs. código**: coincide. Matiz: el registro de un operador no usa transacción (es una sola fila). La inmutabilidad frente al cliente descansa en `excludedOperations`, `createOnly` y `readOnly` de las YAML, no en un guard escrito a mano. El e2e `:1012` reescribe en reinicio solo `valueType` y `parameters`; la sincronización de `isLine`, `valueKind` y `valueTypes` la cubren los tests unitarios del registrador. El rechazo de un `updateById` del cliente con `valueTypes` (caso 31) sale de su `readOnly` en la YAML: el e2e `:1200` ejercita `valueType`, `parameters`, `isLine` y `valueKind`, no `valueTypes`. Ningún test arranca sobre una fila de operador anterior a la migración que añade la columna.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-025 — Sustituye a BR-AUTOMATION-RULES-ENGINE-022: Los valores de condición, cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara el código antes de escribir; un valor `BOOLEAN` solo puede ser `true` o `false`, y una lista vacía o con un elemento vacío se rechaza.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/proposal.md (Backlog T-298); sustituye a BR-AUTOMATION-RULES-ENGINE-022 |
+| Efecto en | automation/rules-engine-definition, -definition-column, -definition-cell |
+
+### Enunciado
+
+Sucesora de **BR-AUTOMATION-RULES-ENGINE-022**; todo lo que esa regla fijaba sigue vigente y los tipos de valor de campo incluyen `BOOLEAN`. Antes de la primera escritura, el guardado juzga el payload contra el catálogo: cada valor de una celda de condición, cada elemento de su lista `values` y cada parámetro de una celda de acción debe ajustarse al tipo que el código declaró para su campo (`TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE`, `BOOLEAN`) o para su parámetro (`TEXT`, `NUMBER`, `EMAIL_LIST`, `OPTIONS`, `REFERENCE`; `BOOLEAN` no es un tipo de parámetro), a los valores permitidos de su columna (solo en campos `TEXT` y `NUMBER`; en una columna `LIST` restringen cada elemento) y, en `OPTIONS` y `REFERENCE`, a un código que el resolvedor de opciones devuelva. Un valor `BOOLEAN` solo puede ser `true` o `false`, exactos y en minúsculas. Una lista vacía y una lista con un elemento vacío se rechazan. El primer incumplimiento se rechaza con una `BadRequestException` traducida que nombra la columna y, cuando aplica, el elemento, y no se escribe nada.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Celda de condición sobre campo `NUMBER` con un valor, o un elemento de lista, que no es un número finito | `automation.error.rulesEngineDefinitionValueNotNumber` (params `columnId`, `value` con el valor o el elemento) |
+| 2 | Celda de condición sobre campo `NUMBER` con un número finito (o una lista de ellos) | Procede |
+| 3 | Columna `TEXT` o `NUMBER` con valores permitidos y celda con un valor, o un elemento, fuera de la lista | `automation.error.rulesEngineDefinitionValueNotAllowed` (params `columnId`, `value`) |
+| 4 | Celda de condición sobre campo `OPTIONS` o `REFERENCE` con un código, o un elemento, que el resolvedor del campo no devuelve | `automation.error.rulesEngineDefinitionValueUnknownOption`; el resolvedor se consulta por código, una comprobación por elemento |
+| 5 | Celda de condición sobre campo `BOOLEAN` con un valor, o un elemento de lista, que no es exactamente `true` ni `false` (`yes`, `1`, `TRUE`, `False`, ` true`) | `automation.error.rulesEngineDefinitionValueNotBoolean` (params `columnId`, `value`) |
+| 6 | Celda de condición sobre campo `BOOLEAN` con `true` o `false` | Procede; se guarda el texto tal cual y el evaluador compara la forma textual del hecho |
+| 7 | Valor, o elemento de lista, de más de 255 caracteres | `automation.error.rulesEngineDefinitionValueTooLong` (param `max`) |
+| 8 | Celda `LIST` con una lista ausente o vacía, o con un `value`; celda `SINGLE` o `NONE` con una lista no vacía; `values` que no es una lista (REST) | Lo rechaza la guarda de BR-023 (`rulesEngineConditionValuesRequired` / `...ValuesForbidden` / `...ValueRequired` / `...ValueForbidden`); aquí se reutiliza la misma función |
+| 9 | Lista con un elemento vacío (`''`) entre otros, en un campo `TEXT`, `NUMBER` u `OPTIONS` | `automation.error.rulesEngineDefinitionValueBlank` (param `columnId`); se comprueba antes que el tipo |
+| 10 | Valores permitidos en una columna cuyo operador es `NONE` o cuyo campo no es `TEXT` ni `NUMBER` (`OPTIONS`, `REFERENCE` o `BOOLEAN`) | `automation.error.rulesEngineDefinitionAllowedValuesForbidden` (en una columna `LIST` sí se admiten sobre un campo `TEXT` o `NUMBER`: restringen cada elemento) |
+| 11 | Valores permitidos vacíos, con textos en blanco, repetidos o que no son texto | `automation.error.rulesEngineDefinitionAllowedValuesInvalid` |
+| 12 | Parámetro requerido ausente (`undefined`, `null` o cadena vacía) | `automation.error.rulesEngineDefinitionParameterRequired` (params `columnId`, `parameterCode`); un parámetro opcional ausente se omite |
+| 13 | Clave de parámetro que el tipo de acción no declara | `automation.error.rulesEngineDefinitionParameterUnknown` |
+| 14 | Parámetro `TEXT` que no es una cadena | `automation.error.rulesEngineDefinitionParameterInvalid` (param `type`) |
+| 15 | Parámetro `NUMBER` que no es un número finito (un texto como `"3"` no vale) | `automation.error.rulesEngineDefinitionParameterInvalid` |
+| 16 | Parámetro `EMAIL_LIST` que no es una lista no vacía de correos válidos y distintos | `automation.error.rulesEngineDefinitionParameterInvalid` |
+| 17 | Parámetro de acción de tipo `BOOLEAN` | No existe: `BOOLEAN` es solo tipo de campo, el registro de BR-024 rechaza un parámetro así al arrancar y este guardado no tiene comprobación para él |
+| 18 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de la máquina) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
+| 19 | Parámetros de una celda de acción que no son un objeto | `automation.error.rulesEngineDefinitionParametersInvalid` |
+| 20 | Valor o `values` en una celda de acción, o parámetros en una celda de condición | `automation.error.rulesEngineDefinitionCellKindMismatch` |
+| 21 | Columna con campo, operador o tipo de acción inexistente o de otra entidad; referencias que no son de su tipo; tipo de columna cambiado respecto a lo guardado | `rulesEngineDefinitionColumnTargetUnknown` / `...ColumnKindMismatch` / `...ColumnKindChanged` |
+| 22 | Celda de una columna que no es de esta definición, o dos celdas de una fila en la misma columna | `rulesEngineDefinitionCellColumnUnknown` / `rulesEngineDefinitionCellDuplicated` |
+| 23 | Nombre en blanco o de más de 128 caracteres; id repetido entre columnas y filas | `rulesEngineDefinitionNameInvalid` / `rulesEngineDefinitionIdDuplicated` |
+| 24 | Orden de las comprobaciones | Primero todo lo que no necesita consultas, columnas antes que celdas (el tipo del operador de BR-026 se juzga ya en la columna); los resolvedores de opciones, que llegan a datos del consumidor, solo se consultan cuando el resto del payload es válido; se lanza el primer rechazo |
+| 25 | El cliente (panel) valida lo que puede ver | `validateDraft` refleja estas comprobaciones, con `VALUES_REQUIRED` y `VALUE_BLANK` para las listas, `VALUE_NOT_BOOLEAN` para un valor `BOOLEAN` y cada elemento por las mismas comprobaciones de un valor, salvo la existencia de un código de opción, que decide solo el servidor |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:403` — `automationRulesEngineValidateDefinition` (con `@rule` en `:401`): nombre (`:407`), ids (`:415`), columnas (`:429`), celdas (`:436-466`) y al final las opciones (`:468-474`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:75` — `validateColumn` (con `@rule` en `:74`): destino existente y de la entidad (`:123-132`), tipo fijo; valores permitidos solo con operador que toma valor y campo `TEXT` o `NUMBER` (`:147-160`), no vacíos, no en blanco y distintos (`:162-173`). La comprobación del tipo del operador (`:135`) es de BR-026.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:176` — `validateConditionCell`: guarda de BR-023 (`:196`); una lista se recorre elemento a elemento (`:207-222`), con el elemento vacío rechazado en `:210`; un valor único en `:224`.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:230` — `validateConditionValue` (con `@rule` en `:229`): longitud (`:236`), `NUMBER` (`:244`), `BOOLEAN` solo `true` o `false` (`:252-259`), valores permitidos (`:261-271`), opciones, una comprobación pendiente por valor o elemento (`:273-284`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:287` — `validateActionCell`: `value` o `values` en una celda de acción (`:294`), objeto (`:306`), parámetro desconocido (`:316`), requerido (`:326-340`), tipo (`:349`: `TEXT` `:350`, `NUMBER` `:355`, `EMAIL_LIST` `:360`, `OPTIONS`/`REFERENCE` `:370`; sin caso `BOOLEAN`).
+- `backend/src/@app/automation/shared/services/automation-rules-engine-definition-catalog.service.ts:47` — lee los campos, operadores (con su `valueKind`, `:90`, y sus `valueTypes`, `:91`) y tipos de acción del payload y construye `findOptionCodes` (`:116`), que pregunta al resolvedor por código; `resolverOf` (`:141`) resuelve el de un campo, el de un parámetro o los estados de `MOVE_TO_STATE` (`:164`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-condition-guard.function.ts:26` — guarda compartida con BR-023.
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:106` — la validación corre antes del primer escrito.
+- `backend/src/i18n/en/automation.json:15-18` y `:34-35`, `:39-44` — claves traducidas de la guarda y de los valores, con `rulesEngineDefinitionValueNotBoolean` en `:41` y `rulesEngineDefinitionValueBlank` en `:42`; también en `es/automation.json` y en `frontend/public/i18n/automation/{en,es}.json` (`:113` para `ValueNotBoolean`).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:579` — `validateDraft`, la comprobación del cliente; `conditionCellIssue` (`:510`) y `conditionValueIssue` (`:485`, con `VALUE_NOT_BOOLEAN` en `:499`) aplican las mismas comprobaciones a un valor y a cada elemento; `allowedValuesIssue` (`:458`) y `canRestrictValues` (`:451`, solo `TEXT` y `NUMBER`).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:313` — `conditionControlKind`: un campo `BOOLEAN` con un operador de un valor usa el control sí/no (`:326`); su celda lo emite como `true` o `false` (`frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-cell.component.ts:154`).
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:157` — `'accepts a valid definition'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:164` — `'rejects a blank name and a name longer than 128 characters'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:255` — `'rejects allowed values on an operator that takes no value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:264` — `'rejects allowed values on an OPTIONS or REFERENCE field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:318` — `'rejects allowed values on a BOOLEAN column: its field takes no free value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:276` — `'rejects allowed values that are empty, blank or duplicated'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:294` — `'accepts allowed values on a column of a LIST operator: only NONE forbids them'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:487` — `'accepts a list of values for a LIST operator'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:539` — `'rejects an element longer than the stored column, naming column and element'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:547` — `it.each` `'rejects an empty element in the values of a %s field, naming the column'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:560` — `'rejects an element that is not a number for a NUMBER field, naming it'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:571` — `'rejects an element outside the allowed values of the column, naming it'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:585` — `'checks every OPTIONS element against the resolver, one check each'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:604` — `'checks every REFERENCE element against the resolver'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:614` — `'rejects a value that is not a number for a NUMBER field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:634` — `'accepts a finite number for a NUMBER field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:668` — `'rejects a value outside the allowed list, naming the column and the value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:689` — `'rejects a value longer than the stored column'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:696` — `'checks an OPTIONS or REFERENCE value against the field resolver, by code'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:644` — `it.each` `'accepts the BOOLEAN value %j'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:654` — `it.each` `'rejects the BOOLEAN value %j, naming column and value'` (`yes`, `1`, `TRUE`, `False`, ` true`)
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:717` — `'rejects values in an action cell'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:737` — `'rejects a missing required parameter'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:756` — `'rejects an unknown parameter key'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:768` — `'rejects parameters that are not an object'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:788` — `'requires a NUMBER parameter to be a finite number'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:798` — `'requires a TEXT parameter to be a string'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:806` — `'rejects an invalid email, naming the parameter'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:814` — `'rejects an email list that is empty, duplicated, not an array or holds a non-string'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:841` — `'rejects a REFERENCE code the resolver does not return'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:864` — `'asks the resolvers nothing before the cheap checks have passed'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:366` — `'rejects an invalid payload with a translated 400 before the first write'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1728` — `'rejects a LIST operator filled with an empty values list and persists nothing'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1748` — `'rejects a value outside the allowed values of its column'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1758` — `'rejects a condition value that is not an option of an OPTIONS field'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1790` — `it.each` `'rejects %s in an action cell'` (correo inválido, texto donde se espera un número, parámetro requerido ausente, parámetro desconocido, código de referencia desconocido, código de estado desconocido)
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:678` — `describe('validateDraft')`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:907` — `'should require at least one element, an absent list and an empty one both counting'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:915` — `'should reject an empty element inside a non-empty list'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:939` — `'should reject an element outside the allowed values of its column'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:1330` — `'should allow a restriction for a list operator, where it limits each element'` (en `describe('canRestrictValues')`, `:1324`)
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:831` — `'should accept only true or false for a BOOLEAN field'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-022** — derogada por esta regla: los tipos de valor de campo no incluían `BOOLEAN`.
+- **BR-AUTOMATION-RULES-ENGINE-015** — derogada antes por 022: validaba un único `value` por celda.
+- **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de campo de la entidad y de `value` / `values` según `valueKind`; este guardado la reutiliza y añade la comprobación de tipos.
+- **BR-AUTOMATION-RULES-ENGINE-026** — regla hermana del mismo guardado: la columna solo usa un operador que declara el tipo de su campo, y se juzga antes que los valores de sus celdas.
+- **BR-AUTOMATION-RULES-ENGINE-024** — los tipos de valor, los `valueKind`, los `valueTypes` y los parámetros que declara el código y que el registro guarda en el catálogo.
+- **BR-AUTOMATION-RULES-ENGINE-021** — las celdas validadas son las que generan condiciones y acciones.
+- **BR-AUTOMATION-RULES-ENGINE-013** — nada se escribe si falla alguna comprobación.
+- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si el código deja de registrar un campo o una acción tras guardar.
+
+**Severidad `blocking`**: un valor de tipo equivocado (un texto en un `NUMBER`, un correo mal formado, un código de opción inexistente, un elemento vacío en una lista, un `yes` donde el evaluador espera `true`) se guardaría sin que ninguna clave foránea lo impida y fallaría en cada evaluación, o nunca casaría, o enviaría la acción a un destinatario inválido.
+
+**Diferencias título vs. código**: coincide. Matiz: los valores y parámetros se guardan como códigos, y la existencia de un código de opción se comprueba solo al guardar: si después desaparece de las opciones del consumidor, la regla ya guardada no se revalida. En una lista `OPTIONS` o `REFERENCE` los códigos se teclean como fichas y se validan en el servidor. La comprobación de tipos vive en el guardado de la definición; no existe en otra vía de escritura porque no hay otra (BR-021). Una regla guardada con `true` o `false` sobre un campo que antes era `TEXT` u `OPTIONS` conserva su resultado: el evaluador compara la forma textual del hecho.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-026 — Una columna de condición solo usa un operador que declara el tipo de valor de su campo; el guardado rechaza cualquier otra combinación antes de escribir.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/proposal.md (Backlog T-298) |
+| Efecto en | automation/rules-engine-definition, -definition-column |
+
+### Enunciado
+
+Cada operador declara, en su lista `valueTypes`, los tipos de valor de campo que acepta (obligatoria y nunca inferida, BR-AUTOMATION-RULES-ENGINE-024). Una columna de condición de una definición solo puede usar un operador cuyo `valueTypes` incluya el tipo de su campo. El guardado lo comprueba por columna, antes de escribir y aunque ninguna fila rellene la columna, y rechaza cualquier otra combinación con una `BadRequestException` traducida que nombra la columna, el operador y el tipo del campo. La comprobación va tras resolver el campo y el operador de la columna y antes de los valores permitidos y de las celdas, de modo que no se consulta ningún resolvedor de opciones. El panel refleja la regla: el desplegable de operadores de una columna ofrece solo los que declaran el tipo de su campo, y una combinación incompatible se marca `OPERATOR_TYPE_MISMATCH` y bloquea el guardado. Es una comprobación del guardado: la evaluación no la repite.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Columna de condición cuyo operador declara en `valueTypes` el tipo de su campo (por ejemplo `EQUALS` sobre un campo `BOOLEAN`, `IN` o `EXISTS` sobre un campo `TEXT`) | Procede |
+| 2 | Columna cuyo operador no declara el tipo de su campo (por ejemplo `IN` sobre un campo `BOOLEAN`) | `automation.error.rulesEngineDefinitionOperatorTypeMismatch` (params `columnId`, `operatorCode`, `valueType`); no se escribe nada |
+| 3 | La misma combinación con ninguna fila que rellene la columna, o con sus celdas vacías | Se rechaza igual con el mismo error: la columna sola es la configuración errónea |
+| 4 | Columna incompatible que además declara valores permitidos, junto a otra columna cuya celda lleva un código de opción inexistente | Se rechaza el tipo del operador; no se juzgan los valores permitidos ni se consulta ningún resolvedor de opciones |
+| 5 | Campo o operador de la columna inexistente, o campo de otra entidad | `rulesEngineDefinitionColumnTargetUnknown`: el tipo solo se compara con un campo y un operador ya resueltos |
+| 6 | Operadores propios sobre un campo `BOOLEAN` | Solo `EQUALS` y `NOT_EQUALS`; `EXISTS`, `NOT_EXISTS`, `IN` y `NOT_IN` se rechazan |
+| 7 | Operadores propios sobre un campo `TEXT`, `NUMBER`, `OPTIONS` o `REFERENCE` | Los seis: `EQUALS` y `NOT_EQUALS` declaran los cinco tipos; `EXISTS`, `NOT_EXISTS`, `IN` y `NOT_IN` declaran los cuatro que no son `BOOLEAN` |
+| 8 | Operador registrado por un consumidor | Acepta exactamente los tipos de su `valueTypes`, que es obligatorio (BR-AUTOMATION-RULES-ENGINE-024) |
+| 9 | Panel: desplegable de operadores de una columna de condición | Ofrece solo los operadores cuyo `valueTypes` incluye el tipo del campo; todos mientras no hay campo elegido o el campo es desconocido (`operatorsForField`) |
+| 10 | Panel: el usuario cambia el campo de una columna a uno cuyo tipo el operador actual no acepta | El operador se conserva y sigue visible en el desplegable, la columna se marca `OPERATOR_TYPE_MISMATCH` (`aria-invalid` y mensaje) y el guardado no se envía hasta que se cambie el operador |
+| 11 | Panel: `validateDraft` con una columna incompatible | Emite `OPERATOR_TYPE_MISMATCH` en esa columna, antes de los valores permitidos y de las celdas, y no juzga las celdas de esa columna |
+| 12 | Evaluación de una condición ya guardada cuyo operador no declara el tipo de su campo (por ejemplo `IN` sobre un campo que pasó a `BOOLEAN`) | No se vuelve a comprobar: el evaluador no lee `valueTypes` y la condición sigue evaluándose; el único control es el guardado, que rechaza esa definición en su siguiente guardado |
+| 13 | Crear o actualizar una condición por la guarda de BR-AUTOMATION-RULES-ENGINE-023 | La guarda comprueba campo de la entidad y operando según `valueKind`, no el tipo del operador: este se juzga solo al guardar la definición, que es la única vía de escritura (BR-AUTOMATION-RULES-ENGINE-021) |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:75` — `validateColumn` (con `@rule` en `:74`, a completar con 026): tras resolver el campo (`:123-128`) y el operador (`:130-132`), compara el tipo del campo con `operator.valueTypes` (`:135`) y rechaza con `rulesEngineDefinitionOperatorTypeMismatch` y los params `columnId`, `operatorCode` y `valueType` (`:136-140`), antes de los valores permitidos (`:147`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:429` — `automationRulesEngineValidateDefinition` valida todas las columnas (`:429-431`) antes que cualquier celda (`:436`) y que las comprobaciones de opciones (`:468`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:29` — `AutomationRulesEngineValidationCatalog.operators` lleva `valueTypes` (`:41`); `backend/src/@app/automation/shared/services/automation-rules-engine-definition-catalog.service.ts:91` lo lee del catálogo.
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:106` — la validación corre antes del primer escrito.
+- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.ts:18` — los `valueTypes` de los seis operadores propios (`COMPARABLE_VALUE_TYPES`, y `BOOLEAN` solo en `EQUALS` `:44` y `NOT_EQUALS` `:51`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:208` y `automation-rules-engine-declaration.validator.ts:140` — el registro exige y guarda los `valueTypes` del operador (BR-024).
+- `backend/src/i18n/en/automation.json:33` y `es/automation.json:33` — `rulesEngineDefinitionOperatorTypeMismatch`; en el panel, `frontend/public/i18n/automation/{en,es}.json:107` (error del servidor) y `:237` (`OPERATOR_TYPE_MISMATCH` del cliente).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:352` — `operatorsForField`: filtra por `operator.valueTypes.includes(field.valueType)` (`:359-364`) y conserva el operador que la columna ya tiene (`heldOperatorId`, `:362`).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:398` — `DRAFT_ISSUE.OPERATOR_TYPE_MISMATCH`; `validateDraft` (`:579`) lo emite por columna antes de los valores permitidos y de las celdas (`:620-624`).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.ts:750` — `operatorsOf` aplica `operatorsForField` al desplegable; `:337` marca `aria-invalid` con `OPERATOR_TYPE_MISMATCH`.
+- `cliter/automation/rules-engine-operator.aurora.yaml:54` — `valueTypes` (`readOnly`, `:65`), la columna que lee el guardado y el panel.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:329` — `'rejects a condition column whose operator does not declare its field type, naming column, operator and type'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:341` — `'rejects it even when no row fills a cell of that column'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:354` — `'rejects it before any options resolver is asked and before the allowed values are judged'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:373` — `'accepts IN and EXISTS on a TEXT field, and EQUALS on a BOOLEAN field'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:65` — `'declares the field value types each operator accepts: BOOLEAN only for EQUALS and NOT_EQUALS'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-definition-catalog.service.spec.ts:144` — `'indexes the rows by id and carries the entity and the stored column kinds'` (comprueba que el catálogo lleva los `valueTypes` del operador)
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:627` — `describe('operatorsForField')`: `'should offer only EQUALS and NOT_EQUALS for a BOOLEAN field'` (`:631`), `'should also offer the operator the column holds, and no other refused one'` (`:635`), `'should offer every operator that declares the type for a TEXT field'` (`:644`), `'should offer every operator while no field is chosen or the field is unknown'` (`:648`)
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:714` — `'should flag, at column level, an operator that does not accept the type of its field'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.spec.ts:381` — `'should keep an operator the new field does not accept, and not emit until it is changed'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-024** — el registro obliga a declarar `valueTypes` en cada operador y los guarda en el catálogo que lee esta comprobación.
+- **BR-AUTOMATION-RULES-ENGINE-025** — regla hermana del mismo guardado: los valores de las celdas se juzgan contra el tipo del campo, después de esta comprobación de columna.
+- **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de `value` / `values` según `valueKind`; no comprueba el tipo del operador.
+- **BR-AUTOMATION-RULES-ENGINE-021** — el guardado de la definición es la única vía que escribe condiciones, por eso no hay otro punto donde comprobar el tipo.
+- **BR-AUTOMATION-RULES-ENGINE-013** — nada se escribe si falla alguna comprobación.
+- **BR-AUTOMATION-RULES-ENGINE-019** — `IN` y `NOT_IN` comparan por texto exacto y no aceptan campos `BOOLEAN`.
+- **BR-AUTOMATION-RULES-ENGINE-018** — un campo de línea `BOOLEAN` se evalúa posición a posición como cualquier otro tipo, con operadores que declaren `BOOLEAN`.
+
+**Severidad `blocking`**: sin esta comprobación el panel (o la API) podría guardar `IN` o `EXISTS` sobre un campo `BOOLEAN`, una condición sin sentido que el evaluador aceptaría y evaluaría en silencio con un resultado que nadie esperaba.
+
+**Diferencias título vs. código**: coincide. Matiz: la comprobación es solo del guardado. El caso 12 (una condición ya guardada con un operador que el campo ya no admite sigue evaluándose) sale del código y del diseño del cambio: ni `automation-rules-engine-run.function.ts` ni el adaptador del evaluador leen `valueTypes` (comprobado por búsqueda), y ningún test lo cubre; la definición afectada se rechaza en su siguiente guardado. El caso 13 sale de que la guarda de BR-023 no recibe `valueTypes`. No hay e2e de esta regla: la cubren los tests unitarios del guardado y del panel.

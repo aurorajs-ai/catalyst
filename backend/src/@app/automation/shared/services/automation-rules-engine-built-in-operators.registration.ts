@@ -1,6 +1,7 @@
 import {
   AUTOMATION_RULES_ENGINE_REGISTRAR,
   type AutomationRulesEngineOperatorDeclaration,
+  type AutomationRulesEngineValueType,
   type IAutomationRulesEngineRegistrar,
 } from '@bridges/automation/rules-engine/index.js';
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
@@ -13,26 +14,55 @@ import {
   automationRulesEngineNotIn,
 } from '../functions/automation-rules-engine-operators.function.js';
 
+/** What every built-in operator compares; EQUALS and NOT_EQUALS also take a yes/no fact. */
+const COMPARABLE_VALUE_TYPES: AutomationRulesEngineValueType[] = [
+  'TEXT',
+  'NUMBER',
+  'OPTIONS',
+  'REFERENCE',
+];
+
 const BUILT_IN_OPERATORS: AutomationRulesEngineOperatorDeclaration[] = [
-  { code: 'EXISTS', label: 'Exists', valueKind: 'NONE', evaluate: automationRulesEngineExists },
+  {
+    code: 'EXISTS',
+    label: 'Exists',
+    valueKind: 'NONE',
+    valueTypes: COMPARABLE_VALUE_TYPES,
+    evaluate: automationRulesEngineExists,
+  },
   {
     code: 'NOT_EXISTS',
     label: 'Does not exist',
     valueKind: 'NONE',
+    valueTypes: COMPARABLE_VALUE_TYPES,
     evaluate: automationRulesEngineNotExists,
   },
-  { code: 'EQUALS', label: 'Equals', valueKind: 'SINGLE', evaluate: automationRulesEngineEquals },
+  {
+    code: 'EQUALS',
+    label: 'Equals',
+    valueKind: 'SINGLE',
+    valueTypes: [...COMPARABLE_VALUE_TYPES, 'BOOLEAN'],
+    evaluate: automationRulesEngineEquals,
+  },
   {
     code: 'NOT_EQUALS',
     label: 'Does not equal',
     valueKind: 'SINGLE',
+    valueTypes: [...COMPARABLE_VALUE_TYPES, 'BOOLEAN'],
     evaluate: automationRulesEngineNotEquals,
   },
-  { code: 'IN', label: 'Is one of', valueKind: 'LIST', evaluate: automationRulesEngineIn },
+  {
+    code: 'IN',
+    label: 'Is one of',
+    valueKind: 'LIST',
+    valueTypes: COMPARABLE_VALUE_TYPES,
+    evaluate: automationRulesEngineIn,
+  },
   {
     code: 'NOT_IN',
     label: 'Is none of',
     valueKind: 'LIST',
+    valueTypes: COMPARABLE_VALUE_TYPES,
     evaluate: automationRulesEngineNotIn,
   },
 ];

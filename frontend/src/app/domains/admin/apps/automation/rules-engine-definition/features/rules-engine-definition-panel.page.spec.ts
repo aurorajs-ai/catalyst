@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { CurrentAccountService } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
   AutomationRulesEngineOperatorValueKindEnum as ValueKind,
@@ -364,6 +365,45 @@ describe('RulesEngineDefinitionPanelPage (list)', () => {
       expect(text).not.toContain('P-1');
     });
 
+    it('shows a stored BOOLEAN as the translated Yes/No without querying options', async () => {
+      const urgentField = {
+        id: 'f-urgent',
+        entityId: 'e-1',
+        code: 'IS_URGENT',
+        label: 'Is urgent',
+        valueType: ValueType.BOOLEAN,
+      };
+      const definition = partnerDefinition();
+      const cell = (rowId: string, value: string) => ({
+        id: `${rowId}-c`,
+        columnId: 'c-urgent',
+        value,
+        parameters: null,
+      });
+
+      definition.columns = [{ ...definition.columns[0], id: 'c-urgent', fieldId: 'f-urgent' }];
+      definition.rows = [
+        { id: 'u-1', sort: 0, isActive: true, cells: [cell('u-1', 'true')] },
+        { id: 'u-2', sort: 1, isActive: true, cells: [cell('u-2', 'false')] },
+      ];
+
+      const { fixture, backend } = await setup({
+        overrides: {
+          AutomationGetRulesEngineFields: () => of({ data: { objects: [urgentField] } }),
+          AutomationGetRulesEngineDefinitionsForPanel: () =>
+            of({ data: { objects: [definition] } }),
+        },
+      });
+
+      expect(rowTexts(fixture, 0)).toEqual(['Yes', 'No']);
+      expect(backend.callsOf('AutomationGetOptionsRulesEngineEntity')).toHaveLength(0);
+
+      TestBed.inject(TranslocoService).setActiveLang('es');
+      await settle(fixture);
+
+      expect(rowTexts(fixture, 0)).toEqual(['Sí', 'No']);
+    });
+
     it('shows the code until the label arrives, then the label', async () => {
       const pending = new Subject<unknown>();
       const { fixture } = await setup({ overrides: partnerOverrides(() => pending) });
@@ -380,7 +420,13 @@ describe('RulesEngineDefinitionPanelPage (list)', () => {
     });
 
     it('resolves every element of a list cell in the same call as the single values', async () => {
-      const inOperator = { id: 'o-in', code: 'IN', label: 'is one of', valueKind: ValueKind.LIST };
+      const inOperator = {
+        id: 'o-in',
+        code: 'IN',
+        label: 'is one of',
+        valueKind: ValueKind.LIST,
+        valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+      };
       const definition = partnerDefinition();
 
       definition.columns[0].operatorId = 'o-in';

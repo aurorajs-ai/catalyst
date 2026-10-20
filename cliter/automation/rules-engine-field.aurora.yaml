@@ -62,11 +62,12 @@ aggregateProperties:
       - NUMBER
       - OPTIONS
       - REFERENCE
+      - BOOLEAN
     nullable: false
     readOnly: true
     defaultValue: TEXT
     description: |
-      Type of the value the field exposes, which tells a client how to render and validate the value of a condition on it: free text, a number, one code out of a list, or one code that references consumer data (OPTIONS and REFERENCE take their choices from the consumer's options resolver). Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default TEXT exists only so the migration can add the column to rows registered before the type existed; the next boot overwrites it with the declared type.
+      Type of the value the field exposes, which tells a client how to render and validate the value of a condition on it: free text, a number, one code out of a list, one code that references consumer data (OPTIONS and REFERENCE take their choices from the consumer's options resolver), or a yes/no fact (BOOLEAN: its value is the text true or false and it takes no options resolver). Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default TEXT exists only so the migration can add the column to rows registered before the type existed; the next boot overwrites it with the declared type.
   - name: isLine
     type: boolean
     nullable: false
