@@ -31,7 +31,7 @@ TDD is active: every red task runs its spec and sees it fail before the green ta
 - [x] 4.2 GREEN: add the optional `stepTwoFieldReads` input to `main` in `PIH/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts`; verify 4.1 passes.
 - [x] 4.3 RED: in `BPP/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts` assert that `resume(invoiceId, reads)` passes the reads to the business evaluation, that `main` with every origin passes none, and that a required-field stop runs no business evaluation; in `BPP/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts` assert the worker resumes with `reconciliation.entries`; in `PIH/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts` assert the save's business evaluation carries no reads. See them fail.
 - [x] 4.4 GREEN: change `resume` and `runSecondHalf` in `business-partner-portal-purchase-invoice-identification.service.ts` and the `resume` call in `business-partner-portal-extraction-step-two.worker.ts`; cite `@rule BR-BPP-PURCHASE-INVOICE-HEADER-031` and `-029` where already cited; verify 4.3 passes.
-- [ ] 4.5 Run `pnpm --filter aurora-back test src/@app/business-partner-portal/` and the AppModule DI probe (`backend/test/app.e2e-spec.ts`, launched by the user) to confirm the new provider and leaf imports close no require cycle.
+- [x] 4.5 Run `pnpm --filter aurora-back test src/@app/business-partner-portal/` and the AppModule DI probe (`backend/test/app.e2e-spec.ts`, launched by the user) to confirm the new provider and leaf imports close no require cycle.
 
 ## 5. «Aprobar y reprocesar» on the review screen
 
@@ -46,8 +46,8 @@ Depends on the owner's answer to design D8 (target state id). Tasks below follow
 
 ## 6. Verification
 
-- [ ] 6.1 Run Prettier and the barrels lint on the diff (`pnpm --filter aurora-back format`, `pnpm back:lint`, front lint) and verify no finding.
-- [ ] 6.2 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of the three delta specs, classify each as implemented, partial or missing with file:line and the covering test; checked boxes here are not evidence. Any partial or missing item returns to implementation before 6.3.
+- [x] 6.1 Run Prettier and the barrels lint on the diff (`pnpm --filter aurora-back format`, `pnpm back:lint`, front lint) and verify no finding.
+- [x] 6.2 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of the three delta specs, classify each as implemented, partial or missing with file:line and the covering test; checked boxes here are not evidence. Any partial or missing item returns to implementation before 6.3.
 - [ ] 6.3 FINAL VERIFICATION (fresh context, not the implementer): `judgment-day` with two blind judges, the orchestrator verifies every severe finding against the code, fixes, then one scoped re-judge. Judges check test quality: each new test must fail if the logic it covers breaks.
 - [ ] 6.4 Tick every acceptance criterion of Backlog T-277 with its evidence before opening the PR to `main`.
 
