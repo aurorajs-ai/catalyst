@@ -6,11 +6,11 @@
  *
  * Credentials are read from environment variables (documented in
  * `cliter/reporting/CONTEXT.md`):
- *   REPORTS_DB_USER     — read-only PostgreSQL role name
- *   REPORTS_DB_PASSWORD — password for that role (managed via SOPS)
- *   REPORTS_DB_HOST     — database host (falls back to DATABASE_HOST)
- *   REPORTS_DB_NAME     — database name (falls back to DATABASE_SCHEMA)
- *   REPORTS_DB_PORT     — port (falls back to DATABASE_PORT, then 5432)
+ *   REPORTS_DATABASE_USER     — read-only PostgreSQL role name
+ *   REPORTS_DATABASE_PASSWORD — password for that role (managed via SOPS)
+ *   REPORTS_DATABASE_HOST     — database host (falls back to DATABASE_HOST)
+ *   REPORTS_DATABASE_SCHEMA     — database name (falls back to DATABASE_SCHEMA)
+ *   REPORTS_DATABASE_PORT     — port (falls back to DATABASE_PORT, then 5432)
  *
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  */

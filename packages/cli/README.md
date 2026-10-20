@@ -291,6 +291,8 @@ They are never written to `aurora.yaml`, a file or a log. `gh` must be authentic
 
 Declaring a variable the CLI derives for that environment in the file is an error naming the key and the file. Without `back.database`, `DATABASE_*` are yours (an external database).
 
+**Reporting role.** When the file declares both `REPORTS_DATABASE_USER` and `REPORTS_DATABASE_PASSWORD` and the environment declares `back.database`, `provision` creates or aligns that role in the environment's Coolify PostgreSQL (`docker exec -i <container> psql`, the SQL and the password on standard input only): `LOGIN` with that password, `CONNECT` on the database, `USAGE` on schema `public`, `SELECT` on its tables and, through `ALTER DEFAULT PRIVILEGES FOR ROLE <database user>`, on the tables later migrations create. It grants nothing else and never another role, which is what the backend's `ReportPreflightService` requires to boot in production. A second run reports no change. Declaring only one of the two variables, or a role equal to the `back.database.user`, is an error before any remote call; declaring neither runs no role SQL. Without `back.database` the database is yours and so is the role.
+
 Put these in `backend/.env.prod` and encrypt it (from `backend/`):
 
 ```bash

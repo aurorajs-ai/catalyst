@@ -1,5 +1,6 @@
 /* eslint-disable camelcase -- Coolify API field names are snake_case */
 import { expect } from 'chai';
+import { createHash, createHmac, pbkdf2Sync } from 'node:crypto';
 
 import type { CiCdPort } from '../../src/deploy/ports/cicd.port.js';
 import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
@@ -17,6 +18,7 @@ import {
 import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.js';
 import { type CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.js';
 import { PREFLIGHT_PROBE_SCRIPT } from '../../src/deploy/domain/preflight.js';
+import { type ReportsRoleDeclaration } from '../../src/deploy/domain/reports-role.js';
 import { findProductName } from './fixtures/product-context.js';
 
 const SESSION_TOKEN = '42|SessionTokenSecret0123456789AbCdEfGhIjKlMnOp';
@@ -55,6 +57,15 @@ function ok(stdout = ''): RemoteRunResult {
   return { exitCode: 0, stderr: '', stdout };
 }
 
+function scramVerifier(password: string): string {
+  const salt = Buffer.from('0123456789abcdef');
+  const salted = pbkdf2Sync(password, salt, 4096, 32, 'sha256');
+  const storedKey = createHash('sha256').update(createHmac('sha256', salted).update('Client Key').digest()).digest();
+  const serverKey = createHmac('sha256', salted).update('Server Key').digest();
+
+  return `SCRAM-SHA-256$4096:${salt.toString('base64')}$${storedKey.toString('base64')}:${serverKey.toString('base64')}`;
+}
+
 function unescapeCurl(value: string): string {
   const map: Record<string, string> = { '"': '"', '\\': '\\', n: '\n', r: '\r', t: '\t' };
   return value.replaceAll(/\\(.)/g, (_match, char: string) => map[char] ?? char);
@@ -75,6 +86,10 @@ class FakeServer implements RemoteShellPort {
   /** What the preflight probe prints: by default the SSH user is root. */
   preflightOutput =
     '[os-release]\nID=ubuntu\nVERSION_ID="24.04"\n[nproc]\n2\n[meminfo]\nMemTotal: 4015148 kB\n[df]\nFilesystem 1024-blocks Used Available Capacity Mounted\n/dev/sda1 30298176 4879136 25402656 17% /\n[id]\n0\n[sudo]\nrc=0\n';
+  /** What the next `psql` calls answer instead of the real behaviour (failure injection). */
+  psqlOverride: ((stdin: string) => RemoteRunResult | undefined) | undefined;
+  /** The reporting role inside the PostgreSQL container: absent until a script creates it. */
+  reportsRole: undefined | { verifier: string };
   readonly resources = new Map<string, Record<string, unknown>>();
   revoked: string[] = [];
   readonly rows = new Map<string, Row[]>();
@@ -83,7 +98,9 @@ class FakeServer implements RemoteShellPort {
   readonly storages = new Map<string, Array<Record<string, string>>>();
   readonly tokenFiles = new Set<string>();
   private counter = 0;
+  private created = false;
   private readonly environments: Array<{ name: string; projectUuid: string; uuid: string }> = [];
+
   private readonly projects: Array<{ name: string; uuid: string }> = [];
 
   /** Mutating API calls, the ones a second run must not make. */
@@ -129,6 +146,10 @@ class FakeServer implements RemoteShellPort {
         return ok(this.preflightOutput);
       }
 
+      case 'psql': {
+        return this.handlePsql(stdin ?? '');
+      }
+
       case 'read-file': {
         const content = this.files.get(argv.at(-1)!);
         return content === undefined ? { exitCode: 3, stderr: '', stdout: '' } : ok(content);
@@ -168,6 +189,7 @@ class FakeServer implements RemoteShellPort {
     if (text.includes('["deploy","read"]')) return 'deploy-token';
     if (text.includes('->count()')) return 'token-count';
     if (text.includes('->delete();')) return 'revoke';
+    if (argv.includes('psql')) return 'psql';
     if (argv.includes('login')) return 'login';
     if (argv.includes('grep')) return 'grep';
     if (text.includes('/dev/stdin')) return 'install';
@@ -192,6 +214,37 @@ class FakeServer implements RemoteShellPort {
 
     const [status, payload] = this.route(call);
     return ok(`${JSON.stringify(payload)}\n${status}`);
+  }
+
+  private handlePsql(stdinWithHead: string): RemoteRunResult {
+    const stdin = stdinWithHead.startsWith(`${SUDO_PASSWORD}\n`) ? stdinWithHead.slice(SUDO_PASSWORD.length + 1) : stdinWithHead;
+    const override = this.psqlOverride?.(stdin);
+    if (override) return override;
+
+    if (stdin.includes('pg_authid')) {
+      return ok(
+        this.reportsRole
+          ? `REPORTS_ROLE_STATE=present\nREPORTS_ROLE_VERIFIER=${this.reportsRole.verifier}\n`
+          : 'REPORTS_ROLE_STATE=missing\nREPORTS_ROLE_VERIFIER=\n',
+      );
+    }
+
+    const literal = /catalyst\.reports_password', E'((?:[^']|'')*)'/.exec(stdin)?.[1];
+    if (literal !== undefined) {
+      const password = literal.replaceAll("''", "'").replaceAll('\\\\', '\\');
+      this.reportsRole = { verifier: scramVerifier(password) };
+    }
+
+    if (literal === undefined && this.reportsRole === undefined) {
+      return { exitCode: 1, stderr: 'ERROR: role does not exist', stdout: '' };
+    }
+
+    const created = stdin.includes('set_config') && this.created === false;
+    this.created = true;
+
+    if (created) return ok('REPORTS_ROLE=created\n');
+
+    return ok(literal === undefined ? 'REPORTS_ROLE=unchanged\n' : 'REPORTS_ROLE=aligned\n');
   }
 
   private nextUuid(prefix: string): string {
@@ -437,6 +490,7 @@ function arrange(
   options: {
     decrypted?: Record<string, string>;
     ghcrToken?: string | undefined;
+    reportsRole?: ReportsRoleDeclaration;
     server?: FakeServer;
     sudoPassword?: string | undefined;
   } = {},
@@ -451,6 +505,7 @@ function arrange(
     ]),
     ghcrToken: 'ghcrToken' in options ? options.ghcrToken : GHCR_TOKEN,
     oauth: new Map([['prod', { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC }]]),
+    reportsRole: options.reportsRole ? new Map([['prod', options.reportsRole]]) : undefined,
     runtime: new Map([['prod', options.decrypted ?? DECRYPTED]]),
     sudoPassword: 'sudoPassword' in options ? options.sudoPassword : SUDO_PASSWORD,
   };
@@ -460,6 +515,7 @@ function arrange(
     randomPassword: () => ['', PG_PASSWORD, REDIS_PASSWORD][++passwords] ?? 'EXTRA',
     remoteShell: server,
     secrets,
+    async sleep() {},
   });
 
   // The platform step wrote the candidate as the server's entry (a rotation).
@@ -485,6 +541,9 @@ async function rejection(promise: Promise<unknown>): Promise<string> {
 function backendOf(server: FakeServer): Record<string, unknown> {
   return [...server.resources.values()].find((resource) => resource.name === 'prod-backend')!;
 }
+
+const psqlCalls = (server: FakeServer): Array<{ argv: string[]; kind: string; stdin?: string }> =>
+  server.calls.filter((call) => call.kind === 'psql');
 
 describe('CoolifyApplicationAdapter', () => {
   it('follows the order of the design: session, registry, project, databases, applications, variables, trigger, revoke', async () => {
@@ -1163,4 +1222,114 @@ describe('CoolifyApplicationAdapter', () => {
       }
     });
   });
+
+describe('reporting role', () => {
+  const ROLE_PASSWORD = String.raw`Reports-Secret'1\$catalyst$`;
+  const declaration: ReportsRoleDeclaration = { password: ROLE_PASSWORD, user: 'reports_ro' };
+
+  it('runs no role SQL when the environment declares no reporting role', async () => {
+    const { adapter, server } = arrange();
+
+    await adapter.ensureApplications(makeTarget());
+
+    expect(psqlCalls(server)).to.have.length(0);
+  });
+
+  it('creates the role inside the PostgreSQL container, after the database exists, and reports it once', async () => {
+    const { adapter, server } = arrange({ reportsRole: declaration });
+
+    const result = await adapter.ensureApplications(makeTarget());
+
+    const calls = psqlCalls(server);
+    expect(calls).to.have.length(2);
+    const pgUuid = [...server.resources.values()].find((resource) => resource.kind === 'postgresql')!.uuid as string;
+    const sudoPrefix = calls[0].argv.slice(0, calls[0].argv.indexOf('docker'));
+    expect(calls[1].argv.slice(sudoPrefix.length)).to.deep.equal([
+      'docker', 'exec', '-i', pgUuid, 'psql', '-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1',
+      '--username=prod_user', '--dbname=prod_db',
+    ]);
+    expect(calls[1].stdin).to.include('GRANT SELECT ON ALL TABLES IN SCHEMA public');
+    expect(calls[1].stdin).to.include('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public GRANT SELECT ON TABLES TO %I');
+    expect(result.changed.filter((item) => item.description.includes('reports_ro'))).to.deep.equal([
+      { area: 'database', description: 'created read-only role reports_ro' },
+    ]);
+    const firstPsql = server.calls.findIndex((call) => call.kind === 'psql');
+    const dbCreate = server.api.findIndex((call) => call.path === 'databases/postgresql');
+    expect(dbCreate).to.be.greaterThan(-1);
+    expect(firstPsql).to.be.greaterThan(-1);
+  });
+
+  it('sends the password only on stdin of the apply step', async () => {
+    const { adapter, logger, server } = arrange({ reportsRole: declaration });
+
+    const result = await adapter.ensureApplications(makeTarget());
+
+    const calls = psqlCalls(server);
+    expect(calls[0].stdin).to.not.include(ROLE_PASSWORD);
+    expect(calls[1].stdin).to.include(String.raw`E'Reports-Secret''1\\$catalyst$'`);
+    for (const call of server.calls) {
+      expect(call.argv.join(' ')).to.not.include('Reports-Secret');
+    }
+
+    expect(JSON.stringify([result, logger.lines])).to.not.include('Reports-Secret');
+  });
+
+  it('reports nothing and does not resend the password on a second run', async () => {
+    const rig = arrange({ reportsRole: declaration });
+    await rig.adapter.ensureApplications(makeTarget());
+    const before = psqlCalls(rig.server).length;
+
+    const result = await rig.adapter.ensureApplications(makeTarget());
+
+    expect(result.changed).to.deep.equal([]);
+    const calls = psqlCalls(rig.server).slice(before);
+    expect(calls).to.have.length(2);
+    expect(calls[1].stdin).to.not.include('Reports-Secret');
+    expect(calls[1].stdin).to.not.include("set_config('catalyst.reports_password'");
+  });
+
+  it('realigns a drifted password and reports the role as aligned', async () => {
+    const rig = arrange({ reportsRole: declaration });
+    await rig.adapter.ensureApplications(makeTarget());
+    rig.server.reportsRole = { verifier: scramVerifier('something else') };
+
+    const result = await rig.adapter.ensureApplications(makeTarget());
+
+    expect(result.changed).to.deep.equal([{ area: 'database', description: 'aligned read-only role reports_ro' }]);
+  });
+
+  it('waits for a database container that is not ready yet', async () => {
+    const rig = arrange({ reportsRole: declaration });
+    let failures = 2;
+    rig.server.psqlOverride = () =>
+      failures-- > 0 ? { exitCode: 1, stderr: 'Error response from daemon: No such container', stdout: '' } : undefined;
+
+    await rig.adapter.ensureApplications(makeTarget());
+
+    expect(rig.server.reportsRole).to.not.equal(undefined);
+  });
+
+  it('fails with the password removed from the error when the apply step fails', async () => {
+    const rig = arrange({ reportsRole: declaration });
+    rig.server.psqlOverride = (stdin) =>
+      stdin.includes('DO $catalyst$')
+        ? { exitCode: 3, stderr: `ERROR: boom\nCONTEXT: PASSWORD '${ROLE_PASSWORD.replaceAll("'", "''")}'`, stdout: '' }
+        : undefined;
+
+    const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+    expect(message).to.include('reports_ro');
+    expect(message).to.not.include('Reports-Secret');
+    expect(rig.server.revoked).to.have.length(1);
+  });
+
+  it('fails when the apply step exits 0 without the marker', async () => {
+    const rig = arrange({ reportsRole: declaration });
+    rig.server.psqlOverride = (stdin) => (stdin.includes('DO $catalyst$') ? ok('nothing useful\n') : undefined);
+
+    const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+    expect(message).to.match(/marker/);
+  });
+});
 });
