@@ -4,6 +4,7 @@ export * from './business-partner-portal-purchase-invoice-header-hold-release.wo
 export * from './business-partner-portal-purchase-invoice-header-hold-releaser.service.js';
 export * from './business-partner-portal-purchase-invoice-header-payment-method.service.js';
 export * from './business-partner-portal-purchase-invoice-header-pdf-forwarder.service.js';
+export * from './business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.js';
 export * from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
 export * from './business-partner-portal-purchase-invoice-header-rules-engine.registration.js';
 export * from './business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';

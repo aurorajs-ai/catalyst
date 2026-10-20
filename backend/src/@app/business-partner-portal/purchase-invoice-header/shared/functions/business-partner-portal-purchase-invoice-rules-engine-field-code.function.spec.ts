@@ -4,8 +4,8 @@ import {
 } from '@api/graphql.js';
 import { BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_FIXED_SEED } from '../../../extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.js';
 import {
-  businessPartnerPortalPurchaseInvoiceCustomValueFieldCode as valueCode,
   businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode as discrepancyCode,
+  businessPartnerPortalPurchaseInvoiceCustomValueFieldCode as valueCode,
 } from './business-partner-portal-purchase-invoice-rules-engine-field-code.function.js';
 
 describe('businessPartnerPortalPurchaseInvoiceCustomValueFieldCode', () => {
@@ -28,9 +28,7 @@ describe('businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode', () => {
     expect(discrepancyCode(Scope.HEADER, Origin.FIXED, 'supplierInvoiceNumber')).toBe(
       'DISCREPANCY_SUPPLIER_INVOICE_NUMBER',
     );
-    expect(discrepancyCode(Scope.LINE, Origin.FIXED, 'quantity')).toBe(
-      'DISCREPANCY_LINE_QUANTITY',
-    );
+    expect(discrepancyCode(Scope.LINE, Origin.FIXED, 'quantity')).toBe('DISCREPANCY_LINE_QUANTITY');
     expect(discrepancyCode(Scope.HEADER, Origin.CUSTOM, 'agencyCode')).toBe(
       'DISCREPANCY_CF_agencyCode',
     );
