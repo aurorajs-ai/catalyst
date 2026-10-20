@@ -229,10 +229,9 @@ class FakeServer implements RemoteShellPort {
       );
     }
 
-    const literal = /catalyst\.reports_password', E'((?:[^']|'')*)'/.exec(stdin)?.[1];
+    const literal = /catalyst\.reports_verifier', '([^']*)'/.exec(stdin)?.[1];
     if (literal !== undefined) {
-      const password = literal.replaceAll("''", "'").replaceAll('\\\\', '\\');
-      this.reportsRole = { verifier: scramVerifier(password) };
+      this.reportsRole = { verifier: literal };
     }
 
     if (literal === undefined && this.reportsRole === undefined) {
@@ -1259,14 +1258,15 @@ describe('reporting role', () => {
     expect(firstPsql).to.be.greaterThan(-1);
   });
 
-  it('sends the password only on stdin of the apply step', async () => {
+  it('never sends the plaintext password, only its SCRAM verifier on stdin of the apply step', async () => {
     const { adapter, logger, server } = arrange({ reportsRole: declaration });
 
     const result = await adapter.ensureApplications(makeTarget());
 
     const calls = psqlCalls(server);
     expect(calls[0].stdin).to.not.include(ROLE_PASSWORD);
-    expect(calls[1].stdin).to.include(String.raw`E'Reports-Secret''1\\$catalyst$'`);
+    expect(calls[1].stdin).to.not.include(ROLE_PASSWORD);
+    expect(calls[1].stdin).to.include('SCRAM-SHA-256$4096:');
     for (const call of server.calls) {
       expect(call.argv.join(' ')).to.not.include('Reports-Secret');
     }
@@ -1285,7 +1285,7 @@ describe('reporting role', () => {
     const calls = psqlCalls(rig.server).slice(before);
     expect(calls).to.have.length(2);
     expect(calls[1].stdin).to.not.include('Reports-Secret');
-    expect(calls[1].stdin).to.not.include("set_config('catalyst.reports_password'");
+    expect(calls[1].stdin).to.not.include("set_config('catalyst.reports_verifier'");
   });
 
   it('realigns a drifted password and reports the role as aligned', async () => {
@@ -1309,17 +1309,19 @@ describe('reporting role', () => {
     expect(rig.server.reportsRole).to.not.equal(undefined);
   });
 
-  it('fails with the password removed from the error when the apply step fails', async () => {
+  it('fails with the first ERROR line of stderr, truncated, naming the role', async () => {
     const rig = arrange({ reportsRole: declaration });
     rig.server.psqlOverride = (stdin) =>
       stdin.includes('DO $catalyst$')
-        ? { exitCode: 3, stderr: `ERROR: boom\nCONTEXT: PASSWORD '${ROLE_PASSWORD.replaceAll("'", "''")}'`, stdout: '' }
+        ? { exitCode: 3, stderr: `psql: warning\nERROR: boom ${'x'.repeat(500)}\nCONTEXT: second`, stdout: '' }
         : undefined;
 
     const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
 
     expect(message).to.include('reports_ro');
-    expect(message).to.not.include('Reports-Secret');
+    expect(message).to.include('ERROR: boom');
+    expect(message).to.not.include('CONTEXT');
+    expect(message.length).to.be.lessThan(600);
     expect(rig.server.revoked).to.have.length(1);
   });
 
