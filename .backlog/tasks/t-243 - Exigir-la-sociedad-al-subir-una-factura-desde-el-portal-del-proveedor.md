@@ -1,10 +1,10 @@
 ---
 id: T-243
 title: Exigir la sociedad al subir una factura desde el portal del proveedor
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-06 09:42'
-updated_date: '2026-10-20 15:40'
+updated_date: '2026-10-20 15:51'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -64,6 +64,17 @@ Evidencia de los criterios (handler = business-partner-portal-upload-files-suppl
 Verificación: pnpm --filter aurora-back test business-partner-portal/supplier-document = 23 ficheros, 238 tests en verde; Prettier y hr:lint-barrels limpios en el diff; br:validate 0 avisos; /security-review sin hallazgos; judgment-day con dos jueces (5/5 criterios presentes) y re-juicio aprobado.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/494
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el propietario la trabajó en sesión con /task T-243
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: corrección de triaje, otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #494
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -72,5 +83,10 @@ PR: https://github.com/avvale/aurora-catalyst/pull/494
 created: 2026-10-20 15:31
 ---
 Criterio 5 acotado a GraphQL (decisión del propietario, 2026-10-20). La subida del portal es solo GraphQL por diseño: el controlador REST responde NotImplementedException porque el fichero llega como escalar Upload de graphql-upload y no se añade Multer para no tener dos mecanismos de subida.
+---
+
+created: 2026-10-20 15:51
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
