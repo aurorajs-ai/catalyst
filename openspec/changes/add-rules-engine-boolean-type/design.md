@@ -21,10 +21,7 @@ See proposal.md (Why) for the motivation. The pieces this design moves:
   operators come from the generated `rules-engine-operator` `getQuery`, so the regenerated document
   carries any new column.
 - **Portal.** On `main` the header registration maps `BOOLEAN` custom fields to `TEXT`
-  (`customField`, `...-rules-engine.registration.ts:266-288`). T-277 (branch `task/T-277`, not yet in
-  `main`) moves that mapping, for header and line, into
-  `...-rules-engine-dictionary-fields.service.ts` and adds the discrepancy fields as `OPTIONS` with
-  `YES_NO_OPTIONS`, and derogates BR-BPP-PURCHASE-INVOICE-HEADER-025 with BR-032.
+  (`customField`, `...-rules-engine.registration.ts:266-288`).
 
 ## Goals / Non-Goals
 
@@ -151,23 +148,18 @@ a `LIST` operator cannot reach this branch, because no built-in `LIST` operator 
 - The frontend `PARAMETER_TYPE` constant is independent of the field enum, so parameters stay
   untouched (D1).
 
-### D7. Portal: publish yes/no facts as `BOOLEAN`, in two steps around T-277
+### D7. Portal: publish the header `BOOLEAN` custom fields as `BOOLEAN`
 
-- **Before T-277 merges** (main's code): in `customField` of the header registration, `BOOLEAN` returns
-  `valueType: 'BOOLEAN'` with the same resolver (it already returns a real boolean or null); `DATE`
-  stays `TEXT`. The JSDoc at `:266-272` is rewritten and its `@rule` keeps citing the header rule in
-  force. The spec case at `...registration.spec.ts:299-309` flips to `['BOOLEAN', 'BOOLEAN']`.
-- **After T-277 merges** (last task group): updating the branch from `origin/main` conflicts in the
-  registration file, which T-277 rewrote; take T-277's version and apply the mapping in the
-  dictionary-fields service instead (header and line custom fields, `~:190`), then switch every
-  discrepancy field to `valueType: 'BOOLEAN'` and drop `YES_NO_OPTIONS`. The resolvers keep returning
-  booleans. The header rule in force is then BR-BPP-PURCHASE-INVOICE-HEADER-032.
+- In `customField` of the header registration, `BOOLEAN` returns `valueType: 'BOOLEAN'` with the same
+  resolver (it already returns a real boolean or null); `DATE` stays `TEXT`. The JSDoc at `:266-272` is
+  rewritten and its `@rule` keeps citing the header rule in force. The spec case at
+  `...registration.spec.ts:299-309` flips to `['BOOLEAN', 'BOOLEAN']`.
+- T-277 performs its own conversion (discrepancy fields and line custom fields) after this change
+  merges, and must derogate this change's successor of BR-BPP-PURCHASE-INVOICE-HEADER-025, not 025.
 - **Same result for stored rules.** A stored rule holds `'true'`/`'false'` (typed for `TEXT`, or the
   option codes of `YES_NO_OPTIONS`); the evaluator compares the fact's text form, so `true` equals
   `'true'` before and after. The registrar rewrites `valueType` on the next boot. Tests assert it per
   field (D8).
-- If T-277 is already in `main` when the portal group starts, the "before" step is skipped and the
-  last group does all of it.
 
 ### D8. Test strategy (TDD, failing test first)
 
@@ -185,7 +177,7 @@ test --include <spec path>` (scoped, never the whole suite). No test over CLI-ge
 | Save validation | `automation-rules-engine-definition-validation.function.spec.ts` | type mismatch rejected (with and without cells); `BOOLEAN` value `true`/`false` accepted, `yes`/`1`/`TRUE` rejected; allowed values on `BOOLEAN` rejected; mismatch rejected before any resolver call |
 | Derive | `rules-engine-definition-panel.derive.spec.ts` | `operatorsForField`; `conditionControlKind` → `BOOLEAN`; both new draft issues |
 | Cell / editor | `rules-engine-definition-cell.component.spec.ts`, `...-editor.component.spec.ts` | yes/no/any writes `'true'`/`'false'`/absent; the operator list of a `BOOLEAN` column holds only `EQUALS`/`NOT_EQUALS` |
-| Portal | `...-rules-engine.registration.spec.ts`, then T-277's `...-dictionary-fields.service.spec.ts` | `BOOLEAN` custom fields and discrepancies declared `BOOLEAN` without options; a stored `EQUALS true` rule keeps its result through `automationRulesEngineRun` |
+| Portal | `...-rules-engine.registration.spec.ts` | `BOOLEAN` header custom fields declared `BOOLEAN` without options; a stored `EQUALS true` rule keeps its result through `automationRulesEngineRun` |
 
 Each test must fail if its logic is broken (no assertion on a mock's own return).
 
@@ -196,15 +188,10 @@ Each test must fail if its logic is broken (no assertion on a mock's own return)
 business rules via `/business-rules:promote` after archive. The skill registry is regenerated only if
 the skill's frontmatter `description` changes. Rule citations: `registerOperator` and the validator
 (BR-020), `validateColumn` / `validateConditionValue` (BR-022, and the new operator-type rule once
-promoted), the portal mapping (BR-BPP-PURCHASE-INVOICE-HEADER-025 on main, -032 after T-277).
+promoted), the portal mapping (BR-BPP-PURCHASE-INVOICE-HEADER-025, replaced by its successor once promoted).
 
 ## Risks / Trade-offs
 
-- [T-277 not merged when the last group starts] → The group's first step stops and asks the owner;
-  archive and `/business-rules:promote` wait for it, because the portal delta MODIFIES requirements
-  and BR-032 that only exist once T-277 is in `main`.
-- [Merge conflict in the header registration after T-277] → Expected and scripted in D7: keep T-277's
-  file, re-apply the mapping in the dictionary-fields service, re-run its specs.
 - [A stored condition with an operator the new list rejects, e.g. `IN` on a field that becomes
   `BOOLEAN`] → It keeps evaluating (no runtime check); the next save of its definition is rejected
   and the panel marks the column. No such rule exists: production holds no data.
@@ -221,6 +208,6 @@ promoted), the portal mapping (BR-BPP-PURCHASE-INVOICE-HEADER-025 on main, -032 
    types) to the operator table; migrate-on-boot applies it. No DDL for `valueType` (varchar, no
    `CHECK`).
 2. First boot: the built-in registration rewrites `valueTypes` of `EQUALS`/`NOT_EQUALS` to include
-   `BOOLEAN`; the portal registration rewrites the `valueType` of its yes/no fields to `BOOLEAN`.
+   `BOOLEAN`; the portal registration rewrites the `valueType` of its `BOOLEAN` header custom fields to `BOOLEAN`.
 3. No data migration. Rollback: revert the change; the extra column is ignored by the old code and
    the next old boot rewrites the field types back.
