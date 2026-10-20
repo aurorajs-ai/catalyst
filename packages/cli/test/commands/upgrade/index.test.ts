@@ -1,0 +1,84 @@
+/**
+ * Command-level tests for `catalyst upgrade`. The project is a real git repository built from the
+ * CLI's own scaffold templates, so an unchanged scaffold is an up-to-date project; conflicts and a
+ * missing branch are staged by editing that repository.
+ */
+
+import { runCommand } from '@oclif/test';
+import { expect } from 'chai';
+import * as fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
+import {
+  bootstrapScaffoldRepository,
+  renderScaffold,
+} from '../../../src/generator/handlers/monorepo.handler.js';
+import {
+  clearGitIdentityEnv,
+  git,
+  setGitIdentityEnv,
+} from '../../generator/handlers/scaffold-fixtures.js';
+
+const CONFLICTED_FILE = 'package.json';
+
+describe('upgrade', () => {
+  let originalCwd: string;
+  let project: string;
+
+  /** Renders the real scaffold; `scaffoldTail` is appended to the file `CONFLICTED_FILE` first. */
+  function createProject(scaffoldTail = ''): void {
+    renderScaffold(getBaseTemplatesDir(), project);
+    fs.appendFileSync(join(project, CONFLICTED_FILE), scaffoldTail);
+    bootstrapScaffoldRepository(project);
+  }
+
+  beforeEach(() => {
+    originalCwd = process.cwd();
+    project = fs.mkdtempSync(join(tmpdir(), 'catalyst-upgrade-cmd-'));
+    setGitIdentityEnv();
+    process.chdir(project);
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    clearGitIdentityEnv();
+    fs.rmSync(project, { force: true, recursive: true });
+  });
+
+  it('exits 0 and reports an up-to-date scaffold when nothing changed', async () => {
+    createProject();
+    const mainBefore = git(project, 'rev-parse', 'main');
+
+    const { error, stdout } = await runCommand('upgrade');
+
+    expect(error).to.equal(undefined);
+    expect(stdout).to.contain('The scaffold is already up to date.');
+    expect(git(project, 'rev-parse', 'main')).to.equal(mainBefore);
+  });
+
+  it('exits non-zero and lists the conflicted paths when the project edited what the scaffold changes', async () => {
+    // The recorded scaffold differs from the real one on a trailing line the project also edited
+    createProject('\n// scaffold line\n');
+    fs.appendFileSync(join(project, CONFLICTED_FILE), '// project line\n');
+    git(project, 'commit', '-am', 'feat: edit the same lines');
+
+    const { error } = await runCommand('upgrade');
+
+    expect(error).to.not.equal(undefined);
+    expect(error?.oclif?.exit).to.not.equal(0);
+    expect(error?.message).to.contain(CONFLICTED_FILE);
+    expect(fs.existsSync(join(project, '.git', 'MERGE_HEAD'))).to.equal(true);
+  });
+
+  it('exits non-zero naming aurora/scaffold when the branch is missing', async () => {
+    createProject();
+    git(project, 'branch', '-m', 'aurora/scaffold', 'renamed');
+
+    const { error } = await runCommand('upgrade');
+
+    expect(error).to.not.equal(undefined);
+    expect(error?.message).to.contain('aurora/scaffold');
+  });
+});
