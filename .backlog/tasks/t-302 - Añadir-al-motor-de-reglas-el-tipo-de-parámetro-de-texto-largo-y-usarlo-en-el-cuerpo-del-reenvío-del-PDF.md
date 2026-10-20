@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-20 17:27'
-updated_date: '2026-10-20 17:51'
+updated_date: '2026-10-20 17:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -55,3 +55,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 17:56
+---
+Architectural Artifact Gate: el propietario dio su consentimiento explícito (2026-10-20) para el tipo de parámetro MULTILINE_TEXT (forma A: valor nuevo de AutomationRulesEngineParameterType, no una marca sobre TEXT). Nombre elegido por la propiedad que lo separa de TEXT (saltos de línea), no por la longitud: TEXT ya no tiene límite.
+---
+<!-- COMMENTS:END -->
