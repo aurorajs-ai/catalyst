@@ -2287,7 +2287,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   /** Timestamp of the last retry attempt. NULL if never retried. Used for retry scheduling (exponential backoff), preventing too-frequent retries, and audit trail. Updated each time a retry is initiated. */
   lastRetryAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   legalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
-  /** Foreign key to the legal entity (receiving company/"sociedad") this document was received by, for the EMAIL and MANUAL channels. NULL for a PORTAL upload until the receiving company is identified from the invoice's customer tax id — the portal supplier has no notion of which of the organization's legal entities they are invoicing at upload time. */
+  /** Foreign key to the legal entity (receiving company/"sociedad") this document was received by. For a PORTAL upload it is required at creation: the only legal entity assigned to the supplier, or the one the supplier picks when it has several. */
   legalEntityId?: Maybe<Scalars['ID']['output']>;
   /** Timestamp when purchase invoice was created and linked to this document. NULL until linking occurs. Set when status transitions to LINKED. Represents the moment the supplier's invoice becomes a registered purchase invoice in the system. */
   linkedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -2966,6 +2966,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
   files: Array<StorageAccountFileManagerFileUploadedInput>;
   id: Scalars['ID']['input'];
+  legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
