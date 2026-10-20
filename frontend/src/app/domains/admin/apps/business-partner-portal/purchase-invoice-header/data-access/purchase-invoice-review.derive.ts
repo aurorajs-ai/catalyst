@@ -511,6 +511,27 @@ export function isInvoiceEditable(
   return !(category && LOCKED_STATE_CATEGORIES.has(category));
 }
 
+/** Only an invoice in review can be approved and sent through the identification again. */
+export function canApproveAndReprocess(
+  invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
+): boolean {
+  return invoice?.state?.code === 'IN_REVIEW';
+}
+
+/**
+ * The id of the EXTRACTED state of the invoice's own machine, taken from its history: every route
+ * into review leaves EXTRACTED, so the history always holds it. Null when it does not.
+ */
+export function extractedStateIdOf(
+  invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
+): string | null {
+  const reached = invoice?.stateHistories?.find(
+    (history) => history?.toState?.code === 'EXTRACTED',
+  );
+
+  return reached?.toState?.id ?? null;
+}
+
 /** Renumbers the lines 1..n in their current array order: that order is what the save stores. */
 function renumbered(positions: ReviewPositionModel[]): ReviewPositionModel[] {
   return positions.map((position, index) => ({ ...position, positionNumber: index + 1 }));

@@ -39,7 +39,7 @@ export const AutomationRulesEngineFieldFieldSchema: FieldSchema[] = [
     name: 'code',
     type: 'varchar',
     nullable: false,
-    maxLength: 64,
+    maxLength: 128,
     rules: { minLength: 1 },
     createOnly: true,
   },

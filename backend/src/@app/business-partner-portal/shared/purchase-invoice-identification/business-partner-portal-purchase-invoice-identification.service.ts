@@ -13,6 +13,7 @@ import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain
 import { uuid } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from '../extraction-step-two/business-partner-portal-extraction-step-two-decision.service.js';
+import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from '../extraction-step-two/business-partner-portal-extraction-step-two-reconciliation.types.js';
 import { BusinessPartnerPortalRequiredExtractionFieldsService } from '../extraction-step-two/business-partner-portal-required-extraction-fields.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '../purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceDuplicateService } from './business-partner-portal-purchase-invoice-duplicate.service.js';
@@ -51,7 +52,7 @@ interface RecordedStepTwoRequest {
  * reprocess ever reach the model. The last three steps only apply to an invoice still in
  * `EXTRACTED`: each one checks it, so an invoice an action or an earlier step moved is left alone.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
  */
@@ -105,15 +106,24 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
   /**
    * Finishes a paused first pass from the outcome it recorded: no second resolve and no second
    * identification evaluation. A missing or unreadable trace fails visibly instead of resolving
-   * again, which would lose the mismatch the first resolve saw.
+   * again, which would lose the mismatch the first resolve saw. `stepTwoFieldReads` are the reads
+   * of the step 2 run that is resuming: they reach the business evaluation of this call and of no
+   * other, which is how a discrepancy counts only once.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
    */
   async resume(
     invoiceId: string,
+    stepTwoFieldReads: readonly BusinessPartnerPortalExtractionStepTwoFieldRead[],
     account?: AuthenticatedAccount | null,
   ): Promise<{ isDeleted: boolean }> {
-    return await this.runSecondHalf(invoiceId, await this.readRecordedRequest(invoiceId), account);
+    return await this.runSecondHalf(
+      invoiceId,
+      await this.readRecordedRequest(invoiceId),
+      account,
+      stepTwoFieldReads,
+    );
   }
 
   private async pauseForStepTwo(
@@ -141,13 +151,16 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
   }
 
   /**
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-029
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
    */
   private async runSecondHalf(
     invoiceId: string,
     { outcome, isSupplierAssociated }: RecordedStepTwoRequest,
     account?: AuthenticatedAccount | null,
+    stepTwoFieldReads?: readonly BusinessPartnerPortalExtractionStepTwoFieldRead[],
   ): Promise<{ isDeleted: boolean }> {
     const { isMissing } = await this.requiredFieldsService.main(invoiceId);
 
@@ -155,9 +168,10 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
       return { isDeleted: false };
     }
 
-    const { isDeleted } = await this.rulesEvaluationService.main(
-      this.evaluationOf(invoiceId, account),
-    );
+    const { isDeleted } = await this.rulesEvaluationService.main({
+      ...this.evaluationOf(invoiceId, account),
+      ...(stepTwoFieldReads && { stepTwoFieldReads }),
+    });
 
     if (isDeleted) return { isDeleted };
 

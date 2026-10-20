@@ -21,7 +21,7 @@ export const automationRulesEngineFieldTable = pgTable(
     entityId: uuid('entity_id')
       .notNull()
       .references(() => automationRulesEngineEntityTable.id),
-    code: varchar('code', { length: 64 }).notNull(),
+    code: varchar('code', { length: 128 }).notNull(),
     label: varchar('label', { length: 128 }).notNull(),
     valueType: varchar('value_type').notNull().default('TEXT'),
     isLine: boolean('is_line').notNull().default(false),

@@ -44,11 +44,11 @@ aggregateProperties:
       Foreign key to the rules-engine entity that owns this field. Fixed at creation (createOnly). Combined with code, forms the unique constraint that keeps a field code unambiguous within its entity (the same code MAY repeat across entities).
   - name: code
     type: varchar
-    maxLength: 64
+    maxLength: 128
     nullable: false
     createOnly: true
     description: |
-      Machine identifier of the field, unique within its entity. Declared by the consumer's registration, where it is bound to its resolver, and referenced by the conditions of the rules, so it is fixed at creation (createOnly) and never edited from the admin screens.
+      Machine identifier of the field, unique within its entity, up to 128 characters so a consumer may build codes from a prefix plus a 64-character identifier. Declared by the consumer's registration, where it is bound to its resolver, and referenced by the conditions of the rules, so it is fixed at creation (createOnly) and never edited from the admin screens.
   - name: label
     type: varchar
     maxLength: 128
