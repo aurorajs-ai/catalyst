@@ -3,6 +3,10 @@
   // carry a value; the validator emitter skips Validators.required for them).
   // This partial keeps its own inline <label> wrapping <hlm-switch> and does
   // NOT include /partials/form/field-label.
+
+  // widget.hint: the label stays as it is (it wraps the switch) and a row
+  // puts the hint pieces beside it, never inside it (field-hint.eta).
+  const hasHint = Boolean(it.property.widget?.hint);
 -%>
 <hlm-field class="<%= it.colSpan %> pt-9">
   <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
@@ -13,6 +17,9 @@
        when a checkable control inside it is on. Spartan means that as a card
        affordance; a switch row does not want it. Neutralized here instead of in
        the vendored directive, so a Spartan update cannot silently bring it back. -->
+<% if (hasHint) { -%>
+  <div class="flex items-center gap-1">
+<% } -%>
   <label
     hlmFieldLabel
     class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
@@ -24,4 +31,8 @@
     />
     {{ t('<%= it.propLabel %>') }}
   </label>
+<% if (hasHint) { -%>
+<%~ it.fmt.indent(include('/partials/form/field-hint', it), 4) %>
+  </div>
+<% } -%>
 </hlm-field>

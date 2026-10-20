@@ -1,0 +1,35 @@
+boundedContextName: iam
+moduleName: field-hint-hidden
+moduleNames: field-hint-hiddens
+aggregateName: IamFieldHintHidden
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: internalCode
+    type: varchar
+    nullable: true
+    length: 60
+    widget:
+      isDetailHidden: true
+      hint:
+        text: Never rendered in the form.
+  - name: permissionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission

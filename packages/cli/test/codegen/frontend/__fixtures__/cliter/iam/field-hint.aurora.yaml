@@ -1,0 +1,130 @@
+boundedContextName: iam
+moduleName: field-hint
+moduleNames: field-hints
+aggregateName: IamFieldHint
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: service
+    type: varchar
+    nullable: false
+    length: 120
+    widget:
+      hint:
+        text: SAP OData service.
+        example: API_BUSINESS_PARTNER
+  - name: pageSize
+    type: int
+    nullable: true
+    widget:
+      hint:
+        text: Records per request.
+  - name: isActive
+    type: boolean
+    nullable: false
+    widget:
+      hint:
+        text: Enables the periodic extraction.
+  - name: apiToken
+    type: encrypted
+    nullable: false
+    maxLength: 255
+    widget:
+      hint:
+        text: Secret used to call the service.
+  - name: startDate
+    type: date
+    nullable: true
+    widget:
+      hint:
+        text: First day to extract.
+        example: '2026-01-31'
+  - name: status
+    type: enum
+    nullable: false
+    enumOptions:
+      - PENDING
+      - DONE
+    widget:
+      hint:
+        text: Extraction status.
+  - name: notes
+    type: varchar
+    nullable: true
+    length: 255
+    description: Free notes about the source.
+    example: Nightly run
+  - name: permissionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
+    widget:
+      type: select
+      hint:
+        text: Owning permission.
+  - name: roleId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamRole
+      avoidConstraint: false
+      field: role
+      modulePath: iam/role
+    widget:
+      type: search-select
+      hint:
+        text: Role that runs it.
+  - name: tags
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+      hint:
+        text: Tags of the source.
+    relationship:
+      type: many-to-many
+      singularName: tag
+      aggregateName: IamTag
+      modulePath: iam/tag
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: tag-field-hint
+        moduleNames: tags-field-hints
+        aggregateName: IamTagFieldHint
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: tagId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamTag
+              modulePath: iam/tag
+              field: tag
+              avoidConstraint: true
+          - name: fieldHintId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamFieldHint
+              modulePath: iam/field-hint
+              field: fieldHint
+              avoidConstraint: true
