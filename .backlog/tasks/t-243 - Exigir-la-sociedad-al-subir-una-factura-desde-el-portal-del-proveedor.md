@@ -4,7 +4,7 @@ title: Exigir la sociedad al subir una factura desde el portal del proveedor
 status: In Progress
 assignee: []
 created_date: '2026-10-06 09:42'
-updated_date: '2026-10-20 15:25'
+updated_date: '2026-10-20 15:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -41,7 +41,7 @@ Files to touch:
 - [ ] #2 Un proveedor asignado a varias sociedades que no indica la sociedad recibe un error y no se guarda ningún documento
 - [ ] #3 Una sociedad indicada que no está asignada al proveedor en business-partner-legal-entity se rechaza
 - [ ] #4 Un proveedor sin ninguna sociedad asignada no puede subir documentos
-- [ ] #5 La subida del portal acepta legalEntityId opcional en GraphQL y en REST
+- [ ] #5 La subida del portal acepta legalEntityId opcional en GraphQL
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,3 +51,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 15:31
+---
+Criterio 5 acotado a GraphQL (decisión del propietario, 2026-10-20). La subida del portal es solo GraphQL por diseño: el controlador REST responde NotImplementedException porque el fichero llega como escalar Upload de graphql-upload y no se añade Multer para no tener dos mecanismos de subida.
+---
+<!-- COMMENTS:END -->
