@@ -4,7 +4,7 @@ title: La tabla pivote permiso-rol aplica BR-IAM-ROLE-003
 status: In Progress
 assignee: []
 created_date: '2026-10-20 06:53'
-updated_date: '2026-10-20 06:55'
+updated_date: '2026-10-20 07:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,15 +37,15 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El seed de iam incluye iam.permissionRole.{access,get,create,update,upsert,delete} con ids uuidv5 del generador
-- [ ] #2 El seed de reporting incluye reporting.reportFavorite.{access,get,create,update,upsert,delete} con ids uuidv5 del generador
-- [ ] #3 El resolver iamCreatePermissionsRoles pasa la cuenta que llama (@CurrentAccount) al handler
-- [ ] #4 Sin iam.sudo, insertar un permiso que quien llama no tiene se rechaza con ConflictException statusCode 401 e iam.error.insufficientRolePermissions, y no se escribe ninguna fila
-- [ ] #5 Sin iam.sudo, un permissionId que no corresponde a ningún permiso se rechaza con el mismo error
-- [ ] #6 Sin iam.sudo, insertar solo permisos que quien llama tiene se acepta
-- [ ] #7 Con iam.sudo se acepta sin consultar permisos
-- [ ] #8 El handler cita @rule BR-IAM-ROLE-003 y la regla documenta la operación de la tabla pivote en sus casos
-- [ ] #9 El espejo del scaffold se regenera con node scripts/packager/publish.mjs
+- [x] #1 El seed de iam incluye iam.permissionRole.{access,get,create,update,upsert,delete} con ids uuidv5 del generador
+- [x] #2 El seed de reporting incluye reporting.reportFavorite.{access,get,create,update,upsert,delete} con ids uuidv5 del generador
+- [x] #3 El resolver iamCreatePermissionsRoles pasa la cuenta que llama (@CurrentAccount) al handler
+- [x] #4 Sin iam.sudo, insertar un permiso que quien llama no tiene se rechaza con ConflictException statusCode 401 e iam.error.insufficientRolePermissions, y no se escribe ninguna fila
+- [x] #5 Sin iam.sudo, un permissionId que no corresponde a ningún permiso se rechaza con el mismo error
+- [x] #6 Sin iam.sudo, insertar solo permisos que quien llama tiene se acepta
+- [x] #7 Con iam.sudo se acepta sin consultar permisos
+- [x] #8 El handler cita @rule BR-IAM-ROLE-003 y la regla documenta la operación de la tabla pivote en sus casos
+- [x] #9 El espejo del scaffold se regenera con node scripts/packager/publish.mjs
 <!-- AC:END -->
 
 ## Definition of Done
@@ -55,3 +55,18 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — cambio en la frontera de autorización (iam) y en una convención del generador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #485
+<!-- SECTION:NOTES:END -->
