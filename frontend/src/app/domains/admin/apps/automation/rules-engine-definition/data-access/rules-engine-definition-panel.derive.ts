@@ -346,16 +346,21 @@ export function conditionControlKind(column: {
 /**
  * The operators a condition column may pick: those that declare the field's value type. Every
  * operator while no field is chosen (or the id matches none), so the column can still be built in
- * any order.
+ * any order. The operator the column already holds stays in the list even when the field refuses
+ * it, so the select shows what the column keeps while the type mismatch is flagged.
  */
 export function operatorsForField(
   catalog: Pick<RulesEngineCatalog, 'fields' | 'operators'>,
   fieldId: string | null,
+  heldOperatorId: string | null = null,
 ): RulesEngineCatalog['operators'] {
   const field = catalog.fields.find((candidate) => candidate.id === fieldId);
 
   return field
-    ? catalog.operators.filter((operator) => operator.valueTypes.includes(field.valueType))
+    ? catalog.operators.filter(
+        (operator) =>
+          operator.id === heldOperatorId || operator.valueTypes.includes(field.valueType),
+      )
     : catalog.operators;
 }
 
@@ -732,8 +737,11 @@ export function cellDisplayText(
     return PRESENT_MARK;
   }
 
+  // A BOOLEAN is stored as 'true'/'false' and shown through the same lookup as an option code.
   const isOption =
-    field?.valueType === VALUE_TYPE.OPTIONS || field?.valueType === VALUE_TYPE.REFERENCE;
+    field?.valueType === VALUE_TYPE.OPTIONS ||
+    field?.valueType === VALUE_TYPE.REFERENCE ||
+    field?.valueType === VALUE_TYPE.BOOLEAN;
   const show = (value: string): string =>
     isOption && value !== '' && field
       ? (labelOf(value, { fieldCode: field.code }) ?? value)

@@ -13,7 +13,9 @@ import {
 import type { DocumentNode, OperationDefinitionNode } from 'graphql';
 import { of, type Observable } from 'rxjs';
 import automationEn from '../../../../../../../../public/i18n/automation/en.json';
+import automationEs from '../../../../../../../../public/i18n/automation/es.json';
 import globalEn from '../../../../../../../../public/i18n/en.json';
+import globalEs from '../../../../../../../../public/i18n/es.json';
 
 export const STRUCTURE = 'automation.rulesEngineDefinition.update';
 export const ROWS = 'automation.rulesEngineDefinitionRow.update';
@@ -269,6 +271,8 @@ export const translocoTesting = () =>
     langs: {
       en: globalEn as unknown as Translation,
       'automation/en': automationEn as unknown as Translation,
+      es: globalEs as unknown as Translation,
+      'automation/es': automationEs as unknown as Translation,
     },
-    translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+    translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
   });
