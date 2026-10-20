@@ -62,9 +62,12 @@ the codegen. It cannot run earlier: `br:generate` is a `tsx` script and `tsx` ar
 install. Because it runs after `bootstrapScaffoldRepository`, its output lands in the working tree of
 `main` and never in `aurora/scaffold` — the same position as `pnpm-lock.yaml`.
 
-The command is one shared function, `regenerateBusinessRulesIndex(monorepoRoot, env)`, in
+The command is one shared function, `regenerateBusinessRulesIndex(monorepoRoot)`, in
 `handler-utils.ts`, used by both `newMonorepo` and the `catalyst add` step (D4). It runs
-`execFileSync('pnpm', ['br:generate'], { cwd: monorepoRoot, env, stdio: 'inherit' })`. One function
+`execFileSync('pnpm', ['br:generate'], { cwd: monorepoRoot, env, stdio: ['ignore', 'ignore', 'inherit'] })`,
+with `env` built inside it from `process.env` without `NODE_OPTIONS` (in dev mode that is the ts-node
+loader, which breaks the project's `tsx`) and stdout ignored so the script's progress does not
+interleave with the `catalyst add` spinner. One function
 means one place where the working directory is decided, which is the one thing that can go wrong
 here: every other handler works inside `backend/` or `frontend/`.
 
@@ -123,8 +126,8 @@ in `add-package.handler.ts`:
 2. for each bounded context in `members ?? [packageFolder]`, when
    `templates/backend/business-rules/<bc>/` exists, copies it with `copyDirRecursive` into
    `<root>/cliter/<bc>/business-rules/` honoring `--force`, collecting the skipped paths;
-3. calls `regenerate(root, process.env)`;
-4. returns a skip notice when files were skipped without `--force`, in the wording the halves use.
+3. calls `regenerate(root)`;
+4. returns a skip notice when files were skipped without `--force`, naming the business-rule files.
 
 Always regenerate, even when nothing was copied: the index is a pure function of the `.md` on disk,
 so running it is always correct, and the step has no branch to test. Skipping it when nothing was
@@ -161,8 +164,10 @@ Every implementation task is preceded by its failing test.
     `br:generate` that writes a marker file: the marker appears in that directory. This is the test
     that would fail on a wrong working directory.
 - `newMonorepo` keeps no unit test of its sequence (it has none today). Its order is covered by the
-  manual end-to-end task and by `scaffold-build-check.yml`, which runs `catalyst new` and
-  `catalyst add` from the packed CLI and fails if `br:generate` fails.
+  manual end-to-end task and by `scaffold-build-check.yml`: right after `catalyst new` (before
+  `catalyst add identity` regenerates the index and would mask a missing step) a step asserts that
+  `cliter/business-rules-index.json` exists with `totalRules` 0, that `docs/business-rules/INDEX.md`
+  exists, and that `git ls-tree -r --name-only aurora/scaffold` lists neither file.
 
 ## Risks / Trade-offs
 
