@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-20 09:49'
+updated_date: '2026-10-20 09:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -48,13 +48,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El registro del motor publica un campo calculado de discrepancia por cada campo del diccionario (por ejemplo DISCREPANCY_LINE_CF_locator), generado desde el diccionario sin escribirlo a mano, con tests
-- [ ] #2 Los campos personalizados de línea se publican en el motor en la forma «alguna línea…», igual que su discrepancia, con tests
-- [ ] #3 Un campo nuevo del diccionario aparece en el motor sin cambiar código
-- [ ] #4 La discrepancia es un dato sí/no (OPTIONS Yes=true / No=false); en un campo de línea, un valor por línea. Sin una regla para un campo, su discrepancia no cambia el estado de la factura; con la regla DISCREPANCY_<campo> EQUALS true → MOVE_TO_STATE IN_REVIEW, la factura pasa a revisión, con tests
-- [ ] #5 La discrepancia de un campo solo cuenta en la primera evaluación después del paso 2; en las re-evaluaciones posteriores (guardado manual, transición manual IN_REVIEW → EXTRACTED) vale false (en línea, false en cada línea), y un reproceso con un paso 2 nuevo la vuelve a levantar, con tests
-- [ ] #6 El detalle de una factura en IN_REVIEW muestra el botón «Aprobar y reprocesar», que ejecuta la transición manual IN_REVIEW → EXTRACTED; esa acción cuenta como revisión de todas las discrepancias
-- [ ] #7 El código de un campo del motor (rules-engine-field.code) admite 128 caracteres, con su migración, y los códigos de los campos personalizados usan la clave tal cual (CF_<clave>, LINE_CF_<clave>, DISCREPANCY_CF_<clave>, DISCREPANCY_LINE_CF_<clave>), sin normalizarla
+- [x] #1 El registro del motor publica un campo calculado de discrepancia por cada campo del diccionario (por ejemplo DISCREPANCY_LINE_CF_locator), generado desde el diccionario sin escribirlo a mano, con tests
+- [x] #2 Los campos personalizados de línea se publican en el motor en la forma «alguna línea…», igual que su discrepancia, con tests
+- [x] #3 Un campo nuevo del diccionario aparece en el motor sin cambiar código
+- [x] #4 La discrepancia es un dato sí/no (OPTIONS Yes=true / No=false); en un campo de línea, un valor por línea. Sin una regla para un campo, su discrepancia no cambia el estado de la factura; con la regla DISCREPANCY_<campo> EQUALS true → MOVE_TO_STATE IN_REVIEW, la factura pasa a revisión, con tests
+- [x] #5 La discrepancia de un campo solo cuenta en la primera evaluación después del paso 2; en las re-evaluaciones posteriores (guardado manual, transición manual IN_REVIEW → EXTRACTED) vale false (en línea, false en cada línea), y un reproceso con un paso 2 nuevo la vuelve a levantar, con tests
+- [x] #6 El detalle de una factura en IN_REVIEW muestra el botón «Aprobar y reprocesar», que ejecuta la transición manual IN_REVIEW → EXTRACTED; esa acción cuenta como revisión de todas las discrepancias
+- [x] #7 El código de un campo del motor (rules-engine-field.code) admite 128 caracteres, con su migración, y los códigos de los campos personalizados usan la clave tal cual (CF_<clave>, LINE_CF_<clave>, DISCREPANCY_CF_<clave>, DISCREPANCY_LINE_CF_<clave>), sin normalizarla
 <!-- AC:END -->
 
 ## Definition of Done
@@ -86,6 +86,11 @@ Files to touch:
 - #6: purchase-invoice-header-detail.component.ts (botón approve-reprocess-button) + fetcher transitionPurchaseInvoice; component.spec, fetcher.spec, derive.spec (14 ficheros, 231 tests).
 - #7: migración 20261020071802_widen-rules-engine-field-code (varchar(128)); field-code.function.ts usa la clave tal cual. Sonda AppModule (app.e2e-spec) verde.
 - DoD: back BC 124 ficheros / 1846 tests; Prettier limpio salvo snapshot.json de drizzle (los anteriores tampoco); lint de barrels sin hallazgos en el diff. judgment-day: 2 jueces, 3 hallazgos verificados y corregidos (8368a56ab), re-juicio APROBADO.
+
+## Evidencia actualizada de #4 y #5 (2026-10-20, commit 5b8a8daf7)
+- #4: discrepancias OPTIONS Yes/No (dictionary-fields.service.ts, YES_NO_OPTIONS); en línea, isLine con un booleano por posición leído de las posiciones. discrepancy-rule.spec.ts con el motor real y EQUALS: regla en otro campo → sin movimiento; línea 2 de 3 discrepante con EQUALS true → IN_REVIEW; ninguna discrepante → sin movimiento; cabecera discrepante → IN_REVIEW; EQUALS false se cumple por las líneas limpias (semántica línea a línea aceptada).
+- #5: sin lecturas del paso 2, cabecera false y línea [false, false, false]; casos (d) y (f) del mismo spec. Re-juicio de 5b8a8daf7 sin hallazgos de código.
+- Los demás criterios mantienen la evidencia anterior.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
