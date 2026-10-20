@@ -8,7 +8,7 @@ import {
   FiscalUpdateTaxByIdInput,
   FiscalUpdateTaxesInput,
 } from '@api/graphql.js';
-import { fiscalTaxPositionTable } from '@app/fiscal/tax-position/index.js';
+import { fiscalTaxPositionTable } from '@app/fiscal/tax-position/infrastructure/drizzle/fiscal-drizzle-tax-position.schema.js';
 import { fiscalTaxTable } from '@app/fiscal/tax/infrastructure/drizzle/fiscal-drizzle-tax.schema.js';
 import {
   AuditingRunner,

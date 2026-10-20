@@ -14,8 +14,9 @@
  *
  * The sub-barrel `@app/<bc>/<module>/domain` stays allowed: it only re-exports
  * the FieldSchema and closes no cycle back through the services. Cross-module
- * barrels (`@app/iam/account`, pivot tables) also stay allowed — they are the
- * sanctioned public gate of OTHER modules.
+ * barrels (`@app/iam/account`) also stay allowed — they are the sanctioned
+ * public gate of OTHER modules. Pivot tables are the exception: the repository
+ * imports them from their schema file (see drizzle-repository-template.test.ts).
  *
  * The test renders EVERY handler/service template under the module's
  * `application/` tree (globbed, so a new template with the bug fails

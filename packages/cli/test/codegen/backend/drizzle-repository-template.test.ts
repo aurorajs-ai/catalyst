@@ -121,10 +121,15 @@ describe('backend codegen — Drizzle repository template (drizzle-showcase fixt
       expect(rendered).to.not.match(/\.\$set\(/);
     });
 
-    it('imports the pivot table from its own module barrel', () => {
+    // The pivot module's barrel also exports its handlers, which may depend on this module's
+    // barrel: importing the table through it closes a cycle that leaves a service undefined at
+    // injection time (measured on iam/permission <-> iam/permission-role). The schema file is a
+    // pure table definition and closes none.
+    it('imports the pivot table from its schema file, not from the pivot module barrel', () => {
       expect(rendered).to.match(
-        /import\s*\{[^}]*iamRoleDrizzleShowcaseTable[^}]*\}\s*from\s*'@app\/iam\/role-drizzle-showcase\/index\.js'/,
+        /import\s*\{[^}]*iamRoleDrizzleShowcaseTable[^}]*\}\s*from\s*'@app\/iam\/role-drizzle-showcase\/infrastructure\/drizzle\/iam-drizzle-role-drizzle-showcase\.schema\.js'/,
       );
+      expect(rendered).to.not.include("from '@app/iam/role-drizzle-showcase/index.js'");
     });
 
     it('defines createdAggregateHook and updatedByIdAggregateHook exactly once each (fixture has 2 m2m properties: roles, permissions)', () => {
