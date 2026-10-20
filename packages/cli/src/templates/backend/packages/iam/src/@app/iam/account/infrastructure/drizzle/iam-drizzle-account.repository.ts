@@ -9,8 +9,8 @@ import {
   IamUpdateAccountsInput,
 } from '@api/graphql.js';
 import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.js';
-import { iamRoleAccountTable } from '@app/iam/role-account/index.js';
-import { iamTenantAccountTable } from '@app/iam/tenant-account/index.js';
+import { iamRoleAccountTable } from '@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.schema.js';
+import { iamTenantAccountTable } from '@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

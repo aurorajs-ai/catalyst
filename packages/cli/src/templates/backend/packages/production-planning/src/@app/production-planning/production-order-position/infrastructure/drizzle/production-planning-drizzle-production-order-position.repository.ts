@@ -8,7 +8,7 @@ import {
   ProductionPlanningUpdateProductionOrderPositionByIdInput,
   ProductionPlanningUpdateProductionOrderPositionsInput,
 } from '@api/graphql.js';
-import { productionPlanningAccountProductionOrderPositionTable } from '@app/production-planning/account-production-order-position/index.js';
+import { productionPlanningAccountProductionOrderPositionTable } from '@app/production-planning/account-production-order-position/infrastructure/drizzle/production-planning-drizzle-account-production-order-position.schema.js';
 // Import por fichero hoja (NO el barrel del propio modulo): el barrel reexporta este
 // repositorio y luego importa los servicios, asi que entrar al modulo por un servicio
 // cierra un ciclo que deja el repositorio undefined en design:paramtypes y rompe la DI.

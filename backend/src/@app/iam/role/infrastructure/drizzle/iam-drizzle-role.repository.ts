@@ -8,8 +8,8 @@ import {
   IamUpdateRoleByIdInput,
   IamUpdateRolesInput,
 } from '@api/graphql.js';
-import { iamPermissionRoleTable } from '@app/iam/permission-role/index.js';
-import { iamRoleAccountTable } from '@app/iam/role-account/index.js';
+import { iamPermissionRoleTable } from '@app/iam/permission-role/infrastructure/drizzle/iam-drizzle-permission-role.schema.js';
+import { iamRoleAccountTable } from '@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.schema.js';
 import { iamRoleTable } from '@app/iam/role/infrastructure/drizzle/iam-drizzle-role.schema.js';
 import {
   AuditingRunner,
