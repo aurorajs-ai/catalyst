@@ -30,8 +30,9 @@ that commit.
 `catalyst upgrade`, run from the root of an installed project, MUST render the scaffold of the running
 CLI with the same copy `catalyst new` performs and commit it on `aurora/scaffold` as a child of that
 branch's current tip, without changing the checked-out branch or the working tree. When the rendering
-is identical to the tip of `aurora/scaffold`, it MUST create no commit and report that the scaffold
-is already up to date.
+is identical to the tip of `aurora/scaffold`, it MUST create no commit. It MUST report that the
+scaffold is already up to date only when that tip is already contained in the checked-out branch;
+otherwise it MUST run the merge, so an aborted or refused merge is offered again.
 
 #### Scenario: A newer scaffold becomes a new commit on the scaffold branch
 
@@ -41,8 +42,15 @@ is already up to date.
 
 #### Scenario: An unchanged scaffold is a no-op
 
-- **WHEN** `catalyst upgrade` runs with a CLI whose scaffold equals the tip of `aurora/scaffold`
+- **WHEN** `catalyst upgrade` runs with a CLI whose scaffold equals the tip of `aurora/scaffold` and
+  that tip is already merged into the checked-out branch
 - **THEN** no commit is created, no merge runs, and the command reports that the scaffold is up to date
+
+#### Scenario: An unmerged scaffold tip is merged again
+
+- **WHEN** a previous `catalyst upgrade` advanced `aurora/scaffold` but its merge was aborted, and
+  `catalyst upgrade` runs again with the same CLI
+- **THEN** no new commit is created on `aurora/scaffold` and the merge runs again
 
 ### Requirement: `catalyst upgrade` merges the scaffold into the current branch
 

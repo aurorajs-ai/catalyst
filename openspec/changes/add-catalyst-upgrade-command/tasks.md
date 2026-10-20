@@ -28,5 +28,5 @@
 
 ## 6. Verification gates
 
-- [ ] 6.1 SPEC CONFORMITY: in fresh context, a read-only verifier walks every requirement and scenario of `specs/cli-scaffold-upgrade/spec.md`, classifies each as implemented, partial or missing with file:line and covering test; any partial or missing item returns to implementation before 6.2
-- [ ] 6.2 FINAL verification in fresh context: `judgment-day` (two blind judges, orchestrator-verified findings, fixes, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; every verified finding fixed before the PR
+- [x] 6.1 SPEC CONFORMITY: in fresh context, a read-only verifier walks every requirement and scenario of `specs/cli-scaffold-upgrade/spec.md`, classifies each as implemented, partial or missing with file:line and covering test; any partial or missing item returns to implementation before 6.2
+- [x] 6.2 FINAL verification in fresh context: `judgment-day` (two blind judges, orchestrator-verified findings, fixes, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; every verified finding fixed before the PR

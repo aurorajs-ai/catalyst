@@ -58,8 +58,10 @@ The rendering is committed without checking `aurora/scaffold` out: a temporary i
 (`GIT_INDEX_FILE`), `git --work-tree=<tmp> add -A`, `git write-tree`, `git commit-tree -p
 aurora/scaffold`, `git update-ref refs/heads/aurora/scaffold`. The checked-out branch and its working
 tree are untouched until the merge. The `.gitignore` files inside the rendering apply to that `add`,
-exactly as they did in the project. If `write-tree` returns the tree of the current tip, the scaffold
-is up to date: no commit, no merge.
+exactly as they did in the project. If `write-tree` returns the tree of the current tip, no commit is
+created; the scaffold is up to date only when that tip is also an ancestor of `HEAD` (`git merge-base
+--is-ancestor`). Otherwise the merge runs again, because the ref moves before the merge and an
+aborted or refused merge would else never be offered again.
 
 The commit message is `chore(scaffold): catalyst-cli <version>`. It is informative only: nothing reads
 it back, so a linked CLI's misleading version (Context) misleads no logic.
