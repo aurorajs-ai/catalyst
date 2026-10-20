@@ -49,9 +49,7 @@ None.
 
 ### Nuevas
 
-- en `automation/rules-engine` — Sustituye a BR-AUTOMATION-RULES-ENGINE-025: los valores de condición,
-  cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara
-  el código antes de escribir; un parámetro `MULTILINE_TEXT` es una cadena, como `TEXT`.
+- en `automation/rules-engine` — Sustituye a BR-AUTOMATION-RULES-ENGINE-025: Los valores de condición, cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara el código antes de escribir; un valor `BOOLEAN` solo puede ser `true` o `false`, un parámetro `MULTILINE_TEXT` es una cadena como `TEXT`, y una lista vacía o con un elemento vacío se rechaza.
 
 ## Harness rules applicable
 

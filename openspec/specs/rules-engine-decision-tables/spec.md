@@ -162,8 +162,8 @@ element of a `values` list, is longer than 255 characters, is not a number for a
 neither `true` nor `false` (exact, lower case) for a `BOOLEAN` field, is not one of its column's
 allowed values, or is not an existing option code for an `OPTIONS` or `REFERENCE` field (implements
 BR-AUTOMATION-RULES-ENGINE-022); an action cell lacks a required parameter, carries an unknown
-parameter, or carries a value that does not match its declared type (`NUMBER` a finite number, `TEXT`
-a string, `EMAIL_LIST` a non-empty list of valid distinct email addresses, `OPTIONS` or `REFERENCE` an
+parameter, or carries a value that does not match its declared type (`NUMBER` a finite number, `TEXT` or
+`MULTILINE_TEXT` a string, `EMAIL_LIST` a non-empty list of valid distinct email addresses, `OPTIONS` or `REFERENCE` an
 existing option code).
 
 #### Scenario: Operator that does not accept the field type
@@ -246,6 +246,18 @@ existing option code).
 
 - **WHEN** a `HOLD` cell carries no `days`
 - **THEN** the save is rejected with a translated error
+
+#### Scenario: MULTILINE_TEXT parameter with line breaks accepted
+
+- **WHEN** a row fills a `FORWARD_PDF` action cell whose `body` parameter is `MULTILINE_TEXT` with
+  `Hello,\n\nThe invoice is attached.\n\nRegards`
+- **THEN** the save succeeds and the stored parameter keeps the same text, line breaks included
+
+#### Scenario: MULTILINE_TEXT parameter that is not a string rejected
+
+- **WHEN** a row fills a `MULTILINE_TEXT` parameter with the number `42`
+- **THEN** the save is rejected with a translated error naming the column, the parameter and its type,
+  and nothing is persisted
 
 ### Requirement: Priority is derived in two levels
 

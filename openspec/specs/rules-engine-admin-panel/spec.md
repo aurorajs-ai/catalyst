@@ -59,7 +59,9 @@ field (for a `BOOLEAN` field, `EQUALS` and `NOT_EQUALS`); while the column has n
 offer every operator. An operator the column already holds that does not accept its field's type (the
 field was changed afterwards, or the stored definition predates the restriction) SHALL be kept and
 marked as an error on the column, and the editor SHALL NOT submit the definition until the user picks
-an accepted operator. Each cell SHALL use a control typed by its column: a text input for `TEXT`, a
+an accepted operator. Each cell SHALL use a control typed by its column: a single-line text input for `TEXT`
+(a condition value or a parameter), a multi-line text area that keeps the line breaks the user types
+for a `MULTILINE_TEXT` parameter, a
 numeric input for `NUMBER`, a yes/no control for `BOOLEAN` whose choices are "any value" (no cell),
 yes (`true`) and no (`false`), a selection list when the column declares allowed values or the field
 is `OPTIONS`, an asynchronous search for `REFERENCE`, a toggle for an operator that takes no value, a
@@ -117,6 +119,19 @@ displayed with its label.
 
 - **WHEN** the user opens a definition whose `ASSOCIATE_PARTNER` cell holds code `P-1`
 - **THEN** the cell shows the label of partner `P-1`
+
+#### Scenario: A MULTILINE_TEXT parameter is edited in a text area
+
+- **WHEN** the user edits the `body` parameter of a `FORWARD_PDF` action cell, declared as
+  `MULTILINE_TEXT`, and types a greeting, a blank line, a paragraph and a signature
+- **THEN** the control is a multi-line text area, the saved value keeps every line break, and opening
+  the row again shows the text on the same lines
+
+#### Scenario: TEXT keeps the single-line input
+
+- **WHEN** the user edits the `subject` parameter of a `FORWARD_PDF` action cell, declared as `TEXT`,
+  or the cell of a condition column on a `TEXT` field
+- **THEN** the control is a single-line text input
 
 ### Requirement: One Save persists the whole definition
 

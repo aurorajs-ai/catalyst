@@ -32,4 +32,4 @@
 
 ## 7. Business rules (after `/opsx:archive`)
 
-- [ ] 7.1 `/business-rules:promote` for the archived change: derogate BR-AUTOMATION-RULES-ENGINE-025, create its successor with `MULTILINE_TEXT` in the parameter types (validated as a string), fill its body and set it `active`; then replace every `@rule BR-AUTOMATION-RULES-ENGINE-025` citation with the successor. Verify: `pnpm br:generate` and `pnpm br:validate` exit 0 and `grep -rn "@rule BR-AUTOMATION-RULES-ENGINE-025" backend/src frontend/src` returns nothing.
+- [x] 7.1 `/business-rules:promote` for the archived change: derogate BR-AUTOMATION-RULES-ENGINE-025, create its successor with `MULTILINE_TEXT` in the parameter types (validated as a string), fill its body and set it `active`; then replace every `@rule BR-AUTOMATION-RULES-ENGINE-025` citation with the successor. Verify: `pnpm br:generate` and `pnpm br:validate` exit 0 and `grep -rn "@rule BR-AUTOMATION-RULES-ENGINE-025" backend/src frontend/src` returns nothing. (BR-AUTOMATION-RULES-ENGINE-025 derogated; successor BR-AUTOMATION-RULES-ENGINE-029 active; 4 citations moved to 029; br:validate 0 errors, 0 warnings.)

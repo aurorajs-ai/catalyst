@@ -495,7 +495,7 @@ function allowedValuesIssue(
  * The checks one value passes, alone or as an element of a list. The `LIST` cell passes the same
  * function to `au-string-list` as its element validator.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-025
+ * @rule BR-AUTOMATION-RULES-ENGINE-029
  */
 export function conditionValueIssue(
   value: string,
