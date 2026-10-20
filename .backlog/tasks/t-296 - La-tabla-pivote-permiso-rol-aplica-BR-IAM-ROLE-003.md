@@ -1,10 +1,10 @@
 ---
 id: T-296
 title: La tabla pivote permiso-rol aplica BR-IAM-ROLE-003
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 06:53'
-updated_date: '2026-10-20 07:26'
+updated_date: '2026-10-20 07:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,3 +70,12 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #485
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 07:50
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
