@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 
@@ -35,6 +35,22 @@ export function renderScaffold(templatesDir: string, dest: string): void {
   copyDirRecursive(frontAppSrc, join(dest, 'frontend'));
 }
 
+/**
+ * Records the rendered scaffold as the merge base of every later `catalyst upgrade`: the commit
+ * lands on `aurora/scaffold` and `main` starts from it. Must run before the install and the
+ * codegen, so none of their output enters that commit.
+ */
+export function bootstrapScaffoldRepository(projectDir: string): void {
+  const git = (...args: string[]): void => {
+    execFileSync('git', args, { cwd: projectDir, stdio: ['ignore', 'ignore', 'inherit'] });
+  };
+
+  git('init', '-b', 'aurora/scaffold');
+  git('add', '-A');
+  git('commit', '-m', 'chore(scaffold): initial scaffold');
+  git('switch', '-c', 'main');
+}
+
 export async function newMonorepo(
   appName: string,
   _flags: { force?: boolean },
@@ -47,19 +63,22 @@ export async function newMonorepo(
   // 1. Render the scaffold
   renderScaffold(templatesDir, appName);
 
-  // 2. Run pnpm install (clean env to avoid inheriting ts-node loader from dev mode)
+  // 2. Commit it as the merge base of future upgrades, before the install adds anything
+  bootstrapScaffoldRepository(appName);
+
+  // 3. Run pnpm install (clean env to avoid inheriting ts-node loader from dev mode)
   const cleanEnv = { ...process.env };
   delete cleanEnv.NODE_OPTIONS;
 
   execSync('pnpm install', { cwd: appName, env: cleanEnv, stdio: 'inherit' });
 
-  // 3. Copy backend .env file
+  // 4. Copy backend .env file
   const envSrc = join(templatesDir, 'backend', 'env', '.env');
   if (fs.existsSync(envSrc)) {
     fs.copyFileSync(envSrc, join(appName, 'backend', '.env'));
   }
 
-  // 4. Generate GraphQL types
+  // 5. Generate GraphQL types
   execSync('pnpm --filter aurora-back graphql:types', {
     cwd: appName,
     env: cleanEnv,
