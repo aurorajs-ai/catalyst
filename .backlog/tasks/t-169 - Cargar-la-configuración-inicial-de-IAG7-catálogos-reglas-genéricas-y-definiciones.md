@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-20 19:57'
+updated_date: '2026-10-20 21:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -76,3 +76,12 @@ Files to touch:
 - Criterio #4 bloqueado: el envío a SAP (T-159) y el archivado en SFTP (T-168) están en To Do y no son dependencias de esta tarea. Propuesta pendiente de decisión: limitar #4 hasta Lista para envío y dejar el flujo completo a T-170.
 - Ubicación pendiente de decisión: @app/iag7 no existe. Propuesta: módulo solo de datos (seeders idempotentes por registro, sin lógica), fuera del espejo del empaquetador (T-170 #2 y #3). Necesita consentimiento explícito (puerta de artefactos arquitectónicos). Los seeders genéricos usan la puerta de tabla vacía: un cargador de IAG7 no puede reutilizarla.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 21:01
+---
+Decidido en T-159 (2026-10-20): el adaptador BTP de @app/iag7 lee el localizador de cada línea con la clave fija de campo personalizado locator y lo envía en InvoicePositionDTO.assignment. Crea la definición del localizador (criterio #3) con esa clave exacta; hasta entonces assignment viaja vacío.
+---
+<!-- COMMENTS:END -->
