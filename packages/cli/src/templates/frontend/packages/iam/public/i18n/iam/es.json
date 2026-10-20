@@ -170,7 +170,17 @@
     "RoleDetailsDescription": "Rellena la información del rol.",
     "PermissionsSessionRestartNotice": "Los permisos que vincules aquí no se aplican en la sesión actual. Quien tenga este rol debe cerrar sesión y volver a entrar para verlos.",
     "RowId": "Id de fila",
-    "Title": "Roles"
+    "Title": "Roles",
+    "CopyPermissions": "Copiar permisos",
+    "ImportPermissions": "Importar permisos",
+    "ImportPermissionsConfirmation": "Esto reemplaza los permisos actuales de «{{name}}» por los {{count}} permisos del portapapeles. ¿Continuar?",
+    "InvalidPermissionsClipboard": "El portapapeles no contiene una lista de permisos copiada desde un rol.",
+    "NoKnownPermissionsToImport": "Ninguno de los permisos del portapapeles existe en este entorno. El rol no se ha modificado.",
+    "PermissionsCopied": "{{count}} permisos copiados al portapapeles.",
+    "PermissionsCopyFailed": "No se han podido copiar los permisos al portapapeles.",
+    "RoleHasNoPermissionsToCopy": "Este rol no tiene permisos que copiar.",
+    "PermissionsImported": "Permisos importados: {{added}} añadidos, {{removed}} eliminados.",
+    "PermissionsImportedWithMissing": "Permisos importados: {{added}} añadidos, {{removed}} eliminados. {{missing}} permisos no existen en este entorno y se han omitido."
   },
   "tag": {
     "CustomFieldValuesInvalid": "La etiqueta se guardó, pero los valores de los campos personalizados no se guardaron porque algunos no son válidos. Corrígelos y guarda de nuevo.",
