@@ -313,7 +313,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(valueStore.readByKey).toHaveBeenCalledWith(POSITION, 'p2', options);
     });
 
-    it('resolves a discrepancy from the step 2 reads on the item and null without them', async () => {
+    it('resolves a discrepancy from the step 2 reads on the item and false without them', async () => {
       const reads = [
         { scope: 'HEADER', origin: 'FIXED', code: 'supplierInvoiceNumber', isDiscrepant: true },
       ];
@@ -322,9 +322,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(
         await discrepancy.resolve({ ...staleItem(), stepTwoFieldReads: reads as never }, options),
       ).toBe(true);
-      expect(
-        await discrepancy.resolve({ ...staleItem(), stepTwoFieldReads: null }, options),
-      ).toBeNull();
+      expect(await discrepancy.resolve({ ...staleItem(), stepTwoFieldReads: null }, options)).toBe(
+        false,
+      );
     });
   });
 
