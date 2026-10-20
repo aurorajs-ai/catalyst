@@ -29,6 +29,7 @@ export type RulesEngineDefinitionSource = AutomationRulesEngineDefinitionPanelFi
 
 export const PARAMETER_TYPE = {
   TEXT: 'TEXT',
+  MULTILINE_TEXT: 'MULTILINE_TEXT',
   NUMBER: 'NUMBER',
   OPTIONS: 'OPTIONS',
   REFERENCE: 'REFERENCE',
@@ -308,6 +309,7 @@ export const CELL_CONTROL = {
   REFERENCE: 'REFERENCE',
   NUMBER: 'NUMBER',
   TEXT: 'TEXT',
+  MULTILINE_TEXT: 'MULTILINE_TEXT',
   BOOLEAN: 'BOOLEAN',
   EMAIL_LIST: 'EMAIL_LIST',
 } as const;

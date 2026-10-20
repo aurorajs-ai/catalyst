@@ -91,6 +91,15 @@ const catalog: RulesEngineCatalog = {
         { code: 'days', label: 'Days', type: 'NUMBER', required: false },
       ],
     },
+    {
+      id: 'a-forward-pdf',
+      code: 'FORWARD_PDF',
+      label: 'Forward PDF',
+      parameters: [
+        { code: 'subject', label: 'Subject', type: 'TEXT', required: false },
+        { code: 'body', label: 'Body', type: 'MULTILINE_TEXT', required: false },
+      ],
+    },
     { id: 'a-fail', code: 'FAIL', label: 'Fail', parameters: null },
   ],
 };
@@ -715,6 +724,35 @@ describe('RulesEngineDefinitionCell', () => {
   });
 
   describe('an action cell', () => {
+    it('should edit a MULTILINE_TEXT parameter in a textarea that keeps the line breaks', async () => {
+      const { fixture, emitted } = await setup({ column: action('a-forward-pdf') });
+      const body = 'Hello,\n\nThe invoice is attached.\n\nRegards';
+      const textarea = root(fixture).querySelector('textarea')!;
+
+      textarea.value = body;
+      textarea.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      expect(emitted).toEqual([{ value: null, values: null, parameters: { body } }]);
+    });
+
+    it('should show a stored MULTILINE_TEXT value with its line breaks', async () => {
+      const body = 'Line 1\nLine 2';
+      const { fixture } = await setup({
+        column: action('a-forward-pdf'),
+        cell: { value: null, values: null, parameters: { body } },
+      });
+
+      expect(root(fixture).querySelector('textarea')!.value).toBe(body);
+    });
+
+    it('should keep a TEXT parameter of the same action in a single-line input', async () => {
+      const { fixture } = await setup({ column: action('a-forward-pdf') });
+
+      expect(root(fixture).querySelectorAll('textarea')).toHaveLength(1);
+      expect(inputs(fixture)).toHaveLength(1);
+    });
+
     it('should type the recipients of FORWARD as an email list', async () => {
       const { fixture, emitted } = await setup({ column: action('a-forward') });
 
