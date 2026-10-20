@@ -1,9 +1,10 @@
 ---
 id: T-161
 title: 'Validar pronto el volumen: colas, listado y archivado'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
+updated_date: '2026-10-20 14:08'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -31,7 +32,7 @@ Test command: pnpm --filter aurora-back test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La cifra de facturas al mes y el pico diario están acordados con IAG7 y escritos en esta tarea
+- [x] #1 La cifra de facturas al mes y el pico diario están acordados con IAG7 y escritos en esta tarea
 - [ ] #2 El listado con ese volumen responde con filtros y paginación en un tiempo medido y aceptado
 - [ ] #3 Las colas procesan el pico diario sin acumular retraso, con el OCR simulado
 <!-- AC:END -->
@@ -43,3 +44,9 @@ Test command: pnpm --filter aurora-back test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Volumen acordado con IAG7 (2026-10-20): unas 5000 facturas al mes, con un pico de 500 facturas al día.
+<!-- SECTION:NOTES:END -->
