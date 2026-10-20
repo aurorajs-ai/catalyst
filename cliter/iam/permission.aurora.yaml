@@ -81,7 +81,9 @@ aggregateProperties:
               aggregateName: IamPermission
               modulePath: iam/permission
               field: permission
-              avoidConstraint: true
+              avoidConstraint: false
+              onDelete: cascade
+              onUpdate: cascade
           - name: roleId
             type: id
             primaryKey: true
@@ -91,7 +93,9 @@ aggregateProperties:
               aggregateName: IamRole
               modulePath: iam/role
               field: role
-              avoidConstraint: true
+              avoidConstraint: false
+              onDelete: cascade
+              onUpdate: cascade
         excludedOperations:
           - count
           - create

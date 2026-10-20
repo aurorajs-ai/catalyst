@@ -94,6 +94,7 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
+import type { ReferentialAction } from './config.js';
 import type { ExcludedOperationEntry } from './excluded-operations.js';
 
 // Re-exported from widget-type.ts for backwards-compatible imports.
@@ -157,6 +158,15 @@ export interface PropertyRelationship {
   key?: string;
   /** Module path of the target aggregate (e.g. `iam/user`). */
   modulePath: string;
+  /**
+   * Referential action of the foreign key when the target row is deleted. Applies only when
+   * `avoidConstraint` is false; absent declares nothing, the generator never infers it.
+   */
+  onDelete?: ReferentialAction;
+  /**
+   * Referential action of the foreign key when the target key is updated. Same rules as `onDelete`.
+   */
+  onUpdate?: ReferentialAction;
   /** External package when the target lives outside the current bounded context. */
   packageName?: string;
   /** Pivot metadata for many-to-many relationships. */

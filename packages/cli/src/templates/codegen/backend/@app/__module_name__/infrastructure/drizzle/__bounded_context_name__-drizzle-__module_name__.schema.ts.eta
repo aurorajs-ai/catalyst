@@ -106,11 +106,11 @@ export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.t
         // call), so Drizzle requires a lazily-evaluated callback instead of a
         // direct reference — by the time Drizzle invokes it (query-build time,
         // long after the module finished loading), the const is bound.
-        columnLine += `.references((): AnyPgColumn => ${selfTableConst}.${it.fmt.toCamelCase(it.mappers.getReferenceKeyProperty(prop))})`;
+        columnLine += `.references((): AnyPgColumn => ${selfTableConst}.${it.fmt.toCamelCase(it.mappers.getReferenceKeyProperty(prop))}${it.mappers.getReferenceActionsProperty(prop)})`;
       } else {
         const targetBc = it.fmt.toCamelCase(prop.relationship.modulePath.split('/')[0]);
         const targetMod = it.fmt.toPascalCase(prop.relationship.modulePath.split('/').slice(1).join('-'));
-        columnLine += `.references(() => ${targetBc}${targetMod}Table.${it.fmt.toCamelCase(it.mappers.getReferenceKeyProperty(prop))})`;
+        columnLine += `.references(() => ${targetBc}${targetMod}Table.${it.fmt.toCamelCase(it.mappers.getReferenceKeyProperty(prop))}${it.mappers.getReferenceActionsProperty(prop)})`;
       }
     }
     if (prop.defaultValue !== undefined) columnLine += `.default(${it.mappers.getDefaultValueProperty(prop)})`;

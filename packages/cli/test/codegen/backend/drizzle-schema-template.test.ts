@@ -188,6 +188,102 @@ describe('backend codegen — pgTable schema template (drizzle-showcase fixture)
     });
   });
 
+  describe('referential actions (onDelete / onUpdate)', () => {
+    let actionsRendered: string;
+    let actionsPivotRendered: string;
+
+    before(() => {
+      withFixturesCwd(() => {
+        const sample = loadSchema('iam', 'referential-actions-sample');
+        actionsRendered = render(TEMPLATE_SCHEMA, buildTemplateData(sample));
+        const tagsProp = sample.aggregateProperties.find((p) => p.name === 'tags');
+        const pivot = tagsProp!.relationship!.pivot!;
+        actionsPivotRendered = render(
+          TEMPLATE_SCHEMA,
+          buildTemplateData({
+            aggregateName: pivot.aggregateName,
+            aggregateProperties: pivot.aggregateProperties,
+            boundedContextName: pivot.boundedContextName,
+            hasAuditing: false,
+            hasOAuth: false,
+            hasTenant: false,
+            moduleName: pivot.moduleName,
+            moduleNames: pivot.moduleNames,
+          }),
+        );
+      });
+    });
+
+    it('maps both declared actions to Drizzle spelling, onDelete first', () => {
+      expect(rendered).to.not.contain('onDelete');
+      expect(actionsRendered).to.contain(
+        "clientId: uuid('client_id').notNull().references(() => oAuthClientTable.id, { onDelete: 'cascade', onUpdate: 'no action' })",
+      );
+    });
+
+    it('emits only the declared key', () => {
+      expect(actionsRendered).to.contain(
+        "applicationId: uuid('application_id').references(() => iamApplicationTable.id, { onDelete: 'set null' })",
+      );
+    });
+
+    it('applies the actions to the self-reference branch', () => {
+      expect(actionsRendered).to.contain(
+        "parentId: uuid('parent_id').references((): AnyPgColumn => iamReferentialActionsSampleTable.id, { onDelete: 'set null' })",
+      );
+    });
+
+    it('emits nothing for avoidConstraint: true even when an action is declared', () => {
+      expect(actionsRendered).to.contain("legacyId: uuid('legacy_id'),");
+      expect(actionsRendered).to.not.match(/legacyId:.*references/);
+    });
+
+    it('emits the actions on the pivot FK columns and keeps the composite primaryKey', () => {
+      expect(actionsPivotRendered).to.contain(
+        "tagId: uuid('tag_id').notNull().references(() => iamTagTable.id, { onDelete: 'cascade', onUpdate: 'cascade' })",
+      );
+      expect(actionsPivotRendered).to.contain(
+        "referentialActionsSampleId: uuid('referential_actions_sample_id').notNull().references(() => iamReferentialActionsSampleTable.id, { onDelete: 'cascade', onUpdate: 'cascade' })",
+      );
+      expect(actionsPivotRendered).to.match(
+        /primaryKey\(\{\s*columns:\s*\[\s*table\.tagId,\s*table\.referentialActionsSampleId\s*\]\s*\}\)/,
+      );
+    });
+
+    it('throws naming the property and the five values for an unknown action', () => {
+      const schema = {
+        aggregateName: 'IamBadAction',
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: PROPERTY_TYPE.ID },
+          {
+            name: 'clientId',
+            nullable: false,
+            relationship: {
+              aggregateName: 'OAuthClient',
+              avoidConstraint: false,
+              field: 'client',
+              key: 'id',
+              modulePath: 'o-auth/client',
+              onDelete: 'delete',
+              type: RELATIONSHIP_TYPE.MANY_TO_ONE,
+            },
+            type: PROPERTY_TYPE.ID,
+          },
+        ],
+        boundedContextName: 'iam',
+        hasAuditing: false,
+        hasOAuth: false,
+        hasTenant: false,
+        moduleName: 'bad-action',
+        moduleNames: 'bad-actions',
+      } as unknown as ModuleDefinitionSchema;
+
+      expect(() => render(TEMPLATE_SCHEMA, buildTemplateData(schema))).to.throw(
+        /clientId.*cascade.*no-action.*restrict.*set-default.*set-null/s,
+      );
+    });
+  });
+
   describe('autoIncrement identity column (single-column primary key + autoIncrement)', () => {
     let identityRendered: string;
 

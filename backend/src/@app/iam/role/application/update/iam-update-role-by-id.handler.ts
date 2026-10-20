@@ -28,6 +28,9 @@ export class IamUpdateRoleByIdHandler {
     private readonly getPermissionsService: IamGetPermissionsService,
   ) {}
 
+  /**
+   * @rule BR-IAM-ROLE-003
+   */
   @EmitEvent('iam.role.updated')
   @ApplySchema({ schema: IamRoleFieldSchema, operation: 'update' })
   async main(
@@ -106,9 +109,9 @@ export class IamUpdateRoleByIdHandler {
         addedPermissionIds.includes(permission.id),
       );
 
-      // Fail closed: an added id that resolves to nothing is still written to the pivot table
-      // (no FK on `iam_permission_role`) and becomes a real grant the moment that permission is
-      // seeded later — seed ids are deterministic uuidv5, so this is not a hypothetical.
+      // Fail closed with the domain 401: the FK on `iam_permission_role` would reject an
+      // unknown id, but the role repository inserts pivot rows in a try/catch that only logs,
+      // so without this guard the caller would get an update that silently adds no link.
       if (addedPermissions.length < addedPermissionIds.length) {
         throw new ConflictException({
           statusCode: 401,
