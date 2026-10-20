@@ -464,7 +464,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       });
     });
 
-    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-025)', () => {
+    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-029)', () => {
       /** A definition whose only condition column is `<field> IN`, with one row filling it. */
       const listPayload = (
         values: string[] | null | undefined,
