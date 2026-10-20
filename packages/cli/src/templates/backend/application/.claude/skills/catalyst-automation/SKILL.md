@@ -187,8 +187,11 @@ await this.registrar.registerEntity<MyItem>({
 });
 ```
 
-- **Value types.** A field is `TEXT`, `NUMBER`, `OPTIONS` or `REFERENCE`; a parameter is one of
-  those or `EMAIL_LIST` (a non-empty array of distinct addresses). A value and a parameter store
+- **Value types.** A field is `TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE` or `BOOLEAN`; a parameter is
+  `TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE` or `EMAIL_LIST` (a non-empty array of distinct addresses):
+  `BOOLEAN` is a field type only. A `BOOLEAN` field's resolver returns `true`, `false` or `null`, it
+  takes no allowed values and no options resolver, and a condition cell on it stores `'true'` or
+  `'false'` (the evaluator compares the text form of the fact). A value and a parameter store
   CODES, never foreign aggregate ids. `OPTIONS` and `REFERENCE` take an options resolver
   `({ search?, codes?, limit }) => Promise<{ code, label }[]>`: `search` filters by text, `codes`
   resolves stored codes to their labels. **A resolver returns only `{ code, label }`**: the engine
@@ -216,12 +219,16 @@ await this.registrar.registerEntity<MyItem>({
   (`backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/`, the two
   `*rules-engine.registration.ts` files).
 - **Custom operators** go through
-  `registerOperator({ code, label, valueKind, evaluate(fact, { value, values }) })`. `valueKind` is
-  how many operands the operator takes: `NONE`, `SINGLE` (one `value`) or `LIST` (a list of
-  `values`); the operand column its kind does not use is `null`. Operators are global, not per
-  entity. The six built-ins use the same path: `EXISTS` and `NOT_EXISTS` (`NONE`), `EQUALS` and
-  `NOT_EQUALS` (`SINGLE`), `IN` and `NOT_IN` (`LIST`).
-- Validated before any write: an empty or duplicated code, a missing or unknown value type, an
+  `registerOperator({ code, label, valueKind, valueTypes, evaluate(fact, { value, values }) })`.
+  `valueKind` is how many operands the operator takes: `NONE`, `SINGLE` (one `value`) or `LIST` (a
+  list of `values`); the operand column its kind does not use is `null`. `valueTypes` is REQUIRED
+  and never inferred: the non-empty list of field value types the operator accepts, which the admin
+  panel uses to filter the operator list and the save to reject a mismatch. Operators are global,
+  not per entity. The six built-ins use the same path: `EXISTS` and `NOT_EXISTS` (`NONE`),
+  `EQUALS` and `NOT_EQUALS` (`SINGLE`), `IN` and `NOT_IN` (`LIST`); `EQUALS` and `NOT_EQUALS`
+  declare `TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE` and `BOOLEAN`, the other four the first four.
+- Validated before any write: an empty or duplicated code, a missing or unknown value type, an operator
+  with a missing, empty or unknown `valueTypes` list, an
   options type without a resolver (or any other type with one), a duplicated parameter code within an
   action, or a consumer action using the reserved `MOVE_TO_STATE`, fails boot naming the entity and
   the entry. The built-in `MOVE_TO_STATE` declares its own required `OPTIONS` parameter `stateCode`,
@@ -232,7 +239,7 @@ await this.registrar.registerEntity<MyItem>({
 `registerEntity` ensures, in one transaction, the entity, each field and each action type: found by
 code and created when missing; `registerOperator` does the same for an operator. An existing row gets
 only the metadata the code owns rewritten (`valueType` and `isLine` of the field, `parameters` of the
-action type: type, label and required flag, no resolver; `valueKind` of the operator) and only when it
+action type: type, label and required flag, no resolver; `valueKind` and `valueTypes` of the operator) and only when it
 differs from the declaration; the **label is never written and no row is ever deleted**. The client edits only the `label` of those rows (they cannot create or delete them,
 and the code-owned metadata is `readOnly` to them), so a label edit survives every boot and a code
 the declaration later drops stays in the catalog with its last metadata. Resolvers, handlers and
@@ -274,11 +281,12 @@ generated rules and knows nothing about definitions. A "free" rule is a one-row 
   conditions and actions are deleted and recreated, the rule id is stable) and the renumbering of
   the entity commit or roll back together.
 - **Validated before the first write**, with a translated 400: the field, operator or action type of
-  a column exists and belongs to the entity; allowed values only for a `TEXT`/`NUMBER` field with an
+  a column exists and belongs to the entity; the column's operator declares its field's value type
+  in `valueTypes`; allowed values only for a `TEXT`/`NUMBER` field with an
   operator that takes a value, and non-empty, non-blank and distinct; a cell refers to a column of
   its definition, once per row; a condition cell carries the operand its operator's `valueKind` asks for and no other
   (BR-AUTOMATION-RULES-ENGINE-017, the pure guard `assertAutomationRulesEngineCondition`), a number
-  for a `NUMBER` field, one of its allowed values, an existing option code for `OPTIONS` or
+  for a `NUMBER` field, `true` or `false` for a `BOOLEAN` field, one of its allowed values, an existing option code for `OPTIONS` or
   `REFERENCE`; an action cell carries every required parameter, no unknown one, and each value
   matches its type (`EMAIL_LIST` a non-empty list of distinct valid addresses, `OPTIONS` and
   `REFERENCE` an existing option code, checked through the resolver by code).
