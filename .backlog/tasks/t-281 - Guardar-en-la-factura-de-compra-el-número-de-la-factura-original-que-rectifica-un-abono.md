@@ -3,9 +3,10 @@ id: T-281
 title: >-
   Guardar en la factura de compra el número de la factura original que rectifica
   un abono
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 18:53'
+updated_date: '2026-10-20 12:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
