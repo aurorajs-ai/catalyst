@@ -170,7 +170,15 @@
     "RoleDetailsDescription": "Fill in the role information.",
     "PermissionsSessionRestartNotice": "The permissions you link here do not apply to the current session. A person with this role must sign out and sign in again to see them.",
     "RowId": "RowId",
-    "Title": "Roles"
+    "Title": "Roles",
+    "CopyPermissions": "Copy permissions",
+    "ImportPermissions": "Import permissions",
+    "ImportPermissionsConfirmation": "This replaces the current permissions of \"{{name}}\" with the {{count}} permissions in the clipboard. Continue?",
+    "InvalidPermissionsClipboard": "The clipboard does not contain a list of permissions copied from a role.",
+    "NoKnownPermissionsToImport": "None of the permissions in the clipboard exist in this environment. The role was not changed.",
+    "PermissionsCopied": "{{count}} permissions copied to the clipboard.",
+    "PermissionsImported": "Permissions imported: {{added}} added, {{removed}} removed.",
+    "PermissionsImportedWithMissing": "Permissions imported: {{added}} added, {{removed}} removed. {{missing}} permissions do not exist in this environment and were skipped."
   },
   "tag": {
     "CustomFieldValuesInvalid": "Tag saved, but custom field values were not saved because some are invalid. Fix them and save again.",
