@@ -28,4 +28,10 @@ EXAMPLES
   $ catalyst new my-project --force
 ```
 
+## The `aurora/scaffold` branch
+
+`catalyst new` initializes a git repository in the project directory and commits exactly the files its scaffold copy produces, before the install and the code generation run, on a branch named `aurora/scaffold`. It then creates `main` at that commit and leaves `main` checked out. `pnpm-lock.yaml`, `backend/.env` and the GraphQL codegen output are created afterwards, so they are not part of that commit.
+
+The branch is the merge base of [`catalyst upgrade`](upgrade.md), which is its only writer. `git` must be on the PATH.
+
 _See code: [src/commands/new/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/new/index.ts)_
