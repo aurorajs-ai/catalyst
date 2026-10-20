@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 14:40'
+updated_date: '2026-10-20 15:09'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -46,6 +46,7 @@ LISTAS — sin dependencias abiertas
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-295 [To Do] - Copiar e importar los permisos de un rol por el portapapeles
   T-299 [In Progress] - Añadir a cada regla del motor la marca «parar aquí» para que no se evalúen las reglas siguientes
+  T-301 [In Progress] - Las reglas de negocio viajan con su paquete y el andamiaje deja de llevar el índice de catalyst
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
