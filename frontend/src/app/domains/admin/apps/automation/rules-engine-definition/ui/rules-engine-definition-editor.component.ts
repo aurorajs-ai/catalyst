@@ -30,6 +30,7 @@ import {
   columnLabel,
   groupColumns,
   moveItem,
+  operatorsForField,
   validateDraft,
   type DefinitionDraft,
   type DraftCell,
@@ -331,7 +332,10 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                     {{ t('automation.rules-engine-definition.EditorOperator') }}
                   </label>
                   <hlm-native-select
-                    [aria-invalid]="hasIssue('COLUMN_INCOMPLETE', column.id)"
+                    [aria-invalid]="
+                      hasIssue('COLUMN_INCOMPLETE', column.id) ||
+                      hasIssue('OPERATOR_TYPE_MISMATCH', column.id)
+                    "
                     [disabled]="!canEditStructure()"
                     [selectId]="idOf('operator-' + column.id)"
                     [value]="column.operatorId ?? ''"
@@ -344,7 +348,7 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                     >
                       {{ t('automation.rules-engine-definition.EditorSelect') }}
                     </option>
-                    @for (operator of catalog().operators; track operator.id) {
+                    @for (operator of operatorsOf(column.fieldId); track operator.id) {
                       <option
                         [selected]="operator.id === column.operatorId"
                         [value]="operator.id"
@@ -737,6 +741,11 @@ export class RulesEngineDefinitionEditor {
     return this.issues().some(
       (issue) => issue.code === code && (columnId === undefined || issue.columnId === columnId),
     );
+  }
+
+  /** Only the operators that accept the field's type; every one while the column has no field. */
+  protected operatorsOf(fieldId: string | null) {
+    return operatorsForField(this.catalog(), fieldId);
   }
 
   protected issuesOf(rowId: string, columnId: string) {

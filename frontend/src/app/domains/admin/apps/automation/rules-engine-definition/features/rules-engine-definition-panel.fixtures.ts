@@ -29,7 +29,13 @@ export const fields = [
 ];
 
 export const operators = [
-  { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
+  {
+    id: 'o-eq',
+    code: 'EQUALS',
+    label: 'equals',
+    valueKind: ValueKind.SINGLE,
+    valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+  },
 ];
 
 export const actionTypes = [

@@ -262,9 +262,10 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
 
   /**
    * The field of one definition, read from PERSISTED state through the run's options like the
-   * others. TEXT and NUMBER keep their type, SELECT is OPTIONS over the definition's active options;
-   * DATE and BOOLEAN have no engine type of their own and compare as TEXT. MULTISELECT and ENCRYPTED
-   * have no comparable form and are not registered.
+   * others. TEXT, NUMBER and BOOLEAN keep their type (a stored boolean is compared by its text form,
+   * `true` or `false`), SELECT is OPTIONS over the definition's active options; DATE has no engine
+   * type of its own and compares as TEXT. MULTISELECT and ENCRYPTED have no comparable form and are
+   * not registered.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
    */
@@ -283,8 +284,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     switch (type) {
       case ToolsCustomFieldDefinitionTypeEnum.TEXT:
       case ToolsCustomFieldDefinitionTypeEnum.DATE:
-      case ToolsCustomFieldDefinitionTypeEnum.BOOLEAN:
         return [{ ...base, valueType: 'TEXT', resolve: read }];
+      case ToolsCustomFieldDefinitionTypeEnum.BOOLEAN:
+        return [{ ...base, valueType: 'BOOLEAN', resolve: read }];
       case ToolsCustomFieldDefinitionTypeEnum.NUMBER:
         return [
           {
