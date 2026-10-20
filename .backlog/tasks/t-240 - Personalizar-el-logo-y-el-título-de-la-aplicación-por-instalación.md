@@ -1,10 +1,10 @@
 ---
 id: T-240
 title: Personalizar el logo y el título de la aplicación por instalación
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 17:59'
-updated_date: '2026-10-20 20:27'
+updated_date: '2026-10-20 20:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,6 +48,21 @@ Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/la
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #503
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -69,5 +84,10 @@ Verificación: judgment-day (un juez) + `/code-review medium`; dos hallazgos ver
 created: 2026-10-20 20:27
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/503 (rama task/T-240).
+---
+
+created: 2026-10-20 20:46
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

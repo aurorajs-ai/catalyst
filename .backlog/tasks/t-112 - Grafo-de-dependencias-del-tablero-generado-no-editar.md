@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 20:40'
+updated_date: '2026-10-20 20:50'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -32,7 +32,6 @@ LISTAS — sin dependencias abiertas
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
-  T-240 [In Progress] - Personalizar el logo y el título de la aplicación por instalación
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-250 [In Progress] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
