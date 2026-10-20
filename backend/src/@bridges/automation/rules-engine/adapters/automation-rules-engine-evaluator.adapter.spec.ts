@@ -113,12 +113,14 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       code: 'EQUALS',
       label: 'Equals',
       valueKind: 'SINGLE',
+      valueTypes: ['TEXT'],
       evaluate: automationRulesEngineEquals,
     });
     registry.registerOperator({
       code: 'IN',
       label: 'Is one of',
       valueKind: 'LIST',
+      valueTypes: ['TEXT'],
       evaluate: automationRulesEngineIn,
     });
   });

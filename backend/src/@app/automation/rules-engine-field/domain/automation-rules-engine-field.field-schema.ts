@@ -54,7 +54,7 @@ export const AutomationRulesEngineFieldFieldSchema: FieldSchema[] = [
     name: 'valueType',
     type: 'enum',
     nullable: false,
-    enumOptions: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+    enumOptions: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
     readOnly: true,
   },
   {

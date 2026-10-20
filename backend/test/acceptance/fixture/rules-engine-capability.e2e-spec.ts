@@ -907,9 +907,9 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       ]);
     });
 
-    it('registers the six built-in operators through the same path with their value kinds', async () => {
+    it('registers the six built-in operators through the same path with their value kinds and value types', async () => {
       const operators = await rows(
-        sql`SELECT code, value_kind FROM automation_rules_engine_operator
+        sql`SELECT code, value_kind, value_types FROM automation_rules_engine_operator
           WHERE code IN ('EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS', 'IN', 'NOT_IN')`,
       );
 
@@ -922,6 +922,19 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         NOT_EQUALS: 'SINGLE',
         IN: 'LIST',
         NOT_IN: 'LIST',
+      });
+
+      const nonBoolean = ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'];
+
+      expect(
+        Object.fromEntries(operators.map((row) => [row.code as string, row.value_types])),
+      ).toEqual({
+        EXISTS: nonBoolean,
+        NOT_EXISTS: nonBoolean,
+        EQUALS: [...nonBoolean, 'BOOLEAN'],
+        NOT_EQUALS: [...nonBoolean, 'BOOLEAN'],
+        IN: nonBoolean,
+        NOT_IN: nonBoolean,
       });
     });
 
@@ -2513,6 +2526,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           code: 'STARTS_WITH',
           label: 'Starts with',
           valueKind: 'SINGLE',
+          valueTypes: ['TEXT'],
           evaluate: (fact, { value }) => typeof fact === 'string' && fact.startsWith(value ?? ''),
         });
         const item = await newItem();
@@ -2535,6 +2549,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
             code: 'STARTS_WITH',
             label: 'Again',
             valueKind: 'SINGLE',
+            valueTypes: ['TEXT'],
             evaluate: () => true,
           }),
         ).rejects.toThrow('"STARTS_WITH" is already registered');

@@ -399,7 +399,7 @@ export type AutomationRulesEngineEntity = {
 
 export type AutomationRulesEngineField = {
   __typename?: 'AutomationRulesEngineField';
-  /** Machine identifier of the field, unique within its entity. Declared by the consumer's registration, where it is bound to its resolver, and referenced by the conditions of the rules, so it is fixed at creation (createOnly) and never edited from the admin screens. */
+  /** Machine identifier of the field, unique within its entity, up to 128 characters so a consumer may build codes from a prefix plus a 64-character identifier. Declared by the consumer's registration, where it is bound to its resolver, and referenced by the conditions of the rules, so it is fixed at creation (createOnly) and never edited from the admin screens. */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the field was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -418,11 +418,12 @@ export type AutomationRulesEngineField = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Type of the value the field exposes, which tells a client how to render and validate the value of a condition on it: free text, a number, one code out of a list, or one code that references consumer data (OPTIONS and REFERENCE take their choices from the consumer's options resolver). Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default TEXT exists only so the migration can add the column to rows registered before the type existed; the next boot overwrites it with the declared type. */
+  /** Type of the value the field exposes, which tells a client how to render and validate the value of a condition on it: free text, a number, one code out of a list, one code that references consumer data (OPTIONS and REFERENCE take their choices from the consumer's options resolver), or a yes/no fact (BOOLEAN: its value is the text true or false and it takes no options resolver). Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default TEXT exists only so the migration can add the column to rows registered before the type existed; the next boot overwrites it with the declared type. */
   valueType: AutomationRulesEngineFieldValueTypeEnum;
 };
 
 export enum AutomationRulesEngineFieldValueTypeEnum {
+  BOOLEAN = 'BOOLEAN',
   NUMBER = 'NUMBER',
   OPTIONS = 'OPTIONS',
   REFERENCE = 'REFERENCE',
@@ -447,12 +448,22 @@ export type AutomationRulesEngineOperator = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** What the operator takes as comparison operand: NONE (no value, EXISTS), SINGLE (one value, EQUALS) or LIST (a list of values, IN). The condition create and update-by-id handlers read it to require or forbid the value or the values. readOnly: only the registration writes it, so no client can change what an operator takes. The column default SINGLE exists only so the migration can add the column to existing rows; the backfill and every registration overwrite it. */
   valueKind: AutomationRulesEngineOperatorValueKindEnum;
+  /** The field value types the operator accepts (TEXT, NUMBER, OPTIONS, REFERENCE, BOOLEAN). The save of a definition rejects a condition column whose operator does not list its field's type, and the admin panel offers only the operators that list it. Owned by the code: the registration declares it (required, never inferred) and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default (the four non-boolean types) exists only so the migration can add the column to existing rows; every boot overwrites it with the declared list. */
+  valueTypes: Array<Scalars['GraphQLString']['output']>;
 };
 
 export enum AutomationRulesEngineOperatorValueKindEnum {
   LIST = 'LIST',
   NONE = 'NONE',
   SINGLE = 'SINGLE',
+}
+
+export enum AutomationRulesEngineOperatorValueTypesEnum {
+  BOOLEAN = 'BOOLEAN',
+  NUMBER = 'NUMBER',
+  OPTIONS = 'OPTIONS',
+  REFERENCE = 'REFERENCE',
+  TEXT = 'TEXT',
 }
 
 /**
@@ -12386,6 +12397,7 @@ export type AutomationRulesEngineOperatorFieldsFragment = {
   code: string;
   label: string;
   valueKind: AutomationRulesEngineOperatorValueKindEnum;
+  valueTypes: Array<string>;
   createdAt?: string | null;
   updatedAt?: string | null;
 };
@@ -12414,6 +12426,7 @@ export type AutomationGetRulesEngineOperatorsQuery = {
     code: string;
     label: string;
     valueKind: AutomationRulesEngineOperatorValueKindEnum;
+    valueTypes: Array<string>;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null>;
@@ -12433,6 +12446,7 @@ export type AutomationFindRulesEngineOperatorByIdQuery = {
     code: string;
     label: string;
     valueKind: AutomationRulesEngineOperatorValueKindEnum;
+    valueTypes: Array<string>;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;
@@ -12452,6 +12466,7 @@ export type AutomationFindRulesEngineOperatorQuery = {
     code: string;
     label: string;
     valueKind: AutomationRulesEngineOperatorValueKindEnum;
+    valueTypes: Array<string>;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;
@@ -12470,6 +12485,7 @@ export type AutomationUpdateRulesEngineOperatorByIdMutation = {
     code: string;
     label: string;
     valueKind: AutomationRulesEngineOperatorValueKindEnum;
+    valueTypes: Array<string>;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;
@@ -19915,6 +19931,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       toState?: {
         __typename?: 'AutomationStateMachineState';
         id: string;
+        code: string;
         name: string;
         color?: string | null;
       } | null;

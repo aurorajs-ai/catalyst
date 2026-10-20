@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CurrentAccountService, listContainerClass } from '@aurora';
+import { CurrentAccountService, deriveLanguageLoadedSignal, listContainerClass } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideTableProperties } from '@ng-icons/lucide';
@@ -312,10 +312,34 @@ export default class RulesEngineDefinitionPanelPage {
   protected readonly definitions = signal<DefinitionDraft[]>([]);
   /** Resolved option labels by `labelKey`; a code without one shows as stored. */
   private readonly optionLabels = signal<ReadonlyMap<string, string>>(new Map());
+  /** Re-emits when the `automation` scope finishes loading for the active language. */
+  private readonly languageLoaded = deriveLanguageLoadedSignal(
+    this.transloco,
+    signal('automation'),
+  );
   protected readonly labelOf = computed<OptionLabelLookup>(() => {
-    const labels = this.optionLabels();
+    this.languageLoaded();
 
-    return (code, target) => labels.get(labelKey(target, code));
+    const labels = this.optionLabels();
+    const catalog = this.catalog();
+    const booleanKeys = new Map([
+      ['true', 'automation.rules-engine-definition.CellYes'],
+      ['false', 'automation.rules-engine-definition.CellNo'],
+    ]);
+
+    return (code, target) => {
+      const isBoolean =
+        'fieldCode' in target &&
+        catalog?.fields.some(
+          (field) =>
+            field.code === target.fieldCode &&
+            field.valueType === AutomationRulesEngineFieldValueTypeEnum.BOOLEAN,
+        );
+
+      const booleanKey = isBoolean ? booleanKeys.get(code) : undefined;
+
+      return booleanKey ? this.transloco.translate(booleanKey) : labels.get(labelKey(target, code));
+    };
   });
   protected readonly loading = signal(false);
   private readonly reordering = signal(false);
