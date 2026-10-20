@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-15 11:18'
+updated_date: '2026-10-20 18:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,13 +44,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El catálogo inicial de países, impuestos y tipos de operación está acordado con IAG7 y cargado
+- [ ] #1 El catálogo inicial de países, impuestos y tipos de operación está cargado con datos de ejemplo marcados como provisionales, hasta que IAG7 acuerde el catálogo real (PRD sección 8)
 - [ ] #2 Las cuatro reglas genéricas del PRD están configuradas como datos, sin código nuevo en el motor
 - [ ] #3 Las definiciones del localizador y del código de reparto están creadas, y el reparto por código está cargado como una regla FORWARD_PDF por código (CF_agencyCode EQUALS código → FORWARD_PDF con sus buzones), con al menos un código de ejemplo y sin tabla de códigos (decisión de T-257)
 - [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
 - [ ] #5 Los roles de back-office de IAG7 (al menos revisor y administrador) están creados con sus permisos, y las transiciones manuales de la máquina de estados los usan como rol autorizado
 - [ ] #6 Activa y ejecuta (run-scripts de tools) la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number: sin ellos falla todo insert de factura (decisión de T-147 del 2026-10-05)
-- [ ] #7 La definición del motor de reglas que exige el código de agencia está cargada: una fila por proveedor obligado (SUPPLIER_MASTER_EXTERNAL_ID EQUALS código SAP, código de agencia NOT_EXISTS, MOVE_TO_STATE IN_REVIEW), ordenada antes de las que aprueban o retienen
+- [ ] #7 El código de agencia es obligatorio solo para los proveedores que lo exigen: cada proveedor obligado tiene en su perfil de extracción (partner-extraction-field) una fila del código de agencia con isRequired true, y no hay regla del motor que repita esa comprobación (doc-12, decisión 6; T-276 pasa la factura a revisión)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -67,4 +67,6 @@ Files to touch:
 2026-09-28 (sesión de T-124): los catálogos fiscales son ahora tax-group (grupos de impuesto), tax (impuestos con categoría, ámbito compras o ventas, país y código de SAP en externalId), fiscal-position (antes tipos de operación) y el pivote tax-fiscal-position. El IVA del 21 % son dos impuestos, uno de compras y otro de ventas, cada uno con su código de SAP.
 
 2026-10-14 — Decisión del propietario (sesión de T-167): el código de agencia es obligatorio solo para ciertos proveedores; lo exige una regla del motor, sin tabla nueva (medido: el motor ya tiene los campos, el operador y la acción). Ver PRD F5.
+
+2026-10-20 — Decisiones del propietario al arrancar la tarea: (1) el catálogo de países, impuestos y tipos de operación aún no está acordado con IAG7; se carga con datos de ejemplo marcados como provisionales (criterio #1 reescrito). (2) El código de agencia obligatorio para ciertos proveedores se expresa como fila isRequired del perfil de extracción de cada proveedor obligado, no como regla del motor, porque T-276 ya pasa a revisión la factura con un obligatorio vacío (doc-12, decisión 6; criterio #7 reescrito). Cubre el criterio #3 de T-278.
 <!-- SECTION:NOTES:END -->
