@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-20 06:57'
+updated_date: '2026-10-20 08:00'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -48,20 +48,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El registro del motor publica un campo calculado de discrepancia por cada campo del diccionario (por ejemplo DISCREPANCY_LINE_CF_locator), generado desde el diccionario sin escribirlo a mano, con tests
-- [ ] #2 Los campos personalizados de línea se publican en el motor en la forma «alguna línea…», igual que su discrepancia, con tests
-- [ ] #3 Un campo nuevo del diccionario aparece en el motor sin cambiar código
-- [ ] #4 Sin una regla para un campo, su discrepancia no cambia el estado de la factura; con la regla DISCREPANCY_<campo> EXISTS → MOVE_TO_STATE IN_REVIEW, la factura pasa a revisión, con tests
-- [ ] #5 La discrepancia de un campo solo cuenta en la primera evaluación después del paso 2; en las re-evaluaciones posteriores (guardado manual, transición manual IN_REVIEW → EXTRACTED) vale null, y un reproceso con un paso 2 nuevo la vuelve a levantar, con tests
-- [ ] #6 El detalle de una factura en IN_REVIEW muestra el botón «Aprobar y reprocesar», que ejecuta la transición manual IN_REVIEW → EXTRACTED; esa acción cuenta como revisión de todas las discrepancias
-- [ ] #7 El código de un campo del motor (rules-engine-field.code) admite 128 caracteres, con su migración, y los códigos de los campos personalizados usan la clave tal cual (CF_<clave>, LINE_CF_<clave>, DISCREPANCY_CF_<clave>, DISCREPANCY_LINE_CF_<clave>), sin normalizarla
+- [x] #1 El registro del motor publica un campo calculado de discrepancia por cada campo del diccionario (por ejemplo DISCREPANCY_LINE_CF_locator), generado desde el diccionario sin escribirlo a mano, con tests
+- [x] #2 Los campos personalizados de línea se publican en el motor en la forma «alguna línea…», igual que su discrepancia, con tests
+- [x] #3 Un campo nuevo del diccionario aparece en el motor sin cambiar código
+- [x] #4 Sin una regla para un campo, su discrepancia no cambia el estado de la factura; con la regla DISCREPANCY_<campo> EXISTS → MOVE_TO_STATE IN_REVIEW, la factura pasa a revisión, con tests
+- [x] #5 La discrepancia de un campo solo cuenta en la primera evaluación después del paso 2; en las re-evaluaciones posteriores (guardado manual, transición manual IN_REVIEW → EXTRACTED) vale null, y un reproceso con un paso 2 nuevo la vuelve a levantar, con tests
+- [x] #6 El detalle de una factura en IN_REVIEW muestra el botón «Aprobar y reprocesar», que ejecuta la transición manual IN_REVIEW → EXTRACTED; esa acción cuenta como revisión de todas las discrepancias
+- [x] #7 El código de un campo del motor (rules-engine-field.code) admite 128 caracteres, con su migración, y los códigos de los campos personalizados usan la clave tal cual (CF_<clave>, LINE_CF_<clave>, DISCREPANCY_CF_<clave>, DISCREPANCY_LINE_CF_<clave>), sin normalizarla
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -77,6 +77,15 @@ Files to touch:
 - **Botón «Aprobar y reprocesar».** La mutación `businessPartnerPortalTransitionPurchaseInvoiceHeader` existe en la API y en `purchase-invoice-header.graphql.ts:389`, pero ningún componente la llama. Entra en esta tarea.
 - **Campos de línea y listas.** El motor no sabe evaluar un campo posición a posición ni comparar con una lista. Se saca a T-293, de la que esta tarea depende. Cada posición se evalúa aislada: basta una posición que no cumpla para mandar la factura a revisión.
 - **Solape a vigilar.** T-280 y T-281 regeneran `purchase-invoice-header` (front incluido), y esta tarea añade el botón en ese módulo.
+
+## Evidencia de los criterios (2026-10-20)
+- #1, #3: dictionary-fields.service.ts discrepancyFields() deriva de la semilla FIXED y de listActiveDefinitions(HEADER|POSITION) al arrancar; registration.ts:103-111. Tests: dictionary-fields.service.spec (22 discrepancias), registration.spec.
+- #2: LINE_CF_<clave> con isLine, un valor por posición (dictionary-fields.service.ts:120-153). La discrepancia de línea es escalar «alguna línea discrepante» (decisión del propietario tras judgment-day: NOT_EXISTS = ninguna línea discrepante).
+- #4: discrepancy-rule.spec.ts con el motor real (automationRulesEngineRun): sin regla para el campo no hay movimiento; DISCREPANCY_* EXISTS → MOVE_TO_STATE IN_REVIEW mueve la factura; casos NOT_EXISTS.
+- #5: worker.ts pasa reconciliation.entries a resume; solo esa evaluación recibe stepTwoFieldReads; guardado y RE_IDENTIFICATION reciben null. Tests: identification.spec, worker.spec, evaluation.spec, edition.spec.
+- #6: purchase-invoice-header-detail.component.ts (botón approve-reprocess-button) + fetcher transitionPurchaseInvoice; component.spec, fetcher.spec, derive.spec (14 ficheros, 231 tests).
+- #7: migración 20261020071802_widen-rules-engine-field-code (varchar(128)); field-code.function.ts usa la clave tal cual. Sonda AppModule (app.e2e-spec) verde.
+- DoD: back BC 124 ficheros / 1846 tests; Prettier limpio salvo snapshot.json de drizzle (los anteriores tampoco); lint de barrels sin hallazgos en el diff. judgment-day: 2 jueces, 3 hallazgos verificados y corregidos (8368a56ab), re-juicio APROBADO.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
