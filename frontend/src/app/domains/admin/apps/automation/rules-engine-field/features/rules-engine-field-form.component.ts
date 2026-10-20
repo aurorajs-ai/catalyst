@@ -22,7 +22,7 @@ import { type AutomationRulesEngineField } from '@src/src/app/aurora.types';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('automation.rules-engine-field.Code') }}
             <span
@@ -117,7 +117,7 @@ export class RulesEngineFieldFormComponent {
 
   readonly signalForm = form(this.model, (path) => {
     required(path.code);
-    maxLength(path.code, 64);
+    maxLength(path.code, 128);
     required(path.label);
     maxLength(path.label, 128);
     disabled(path.entityId, { when: () => this.createOnlyEditTransport() });

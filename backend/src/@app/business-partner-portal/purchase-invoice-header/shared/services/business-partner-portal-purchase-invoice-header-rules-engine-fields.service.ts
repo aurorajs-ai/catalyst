@@ -126,7 +126,7 @@ const asNumber = (value: unknown): number | null =>
  *
  * Also owns the two persisted readers the registrations' actions share.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService {

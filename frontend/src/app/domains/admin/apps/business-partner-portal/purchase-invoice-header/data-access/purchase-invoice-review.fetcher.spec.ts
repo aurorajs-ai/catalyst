@@ -7,6 +7,7 @@ import {
   findByIdQuery,
   previewPurchaseInvoiceHeaderQuery,
   savePurchaseInvoiceHeaderMutation,
+  transitionPurchaseInvoiceHeaderMutation,
 } from './purchase-invoice-header.graphql';
 import {
   previewPurchaseInvoiceReview,
@@ -15,6 +16,7 @@ import {
   readSupplierDocumentFileUrl,
   readSuppliersOfLegalEntity,
   savePurchaseInvoiceReview,
+  transitionPurchaseInvoice,
 } from './purchase-invoice-review.fetcher';
 
 /** Apollo is faked at the `Apollo` level: what is pinned is what reaches it. */
@@ -186,5 +188,34 @@ describe('purchase-invoice-review.fetcher', () => {
         expect.arrayContaining(['positions', 'taxBreakdowns', 'stateHistories', 'traces']),
       );
     });
+  });
+
+  it('sends id and toStateId as the transition payload and returns the invoice', async () => {
+    const transitioned = { id: 'inv-1' };
+    mutate.mockReturnValue(
+      of({ data: { businessPartnerPortalTransitionPurchaseInvoiceHeader: transitioned } }),
+    );
+
+    const result = await firstValueFrom(
+      inContext(() => transitionPurchaseInvoice('inv-1', 's-extracted')),
+    );
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mutation: transitionPurchaseInvoiceHeaderMutation,
+        variables: { payload: { id: 'inv-1', toStateId: 's-extracted' } },
+      }),
+    );
+    expect(result).toBe(transitioned);
+  });
+
+  it('fails when the transition answers no invoice', async () => {
+    mutate.mockReturnValue(
+      of({ data: { businessPartnerPortalTransitionPurchaseInvoiceHeader: null } }),
+    );
+
+    await expect(
+      firstValueFrom(inContext(() => transitionPurchaseInvoice('inv-1', 's-extracted'))),
+    ).rejects.toThrow();
   });
 });

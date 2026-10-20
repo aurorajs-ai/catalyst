@@ -41,8 +41,8 @@ export const getRulesEngineFieldStandaloneColumns = (properties?: {
     {
       accessorKey: 'code',
       id: 'code',
-      size: 200,
-      minSize: 120,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('automation.rules-engine-field.Code') ?? 'Code',
       sortable: true,
       searchable: true,

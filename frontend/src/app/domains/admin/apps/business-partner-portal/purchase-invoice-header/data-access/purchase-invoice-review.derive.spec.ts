@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   addPosition,
   buildReviewModel,
+  canApproveAndReprocess,
+  extractedStateIdOf,
   formatAmount,
   groupReviewWarnings,
   isInvoiceEditable,
@@ -697,6 +699,61 @@ describe('isInvoiceEditable', () => {
 
   it.each(['REVIEW', 'PENDING', null])('is editable in the %s category', (code) => {
     expect(isInvoiceEditable(inState(code))).toBe(true);
+  });
+});
+
+describe('canApproveAndReprocess', () => {
+  const inState = (code: string | null) =>
+    loadedInvoice({
+      state: code ? { code } : null,
+    } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+
+  it('is true only for the state code IN_REVIEW', () => {
+    expect(canApproveAndReprocess(inState('IN_REVIEW'))).toBe(true);
+  });
+
+  it.each(['EXTRACTED', 'BLOCKED_WITHOUT_SUPPLIER', 'SENT_TO_SAP', null])(
+    'is false for the state %s',
+    (code) => {
+      expect(canApproveAndReprocess(inState(code))).toBe(false);
+    },
+  );
+
+  it('is false without an invoice', () => {
+    expect(canApproveAndReprocess(null)).toBe(false);
+  });
+});
+
+describe('extractedStateIdOf', () => {
+  const withHistory = (toStates: Array<{ id: string; code: string }>) =>
+    loadedInvoice({
+      stateHistories: toStates.map((toState, index) => ({ id: `sh-${index}`, toState })),
+    } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+
+  it('returns the id of the EXTRACTED state the invoice went through', () => {
+    const invoice = withHistory([
+      { id: 's-received', code: 'RECEIVED' },
+      { id: 's-extracted', code: 'EXTRACTED' },
+      { id: 's-review', code: 'IN_REVIEW' },
+    ]);
+
+    expect(extractedStateIdOf(invoice)).toBe('s-extracted');
+  });
+
+  it('is null when the history holds no EXTRACTED state', () => {
+    expect(extractedStateIdOf(withHistory([{ id: 's-received', code: 'RECEIVED' }]))).toBeNull();
+    expect(extractedStateIdOf(withHistory([]))).toBeNull();
+  });
+
+  it('is null without an invoice or without a history', () => {
+    expect(extractedStateIdOf(null)).toBeNull();
+    expect(
+      extractedStateIdOf(
+        loadedInvoice({
+          stateHistories: undefined,
+        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+      ),
+    ).toBeNull();
   });
 });
 

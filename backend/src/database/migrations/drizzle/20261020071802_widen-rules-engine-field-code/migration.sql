@@ -1,0 +1,1 @@
+ALTER TABLE "automation_rules_engine_field" ALTER COLUMN "code" SET DATA TYPE varchar(128) USING "code"::varchar(128);
