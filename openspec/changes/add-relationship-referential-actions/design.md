@@ -229,8 +229,10 @@ from T-296's merged version of the rule.
   business-partner-portal provisioning passes one through `IamAccountProvisionerAdapter`), the
   swallowed FK error leaves the transaction aborted: later statements fail with `25P02`, and if the
   pivot insert is the last statement the COMMIT becomes a silent ROLLBACK of everything the caller
-  wrote. Reachable only by `iam.sudo`, or by a permission or tenant deleted between the caller's
-  lookup and the insert.] → Accepted: no measured incident, and a fix
+  wrote. For `iam_permission_role`, reachable only by `iam.sudo` or by a permission deleted between
+  the guard's lookup and the insert. For `iam_tenant_account`, any caller allowed to write an
+  account's `tenantIds` (or a tenant's `accountIds`) reaches it with an id that does not exist: no
+  handler checks those ids first.] → Accepted: no measured incident, and a fix
   belongs to the generator's pivot-reconcile hook for every many-to-many module (error propagation or
   delete-before-insert), out of scope here. Found by the 8.3 security review.
 - [Booting this worktree applies both migrations to the shared development database before review

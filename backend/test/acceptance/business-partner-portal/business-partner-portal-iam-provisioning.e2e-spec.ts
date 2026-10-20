@@ -179,8 +179,8 @@ const S7_CONTACT_ID = randomUUID();
 // points a contact at a foreign accountId, then the individual update resets its password) is
 // closed at BOTH legs. S8_VICTIM_* is never provisioned by this portal — a different OAuth
 // client AND a different tenant, seeded directly (mirrors partner-contact-tenant-scoping's
-// raw-SQL iam_account fixture; neither iam_account.client_id nor iam_tenant_account.tenant_id
-// carries a FK).
+// raw-SQL iam_account fixture; iam_account.client_id carries no FK, but
+// iam_tenant_account.tenant_id does, so the victim tenant is seeded too).
 const S8_BP_ID = randomUUID();
 const S8_TENANT_ID = randomUUID();
 const S8_CONTACT_ID = randomUUID();
@@ -416,6 +416,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S6_TENANT_ID,
       S7_TENANT_ID,
       S8_TENANT_ID,
+      S8_VICTIM_TENANT_ID,
       S9_TENANT_ID,
     ];
     await db.execute(sql`DELETE FROM iam_tenant WHERE id IN ${tenantIds}`);
@@ -1089,8 +1090,8 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     // The victim: an account this portal never provisioned — a different OAuth client AND a
     // different tenant, the clearest "not ours" shape. Seeded directly, mirroring
-    // partner-contact-tenant-scoping.e2e-spec.ts's raw-SQL iam_account fixture (neither
-    // iam_account.client_id nor iam_tenant_account.tenant_id carries a FK).
+    // partner-contact-tenant-scoping.e2e-spec.ts's raw-SQL iam_account fixture
+    // (iam_account.client_id carries no FK; iam_tenant_account.tenant_id does).
     // A bcrypt hash (10 rounds, matching `PasswordTypeHandler`/`crypt.ts`), so step two can
     // assert the same credential check the login path
     // (`IamFindUserByUsernamePasswordService`) performs: `bcrypt.compareSync(plaintext, stored)`.
@@ -1140,6 +1141,10 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       await db.execute(sql`
         INSERT INTO iam_user (id, account_id, name, password, created_at)
         VALUES (${S8_VICTIM_USER_ID}, ${S8_VICTIM_ACCOUNT_ID}, 'Victim Administrator', ${VICTIM_PASSWORD_HASH}, NOW())
+      `);
+      await db.execute(sql`
+        INSERT INTO iam_tenant (id, name, is_active)
+        VALUES (${S8_VICTIM_TENANT_ID}, ${'Victim — e2e scenario 8; cleaned in afterAll'}, true)
       `);
       await db.execute(sql`
         INSERT INTO iam_tenant_account (tenant_id, account_id)
