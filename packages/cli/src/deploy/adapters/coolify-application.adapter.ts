@@ -46,6 +46,16 @@ import {
 } from '../domain/deploy-key.js';
 import { buildKnownHosts } from '../domain/known-hosts.js';
 import { buildReadFileCommand, DEPLOY_AUTHORIZED_KEYS_FILE, FILE_MISSING_EXIT } from '../domain/remote-files.js';
+import {
+  buildApplyScript,
+  buildReadStateScript,
+  buildReportsRoleArgv,
+  parseApplyResult,
+  parseRoleState,
+  passwordMatches,
+  redactPassword,
+  type ReportsRoleDeclaration,
+} from '../domain/reports-role.js';
 import { closeSession, detectPrivilege, openSession } from './coolify-session.js';
 
 const PROBE_TIMEOUT_MS = 60_000;
@@ -54,6 +64,9 @@ const LOGIN_TIMEOUT_MS = 120_000;
 const STDERR_LIMIT = 300;
 const DOCKER_CONFIG = '/root/.docker/config.json';
 const REGISTRY = 'ghcr.io';
+/** A database created a moment ago may still be starting: the role step waits up to ~2 minutes. */
+const ROLE_ATTEMPTS = 24;
+const ROLE_RETRY_DELAY_MS = 5000;
 
 export interface CoolifyApplicationSecrets {
   /** The key pair candidate per environment: only a rotated environment uses it. */
@@ -62,6 +75,8 @@ export interface CoolifyApplicationSecrets {
   ghcrToken?: string;
   /** The OAuth key pair per environment: each backend directory holds its own. */
   oauth: Map<string, { privateKey: string; publicKey: string }>;
+  /** The read-only reporting role per environment that declares `REPORTS_DATABASE_USER` and `REPORTS_DATABASE_PASSWORD`. */
+  reportsRole?: Map<string, ReportsRoleDeclaration>;
   /** The decrypted runtime variables per environment, already checked for CLI-owned keys. */
   runtime: Map<string, Record<string, string>>;
   sudoPassword?: string;
@@ -74,6 +89,8 @@ export interface CoolifyApplicationAdapterOptions {
   randomPassword?: () => string;
   remoteShell: RemoteShellPort;
   secrets: CoolifyApplicationSecrets;
+  /** Waits between attempts to reach a database that is still starting; defaults to a timer. */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 interface Named {
@@ -115,6 +132,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
   private readonly randomPassword: () => string;
   private readonly remoteShell: RemoteShellPort;
   private readonly secrets: CoolifyApplicationSecrets;
+  private readonly sleep: (ms: number) => Promise<void>;
 
   constructor(options: CoolifyApplicationAdapterOptions) {
     this.cicd = options.cicd;
@@ -122,6 +140,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     this.randomPassword = options.randomPassword ?? (() => randomBytes(24).toString('base64url'));
     this.remoteShell = options.remoteShell;
     this.secrets = options.secrets;
+    this.sleep = options.sleep ?? (async (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }));
   }
 
   async ensureApplications(target: CoolifyEnvironmentTarget): Promise<ApplicationResult> {
@@ -275,6 +294,11 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       }
 
       result.postgres = { ...identity, uuid };
+
+      const reportsRole = this.secrets.reportsRole?.get(environment.name);
+      if (reportsRole) {
+        await this.ensureReportsRole(run, result.postgres, reportsRole);
+      }
     }
 
     if (environment.back.redis) {
@@ -420,6 +444,59 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       throw new Error(
         `${run.remote.host} has no ${REGISTRY} credential. Set CATALYST_GHCR_TOKEN to a classic token with read:packages.`,
       );
+    }
+  }
+
+  /**
+   * Creates or aligns the read-only role of the reporting engine inside the PostgreSQL container
+   * (`docker exec -i <uuid> psql`, authenticated by the image's local socket). Two steps, both
+   * judged by their marker: read the role's password verifier, then apply one script that changes
+   * only what differs. The password reaches the container only on stdin, and only when the stored
+   * verifier is not the one it produces.
+   */
+  private async ensureReportsRole(
+    run: Run,
+    postgres: PostgresIdentity & { uuid: string },
+    declaration: ReportsRoleDeclaration,
+  ): Promise<void> {
+    const argv = buildReportsRoleArgv({ container: postgres.uuid, database: postgres.database, user: postgres.user });
+    const role = declaration.user;
+    const failed = (what: string, result: RemoteRunResult): Error =>
+      new Error(
+        `${what} for the reporting role ${role} failed on ${run.remote.host} (exit ${result.exitCode}): ${redactPassword(tail(result.stderr).split('\n')[0], declaration.password)}`,
+      );
+
+    let state = await this.privileged(run, argv, buildReadStateScript(role));
+    for (let attempt = 1; state.exitCode !== 0 && attempt < ROLE_ATTEMPTS; attempt++) {
+      await this.sleep(ROLE_RETRY_DELAY_MS);
+      state = await this.privileged(run, argv, buildReadStateScript(role));
+    }
+
+    if (state.exitCode !== 0) {
+      throw failed('Reading the PostgreSQL role state', state);
+    }
+
+    const current = parseRoleState(state.stdout);
+    const setPassword = !current.exists || !passwordMatches(current.verifier, declaration.password, role);
+    const applied = await this.privileged(
+      run,
+      argv,
+      buildApplyScript({
+        database: postgres.database,
+        mainUser: postgres.user,
+        password: declaration.password,
+        role,
+        setPassword,
+      }),
+    );
+
+    if (applied.exitCode !== 0) {
+      throw failed('Applying the PostgreSQL role', applied);
+    }
+
+    const outcome = parseApplyResult(applied.stdout);
+    if (outcome !== 'unchanged') {
+      run.items.push({ area: 'database', description: `${outcome} read-only role ${role}` });
     }
   }
 

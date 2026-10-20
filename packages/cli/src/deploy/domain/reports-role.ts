@@ -1,0 +1,287 @@
+import { createHash, createHmac, pbkdf2Sync, timingSafeEqual } from 'node:crypto';
+
+/**
+ * The read-only PostgreSQL role of the reporting engine. `ReportPreflightService` refuses to boot in
+ * production unless `REPORTS_DATABASE_USER` names a role with no effective INSERT/UPDATE/DELETE on any
+ * table, so provision creates it when the backend file declares both variables.
+ *
+ * Everything here is pure: the SQL travels on the standard input of `psql` inside the database
+ * container, and only constants and validated identifiers reach argv.
+ */
+
+const USER_KEY = 'REPORTS_DATABASE_USER';
+const PASSWORD_KEY = 'REPORTS_DATABASE_PASSWORD';
+const SAFE_IDENTIFIER = /^[A-Z_a-z][\w-]{0,62}$/;
+const STATE_MARKER = 'REPORTS_ROLE_STATE=';
+const VERIFIER_MARKER = 'REPORTS_ROLE_VERIFIER=';
+const RESULT_LINE = /^REPORTS_ROLE=(created|aligned|unchanged)$/m;
+const SCRAM_VERIFIER = /^SCRAM-SHA-256\$(\d+):([^$:]+)\$([^$:]+):([^$:]+)$/;
+
+/** The main connection's values the reporting pool may restate; the host is unknown until the resource exists. */
+export interface MainConnection {
+  host?: string;
+  port: string;
+  schema: string;
+}
+
+const POOL_LOCATION_KEYS = [
+  { key: 'REPORTS_DATABASE_HOST', main: 'host' },
+  { key: 'REPORTS_DATABASE_PORT', main: 'port' },
+  { key: 'REPORTS_DATABASE_SCHEMA', main: 'schema' },
+] as const;
+
+export interface ReportsRoleDeclaration {
+  password: string;
+  user: string;
+}
+
+export type ReportsRoleResult = 'aligned' | 'created' | 'unchanged';
+
+export type RoleState = { exists: false } | { exists: true; verifier: string | undefined };
+
+export function isSafeIdentifier(value: string): boolean {
+  return SAFE_IDENTIFIER.test(value);
+}
+
+function assertSafeIdentifier(value: string, what: string): void {
+  if (!isSafeIdentifier(value)) {
+    throw new Error(`The ${what} "${value}" is not a safe identifier (letters, digits, "_" and "-", up to 63 characters).`);
+  }
+}
+
+/**
+ * The declaration is the pair of variables in the decrypted backend file; an empty value counts as
+ * not declared. One without the other is an error, as is the main database user (it can write, so
+ * the backend would refuse to boot). Messages carry key names, never values.
+ */
+export function readReportsRoleDeclaration(options: {
+  decrypted: Record<string, string>;
+  file: string;
+  main: MainConnection;
+  mainUser: string;
+}): ReportsRoleDeclaration | undefined {
+  const user = options.decrypted[USER_KEY] ?? '';
+  const password = options.decrypted[PASSWORD_KEY] ?? '';
+
+  if (user === '' && password === '') {
+    return undefined;
+  }
+
+  if (user === '' || password === '') {
+    const missing = user === '' ? USER_KEY : PASSWORD_KEY;
+    throw new Error(
+      `${options.file} declares ${user === '' ? PASSWORD_KEY : USER_KEY} but not ${missing}: declare both to have provision create the read-only reporting role, or neither.`,
+    );
+  }
+
+  if (!isSafeIdentifier(user)) {
+    throw new Error(
+      `${USER_KEY} in ${options.file} is not a safe role name (letters, digits, "_" and "-", up to 63 characters, not starting with a digit).`,
+    );
+  }
+
+  if (password.includes('\u0000')) {
+    throw new Error(`${PASSWORD_KEY} in ${options.file} contains a NUL byte, which PostgreSQL cannot store.`);
+  }
+
+  if (user === options.mainUser) {
+    throw new Error(
+      `${USER_KEY} in ${options.file} is the main database user "${user}". That user can write, so the backend would refuse to boot: declare a dedicated read-only role.`,
+    );
+  }
+
+  for (const { key, main } of POOL_LOCATION_KEYS) {
+    const declared = options.decrypted[key] ?? '';
+    if (declared !== '' && declared !== options.main[main]) {
+      throw new Error(
+        `${key} in ${options.file} points the reporting pool at another database than the one provision manages. The reports role lives in that other database: create it there by hand, or remove ${key}.`,
+      );
+    }
+  }
+
+  return { password, user };
+}
+
+/** `docker exec -i <container> psql ...`: the script is read from stdin, and psql stops at the first error. */
+export function buildReportsRoleArgv(options: { container: string; database: string; user: string }): string[] {
+  assertSafeIdentifier(options.container, 'database container');
+  assertSafeIdentifier(options.database, 'database name');
+  assertSafeIdentifier(options.user, 'database user');
+
+  return [
+    'docker', 'exec', '-i', options.container,
+    'psql', '-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1',
+    `--username=${options.user}`, `--dbname=${options.database}`,
+  ];
+}
+
+/** Prints whether the role exists and its stored password verifier (never the password). */
+export function buildReadStateScript(role: string): string {
+  assertSafeIdentifier(role, 'role');
+
+  return [
+    `SELECT '${STATE_MARKER}' || CASE WHEN EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${role}') THEN 'present' ELSE 'missing' END;`,
+    `SELECT '${VERIFIER_MARKER}' || coalesce(rolpassword, '') FROM pg_authid WHERE rolname = '${role}';`,
+    '',
+  ].join('\n');
+}
+
+export function parseRoleState(stdout: string): RoleState {
+  const lines = stdout.split('\n').map((line) => line.trim());
+  const state = lines.find((line) => line.startsWith(STATE_MARKER))?.slice(STATE_MARKER.length);
+
+  if (state === 'missing') {
+    return { exists: false };
+  }
+
+  if (state !== 'present') {
+    throw new Error('The database did not report the state of the reporting role.');
+  }
+
+  const verifier = lines.find((line) => line.startsWith(VERIFIER_MARKER))?.slice(VERIFIER_MARKER.length);
+
+  return { exists: true, verifier: verifier || undefined };
+}
+
+/**
+ * Whether the stored verifier is the one `password` produces, so an unchanged password is not
+ * rewritten (and not reported). SCRAM-SHA-256 and md5 are the two formats PostgreSQL stores.
+ * A password PostgreSQL would normalise (SASLprep, non-ASCII) never matches and is rewritten.
+ */
+export function passwordMatches(verifier: string | undefined, password: string, role: string): boolean {
+  if (verifier === undefined) {
+    return false;
+  }
+
+  const scram = SCRAM_VERIFIER.exec(verifier);
+  if (scram) {
+    const [, iterations, salt, storedKey] = scram;
+    const salted = pbkdf2Sync(password, Buffer.from(salt, 'base64'), Number(iterations), 32, 'sha256');
+    const clientKey = createHmac('sha256', salted).update('Client Key').digest();
+    const computed = createHash('sha256').update(clientKey).digest();
+    const stored = Buffer.from(storedKey, 'base64');
+
+    return stored.length === computed.length && timingSafeEqual(stored, computed);
+  }
+
+  if (/^md5[\da-f]{32}$/.test(verifier)) {
+    return verifier === `md5${createHash('md5').update(`${password}${role}`).digest('hex')}`;
+  }
+
+  return false;
+}
+
+/** An escape string literal: valid whatever `standard_conforming_strings` says. */
+function escapeLiteral(value: string): string {
+  return `E'${value.replaceAll('\\', String.raw`\\`).replaceAll("'", "''")}'`;
+}
+
+/**
+ * One script that inspects the role and applies only what differs, then prints
+ * `REPORTS_ROLE=created|aligned|unchanged`. The password enters through a session setting set
+ * outside the dollar-quoted body (a password containing the quote tag cannot break out of it), and
+ * `\gset` keeps the statement's result from being printed.
+ */
+export function buildApplyScript(options: {
+  database: string;
+  mainUser: string;
+  password: string;
+  role: string;
+  setPassword: boolean;
+}): string {
+  assertSafeIdentifier(options.role, 'role');
+  assertSafeIdentifier(options.mainUser, 'database user');
+  assertSafeIdentifier(options.database, 'database name');
+
+  const { mainUser, role } = options;
+  const passwordStep = options.setPassword
+    ? [`SELECT set_config('catalyst.reports_password', ${escapeLiteral(options.password)}, false) AS catalyst_unused \\gset`]
+    : [];
+
+  return [
+    ...passwordStep,
+    'DO $catalyst$',
+    'DECLARE',
+    `  target text := '${role}';`,
+    `  owner_role text := '${mainUser}';`,
+    "  new_password text := current_setting('catalyst.reports_password', true);",
+    '  created boolean := false;',
+    '  changed boolean := false;',
+    'BEGIN',
+    '  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = target) THEN',
+    "    EXECUTE format('CREATE ROLE %I LOGIN PASSWORD %L', target, new_password);",
+    '    created := true;',
+    '  ELSE',
+    '    IF NOT (SELECT rolcanlogin FROM pg_roles WHERE rolname = target) THEN',
+    "      EXECUTE format('ALTER ROLE %I LOGIN', target);",
+    '      changed := true;',
+    '    END IF;',
+    "    IF new_password IS NOT NULL AND new_password <> '' THEN",
+    "      EXECUTE format('ALTER ROLE %I PASSWORD %L', target, new_password);",
+    '      changed := true;',
+    '    END IF;',
+    '  END IF;',
+    "  IF NOT has_database_privilege(target, current_database(), 'CONNECT') THEN",
+    "    EXECUTE format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), target);",
+    '    changed := true;',
+    '  END IF;',
+    "  IF NOT has_schema_privilege(target, 'public', 'USAGE') THEN",
+    "    EXECUTE format('GRANT USAGE ON SCHEMA public TO %I', target);",
+    '    changed := true;',
+    '  END IF;',
+    '  IF EXISTS (',
+    '    SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace',
+    "    WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm', 'f')",
+    "      AND NOT has_table_privilege(target, c.oid, 'SELECT')",
+    '  ) THEN',
+    "    EXECUTE format('GRANT SELECT ON ALL TABLES IN SCHEMA public TO %I', target);",
+    '    changed := true;',
+    '  END IF;',
+    '  IF NOT EXISTS (',
+    '    SELECT 1 FROM pg_default_acl d',
+    '      JOIN pg_namespace n ON n.oid = d.defaclnamespace',
+    '      CROSS JOIN LATERAL aclexplode(d.defaclacl) a',
+    "    WHERE n.nspname = 'public' AND d.defaclobjtype = 'r'",
+    '      AND d.defaclrole = (SELECT oid FROM pg_roles WHERE rolname = owner_role)',
+    '      AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = target)',
+    "      AND a.privilege_type = 'SELECT'",
+    '  ) THEN',
+    "    EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public GRANT SELECT ON TABLES TO %I', owner_role, target);",
+    '    changed := true;',
+    '  END IF;',
+    "  PERFORM set_config('catalyst.reports_result', CASE WHEN created THEN 'created' WHEN changed THEN 'aligned' ELSE 'unchanged' END, false);",
+    'END',
+    '$catalyst$;',
+    "SELECT 'REPORTS_ROLE=' || current_setting('catalyst.reports_result');",
+    '',
+  ].join('\n');
+}
+
+/** Success is the marker, never an exit code. */
+export function parseApplyResult(stdout: string): ReportsRoleResult {
+  const match = RESULT_LINE.exec(stdout);
+
+  if (!match) {
+    throw new Error('The database did not report the REPORTS_ROLE marker, so the role state is unknown.');
+  }
+
+  return match[1] as ReportsRoleResult;
+}
+
+/** Removes the password from a text in the forms it can take inside a failed statement. */
+export function redactPassword(text: string, password: string): string {
+  const forms = [
+    password,
+    password.replaceAll("'", "''"),
+    password.replaceAll('\\', String.raw`\\`).replaceAll("'", "''"),
+  ];
+
+  let result = text;
+  for (const form of forms) {
+    if (form !== '') {
+      result = result.replaceAll(form, '[redacted]');
+    }
+  }
+
+  return result;
+}
