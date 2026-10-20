@@ -3,10 +3,7 @@ import {
   BusinessPartnerPortalExtractionFieldScopeEnum as Scope,
 } from '@api/graphql.js';
 import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from '../../../shared/extraction-step-two/business-partner-portal-extraction-step-two-reconciliation.types.js';
-import {
-  businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact as lineFact,
-  businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact as scalarFact,
-} from './business-partner-portal-purchase-invoice-discrepancy-fact.function.js';
+import { businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact as scalarFact } from './business-partner-portal-purchase-invoice-discrepancy-fact.function.js';
 
 const read = (
   overrides: Partial<BusinessPartnerPortalExtractionStepTwoFieldRead>,
@@ -61,8 +58,8 @@ describe('businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact', () => {
   });
 });
 
-describe('businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact', () => {
-  const field = { origin: Origin.CUSTOM, code: 'locator' };
+describe('businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact for a LINE field', () => {
+  const field = { scope: Scope.LINE, origin: Origin.CUSTOM, code: 'locator' };
   const linePosition = (positionNumber: number, isDiscrepant: boolean, extra = {}) =>
     read({
       scope: Scope.LINE,
@@ -74,32 +71,31 @@ describe('businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact', () => {
       ...extra,
     });
 
-  it('has one value per read position, true or null, in ascending position number', () => {
-    expect(
-      lineFact([linePosition(3, true), linePosition(1, false), linePosition(2, true)], field),
-    ).toEqual([null, true, true]);
+  it('is true when at least one position is discrepant', () => {
+    expect(scalarFact([linePosition(1, false), linePosition(2, true)], field)).toBe(true);
+    expect(scalarFact([linePosition(1, true), linePosition(2, true)], field)).toBe(true);
   });
 
-  it('is [null, true] when only the second position is discrepant', () => {
-    expect(lineFact([linePosition(1, false), linePosition(2, true)], field)).toEqual([null, true]);
+  it('is null when no position is discrepant', () => {
+    expect(scalarFact([linePosition(1, false), linePosition(2, false)], field)).toBeNull();
   });
 
-  it('is an empty list without reads', () => {
-    expect(lineFact(null, field)).toEqual([]);
-    expect(lineFact([], field)).toEqual([]);
+  it('is null without reads', () => {
+    expect(scalarFact(null, field)).toBeNull();
+    expect(scalarFact([], field)).toBeNull();
   });
 
-  it('is an empty list for a field step 2 did not read', () => {
-    expect(lineFact([linePosition(1, true, { code: 'other' })], field)).toEqual([]);
+  it('is null for a field step 2 did not read', () => {
+    expect(scalarFact([linePosition(1, true, { code: 'other' })], field)).toBeNull();
   });
 
   it('does not answer for the FIXED field of the same code', () => {
-    expect(lineFact([linePosition(1, true, { origin: Origin.FIXED })], field)).toEqual([]);
+    expect(scalarFact([linePosition(1, true, { origin: Origin.FIXED })], field)).toBeNull();
   });
 
   it('ignores a HEADER read of the same origin and code', () => {
     expect(
-      lineFact([read({ origin: Origin.CUSTOM, code: 'locator', isDiscrepant: true })], field),
-    ).toEqual([]);
+      scalarFact([read({ origin: Origin.CUSTOM, code: 'locator', isDiscrepant: true })], field),
+    ).toBeNull();
   });
 });
