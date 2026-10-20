@@ -1252,10 +1252,13 @@ describe('reporting role', () => {
     expect(result.changed.filter((item) => item.description.includes('reports_ro'))).to.deep.equal([
       { area: 'database', description: 'created read-only role reports_ro' },
     ]);
+    // One timeline: every API call and SSH command is in `server.calls`, in the order it ran.
+    const readDatabase = server.calls.findIndex(
+      (call) => call.kind === 'api' && call.argv.at(-1)!.endsWith(`/databases/${pgUuid}`),
+    );
     const firstPsql = server.calls.findIndex((call) => call.kind === 'psql');
-    const dbCreate = server.api.findIndex((call) => call.path === 'databases/postgresql');
-    expect(dbCreate).to.be.greaterThan(-1);
-    expect(firstPsql).to.be.greaterThan(-1);
+    expect(readDatabase).to.be.greaterThan(-1);
+    expect(firstPsql).to.be.greaterThan(readDatabase);
   });
 
   it('never sends the plaintext password, only its SCRAM verifier on stdin of the apply step', async () => {
@@ -1323,6 +1326,54 @@ describe('reporting role', () => {
     expect(message).to.not.include('CONTEXT');
     expect(message.length).to.be.lessThan(600);
     expect(rig.server.revoked).to.have.length(1);
+  });
+
+  it('retries only while the container is starting', async () => {
+    const rig = arrange({ reportsRole: declaration });
+    const starting = [
+      'Error response from daemon: No such container: x',
+      'Error response from daemon: container x is not running',
+      'psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: No such file or directory',
+      'psql: error: connection refused',
+      'FATAL:  the database system is starting up',
+    ];
+    for (const stderr of starting) {
+      let failed = false;
+      rig.server.psqlOverride = () => {
+        if (failed) return;
+        failed = true;
+        return { exitCode: 1, stderr, stdout: '' };
+      };
+
+      // eslint-disable-next-line no-await-in-loop -- one run per stderr shape, sequential on purpose
+      await rig.adapter.ensureApplications(makeTarget());
+    }
+
+    expect(rig.server.reportsRole).to.not.equal(undefined);
+  });
+
+  it('fails on the first attempt with a permanent error', async () => {
+    const rig = arrange({ reportsRole: declaration });
+    rig.server.psqlOverride = () => ({ exitCode: 2, stderr: 'psql: error: FATAL:  role "x" does not exist', stdout: '' });
+
+    const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+    expect(psqlCalls(rig.server)).to.have.length(1);
+    expect(message).to.include('does not exist');
+  });
+
+  it('reports the line that carries the error, not a leading warning', async () => {
+    const rig = arrange({ reportsRole: declaration });
+    rig.server.psqlOverride = () => ({
+      exitCode: 2,
+      stderr: 'WARNING: something harmless\npsql: error: connection failed: FATAL:  role "x" does not exist',
+      stdout: '',
+    });
+
+    const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+    expect(message).to.include('role "x" does not exist');
+    expect(message).to.not.include('harmless');
   });
 
   it('fails when the apply step exits 0 without the marker', async () => {
