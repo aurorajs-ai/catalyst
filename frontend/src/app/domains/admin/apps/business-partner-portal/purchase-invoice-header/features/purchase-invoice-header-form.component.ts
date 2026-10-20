@@ -205,6 +205,40 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
               <hlm-field class="col-span-12 md:col-span-4">
                 @if (isEditing()) {
                   <label hlmFieldLabel>
+                    {{
+                      t(
+                        'business-partner-portal.purchase-invoice-header.OriginalSupplierInvoiceNumber'
+                      )
+                    }}
+                  </label>
+                  <input
+                    data-testid="original-supplier-invoice-number-input"
+                    [formField]="signalForm.originalSupplierInvoiceNumber"
+                    hlmInput
+                  />
+                  @for (
+                    error of signalForm.originalSupplierInvoiceNumber().errors();
+                    track error.kind
+                  ) {
+                    <hlm-field-error [validator]="error.kind">
+                      {{ error | validationMessage }}
+                    </hlm-field-error>
+                  }
+                } @else {
+                  <span hlmFieldTitle>
+                    {{
+                      t(
+                        'business-partner-portal.purchase-invoice-header.OriginalSupplierInvoiceNumber'
+                      )
+                    }}
+                  </span>
+                  <p class="text-sm">{{ model().originalSupplierInvoiceNumber }}</p>
+                }
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
                     {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
                   </label>
                   <au-search-select
@@ -547,6 +581,7 @@ export class PurchaseInvoiceHeaderFormComponent {
   readonly signalForm = form(this.model, (path) => {
     disabled(path, () => this.mode() !== 'edit');
     maxLength(path.supplierInvoiceNumber, 64);
+    maxLength(path.originalSupplierInvoiceNumber, 64);
     applyEach(
       path.customFieldValues,
       customFieldCaptureEntrySchema(this.headerDefinitionsById, this.headerPersistedIds),

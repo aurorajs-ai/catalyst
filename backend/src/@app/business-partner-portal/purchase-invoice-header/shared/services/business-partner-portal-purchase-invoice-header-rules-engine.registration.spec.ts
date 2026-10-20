@@ -180,6 +180,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(codes).toEqual(
         expect.arrayContaining([
           'SUPPLIER_INVOICE_NUMBER',
+          'ORIGINAL_SUPPLIER_INVOICE_NUMBER',
           'SUPPLIER_TIN',
           'SUPPLIER_LEGAL_NAME',
           'LEGAL_ENTITY_TIN',
@@ -277,7 +278,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
           'DISCREPANCY_LINE_CF_locator',
         ]),
       );
-      expect(codes.filter((code) => code.startsWith('DISCREPANCY_'))).toHaveLength(22);
+      expect(codes.filter((code) => code.startsWith('DISCREPANCY_'))).toHaveLength(23);
       expect(new Set(codes).size).toBe(codes.length);
     });
 

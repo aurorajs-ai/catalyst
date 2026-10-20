@@ -62,6 +62,13 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderDto {
   @ApiProperty({ type: String, required: false, description: "The supplier's invoice number." })
   supplierInvoiceNumber?: string;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+    description: 'The number of the original invoice a credit note rectifies, as printed on it.',
+  })
+  originalSupplierInvoiceNumber?: string;
+
   @ApiProperty({ type: String, required: false, format: 'date-time' })
   invoiceDate?: string;
 

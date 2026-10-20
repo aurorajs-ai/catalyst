@@ -30,7 +30,7 @@ const seed = BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_FIXED_SEED;
 const codesOf = (scope: string) => seed.filter((row) => row.scope === scope).map((row) => row.code);
 
 describe('business-partner-portal extraction-field fixed seed data', () => {
-  it('has exactly the 16 HEADER codes the mapping reads from the document', () => {
+  it('has exactly the 17 HEADER codes the mapping reads from the document', () => {
     expect(codesOf('HEADER')).toEqual([
       'supplierLegalName',
       'supplierTin',
@@ -42,6 +42,7 @@ describe('business-partner-portal extraction-field fixed seed data', () => {
       'supplierCountryCode',
       'legalEntityTin',
       'supplierInvoiceNumber',
+      'originalSupplierInvoiceNumber',
       'invoiceDate',
       'dueDate',
       'currencyCode',
@@ -68,7 +69,7 @@ describe('business-partner-portal extraction-field fixed seed data', () => {
   });
 
   it('has FIXED origin and a null context on every row', () => {
-    expect(seed).toHaveLength(20);
+    expect(seed).toHaveLength(21);
     for (const row of seed) {
       expect(row.origin).toBe('FIXED');
       expect(row.context).toBeNull();
@@ -85,6 +86,6 @@ describe('business-partner-portal extraction-field fixed seed data', () => {
         uuidV5(`businessPartnerPortal.extractionField.${row.scope}.${row.code}`, NAMESPACE),
       );
     }
-    expect(new Set(seed.map((row) => row.id)).size).toBe(20);
+    expect(new Set(seed.map((row) => row.id)).size).toBe(21);
   });
 });

@@ -1195,6 +1195,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  originalSupplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   paidAmount: Scalars['GraphQLFloat']['input'];
   paymentMethodId?: InputMaybe<Scalars['ID']['input']>;
   paymentMethodLabel?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1816,6 +1817,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   meta?: Maybe<Scalars['JSON']['output']>;
   /** Internal notes or comments about this purchase invoice. Can include approval notes, reconciliation details, payment instructions, or context about the purchase. NULL indicates no notes. Not shared with supplier. Used by accounts payable staff for coordination, issue tracking, and documentation. May include references to purchase orders, delivery notes, or contracts. */
   notes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Number of the original invoice that this document rectifies, exactly as printed on the credit note (abono). Only meaningful when the document is a credit note; NULL otherwise. Free text with NO relationship to another portal invoice, because the original invoice may never have passed through the portal. Never required by the schema: a client that wants it mandatory on credit notes declares it with a rules-engine rule. It is the value for the reference invoice of the credit note in an ERP submission. */
+  originalSupplierInvoiceNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking. */
   paidAmount: Scalars['GraphQLFloat']['output'];
   paymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
@@ -2238,6 +2241,7 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderInput = {
   isSupplierSelected: Scalars['GraphQLBoolean']['input'];
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  originalSupplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   paymentMethodId?: InputMaybe<Scalars['ID']['input']>;
   positions: Array<BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionInput>;
   registrationDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
@@ -2298,7 +2302,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   /** Timestamp of the last retry attempt. NULL if never retried. Used for retry scheduling (exponential backoff), preventing too-frequent retries, and audit trail. Updated each time a retry is initiated. */
   lastRetryAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   legalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
-  /** Foreign key to the legal entity (receiving company/"sociedad") this document was received by, for the EMAIL and MANUAL channels. NULL for a PORTAL upload until the receiving company is identified from the invoice's customer tax id — the portal supplier has no notion of which of the organization's legal entities they are invoicing at upload time. */
+  /** Foreign key to the legal entity (receiving company/"sociedad") this document was received by. For a PORTAL upload it is required at creation: the only legal entity assigned to the supplier, or the one the supplier picks when it has several. */
   legalEntityId?: Maybe<Scalars['ID']['output']>;
   /** Timestamp when purchase invoice was created and linked to this document. NULL until linking occurs. Set when status transitions to LINKED. Represents the moment the supplier's invoice becomes a registered purchase invoice in the system. */
   linkedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -2737,6 +2741,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  originalSupplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   paidAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   paymentMethodId?: InputMaybe<Scalars['ID']['input']>;
   paymentMethodLabel?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -2774,6 +2779,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput = {
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  originalSupplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   paidAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   paymentMethodId?: InputMaybe<Scalars['ID']['input']>;
   paymentMethodLabel?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -2975,6 +2981,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
   files: Array<StorageAccountFileManagerFileUploadedInput>;
   id: Scalars['ID']['input'];
+  legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -19524,6 +19531,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   rowId: number;
   invoiceNumber: string;
   supplierInvoiceNumber?: string | null;
+  originalSupplierInvoiceNumber?: string | null;
   externalId?: string | null;
   businessPartnerId?: string | null;
   legalEntityId?: string | null;
@@ -19705,6 +19713,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     rowId: number;
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
     externalId?: string | null;
     businessPartnerId?: string | null;
     legalEntityId?: string | null;
@@ -19877,6 +19886,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     rowId: number;
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
     externalId?: string | null;
     businessPartnerId?: string | null;
     legalEntityId?: string | null;
@@ -20131,6 +20141,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     rowId: number;
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
     externalId?: string | null;
     businessPartnerId?: string | null;
     legalEntityId?: string | null;
@@ -20302,6 +20313,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     rowId: number;
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
     externalId?: string | null;
     businessPartnerId?: string | null;
     legalEntityId?: string | null;
@@ -20473,6 +20485,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     rowId: number;
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
     externalId?: string | null;
     businessPartnerId?: string | null;
     legalEntityId?: string | null;
@@ -20643,6 +20656,7 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     rowId: number;
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
     externalId?: string | null;
     businessPartnerId?: string | null;
     legalEntityId?: string | null;
@@ -20875,6 +20889,7 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
     rowId: number;
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
     externalId?: string | null;
     businessPartnerId?: string | null;
     legalEntityId?: string | null;

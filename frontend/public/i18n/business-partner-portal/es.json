@@ -150,6 +150,7 @@
     "NoSupplierDocumentLinked": "Sin documento asociado",
     "Notes": "Notas",
     "OpenDocument": "Abrir documento",
+    "OriginalSupplierInvoiceNumber": "Número de la factura original",
     "PaidAmount": "Importe pagado",
     "PaymentMethod": "Forma de pago",
     "PaymentMethodId": "Forma de pago",

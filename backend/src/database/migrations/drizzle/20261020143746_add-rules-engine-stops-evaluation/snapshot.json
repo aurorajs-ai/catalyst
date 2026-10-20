@@ -1,11 +1,10 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "e7aaaa67-4b4f-49e8-bb45-a2ddc6038557",
+  "id": "3b6936a7-4502-408d-9e26-65822f4fe45d",
   "prevIds": [
-    "2a5c1444-4ed1-4df0-89fd-d077cad2c296",
-    "3d528982-1d76-4e0c-9db8-5a59ac99d4c3",
-    "41706951-aec7-4b90-857a-d53e396dd1e6"
+    "41706951-aec7-4b90-857a-d53e396dd1e6",
+    "adec1c95-77a7-4ff5-aaa5-6da5cafc9cab"
   ],
   "ddl": [
     {
@@ -5465,6 +5464,19 @@
       "generated": null,
       "identity": null,
       "name": "supplier_invoice_number",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(64)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "original_supplier_invoice_number",
       "entityType": "columns",
       "schema": "public",
       "table": "business_partner_portal_purchase_invoice_header"

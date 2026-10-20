@@ -45,6 +45,12 @@ aggregateProperties:
     indexName: bpp_pur_inv_hdr_sup_inv_number
     description: |
       Invoice number provided by the supplier/vendor on their invoice document. Used for cross-referencing with supplier records, payment verification, and dispute resolution. NULL indicates supplier number not yet recorded. Should match exactly what appears on the supplier's invoice. Important for reconciliation and communication with suppliers. Indexed for fast lookup when referencing supplier documents.
+  - name: originalSupplierInvoiceNumber
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Number of the original invoice that this document rectifies, exactly as printed on the credit note (abono). Only meaningful when the document is a credit note; NULL otherwise. Free text with NO relationship to another portal invoice, because the original invoice may never have passed through the portal. Never required by the schema: a client that wants it mandatory on credit notes declares it with a rules-engine rule. It is the value for the reference invoice of the credit note in an ERP submission.
   - name: externalId
     type: varchar
     maxLength: 64
