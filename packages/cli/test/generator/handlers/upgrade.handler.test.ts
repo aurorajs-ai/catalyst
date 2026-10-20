@@ -46,8 +46,13 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
     return dest;
   }
 
+  /** Commits the new rendering on aurora/scaffold, as `upgradeScaffold` does before merging. */
+  function commitNewScaffold(): void {
+    commitScaffold(project, renderInto(join(tempDir, 'render')), '9.9.9');
+  }
+
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(join(tmpdir(), 'aurora-upgrade-'));
+    tempDir =fs.mkdtempSync(join(tmpdir(), 'aurora-upgrade-'));
     templates = join(tempDir, 'templates');
     project = join(tempDir, 'project');
     setGitIdentityEnv();
@@ -103,11 +108,6 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
   });
 
   describe('mergeScaffold', () => {
-    /** Commits the new rendering on aurora/scaffold, as `upgradeScaffold` does before merging. */
-    function commitNewScaffold(): void {
-      commitScaffold(project, renderInto(join(tempDir, 'render')), '9.9.9');
-    }
-
     it('gives an untouched file the new scaffold content', () => {
       createProject();
       writeTree(templates, { 'backend/application/src/@aurora/lib.ts': '// lib v2' });

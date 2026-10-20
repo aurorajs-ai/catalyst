@@ -27,13 +27,13 @@ describe('renderScaffold', () => {
   it('renders the three trees into root, backend/ and frontend/ and restores the dotfiles', () => {
     const templates = join(tempDir, 'templates');
     writeTree(templates, {
-      'monorepo/package.json': '{"name":"root"}',
-      'monorepo/gitignore': 'node_modules\n',
-      'backend/application/src/main.ts': '// back',
       'backend/application/npmrc': 'a=b\n',
-      'frontend/application/src/main.ts': '// front',
+      'backend/application/src/main.ts': '// back',
       // The .env template lives outside the three trees and is copied by `new` after the install
       'backend/env/.env': 'SECRET=1',
+      'frontend/application/src/main.ts': '// front',
+      'monorepo/gitignore': 'node_modules\n',
+      'monorepo/package.json': '{"name":"root"}',
     });
     const dest = join(tempDir, 'out');
 
