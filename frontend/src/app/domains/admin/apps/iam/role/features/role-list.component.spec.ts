@@ -152,12 +152,14 @@ describe('RoleListComponent permissions transfer', () => {
       settleWriteWithBlob();
       transfer.readPermissionIds.mockResolvedValue([P1, P2]);
       const component = createComponent();
+      const translate = vi.spyOn(TestBed.inject(TranslocoService), 'translate');
 
       await component.onCopyPermissions(ROLE);
 
       const item = clipboard.write.mock.calls[0][0][0] as FakeClipboardItem;
       const blob = await item.items['text/plain'];
       expect(JSON.parse(await blob.text())).toEqual([P1, P2]);
+      expect(translate).toHaveBeenCalledWith('iam.role.PermissionsCopied', { count: 2 });
       expect(toastSuccess).toHaveBeenCalledWith('iam.role.PermissionsCopied');
     });
 
