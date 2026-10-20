@@ -1,10 +1,10 @@
 ---
 id: T-159
 title: Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-20 22:28'
+updated_date: '2026-10-20 23:06'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -96,5 +96,10 @@ Evidencia de los criterios (commit 40e1e64f0, cambio OpenSpec send-purchase-invo
 - #10 Evento businessPartnerPortal.purchaseInvoiceHeader.sentToErp tras el commit. Tests: worker.spec.ts:208,259.
 - #11 Revisión de seguridad en contexto fresco: sin hallazgos HIGH ni MEDIUM; un LOW (URL http aceptada) sin incidente, sin código por la regla de oro 3.
 Verificación: pnpm --filter aurora-back test business-partner-portal 138/2029 OK; test iag7 4/76 OK; sonda AppModule 1/1 OK; build OK; Prettier limpio en el diff. judgment-day con dos jueces: APROBADO (0 hallazgos graves; 3 tests tautológicos borrados y rejuicio limpio).
+---
+
+created: 2026-10-20 23:06
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
