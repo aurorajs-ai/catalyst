@@ -143,7 +143,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     }
 
     try {
-      await this.identificationService.resume(invoiceId);
+      await this.identificationService.resume(invoiceId, reconciliation.entries);
     } catch (error) {
       await this.sendResumeFailureToReview(invoiceId, error);
     }

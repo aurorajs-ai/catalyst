@@ -586,4 +586,68 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
     });
   });
+
+  describe('step 2 field reads', () => {
+    const reads = [
+      {
+        scope: 'HEADER',
+        origin: 'FIXED',
+        code: 'supplierInvoiceNumber',
+        isDiscrepant: true,
+      },
+    ] as never;
+
+    // An earlier test may leave an unconsumed `mockResolvedValueOnce` behind: start from a clean read.
+    beforeEach(() => {
+      findInvoiceService.main.mockReset();
+      findInvoiceService.main.mockResolvedValue({
+        id: INVOICE_ID,
+        stateId: 'state-extracted',
+        state: extracted,
+      });
+    });
+
+    it('main hands the evaluator the invoice plus the step 2 reads it was given', async () => {
+      await service.main({ invoiceId: INVOICE_ID, stepTwoFieldReads: reads });
+
+      const [entityType, item] = evaluator.evaluate.mock.calls[0];
+      expect(entityType).toBe(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE);
+      expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-extracted' });
+      expect(item.stepTwoFieldReads).toBe(reads);
+    });
+
+    it('main without reads hands the evaluator stepTwoFieldReads: null', async () => {
+      await service.main({ invoiceId: INVOICE_ID });
+
+      const [, item] = evaluator.evaluate.mock.calls[0];
+      expect(item).toHaveProperty('stepTwoFieldReads', null);
+    });
+
+    it('does not let the reads reach the state comparison: the state notice still follows the stored invoice', async () => {
+      findInvoiceService.main
+        .mockResolvedValueOnce({ id: INVOICE_ID, stateId: 'state-extracted', state: extracted })
+        .mockResolvedValueOnce({ id: INVOICE_ID, stateId: 'state-in-review', state: inReview });
+
+      await service.main({ invoiceId: INVOICE_ID, stepTwoFieldReads: reads });
+
+      expect(stateEnteredService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ stateId: 'state-in-review' }),
+        { code: 'IN_REVIEW', categoryCode: 'REVIEW' },
+      );
+    });
+
+    it('identifySupplier hands the evaluator the invoice unchanged, with no reads', async () => {
+      const invoice = { id: INVOICE_ID, stateId: 'state-extracted', state: extracted };
+      findInvoiceService.main.mockResolvedValue(invoice);
+
+      await service.identifySupplier({ invoiceId: INVOICE_ID });
+
+      const [entityType, item] = evaluator.evaluate.mock.calls[0];
+      expect(entityType).toBe(
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ENTITY_TYPE,
+      );
+      expect(item).toBe(invoice);
+      expect(item).not.toHaveProperty('stepTwoFieldReads');
+    });
+  });
 });

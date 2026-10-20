@@ -1,3 +1,4 @@
+import type { BusinessPartnerPortalPurchaseInvoiceHeader } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
 import {
@@ -14,9 +15,11 @@ import {
 import {
   AUTOMATION_RULES_ENGINE_EVALUATOR,
   type AutomationRulesEngineEvaluationResult,
+  type AutomationRulesEngineItem,
   type IAutomationRulesEngineEvaluator,
 } from '@bridges/automation/rules-engine/index.js';
 import { Inject, Injectable } from '@nestjs/common';
+import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from '../../../shared/extraction-step-two/business-partner-portal-extraction-step-two-reconciliation.types.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } from './business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService } from './business-partner-portal-purchase-invoice-header-pdf-forwarder.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION } from './business-partner-portal-purchase-invoice-header-rules-engine.registration.js';
@@ -104,17 +107,24 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     };
   }
 
+  /**
+   * `stepTwoFieldReads` is what makes a discrepancy visible: only the resume that follows a step 2
+   * run passes them, so every other evaluation sees none.
+   */
   async main({
     invoiceId,
     handlerMeta,
+    stepTwoFieldReads,
   }: {
     invoiceId: string;
     handlerMeta?: InvoiceHandlerMeta;
+    stepTwoFieldReads?: readonly BusinessPartnerPortalExtractionStepTwoFieldRead[];
   }): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation> {
     const { result, before, accountId } = await this.evaluateAndRecord(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
       invoiceId,
       handlerMeta,
+      (invoice) => ({ ...invoice, stepTwoFieldReads: stepTwoFieldReads ?? null }),
     );
 
     const succeeded = (actionTypeCode: string): boolean =>
@@ -173,12 +183,16 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
   /**
    * Reads the invoice, evaluates `entityType` on it and records the trace in ONE transaction.
    * `before` is the invoice as read when the evaluation started, with its state and category, which
-   * the business entry method compares with the state the invoice ends in.
+   * the business entry method compares with the state the invoice ends in. `toItem` shapes what the
+   * engine receives from it; the identification table gets the invoice unchanged.
    */
   private async evaluateAndRecord(
     entityType: string,
     invoiceId: string,
     handlerMeta?: InvoiceHandlerMeta,
+    toItem: (invoice: BusinessPartnerPortalPurchaseInvoiceHeader) => AutomationRulesEngineItem = (
+      invoice,
+    ) => invoice,
   ) {
     const before = await this.findInvoiceService.main(invoiceId, STATE_RELATIONS, handlerMeta);
     const accountId = handlerMeta?.currentAccount?.id ?? null;
@@ -191,7 +205,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
       };
       const evaluated = await this.evaluator.evaluate(
         entityType,
-        before,
+        toItem(before),
         txHandlerMeta.repositoryOptions!,
       );
 
