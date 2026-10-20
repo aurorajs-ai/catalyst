@@ -80,6 +80,14 @@ function readI18n(i18nDir: string, langCode: string): Record<string, unknown> {
   ) as Record<string, unknown>;
 }
 
+function hinted(name: string, hint: { example?: string; text: string }): Property {
+  return {
+    name,
+    type: 'varchar',
+    widget: { hint, property: {} as never, type: undefined as never },
+  };
+}
+
 const stubProperties: Property[] = [];
 
 describe('CodeWriter.generateFrontTranslations', () => {
@@ -623,6 +631,120 @@ describe('CodeWriter.generateFrontTranslations', () => {
       const sentinelKey = toPascalCase('__no_group__');
       expect(sub[sentinelKey]).to.be.undefined;
       expect(Object.keys(sub)).to.deep.equal(['Name', 'Title', 'Customer', 'CustomerDetails', 'CustomerDetailsDescription', 'NoCustomersFound']);
+    });
+  });
+
+  describe('widget.hint key seeding', () => {
+    let sandbox: Sandbox;
+
+    const withExample = hinted('service', {
+      example: 'API_BUSINESS_PARTNER',
+      text: 'SAP OData service.',
+    });
+    const textOnly = hinted('pageSize', { text: 'Records per request.' });
+
+    beforeEach(() => {
+      sandbox = makeSandbox();
+    });
+
+    afterEach(() => {
+      sandbox.cleanup();
+    });
+
+    it('seeds <Field>Hint, <Field>Example and Example verbatim in en and es', async () => {
+      const writer = makeCodeWriter(sandbox.srcDir, 'customer', 'customers');
+      for (const lang of ['en', 'es']) {
+        writeI18n(sandbox.i18nDir, lang, {});
+        // eslint-disable-next-line no-await-in-loop
+        await writer.generateFrontTranslations([withExample], lang);
+
+        const sub = readI18n(sandbox.i18nDir, lang).customer as Record<string, string>;
+        expect(sub.ServiceHint).to.equal('SAP OData service.');
+        expect(sub.ServiceExample).to.equal('API_BUSINESS_PARTNER');
+        expect(sub.Example).to.equal('Example');
+      }
+    });
+
+    it('seeds only <Field>Hint for a text-only hint', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        [textOnly],
+        'en',
+      );
+
+      const sub = readI18n(sandbox.i18nDir, 'en').customer as Record<string, string>;
+      expect(sub.PageSizeHint).to.equal('Records per request.');
+      expect(sub).to.not.have.property('PageSizeExample');
+      expect(sub).to.not.have.property('Example');
+    });
+
+    it('seeds the module Example key once when only one of several hints has an example', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        [textOnly, withExample],
+        'en',
+      );
+
+      const sub = readI18n(sandbox.i18nDir, 'en').customer as Record<string, string>;
+      expect(sub.Example).to.equal('Example');
+      expect(sub.PageSizeHint).to.equal('Records per request.');
+      expect(sub).to.not.have.property('PageSizeExample');
+    });
+
+    it('keeps existing hint and Example values when the YAML text changes', async () => {
+      writeI18n(sandbox.i18nDir, 'es', {
+        customer: { Example: 'Ejemplo', ServiceHint: 'Servicio OData de SAP.' },
+      });
+      const changed = hinted('service', { example: 'NEW', text: 'Changed text.' });
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        [changed],
+        'es',
+      );
+
+      const sub = readI18n(sandbox.i18nDir, 'es').customer as Record<string, string>;
+      expect(sub.ServiceHint).to.equal('Servicio OData de SAP.');
+      expect(sub.Example).to.equal('Ejemplo');
+      expect(sub.ServiceExample).to.equal('NEW');
+    });
+
+    it('seeds the keys of a many-to-many hint under <Singular>Ids, as the form renders them', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+      const tags = {
+        name: 'tags',
+        relationship: { singularName: 'tag', type: 'many-to-many' },
+        type: 'relationship',
+        widget: {
+          hint: { example: 'billing', text: 'Tags of the record.' },
+          property: {} as never,
+          type: undefined as never,
+        },
+      } as unknown as Property;
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        [tags],
+        'en',
+      );
+
+      const sub = readI18n(sandbox.i18nDir, 'en').customer as Record<string, string>;
+      expect(sub.TagIdsHint).to.equal('Tags of the record.');
+      expect(sub.TagIdsExample).to.equal('billing');
+      expect(sub).to.not.have.property('TagsHint');
+      expect(sub).to.not.have.property('TagsExample');
+    });
+
+    it('seeds no hint key for a property without a hint', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        [{ name: 'name', type: 'varchar' }],
+        'en',
+      );
+
+      const keys = Object.keys(readI18n(sandbox.i18nDir, 'en').customer as object);
+      expect(keys.filter((key) => /Hint$|Example$/.test(key))).to.deep.equal([]);
     });
   });
 });

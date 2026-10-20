@@ -210,6 +210,55 @@ heading with the list page's title text.
 
 ---
 
+## Field help — `widget.hint`
+
+`widget.hint` adds an info icon beside the field label. Hovering or keyboard-focusing it opens a
+tooltip with the help text and, if declared, an example line. It applies to every labelled form
+field (scalars, enums, booleans and the relationship selects), standalone form and dialog form
+alike, and works with no `widget.type`.
+
+```yaml
+# ✅ CORRECT — cliter/sap-integration/sap-pull-source.aurora.yaml
+- name: service
+  type: varchar
+  nullable: false
+  widget:
+    hint:
+      text: SAP OData service that exposes the data.
+      example: API_BUSINESS_PARTNER
+- name: isActive
+  type: boolean
+  nullable: false
+  widget:
+    hint:
+      text: Enables the periodic extraction.
+```
+
+| Key       | Required | Meaning                                                              |
+| --------- | -------- | -------------------------------------------------------------------- |
+| `text`    | yes      | The help text. Non-empty.                                            |
+| `example` | no       | An example value, shown as an extra `Example: …` line. Non-empty.    |
+
+The form references only translation keys, never the YAML text. The keys derive from the field
+name: `<Field>Hint`, `<Field>Example`, and one module-level `Example` label (seeded when at least
+one field of the module declares an `example`), all under `t('<bc-kebab>.<module-kebab>.<key>')`.
+Two fields never share a key.
+
+**The YAML text is a seed.** `catalyst generate` writes `text` and `example` into
+`frontend/public/i18n/<bc>/{en,es}.json`, add-if-missing, verbatim in both languages. After the
+first run the JSON owns the translation: translate the Spanish value by hand, and know that editing
+the YAML text later does NOT change a key that already exists.
+
+A hint on a field the form does not render (`widget.isDetailHidden: true`) emits nothing in the
+form. The trigger is a sibling of the label, never inside it, because a click inside a label
+activates its control (it would toggle a boolean switch).
+
+**The property `description` and `example` never become a hint.** `description` feeds the API
+documentation and every module already writes one, so reusing it would grow a tooltip on every form
+nobody asked for. The YAML declares; the generator does not infer.
+
+---
+
 ## String lists — `widget.type: dialog-string-list` and `inline-string-list`
 
 Both widgets edit a free-text `string[]` through the `au-string-list` control (search, add one or

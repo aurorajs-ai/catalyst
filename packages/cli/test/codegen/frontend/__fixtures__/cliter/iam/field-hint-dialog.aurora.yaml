@@ -1,0 +1,38 @@
+boundedContextName: iam
+moduleName: field-hint-dialog
+moduleNames: field-hint-dialogs
+aggregateName: IamFieldHintDialog
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  detailMode: dialog
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: service
+    type: varchar
+    nullable: false
+    length: 120
+    widget:
+      hint:
+        text: SAP OData service.
+        example: API_BUSINESS_PARTNER
+  - name: isActive
+    type: boolean
+    nullable: false
+    widget:
+      hint:
+        text: Enables the periodic extraction.
+  - name: permissionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
