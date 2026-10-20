@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-20T18:27:23.307Z`
-- Reglas totales: **263**
-  - Activas: 198
+- Generado: `2026-10-20T23:24:51.626Z`
+- Reglas totales: **266**
+  - Activas: 201
   - Derogadas: 65
   - Propuestas: 0
 - Archivos: 36
@@ -98,6 +98,9 @@
 | `BR-BPP-PURCHASE-INVOICE-HEADER-032` | Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-025: la identificación evalúa la tabla de identificación, después el paso 2 (solo en la primera pasada) y la comprobación de campos obligatorios, y después la tabla de negocio, que publica un campo por cada campo personalizado de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`, «alguna línea…») y un campo de discrepancia Sí/No por cada campo del diccionario (una lista con un valor por línea para los campos de línea) | business-partner-portal | purchase-invoice-header, business-partner | `derogated` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-033` | La discrepancia de un campo solo cuenta en la primera evaluación de negocio tras un paso 2; las re-evaluaciones posteriores (guardado manual, transición manual a `EXTRACTED`) no la ven y un paso 2 nuevo la vuelve a levantar (extiende BR-BPP-PURCHASE-INVOICE-HEADER-031) | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-034` | Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-032: la identificación evalúa la tabla de identificación, después el paso 2 (solo en la primera pasada) y la comprobación de campos obligatorios, y después la tabla de negocio, que publica un campo por cada campo personalizado de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`, «alguna línea…») y un campo de discrepancia `BOOLEAN` por cada campo del diccionario (una lista con un valor por línea para los campos de línea) | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-035` | Una factura que entra en un estado de categoría `READY_TO_SEND` se encola para su envío, una factura por llamada, y el envío solo se hace mientras la factura sigue en esa categoría, de modo que repetir el job no la envía dos veces | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-036` | Un envío confirmado guarda el id del acuse en `externalId` y en la traza, pasa la factura a `SENT_TO_SAP` en una sola transacción y, tras confirmarla, emite el evento de envío confirmado | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-037` | Un fallo de transporte se reintenta en el job con espera exponencial; un rechazo (mensaje `E`, respuesta sin id o 4xx) o los intentos agotados llevan la factura a `SEND_ERROR` con el detalle en la traza y el aviso `SAP_SEND_ERROR`, y solo el reintento manual la devuelve a `READY_TO_SEND` | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |

@@ -40,6 +40,8 @@ const STATES_WITH_OWN_NOTICE: readonly string[] = [
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-035
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-037
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {

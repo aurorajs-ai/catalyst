@@ -33,7 +33,8 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * nothing moving it. It is traced and moved to `SEND_ERROR`, which is visible and offers the manual
  * retry. The caller already committed, so this never throws.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-035
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-037
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceSendProducerService {

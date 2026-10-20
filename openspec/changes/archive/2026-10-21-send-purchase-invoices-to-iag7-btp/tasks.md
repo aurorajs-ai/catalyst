@@ -56,4 +56,4 @@ TDD is active for every task that writes hand-written logic: write the failing t
 
 ## 9. After archive
 
-- [ ] 9.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the three new `business-partner-portal/purchase-invoice-header` rules declared in the proposal, fill their bodies, and add their `@rule` citations to the producer, worker and state-entered service; verify `pnpm br:generate && pnpm br:validate` exits 0.
+- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the three new `business-partner-portal/purchase-invoice-header` rules declared in the proposal, fill their bodies, and add their `@rule` citations to the producer, worker and state-entered service; verify `pnpm br:generate && pnpm br:validate` exits 0.
