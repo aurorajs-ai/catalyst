@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-20 09:43'
-updated_date: '2026-10-20 10:27'
+updated_date: '2026-10-20 11:50'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -45,7 +45,7 @@ Files to touch:
 - [ ] #1 Un campo del motor puede declararse con el tipo BOOLEAN y su resolver devuelve true o false, con tests
 - [ ] #2 El editor de la tabla de decisión muestra un control sí/no para un campo BOOLEAN
 - [ ] #3 Cada tipo de campo ofrece solo sus operadores; para BOOLEAN, EQUALS y NOT_EQUALS; el guardado rechaza un operador que no corresponde al tipo, con tests
-- [ ] #4 Los campos personalizados BOOLEAN y las discrepancias de T-277 se publican como BOOLEAN, y las reglas existentes dan el mismo resultado, con tests
+- [ ] #4 Los campos personalizados BOOLEAN de la cabecera se publican como BOOLEAN, y las reglas existentes dan el mismo resultado, con tests
 <!-- AC:END -->
 
 ## Definition of Done
@@ -55,3 +55,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 11:50
+---
+Alcance ajustado con el propietario el 2026-10-20: la conversión a BOOLEAN de las discrepancias y de los campos personalizados de línea de T-277 pasa a T-277, que espera a esta tarea. Motivo: con esa parte aquí, T-298 y T-277 se esperaban la una a la otra. El criterio #4 queda solo para los campos personalizados de la cabecera; la regla derogada es BR-BPP-PURCHASE-INVOICE-HEADER-025.
+---
+<!-- COMMENTS:END -->
