@@ -82,6 +82,7 @@ export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEn
       rowId: rule.rowId,
       name: rule.name,
       priority: rule.priority,
+      isStopsEvaluation: rule.isStopsEvaluation,
       conditions: (rule.conditions ?? []).map((condition) => ({
         id: condition!.id,
         rowId: condition!.rowId,

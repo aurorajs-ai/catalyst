@@ -85,6 +85,7 @@ const definition: DefinitionDraft = {
     {
       id: 'r-1',
       isActive: true,
+      isStopsEvaluation: true,
       cells: {
         'c-code': { value: 'A-1', values: null, parameters: null },
         'c-partner': { value: 'P-1', values: null, parameters: null },
@@ -95,9 +96,10 @@ const definition: DefinitionDraft = {
     {
       id: 'r-2',
       isActive: false,
+      isStopsEvaluation: false,
       cells: { 'c-code': { value: 'B-2', values: null, parameters: null } },
     },
-    { id: 'r-3', isActive: true, cells: {} },
+    { id: 'r-3', isActive: true, isStopsEvaluation: false, cells: {} },
   ],
 };
 
@@ -260,7 +262,14 @@ describe('RulesEngineDefinitionTable', () => {
     const rows = bodyRows(fixture);
 
     expect(rows.map((row) => row.hasAttribute('data-inactive'))).toEqual([false, true, false]);
-    expect(rows.map((row) => cellsOf(row).at(-1))).toEqual(['', 'Inactive', '']);
+    expect(rows.map((row) => cellsOf(row).at(-1))).toEqual(['Stops here', 'Inactive', '']);
+  });
+
+  it('should badge a row that stops the evaluation and only that row', async () => {
+    const { fixture } = await setup();
+    const badges = bodyRows(fixture).map((row) => cellsOf(row).at(-1)!.includes('Stops here'));
+
+    expect(badges).toEqual([true, false, false]);
   });
 
   it('should say so when the definition has no rows', async () => {

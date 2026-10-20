@@ -86,6 +86,13 @@ const rule = (
   priority,
   conditions,
   actions,
+  isStopsEvaluation: false,
+});
+
+/** The rule flagged to end the evaluation once it matches. */
+const stopping = (flagged: AutomationRulesEngineRunRule): AutomationRulesEngineRunRule => ({
+  ...flagged,
+  isStopsEvaluation: true,
 });
 
 /**
@@ -652,6 +659,7 @@ describe('automationRulesEngineRun', () => {
       expect(result).toEqual({
         entityType: 'Thing',
         itemId: 'item-1',
+        stoppedAtRuleId: null,
         rules: [
           {
             ruleId: 'rule-20',
@@ -667,6 +675,214 @@ describe('automationRulesEngineRun', () => {
                 parameters: { k: 'v' },
                 status: 'succeeded',
                 output: { ok: true },
+              },
+            ],
+          },
+        ],
+      });
+    });
+  });
+
+  describe('stop (isStopsEvaluation)', () => {
+    it('ends the evaluation after a matched flagged rule: later rules are neither evaluated nor reported', async () => {
+      const h = harness({ STATE: 'RECEIVED', LATE: 'x' });
+      h.field('STATE');
+      h.field('LATE');
+      h.handlers.NOTIFY = vi.fn(async () => {});
+      h.handlers.LATE_ACTION = vi.fn(async () => {});
+
+      const result = await h.run([
+        // Input order is shuffled on purpose: the stop cuts by priority, not by position.
+        rule('late', 3, [condition('LATE', 'EQUALS', 'x')], [action('LATE_ACTION')], 3),
+        stopping(
+          rule('stopper', 2, [condition('STATE', 'EQUALS', 'RECEIVED')], [action('NOTIFY')], 2),
+        ),
+        rule('early', 1, [condition('STATE', 'EQUALS', 'RECEIVED')], [action('NOTIFY')], 1),
+      ]);
+
+      expect(result.rules.map((r) => r.ruleName)).toEqual(['early', 'stopper']);
+      expect(result.rules[1].actions.map((a) => a.status)).toEqual(['succeeded']);
+      expect(h.handlers.NOTIFY).toHaveBeenCalledTimes(2);
+      expect(h.handlers.LATE_ACTION).not.toHaveBeenCalled();
+      expect(h.resolverCalls.LATE).toBeUndefined();
+      expect(result.stoppedAtRuleId).toBe('rule-2');
+    });
+
+    it('does not stop at a flagged rule that does not match', async () => {
+      const h = harness({ STATE: 'RECEIVED' });
+      h.field('STATE');
+      h.handlers.NOTIFY = vi.fn(async () => {});
+
+      const result = await h.run([
+        stopping(rule('stopper', 1, [condition('STATE', 'EQUALS', 'NOPE')], [action('NOTIFY')])),
+        rule('next', 2, [condition('STATE', 'EQUALS', 'RECEIVED')], [action('NOTIFY')]),
+      ]);
+
+      expect(result.rules.map((r) => [r.ruleName, r.isMatched])).toEqual([
+        ['stopper', false],
+        ['next', true],
+      ]);
+      expect(h.handlers.NOTIFY).toHaveBeenCalledTimes(1);
+      expect(result.stoppedAtRuleId).toBeNull();
+    });
+
+    it('does not stop at a flagged rule with a condition in error', async () => {
+      const h = harness({ STATE: 'RECEIVED' });
+      h.field('STATE');
+
+      const result = await h.run([
+        stopping(rule('stopper', 1, [condition('MISSING', 'EQUALS', 'x')])),
+        rule('next', 2, [condition('STATE', 'EQUALS', 'RECEIVED')]),
+      ]);
+
+      expect(result.rules[0].conditions[0].outcome).toBe('error');
+      expect(result.rules.map((r) => r.ruleName)).toEqual(['stopper', 'next']);
+      expect(result.stoppedAtRuleId).toBeNull();
+    });
+
+    it('stops at a matched flagged rule whose action fails, reporting the failure rolled back through its savepoint', async () => {
+      const h = harness({ STATE: 'RECEIVED' });
+      h.field('STATE');
+      h.handlers.WRITE_THEN_THROW = async () => {
+        h.store.STATE = 'READY';
+        throw new Error('boom');
+      };
+      h.handlers.NOTIFY = vi.fn(async () => {});
+
+      const result = await h.run([
+        stopping(
+          rule(
+            'stopper',
+            1,
+            [condition('STATE', 'EQUALS', 'RECEIVED')],
+            [action('WRITE_THEN_THROW')],
+          ),
+        ),
+        rule('next', 2, [], [action('NOTIFY')]),
+      ]);
+
+      expect(result.rules.map((r) => r.ruleName)).toEqual(['stopper']);
+      expect(result.rules[0].actions[0]).toMatchObject({
+        status: 'failed',
+        error: { code: 'ACTION_FAILED', message: 'boom' },
+      });
+      expect(h.store.STATE).toBe('RECEIVED');
+      expect(h.handlers.NOTIFY).not.toHaveBeenCalled();
+      expect(result.stoppedAtRuleId).toBe(result.rules[0].ruleId);
+    });
+
+    it('stops at a matched flagged rule that has no actions', async () => {
+      const h = harness();
+      h.handlers.NOTIFY = vi.fn(async () => {});
+
+      const result = await h.run([
+        stopping(rule('stopper', 1, [])),
+        rule('next', 2, [], [action('NOTIFY')]),
+      ]);
+
+      expect(result.rules.map((r) => r.ruleName)).toEqual(['stopper']);
+      expect(h.handlers.NOTIFY).not.toHaveBeenCalled();
+      expect(result.stoppedAtRuleId).toBe('rule-1');
+    });
+
+    it('reports stoppedAtRuleId as null when no rule is flagged', async () => {
+      const h = harness();
+
+      const result = await h.run([rule('a', 1, []), rule('b', 2, [])]);
+
+      expect(result.rules).toHaveLength(2);
+      expect(result.stoppedAtRuleId).toBeNull();
+    });
+
+    it('yields the unchanged result for a fixed scenario when no rule is flagged (compatibility)', async () => {
+      const h = harness({ STATE: 'RECEIVED' });
+      h.field('STATE');
+      h.handlers.FAIL = async () => {
+        h.store.STATE = 'BROKEN';
+        throw new Error('boom');
+      };
+      h.handlers.MOVE = async () => {
+        h.store.STATE = 'READY';
+      };
+      h.handlers.NOTIFY = async () => ({ sent: true });
+
+      const result = await h.run([
+        rule('late', 5, [condition('STATE', 'EQUALS', 'READY', 1)], [action('NOTIFY', 0, 20)], 1),
+        rule('tie-b', 2, [condition('STATE', 'EQUALS', 'RECEIVED', 2)], [action('MOVE', 0, 21)], 3),
+        rule('tie-a', 2, [condition('STATE', 'EQUALS', 'RECEIVED', 3)], [action('FAIL', 0, 22)], 2),
+        rule('first', 1, [condition('STATE', 'NOT_EQUALS', 'RECEIVED', 4)], [], 4),
+      ]);
+
+      const held = (id: number, value: string, fact: string, outcome: 'held' | 'not-held') => ({
+        conditionId: `condition-${id}`,
+        fieldCode: 'STATE',
+        operatorCode: id === 4 ? 'NOT_EQUALS' : 'EQUALS',
+        value,
+        values: null,
+        fact,
+        outcome,
+      });
+
+      expect(result).toEqual({
+        entityType: 'Thing',
+        itemId: 'item-1',
+        stoppedAtRuleId: null,
+        rules: [
+          {
+            ruleId: 'rule-4',
+            ruleName: 'first',
+            priority: 1,
+            isMatched: false,
+            conditions: [held(4, 'RECEIVED', 'RECEIVED', 'not-held')],
+            actions: [],
+          },
+          {
+            ruleId: 'rule-2',
+            ruleName: 'tie-a',
+            priority: 2,
+            isMatched: true,
+            conditions: [held(3, 'RECEIVED', 'RECEIVED', 'held')],
+            actions: [
+              {
+                actionId: 'action-22',
+                actionTypeCode: 'FAIL',
+                sort: 0,
+                parameters: {},
+                status: 'failed',
+                error: { code: 'ACTION_FAILED', message: 'boom' },
+              },
+            ],
+          },
+          {
+            ruleId: 'rule-3',
+            ruleName: 'tie-b',
+            priority: 2,
+            isMatched: true,
+            conditions: [held(2, 'RECEIVED', 'RECEIVED', 'held')],
+            actions: [
+              {
+                actionId: 'action-21',
+                actionTypeCode: 'MOVE',
+                sort: 0,
+                parameters: {},
+                status: 'succeeded',
+              },
+            ],
+          },
+          {
+            ruleId: 'rule-1',
+            ruleName: 'late',
+            priority: 5,
+            isMatched: true,
+            conditions: [held(1, 'READY', 'READY', 'held')],
+            actions: [
+              {
+                actionId: 'action-20',
+                actionTypeCode: 'NOTIFY',
+                sort: 0,
+                parameters: {},
+                status: 'succeeded',
+                output: { sent: true },
               },
             ],
           },

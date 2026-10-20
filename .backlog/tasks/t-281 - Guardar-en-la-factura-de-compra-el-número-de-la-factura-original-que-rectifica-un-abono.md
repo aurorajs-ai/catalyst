@@ -3,10 +3,10 @@ id: T-281
 title: >-
   Guardar en la factura de compra el número de la factura original que rectifica
   un abono
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 18:53'
-updated_date: '2026-10-20 14:12'
+updated_date: '2026-10-20 14:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -88,5 +88,10 @@ Evidencia de los criterios de aceptación (rama task/T-281):
 Verificación: back BC business-partner-portal 124 ficheros / 1849 tests; front módulo 14 ficheros / 231 tests; br:validate exit 0 sin avisos; Prettier limpio en los ficheros cambiados (graphql.ts ya avisaba en main); los 16 avisos de hr:lint-barrels están en ficheros que la rama no toca.
 Revisión: judgment-day con dos jueces (hay migración) + /code-review medium; 5 hallazgos confirmados y corregidos; re-juicio aprobado.
 Base de datos de desarrollo: decisión del propietario, sin migración de relleno; la fila del diccionario se insertó a mano en la única base de datos con datos.
+---
+
+created: 2026-10-20 14:36
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

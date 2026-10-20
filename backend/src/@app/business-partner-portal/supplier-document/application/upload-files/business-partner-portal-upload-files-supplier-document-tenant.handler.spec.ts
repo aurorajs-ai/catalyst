@@ -14,6 +14,7 @@ import {
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   IamAccount,
 } from '@api/graphql.js';
+import { BusinessPartnerPortalGetBusinessPartnersLegalEntitiesService } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/index.js';
 import { BusinessPartnerPortalSupplierDocumentReceptionService } from '@app/business-partner-portal/supplier-document/shared/index.js';
@@ -37,6 +38,15 @@ const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d482';
 const ACCOUNT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d483';
 const TENANT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d484';
 const BUSINESS_PARTNER_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d485';
+const LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d486';
+const OTHER_LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d487';
+const NOT_ASSIGNED_LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d488';
+
+const assignment = (legalEntityId: string) => ({
+  id: `assignment-${legalEntityId}`,
+  businessPartnerId: BUSINESS_PARTNER_ID,
+  legalEntityId,
+});
 
 const uploadedFile: StorageAccountFileManagerFile = {
   id: 'file-uuid-2222',
@@ -75,9 +85,12 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
   const getPartnerContactsService = { main: vi.fn() };
   const receptionService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };
+  const getBusinessPartnersLegalEntitiesService = { main: vi.fn() };
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    // Default: the supplier is assigned to exactly one legal entity.
+    getBusinessPartnersLegalEntitiesService.main.mockResolvedValue([assignment(LEGAL_ENTITY_ID)]);
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler,
@@ -93,6 +106,10 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
         {
           provide: BusinessPartnerPortalFindSupplierDocumentByIdService,
           useValue: findByIdService,
+        },
+        {
+          provide: BusinessPartnerPortalGetBusinessPartnersLegalEntitiesService,
+          useValue: getBusinessPartnersLegalEntitiesService,
         },
       ],
     }).compile();
@@ -350,5 +367,102 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     expect(fileManager.deleteFile).toHaveBeenCalledWith(
       expect.objectContaining({ filename: uploadedFile.filename, visibility: 'private' }),
     );
+  });
+
+  describe('legal entity of the upload', () => {
+    const arrange = () => {
+      getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+      fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
+      receptionService.main.mockResolvedValue(undefined);
+      findByIdService.main.mockResolvedValue({ id: DOCUMENT_ID });
+    };
+
+    const expectNothingStored = () => {
+      expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+      expect(receptionService.main).not.toHaveBeenCalled();
+    };
+
+    it('stores the only legal entity of the supplier when none is indicated', async () => {
+      arrange();
+
+      await handler.main(
+        { id: DOCUMENT_ID, files: [buildResolvedFilePayload()] },
+        { currentAccount },
+      );
+
+      expect(getBusinessPartnersLegalEntitiesService.main).toHaveBeenCalledWith(
+        { where: { businessPartnerId: { eq: BUSINESS_PARTNER_ID } } },
+        undefined,
+        expect.anything(),
+      );
+      expect(receptionService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ legalEntityId: LEGAL_ENTITY_ID }),
+        expect.anything(),
+      );
+    });
+
+    it('rejects and stores nothing when the supplier has several legal entities and none is indicated', async () => {
+      arrange();
+      getBusinessPartnersLegalEntitiesService.main.mockResolvedValue([
+        assignment(LEGAL_ENTITY_ID),
+        assignment(OTHER_LEGAL_ENTITY_ID),
+      ]);
+
+      await expect(
+        handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, { currentAccount }),
+      ).rejects.toThrow(BadRequestException);
+
+      expectNothingStored();
+    });
+
+    it('stores the indicated legal entity when the supplier has several and it is one of them', async () => {
+      arrange();
+      getBusinessPartnersLegalEntitiesService.main.mockResolvedValue([
+        assignment(LEGAL_ENTITY_ID),
+        assignment(OTHER_LEGAL_ENTITY_ID),
+      ]);
+
+      await handler.main(
+        {
+          id: DOCUMENT_ID,
+          legalEntityId: OTHER_LEGAL_ENTITY_ID,
+          files: [buildResolvedFilePayload()],
+        },
+        { currentAccount },
+      );
+
+      expect(receptionService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ legalEntityId: OTHER_LEGAL_ENTITY_ID }),
+        expect.anything(),
+      );
+    });
+
+    it('rejects and stores nothing when the indicated legal entity is not assigned to the supplier', async () => {
+      arrange();
+
+      await expect(
+        handler.main(
+          {
+            id: DOCUMENT_ID,
+            legalEntityId: NOT_ASSIGNED_LEGAL_ENTITY_ID,
+            files: [buildResolvedFilePayload()],
+          },
+          { currentAccount },
+        ),
+      ).rejects.toThrow(BadRequestException);
+
+      expectNothingStored();
+    });
+
+    it('rejects and stores nothing when the supplier has no legal entity assigned', async () => {
+      arrange();
+      getBusinessPartnersLegalEntitiesService.main.mockResolvedValue([]);
+
+      await expect(
+        handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, { currentAccount }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expectNothingStored();
+    });
   });
 });

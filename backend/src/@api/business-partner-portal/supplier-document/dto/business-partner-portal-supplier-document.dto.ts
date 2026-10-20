@@ -61,7 +61,7 @@ export class BusinessPartnerPortalSupplierDocumentDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the legal entity (receiving company/"sociedad") this document was received by, for the EMAIL and MANUAL channels. NULL for a PORTAL upload until the receiving company is identified from the invoice\'s customer tax id — the portal supplier has no notion of which of the organization\'s legal entities they are invoicing at upload time.',
+      'Foreign key to the legal entity (receiving company/"sociedad") this document was received by. For a PORTAL upload it is required at creation: the only legal entity assigned to the supplier, or the one the supplier picks when it has several.',
     example: '30f3bfa2-08d5-5c1b-a4a3-bacace167bbb',
   })
   legalEntityId?: string;

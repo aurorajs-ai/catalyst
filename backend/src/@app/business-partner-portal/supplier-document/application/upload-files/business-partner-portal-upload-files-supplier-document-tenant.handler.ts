@@ -9,6 +9,7 @@ import {
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   IamAccount,
 } from '@api/graphql.js';
+import { BusinessPartnerPortalGetBusinessPartnersLegalEntitiesService } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
@@ -45,6 +46,7 @@ import {
  */
 export interface BusinessPartnerPortalUploadFilesSupplierDocumentTenantPayload {
   id: string;
+  legalEntityId?: string | null;
   documentNumber?: string | null;
   documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
   supplierInvoiceNumber?: string | null;
@@ -62,6 +64,7 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
     @Inject(STORAGE_ACCOUNT_FILE_MANAGER)
     private readonly fileManager: IStorageAccountFileManager,
     private readonly getPartnerContactsService: BusinessPartnerPortalGetPartnerContactsService,
+    private readonly getBusinessPartnersLegalEntitiesService: BusinessPartnerPortalGetBusinessPartnersLegalEntitiesService,
     private readonly receptionService: BusinessPartnerPortalSupplierDocumentReceptionService,
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
   ) {}
@@ -120,6 +123,37 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
 
     const [partnerContact] = partnerContacts;
 
+    // The legal entity (sociedad) is chosen among the ones assigned to the supplier. Resolved
+    // BEFORE anything is stored, so a rejection leaves no file and no row behind.
+    const assignments = await this.getBusinessPartnersLegalEntitiesService.main(
+      { where: { businessPartnerId: { eq: partnerContact.businessPartnerId } } },
+      undefined,
+      handlerMeta,
+    );
+
+    if (assignments.length === 0) {
+      throw new ForbiddenException(
+        '[BusinessPartnerPortalUploadFilesSupplierDocumentTenant] The supplier has no legal entity assigned.',
+      );
+    }
+
+    let legalEntityId: string;
+
+    if (payload.legalEntityId) {
+      if (!assignments.some((assignment) => assignment.legalEntityId === payload.legalEntityId)) {
+        throw new BadRequestException(
+          '[BusinessPartnerPortalUploadFilesSupplierDocumentTenant] The indicated legal entity is not assigned to the supplier.',
+        );
+      }
+      legalEntityId = payload.legalEntityId;
+    } else if (assignments.length === 1) {
+      legalEntityId = assignments[0].legalEntityId;
+    } else {
+      throw new BadRequestException(
+        '[BusinessPartnerPortalUploadFilesSupplierDocumentTenant] The supplier has several legal entities; indicate which one the document is for.',
+      );
+    }
+
     const [clientFile] = payload.files;
     businessPartnerPortalAssertAllowedSupplierDocumentMimetype(clientFile.file.mimetype);
 
@@ -148,6 +182,7 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
           id: payload.id,
           tenantId: partnerContact.tenantId,
           businessPartnerId: partnerContact.businessPartnerId,
+          legalEntityId,
           // The portal (supplier) upload is always PORTAL; the channel is never read
           // from the payload.
           receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.PORTAL,

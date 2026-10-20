@@ -89,6 +89,13 @@ export class AutomationRulesEngineRuleDto {
   isActive: boolean;
 
   @ApiProperty({
+    type: Boolean,
+    description:
+      'True makes a matching rule end the evaluation after its actions run, whatever their outcome: no rule of later priority is evaluated. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`.',
+  })
+  isStopsEvaluation: boolean;
+
+  @ApiProperty({
     type: () => [AutomationRulesEngineConditionDto],
     description:
       'One-to-many navigation to the conditions of the rule, generated from the condition cells of its row. The rule matches when every condition holds; a rule with no conditions always matches.',

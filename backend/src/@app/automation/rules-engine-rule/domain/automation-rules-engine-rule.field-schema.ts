@@ -77,6 +77,11 @@ export const AutomationRulesEngineRuleFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'isStopsEvaluation',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
     name: 'conditions',
     type: 'relation',
     cardinality: 'many',
