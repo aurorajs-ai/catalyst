@@ -151,6 +151,37 @@ function isEmpty(value: unknown): boolean {
               @case ('OPTIONS') {
                 <ng-container *ngTemplateOutlet="select; context: { $implicit: spec }" />
               }
+              @case ('BOOLEAN') {
+                <hlm-native-select
+                  [aria-invalid]="isInvalid(spec)"
+                  [disabled]="disabled()"
+                  [selectId]="idOf(spec)"
+                  [value]="textOf(spec)"
+                  (valueChange)="onSelect(spec, $event)"
+                >
+                  <option
+                    [selected]="textOf(spec) === ''"
+                    value=""
+                    hlmNativeSelectOption
+                  >
+                    {{ anyLabel(t) }}
+                  </option>
+                  <option
+                    [selected]="textOf(spec) === 'true'"
+                    value="true"
+                    hlmNativeSelectOption
+                  >
+                    {{ t('automation.rules-engine-definition.CellYes') }}
+                  </option>
+                  <option
+                    [selected]="textOf(spec) === 'false'"
+                    value="false"
+                    hlmNativeSelectOption
+                  >
+                    {{ t('automation.rules-engine-definition.CellNo') }}
+                  </option>
+                </hlm-native-select>
+              }
               @case ('REFERENCE') {
                 <au-async-search-select
                   [disabled]="disabled()"

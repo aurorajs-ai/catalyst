@@ -17,6 +17,7 @@ import {
   emptyDraft,
   isValidEmail,
   moveItem,
+  operatorsForField,
   parameterControlKind,
   validateDraft,
   type DefinitionDraft,
@@ -25,17 +26,46 @@ import {
   type RulesEngineDefinitionSource,
 } from './rules-engine-definition-panel.derive';
 
+const NON_BOOLEAN_TYPES = ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'];
+const ALL_TYPES = [...NON_BOOLEAN_TYPES, 'BOOLEAN'];
+
 const catalog: RulesEngineCatalog = {
   fields: [
     { id: 'f-code', code: 'CODE', label: 'Code', valueType: ValueType.TEXT },
     { id: 'f-amount', code: 'AMOUNT', label: 'Amount', valueType: ValueType.NUMBER },
     { id: 'f-state', code: 'STATE', label: 'State', valueType: ValueType.OPTIONS },
     { id: 'f-partner', code: 'PARTNER', label: 'Partner', valueType: ValueType.REFERENCE },
+    { id: 'f-urgent', code: 'IS_URGENT', label: 'Is urgent', valueType: ValueType.BOOLEAN },
   ],
   operators: [
-    { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
-    { id: 'o-exists', code: 'EXISTS', label: 'exists', valueKind: ValueKind.NONE },
-    { id: 'o-in', code: 'IN', label: 'is one of', valueKind: ValueKind.LIST },
+    {
+      id: 'o-eq',
+      code: 'EQUALS',
+      label: 'equals',
+      valueKind: ValueKind.SINGLE,
+      valueTypes: [...ALL_TYPES],
+    },
+    {
+      id: 'o-ne',
+      code: 'NOT_EQUALS',
+      label: 'differs',
+      valueKind: ValueKind.SINGLE,
+      valueTypes: [...ALL_TYPES],
+    },
+    {
+      id: 'o-exists',
+      code: 'EXISTS',
+      label: 'exists',
+      valueKind: ValueKind.NONE,
+      valueTypes: [...NON_BOOLEAN_TYPES],
+    },
+    {
+      id: 'o-in',
+      code: 'IN',
+      label: 'is one of',
+      valueKind: ValueKind.LIST,
+      valueTypes: [...NON_BOOLEAN_TYPES],
+    },
   ],
   actionTypes: [
     {
@@ -576,6 +606,51 @@ describe('conditionControlKind', () => {
   });
 });
 
+describe('conditionControlKind of a BOOLEAN field', () => {
+  const control = (valueKind: ValueKind, allowedValues: string[] | null = null) =>
+    conditionControlKind({ valueType: ValueType.BOOLEAN, valueKind, allowedValues });
+
+  it('should use the yes/no control for an operator that takes one value', () => {
+    expect(control(ValueKind.SINGLE)).toBe(CELL_CONTROL.BOOLEAN);
+  });
+
+  it('should keep the yes/no control whatever allowed values the column carries', () => {
+    expect(control(ValueKind.SINGLE, ['x', 'y'])).toBe(CELL_CONTROL.BOOLEAN);
+  });
+
+  it('should still let the operator shape win for a value-less or list operator', () => {
+    expect(control(ValueKind.NONE)).toBe(CELL_CONTROL.TOGGLE);
+    expect(control(ValueKind.LIST)).toBe(CELL_CONTROL.LIST);
+  });
+});
+
+describe('operatorsForField', () => {
+  const codes = (fieldId: string | null) =>
+    operatorsForField(catalog, fieldId).map((operator) => operator.code);
+
+  it('should offer only EQUALS and NOT_EQUALS for a BOOLEAN field', () => {
+    expect(codes('f-urgent')).toEqual(['EQUALS', 'NOT_EQUALS']);
+  });
+
+  it('should also offer the operator the column holds, and no other refused one', () => {
+    const held = (heldId: string | null) =>
+      operatorsForField(catalog, 'f-urgent', heldId).map((operator) => operator.code);
+
+    expect(held('o-in')).toEqual(['EQUALS', 'NOT_EQUALS', 'IN']);
+    expect(held('o-eq')).toEqual(['EQUALS', 'NOT_EQUALS']);
+    expect(held(null)).toEqual(['EQUALS', 'NOT_EQUALS']);
+  });
+
+  it('should offer every operator that declares the type for a TEXT field', () => {
+    expect(codes('f-code')).toEqual(['EQUALS', 'NOT_EQUALS', 'EXISTS', 'IN']);
+  });
+
+  it('should offer every operator while no field is chosen or the field is unknown', () => {
+    expect(codes(null)).toEqual(['EQUALS', 'NOT_EQUALS', 'EXISTS', 'IN']);
+    expect(codes('f-gone')).toEqual(['EQUALS', 'NOT_EQUALS', 'EXISTS', 'IN']);
+  });
+});
+
 describe('parameterControlKind', () => {
   it('should map every parameter type to its own control', () => {
     expect(parameterControlKind('TEXT')).toBe(CELL_CONTROL.TEXT);
@@ -634,6 +709,26 @@ describe('validateDraft', () => {
         { code: DRAFT_ISSUE.COLUMN_INCOMPLETE, columnId: 'c-state' },
         { code: DRAFT_ISSUE.COLUMN_INCOMPLETE, columnId: 'c-hold' },
       ]);
+    });
+
+    it('should flag, at column level, an operator that does not accept the type of its field', () => {
+      const draft = persistedDraft();
+      draft.columns.push({
+        id: 'c-urgent',
+        kind: ColumnKind.CONDITION,
+        fieldId: 'f-urgent',
+        operatorId: 'o-in',
+        actionTypeId: null,
+        allowedValues: null,
+      });
+
+      expect(issuesOf(draft)).toEqual([
+        { code: DRAFT_ISSUE.OPERATOR_TYPE_MISMATCH, columnId: 'c-urgent' },
+      ]);
+
+      draft.columns[3].operatorId = 'o-eq';
+
+      expect(issuesOf(draft)).toEqual([]);
     });
 
     it('should reject allowed values on an operator that takes no value', () => {
@@ -728,6 +823,32 @@ describe('validateDraft', () => {
 
       for (const value of ['5', '-2.5', '1e3']) {
         draft.rows[0].cells['c-amount'] = { value, values: null, parameters: null };
+
+        expect(issuesOf(draft)).toEqual([]);
+      }
+    });
+
+    it('should accept only true or false for a BOOLEAN field', () => {
+      const draft = persistedDraft();
+      draft.columns.push({
+        id: 'c-urgent',
+        kind: ColumnKind.CONDITION,
+        fieldId: 'f-urgent',
+        operatorId: 'o-eq',
+        actionTypeId: null,
+        allowedValues: null,
+      });
+
+      for (const value of ['yes', 'TRUE', '1', ' true']) {
+        draft.rows[0].cells['c-urgent'] = { value, values: null, parameters: null };
+
+        expect(issuesOf(draft)).toEqual([
+          { code: DRAFT_ISSUE.VALUE_NOT_BOOLEAN, columnId: 'c-urgent', rowId: 'r-1' },
+        ]);
+      }
+
+      for (const value of ['true', 'false']) {
+        draft.rows[0].cells['c-urgent'] = { value, values: null, parameters: null };
 
         expect(issuesOf(draft)).toEqual([]);
       }
@@ -1008,6 +1129,37 @@ describe('cellDisplayText', () => {
     expect(
       cellDisplayText({ value: 'GONE', values: null, parameters: null }, state, catalog, labelOf),
     ).toBe('GONE');
+  });
+
+  it('should resolve the stored text of a BOOLEAN cell through the label lookup', () => {
+    const draft = persistedDraft();
+    const urgentColumn = {
+      ...columnOf(draft, 'c-state'),
+      id: 'c-urgent',
+      fieldId: 'f-urgent',
+      operatorId: 'o-eq',
+    };
+    const yesNo = (code: string, target: unknown) =>
+      JSON.stringify(target) === JSON.stringify({ fieldCode: 'IS_URGENT' })
+        ? { true: 'Yes', false: 'No' }[code]
+        : undefined;
+
+    expect(
+      cellDisplayText(
+        { value: 'true', values: null, parameters: null },
+        urgentColumn,
+        catalog,
+        yesNo,
+      ),
+    ).toBe('Yes');
+    expect(
+      cellDisplayText(
+        { value: 'false', values: null, parameters: null },
+        urgentColumn,
+        catalog,
+        yesNo,
+      ),
+    ).toBe('No');
   });
 
   it('should mark a present cell of an operator without value', () => {

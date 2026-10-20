@@ -52,7 +52,7 @@ interface RecordedStepTwoRequest {
  * reprocess ever reach the model. The last three steps only apply to an invoice still in
  * `EXTRACTED`: each one checks it, so an invoice an action or an earlier step moved is left alone.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
  */
@@ -154,7 +154,7 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-029
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
    */
   private async runSecondHalf(
     invoiceId: string,

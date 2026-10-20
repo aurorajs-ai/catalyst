@@ -24,7 +24,7 @@ const isDiscrepantRead = (
 /**
  * The discrepancy of a HEADER dictionary field: `true` when the step 2 read of the same scope,
  * origin and code is discrepant, `false` otherwise, also when the item carries no reads (every
- * evaluation after the first one following step 2). Never null: the field is an OPTIONS Yes/No.
+ * evaluation after the first one following step 2). Never null: the field is a BOOLEAN.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033

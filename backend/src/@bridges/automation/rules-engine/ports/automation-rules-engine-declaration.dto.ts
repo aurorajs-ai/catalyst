@@ -3,11 +3,19 @@ import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 /** Minimal shape of an item the engine evaluates: it only needs the item's id. */
 export type AutomationRulesEngineItem = { id: string };
 
-/** Type of the value a field exposes and of a condition's value. Values are always codes or text. */
-export type AutomationRulesEngineValueType = 'TEXT' | 'NUMBER' | 'OPTIONS' | 'REFERENCE';
+/**
+ * Type of the value a field exposes and of a condition's value. Values are always codes or text:
+ * a `BOOLEAN` field is compared as the text `'true'` or `'false'`.
+ */
+export type AutomationRulesEngineValueType =
+  'TEXT' | 'NUMBER' | 'OPTIONS' | 'REFERENCE' | 'BOOLEAN';
 
-/** Type of an action parameter: the value types plus a list of e-mail addresses. */
-export type AutomationRulesEngineParameterType = AutomationRulesEngineValueType | 'EMAIL_LIST';
+/**
+ * Type of an action parameter: the value types plus a list of e-mail addresses. `BOOLEAN` is a
+ * field type only, no action takes a yes/no parameter.
+ */
+export type AutomationRulesEngineParameterType =
+  Exclude<AutomationRulesEngineValueType, 'BOOLEAN'> | 'EMAIL_LIST';
 
 /** One selectable value: the stored `code` and the text a person reads. */
 export interface AutomationRulesEngineOption {
@@ -122,5 +130,11 @@ export interface AutomationRulesEngineOperatorDeclaration {
   code: string;
   label: string;
   valueKind: AutomationRulesEngineValueKind;
+  /**
+   * The field value types the operator accepts. Required, never inferred: the save rejects a
+   * condition column whose operator does not list its field's type, and the panel offers only the
+   * operators that list it.
+   */
+  valueTypes: AutomationRulesEngineValueType[];
   evaluate(fact: unknown, operand: AutomationRulesEngineOperand): boolean;
 }

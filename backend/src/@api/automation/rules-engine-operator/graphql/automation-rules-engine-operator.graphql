@@ -6,6 +6,14 @@ enum AutomationRulesEngineOperatorValueKindEnum {
   LIST
 }
 
+enum AutomationRulesEngineOperatorValueTypesEnum {
+  TEXT
+  NUMBER
+  OPTIONS
+  REFERENCE
+  BOOLEAN
+}
+
 type AutomationRulesEngineOperator {
   """
   Unique identifier for the operator. UUID v4 format, generated automatically on creation.
@@ -27,6 +35,10 @@ type AutomationRulesEngineOperator {
   What the operator takes as comparison operand: NONE (no value, EXISTS), SINGLE (one value, EQUALS) or LIST (a list of values, IN). The condition create and update-by-id handlers read it to require or forbid the value or the values. readOnly: only the registration writes it, so no client can change what an operator takes. The column default SINGLE exists only so the migration can add the column to existing rows; the backfill and every registration overwrite it.
   """
   valueKind: AutomationRulesEngineOperatorValueKindEnum!
+  """
+  The field value types the operator accepts (TEXT, NUMBER, OPTIONS, REFERENCE, BOOLEAN). The save of a definition rejects a condition column whose operator does not list its field's type, and the admin panel offers only the operators that list it. Owned by the code: the registration declares it (required, never inferred) and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default (the four non-boolean types) exists only so the migration can add the column to existing rows; every boot overwrites it with the declared list.
+  """
+  valueTypes: [GraphQLString!]!
   """
   Timestamp when the operator was created. Automatically set by the system. Part of the audit trail.
   """

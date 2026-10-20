@@ -18,14 +18,17 @@ import {
 export type AutomationCreateRulesEngineOperatorPayload =
   AutomationCreateRulesEngineOperatorInput & {
     valueKind?: AutomationRulesEngineOperatorValueKindEnum;
+    valueTypes?: string[];
   };
 
 export type AutomationUpdateRulesEngineOperatorByIdPayload =
   AutomationUpdateRulesEngineOperatorByIdInput & {
     valueKind?: AutomationRulesEngineOperatorValueKindEnum;
+    valueTypes?: string[];
   };
 
 export type AutomationUpdateRulesEngineOperatorsPayload =
   AutomationUpdateRulesEngineOperatorsInput & {
     valueKind?: AutomationRulesEngineOperatorValueKindEnum;
+    valueTypes?: string[];
   };

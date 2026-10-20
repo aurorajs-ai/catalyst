@@ -48,7 +48,10 @@ export interface RulesEngineActionParameter {
 /** The vocabulary of one entity as the catalog queries return it (operators are global). */
 export interface RulesEngineCatalog {
   fields: Pick<AutomationRulesEngineField, 'id' | 'code' | 'label' | 'valueType'>[];
-  operators: Pick<AutomationRulesEngineOperator, 'id' | 'code' | 'label' | 'valueKind'>[];
+  operators: Pick<
+    AutomationRulesEngineOperator,
+    'id' | 'code' | 'label' | 'valueKind' | 'valueTypes'
+  >[];
   actionTypes: Pick<AutomationRulesEngineActionType, 'id' | 'code' | 'label' | 'parameters'>[];
 }
 
@@ -296,6 +299,7 @@ export const CELL_CONTROL = {
   REFERENCE: 'REFERENCE',
   NUMBER: 'NUMBER',
   TEXT: 'TEXT',
+  BOOLEAN: 'BOOLEAN',
   EMAIL_LIST: 'EMAIL_LIST',
 } as const;
 
@@ -319,6 +323,10 @@ export function conditionControlKind(column: {
     return CELL_CONTROL.LIST;
   }
 
+  if (column.valueType === VALUE_TYPE.BOOLEAN) {
+    return CELL_CONTROL.BOOLEAN;
+  }
+
   if (column.allowedValues && column.allowedValues.length > 0 && takesFreeValue(column.valueType)) {
     return CELL_CONTROL.ALLOWED_VALUES;
   }
@@ -333,6 +341,29 @@ export function conditionControlKind(column: {
     default:
       return CELL_CONTROL.TEXT;
   }
+}
+
+/**
+ * The operators a condition column may pick: those that declare the field's value type. Every
+ * operator while no field is chosen (or the id matches none), so the column can still be built in
+ * any order. The operator the column already holds stays in the list even when the field refuses
+ * it, so the select shows what the column keeps while the type mismatch is flagged.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-026
+ */
+export function operatorsForField(
+  catalog: Pick<RulesEngineCatalog, 'fields' | 'operators'>,
+  fieldId: string | null,
+  heldOperatorId: string | null = null,
+): RulesEngineCatalog['operators'] {
+  const field = catalog.fields.find((candidate) => candidate.id === fieldId);
+
+  return field
+    ? catalog.operators.filter(
+        (operator) =>
+          operator.id === heldOperatorId || operator.valueTypes.includes(field.valueType),
+      )
+    : catalog.operators;
 }
 
 /** The control of one parameter of an action cell. */
@@ -366,12 +397,14 @@ export const DRAFT_ISSUE = {
   COLUMN_INCOMPLETE: 'COLUMN_INCOMPLETE',
   ALLOWED_VALUES_FORBIDDEN: 'ALLOWED_VALUES_FORBIDDEN',
   ALLOWED_VALUES_INVALID: 'ALLOWED_VALUES_INVALID',
+  OPERATOR_TYPE_MISMATCH: 'OPERATOR_TYPE_MISMATCH',
   VALUE_REQUIRED: 'VALUE_REQUIRED',
   VALUES_REQUIRED: 'VALUES_REQUIRED',
   VALUE_FORBIDDEN: 'VALUE_FORBIDDEN',
   VALUE_BLANK: 'VALUE_BLANK',
   VALUE_TOO_LONG: 'VALUE_TOO_LONG',
   VALUE_NOT_NUMBER: 'VALUE_NOT_NUMBER',
+  VALUE_NOT_BOOLEAN: 'VALUE_NOT_BOOLEAN',
   VALUE_NOT_ALLOWED: 'VALUE_NOT_ALLOWED',
   PARAMETER_REQUIRED: 'PARAMETER_REQUIRED',
   PARAMETER_INVALID: 'PARAMETER_INVALID',
@@ -450,6 +483,8 @@ function allowedValuesIssue(
 /**
  * The checks one value passes, alone or as an element of a list. The `LIST` cell passes the same
  * function to `au-string-list` as its element validator.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-025
  */
 export function conditionValueIssue(
   value: string,
@@ -462,6 +497,11 @@ export function conditionValueIssue(
 
   if (valueType === VALUE_TYPE.NUMBER && (value.trim() === '' || !Number.isFinite(Number(value)))) {
     return DRAFT_ISSUE.VALUE_NOT_NUMBER;
+  }
+
+  // Exactly the two texts the server accepts: the evaluator compares the text form of the fact.
+  if (valueType === VALUE_TYPE.BOOLEAN && value !== 'true' && value !== 'false') {
+    return DRAFT_ISSUE.VALUE_NOT_BOOLEAN;
   }
 
   if (allowedValues && takesFreeValue(valueType) && !allowedValues.includes(value)) {
@@ -581,6 +621,13 @@ export function validateDraft(draft: DefinitionDraft, catalog: RulesEngineCatalo
       continue;
     }
 
+    // @rule BR-AUTOMATION-RULES-ENGINE-026
+    // Before the allowed values and the cells, like the server: the column alone is the error.
+    if (!operator.valueTypes.includes(field.valueType)) {
+      issues.push({ code: DRAFT_ISSUE.OPERATOR_TYPE_MISMATCH, columnId: column.id });
+      continue;
+    }
+
     const code = allowedValuesIssue(column, field, operator);
 
     if (code) {
@@ -695,8 +742,11 @@ export function cellDisplayText(
     return PRESENT_MARK;
   }
 
+  // A BOOLEAN is stored as 'true'/'false' and shown through the same lookup as an option code.
   const isOption =
-    field?.valueType === VALUE_TYPE.OPTIONS || field?.valueType === VALUE_TYPE.REFERENCE;
+    field?.valueType === VALUE_TYPE.OPTIONS ||
+    field?.valueType === VALUE_TYPE.REFERENCE ||
+    field?.valueType === VALUE_TYPE.BOOLEAN;
   const show = (value: string): string =>
     isOption && value !== '' && field
       ? (labelOf(value, { fieldCode: field.code }) ?? value)

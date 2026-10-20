@@ -58,6 +58,26 @@ describe('automationRulesEngineEquals / NotEquals', () => {
   });
 });
 
+describe('automationRulesEngineEquals / NotEquals on a BOOLEAN field', () => {
+  it.each([
+    [true, 'true', true],
+    [true, 'false', false],
+    [false, 'false', true],
+    [false, 'true', false],
+  ])('fact %j against %j: EQUALS is %j and NOT_EQUALS is its negation', (fact, value, equals) => {
+    expect(automationRulesEngineEquals(fact, single(value))).toBe(equals);
+    expect(automationRulesEngineNotEquals(fact, single(value))).toBe(!equals);
+  });
+
+  it.each(['true', 'false'])(
+    'a null fact equals neither (%j) and is "not equal" to both',
+    (value) => {
+      expect(automationRulesEngineEquals(null, single(value))).toBe(false);
+      expect(automationRulesEngineNotEquals(null, single(value))).toBe(true);
+    },
+  );
+});
+
 describe('automationRulesEngineIn / NotIn', () => {
   it.each([
     ['a text fact that is in the list', 'A-1', ['A-1', 'A-2'], true],

@@ -30,6 +30,7 @@ import {
   columnLabel,
   groupColumns,
   moveItem,
+  operatorsForField,
   validateDraft,
   type DefinitionDraft,
   type DraftCell,
@@ -331,7 +332,10 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                     {{ t('automation.rules-engine-definition.EditorOperator') }}
                   </label>
                   <hlm-native-select
-                    [aria-invalid]="hasIssue('COLUMN_INCOMPLETE', column.id)"
+                    [aria-invalid]="
+                      hasIssue('COLUMN_INCOMPLETE', column.id) ||
+                      hasIssue('OPERATOR_TYPE_MISMATCH', column.id)
+                    "
                     [disabled]="!canEditStructure()"
                     [selectId]="idOf('operator-' + column.id)"
                     [value]="column.operatorId ?? ''"
@@ -344,7 +348,10 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                     >
                       {{ t('automation.rules-engine-definition.EditorSelect') }}
                     </option>
-                    @for (operator of catalog().operators; track operator.id) {
+                    @for (
+                      operator of operatorsOf(column.fieldId, column.operatorId);
+                      track operator.id
+                    ) {
                       <option
                         [selected]="operator.id === column.operatorId"
                         [value]="operator.id"
@@ -737,6 +744,11 @@ export class RulesEngineDefinitionEditor {
     return this.issues().some(
       (issue) => issue.code === code && (columnId === undefined || issue.columnId === columnId),
     );
+  }
+
+  /** The operators that accept the field's type plus the one held; every one while no field. */
+  protected operatorsOf(fieldId: string | null, heldOperatorId: string | null) {
+    return operatorsForField(this.catalog(), fieldId, heldOperatorId);
   }
 
   protected issuesOf(rowId: string, columnId: string) {

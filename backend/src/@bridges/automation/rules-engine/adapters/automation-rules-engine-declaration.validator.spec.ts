@@ -3,6 +3,7 @@ import {
   type AutomationRulesEngineEntityDeclaration,
   type AutomationRulesEngineOperatorDeclaration,
   type AutomationRulesEngineValueKind,
+  type AutomationRulesEngineValueType,
 } from '../ports/index.js';
 import {
   assertValidAutomationRulesEngineEntityDeclaration,
@@ -211,6 +212,43 @@ describe('assertValidAutomationRulesEngineEntityDeclaration, typed vocabulary', 
     },
   );
 
+  it('accepts a BOOLEAN field without a resolver, also as a line field', () => {
+    const declaration = validDeclaration();
+    declaration.fields.push(
+      { code: 'IS_URGENT', label: 'Urgent', valueType: 'BOOLEAN', resolve: () => true },
+      {
+        code: 'LINE_IS_URGENT',
+        label: 'Urgent line',
+        valueType: 'BOOLEAN',
+        isLine: true,
+        resolve: () => [true, false],
+      },
+    );
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(declaration)).not.toThrow();
+  });
+
+  it('rejects a BOOLEAN field that declares a resolver naming the entity and the field', () => {
+    const declaration = validDeclaration();
+    declaration.fields[1].valueType = 'BOOLEAN';
+    declaration.fields[1].options = resolver;
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(declaration)).toThrow(
+      /FixtureStatefulItem.*field "CHANNEL".*resolver/i,
+    );
+  });
+
+  it('rejects a BOOLEAN parameter naming entity, action and parameter', () => {
+    const declaration = validDeclaration();
+    declaration.actions[0].parameters = [
+      { code: 'flag', label: 'Flag', type: 'BOOLEAN' as never, required: true },
+    ];
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(declaration)).toThrow(
+      /FixtureStatefulItem.*action "FORWARD".*parameter "flag".*type/i,
+    );
+  });
+
   it.each([undefined, '', 'DATE'])(
     'rejects a missing or unknown parameter type (%j) naming entity, action and parameter',
     (type) => {
@@ -285,14 +323,18 @@ describe('assertValidAutomationRulesEngineEntityDeclaration, typed vocabulary', 
 });
 
 describe('assertValidAutomationRulesEngineOperatorDeclaration', () => {
-  // No default: an explicit `undefined` must reach the validator as a missing valueKind.
+  // No default: an explicit `undefined` must reach the validator as a missing valueKind or valueTypes.
   const operator = (
     code: string,
     valueKind: unknown,
+    ...valueTypes: [unknown?]
   ): AutomationRulesEngineOperatorDeclaration => ({
     code,
     label: 'Starts with',
     valueKind: valueKind as AutomationRulesEngineValueKind,
+    valueTypes: (valueTypes.length > 0
+      ? valueTypes[0]
+      : ['TEXT', 'NUMBER']) as AutomationRulesEngineValueType[],
     evaluate: () => true,
   });
 
@@ -324,6 +366,25 @@ describe('assertValidAutomationRulesEngineOperatorDeclaration', () => {
       expect(() =>
         assertValidAutomationRulesEngineOperatorDeclaration(operator('STARTS_WITH', kind)),
       ).toThrow(/STARTS_WITH.*valueKind/);
+    },
+  );
+
+  it('accepts every value type, BOOLEAN included', () => {
+    expect(() =>
+      assertValidAutomationRulesEngineOperatorDeclaration(
+        operator('STARTS_WITH', 'SINGLE', ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN']),
+      ),
+    ).not.toThrow();
+  });
+
+  it.each([undefined, null, 'TEXT', {}, [], ['EMAIL_LIST'], ['TEXT', 'DATE'], ['']])(
+    'rejects a missing, non-array, empty or unknown valueTypes (%j) naming the operator',
+    (valueTypes) => {
+      expect(() =>
+        assertValidAutomationRulesEngineOperatorDeclaration(
+          operator('STARTS_WITH', 'SINGLE', valueTypes),
+        ),
+      ).toThrow(/STARTS_WITH.*valueTypes/);
     },
   );
 });

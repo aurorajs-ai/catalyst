@@ -6,15 +6,15 @@
  * The catalog is ENSURED on every boot inside ONE transaction: the entity, its fields and its action
  * types are found by code and created when missing. For an existing field or action type it syncs
  * only the metadata the code owns (the field's `valueType` and `isLine`, the action type's
- * `parameters`, the operator's `valueKind`), and only when it differs from the declaration. It never
+ * `parameters`, the operator's `valueKind` and `valueTypes`), and only when it differs from the declaration. It never
  * touches a label and never deletes a row, so a client-edited label survives and a code the
  * declaration dropped stays in the catalog with its last metadata. The implementations then go to
  * the in-memory registry.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-020
+ * @rule BR-AUTOMATION-RULES-ENGINE-024
  *
  * Writes go through the generated SERVICES, not the handlers: the public create of the catalog
- * modules is excluded, and `valueKind`, `isLine`, `valueType` and `parameters` are `readOnly`, which
+ * modules is excluded, and `valueKind`, `valueTypes`, `isLine`, `valueType` and `parameters` are `readOnly`, which
  * handler sanitization rejects.
  */
 import {
@@ -93,7 +93,7 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     private readonly updateOperatorService: AutomationUpdateRulesEngineOperatorByIdService,
   ) {}
 
-  /** @rule BR-AUTOMATION-RULES-ENGINE-020 */
+  /** @rule BR-AUTOMATION-RULES-ENGINE-024 */
   async registerEntity<TItem extends AutomationRulesEngineItem>(
     declaration: AutomationRulesEngineEntityDeclaration<TItem>,
   ): Promise<void> {
@@ -204,7 +204,7 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     this.registry.registerEntity(declaration);
   }
 
-  /** @rule BR-AUTOMATION-RULES-ENGINE-020 */
+  /** @rule BR-AUTOMATION-RULES-ENGINE-024 */
   async registerOperator(declaration: AutomationRulesEngineOperatorDeclaration): Promise<void> {
     assertValidAutomationRulesEngineOperatorDeclaration(declaration);
     this.registry.assertOperatorNotRegistered(declaration.code);
@@ -220,16 +220,17 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     );
 
     const valueKind = declaration.valueKind as AutomationRulesEngineOperatorValueKindEnum;
+    const { valueTypes } = declaration;
 
     if (!existingOperator) {
       await this.createOperatorService.main(
-        { id: uuid(), code: declaration.code, label: declaration.label, valueKind },
+        { id: uuid(), code: declaration.code, label: declaration.label, valueKind, valueTypes },
         handlerMeta,
       );
     } else {
       // HR-PERSISTENCE-001: the label is deliberately absent, so it can never be overwritten.
       const delta = Obj.diffAtomic<Partial<AutomationRulesEngineOperator>>(
-        { valueKind },
+        { valueKind, valueTypes },
         existingOperator,
       );
 

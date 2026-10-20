@@ -14,8 +14,8 @@ Workflow capabilities offered to every other bounded context: a configurable sta
 | state-machine-transition | Allowed edges (from state, to state, `isAutomatic`), unique per edge and mode, with the authorized roles as a many-to-many to `iam/role` through the pivot `state-machine-transition-role` (declared inside this module's YAML). |
 | state-machine-history | Append-only row per entry and per transition: machine, item, from state (null on entry), to state, account (null when automatic), mode and instant. Only read operations are exposed. |
 | rules-engine-entity | One row per consuming entity (`entityType`, unique): the scope that owns its fields, action types and rules. Created only by the consumer's boot registration; the client edits the `label` and can neither create nor delete an entity. |
-| rules-engine-field | Comparable fields of one entity (`code` unique within the entity), the catalog a condition picks from. Created only by registration, where each code is bound to its resolver and declares its `valueType` (`TEXT`, `NUMBER`, `OPTIONS` or `REFERENCE`, `readOnly`, rewritten on boot when the code changes); the client edits `label` only. |
-| rules-engine-operator | Global catalog of comparison operators (`EXISTS`, `NOT_EXISTS`, `EQUALS`, `NOT_EQUALS` and any a consumer registers), with `valueKind` (`NONE`, `SINGLE` or `LIST`, `readOnly`). Created only by registration; the client edits `label` only. |
+| rules-engine-field | Comparable fields of one entity (`code` unique within the entity), the catalog a condition picks from. Created only by registration, where each code is bound to its resolver and declares its `valueType` (`TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE` or `BOOLEAN`, `readOnly`, rewritten on boot when the code changes); the client edits `label` only. |
+| rules-engine-operator | Global catalog of comparison operators (`EXISTS`, `NOT_EXISTS`, `EQUALS`, `NOT_EQUALS`, `IN`, `NOT_IN` and any a consumer registers), with `valueKind` (`NONE`, `SINGLE` or `LIST`, `readOnly`) and `valueTypes` (the field value types the operator accepts, `readOnly`, rewritten on boot when the declaration changes). Created only by registration; the client edits `label` only. |
 | rules-engine-action-type | Action types of one entity (`code` unique within the entity), including `MOVE_TO_STATE` when the entity opted in. Created only by registration, where each code is bound to its handler; `parameters` (jsonb, `readOnly`, `NULL` when the action takes none) holds the declaration of its typed parameters (code, label, type, required), never foreign ids, and follows the code on every boot; the client edits `label` only. |
 | rules-engine-definition | A decision table of one entity (fixed at creation): `name`, `sort` (position among the definitions of its entity) and its columns and rows. Written only through the save, reorder and delete operations; deleting it deletes its columns, rows, cells and generated rules in one transaction. |
 | rules-engine-definition-column | A condition column (field, operator and an optional list of `allowedValues`) or an action column (action type) of a definition; `kind` is fixed at creation and `sort` is the column order. Written only through the save operation. |
@@ -154,9 +154,10 @@ result and keeps no log.
   target state succeeds with no history row; an unknown state or a rejected transition fails the
   action. Two moves in one evaluation each start from the state the previous one left.
 - **Guards** run when a definition is saved, on its columns and cells, before any write: a column's
-  field, operator and action type exist and belong to the entity of the definition; a condition cell
-  carries a value exactly when its operator takes one; a value matches its field's type and allowed
-  values; an action cell carries every required parameter, no unknown one, and each value matches its
+  field, operator and action type exist and belong to the entity of the definition; a column's
+  operator declares its field's value type in `valueTypes`; a condition cell
+  carries a value exactly when its operator takes one; a value matches its field's type (a `BOOLEAN`
+  value is `true` or `false`) and allowed values; an action cell carries every required parameter, no unknown one, and each value matches its
   declared type (options and references are checked by code through the consumer's resolver).
   Rejections are translated errors.
 - **Action context.** An action receives `entityType`, `item`, `parameters` (its row's jsonb, `{}`

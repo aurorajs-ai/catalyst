@@ -20,11 +20,30 @@ const catalog: RulesEngineCatalog = {
     { id: 'f-code', code: 'CODE', label: 'Code', valueType: ValueType.TEXT },
     { id: 'f-note', code: 'NOTE', label: 'Note', valueType: ValueType.TEXT },
     { id: 'f-state', code: 'STATE', label: 'State', valueType: ValueType.OPTIONS },
+    { id: 'f-urgent', code: 'IS_URGENT', label: 'Is urgent', valueType: ValueType.BOOLEAN },
   ],
   operators: [
-    { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
-    { id: 'o-exists', code: 'EXISTS', label: 'exists', valueKind: ValueKind.NONE },
-    { id: 'o-in', code: 'IN', label: 'is one of', valueKind: ValueKind.LIST },
+    {
+      id: 'o-eq',
+      code: 'EQUALS',
+      label: 'equals',
+      valueKind: ValueKind.SINGLE,
+      valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+    },
+    {
+      id: 'o-exists',
+      code: 'EXISTS',
+      label: 'exists',
+      valueKind: ValueKind.NONE,
+      valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+    },
+    {
+      id: 'o-in',
+      code: 'IN',
+      label: 'is one of',
+      valueKind: ValueKind.LIST,
+      valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+    },
   ],
   actionTypes: [
     {
@@ -263,11 +282,50 @@ describe('RulesEngineDefinitionEditor', () => {
         'Code',
         'Note',
         'State',
+        'Is urgent',
       ]);
       expect(options(byLabel<HTMLSelectElement>(fixture, 'Action type', 0))).toEqual([
         'Select...',
         'Hold',
         'Fail',
+      ]);
+    });
+
+    it('should offer only the operators that accept the field of the column', async () => {
+      const state = await setup();
+      const options = (select: HTMLSelectElement) =>
+        Array.from(select.options).map((option) => option.textContent!.trim());
+
+      state.fixture.componentRef.setInput('catalog', {
+        ...catalog,
+        operators: [
+          ...catalog.operators,
+          {
+            id: 'o-ne',
+            code: 'NOT_EQUALS',
+            label: 'differs',
+            valueKind: ValueKind.SINGLE,
+            valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+          },
+        ],
+      });
+      await settle(state.fixture);
+
+      // A TEXT column offers every operator.
+      expect(options(byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0))).toEqual([
+        'Select...',
+        'equals',
+        'exists',
+        'is one of',
+        'differs',
+      ]);
+
+      choose(state.fixture, byLabel<HTMLSelectElement>(state.fixture, 'Field', 0), 'f-urgent');
+
+      expect(options(byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0))).toEqual([
+        'Select...',
+        'equals',
+        'differs',
       ]);
     });
 
@@ -318,6 +376,42 @@ describe('RulesEngineDefinitionEditor', () => {
       expect(root(state.fixture).querySelector('[role="alert"]')!.textContent).toContain(
         'The name is required and can have up to 128 characters.',
       );
+    });
+
+    it('should keep an operator the new field does not accept, and not emit until it is changed', async () => {
+      const state = await setup({ draft: withListColumn() });
+
+      choose(state.fixture, byLabel<HTMLSelectElement>(state.fixture, 'Field', 0), 'f-urgent');
+
+      expect(lastChange(state).columns[0]).toMatchObject({
+        fieldId: 'f-urgent',
+        operatorId: 'o-in',
+      });
+
+      testButton(state.fixture, 'save').click();
+      await settle(state.fixture);
+
+      expect(state.saved).toEqual([]);
+      expect(root(state.fixture).querySelector('[role="alert"]')!.textContent).toContain(
+        'The operator does not accept the type of its field. Pick another operator.',
+      );
+      expect(
+        byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0).getAttribute('aria-invalid'),
+      ).toBe('true');
+
+      const operatorSelect = byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0);
+      const offered = Array.from(operatorSelect.options).map((option) => option.value);
+
+      expect(operatorSelect.value).toBe('o-in');
+      expect(offered).toContain('o-in');
+      expect(offered).not.toContain('o-exists');
+
+      choose(state.fixture, byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0), 'o-eq');
+      testButton(state.fixture, 'save').click();
+      await settle(state.fixture);
+
+      expect(state.saved).toHaveLength(1);
+      expect(state.saved[0].columns[0]).toMatchObject({ fieldId: 'f-urgent', operatorId: 'o-eq' });
     });
 
     it('should place a cell issue at its row and column, and clear it once fixed', async () => {
@@ -499,7 +593,13 @@ describe('RulesEngineDefinitionEditor', () => {
         ...catalog,
         operators: [
           ...catalog.operators,
-          { id: 'o-ne', code: 'NOT_EQUALS', label: 'differs', valueKind: ValueKind.SINGLE },
+          {
+            id: 'o-ne',
+            code: 'NOT_EQUALS',
+            label: 'differs',
+            valueKind: ValueKind.SINGLE,
+            valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+          },
         ],
       });
       await settle(state.fixture);
@@ -570,7 +670,13 @@ describe('RulesEngineDefinitionEditor', () => {
         ...catalog,
         operators: [
           ...catalog.operators,
-          { id: 'o-nin', code: 'NOT_IN', label: 'is none of', valueKind: ValueKind.LIST },
+          {
+            id: 'o-nin',
+            code: 'NOT_IN',
+            label: 'is none of',
+            valueKind: ValueKind.LIST,
+            valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+          },
         ],
       });
       await settle(state.fixture);
