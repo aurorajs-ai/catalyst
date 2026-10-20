@@ -111,7 +111,8 @@ export class IamUpdateRoleByIdHandler {
 
       // Fail closed with the domain 401: the FK on `iam_permission_role` would reject an
       // unknown id, but the role repository inserts pivot rows in a try/catch that only logs,
-      // so without this guard the caller would get an update that silently adds no link.
+      // so without this guard the failed insert would also skip the removals the update asks for,
+      // while the caller gets a success.
       if (addedPermissions.length < addedPermissionIds.length) {
         throw new ConflictException({
           statusCode: 401,
