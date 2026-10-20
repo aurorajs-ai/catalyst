@@ -3,10 +3,10 @@ id: T-301
 title: >-
   Las reglas de negocio viajan con su paquete y el andamiaje deja de llevar el
   índice de catalyst
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 15:03'
-updated_date: '2026-10-20 17:15'
+updated_date: '2026-10-20 17:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -87,5 +87,10 @@ Verificación: conformidad con la spec, judgment-day (2 jueces + re-juicio, APPR
 created: 2026-10-20 15:15
 ---
 Diseño cerrado con el usuario: el índice no entra en el espejo ni en aurora/scaffold; catalyst new lo genera tras el install y catalyst add lo regenera. Añadido el criterio de catalyst new.
+---
+
+created: 2026-10-20 17:31
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
