@@ -604,7 +604,7 @@ aparecer, para que la extraccion se lo diga al modelo. Cada registro se identifi
 - `code`: nombre del campo en la extraccion; para `CUSTOM` es la `key` inmutable de la definicion.
 - `context`: unico dato editable; nullable.
 
-**Contenido fijo.** El sistema siembra 20 registros `FIXED` (16 `HEADER`, 4 `LINE`) con `context` vacio. La
+**Contenido fijo.** El sistema siembra 21 registros `FIXED` (17 `HEADER`, 4 `LINE`) con `context` vacio. La
 siembra ocurre una sola vez, en el arranque, y solo si la tabla no contiene ninguna fila `FIXED`; un arranque
 posterior no escribe nada, de modo que el `context` editado nunca se sobrescribe.
 
