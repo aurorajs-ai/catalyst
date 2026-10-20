@@ -16,7 +16,7 @@ labels:
 milestone: m-28
 dependencies: []
 references:
-  - T-300
+  - 'https://github.com/avvale/aurora-catalyst/pull/498'
 priority: medium
 type: feature
 ordinal: 172001
@@ -68,6 +68,17 @@ Evidencia de los criterios (rama task/T-301):
 - CA5: proposal.md deja fuera globex-pp-aurora (adaptación manual).
 - CA6: newMonorepo regenera tras pnpm install; prueba real: índice con 0 reglas, fuera de aurora/scaffold; paso nuevo en scaffold-build-check.yml.
 Verificación: conformidad con la spec, judgment-day (2 jueces + re-juicio, APPROVED) y /code-review high; test:packager 363/363; cli:test 4847 en verde; espejo sin cambios.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `scripts/packager/` (lista dura) y cambia el contrato de `catalyst add`, diseñado en sesión
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #498
 <!-- SECTION:NOTES:END -->
 
 ## Comments

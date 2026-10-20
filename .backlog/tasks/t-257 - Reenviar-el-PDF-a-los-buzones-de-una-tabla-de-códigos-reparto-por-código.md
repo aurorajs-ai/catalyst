@@ -1,16 +1,18 @@
 ---
 id: T-257
-title: Reenviar el PDF a los buzones asociados al código de reparto de ACME
+title: >-
+  Permitir asunto y cuerpo propios en el reenvío del PDF y repartir por código
+  con una regla por código
 status: In Progress
 assignee: []
 created_date: '2026-10-11 08:13'
-updated_date: '2026-10-20 16:40'
+updated_date: '2026-10-20 17:17'
 labels:
-  - 'tier:complex'
+  - 'tier:medium'
   - 'lane:frontier'
-  - 'path:sdd'
+  - 'path:direct'
   - 'mode:supervised'
-  - 'bc:acme'
+  - 'bc:business-partner-portal'
 milestone: m-20
 dependencies:
   - T-138
@@ -24,22 +26,24 @@ ordinal: 127001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: ACME reparte el PDF de la factura según su código de reparto. Cada código se asocia a uno o varios buzones. FORWARD_PDF (T-138) solo admite buzones fijos de la regla.
-Evidencia: PRD ACME sección 4 (plantillas de reparto por código) y F8; criterios #4 y #5 de T-138, separados aquí; T-167 declara el código de reparto como código de cliente en @app/acme, y el portal no importa nada de acme; T-246 retiró los códigos de destino del motor genérico por la misma razón.
-Hecho cuando: una regla reenvía el PDF a los buzones asociados al código de reparto de la factura, y un código sin buzones queda en la traza sin envío.
-Exploración pendiente: cómo inscribe acme su acción en la declaración de la factura sin que el portal lo importe, y si el mapa código → buzones necesita una tabla o cabe en key-value de tools (T-167 prohíbe YAML en cliter/ para acme).
+Problema: FORWARD_PDF (T-138) envía el PDF con un asunto y un cuerpo fijos en inglés (business-partner-portal-purchase-invoice-header-pdf-forwarder.service.ts:75-76). Una regla no puede cambiar ese texto, y el correo llega a buzones de clientes que no esperan inglés.
+Evidencia: la acción solo declara el parámetro recipients (business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:217-227); el motor ya admite parámetros TEXT (automation-rules-engine-declaration.validator.ts:13).
+Hecho cuando: una regla FORWARD_PDF puede llevar un asunto y un cuerpo propios, y sin ellos el correo sale con el texto actual.
 
-Test command: pnpm --filter aurora-back test acme
+Decisión de la exploración (2026-10-20, propietario): el reparto por código de ACME no necesita código. T-167 está archivada y el código de reparto es el campo personalizado agencyCode de la cabecera (CF_agencyCode en el motor, doc-12). Cada código se configura como una regla «CF_agencyCode EQUALS <código> → FORWARD_PDF <buzones>», cargada en T-169. No hay tabla código → buzones (T-246 retiró la anterior del motor) ni acción nueva. Un código sin regla no deja una fila propia en la traza: la ausencia de RULE_ACTION FORWARD_PDF y el agencyCode de la factura ya lo muestran (el recorder no escribe las reglas que no coinciden, business-partner-portal-purchase-invoice-trace-rules-engine-recorder.service.ts:14).
+
+Test command: pnpm --filter aurora-back test business-partner-portal-purchase-invoice-header
 
 Files to touch:
-- backend/src/@app/acme/
+- backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El PDF se reenvía sin transformación y un código sin buzones asociados no produce envío y queda en la traza
-- [ ] #2 Los destinos se resuelven de dos formas: buzones fijos de la regla (FORWARD_PDF), o los buzones asociados al código de reparto de la factura
-- [ ] #3 Si el diseño necesita un artefacto nuevo (tabla, puerto o vía de inscripción), pasa por la Architectural Artifact Gate y tiene el consentimiento explícito del responsable antes de crearlo
+- [ ] #1 FORWARD_PDF declara dos parámetros optativos de tipo TEXT, subject y body, sin variables en el texto
+- [ ] #2 Con subject o body informados, el correo usa ese texto; sin ellos, usa el asunto y el cuerpo actuales, con tests que lo prueban
+- [ ] #3 El PDF se adjunta sin transformación y un fallo de envío sigue trazado como PDF_FORWARD_FAILED
+- [ ] #4 T-169 configura el reparto por código con una regla FORWARD_PDF por código y su criterio de la tabla de códigos queda corregido
 <!-- AC:END -->
 
 ## Definition of Done
