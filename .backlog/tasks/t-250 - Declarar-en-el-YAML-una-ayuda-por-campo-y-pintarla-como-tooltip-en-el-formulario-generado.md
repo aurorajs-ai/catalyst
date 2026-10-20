@@ -3,10 +3,10 @@ id: T-250
 title: >-
   Declarar en el YAML una ayuda por campo y pintarla como tooltip en el
   formulario generado
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 09:01'
-updated_date: '2026-10-08 09:01'
+updated_date: '2026-10-20 19:58'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
