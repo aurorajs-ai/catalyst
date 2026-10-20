@@ -85,7 +85,8 @@ error; a re-run converges.
 - **WHEN** the project already has `cliter/iam/business-rules/account.md` with local edits and
   `catalyst add identity` runs without `--force`
 - **THEN** that file is byte-identical to its content before the command
-- **AND** the command output reports it among the skipped files
+- **AND** the command output counts it among the skipped existing files, as the package halves report
+  their own skips
 
 #### Scenario: An existing rule file is overwritten with --force
 
