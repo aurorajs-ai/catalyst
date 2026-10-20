@@ -9,7 +9,7 @@ const EXPECTED_POOL_CLASS = Pool;
  * Unit tests for `reportDbPoolProvider`'s credential-resolution factory.
  *
  * Design D4 (fail-closed): the read-only pool MUST NOT silently fall back to
- * the main write-capable credentials in production. Missing REPORTS_DB_USER
+ * the main write-capable credentials in production. Missing REPORTS_DATABASE_USER
  * in production is a BOOT FAILURE, not a warning.
  *
  * F3 cutover: the factory builds its OWN `pg.Pool` (design decision — the
@@ -31,14 +31,14 @@ describe('reportDbPoolProvider', () => {
   describe('Scenario: Production without a dedicated read-only role', () => {
     it('throws instead of falling back to the main write-capable credentials', () => {
       process.env['NODE_ENV'] = 'production';
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
 
       expect(() => buildPool()).toThrow(InternalServerErrorException);
     });
 
-    it('error message names REPORTS_DB_USER so the operator knows what to provision', () => {
+    it('error message names REPORTS_DATABASE_USER so the operator knows what to provision', () => {
       process.env['NODE_ENV'] = 'production';
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
 
       let caught: unknown;
       try {
@@ -48,26 +48,26 @@ describe('reportDbPoolProvider', () => {
       }
       expect(caught).toBeInstanceOf(InternalServerErrorException);
       const msg = (caught as InternalServerErrorException).message;
-      expect(msg).toContain('REPORTS_DB_USER');
+      expect(msg).toContain('REPORTS_DATABASE_USER');
     });
   });
 
   describe('Scenario: Non-production dev fallback remains usable', () => {
-    it('does not throw and builds a pool using main credentials when REPORTS_DB_USER is unset', () => {
+    it('does not throw and builds a pool using main credentials when REPORTS_DATABASE_USER is unset', () => {
       process.env['NODE_ENV'] = 'test';
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
 
       expect(() => buildPool()).not.toThrow();
     });
 
-    it('falls back to the DATABASE_* names the main connection reads when REPORTS_DB_* are unset', () => {
+    it('falls back to the DATABASE_* names the main connection reads when REPORTS_DATABASE_* are unset', () => {
       process.env['NODE_ENV'] = 'test';
       for (const key of [
-        'REPORTS_DB_USER',
-        'REPORTS_DB_PASSWORD',
-        'REPORTS_DB_HOST',
-        'REPORTS_DB_NAME',
-        'REPORTS_DB_PORT',
+        'REPORTS_DATABASE_USER',
+        'REPORTS_DATABASE_PASSWORD',
+        'REPORTS_DATABASE_HOST',
+        'REPORTS_DATABASE_SCHEMA',
+        'REPORTS_DATABASE_PORT',
       ]) {
         delete process.env[key];
       }
@@ -90,13 +90,13 @@ describe('reportDbPoolProvider', () => {
       });
     });
 
-    it('REPORTS_DB_* take precedence over DATABASE_*', () => {
+    it('REPORTS_DATABASE_* take precedence over DATABASE_*', () => {
       process.env['NODE_ENV'] = 'test';
-      process.env['REPORTS_DB_USER'] = 'reports_ro';
-      process.env['REPORTS_DB_PASSWORD'] = 'ro_pass';
-      process.env['REPORTS_DB_HOST'] = 'ro-host';
-      process.env['REPORTS_DB_NAME'] = 'ro_db';
-      process.env['REPORTS_DB_PORT'] = '7777';
+      process.env['REPORTS_DATABASE_USER'] = 'reports_ro';
+      process.env['REPORTS_DATABASE_PASSWORD'] = 'ro_pass';
+      process.env['REPORTS_DATABASE_HOST'] = 'ro-host';
+      process.env['REPORTS_DATABASE_SCHEMA'] = 'ro_db';
+      process.env['REPORTS_DATABASE_PORT'] = '7777';
       process.env['DATABASE_USER'] = 'main_user';
       process.env['DATABASE_HOST'] = 'main-host';
 
@@ -114,10 +114,10 @@ describe('reportDbPoolProvider', () => {
   });
 
   describe('Scenario: Production WITH a dedicated read-only role configured', () => {
-    it('does not throw when REPORTS_DB_USER is set', () => {
+    it('does not throw when REPORTS_DATABASE_USER is set', () => {
       process.env['NODE_ENV'] = 'production';
-      process.env['REPORTS_DB_USER'] = 'reports_ro';
-      process.env['REPORTS_DB_PASSWORD'] = 'secret';
+      process.env['REPORTS_DATABASE_USER'] = 'reports_ro';
+      process.env['REPORTS_DATABASE_PASSWORD'] = 'secret';
 
       expect(() => buildPool()).not.toThrow();
     });
@@ -126,7 +126,7 @@ describe('reportDbPoolProvider', () => {
   describe('Scenario: F3 cutover — the factory builds a pg.Pool, not a Sequelize instance', () => {
     it('returns an instance of pg.Pool', () => {
       process.env['NODE_ENV'] = 'test';
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
 
       const pool = buildPool();
 
@@ -135,7 +135,7 @@ describe('reportDbPoolProvider', () => {
 
     it('the built pool exposes the pg.Pool query surface (query/connect/end)', () => {
       process.env['NODE_ENV'] = 'test';
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
 
       const pool = buildPool() as { query: unknown; connect: unknown; end: unknown };
 

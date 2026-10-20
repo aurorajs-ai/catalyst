@@ -42,16 +42,16 @@ const HAS_WRITE = { rows: [{ has_write: true }] };
 
 describe('ReportPreflightService', () => {
   // Enforced-path scenarios run with a dedicated read-only role configured
-  // (REPORTS_DB_USER set). The dev-fallback scenario deletes it explicitly.
-  const ORIGINAL_REPORTS_DB_USER = process.env['REPORTS_DB_USER'];
+  // (REPORTS_DATABASE_USER set). The dev-fallback scenario deletes it explicitly.
+  const ORIGINAL_REPORTS_DATABASE_USER = process.env['REPORTS_DATABASE_USER'];
   beforeEach(() => {
-    process.env['REPORTS_DB_USER'] = 'reports_ro';
+    process.env['REPORTS_DATABASE_USER'] = 'reports_ro';
   });
   afterEach(() => {
-    if (ORIGINAL_REPORTS_DB_USER === undefined) {
-      delete process.env['REPORTS_DB_USER'];
+    if (ORIGINAL_REPORTS_DATABASE_USER === undefined) {
+      delete process.env['REPORTS_DATABASE_USER'];
     } else {
-      process.env['REPORTS_DB_USER'] = ORIGINAL_REPORTS_DB_USER;
+      process.env['REPORTS_DATABASE_USER'] = ORIGINAL_REPORTS_DATABASE_USER;
     }
   });
 
@@ -172,9 +172,9 @@ describe('ReportPreflightService', () => {
     });
   });
 
-  describe('Scenario: Dev fallback — REPORTS_DB_USER unset (no dedicated read-only role)', () => {
+  describe('Scenario: Dev fallback — REPORTS_DATABASE_USER unset (no dedicated read-only role)', () => {
     it('skips the write-denial check and does NOT fail boot (dev fallback), running only connectivity', async () => {
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
       const pool = makePgPool();
       // Only the connectivity query is mocked — the privilege introspection must NOT run.
       pool.query.mockResolvedValueOnce(CONNECTIVITY_OK);
@@ -188,7 +188,7 @@ describe('ReportPreflightService', () => {
     });
 
     it('still fails boot if connectivity itself fails — connectivity is always enforced', async () => {
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
       const pool = makePgPool();
       pool.query.mockRejectedValueOnce(new Error('connection refused'));
 
@@ -197,7 +197,7 @@ describe('ReportPreflightService', () => {
     });
   });
 
-  describe('Scenario: Production without REPORTS_DB_USER — dev fallback MUST be refused (D4)', () => {
+  describe('Scenario: Production without REPORTS_DATABASE_USER — dev fallback MUST be refused (D4)', () => {
     const ORIGINAL_NODE_ENV = process.env['NODE_ENV'];
     afterEach(() => {
       if (ORIGINAL_NODE_ENV === undefined) {
@@ -207,9 +207,9 @@ describe('ReportPreflightService', () => {
       }
     });
 
-    it('fails boot instead of warning when NODE_ENV=production and REPORTS_DB_USER is unset', async () => {
+    it('fails boot instead of warning when NODE_ENV=production and REPORTS_DATABASE_USER is unset', async () => {
       process.env['NODE_ENV'] = 'production';
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
       const pool = makePgPool();
       // Only connectivity is mocked — the dev-fallback warn+return path must NOT be
       // taken in production, so boot must fail before any privilege introspection.
@@ -219,9 +219,9 @@ describe('ReportPreflightService', () => {
       await expect(svc.onModuleInit()).rejects.toThrow(InternalServerErrorException);
     });
 
-    it('error message mentions REPORTS_DB_USER and production for operator diagnosis', async () => {
+    it('error message mentions REPORTS_DATABASE_USER and production for operator diagnosis', async () => {
       process.env['NODE_ENV'] = 'production';
-      delete process.env['REPORTS_DB_USER'];
+      delete process.env['REPORTS_DATABASE_USER'];
       const pool = makePgPool();
       pool.query.mockResolvedValueOnce(CONNECTIVITY_OK);
 
@@ -234,7 +234,7 @@ describe('ReportPreflightService', () => {
       }
       expect(caught).toBeInstanceOf(InternalServerErrorException);
       const msg = (caught as InternalServerErrorException).message;
-      expect(msg).toContain('REPORTS_DB_USER');
+      expect(msg).toContain('REPORTS_DATABASE_USER');
       expect(msg.toLowerCase()).toContain('production');
     });
   });

@@ -200,8 +200,9 @@ describe('backend installer — reporting', () => {
     it('states that production needs a dedicated read-only database role', async () => {
       const banner = squash(await installReporting(buildContext()));
 
-      expect(banner).to.include('REPORTS_DB_USER');
-      expect(banner).to.include('REPORTS_DB_PASSWORD');
+      expect(banner).to.include('REPORTS_DATABASE_USER');
+      expect(banner).to.include('REPORTS_DATABASE_PASSWORD');
+      expect(banner).to.include('catalyst provision');
       expect(banner).to.match(/production/i);
       expect(banner).to.match(/read-only/i);
       expect(banner).to.include('DATABASE_*');
