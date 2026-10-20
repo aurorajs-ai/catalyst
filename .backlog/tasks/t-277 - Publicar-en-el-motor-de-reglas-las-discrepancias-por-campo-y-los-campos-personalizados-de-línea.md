@@ -3,10 +3,10 @@ id: T-277
 title: >-
   Publicar en el motor de reglas las discrepancias por campo y los campos
   personalizados de línea
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-19 10:35'
+updated_date: '2026-10-20 06:57'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -85,5 +85,10 @@ Files to touch:
 created: 2026-10-19 10:35
 ---
 Aparcada en To Do el 2026-10-19 tras la exploración: depende de T-293 (campos de línea posición a posición y operadores IN / NOT_IN en el motor). El alcance se amplió con el propietario: botón «Aprobar y reprocesar», vida de la discrepancia y códigos de 128. Decisiones en las notas.
+---
+
+created: 2026-10-20 06:57
+---
+Retomada el 2026-10-20: T-293 está en Done (PR #484).
 ---
 <!-- COMMENTS:END -->

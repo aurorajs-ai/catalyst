@@ -3,10 +3,10 @@ id: T-293
 title: >-
   Evaluar campos de línea posición a posición y comparar con listas (IN /
   NOT_IN) en el motor de reglas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-19 10:35'
-updated_date: '2026-10-19 22:53'
+updated_date: '2026-10-20 06:55'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -57,7 +57,44 @@ Files to touch:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #484
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con mode:supervised; SDD interactivo con el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #484
+
+Evidencia de la DoD #2: Prettier limpio en los ficheros del diff salvo backend/src/@api/graphql.ts (salida del codegen; tampoco pasa en main); hr:lint-barrels del hook de commit sin violaciones en todos los commits; el lint completo y back:lint fallan en main por ficheros que este change no toca. Intervenciones humanas: tres órdenes ! para crear y copiar la BD temporal del e2e, que el clasificador denegó a la sesión.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 06:55
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
