@@ -4,7 +4,7 @@ title: Exigir la sociedad al subir una factura desde el portal del proveedor
 status: In Progress
 assignee: []
 created_date: '2026-10-06 09:42'
-updated_date: '2026-10-20 15:31'
+updated_date: '2026-10-20 15:40'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,20 +37,34 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un proveedor asignado a una sola sociedad sube un documento sin indicarla y el servidor guarda esa sociedad en legalEntityId
-- [ ] #2 Un proveedor asignado a varias sociedades que no indica la sociedad recibe un error y no se guarda ningún documento
-- [ ] #3 Una sociedad indicada que no está asignada al proveedor en business-partner-legal-entity se rechaza
-- [ ] #4 Un proveedor sin ninguna sociedad asignada no puede subir documentos
-- [ ] #5 La subida del portal acepta legalEntityId opcional en GraphQL
+- [x] #1 Un proveedor asignado a una sola sociedad sube un documento sin indicarla y el servidor guarda esa sociedad en legalEntityId
+- [x] #2 Un proveedor asignado a varias sociedades que no indica la sociedad recibe un error y no se guarda ningún documento
+- [x] #3 Una sociedad indicada que no está asignada al proveedor en business-partner-legal-entity se rechaza
+- [x] #4 Un proveedor sin ninguna sociedad asignada no puede subir documentos
+- [x] #5 La subida del portal acepta legalEntityId opcional en GraphQL
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (handler = business-partner-portal-upload-files-supplier-document-tenant.handler.ts, spec en el mismo directorio, describe 'legal entity of the upload'):
+- #1 handler.ts:149-150 y :185; test 'stores the only legal entity of the supplier when none is indicated'.
+- #2 handler.ts:151-155, antes de uploadFiles (:175) y receptionService.main (:180); test 'rejects and stores nothing when the supplier has several legal entities and none is indicated'.
+- #3 handler.ts:142-147; test 'rejects and stores nothing when the indicated legal entity is not assigned to the supplier'.
+- #4 handler.ts:134-138 (ForbiddenException); test 'rejects and stores nothing when the supplier has no legal entity assigned'.
+- #5 business-partner-portal-supplier-document.graphql (legalEntityId: ID en el input del tenant), @api/graphql.ts y frontend/src/app/aurora.types.ts regenerados.
+Verificación: pnpm --filter aurora-back test business-partner-portal/supplier-document = 23 ficheros, 238 tests en verde; Prettier y hr:lint-barrels limpios en el diff; br:validate 0 avisos; /security-review sin hallazgos; judgment-day con dos jueces (5/5 criterios presentes) y re-juicio aprobado.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/494
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
