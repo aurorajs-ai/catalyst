@@ -22,10 +22,7 @@ import {
 } from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from '../../../shared/extraction-step-two/business-partner-portal-extraction-step-two-reconciliation.types.js';
-import {
-  businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact,
-  businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact,
-} from '../functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.js';
+import { businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact } from '../functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.js';
 import {
   businessPartnerPortalPurchaseInvoiceCustomValueFieldCode,
   businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode,
@@ -231,8 +228,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
 
   /**
    * One discrepancy field per dictionary field: the seeded FIXED rows, then every active header
-   * and line definition whatever its type. The fact is whatever step 2 read for it, null or an
-   * empty list when the item carries no reads.
+   * and line definition whatever its type. Always a scalar: for a line field `true` means some
+   * position is discrepant. Null when the item carries no reads.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
    */
@@ -257,29 +254,17 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
         code,
       );
 
-      return scope === Scope.LINE
-        ? {
-            code: fieldCode,
-            label: `Discrepancy (line): ${label}`,
-            valueType: 'TEXT',
-            isLine: true,
-            resolve: (item) =>
-              businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact(item.stepTwoFieldReads, {
-                origin,
-                code,
-              }),
-          }
-        : {
-            code: fieldCode,
-            label: `Discrepancy: ${label}`,
-            valueType: 'TEXT',
-            resolve: (item) =>
-              businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact(item.stepTwoFieldReads, {
-                scope,
-                origin,
-                code,
-              }),
-          };
+      return {
+        code: fieldCode,
+        label: scope === Scope.LINE ? `Discrepancy (line): ${label}` : `Discrepancy: ${label}`,
+        valueType: 'TEXT',
+        resolve: (item) =>
+          businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact(item.stepTwoFieldReads, {
+            scope,
+            origin,
+            code,
+          }),
+      };
     });
   }
 

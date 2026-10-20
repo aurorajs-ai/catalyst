@@ -5,6 +5,7 @@ import {
 import {
   AutomationRulesEngineMoveToStateService,
   automationRulesEngineExists,
+  automationRulesEngineNotExists,
   automationRulesEngineRun,
   type AutomationRulesEngineRunRule,
 } from '@app/automation/shared/index.js';
@@ -79,7 +80,10 @@ describe('discrepancy rule end to end in the rules engine', () => {
     stepTwoFieldReads,
   });
 
-  const moveToInReviewWhen = (fieldCode: string): AutomationRulesEngineRunRule => ({
+  const moveToInReviewWhen = (
+    fieldCode: string,
+    operatorCode: 'EXISTS' | 'NOT_EXISTS' = 'EXISTS',
+  ): AutomationRulesEngineRunRule => ({
     id: 'rule-1',
     rowId: 1,
     name: `${fieldCode} sends the invoice to review`,
@@ -89,7 +93,7 @@ describe('discrepancy rule end to end in the rules engine', () => {
         id: 'condition-1',
         rowId: 1,
         fieldCode,
-        operatorCode: 'EXISTS',
+        operatorCode,
         value: null,
         values: null,
       },
@@ -121,7 +125,10 @@ describe('discrepancy rule end to end in the rules engine', () => {
       options: runOptions,
       findField: (code) => fields.find((field) => field.code === code),
       findOperator: (code) =>
-        code === 'EXISTS' ? { evaluate: automationRulesEngineExists } : undefined,
+        ({
+          EXISTS: { evaluate: automationRulesEngineExists },
+          NOT_EXISTS: { evaluate: automationRulesEngineNotExists },
+        })[code],
       findAction: (code) =>
         code === AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE
           ? {
@@ -197,11 +204,14 @@ describe('discrepancy rule end to end in the rules engine', () => {
     positionNumber: 1,
   });
 
-  describe('without a rule for the field', () => {
-    it('runs no action and leaves the state untouched, discrepancy or not', async () => {
-      const result = await run([], item([lineDiscrepancy, discrepantRead({})]));
+  describe('with a rule on ANOTHER field', () => {
+    it('does not move the invoice when only the line read is discrepant', async () => {
+      const result = await run(
+        [moveToInReviewWhen('DISCREPANCY_SUPPLIER_INVOICE_NUMBER')],
+        item([lineDiscrepancy]),
+      );
 
-      expect(result.rules).toEqual([]);
+      expect(result.rules[0].isMatched).toBe(false);
       expectNoMove();
     });
   });
@@ -231,6 +241,48 @@ describe('discrepancy rule end to end in the rules engine', () => {
       expect(result.rules[0].conditions[0]).toMatchObject({ outcome: 'not-held' });
       expectNoMove();
     });
+  });
+
+  describe('with DISCREPANCY_LINE_CF_locator NOT_EXISTS (no line is discrepant)', () => {
+    const rules = [moveToInReviewWhen('DISCREPANCY_LINE_CF_locator', 'NOT_EXISTS')];
+    const cleanLine = { ...lineDiscrepancy, isDiscrepant: false };
+    const secondLine = { ...lineDiscrepancy, positionId: 'position-2', positionNumber: 2 };
+
+    it('does not hold when one of two lines is discrepant', async () => {
+      const result = await run(rules, item([cleanLine, secondLine]));
+
+      expect(result.rules[0].isMatched).toBe(false);
+      expectNoMove();
+    });
+
+    it('holds when no line is discrepant', async () => {
+      const result = await run(rules, item([cleanLine, { ...secondLine, isDiscrepant: false }]));
+
+      expect(result.rules[0].isMatched).toBe(true);
+      expectMovedToInReview();
+    });
+  });
+
+  describe('in a later evaluation without step 2 reads', () => {
+    it.each(['DISCREPANCY_SUPPLIER_INVOICE_NUMBER', 'DISCREPANCY_LINE_CF_locator'])(
+      '%s: EXISTS does not hold',
+      async (fieldCode) => {
+        const result = await run([moveToInReviewWhen(fieldCode)], item(null));
+
+        expect(result.rules[0].isMatched).toBe(false);
+        expectNoMove();
+      },
+    );
+
+    it.each(['DISCREPANCY_SUPPLIER_INVOICE_NUMBER', 'DISCREPANCY_LINE_CF_locator'])(
+      '%s: NOT_EXISTS holds',
+      async (fieldCode) => {
+        const result = await run([moveToInReviewWhen(fieldCode, 'NOT_EXISTS')], item(null));
+
+        expect(result.rules[0].isMatched).toBe(true);
+        expectMovedToInReview();
+      },
+    );
   });
 
   describe('with DISCREPANCY_SUPPLIER_INVOICE_NUMBER (FIXED header field)', () => {

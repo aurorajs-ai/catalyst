@@ -13,8 +13,8 @@ operators.
   field of the extraction field dictionary: `DISCREPANCY_<UPPER_SNAKE code>` for a FIXED header
   field (`DISCREPANCY_SUPPLIER_INVOICE_NUMBER`), `DISCREPANCY_LINE_<UPPER_SNAKE code>` for a FIXED
   line field (`DISCREPANCY_LINE_QUANTITY`), `DISCREPANCY_CF_<key>` and `DISCREPANCY_LINE_CF_<key>` for
-  custom fields. A header discrepancy is `true` or null; a line discrepancy is a line field with one
-  value per position step 2 read. The list is built at boot from the dictionary's own sources, so a
+  custom fields. A discrepancy is `true` or null, header and line alike: a line
+  discrepancy is a scalar meaning "some line of that field is discrepant". The list is built at boot from the dictionary's own sources, so a
   new dictionary field reaches the engine after a restart with no code change.
 - Every line custom field (`TEXT`, `NUMBER`, `DATE`, `BOOLEAN`, `SELECT`) is published as a line field
   `LINE_CF_<key>`, one value per position, so a condition reads "some line …".
@@ -107,7 +107,7 @@ None.
 ## Impact
 
 - Backend `business-partner-portal`: the business rules-engine registration and a new
-  dictionary-fields service under `purchase-invoice-header/shared/services/`, two pure functions under
+  dictionary-fields service under `purchase-invoice-header/shared/services/`, one pure function under
   `purchase-invoice-header/shared/functions/`, the rules evaluation service, the identification
   service (`resume`) and the step 2 worker.
 - Backend `automation`: `rules-engine-field` regenerated (code `varchar(128)`), one generated Drizzle

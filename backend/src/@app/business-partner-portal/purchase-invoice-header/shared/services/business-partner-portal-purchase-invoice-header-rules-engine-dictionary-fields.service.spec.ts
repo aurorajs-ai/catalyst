@@ -112,20 +112,18 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
       expect(byCode.has('DISCREPANCY_CF_agencyCode')).toBe(true);
     });
 
-    it('declares the LINE discrepancy fields as line fields and the HEADER ones as scalars', () => {
+    it('declares every discrepancy field as a scalar, none as a line field', () => {
       const fields = fieldsOf(
         [definition({ key: 'agencyCode' })],
         [definition({ id: 'l', key: 'locator' })],
       );
-      const lineCodes = fields.filter((f) => f.isLine).map((f) => f.code);
+      const discrepancies = fields.filter((f) => f.code.startsWith('DISCREPANCY_'));
 
-      expect(lineCodes).toEqual(
+      expect(discrepancies.map((f) => f.code)).toEqual(
         expect.arrayContaining(['DISCREPANCY_LINE_QUANTITY', 'DISCREPANCY_LINE_CF_locator']),
       );
-      expect(
-        fields.find((f) => f.code === 'DISCREPANCY_SUPPLIER_INVOICE_NUMBER')?.isLine,
-      ).toBeFalsy();
-      expect(fields.find((f) => f.code === 'DISCREPANCY_CF_agencyCode')?.isLine).toBeFalsy();
+      expect(discrepancies.every((f) => !f.isLine)).toBe(true);
+      expect(fields.find((f) => f.code === 'LINE_CF_locator')?.isLine).toBe(true);
     });
 
     it('orders the fields: header values, line values, then discrepancies', () => {
@@ -419,13 +417,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
       expect(await resolve('DISCREPANCY_CF_agencyCode', [read({ code: 'agencyCode' })])).toBeNull();
     });
 
-    it('resolves null / an empty list when the item carries no reads', async () => {
+    it('resolves null when the item carries no reads', async () => {
       expect(await resolve('DISCREPANCY_SUPPLIER_INVOICE_NUMBER', null)).toBeNull();
-      expect(await resolve('DISCREPANCY_LINE_CF_locator', null)).toEqual([]);
-      expect(await resolve('DISCREPANCY_LINE_QUANTITY', null)).toEqual([]);
+      expect(await resolve('DISCREPANCY_LINE_CF_locator', null)).toBeNull();
+      expect(await resolve('DISCREPANCY_LINE_QUANTITY', null)).toBeNull();
     });
 
-    it('resolves a line discrepancy per read position, ordered, true or null', async () => {
+    it('resolves a line discrepancy to true when some position is discrepant, else null', async () => {
       const line = (positionNumber: number, isDiscrepant: boolean) =>
         read({
           scope: Scope.LINE,
@@ -435,9 +433,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
           isDiscrepant,
         });
 
-      expect(await resolve('DISCREPANCY_LINE_CF_locator', [line(2, true), line(1, false)])).toEqual(
-        [null, true],
+      expect(await resolve('DISCREPANCY_LINE_CF_locator', [line(2, true), line(1, false)])).toBe(
+        true,
       );
+      expect(
+        await resolve('DISCREPANCY_LINE_CF_locator', [line(1, false), line(2, false)]),
+      ).toBeNull();
     });
 
     it('resolves a FIXED line discrepancy from the FIXED line reads', async () => {
@@ -452,7 +453,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
         }),
       ];
 
-      expect(await resolve('DISCREPANCY_LINE_QUANTITY', reads)).toEqual([true]);
+      expect(await resolve('DISCREPANCY_LINE_QUANTITY', reads)).toBe(true);
     });
   });
 });

@@ -147,25 +147,23 @@ pass in `IN_REVIEW` before any business evaluation (BR-BPP-PURCHASE-INVOICE-HEAD
 that run are never evaluated, and the reviewer's manual transition evaluates without them, which the
 owner accepts as "the transition counts as the review".
 
-### D4 — The discrepancy facts are two pure functions over the reads
+### D4 — The discrepancy fact is one pure function over the reads
 
 `purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.ts`:
 
 - scalar: `true` when the read with the same `(scope, origin, code)` has `isDiscrepant`, else `null`;
   `null` when the reads are `null`.
-- line: the reads with `(LINE, origin, code)` ordered by `positionNumber`, each `isDiscrepant ? true : null`;
-  `[]` when the reads are `null`.
+- the same function serves a LINE field: `true` when ANY read with `(LINE, origin, code)` has
+  `isDiscrepant`, else `null`; `null` when the reads are `null`. A line discrepancy is a scalar, never an
+  `isLine` field: the engine quantifies a line field as "some position holds", so a per-position list
+  would make `NOT_EXISTS` mean "some line is not discrepant".
+- Outside the first evaluation every discrepancy is `null`: `EXISTS` never holds and `NOT_EXISTS` holds
+  ("no pending discrepancy"). `NOT_EXISTS` on a line discrepancy means "no line is discrepant".
 
 `true`/`null` (value type `TEXT`) follows `SUPPLIER_EXISTS`: the engine's `EXISTS` treats `false` as
 present, so only `null` makes `EXISTS`/`NOT_EXISTS` mean what they say. The fact is `isDiscrepant` as
 step 2 recorded it (BR-BPP-PURCHASE-INVOICE-HEADER-027), including a field whose value a person kept
 (`KEPT_HUMAN_CORRECTION`): the rule author decides what a discrepancy means.
-
-**Deviation from AC5's literal "null".** AC5 says a discrepancy "vale null" outside the first
-evaluation. A line discrepancy is an `isLine` field: its resolver MUST return an array, and a `null`
-would make every condition on it an error (`LINE_FACT_NOT_A_LIST`, T-293 D4) instead of not holding.
-It returns `[]`, which has the same effect as `null` for every operator (an empty list never holds,
-BR-AUTOMATION-RULES-ENGINE-018). Scalar discrepancies return `null` literally.
 
 ### D5 — A dictionary-fields service builds the dictionary-derived declarations
 
@@ -246,8 +244,8 @@ BR-BPP-PURCHASE-INVOICE-HEADER-025`, `-027`, `-029`, `-031`); the successor ids 
 | Layer | Spec file (co-located) | What |
 | ----- | ---------------------- | ---- |
 | Codes | `…-rules-engine-field-code.function.spec.ts` | the six families, `UPPER_SNAKE` of every FIXED seed code (incl. `supplierAddressLine1`), keys verbatim (`Locator` ≠ `locator`) |
-| Facts | `…-discrepancy-fact.function.spec.ts` | scalar true/null, line per position ordered, origin and scope disambiguate, `null` reads → `null` / `[]` |
-| Dictionary fields | `…-rules-engine-dictionary-fields.service.spec.ts` | 20 FIXED + N custom discrepancy fields, `isLine` on LINE ones, `CF_<key>`, `LINE_CF_<key>` per type (TEXT/DATE/BOOLEAN/NUMBER/SELECT; none for MULTISELECT/ENCRYPTED), line resolver reads positions with the run's options and maps SELECT ids to codes, labels |
+| Facts | `…-discrepancy-fact.function.spec.ts` | scalar true/null for a header and for a line field (some position), origin and scope disambiguate, `null` reads → `null` |
+| Dictionary fields | `…-rules-engine-dictionary-fields.service.spec.ts` | 20 FIXED + N custom discrepancy fields, `isLine` on none of the discrepancy fields, `CF_<key>`, `LINE_CF_<key>` per type (TEXT/DATE/BOOLEAN/NUMBER/SELECT; none for MULTISELECT/ENCRYPTED), line resolver reads positions with the run's options and maps SELECT ids to codes, labels |
 | Registration | `…-rules-engine.registration.spec.ts` | reads HEADER and POSITION definitions once, one `registerEntity` holding the dictionary fields; no field named after a definition id |
 | Evaluation | `…-rules-evaluation.service.spec.ts` | `main` passes `stepTwoFieldReads` on the item when given and `null` otherwise; `identifySupplier` item unchanged |
 | Pipeline | `…-identification.service.spec.ts`, `…-step-two.worker.spec.ts` | `resume` forwards the reads to the business evaluation only; `main` (every origin) forwards none; the worker passes `reconciliation.entries`; a required-field stop evaluates no business rule |

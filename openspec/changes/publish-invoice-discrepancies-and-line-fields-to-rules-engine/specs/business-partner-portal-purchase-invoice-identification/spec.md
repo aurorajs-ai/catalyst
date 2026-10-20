@@ -82,15 +82,16 @@ custom-field definition of the header and of the line, whatever its type. The co
 | Dictionary field | Discrepancy code | Field kind |
 | ---------------- | ---------------- | ---------- |
 | FIXED, HEADER, `supplierInvoiceNumber` | `DISCREPANCY_SUPPLIER_INVOICE_NUMBER` (the code in upper snake case) | scalar |
-| FIXED, LINE, `quantity` | `DISCREPANCY_LINE_QUANTITY` | line |
+| FIXED, LINE, `quantity` | `DISCREPANCY_LINE_QUANTITY` | scalar (some line) |
 | CUSTOM, HEADER, key `agencyCode` | `DISCREPANCY_CF_agencyCode` (key verbatim) | scalar |
-| CUSTOM, LINE, key `locator` | `DISCREPANCY_LINE_CF_locator` (key verbatim) | line |
+| CUSTOM, LINE, key `locator` | `DISCREPANCY_LINE_CF_locator` (key verbatim) | scalar (some line) |
 
 A scalar discrepancy SHALL resolve `true` when the step 2 read of that field (same scope, origin and
 code) is marked discrepant (BR-BPP-PURCHASE-INVOICE-HEADER-027) and null otherwise, so `EXISTS` and
-`NOT_EXISTS` mean what they say. A line discrepancy SHALL resolve a list with one value per position
-step 2 read for that field, in ascending position number: `true` for a discrepant position, null for
-the others. The list of dictionary fields SHALL come from the same sources the dictionary is built
+`NOT_EXISTS` mean what they say. A line discrepancy SHALL be a scalar too, never a line field: it
+SHALL resolve `true` when at least one position step 2 read for that field is marked discrepant and
+null otherwise, so `EXISTS` means "some line is discrepant" and `NOT_EXISTS` means "no line is
+discrepant". The list of dictionary fields SHALL come from the same sources the dictionary is built
 from, so a field added to the dictionary reaches the engine at the next boot with no code change. A
 dictionary field without a rule on its discrepancy SHALL change nothing: the discrepancy only stays
 in the trace.
@@ -101,7 +102,7 @@ in the trace.
   `agencyCode` and one active line definition `locator`
 - **THEN** the business entity declares 22 discrepancy fields, among them
   `DISCREPANCY_SUPPLIER_INVOICE_NUMBER`, `DISCREPANCY_LINE_QUANTITY`, `DISCREPANCY_CF_agencyCode` and
-  `DISCREPANCY_LINE_CF_locator`, the two LINE ones as line fields
+  `DISCREPANCY_LINE_CF_locator`, all of them scalar fields (none declared as a line field)
 
 #### Scenario: A new custom field appears without a code change
 
@@ -112,7 +113,14 @@ in the trace.
 
 - **WHEN** the first business evaluation after step 2 sees the line field `locator` read on positions 1
   and 2, discrepant only on position 2
-- **THEN** the fact of `DISCREPANCY_LINE_CF_locator` is `[null, true]` and `DISCREPANCY_LINE_CF_locator EXISTS` holds
+- **THEN** the fact of `DISCREPANCY_LINE_CF_locator` is `true`, `DISCREPANCY_LINE_CF_locator EXISTS`
+  holds and `DISCREPANCY_LINE_CF_locator NOT_EXISTS` does not
+
+#### Scenario: No discrepant line
+
+- **WHEN** the first business evaluation after step 2 sees the line field `locator` read on positions 1
+  and 2, discrepant on none
+- **THEN** the fact of `DISCREPANCY_LINE_CF_locator` is null, `EXISTS` does not hold and `NOT_EXISTS` holds
 
 #### Scenario: No rule, no effect
 
@@ -132,8 +140,8 @@ A discrepancy field SHALL see the step 2 reads only in the business evaluation t
 it resumes after that step 2 run (BR-BPP-PURCHASE-INVOICE-HEADER-031). The resume SHALL hand the reads
 of that run to the business evaluation explicitly; no other evaluation receives them. In every other
 business evaluation (a manual save, the manual transition `IN_REVIEW` → `EXTRACTED` and every other
-`RE_IDENTIFICATION` entry, or a first pass that needed no step 2) a scalar discrepancy SHALL be null
-and a line discrepancy SHALL be an empty list, so no condition on it holds. The manual transition
+`RE_IDENTIFICATION` entry, or a first pass that needed no step 2) every discrepancy, header or line,
+SHALL be null: `EXISTS` on it never holds and `NOT_EXISTS` holds, meaning "no pending discrepancy". The manual transition
 `IN_REVIEW` → `EXTRACTED` therefore counts as the review of every discrepancy, even when the reviewer
 changed no field. A new step 2 run (a reprocess from `EXTENSION_FAILED`) SHALL raise the discrepancies
 of its own reads in the evaluation of its resume. When the required-fields check sends the resumed
@@ -153,8 +161,8 @@ discrepancies of that run are not evaluated.
 #### Scenario: Approving the review leaves the review state
 
 - **WHEN** an invoice sent to `IN_REVIEW` by a discrepancy rule is moved manually to `EXTRACTED`
-- **THEN** the identification runs again with origin `RE_IDENTIFICATION`, every discrepancy is null or
-  an empty list, and the discrepancy rule does not send the invoice back to `IN_REVIEW`
+- **THEN** the identification runs again with origin `RE_IDENTIFICATION`, every discrepancy is null,
+  and the discrepancy rule does not send the invoice back to `IN_REVIEW`
 
 #### Scenario: A reprocess raises it again
 
@@ -164,4 +172,4 @@ discrepancies of that run are not evaluated.
 #### Scenario: A line discrepancy outside the first evaluation
 
 - **WHEN** a business evaluation that is not the resume after step 2 resolves `DISCREPANCY_LINE_CF_locator`
-- **THEN** the fact is an empty list and neither `EXISTS` nor `NOT_EXISTS` holds on it
+- **THEN** the fact is null, `EXISTS` does not hold and `NOT_EXISTS` holds on it
