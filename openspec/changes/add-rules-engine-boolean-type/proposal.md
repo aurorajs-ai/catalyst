@@ -21,13 +21,14 @@ declare which value types they accept, close both gaps before more consumers cop
 - Admin panel: the operator dropdown of a condition column offers only the operators whose
   `valueTypes` include the column field's type; a `BOOLEAN` cell is a yes/no control; the client checks
   mirror the two new server checks.
-- Purchase invoice (business-partner-portal): `BOOLEAN` header custom fields are published as `BOOLEAN`
-  instead of `TEXT` (`DATE` stays `TEXT`). Existing rules keep their result because the evaluator
-  compares the text form (`true` equals `'true'`).
+- Purchase invoice (business-partner-portal): the `BOOLEAN` header and line custom fields (`CF_<key>`,
+  `LINE_CF_<key>`) are published as `BOOLEAN` instead of `TEXT` (`DATE` stays `TEXT`), and every
+  discrepancy field (`DISCREPANCY_<field>`, header and line) is `BOOLEAN` without options instead of
+  `OPTIONS` Yes/No. Existing rules keep their result because the evaluator compares the text form
+  (`true` equals `'true'`).
 - **BREAKING** (code contract): `AutomationRulesEngineOperatorDeclaration` gains a required
   `valueTypes`. Only the built-in registration declares operators today, so no consumer breaks.
-- Out of scope: the T-277 discrepancy fields and the line custom fields convert to `BOOLEAN` inside
-  T-277, after this change merges; `SUPPLIER_EXISTS` and `SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY` stay `TEXT`; no "stop here"
+- Out of scope: `SUPPLIER_EXISTS` and `SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY` stay `TEXT`; no "stop here"
   flag (T-299); no panel polish (T-251); no data migration of stored cells or rules.
 
 ## Capabilities
@@ -48,7 +49,7 @@ None.
   cell is a yes/no control, and the client checks flag an operator that does not accept the field type
   and a `BOOLEAN` value other than yes or no.
 - `business-partner-portal-purchase-invoice-identification`: `BOOLEAN` header custom fields are
-  published as `BOOLEAN` fields.
+  published as `BOOLEAN` fields, and so are the discrepancy fields.
 
 ## Business rules affected
 
@@ -66,16 +67,17 @@ None.
   like any other type.
 - mantiene BR-AUTOMATION-RULES-ENGINE-019 — `IN` and `NOT_IN` keep their text comparison; they simply
   do not accept `BOOLEAN` fields.
-- deroga BR-BPP-PURCHASE-INVOICE-HEADER-025 — its case 23 says `DATE` and `BOOLEAN` header custom
-  fields compare as `TEXT`; `BOOLEAN` ones are now published as `BOOLEAN` (`DATE` stays `TEXT`). The rest
-  of its content does not change.
+- deroga BR-BPP-PURCHASE-INVOICE-HEADER-032 — its case 23 says `DATE` and `BOOLEAN` custom fields
+  compare as `TEXT`, and its statement and case 28 declare the discrepancy fields as `OPTIONS` Sí/No;
+  `BOOLEAN` custom fields (header and line) and the discrepancy fields are now `BOOLEAN` (`DATE` stays
+  `TEXT`). The rest of its content does not change.
 
 ### Nuevas
 
 - en `automation/rules-engine` — El registro asegura en cada arranque el catálogo del motor: crea lo que falta y nunca borra; el identificador se fija al crear, la etiqueta es del cliente y los metadatos que declara el código (`valueType` e `isLine` del campo, `parameters` del tipo de acción, `valueKind` y `valueTypes` del operador) son del código y el registro los reescribe.
 - en `automation/rules-engine` — Los valores de condición, cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara el código antes de escribir; un valor `BOOLEAN` solo puede ser `true` o `false`, y una lista vacía o con un elemento vacío se rechaza.
 - en `automation/rules-engine` — Una columna de condición solo usa un operador que declara el tipo de valor de su campo; el guardado rechaza cualquier otra combinación antes de escribir.
-- en `business-partner-portal/purchase-invoice-header` — Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-025 y conserva todo su contenido; cambia solo que los campos personalizados de cabecera `BOOLEAN` se publican como campos `BOOLEAN` (`DATE` sigue como `TEXT`) y que las reglas guardadas con `true` o `false` dan el mismo resultado.
+- en `business-partner-portal/purchase-invoice-header` — Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-032 y conserva todo su contenido; cambia solo que los campos personalizados `BOOLEAN` de cabecera y de línea se publican como campos `BOOLEAN` (`DATE` sigue como `TEXT`), que los campos de discrepancia son `BOOLEAN` sin opciones en lugar de `OPTIONS` Sí/No, y que las reglas guardadas con `true` o `false` dan el mismo resultado.
 
 ## Harness rules applicable
 
@@ -106,6 +108,8 @@ None.
   read-only).
 - **Frontend `automation/`**: regenerated `rules-engine-field` and `rules-engine-operator` modules;
   the decision-table editor, cell component and derive file; `frontend/public/i18n/automation/{en,es}.json`.
-- **business-partner-portal**: the header rules-engine registration and its spec.
+- **business-partner-portal**: the rules-engine dictionary-fields service
+  (`...-header-rules-engine-dictionary-fields.service.ts`, where T-277 moved the header and line
+  custom-field mapping and the discrepancy fields) and its spec; the JSDoc of the discrepancy fact function.
 - **Docs**: `cliter/automation/CONTEXT.md`, `backend/.claude/skills/catalyst-automation/SKILL.md`,
   the business-rules catalog via `/business-rules:promote`.

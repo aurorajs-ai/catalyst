@@ -148,14 +148,17 @@ a `LIST` operator cannot reach this branch, because no built-in `LIST` operator 
 - The frontend `PARAMETER_TYPE` constant is independent of the field enum, so parameters stay
   untouched (D1).
 
-### D7. Portal: publish the header `BOOLEAN` custom fields as `BOOLEAN`
+### D7. Portal: publish the `BOOLEAN` custom fields and the discrepancies as `BOOLEAN`
 
-- In `customField` of the header registration, `BOOLEAN` returns `valueType: 'BOOLEAN'` with the same
-  resolver (it already returns a real boolean or null); `DATE` stays `TEXT`. The JSDoc at `:266-272` is
-  rewritten and its `@rule` keeps citing the header rule in force. The spec case at
-  `...registration.spec.ts:299-309` flips to `['BOOLEAN', 'BOOLEAN']`.
-- T-277 performs its own conversion (discrepancy fields and line custom fields) after this change
-  merges, and must derogate this change's successor of BR-BPP-PURCHASE-INVOICE-HEADER-025, not 025.
+T-277 has merged into this branch: the header and line custom-field mapping and the discrepancy fields
+live in `...-header-rules-engine-dictionary-fields.service.ts`, so the conversion happens there.
+
+- In `valueField` (shared by header and line custom fields), `BOOLEAN` returns `valueType: 'BOOLEAN'`
+  with the same resolver (it already returns a real boolean or null); `DATE` stays `TEXT`.
+- Every discrepancy field (header and line) is `valueType: 'BOOLEAN'` without `options`; the
+  `YES_NO_OPTIONS` resolver is deleted. The resolvers already return a real boolean (a list of them
+  for a line field). The JSDoc that described BOOLEAN as `TEXT` or discrepancies as `OPTIONS` Yes/No is
+  rewritten and the `@rule BR-BPP-PURCHASE-INVOICE-HEADER-032` citations stay.
 - **Same result for stored rules.** A stored rule holds `'true'`/`'false'` (typed for `TEXT`, or the
   option codes of `YES_NO_OPTIONS`); the evaluator compares the fact's text form, so `true` equals
   `'true'` before and after. The registrar rewrites `valueType` on the next boot. Tests assert it per
@@ -188,7 +191,7 @@ Each test must fail if its logic is broken (no assertion on a mock's own return)
 business rules via `/business-rules:promote` after archive. The skill registry is regenerated only if
 the skill's frontmatter `description` changes. Rule citations: `registerOperator` and the validator
 (BR-020), `validateColumn` / `validateConditionValue` (BR-022, and the new operator-type rule once
-promoted), the portal mapping (BR-BPP-PURCHASE-INVOICE-HEADER-025, replaced by its successor once promoted).
+promoted), the portal mapping (BR-BPP-PURCHASE-INVOICE-HEADER-032, replaced by its successor once promoted).
 
 ## Risks / Trade-offs
 
