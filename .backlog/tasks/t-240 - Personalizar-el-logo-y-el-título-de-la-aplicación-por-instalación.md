@@ -4,7 +4,7 @@ title: Personalizar el logo y el título de la aplicación por instalación
 status: In Progress
 assignee: []
 created_date: '2026-10-03 17:59'
-updated_date: '2026-10-20 20:00'
+updated_date: '2026-10-20 20:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,6 +37,7 @@ Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/la
 - [ ] #2 La cabecera de la barra lateral muestra el logo y los textos de appearance.brand; sin logo se mantiene el icono actual
 - [ ] #3 El título de la pestaña del navegador usa el nombre de appearance.brand
 - [ ] #4 El selector de paleta sigue controlado por appearance.themeSelector
+- [ ] #5 La pestaña del navegador usa el favicon de appearance.brand.favicon; sin favicon se mantiene favicon.ico
 <!-- AC:END -->
 
 ## Definition of Done
