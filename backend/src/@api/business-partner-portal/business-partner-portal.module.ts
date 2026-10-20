@@ -107,6 +107,9 @@ import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/busi
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
 import { BusinessPartnerPortalRequiredExtractionFieldsService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-required-extraction-fields.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceSendPayloadService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceSendWorker } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.js';
 // SAP supplier projection (T-157).
 import {
   BusinessPartnerPortalSapSupplierProjectionService,
@@ -266,6 +269,11 @@ import {
     BusinessPartnerPortalExtractionStepTwoWriterService,
     BusinessPartnerPortalRequiredExtractionFieldsService,
     BusinessPartnerPortalExtractionStepTwoWorker,
+    // Purchase invoice sending: enqueued by the state-entered service when an invoice enters a
+    // READY_TO_SEND state, run by the worker through the send port bound in the composition point.
+    BusinessPartnerPortalPurchaseInvoiceSendPayloadService,
+    BusinessPartnerPortalPurchaseInvoiceSendProducerService,
+    BusinessPartnerPortalPurchaseInvoiceSendWorker,
     BusinessPartnerPortalBusinessPartnerReleasedListener,
     // SAP supplier projection: one service, reached by the event projector and the delta pull.
     BusinessPartnerPortalSapSupplierProjectionService,
