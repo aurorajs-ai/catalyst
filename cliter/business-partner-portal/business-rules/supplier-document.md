@@ -92,9 +92,9 @@ paths:
 >   es la sociedad dueña del buzón donde entró. En `MANUAL` la fija el
 >   operario si da de alta el documento desde el formulario de
 >   administración; la subida de ficheros de administración no la admite
->   todavía y la deja en `null`. En `PORTAL` queda
->   `null` hasta identificar la sociedad receptora a partir del NIF del
->   cliente en la factura.
+>   todavía y la deja en `null`. En `PORTAL` es
+>   obligatoria desde el alta: la única sociedad asignada al proveedor, o la
+>   que elige si tiene varias.
 > - **Status**: estado actual del documento en el lifecycle.
 >   Valores: `PENDING_UPLOAD`, `UPLOADED`, `VALIDATED`, `SENT_FOR_PROCESSING`,
 >   `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED`, `DISCARDED`.
@@ -303,7 +303,7 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 ### Implementa
 
 - `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:190` — subida admin: `uploadFiles([...], { visibility: 'private' })`
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:139` — subida tenant: misma política fija
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:173` — subida tenant: misma política fija
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:13` — `SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS = 10 * 60 * 1000` (TTL corto)
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:27` — gate: solo firma si `visibility === PRIVATE` **y** hay `url`; en otro caso devuelve el documento intacto
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
@@ -557,7 +557,7 @@ El alta de un documento recibido pasa siempre por `BusinessPartnerPortalSupplier
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.ts:58` — crea, encola solo desde `UPLOADED` y, si el encolado falla, borra el documento y relanza el error original
 - `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.ts:50` — canal de creación genérico
 - `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:222` — subida de administración (borra el fichero ante cualquier error de la recepción)
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:166` — subida del proveedor en el portal (borra el fichero ante cualquier error de la recepción)
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:201` — subida del proveedor en el portal (borra el fichero ante cualquier error de la recepción)
 
 ### Tests
 
