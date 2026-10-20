@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-20 09:43'
-updated_date: '2026-10-20 12:10'
+updated_date: '2026-10-20 12:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -42,19 +42,30 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un campo del motor puede declararse con el tipo BOOLEAN y su resolver devuelve true o false, con tests
-- [ ] #2 El editor de la tabla de decisión muestra un control sí/no para un campo BOOLEAN
-- [ ] #3 Cada tipo de campo ofrece solo sus operadores; para BOOLEAN, EQUALS y NOT_EQUALS; el guardado rechaza un operador que no corresponde al tipo, con tests
-- [ ] #4 Los campos personalizados BOOLEAN de cabecera y de línea y las discrepancias de T-277 se publican como BOOLEAN, y las reglas existentes dan el mismo resultado, con tests
+- [x] #1 Un campo del motor puede declararse con el tipo BOOLEAN y su resolver devuelve true o false, con tests
+- [x] #2 El editor de la tabla de decisión muestra un control sí/no para un campo BOOLEAN
+- [x] #3 Cada tipo de campo ofrece solo sus operadores; para BOOLEAN, EQUALS y NOT_EQUALS; el guardado rechaza un operador que no corresponde al tipo, con tests
+- [x] #4 Los campos personalizados BOOLEAN de cabecera y de línea y las discrepancias de T-277 se publican como BOOLEAN, y las reglas existentes dan el mismo resultado, con tests
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (cambio OpenSpec add-rules-engine-boolean-type, verificador de conformidad + judgment-day APPROVED):
+- #1 BOOLEAN declarable y resuelto: automation-rules-engine-declaration.validator.ts (VALUE_TYPES), dto.ts; tests del validador y de operators.function (tareas 2.1-2.6).
+- #2 Control Sí/No: rules-engine-definition-cell.component.ts (hlm-native-select vacío/Sí/No), derive.ts CELL_CONTROL.BOOLEAN; la vista compacta muestra Sí/No traducido; tests de cell, derive y page (4.4, 4.5).
+- #3 Operadores por tipo y rechazo al guardar: valueTypes en built-in-operators.registration.ts; validateColumn rulesEngineDefinitionOperatorTypeMismatch; operatorsForField y OPERATOR_TYPE_MISMATCH en el panel; tests de validación, derive y editor (2.5, 3.1, 3.2, 4.2-4.5).
+- #4 Campos personalizados BOOLEAN (cabecera y línea) y discrepancias de T-277 como BOOLEAN, mismas reglas: rules-engine-dictionary-fields.service.ts; tests del servicio y discrepancy-rule.spec (5.4-5.6).
+Pruebas: back automation+bridges+purchase-invoice-header 993/993, front automation 242/242, e2e rules-engine-capability 120/120.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
