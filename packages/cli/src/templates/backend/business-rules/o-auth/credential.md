@@ -59,18 +59,6 @@ La emisión de un token de impersonación se rechaza si se cumple cualquiera de 
 | 10  | El key-value `oAuth.impersonation.privilegeDenylist` declara entradas adicionales                                            | La lista efectiva es `SUELO ∪ configurado`: la configuración amplía cobertura, nunca la reduce        |
 | 11  | Ese key-value está ausente, es ilegible, está malformado o vale `[]`                                                        | La lista efectiva es exactamente el suelo; V1 no se puede desactivar desde dentro de una impersonación |
 
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:78` — V2, veto de cadena.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:83` — V3, veto de auto-impersonación.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:93-98` — carga del objetivo con `refreshPermissions: 'strict'`; el fallo se traduce a `ImpersonationPermissionRefreshFailedError`.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:101-107` — objetivo inexistente o inactivo (mismo error) y objetivo sin `clientId`.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:113-118` — V1: resuelve la lista y la aplica sobre `target.dPermissions.all`.
-- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts:141` — `DEFAULT_IMPERSONATION_PRIVILEGE_DENYLIST`, el suelo no anulable.
-- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts:178` — `permissionGrantsPrivilege`: prefijo de módulo salvo `.access`/`.get`, o igualdad exacta.
-- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts:206-238` — `resolveImpersonationPrivilegeDenylist`: `SUELO ∪ configurado`, con fallback al suelo ante ausencia, error o malformación.
-- `backend/src/@app/o-auth/flows/domain/errors/impersonation-target-privileged.error.ts` — el rechazo tipado de V1.
-
 ### Tests
 
 - `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'throws ImpersonationChainError regardless of the target, without loading any account'`
@@ -116,13 +104,6 @@ Una impersonación emite **un único access token** que lleva el claim `act`; no
 | 5   | `JWT_IMPERSONATION_TTL_SECONDS = 3600` (límite superior exacto)     | Se acepta                                                               |
 | 6   | Emisión de impersonación completa                                   | Una fila `OAuthAccessToken` y cero filas de refresh                     |
 | 7   | Respuesta al cliente                                                | `{ accessToken, tokenType, expiresIn }`; no existe el campo `refreshToken` |
-
-### Implementa
-
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts:134` — un token con `act` toma el TTL de impersonación; sin `act` toma el de access.
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts:16-41` — default de 900 s, tope de 3600 s y fallback ante configuración inválida.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:93-96` — firma un solo access token con `act`, sin pasar `ttlSeconds`.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:111-119` — persiste solo la fila de access token; no hay servicio de refresh inyectado.
 
 ### Tests
 
@@ -170,14 +151,6 @@ Cada impersonación con éxito escribe **exactamente una** fila `OAuthCredential
 | 6   | `ipAddress` o `userAgent` nulos                                     | Se persisten como `null`, sin truncado                                                                          |
 | 7   | Consulta `oAuthGetCredentials` sobre la cuenta que actúa            | Devuelve la fila con el actor seleccionable, sin error de enum                                                  |
 
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:123-135` — escribe la fila con ambas cuentas, `refreshTokenId: null` e `ip`/`user-agent` truncados.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:66-72` — re-comprobación defensiva: un objetivo que desaparece o se desactiva no deja fila.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:145-148` — `truncate`: respeta `null` y recorta por longitud.
-- `backend/src/@app/o-auth/credential/domain/o-auth-credential.field-schema.ts:25` — el enum de `grantType` incluye `IMPERSONATION`.
-- `backend/src/@app/o-auth/credential/domain/o-auth-credential.field-schema.ts:40` — la columna `impersonatorAccountId`.
-
 ### Tests
 
 - `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'persists exactly one OAuthCredential row: grantType IMPERSONATION, target as accountId, requester as impersonatorAccountId, null refreshTokenId'`
@@ -222,12 +195,6 @@ Sucesora de **BR-OAUTH-CREDENTIAL-002**; todo lo que esa regla fijaba sigue igua
 | 7 | Respuesta REST | `{ access_token, token_type: "Bearer", expires_in }`; no existe `refresh_token` |
 | 8 | Respuesta GraphQL | `{ accessToken, tokenType, expiresIn }` |
 | 9 | `aud` del token emitido | El del bearer del operador que impersona |
-
-### Implementa
-
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts`:16-41 y :126-152 — TTL por `act`, tope y fallback; `signAccess` con `jti`, `client_id` y `aud`.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts` — un solo access token con `act`, sin refresh.
-- `o-auth-create-impersonate-token.controller.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — mapeo a la respuesta RFC 6749.
 
 ### Tests
 
@@ -274,17 +241,6 @@ Sucesora de **BR-OAUTH-CREDENTIAL-004**; conserva todo lo que esa regla fijaba s
 | 8   | `aud` del token emitido                                            | El del bearer del operador que impersona                                          |
 | 9   | El solicitante no trae audiencia (su principal no viene de un token) | `ImpersonationUnavailableError`; no se firma ni se persiste nada                |
 
-### Implementa
-
-- `backend/src/@api/o-auth/flows/resolvers/o-auth-create-impersonate-token.resolver.ts:40` — mutación `oAuthCreateImpersonateToken`, único transporte.
-- `backend/src/@api/o-auth/flows/resolvers/o-auth-create-impersonate-token.resolver.ts:82-90` — mapeo a `{ accessToken, tokenType, expiresIn }`.
-- `backend/src/@api/o-auth/flows/graphql/flows.graphql:20-24` — el tipo `OAuthImpersonateTokens`, sin campo `refreshToken`.
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts:16-45` — default de 900 s, tope de 3600 s y fallback ante configuración inválida.
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts:125-152` — `signAccess`: un token con `act` toma el TTL de impersonación; lleva `jti`, `client_id` y `aud`.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:80-82` — sin audiencia del solicitante no hay emisión.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:105-131` — firma un solo access token con `act` y `clientId` = audiencia del operador; persiste solo la fila de access token.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:149-153` — respuesta sin refresh token.
-
 ### Tests
 
 - `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.spec.ts:'defaults an impersonation token (act present, no explicit ttlSeconds) to JWT_IMPERSONATION_TTL_SECONDS'`
@@ -330,14 +286,6 @@ Sucesora de **BR-OAUTH-CREDENTIAL-003**; conserva el invariante de escritura y r
 | 5   | `ipAddress` de más de 45 caracteres                                | Se trunca a 45 (`varchar(45)`, cubre IPv6 con sufijo de zona)                                                   |
 | 6   | `ipAddress` o `userAgent` nulos                                    | Se persisten como `null`, sin truncado                                                                          |
 | 7   | Auditoría filtrada por la cuenta que actúa                         | Se lee de la tabla `o_auth_credential` por `impersonator_account_id`; ya no existe lectura GraphQL ni REST      |
-
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:135-147` — escribe la fila con ambas cuentas, `refreshTokenId: null` e `ip`/`user-agent` truncados.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:70-76` — re-comprobación defensiva: un objetivo que desaparece o se desactiva no deja fila.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:157-160` — `truncate`: respeta `null` y recorta por longitud.
-- `backend/src/@app/o-auth/credential/domain/o-auth-credential.field-schema.ts:25` — el enum de `grantType` incluye `IMPERSONATION`.
-- `backend/src/@app/o-auth/credential/domain/o-auth-credential.field-schema.ts:46` — la columna `impersonatorAccountId`.
 
 ### Tests
 

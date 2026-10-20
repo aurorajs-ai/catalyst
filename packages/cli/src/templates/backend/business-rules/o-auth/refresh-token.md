@@ -58,13 +58,6 @@ El refresh token es de un solo uso y su rotación es atómica: un `UPDATE ... WH
 | 7 | Vivo y pierde la carrera de rotación | `invalid_grant`; la familia no se toca |
 | 8 | Grants `password` y `authorization_code` | Abren una familia nueva con UUID propio |
 
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts`:60-111 — refresco, reutilización y rotación; :137 hereda `familyId`.
-- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository.ts`:52 `revokeIfActive` y :69 `revokeFamily`.
-- `backend/src/@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.repository.ts`:48 — `revokeByIds`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts`:159 — `familyId` nuevo.
-
 ### Tests
 
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts`

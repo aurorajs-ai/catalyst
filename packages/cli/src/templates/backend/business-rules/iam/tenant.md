@@ -56,16 +56,6 @@ Misma casuística que **BR-IAM-ACCOUNT-008** (vive en
 un filtro masivo, envío cliente de `managedBy`, declaración del creador) son los mismos, solo cambia
 el agregado.
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22,33,54,71` — mismas cuatro funciones compartidas que BR-IAM-ACCOUNT-008; no hay una versión "tenant" separada.
-- `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts:112` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear.
-- `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts:62` — invoca la guarda antes de cualquier otro chequeo al actualizar por id.
-- `backend/src/@app/iam/tenant/application/delete/iam-delete-tenant-by-id.handler.ts:45` — invoca la guarda antes de borrar por id.
-- `iam-update-tenants.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — compone el WHERE de detección de infractores en la actualización masiva.
-- `iam-delete-tenants.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — compone el WHERE de detección de infractores en el borrado masivo.
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:158` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM (misma constante que BR-IAM-ACCOUNT-008, compartida entre tenant y account).
-
 ### Tests
 
 - `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.spec.ts` — `'persists managedBy from handlerMeta.meta.managedBy when the caller declares one'`, `'persists managedBy = null when no caller identity is declared'`, `'rejects a client-supplied managedBy on create'`.
@@ -111,14 +101,6 @@ Misma casuística que **BR-IAM-ACCOUNT-014** (vive en [`account.md`](./account.m
 | 6 | —                          | declara `X`                     | crear | Se guarda `managedBy = X` |
 | 7 | `X`                        | el `constraint` del llamante trae `limit`, `offset`, `order` o `aggregation` | actualizar o borrar por id | La lectura de guarda los despoja y conserva el `where`: la paginación no oculta un registro gestionado |
 | 8 | `X`                        | ninguno o `Y` distinto de `X`   | `iamUpdateTenantById` que además toca `accountIds` o `parentId` fuera del alcance del llamante | 409 `iam.error.managedRecordLocked`: la reserva se evalúa ANTES que la guarda de alcance de tenant |
-
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22,33,72` — tres de las funciones compartidas con BR-IAM-ACCOUNT-014 (`iamCallerManagedBy`, `iamAssertManagedRecordWritable`, `iamStripWindowingKeys`); no hay una versión "tenant" separada.
-- `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts:115` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear (caso 6).
-- `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts:55` y `:65` — despoja las claves de ventana del `constraint` e invoca la guarda antes de cualquier otro chequeo al actualizar por id (casos 2, 3, 4, 7, 8).
-- `backend/src/@app/iam/tenant/application/delete/iam-delete-tenant-by-id.handler.ts:39` y `:48` — despoja las claves de ventana del `constraint` e invoca la guarda antes de borrar por id (casos 2, 3, 4, 7).
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:144` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM (misma constante que BR-IAM-ACCOUNT-014, compartida entre tenant y account).
 
 ### Tests
 

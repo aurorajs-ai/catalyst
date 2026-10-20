@@ -53,19 +53,6 @@ Un `ReportFavorite` pertenece exclusivamente a `currentAccount.id`, resuelto des
 | 7 | `toggle` con fila previa para `(reportId, accountId)`                    | Borra la fila (`deleteFavoriteService`)                                                | Segunda llamada = desmarcar como favorito                            |
 | 8 | Dos cuentas distintas llaman a `toggle` con el mismo `reportId`          | Cada handler usa su propio `currentAccount.id`                                         | Filas independientes: cada cuenta tiene su propio favorito           |
 
-### Implementa
-
-- `backend/src/@app/reporting/report/application/toggle-report-favorite/reporting-toggle-report-favorite-report.handler.ts:46` — `const accountId: string = handlerMeta?.currentAccount?.id;` — vía canónica: upsert perezoso e idempotente (find → si existe delete, si no create).
-- `backend/src/@app/reporting/report-favorite/application/get/reporting-get-reports-favorites.handler.ts:30-44` — `get`: guard `UnauthorizedException` si no hay `accountId`; `where` del cliente combinado con `{ accountId }` vía `Operator.and`.
-- `backend/src/@app/reporting/report-favorite/application/delete/reporting-delete-reports-favorites.handler.ts:38-52` — `delete-bulk`: mismo guard + mismo merge `Operator.and` antes de leer (`getService`) y borrar (`deleteService`).
-- `backend/src/@app/reporting/report-favorite/application/create/reporting-create-report-favorite.handler.ts:33-42` — `create`: guard + `accountId` inyectado en el payload saneado, ignorando cualquier `accountId` del cliente.
-- `backend/src/@app/reporting/report-favorite/application/create/reporting-create-reports-favorites.handler.ts:29-40` — `create-bulk`: mismo guard; `accountId` del JWT aplicado a cada ítem del payload.
-- `backend/src/@app/reporting/report-favorite/application/update/reporting-update-report-favorite-by-id.handler.ts:34-45` — `update-by-id`: mismo guard; lookup y escritura usan `accountId` del JWT como parte de la clave compuesta `(reportId, accountId)`.
-- `backend/src/@app/reporting/report-favorite/application/delete/reporting-delete-report-favorite-by-id.handler.ts:37-48` — `delete-by-id`: mismo guard; lookup/delete por `(reportId, accountId)` del JWT.
-- `backend/src/@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.handler.ts:27-38` — `find-by-id`: mismo guard; lookup por `(reportId, accountId)` del JWT.
-- `backend/src/@app/reporting/report-favorite/application/find/reporting-find-report-favorite.handler.ts:30-43` — `find-generic`: mismo guard + merge `Operator.and`.
-- `backend/src/@app/reporting/report-favorite/application/paginate/reporting-paginate-reports-favorites.handler.ts:30-43` — `paginate`: mismo guard + merge `Operator.and`.
-
 ### Tests
 
 - `backend/src/@app/reporting/report/application/toggle-report-favorite/reporting-toggle-report-favorite-report.handler.spec.ts:'ignores accountId from the payload and uses currentAccount.id (BR-REPORT-FAVORITE)'`
