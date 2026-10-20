@@ -3,10 +3,10 @@ id: T-299
 title: >-
   Añadir a cada regla del motor la marca «parar aquí» para que no se evalúen las
   reglas siguientes
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-20 09:43'
-updated_date: '2026-10-20 09:43'
+updated_date: '2026-10-20 13:24'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
