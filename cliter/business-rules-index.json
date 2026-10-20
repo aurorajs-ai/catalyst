@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-19T23:13:02.497Z",
+  "generatedAt": "2026-10-20T10:07:21.624Z",
   "totalFiles": 36,
-  "totalRules": 252,
-  "activeRules": 194,
-  "derogatedRules": 58,
+  "totalRules": 254,
+  "activeRules": 195,
+  "derogatedRules": 59,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -1904,7 +1904,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -1954,11 +1956,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-002": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-002",
@@ -1986,7 +1996,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2036,11 +2048,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-003": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-003",
@@ -2068,7 +2088,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2118,11 +2140,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-004": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-004",
@@ -2150,7 +2180,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2200,11 +2232,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-005": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-005",
@@ -2232,7 +2272,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2282,11 +2324,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-006": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-006",
@@ -2314,7 +2364,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2364,11 +2416,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-007": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-007",
@@ -2396,7 +2456,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2446,11 +2508,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-008": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-008",
@@ -2478,7 +2548,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2528,11 +2600,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-009": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-009",
@@ -2560,7 +2640,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2610,11 +2692,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-010": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-010",
@@ -2642,7 +2732,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2692,11 +2784,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-011": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-011",
@@ -2724,7 +2824,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2774,11 +2876,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-012": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-012",
@@ -2806,7 +2916,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2856,11 +2968,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-013": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-013",
@@ -2888,7 +3008,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -2938,11 +3060,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-014": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-014",
@@ -2970,7 +3100,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3020,11 +3152,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-015": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-015",
@@ -3052,7 +3192,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3102,11 +3244,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-016": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-016",
@@ -3134,7 +3284,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3184,11 +3336,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-017": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-017",
@@ -3216,7 +3376,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3266,11 +3428,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-018": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-018",
@@ -3298,7 +3468,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3348,11 +3520,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-019": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-019",
@@ -3380,7 +3560,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3430,11 +3612,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-020": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-020",
@@ -3462,7 +3652,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3512,11 +3704,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-021": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-021",
@@ -3544,7 +3744,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3594,11 +3796,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-022": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-022",
@@ -3626,7 +3836,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3676,11 +3888,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-023": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-023",
@@ -3708,7 +3928,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3758,11 +3980,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-024": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-024",
@@ -3790,7 +4020,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3840,11 +4072,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-025": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-025",
@@ -3872,7 +4112,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -3922,11 +4164,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-026": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-026",
@@ -3954,7 +4204,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -4004,11 +4256,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-027": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-027",
@@ -4036,7 +4296,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -4086,11 +4348,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-028": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-028",
@@ -4118,7 +4388,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -4168,11 +4440,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-029": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-029",
@@ -4200,7 +4480,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -4250,11 +4532,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-030": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-030",
@@ -4282,7 +4572,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -4332,11 +4624,19 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-031": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-031",
@@ -4364,7 +4664,9 @@
         "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
         "cliter/business-partner-portal/business-partner.aurora.yaml",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
-        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml"
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
       ],
       "keywords": [
         "purchase invoice",
@@ -4414,11 +4716,203 @@
         "suma de líneas",
         "totals check",
         "tolerancia de redondeo",
-        "rounding tolerance"
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-13"
+      "last_updated": "2026-10-20"
+    },
+    "BR-BPP-PURCHASE-INVOICE-HEADER-032": {
+      "id": "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "title": "Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-025: la identificación evalúa la tabla de identificación, después el paso 2 (solo en la primera pasada) y la comprobación de campos obligatorios, y después la tabla de negocio, que publica un campo por cada campo personalizado de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`, «alguna línea…») y un campo de discrepancia Sí/No por cada campo del diccionario (una lista con un valor por línea para los campos de línea)",
+      "filePath": "cliter/business-partner-portal/business-rules/purchase-invoice-header.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/purchase-invoice-header",
+        "business-partner-portal/business-partner"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/purchase-invoice-header/**",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
+        "backend/src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number/**",
+        "backend/src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number/**",
+        "backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql",
+        "cliter/business-partner-portal/purchase-invoice-header.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/**",
+        "backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts",
+        "backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.ts",
+        "backend/src/database/migrations/drizzle/20261006161538_business_partner_tin_keys/**",
+        "backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/**",
+        "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
+        "cliter/business-partner-portal/business-partner.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
+      ],
+      "keywords": [
+        "purchase invoice",
+        "factura de compra",
+        "invoice number",
+        "número de factura interno",
+        "sequence",
+        "secuencia",
+        "trigger",
+        "yearly reset",
+        "reinicio anual",
+        "purchase invoice extracted",
+        "factura extraída",
+        "extension event",
+        "evento de extensión",
+        "emitAsync",
+        "handler failure",
+        "fallo de manejador",
+        "invoice trace",
+        "traza de factura",
+        "in review",
+        "en revisión",
+        "extra fields",
+        "campos adicionales",
+        "clave de CIF",
+        "tin keys",
+        "normalización de CIF",
+        "tax id normalization",
+        "identificación de factura",
+        "invoice identification",
+        "veredicto",
+        "verdict",
+        "factura duplicada",
+        "duplicate invoice",
+        "forzar duplicada",
+        "force duplicate",
+        "impuesto sin casar",
+        "unmatched tax",
+        "impuesto ambiguo",
+        "ambiguous tax",
+        "cuota de impuesto",
+        "tax amount",
+        "retención",
+        "withholding",
+        "suplido",
+        "pass-through",
+        "suma de líneas",
+        "totals check",
+        "tolerancia de redondeo",
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-20"
+    },
+    "BR-BPP-PURCHASE-INVOICE-HEADER-033": {
+      "id": "BR-BPP-PURCHASE-INVOICE-HEADER-033",
+      "title": "La discrepancia de un campo solo cuenta en la primera evaluación de negocio tras un paso 2; las re-evaluaciones posteriores (guardado manual, transición manual a `EXTRACTED`) no la ven y un paso 2 nuevo la vuelve a levantar (extiende BR-BPP-PURCHASE-INVOICE-HEADER-031)",
+      "filePath": "cliter/business-partner-portal/business-rules/purchase-invoice-header.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/purchase-invoice-header",
+        "business-partner-portal/business-partner"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/purchase-invoice-header/**",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
+        "backend/src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number/**",
+        "backend/src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number/**",
+        "backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql",
+        "cliter/business-partner-portal/purchase-invoice-header.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/**",
+        "backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts",
+        "backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.ts",
+        "backend/src/database/migrations/drizzle/20261006161538_business_partner_tin_keys/**",
+        "backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/**",
+        "backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**",
+        "cliter/business-partner-portal/business-partner.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**",
+        "cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml",
+        "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**"
+      ],
+      "keywords": [
+        "purchase invoice",
+        "factura de compra",
+        "invoice number",
+        "número de factura interno",
+        "sequence",
+        "secuencia",
+        "trigger",
+        "yearly reset",
+        "reinicio anual",
+        "purchase invoice extracted",
+        "factura extraída",
+        "extension event",
+        "evento de extensión",
+        "emitAsync",
+        "handler failure",
+        "fallo de manejador",
+        "invoice trace",
+        "traza de factura",
+        "in review",
+        "en revisión",
+        "extra fields",
+        "campos adicionales",
+        "clave de CIF",
+        "tin keys",
+        "normalización de CIF",
+        "tax id normalization",
+        "identificación de factura",
+        "invoice identification",
+        "veredicto",
+        "verdict",
+        "factura duplicada",
+        "duplicate invoice",
+        "forzar duplicada",
+        "force duplicate",
+        "impuesto sin casar",
+        "unmatched tax",
+        "impuesto ambiguo",
+        "ambiguous tax",
+        "cuota de impuesto",
+        "tax amount",
+        "retención",
+        "withholding",
+        "suplido",
+        "pass-through",
+        "suma de líneas",
+        "totals check",
+        "tolerancia de redondeo",
+        "rounding tolerance",
+        "discrepancia",
+        "discrepancy",
+        "campo de línea",
+        "line field",
+        "campo personalizado de línea",
+        "line custom field",
+        "aprobar y reprocesar",
+        "approve and reprocess"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-001": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -16265,6 +16759,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
       "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -16858,7 +17354,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "business-partner-portal/extraction-field": [
       "BR-BPP-EXTRACTION-FIELD-001",
@@ -16919,7 +17417,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "business-partner-portal/supplier-document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -18360,7 +18860,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "factura de compra": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18393,7 +18895,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "invoice number": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18426,7 +18930,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "número de factura interno": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18459,7 +18965,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "sequence": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18492,7 +19000,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "secuencia": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18525,7 +19035,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "trigger": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18558,7 +19070,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "yearly reset": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18591,7 +19105,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "reinicio anual": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18624,7 +19140,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "purchase invoice extracted": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18657,7 +19175,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "factura extraída": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18690,7 +19210,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "extension event": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18723,7 +19245,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "evento de extensión": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18756,7 +19280,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "emitasync": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18789,7 +19315,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "handler failure": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18822,7 +19350,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "fallo de manejador": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18855,7 +19385,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "invoice trace": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18888,7 +19420,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "traza de factura": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18921,7 +19455,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "in review": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18954,7 +19490,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "en revisión": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -18987,7 +19525,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "extra fields": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19020,7 +19560,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "campos adicionales": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19053,7 +19595,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "clave de cif": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19086,7 +19630,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "tin keys": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19119,7 +19665,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "normalización de cif": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19152,7 +19700,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "tax id normalization": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19185,7 +19735,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "identificación de factura": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19218,7 +19770,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "invoice identification": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19251,7 +19805,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "veredicto": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19284,7 +19840,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "verdict": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19317,7 +19875,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "factura duplicada": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19350,7 +19910,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "duplicate invoice": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19383,7 +19945,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "forzar duplicada": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19416,7 +19980,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "force duplicate": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19449,7 +20015,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "impuesto sin casar": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19482,7 +20050,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "unmatched tax": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19515,7 +20085,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "impuesto ambiguo": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19548,7 +20120,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "ambiguous tax": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19581,7 +20155,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "cuota de impuesto": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19614,7 +20190,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "tax amount": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19647,7 +20225,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "retención": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19680,7 +20260,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "withholding": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19713,7 +20295,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "suplido": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19746,7 +20330,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "pass-through": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19779,7 +20365,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "suma de líneas": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19812,7 +20400,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "totals check": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19845,7 +20435,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "tolerancia de redondeo": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19878,7 +20470,9 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "rounding tolerance": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -19911,7 +20505,289 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-028",
       "BR-BPP-PURCHASE-INVOICE-HEADER-029",
       "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+    ],
+    "discrepancia": [
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+    ],
+    "discrepancy": [
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+    ],
+    "campo de línea": [
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+    ],
+    "line field": [
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+    ],
+    "campo personalizado de línea": [
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+    ],
+    "line custom field": [
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+    ],
+    "aprobar y reprocesar": [
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+    ],
+    "approve and reprocess": [
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-033"
     ],
     "supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27209,7 +28085,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27246,6 +28124,8 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
         "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033",
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",
         "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -27302,7 +28182,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27338,7 +28220,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27374,7 +28258,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27410,7 +28296,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27446,7 +28334,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27482,7 +28372,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27518,7 +28410,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27554,7 +28448,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27590,7 +28486,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27626,7 +28524,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27662,7 +28562,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27698,7 +28600,9 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {
@@ -27734,7 +28638,85 @@
         "BR-BPP-PURCHASE-INVOICE-HEADER-028",
         "BR-BPP-PURCHASE-INVOICE-HEADER-029",
         "BR-BPP-PURCHASE-INVOICE-HEADER-030",
-        "BR-BPP-PURCHASE-INVOICE-HEADER-031"
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/shared/extraction-step-two/**",
+      "ruleIds": [
+        "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**",
+      "ruleIds": [
+        "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-002",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-004",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-005",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-006",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-007",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-008",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-009",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-010",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-012",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-013",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-014",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-015",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-016",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-019",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-020",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-022",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-023",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-024",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-025",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-026",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-027",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-028",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-029",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-030",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-031",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-032",
+        "BR-BPP-PURCHASE-INVOICE-HEADER-033"
       ]
     },
     {

@@ -85,7 +85,7 @@ const YES_NO_OPTIONS: AutomationRulesEngineOptionsResolver = async ({ codes, sea
  * registration that calls this. Three families, in this order: `CF_<key>` (header custom value),
  * `LINE_CF_<key>` (line custom value, one per position) and one `DISCREPANCY_*` per dictionary field.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService {
@@ -257,6 +257,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
    * position of the invoice, `false` for all of them when the item carries no reads.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
    */
   private discrepancyFields(
     definitions: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryDefinitions,

@@ -77,7 +77,7 @@ const STATE_OPTIONS: AutomationRulesEngineOption[] = Object.values(STATE).map((c
  * names none. Their definitions (header and line) are listed once at boot, because the registrar is
  * static per process, so a definition created after boot appears in the rules only after a restart.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration implements OnApplicationBootstrap {
