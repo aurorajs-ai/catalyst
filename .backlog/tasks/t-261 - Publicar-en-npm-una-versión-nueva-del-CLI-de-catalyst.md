@@ -1,9 +1,10 @@
 ---
 id: T-261
 title: Publicar en npm una versión nueva del CLI de catalyst
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-12 09:30'
+updated_date: '2026-10-20 18:08'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
