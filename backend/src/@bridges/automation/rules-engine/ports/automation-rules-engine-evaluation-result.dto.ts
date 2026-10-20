@@ -48,4 +48,9 @@ export interface AutomationRulesEngineEvaluationResult {
   entityType: string;
   itemId: string;
   rules: AutomationRulesEngineRuleResult[];
+  /**
+   * Id of the matched rule flagged to stop the evaluation, whose actions ran last: no later rule was
+   * evaluated or is reported. `null` when every active rule was evaluated.
+   */
+  stoppedAtRuleId: string | null;
 }

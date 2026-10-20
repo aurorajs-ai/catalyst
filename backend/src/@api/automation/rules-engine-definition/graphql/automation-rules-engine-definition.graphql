@@ -98,6 +98,11 @@ action in an action column.
 input AutomationSaveRulesEngineDefinitionRowInput {
   id: ID!
   isActive: GraphQLBoolean!
+  """
+  Whether a matching rule ends the evaluation after its actions. Required: the save replaces the
+  whole definition, so an omitted flag would silently clear it.
+  """
+  isStopsEvaluation: GraphQLBoolean!
   cells: [AutomationSaveRulesEngineDefinitionCellInput!]!
 }
 

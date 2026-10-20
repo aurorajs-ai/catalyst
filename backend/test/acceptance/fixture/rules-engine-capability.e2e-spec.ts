@@ -114,6 +114,8 @@ interface RuleSpec {
   /** Authoring order: definitions are placed by ascending value, then by call order. */
   priority: number;
   isActive?: boolean;
+  /** A matching rule flagged this way ends the evaluation after its actions. */
+  isStopsEvaluation?: boolean;
   entityType?: string;
   conditions?: { field: string; operator: string; value?: string; values?: string[] }[];
   actions?: { type: string; parameters?: Record<string, unknown>; sort?: number }[];
@@ -128,6 +130,7 @@ interface TableSpec {
   rows: {
     key: string;
     isActive?: boolean;
+    isStopsEvaluation?: boolean;
     /**
      * Condition column key → `value` (a string) or `values` (a list, for a `LIST` operator); action
      * column key → parameters. An absent key is an absent cell.
@@ -141,7 +144,7 @@ interface SavePayload {
   entityId: string;
   name: string;
   columns: Row[];
-  rows: { id: string; isActive: boolean; cells: Row[] }[];
+  rows: { id: string; isActive: boolean; isStopsEvaluation: boolean; cells: Row[] }[];
 }
 
 interface Table {
@@ -176,6 +179,7 @@ const SAVE_MUTATION = `
         id
         sort
         isActive
+        isStopsEvaluation
         cells {
           columnId
           value
@@ -493,6 +497,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       return {
         id: rowIds[row.key],
         isActive: row.isActive ?? true,
+        isStopsEvaluation: row.isStopsEvaluation ?? false,
         cells: Object.entries(row.cells).map(([key, content]) =>
           actionKeys.has(key)
             ? { columnId: columnIds[key], parameters: content }
@@ -603,7 +608,14 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         key: `action-${position}`,
         type: action.type,
       })),
-      rows: [{ key: 'row', isActive: spec.isActive, cells }],
+      rows: [
+        {
+          key: 'row',
+          isActive: spec.isActive,
+          isStopsEvaluation: spec.isStopsEvaluation,
+          cells,
+        },
+      ],
     });
 
     await saveOk(table.payload);
@@ -1672,6 +1684,41 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     });
   });
 
+  describe('the stop flag of a row', () => {
+    const readRuleByName = async (label: string) => {
+      const res = await restAs(token, 'post', '/automation/rules-engine-rules/get', {
+        query: { where: { name: { eq: ruleName(label) } } },
+      }).expect(200);
+
+      return res.body as { id: string; isStopsEvaluation: boolean; definitionRowId: string }[];
+    };
+
+    it('generates a rule that carries the flag of its row and follows a later edit of the row', async () => {
+      const flagged = await authorRule({ name: 'flag-on', priority: 1, isStopsEvaluation: true });
+      await authorRule({ name: 'flag-off', priority: 2 });
+
+      const [flaggedRule] = await readRuleByName('flag-on');
+      const [unflaggedRule] = await readRuleByName('flag-off');
+
+      expect(flaggedRule).toMatchObject({
+        definitionRowId: flagged.rowId,
+        isStopsEvaluation: true,
+      });
+      expect(unflaggedRule.isStopsEvaluation).toBe(false);
+
+      const saved = await saveOk({
+        ...flagged.payload,
+        rows: flagged.payload.rows.map((row) => ({ ...row, isStopsEvaluation: false })),
+      });
+
+      expect(saved.rows[0].isStopsEvaluation).toBe(false);
+
+      const [clearedRule] = await readRuleByName('flag-on');
+
+      expect(clearedRule).toMatchObject({ id: flaggedRule.id, isStopsEvaluation: false });
+    });
+  });
+
   describe('save-time guards', () => {
     const expectRejected = async (payload: SavePayload, key: string) => {
       const res = await saveAs(token, payload);
@@ -1851,6 +1898,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           {
             id: extra,
             isActive: true,
+            isStopsEvaluation: false,
             cells: [{ columnId: first.columnIds.count, parameters: null }],
           },
         ],
@@ -2224,6 +2272,39 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       expect(rest.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
       expect(rest.body.message).toContain(ROWS_PERMISSION);
       expect(await conditionValuesOf(table.payload.id)).toEqual(['a']);
+    });
+
+    it('rejects, with a 403 from the handler, an account holding only the structure permission that toggles the stop flag of a row', async () => {
+      const table = await saveTable(editableTable('structure-only-flag'));
+      const toggled: SavePayload = {
+        ...table.payload,
+        rows: table.payload.rows.map((row) => ({ ...row, isStopsEvaluation: true })),
+      };
+      const storedFlags = async () =>
+        rows(sql`SELECT r.is_stops_evaluation AS row_flag, u.is_stops_evaluation AS rule_flag
+          FROM automation_rules_engine_definition_row r
+          JOIN automation_rules_engine_rule u ON u.definition_row_id = r.id
+          WHERE r.definition_id = ${table.payload.id}`);
+
+      const rest = await restAs(
+        structureOnlyToken,
+        'post',
+        '/automation/rules-engine-definition/save',
+        toggled,
+      );
+      const graphqlRes = await saveAs(structureOnlyToken, toggled);
+
+      expect(rest.status).toBe(403);
+      expect(rest.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
+      expect(rest.body.message).toContain(ROWS_PERMISSION);
+      expect(originalErrorOf(graphqlRes.body)).toMatchObject({ statusCode: 403 });
+      expect(await storedFlags()).toEqual([{ row_flag: false, rule_flag: false }]);
+
+      // The rows permission is the one that owns the flag.
+      const accepted = await saveAs(rowsOnlyToken, toggled);
+
+      expect(accepted.body.errors).toBeUndefined();
+      expect(await storedFlags()).toEqual([{ row_flag: true, rule_flag: true }]);
     });
 
     it('lets an account holding only the structure permission rename a definition and create an empty one', async () => {
@@ -2647,6 +2728,59 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           1,
         );
         expect(ruleOf(result, 'b-first')).toMatchObject({ isMatched: false, actions: [] });
+        expect(await stateCodeOf(item.id)).toBe('READY');
+      });
+
+      it('ends the evaluation at a matching flagged rule, across definitions, and reports where', async () => {
+        const item = await newItem();
+        const matches = [{ field: 'CODE', operator: 'EQUALS', value: item.code }];
+        const stopper = await authorRule({
+          name: 'stopper',
+          priority: 10,
+          isStopsEvaluation: true,
+          conditions: matches,
+          actions: [{ type: 'FORWARD', parameters: { recipients: RECIPIENTS } }],
+        });
+        await authorRule({
+          name: 'after-stop',
+          priority: 20,
+          conditions: matches,
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+        });
+
+        const result = await evaluate(item);
+
+        expect(orderOf(result)).toEqual(['stopper']);
+        expect(ruleOf(result, 'stopper').actions[0]).toMatchObject({
+          actionTypeCode: 'FORWARD',
+          status: 'succeeded',
+        });
+        expect(ruleOf(result, 'after-stop')).toBeUndefined();
+        expect(result.stoppedAtRuleId).toBe((await rulesOfDefinition(stopper.definitionId))[0].id);
+        expect(await stateCodeOf(item.id)).toBe('RECEIVED');
+      });
+
+      it('runs the next definition when the flagged rule does not match', async () => {
+        const item = await newItem();
+        await authorRule({
+          name: 'stopper-no-match',
+          priority: 10,
+          isStopsEvaluation: true,
+          conditions: [{ field: 'CODE', operator: 'EQUALS', value: 'nope' }],
+          actions: [{ type: 'FAIL' }],
+        });
+        await authorRule({
+          name: 'second-definition',
+          priority: 20,
+          conditions: [{ field: 'CODE', operator: 'EQUALS', value: item.code }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+        });
+
+        const result = await evaluate(item);
+
+        expect(orderOf(result)).toEqual(['stopper-no-match', 'second-definition']);
+        expect(matchedLabels(result)).toEqual(['second-definition']);
+        expect(result.stoppedAtRuleId).toBeNull();
         expect(await stateCodeOf(item.id)).toBe('READY');
       });
 

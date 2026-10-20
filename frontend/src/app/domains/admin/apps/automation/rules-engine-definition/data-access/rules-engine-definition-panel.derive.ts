@@ -74,6 +74,8 @@ export interface DraftCell {
 export interface DraftRow {
   id: string;
   isActive: boolean;
+  /** A matching row with the flag on ends the evaluation: no row of later priority runs. */
+  isStopsEvaluation: boolean;
   /** By column id. A column with no key is an absent cell: "any value", or "no action". */
   cells: Record<string, DraftCell>;
 }
@@ -140,6 +142,7 @@ export function draftFromDefinition(definition: RulesEngineDefinitionSource): De
     rows: rows.map((row) => ({
       id: row.id,
       isActive: row.isActive,
+      isStopsEvaluation: row.isStopsEvaluation,
       cells: Object.fromEntries(
         compact(row.cells).map((cell) => [
           cell.columnId,
@@ -187,6 +190,7 @@ export function draftToSavePayload(
     rows: draft.rows.map((row): SaveRow => ({
       id: row.id,
       isActive: row.isActive,
+      isStopsEvaluation: row.isStopsEvaluation,
       // Column order, and only columns that still exist: the server rejects a cell of a stranger.
       cells: columns.flatMap((column): SaveRow['cells'] => {
         const cell = row.cells[column.id];
@@ -241,7 +245,7 @@ function isRowChanged(
   sent: SaveRow,
   survivingColumnIds: readonly string[],
 ): boolean {
-  if (stored.isActive !== sent.isActive) {
+  if (stored.isActive !== sent.isActive || stored.isStopsEvaluation !== sent.isStopsEvaluation) {
     return true;
   }
 
