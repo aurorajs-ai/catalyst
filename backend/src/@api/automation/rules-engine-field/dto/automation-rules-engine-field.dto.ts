@@ -39,7 +39,7 @@ export class AutomationRulesEngineFieldDto {
   @ApiProperty({
     type: String,
     description:
-      "Machine identifier of the field, unique within its entity. Declared by the consumer's registration, where it is bound to its resolver, and referenced by the conditions of the rules, so it is fixed at creation (createOnly) and never edited from the admin screens.",
+      "Machine identifier of the field, unique within its entity, up to 128 characters so a consumer may build codes from a prefix plus a 64-character identifier. Declared by the consumer's registration, where it is bound to its resolver, and referenced by the conditions of the rules, so it is fixed at creation (createOnly) and never edited from the admin screens.",
   })
   code: string;
 
