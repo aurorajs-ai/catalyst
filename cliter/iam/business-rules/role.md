@@ -204,7 +204,7 @@ cookie sidebar_state (7 dias) <- solo la escribe el propio servicio de la barra
 | Estado     | `active`                                                                    |
 | Severidad  | `blocking`                                                                  |
 | Origen     | retro-documentada (T-206)                                                   |
-| Trigger en | iam/role, iam/permission                                                    |
+| Trigger en | iam/role, iam/permission, iam/permission-role                               |
 | Efecto en  | iam/account — `dPermissions` que recibe cada cuenta al emitir su token      |
 
 ### Enunciado
@@ -221,6 +221,9 @@ Qué concede cada vínculo:
   corresponde a ningún permiso se rechaza, aunque no conceda nada hoy: la tabla pivote no tiene
   clave foránea y los ids de permiso son UUID deterministas, así que el vínculo se activaría cuando
   se siembre ese permiso.
+- **Permiso en un rol por la mutación del pivote** (`permissionId` de cada fila de
+  `iamCreatePermissionsRoles`): ese permiso. Cada fila insertada es una adición, así que no hay
+  delta que calcular; las reglas del id desconocido y de `iam.sudo` son las mismas.
 - **Cuenta en un rol** (`accountIds` al actualizar un rol): todos los permisos **resultantes** del
   rol, es decir, los `permissionIds` del payload si vienen, o los actuales si no. Al crear un rol,
   los permisos resultantes son exactamente sus `permissionIds`, así que la guarda de permisos ya
@@ -254,6 +257,10 @@ Qué concede cada vínculo:
 | 20 | actualizar permiso          | cambia el nombre                               | no (el nombre nuevo)             | no   | rechazo `iam.error.insufficientPermissionGrant` |
 | 21 | actualizar permiso          | reenvía el mismo nombre                        | —                                | no   | se actualiza (no es un cambio de nombre)   |
 | 22 | crear o actualizar permiso  | cualquier rol o nombre                         | —                                | sí   | se acepta                                  |
+| 23 | crear vínculo permiso-rol   | un permiso                                     | no                               | no   | rechazo `iam.error.insufficientRolePermissions`, no se escribe ninguna fila |
+| 24 | crear vínculo permiso-rol   | un permiso                                     | sí                               | no   | se crea                                    |
+| 25 | crear vínculo permiso-rol   | un id que no es ningún permiso                 | —                                | no   | rechazo `iam.error.insufficientRolePermissions` |
+| 26 | crear vínculo permiso-rol   | cualquier permiso                              | —                                | sí   | se crea sin consultar permisos             |
 
 ### Asunciones a verificar
 
@@ -277,9 +284,11 @@ Qué concede cada vínculo:
   roles añadidos a un permiso nuevo.
 - `backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts:46-74`
   — roles añadidos o cambio de nombre de un permiso.
-- `backend/src/@api/iam/{role,permission}/resolvers/` — pasan `@CurrentAccount()` a los cuatro
-  manejadores; el REST de `iam/role` y `iam/permission` está retirado, así que GraphQL es el único
-  transporte.
+- `backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.ts:39-62`
+  — permisos añadidos a un rol por la mutación del pivote, con rechazo de ids desconocidos.
+- `backend/src/@api/iam/{role,permission,permission-role}/resolvers/` — pasan `@CurrentAccount()` a
+  los cinco manejadores; el REST de `iam/role` y `iam/permission` está retirado y `iam/permission-role`
+  no tiene REST, así que GraphQL es el único transporte.
 
 ### Tests
 
@@ -289,6 +298,8 @@ Qué concede cada vínculo:
   casos 15-17 y 22.
 - `backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.spec.ts` —
   casos 18-22.
+- `backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.spec.ts`
+  — casos 23-26.
 
 ### Reglas relacionadas
 
