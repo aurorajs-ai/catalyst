@@ -284,9 +284,11 @@ Qué concede cada vínculo:
   roles añadidos a un permiso nuevo.
 - `backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts:46-74`
   — roles añadidos o cambio de nombre de un permiso.
-- `backend/src/@api/iam/{role,permission}/resolvers/` — pasan `@CurrentAccount()` a los cuatro
-  manejadores; el REST de `iam/role` y `iam/permission` está retirado, así que GraphQL es el único
-  transporte.
+- `backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.ts:39-62`
+  — permisos añadidos a un rol por la mutación del pivote, con rechazo de ids desconocidos.
+- `backend/src/@api/iam/{role,permission,permission-role}/resolvers/` — pasan `@CurrentAccount()` a
+  los cinco manejadores; el REST de `iam/role` y `iam/permission` está retirado y `iam/permission-role`
+  no tiene REST, así que GraphQL es el único transporte.
 
 ### Tests
 
@@ -296,6 +298,8 @@ Qué concede cada vínculo:
   casos 15-17 y 22.
 - `backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.spec.ts` —
   casos 18-22.
+- `backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.spec.ts`
+  — casos 23-26.
 
 ### Reglas relacionadas
 
