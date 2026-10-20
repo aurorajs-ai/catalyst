@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-20 08:00'
+updated_date: '2026-10-20 09:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -48,13 +48,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 El registro del motor publica un campo calculado de discrepancia por cada campo del diccionario (por ejemplo DISCREPANCY_LINE_CF_locator), generado desde el diccionario sin escribirlo a mano, con tests
-- [x] #2 Los campos personalizados de línea se publican en el motor en la forma «alguna línea…», igual que su discrepancia, con tests
-- [x] #3 Un campo nuevo del diccionario aparece en el motor sin cambiar código
-- [x] #4 Sin una regla para un campo, su discrepancia no cambia el estado de la factura; con la regla DISCREPANCY_<campo> EXISTS → MOVE_TO_STATE IN_REVIEW, la factura pasa a revisión, con tests
-- [x] #5 La discrepancia de un campo solo cuenta en la primera evaluación después del paso 2; en las re-evaluaciones posteriores (guardado manual, transición manual IN_REVIEW → EXTRACTED) vale null, y un reproceso con un paso 2 nuevo la vuelve a levantar, con tests
-- [x] #6 El detalle de una factura en IN_REVIEW muestra el botón «Aprobar y reprocesar», que ejecuta la transición manual IN_REVIEW → EXTRACTED; esa acción cuenta como revisión de todas las discrepancias
-- [x] #7 El código de un campo del motor (rules-engine-field.code) admite 128 caracteres, con su migración, y los códigos de los campos personalizados usan la clave tal cual (CF_<clave>, LINE_CF_<clave>, DISCREPANCY_CF_<clave>, DISCREPANCY_LINE_CF_<clave>), sin normalizarla
+- [ ] #1 El registro del motor publica un campo calculado de discrepancia por cada campo del diccionario (por ejemplo DISCREPANCY_LINE_CF_locator), generado desde el diccionario sin escribirlo a mano, con tests
+- [ ] #2 Los campos personalizados de línea se publican en el motor en la forma «alguna línea…», igual que su discrepancia, con tests
+- [ ] #3 Un campo nuevo del diccionario aparece en el motor sin cambiar código
+- [ ] #4 La discrepancia es un dato sí/no (OPTIONS Yes=true / No=false); en un campo de línea, un valor por línea. Sin una regla para un campo, su discrepancia no cambia el estado de la factura; con la regla DISCREPANCY_<campo> EQUALS true → MOVE_TO_STATE IN_REVIEW, la factura pasa a revisión, con tests
+- [ ] #5 La discrepancia de un campo solo cuenta en la primera evaluación después del paso 2; en las re-evaluaciones posteriores (guardado manual, transición manual IN_REVIEW → EXTRACTED) vale false (en línea, false en cada línea), y un reproceso con un paso 2 nuevo la vuelve a levantar, con tests
+- [ ] #6 El detalle de una factura en IN_REVIEW muestra el botón «Aprobar y reprocesar», que ejecuta la transición manual IN_REVIEW → EXTRACTED; esa acción cuenta como revisión de todas las discrepancias
+- [ ] #7 El código de un campo del motor (rules-engine-field.code) admite 128 caracteres, con su migración, y los códigos de los campos personalizados usan la clave tal cual (CF_<clave>, LINE_CF_<clave>, DISCREPANCY_CF_<clave>, DISCREPANCY_LINE_CF_<clave>), sin normalizarla
 <!-- AC:END -->
 
 ## Definition of Done
@@ -99,5 +99,10 @@ Aparcada en To Do el 2026-10-19 tras la exploración: depende de T-293 (campos d
 created: 2026-10-20 06:57
 ---
 Retomada el 2026-10-20: T-293 está en Done (PR #484).
+---
+
+created: 2026-10-20 09:49
+---
+Criterios #4 y #5 reescritos con el propietario el 2026-10-20: la discrepancia pasa a ser un dato sí/no honesto (OPTIONS Yes/No, regla EQUALS true) y, en línea, un valor por línea evaluado de forma aislada; fuera de la primera evaluación vale false. Motivo: EXISTS sobre true/null era un truco. El tipo BOOLEAN del motor y la marca «parar aquí» por regla van en T-298 y T-299.
 ---
 <!-- COMMENTS:END -->
