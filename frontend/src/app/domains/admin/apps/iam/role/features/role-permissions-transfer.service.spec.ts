@@ -40,20 +40,40 @@ describe('RolePermissionsTransfer.importPermissions', () => {
   let current: string[];
   let existing: string[];
   let insertError: Error | null;
+  let readError: Error | null;
+  let existenceError: Error | null;
+
+  // Mimics Apollo: a GraphQL error rejects only under errorPolicy 'none'; the app default 'all'
+  // resolves with `data: undefined`, which the shared fetchers would turn into an empty result.
+  function failed(error: Error, errorPolicy: string | undefined) {
+    return errorPolicy === 'none' ? throwError(() => error) : of({ data: undefined, error });
+  }
 
   function setup() {
     const apollo = {
-      query: vi.fn(({ query, variables }: { query: unknown; variables: any }) => {
-        if (query === getQuery) {
-          return of({ data: { objects: current.map((permissionId) => ({ permissionId })) } });
-        }
-        if (query === paginationQuery) {
-          const asked: string[] = variables.query.where.id.in;
-          const rows = existing.filter((id) => asked.includes(id)).map((id) => ({ id }));
-          return of({ data: { pagination: { total: rows.length, count: rows.length, rows } } });
-        }
-        throw new Error('unexpected query');
-      }),
+      query: vi.fn(
+        ({
+          query,
+          variables,
+          errorPolicy,
+        }: {
+          query: unknown;
+          variables: any;
+          errorPolicy?: string;
+        }) => {
+          if (query === getQuery) {
+            if (readError) return failed(readError, errorPolicy);
+            return of({ data: { objects: current.map((permissionId) => ({ permissionId })) } });
+          }
+          if (query === paginationQuery) {
+            if (existenceError) return failed(existenceError, errorPolicy);
+            const asked: string[] = variables.query.where.id.in;
+            const rows = existing.filter((id) => asked.includes(id)).map((id) => ({ id }));
+            return of({ data: { pagination: { total: rows.length, count: rows.length, rows } } });
+          }
+          throw new Error('unexpected query');
+        },
+      ),
       mutate: vi.fn(({ mutation, variables }: { mutation: unknown; variables: any }) => {
         if (mutation === insertMutation) {
           calls.push({ op: 'insert', args: variables });
@@ -75,6 +95,8 @@ describe('RolePermissionsTransfer.importPermissions', () => {
     current = [P1, P2];
     existing = [P2, P3, P4];
     insertError = null;
+    readError = null;
+    existenceError = null;
   });
 
   it('inserts the missing pairs first and deletes the surplus ones afterwards', async () => {
@@ -117,6 +139,25 @@ describe('RolePermissionsTransfer.importPermissions', () => {
     expect(calls).toEqual([]);
   });
 
+  it('rejects without mutating when the current permissions cannot be read', async () => {
+    readError = new Error('read failed');
+
+    await expect(setup().importPermissions(ROLE_ID, [P3])).rejects.toThrow('read failed');
+
+    // a failed read must not be mistaken for "the role has no permissions"
+    expect(calls).toEqual([]);
+  });
+
+  it('rejects with the GraphQL error, not NoKnownPermissionsError, when the existence check fails', async () => {
+    existenceError = new Error('paginate failed');
+
+    const outcome = setup().importPermissions(ROLE_ID, [P3]);
+
+    await expect(outcome).rejects.toThrow('paginate failed');
+    await expect(outcome).rejects.not.toBeInstanceOf(NoKnownPermissionsError);
+    expect(calls).toEqual([]);
+  });
+
   it('sends no request when the role already has exactly those permissions', async () => {
     existing = [P1, P2];
 
@@ -128,6 +169,19 @@ describe('RolePermissionsTransfer.importPermissions', () => {
 });
 
 describe('RolePermissionsTransfer.readPermissionIds', () => {
+  it('rejects instead of returning an empty list when the read fails', async () => {
+    const query = vi.fn(({ errorPolicy }: { errorPolicy?: string }) =>
+      errorPolicy === 'none'
+        ? throwError(() => new Error('read failed'))
+        : of({ data: undefined, error: new Error('read failed') }),
+    );
+    TestBed.configureTestingModule({ providers: [{ provide: Apollo, useValue: { query } }] });
+
+    await expect(
+      TestBed.inject(RolePermissionsTransfer).readPermissionIds(ROLE_ID),
+    ).rejects.toThrow('read failed');
+  });
+
   it('returns the permission ids linked to the role', async () => {
     const query = vi.fn(() =>
       of({ data: { objects: [{ permissionId: P1 }, { permissionId: P2 }] } }),

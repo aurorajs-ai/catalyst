@@ -120,7 +120,7 @@ import {
       <au-table-pagination [table]="paginated.table" />
 
       <!-- Delete confirmation dialog -->
-      <hlm-alert-dialog>
+      <hlm-alert-dialog #deleteDialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.role.Role') }}</h2>
@@ -186,7 +186,7 @@ export default class RoleListComponent {
   private readonly permissionsTransfer = inject(RolePermissionsTransfer);
 
   // widgets
-  private readonly deleteDialog = viewChild(HlmAlertDialog);
+  private readonly deleteDialog = viewChild<HlmAlertDialog>('deleteDialog');
   private readonly importDialog = viewChild<HlmAlertDialog>('importDialog');
 
   // layout
@@ -280,12 +280,38 @@ export default class RoleListComponent {
   }
 
   async onCopyPermissions(role: IamRole) {
+    let count = 0;
+    let readFailed = false;
+    let roleIsEmpty = false;
+
+    // clipboard.write() must run synchronously in the click handler: after an awaited round-trip
+    // the transient user activation is gone and Safari rejects. The blob is a promise resolved
+    // once the read completes.
+    const blob = this.permissionsTransfer.readPermissionIds(role.id).then(
+      (ids) => {
+        if (ids.length === 0) {
+          roleIsEmpty = true;
+          throw new Error('The role has no permissions to copy');
+        }
+        count = ids.length;
+        return new Blob([JSON.stringify(ids)], { type: 'text/plain' });
+      },
+      (error: unknown) => {
+        readFailed = true;
+        throw error;
+      },
+    );
+
     try {
-      const ids = await this.permissionsTransfer.readPermissionIds(role.id);
-      await navigator.clipboard.writeText(JSON.stringify(ids));
-      toast.success(this.transloco.translate('iam.role.PermissionsCopied', { count: ids.length }));
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+      toast.success(this.transloco.translate('iam.role.PermissionsCopied', { count }));
     } catch {
-      // read errors are displayed by GRAPHQL_ERROR_HANDLER; a denied clipboard has no extra UI
+      if (roleIsEmpty) {
+        toast.error(this.transloco.translate('iam.role.RoleHasNoPermissionsToCopy'));
+      } else if (!readFailed) {
+        // read errors are displayed by GRAPHQL_ERROR_HANDLER
+        toast.error(this.transloco.translate('iam.role.PermissionsCopyFailed'));
+      }
     }
   }
 

@@ -1,7 +1,8 @@
 import { EnvironmentInjector, inject, runInInjectionContext, Service } from '@angular/core';
-import { mutateDelete, mutateInsert, queryGet, queryPaginate } from '@aurora';
+import { mutateDelete, mutateInsert } from '@aurora';
+import { Apollo } from 'apollo-angular';
 import type { DocumentNode } from 'graphql';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, map } from 'rxjs';
 import { deleteMutation, getQuery, insertMutation } from '../../permission-role/data-access';
 import { paginationQuery } from '../../permission/data-access';
 
@@ -35,17 +36,24 @@ export function parsePermissionIds(text: string): string[] | null {
 @Service()
 export class RolePermissionsTransfer {
   private readonly injector = inject(EnvironmentInjector);
+  private readonly apollo = inject(Apollo);
 
-  // the fetchers call inject() when invoked, so they need an injection context
+  // the mutation fetchers call inject() when invoked, so they need an injection context
   private run<T>(fn: () => T): T {
     return runInInjectionContext(this.injector, fn);
   }
 
   async readPermissionIds(roleId: string): Promise<string[]> {
+    // errorPolicy 'none' makes a GraphQL error reject; the app default ('all') would resolve
+    // without data and a failed read would look like "the role has no permissions".
     const links = await lastValueFrom(
-      this.run(() =>
-        queryGet(getQuery, 'objects', { query: { where: { roleId: { eq: roleId } } } }),
-      ),
+      this.apollo
+        .query({
+          query: getQuery,
+          variables: { query: { where: { roleId: { eq: roleId } } } },
+          errorPolicy: 'none',
+        })
+        .pipe(map((result) => result.data?.objects ?? [])),
     );
     return links.flatMap((link) => (link ? [link.permissionId] : []));
   }
@@ -61,14 +69,19 @@ export class RolePermissionsTransfer {
     const current = await this.readPermissionIds(roleId);
 
     // An id unknown in this environment would fail the whole insert on the pivot foreign key.
+    // errorPolicy 'none' for the same reason as readPermissionIds: a failed check must not
+    // look like "none of the ids exist".
     const page = await lastValueFrom(
-      this.run(() =>
-        queryPaginate<{ id: string }>(paginationQuery, 'pagination', {
+      this.apollo.query({
+        query: paginationQuery,
+        variables: {
           query: { where: { id: { in: incomingIds } }, limit: incomingIds.length },
-        }),
-      ),
+        },
+        errorPolicy: 'none',
+      }),
     );
-    const known = new Set(page.rows.map((row) => row.id));
+    const rows = page.data?.pagination?.rows ?? [];
+    const known = new Set(rows.map((row) => row.id));
     const incoming = incomingIds.filter((id) => known.has(id));
     const missing = incomingIds.length - incoming.length;
 
