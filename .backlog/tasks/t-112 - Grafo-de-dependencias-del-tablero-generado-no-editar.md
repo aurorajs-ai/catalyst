@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 15:09'
+updated_date: '2026-10-20 15:16'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse
-  T-161 [In Progress] - Validar pronto el volumen: colas, listado y archivado
+  T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario
@@ -44,7 +44,7 @@ LISTAS — sin dependencias abiertas
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
-  T-295 [To Do] - Copiar e importar los permisos de un rol por el portapapeles
+  T-295 [In Progress] - Copiar e importar los permisos de un rol por el portapapeles
   T-299 [In Progress] - Añadir a cada regla del motor la marca «parar aquí» para que no se evalúen las reglas siguientes
   T-301 [In Progress] - Las reglas de negocio viajan con su paquete y el andamiaje deja de llevar el índice de catalyst
 EN ESPERA
