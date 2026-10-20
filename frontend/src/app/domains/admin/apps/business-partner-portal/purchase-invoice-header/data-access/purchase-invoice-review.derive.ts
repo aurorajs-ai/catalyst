@@ -83,6 +83,7 @@ export interface PurchaseInvoiceReviewModel {
   legalEntityId: string | null;
   businessPartnerId: string | null;
   supplierInvoiceNumber: string;
+  originalSupplierInvoiceNumber: string;
   invoiceDate: string | null;
   registrationDate: string | null;
   dueDate: string | null;
@@ -215,6 +216,7 @@ export function buildReviewModel(
     legalEntityId: invoice.legalEntityId ?? null,
     businessPartnerId: invoice.businessPartnerId ?? null,
     supplierInvoiceNumber: invoice.supplierInvoiceNumber ?? '',
+    originalSupplierInvoiceNumber: invoice.originalSupplierInvoiceNumber ?? '',
     invoiceDate: invoice.invoiceDate ?? null,
     registrationDate: invoice.registrationDate ?? null,
     dueDate: invoice.dueDate ?? null,
@@ -298,6 +300,7 @@ export function toSavePayload(
     legalEntityId: model.legalEntityId,
     businessPartnerId: model.businessPartnerId,
     supplierInvoiceNumber: blankToNull(model.supplierInvoiceNumber),
+    originalSupplierInvoiceNumber: blankToNull(model.originalSupplierInvoiceNumber),
     invoiceDate: model.invoiceDate,
     registrationDate: model.registrationDate,
     dueDate: model.dueDate,

@@ -36,6 +36,12 @@ const INVOICE_FIELDS: ReadField<Invoice>[] = [
     read: (invoice) => invoice.supplierInvoiceNumber,
   },
   {
+    code: 'ORIGINAL_SUPPLIER_INVOICE_NUMBER',
+    label: 'Original invoice number (credit note)',
+    valueType: 'TEXT',
+    read: (invoice) => invoice.originalSupplierInvoiceNumber,
+  },
+  {
     code: 'SUPPLIER_TIN',
     label: 'Supplier tax id (invoice)',
     valueType: 'TEXT',

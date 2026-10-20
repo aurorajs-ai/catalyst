@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:e7fa1ae428d590c2cc49fc414a214264a6cb0958",
+      "integrity": "sha1:d7a9f3392e4051654aaa3e55595e34b94c0b3bd7",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/purchase-invoice-header.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-header.detail-config.ts"
     },
     {
-      "integrity": "sha1:7323852d953ae347a2bf4c643cf69d81bf2d203a",
+      "integrity": "sha1:a7f6a02c5dc009dd3f5b8134310e69cc87a739c0",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-header.graphql.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.ts"
     },
     {
-      "integrity": "sha1:62b4795553d37b08db4252139d2afb029357fd33",
+      "integrity": "sha1:ee3f1d0d5026ba44c4068c4891a4a756c64000d2",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.ts"
     },
     {

@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/extraction-field
-last_updated: 2026-10-16
+last_updated: 2026-10-20
 keywords:
   - extraction field dictionary
   - diccionario de extraccion
@@ -47,13 +47,13 @@ paths:
 
 ### Enunciado
 
-El diccionario de extraccion contiene los campos `FIXED` sembrados (16 de cabecera y 4 de linea) y, ademas, exactamente un registro `CUSTOM` por cada definicion activa de campo personalizado de la cabecera o de la linea de la factura de compra, con el `code` igual a la `key` de la definicion. Cada registro se identifica por `(scope, origin, code)`: un mismo `code` puede aparecer una vez por `scope` y `origin`, nunca dos veces con los tres iguales.
+El diccionario de extraccion contiene los campos `FIXED` sembrados (17 de cabecera y 4 de linea) y, ademas, exactamente un registro `CUSTOM` por cada definicion activa de campo personalizado de la cabecera o de la linea de la factura de compra, con el `code` igual a la `key` de la definicion. Cada registro se identifica por `(scope, origin, code)`: un mismo `code` puede aparecer una vez por `scope` y `origin`, nunca dos veces con los tres iguales.
 
 ### Casos exhaustivos
 
 | #   | Contenido del origen                                                    | Registros en el diccionario                                        | Resultado |
 | --- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | --------- |
-| 1   | Campo de factura que la extraccion lee del documento (16 cabecera, 4 linea) | Un registro `FIXED` con el nombre persistido del campo como `code` | Presente tras la siembra |
+| 1   | Campo de factura que la extraccion lee del documento (17 cabecera, 4 linea) | Un registro `FIXED` con el nombre persistido del campo como `code` | Presente tras la siembra |
 | 2   | Valor que el pipeline calcula, resuelve o fija (`discountAmount`, `paidAmount`, `legalEntityId`, `positionNumber`, `discountPercent`, `subtotal` de linea) | Ninguno | Ausente: el documento no tiene nada que leer |
 | 3   | Definicion activa cuyo grupo aplica a la cabecera                       | Un registro `CUSTOM`, `scope` `HEADER`, `code` = `key`             | Presente |
 | 4   | Definicion activa cuyo grupo aplica a la linea                          | Un registro `CUSTOM`, `scope` `LINE`, `code` = `key`               | Presente |
@@ -67,7 +67,7 @@ El diccionario de extraccion contiene los campos `FIXED` sembrados (16 de cabece
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.ts:47` — lista literal de los 20 registros `FIXED` (16 cabecera, 4 linea), con `origin` `FIXED` y `context` nulo; deja fuera los valores que el pipeline calcula.
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.ts:47` — lista literal de los 21 registros `FIXED` (17 cabecera, 4 linea), con `origin` `FIXED` y `context` nulo; deja fuera los valores que el pipeline calcula.
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:64` — lee las definiciones activas de cabecera y linea mediante el puerto `IToolsCustomFieldDefinitionReader`.
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:68` — construye el conjunto deseado de filas `CUSTOM` con clave `scope:key`: una fila por `scope` en que la definicion esta activa.
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:84` — lee solo las filas `origin = CUSTOM`, de modo que las `FIXED` quedan fuera de la comparacion.
@@ -76,7 +76,7 @@ El diccionario de extraccion contiene los campos `FIXED` sembrados (16 de cabece
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.spec.ts:'has exactly the 16 HEADER codes the mapping reads from the document'`
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.spec.ts:'has exactly the 17 HEADER codes the mapping reads from the document'`
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.spec.ts:'has exactly the 4 LINE codes the mapping reads from the document'`
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.spec.ts:'leaves out the values the pipeline computes or resolves'`
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.spec.ts:'has FIXED origin and a null context on every row'`
@@ -160,14 +160,14 @@ Al arrancar la aplicacion y ante cada evento de creacion, actualizacion o borrad
 
 ### Enunciado
 
-En el arranque, el sistema siembra los 20 campos `FIXED` solo si el diccionario no contiene ninguna fila `FIXED`; la presencia de filas `CUSTOM` no suprime la siembra. La siembra escribe las 20 filas en una sola transaccion, y a partir de ella la instalacion es duena de los datos: un arranque posterior no escribe nada y el `context` editado nunca se sobrescribe.
+En el arranque, el sistema siembra los 21 campos `FIXED` solo si el diccionario no contiene ninguna fila `FIXED`; la presencia de filas `CUSTOM` no suprime la siembra. La siembra escribe las 21 filas en una sola transaccion, y a partir de ella la instalacion es duena de los datos: un arranque posterior no escribe nada y el `context` editado nunca se sobrescribe.
 
 ### Casos exhaustivos
 
 | #   | Filas existentes al arrancar                                            | Resultado |
 | --- | ----------------------------------------------------------------------- | --------- |
-| 1   | Ninguna                                                                 | Se siembran las 20 filas `FIXED` con `context` nulo |
-| 2   | Solo filas `CUSTOM` (la reconciliacion corre en paralelo en el mismo arranque y puede crearlas antes) | Se siembran las 20 filas `FIXED`: la puerta lee solo `origin = FIXED` |
+| 1   | Ninguna                                                                 | Se siembran las 21 filas `FIXED` con `context` nulo |
+| 2   | Solo filas `CUSTOM` (la reconciliacion corre en paralelo en el mismo arranque y puede crearlas antes) | Se siembran las 21 filas `FIXED`: la puerta lee solo `origin = FIXED` |
 | 3   | Al menos una fila `FIXED`                                               | No escribe nada, no abre transaccion y registra que ya estaba sembrado |
 | 4   | Filas `FIXED` con `context` editado desde el panel                      | No se sobrescribe: no hay siembra |
 | 5   | Fallo al escribir durante la siembra                                    | El error sale de `onApplicationBootstrap`, el arranque falla y la transaccion se revierte: no queda ninguna fila `FIXED` y el siguiente arranque reintenta limpio |
@@ -178,14 +178,14 @@ En el arranque, el sistema siembra los 20 campos `FIXED` solo si el diccionario 
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.ts:42` — `onApplicationBootstrap` decide si siembra.
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.ts:43` — puerta: lee con `origin = FIXED` y `limit: 1`, sin mirar las filas `CUSTOM`.
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.ts:48` — si existe una fila `FIXED`, registra y sale sin escribir.
-- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.ts:55` — escribe las 20 filas con un unico `createBatch` dentro de una unica transaccion; un fallo se propaga y falla el arranque.
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.ts:55` — escribe las 21 filas con un unico `createBatch` dentro de una unica transaccion; un fallo se propaga y falla el arranque.
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.ts:47` — datos de la siembra con ids literales (uuidv5 de `scope` y `code`).
 
 ### Tests
 
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.spec.ts:'gates on a FIXED row only, so CUSTOM rows alone never skip the seed'`
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.spec.ts:'writes nothing and never opens a transaction when a FIXED row exists'`
-- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.spec.ts:'writes the 20 rows in ONE createBatch inside ONE transaction'`
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.spec.ts:'writes the 21 rows in ONE createBatch inside ONE transaction'`
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.spec.ts:'lets a write failure escape onApplicationBootstrap(), so the boot fails and Drizzle rolls back'`
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.spec.ts:'recomputes every literal id from its scope and code (uuidv5, not copied) and keeps them unique'`
 

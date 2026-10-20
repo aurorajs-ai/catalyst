@@ -778,9 +778,9 @@ in the trace.
 
 #### Scenario: Every dictionary field has its discrepancy
 
-- **WHEN** the application boots with the 20 seeded FIXED fields, one active header definition
+- **WHEN** the application boots with the 21 seeded FIXED fields, one active header definition
   `agencyCode` and one active line definition `locator`
-- **THEN** the business entity declares 22 discrepancy fields, among them
+- **THEN** the business entity declares 23 discrepancy fields, among them
   `DISCREPANCY_SUPPLIER_INVOICE_NUMBER`, `DISCREPANCY_LINE_QUANTITY`, `DISCREPANCY_CF_agencyCode` and
   `DISCREPANCY_LINE_CF_locator`, all of them `BOOLEAN` fields without options, the line ones (`DISCREPANCY_LINE_QUANTITY`, `DISCREPANCY_LINE_CF_locator`) declared as line fields
 

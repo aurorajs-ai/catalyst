@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-20T12:51:46.352Z",
+  "generatedAt": "2026-10-20T14:27:12.512Z",
   "totalFiles": 36,
   "totalRules": 259,
   "activeRules": 196,
@@ -1556,7 +1556,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-16"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-EXTRACTION-FIELD-002": {
       "id": "BR-BPP-EXTRACTION-FIELD-002",
@@ -1592,7 +1592,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-16"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-EXTRACTION-FIELD-003": {
       "id": "BR-BPP-EXTRACTION-FIELD-003",
@@ -1628,7 +1628,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-16"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-EXTRACTION-FIELD-004": {
       "id": "BR-BPP-EXTRACTION-FIELD-004",
@@ -1664,7 +1664,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-16"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-LEGAL-ENTITY-001": {
       "id": "BR-BPP-LEGAL-ENTITY-001",

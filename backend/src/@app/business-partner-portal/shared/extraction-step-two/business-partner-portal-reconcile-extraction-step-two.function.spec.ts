@@ -142,6 +142,32 @@ describe('businessPartnerPortalReconcileExtractionStepTwo', () => {
       ]);
     });
 
+    it('FILLS the original invoice number of a credit note, which step 1 never reads', () => {
+      const result = reconcile({
+        requestedFields: [headerFixed('originalSupplierInvoiceNumber')],
+        answer: headerAnswer('originalSupplierInvoiceNumber', ' F-2026/0007 '),
+      });
+
+      expect(result.writes.header.fixed).toEqual({ originalSupplierInvoiceNumber: 'F-2026/0007' });
+      expect(result.entries[0]).toMatchObject({
+        code: 'originalSupplierInvoiceNumber',
+        stepOneValue: null,
+        stepTwoValue: 'F-2026/0007',
+        outcome: 'REPLACED',
+        isDiscrepant: false,
+      });
+    });
+
+    it('does not write an original invoice number longer than its 64-character column', () => {
+      const result = reconcile({
+        requestedFields: [headerFixed('originalSupplierInvoiceNumber')],
+        answer: headerAnswer('originalSupplierInvoiceNumber', 'F'.repeat(65)),
+      });
+
+      expect(result.writes.header.fixed).toEqual({});
+      expect(result.entries[0]).toMatchObject({ outcome: 'NOT_FOUND' });
+    });
+
     it('KEEPS a human correction: the current value differs from what step 1 extracted', () => {
       const result = reconcile({
         requestedFields: [headerFixed('supplierInvoiceNumber')],
