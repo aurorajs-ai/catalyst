@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 14:13'
+updated_date: '2026-10-20 14:40'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,6 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
+  T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse
   T-161 [In Progress] - Validar pronto el volumen: colas, listado y archivado
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
@@ -43,16 +44,14 @@ LISTAS — sin dependencias abiertas
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
-  T-281 [In Progress] - Guardar en la factura de compra el número de la factura original que rectifica un abono
   T-295 [To Do] - Copiar e importar los permisos de un rol por el portapapeles
   T-299 [In Progress] - Añadir a cada regla del motor la marca «parar aquí» para que no se evalúen las reglas siguientes
 EN ESPERA
-  T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse  espera a: T-281
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
+  T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas  espera a: T-299
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
-  T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-159, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
