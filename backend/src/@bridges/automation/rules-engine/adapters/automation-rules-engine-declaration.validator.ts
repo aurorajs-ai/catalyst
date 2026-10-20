@@ -17,9 +17,11 @@ const VALUE_TYPES: readonly AutomationRulesEngineValueType[] = [
   'BOOLEAN',
 ];
 
-// Explicit, not `...VALUE_TYPES`: BOOLEAN is a field type only and must fail as a parameter type.
+// Explicit, not `...VALUE_TYPES`: BOOLEAN is a field type only and must fail as a parameter type,
+// while MULTILINE_TEXT is a parameter type only and must fail as a field type.
 const PARAMETER_TYPES: readonly AutomationRulesEngineParameterType[] = [
   'TEXT',
+  'MULTILINE_TEXT',
   'NUMBER',
   'OPTIONS',
   'REFERENCE',

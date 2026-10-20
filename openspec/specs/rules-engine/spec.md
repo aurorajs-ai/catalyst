@@ -376,8 +376,10 @@ Every field declaration SHALL carry a value type: `TEXT`, `NUMBER`, `OPTIONS`, `
 `BOOLEAN`, and MAY carry `isLine` (default `false`; see "Line fields are evaluated per position"). A
 `BOOLEAN` field's resolver SHALL return `true`, `false` or `null` when the item has no value; a
 `BOOLEAN` line field returns one of those per position. Every action declaration MAY carry parameters,
-each with a code unique within the action, a label, a type (`TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE`
-or `EMAIL_LIST`) and a required flag; `BOOLEAN` SHALL NOT be a parameter type. A field or parameter of
+each with a code unique within the action, a label, a type (`TEXT`, `MULTILINE_TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE`
+or `EMAIL_LIST`) and a required flag; `BOOLEAN` SHALL NOT be a parameter type. A `MULTILINE_TEXT`
+parameter is a text whose line breaks are part of the value; `MULTILINE_TEXT` SHALL be a parameter
+type only and SHALL NOT be a field value type. A field or parameter of
 type `OPTIONS` or `REFERENCE` SHALL declare an options resolver that returns `{ code, label }` pairs
 for a search text or for a list of codes; any other type, `BOOLEAN` included, SHALL NOT declare one.
 Values and parameters SHALL store codes, never foreign aggregate ids. A declaration that breaks any of
@@ -430,6 +432,22 @@ registration port (per HR-BRIDGES-003).
 
 - **WHEN** an action declares parameter `days` twice
 - **THEN** registration throws naming the entity, the action and `days`, and writes nothing
+
+#### Scenario: MULTILINE_TEXT parameter declaration accepted
+
+- **WHEN** an action declares the optional parameter `body` of type `MULTILINE_TEXT` without an options
+  resolver
+- **THEN** the boot succeeds and the catalog exposes `body` as a `MULTILINE_TEXT` parameter
+
+#### Scenario: MULTILINE_TEXT field fails the boot
+
+- **WHEN** a consumer registers a field of type `MULTILINE_TEXT`
+- **THEN** registration throws naming the entity and the field, and writes nothing
+
+#### Scenario: MULTILINE_TEXT parameter with an options resolver fails the boot
+
+- **WHEN** an action declares a parameter of type `MULTILINE_TEXT` with an options resolver
+- **THEN** registration throws naming the entity, the action and the parameter, and writes nothing
 
 ### Requirement: Registration ensures the catalog and syncs code-owned metadata
 

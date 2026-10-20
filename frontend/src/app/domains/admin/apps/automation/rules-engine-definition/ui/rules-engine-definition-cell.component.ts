@@ -20,6 +20,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum,
   type AutomationGetOptionsRulesEngineEntityInput,
@@ -92,6 +93,7 @@ function isEmpty(value: unknown): boolean {
     HlmInputImports,
     HlmNativeSelectImports,
     HlmSwitchImports,
+    HlmTextareaImports,
     StringListImports,
   ],
   host: { class: 'block' },
@@ -131,6 +133,18 @@ function isEmpty(value: unknown): boolean {
                   hlmInput
                   (input)="onText(spec, $event)"
                 />
+              }
+              @case ('MULTILINE_TEXT') {
+                <textarea
+                  [attr.aria-invalid]="isInvalid(spec) ? 'true' : null"
+                  [disabled]="disabled()"
+                  [forceInvalid]="isInvalid(spec)"
+                  [id]="idOf(spec)"
+                  [placeholder]="anyLabel(t)"
+                  [value]="textOf(spec)"
+                  hlmTextarea
+                  (input)="onText(spec, $event)"
+                ></textarea>
               }
               @case ('NUMBER') {
                 <input
@@ -566,7 +580,7 @@ export class RulesEngineDefinitionCell {
   }
 
   protected onText(spec: ControlSpec, event: Event): void {
-    this.write(spec, (event.target as HTMLInputElement).value);
+    this.write(spec, (event.target as HTMLInputElement | HTMLTextAreaElement).value);
   }
 
   protected onNumber(spec: ControlSpec, event: Event): void {

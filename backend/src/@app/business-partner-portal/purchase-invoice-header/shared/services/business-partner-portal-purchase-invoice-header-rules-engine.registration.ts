@@ -219,7 +219,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
           parameters: [
             { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
             { code: 'subject', label: 'Subject', type: 'TEXT', required: false },
-            { code: 'body', label: 'Body', type: 'TEXT', required: false },
+            { code: 'body', label: 'Body', type: 'MULTILINE_TEXT', required: false },
           ],
           execute: async ({ parameters }) => {
             const recipients = parameters.recipients as string[];

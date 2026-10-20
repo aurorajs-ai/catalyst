@@ -90,6 +90,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       ]);
     });
 
+    it('sends a body with line breaks as plain text, unchanged', async () => {
+      const body = 'Hello,\n\nThe invoice is attached.\n\nRegards';
+
+      await send({ body });
+
+      const [mail] = mailerService.sendMail.mock.calls[0];
+
+      expect(mail.text).toBe(body);
+    });
+
     it('keeps the current subject and text when neither is informed', async () => {
       await send({});
 
