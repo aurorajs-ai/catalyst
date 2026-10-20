@@ -32,6 +32,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { firstValueFrom, take } from 'rxjs';
 import {
+  canApproveAndReprocess,
+  extractedStateIdOf,
   isInvoiceEditable,
   type ReviewSavePayload,
 } from '../data-access/purchase-invoice-review.derive';
@@ -39,6 +41,7 @@ import {
   readPurchaseInvoiceForReview,
   readSupplierDocumentFileUrl,
   savePurchaseInvoiceReview,
+  transitionPurchaseInvoice,
 } from '../data-access/purchase-invoice-review.fetcher';
 import { PurchaseInvoiceDocumentPanel } from '../ui/purchase-invoice-document-panel.component';
 import { PurchaseInvoiceHeaderFormComponent } from './purchase-invoice-header-form.component';
@@ -120,17 +123,37 @@ const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
                 }
                 {{ t('Save') }}
               </button>
-            } @else if (canModify()) {
-              <button
-                data-testid="modify-button"
-                type="button"
-                size="sm"
-                hlmBtn
-                (click)="onModify()"
-              >
-                <ng-icon name="lucidePencil" />
-                {{ t('business-partner-portal.purchase-invoice-header.Modify') }}
-              </button>
+            } @else {
+              <!-- #region customizations -->
+              @if (showApproveAndReprocess()) {
+                <button
+                  data-testid="approve-reprocess-button"
+                  type="button"
+                  [disabled]="transitioning()"
+                  variant="outline"
+                  size="sm"
+                  hlmBtn
+                  (click)="onApproveAndReprocess()"
+                >
+                  @if (transitioning()) {
+                    <hlm-spinner class="text-sm" />
+                  }
+                  {{ t('business-partner-portal.purchase-invoice-header.ApproveAndReprocess') }}
+                </button>
+              }
+              <!-- #endregion -->
+              @if (canModify()) {
+                <button
+                  data-testid="modify-button"
+                  type="button"
+                  size="sm"
+                  hlmBtn
+                  (click)="onModify()"
+                >
+                  <ng-icon name="lucidePencil" />
+                  {{ t('business-partner-portal.purchase-invoice-header.Modify') }}
+                </button>
+              }
             }
           </div>
         </div>
@@ -214,6 +237,11 @@ export default class PurchaseInvoiceHeaderDetailComponent {
 
   // #region customizations
   protected readonly canModify = computed(() => isInvoiceEditable(this.invoice()));
+  protected readonly transitioning = signal(false);
+  private readonly extractedStateId = computed(() => extractedStateIdOf(this.invoice()));
+  protected readonly showApproveAndReprocess = computed(
+    () => canApproveAndReprocess(this.invoice()) && this.extractedStateId() !== null,
+  );
   protected readonly supplierDocumentView = computed(() =>
     resolveSupplierDocumentView(this.invoice()),
   );
@@ -311,6 +339,40 @@ export default class PurchaseInvoiceHeaderDetailComponent {
       // error displayed by GRAPHQL_ERROR_HANDLER; the reviewer stays in edit with what was typed
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /**
+   * Sends the invoice back to EXTRACTED so the identification runs again; that run counts as the
+   * review of the discrepancies. The invoice is read again to show the state the run left it in.
+   */
+  async onApproveAndReprocess(): Promise<void> {
+    const invoice = this.invoice();
+    const toStateId = this.extractedStateId();
+    if (!invoice || !toStateId) return;
+
+    this.transitioning.set(true);
+    try {
+      const transitioned = await firstValueFrom(
+        runInInjectionContext(this.injector, () =>
+          transitionPurchaseInvoice(invoice.id, toStateId),
+        ),
+      );
+      // The transition is done: a failed or empty re-read (a rule may have deleted the invoice)
+      // falls back to the operation's answer instead of undoing the success.
+      const stored = await firstValueFrom(
+        runInInjectionContext(this.injector, () => readPurchaseInvoiceForReview(invoice.id)),
+      ).catch(() => null);
+      this.invoice.set(stored ?? transitioned);
+      toast.success(
+        this.transloco.translate(
+          'business-partner-portal.purchase-invoice-header.ApproveAndReprocessSuccess',
+        ),
+      );
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER; the screen keeps the invoice as it was
+    } finally {
+      this.transitioning.set(false);
     }
   }
   // #endregion

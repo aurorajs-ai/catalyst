@@ -26,6 +26,7 @@ import {
   findByIdQuery,
   previewPurchaseInvoiceHeaderQuery,
   savePurchaseInvoiceHeaderMutation,
+  transitionPurchaseInvoiceHeaderMutation,
 } from './purchase-invoice-header.graphql';
 import { purchaseInvoiceHeaderReviewRelations } from './purchase-invoice-header.resolvers';
 import {
@@ -74,6 +75,33 @@ export function savePurchaseInvoiceReview(
         if (!saved) throw new Error('The save of the purchase invoice answered no invoice');
 
         return saved;
+      }),
+    );
+}
+
+/**
+ * Runs the manual transition of the invoice to `toStateId` and returns the invoice as the
+ * operation left it (the rules the entry state triggers have already run).
+ */
+export function transitionPurchaseInvoice(
+  id: string,
+  toStateId: string,
+): Observable<BusinessPartnerPortalPurchaseInvoiceHeader> {
+  const apollo = inject(Apollo);
+
+  return apollo
+    .mutate({
+      mutation: transitionPurchaseInvoiceHeaderMutation,
+      variables: { payload: { id, toStateId } },
+    })
+    .pipe(
+      map((result) => {
+        const transitioned = result.data?.businessPartnerPortalTransitionPurchaseInvoiceHeader;
+        if (!transitioned) {
+          throw new Error('The transition of the purchase invoice answered no invoice');
+        }
+
+        return transitioned as unknown as BusinessPartnerPortalPurchaseInvoiceHeader;
       }),
     );
 }

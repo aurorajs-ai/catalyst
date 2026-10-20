@@ -37,12 +37,12 @@ TDD is active: every red task runs its spec and sees it fail before the green ta
 
 Depends on the owner's answer to design D8 (target state id). Tasks below follow the documented hypothesis.
 
-- [ ] 5.1 RED: in `FPIH/data-access/purchase-invoice-review.derive.spec.ts` cover `canApproveAndReprocess` (true only for state code `IN_REVIEW`) and `extractedStateIdOf` (the `EXTRACTED` `toState.id` from `stateHistories`, null without one); see it fail.
-- [ ] 5.2 GREEN: implement both in `FPIH/data-access/purchase-invoice-review.derive.ts` and add `code` to `stateHistories.toState` inside the `#region customizations` of `FPIH/data-access/purchase-invoice-header.graphql.ts`; verify 5.1 passes.
-- [ ] 5.3 RED: in `FPIH/data-access/purchase-invoice-review.fetcher.spec.ts` assert `transitionPurchaseInvoice(id, toStateId)` mutates `transitionPurchaseInvoiceHeaderMutation` with `{ payload: { id, toStateId } }` and returns the invoice; see it fail.
-- [ ] 5.4 GREEN: implement it in `FPIH/data-access/purchase-invoice-review.fetcher.ts`; verify 5.3 passes.
-- [ ] 5.5 RED: in `FPIH/features/purchase-invoice-header-detail.component.spec.ts` cover: button shown for `IN_REVIEW` in view mode only; click calls the transition with the `EXTRACTED` id, disables the button while running, re-reads the invoice, shows it and toasts; a failed transition keeps the invoice; see it fail.
-- [ ] 5.6 GREEN: add the button and handler inside the `#region customizations` of `FPIH/features/purchase-invoice-header-detail.component.ts` (Spartan `hlmBtn`, explicit transloco scope) and the keys `business-partner-portal.purchase-invoice-header.ApproveAndReprocess` and its success text to `frontend/public/i18n/business-partner-portal/{en,es}.json` («Aprobar y reprocesar» / "Approve and reprocess"); verify 5.5 passes and `pnpm --filter aurora-front test --include=src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**/*.spec.ts --watch=false` is green.
+- [x] 5.1 RED: in `FPIH/data-access/purchase-invoice-review.derive.spec.ts` cover `canApproveAndReprocess` (true only for state code `IN_REVIEW`) and `extractedStateIdOf` (the `EXTRACTED` `toState.id` from `stateHistories`, null without one); see it fail.
+- [x] 5.2 GREEN: implement both in `FPIH/data-access/purchase-invoice-review.derive.ts` and add `code` to `stateHistories.toState` inside the `#region customizations` of `FPIH/data-access/purchase-invoice-header.graphql.ts`; verify 5.1 passes.
+- [x] 5.3 RED: in `FPIH/data-access/purchase-invoice-review.fetcher.spec.ts` assert `transitionPurchaseInvoice(id, toStateId)` mutates `transitionPurchaseInvoiceHeaderMutation` with `{ payload: { id, toStateId } }` and returns the invoice; see it fail.
+- [x] 5.4 GREEN: implement it in `FPIH/data-access/purchase-invoice-review.fetcher.ts`; verify 5.3 passes.
+- [x] 5.5 RED: in `FPIH/features/purchase-invoice-header-detail.component.spec.ts` cover: button shown for `IN_REVIEW` in view mode only; click calls the transition with the `EXTRACTED` id, disables the button while running, re-reads the invoice, shows it and toasts; a failed transition keeps the invoice; see it fail.
+- [x] 5.6 GREEN: add the button and handler inside the `#region customizations` of `FPIH/features/purchase-invoice-header-detail.component.ts` (Spartan `hlmBtn`, explicit transloco scope) and the keys `business-partner-portal.purchase-invoice-header.ApproveAndReprocess` and its success text to `frontend/public/i18n/business-partner-portal/{en,es}.json` («Aprobar y reprocesar» / "Approve and reprocess"); verify 5.5 passes and `pnpm --filter aurora-front test --include=src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**/*.spec.ts --watch=false` is green.
 
 ## 6. Verification
 

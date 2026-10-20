@@ -232,6 +232,8 @@
     "BreakdownTitle": "Desglose de impuestos y totales",
     "BreakdownDescription": "Los importes y el total se calculan a partir de las líneas y las cuotas.",
     "CustomFieldsTitle": "Campos personalizados",
+    "ApproveAndReprocess": "Aprobar y reprocesar",
+    "ApproveAndReprocessSuccess": "Factura aprobada y enviada a reprocesar",
     "Modify": "Modificar",
     "ReviewSubtitle": "Compara el documento con lo que se ha leído y corrígelo si hace falta.",
     "UnidentifiedTax": "Impuesto sin identificar",
