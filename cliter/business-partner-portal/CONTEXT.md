@@ -454,8 +454,8 @@ canal `EMAIL`. Esta en `backend/src/@app/business-partner-portal/shared/mailbox-
    - MANUAL: dado de alta a mano en el back office. Tampoco conoce supplier
      ni tenant en el alta.
    - PORTAL: subido por un proveedor autenticado. Unico canal que aporta
-     businessPartnerId y tenantId desde la creacion; legalEntityId queda
-     null hasta identificar la sociedad receptora por el NIF del cliente.
+     businessPartnerId, tenantId y legalEntityId desde la creacion: la unica
+     sociedad asignada al proveedor, o la que elige si tiene varias.
    - Los documentos EMAIL/MANUAL se vinculan a un supplier/tenant mas tarde,
      por un flujo de identificacion posterior (fuera del alcance actual).
 
@@ -604,7 +604,7 @@ aparecer, para que la extraccion se lo diga al modelo. Cada registro se identifi
 - `code`: nombre del campo en la extraccion; para `CUSTOM` es la `key` inmutable de la definicion.
 - `context`: unico dato editable; nullable.
 
-**Contenido fijo.** El sistema siembra 20 registros `FIXED` (16 `HEADER`, 4 `LINE`) con `context` vacio. La
+**Contenido fijo.** El sistema siembra 21 registros `FIXED` (17 `HEADER`, 4 `LINE`) con `context` vacio. La
 siembra ocurre una sola vez, en el arranque, y solo si la tabla no contiene ninguna fila `FIXED`; un arranque
 posterior no escribe nada, de modo que el `context` editado nunca se sobrescribe.
 

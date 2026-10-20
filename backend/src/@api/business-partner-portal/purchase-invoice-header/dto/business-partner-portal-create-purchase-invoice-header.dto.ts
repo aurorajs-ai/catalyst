@@ -25,6 +25,13 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
+      'Number of the original invoice that this document rectifies, exactly as printed on the credit note (abono). Only meaningful when the document is a credit note; NULL otherwise. Free text with NO relationship to another portal invoice, because the original invoice may never have passed through the portal. Never required by the schema: a client that wants it mandatory on credit notes declares it with a rules-engine rule. It is the value for the reference invoice of the credit note in an ERP submission.',
+  })
+  originalSupplierInvoiceNumber?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
       "Acknowledgement identifier that SAP returns when the portal sends this invoice through the BTP API (PRD F12). It identifies the invoice in SAP and is used for cross-reference queries and audit trails. Distinct from supplierInvoiceNumber, which is the supplier's own reference. NULL until the invoice has been sent to SAP. Indexed for efficient lookup.",
   })
   externalId?: string;

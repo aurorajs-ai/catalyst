@@ -1298,6 +1298,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput
 export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     id: string;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
+    originalSupplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
     businessPartnerId?: Nullable<string>;
     legalEntityId?: Nullable<string>;
@@ -1336,6 +1337,7 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     id: string;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
+    originalSupplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
     businessPartnerId?: Nullable<string>;
     legalEntityId?: Nullable<string>;
@@ -1413,6 +1415,7 @@ export interface BusinessPartnerPortalSavePurchaseInvoiceHeaderInput {
     legalEntityId?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
+    originalSupplierInvoiceNumber?: Nullable<GraphQLString>;
     invoiceDate?: Nullable<GraphQLISODateTime>;
     registrationDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
@@ -1440,6 +1443,7 @@ export interface BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput {
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     id?: Nullable<string>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
+    originalSupplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
     businessPartnerId?: Nullable<string>;
     legalEntityId?: Nullable<string>;
@@ -1698,6 +1702,7 @@ export interface BusinessPartnerPortalUploadFilesSupplierDocumentInput {
 
 export interface BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput {
     id: string;
+    legalEntityId?: Nullable<string>;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
@@ -4940,6 +4945,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     rowId: GraphQLInt;
     invoiceNumber: GraphQLString;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
+    originalSupplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
     businessPartnerId?: Nullable<string>;
     businessPartner?: Nullable<BusinessPartnerPortalBusinessPartner>;

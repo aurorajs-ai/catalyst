@@ -1,9 +1,10 @@
 ---
 id: T-238
 title: Sincronizar el contacto del portal con los cambios del perfil del usuario
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-03 07:22'
+updated_date: '2026-10-20 15:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

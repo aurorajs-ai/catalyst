@@ -26,6 +26,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderTable = pgTable(
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     invoiceNumber: varchar('invoice_number', { length: 64 }).notNull(),
     supplierInvoiceNumber: varchar('supplier_invoice_number', { length: 64 }),
+    originalSupplierInvoiceNumber: varchar('original_supplier_invoice_number', { length: 64 }),
     externalId: varchar('external_id', { length: 64 }),
     businessPartnerId: uuid('business_partner_id'),
     legalEntityId: uuid('legal_entity_id'),

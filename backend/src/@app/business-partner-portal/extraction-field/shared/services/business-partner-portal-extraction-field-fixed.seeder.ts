@@ -25,7 +25,7 @@ interface BusinessPartnerPortalTransactionalConnection {
  * a CUSTOM row it creates first must not suppress the seed. After the first seed the installation
  * owns the rows: a field the mapping starts reading later reaches it with the change that adds it.
  *
- * The 20 rows go in ONE `createBatch` inside ONE Drizzle transaction, so a failure leaves no
+ * The 21 rows go in ONE `createBatch` inside ONE Drizzle transaction, so a failure leaves no
  * `FIXED` row and the next boot retries cleanly. A failure propagates and fails the boot.
  *
  * @rule BR-BPP-EXTRACTION-FIELD-003

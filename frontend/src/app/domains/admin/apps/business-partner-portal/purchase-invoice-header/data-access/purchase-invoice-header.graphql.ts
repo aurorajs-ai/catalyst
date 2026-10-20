@@ -34,6 +34,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
     rowId
     invoiceNumber
     supplierInvoiceNumber
+    originalSupplierInvoiceNumber
     externalId
     businessPartnerId
     businessPartner {

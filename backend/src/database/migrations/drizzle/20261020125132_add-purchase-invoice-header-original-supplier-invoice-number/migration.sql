@@ -1,0 +1,1 @@
+ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "original_supplier_invoice_number" varchar(64);

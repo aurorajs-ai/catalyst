@@ -40,6 +40,12 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     maxLength: 64,
   },
   {
+    name: 'originalSupplierInvoiceNumber',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
     name: 'externalId',
     type: 'varchar',
     nullable: true,

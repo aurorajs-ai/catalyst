@@ -64,7 +64,7 @@ describe('businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode', () => {
     );
 
     expect(new Set(codes).size).toBe(codes.length);
-    expect(codes).toHaveLength(20);
+    expect(codes).toHaveLength(21);
 
     for (const code of codes) {
       expect(code).toMatch(/^DISCREPANCY_(LINE_)?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/);

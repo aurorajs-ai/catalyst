@@ -7,7 +7,7 @@ import {
 } from './business-partner-portal-extraction-step-two-values.types.js';
 
 /**
- * The value type of every FIXED field the dictionary seeds (16 HEADER, 4 LINE). A fixed code that
+ * The value type of every FIXED field the dictionary seeds (17 HEADER, 4 LINE). A fixed code that
  * is not here is read as `UNSUPPORTED`, so a field added to the seed without its type is traced
  * and never written.
  *
@@ -28,6 +28,7 @@ export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES: Reco
     supplierCountryCode: VALUE_TYPE.TEXT,
     legalEntityTin: VALUE_TYPE.TEXT,
     supplierInvoiceNumber: VALUE_TYPE.TEXT,
+    originalSupplierInvoiceNumber: VALUE_TYPE.TEXT,
     invoiceDate: VALUE_TYPE.DATE,
     dueDate: VALUE_TYPE.DATE,
     currencyCode: VALUE_TYPE.TEXT,
@@ -69,6 +70,7 @@ export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS:
     supplierCountryCode: { maxLength: 2, normalize: businessPartnerPortalToCountryCode },
     legalEntityTin: { maxLength: 64 },
     supplierInvoiceNumber: { maxLength: 64 },
+    originalSupplierInvoiceNumber: { maxLength: 64 },
     currencyCode: { maxLength: 3, normalize: toCurrencyCode },
   },
   LINE: {
