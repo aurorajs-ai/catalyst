@@ -3,10 +3,10 @@ id: T-297
 title: >-
   Declarar acciones referenciales (onDelete/onUpdate) en relaciones y aplicarlas
   a las pivotes de IAM
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 07:33'
-updated_date: '2026-10-20 11:54'
+updated_date: '2026-10-20 12:09'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -84,3 +84,12 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #487
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 12:09
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

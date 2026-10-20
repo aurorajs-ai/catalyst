@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 11:55'
+updated_date: '2026-10-20 12:13'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -45,7 +45,6 @@ LISTAS — sin dependencias abiertas
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
   T-295 [To Do] - Copiar e importar los permisos de un rol por el portapapeles
-  T-297 [In Progress] - Declarar acciones referenciales (onDelete/onUpdate) en relaciones y aplicarlas a las pivotes de IAM
   T-298 [In Progress] - Añadir el tipo BOOLEAN al motor de reglas, con su control sí/no y los operadores limitados por tipo
   T-300 [In Progress] - Actualizar el andamiaje de un proyecto instalado con catalyst upgrade
 EN ESPERA
@@ -54,7 +53,7 @@ EN ESPERA
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
-  T-277 [In Progress] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-298
+  T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-298
   T-299 [To Do] - Añadir a cada regla del motor la marca «parar aquí» para que no se evalúen las reglas siguientes  espera a: T-298
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas  espera a: T-298, T-299
