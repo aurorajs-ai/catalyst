@@ -68,6 +68,7 @@ USAGE
 * [`catalyst plugins`](docs/plugins.md) - List installed plugins.
 * [`catalyst provision`](docs/provision.md) - Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
 * [`catalyst sheets`](docs/sheets.md) - Bidirectional sync between Aurora YAML schemas and Google Sheets
+* [`catalyst upgrade`](docs/upgrade.md) - Merge the current scaffold into an installed project through its "aurora/scaffold" branch.
 
 <!-- commandsstop -->
 
@@ -360,7 +361,6 @@ In cases 1 and 2 write `https://<back.domain>` and `https://<front.domain>` in `
 
 ```bash
 catalyst new my-project && cd my-project && catalyst add identity   # once
-git init -b main               # `catalyst new` creates no repository
 pnpm db:generate --name init   # the backend's first migration, which the add identity banner requires
 # declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod
 catalyst pipeline          # GitHub is the only CI platform, so it asks only for the hosting platform: choose coolify (Dockerfiles + the workflow)
