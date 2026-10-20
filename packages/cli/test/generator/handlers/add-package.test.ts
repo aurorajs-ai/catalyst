@@ -21,9 +21,22 @@ import type { PackageDefinition } from '../../../src/generator/domain/config.js'
 
 import { PACKAGES } from '../../../src/generator/domain/config.js';
 import { addPackage } from '../../../src/generator/handlers/add-package.handler.js';
+import { addBackPackage } from '../../../src/generator/handlers/back.handler.js';
+import { addFrontPackage } from '../../../src/generator/handlers/front.handler.js';
 
 const find = (folder: string): PackageDefinition =>
   PACKAGES.find((p) => p.packageFolder === folder)!;
+
+// The business-rules step runs `pnpm br:generate`, which a tmp monorepo does not have. Its own
+// behavior is covered by package-business-rules.test.ts.
+const skipBusinessRules = async (): Promise<string | undefined> => undefined;
+
+// Real halves, no business-rules step: for tests that observe what the halves write on disk.
+const REAL_HALVES = {
+  back: addBackPackage,
+  businessRules: skipBusinessRules,
+  front: addFrontPackage,
+};
 
 describe('addPackage', () => {
   let tempDir: string;
@@ -122,20 +135,33 @@ describe('addPackage', () => {
             events.push('back:end');
             return 'done';
           },
+          async businessRules() {
+            events.push('businessRules:start');
+            return skipBusinessRules();
+          },
           async front() {
             events.push('front:start');
+            await sleep(20);
+            events.push('front:end');
             return 'done';
           },
         },
       );
 
-      expect(events).to.deep.equal(['back:start', 'back:end', 'front:start']);
+      expect(events).to.deep.equal([
+        'back:start',
+        'back:end',
+        'front:start',
+        'front:end',
+        'businessRules:start',
+      ]);
     });
 
     it('does not run the frontend half when the backend half throws', async () => {
       makeBackend();
       makeFrontend();
       let frontRan = false;
+      let businessRulesRan = false;
 
       let thrown: Error | undefined;
       try {
@@ -145,6 +171,10 @@ describe('addPackage', () => {
           {
             async back() {
               throw new Error('backend installer failed');
+            },
+            async businessRules() {
+              businessRulesRan = true;
+              return skipBusinessRules();
             },
             async front() {
               frontRan = true;
@@ -158,6 +188,40 @@ describe('addPackage', () => {
 
       expect(thrown?.message).to.equal('backend installer failed');
       expect(frontRan, 'frontend half must not run after a backend failure').to.be.false;
+      expect(businessRulesRan, 'business rules must not install after a backend failure').to.be
+        .false;
+    });
+
+    it('does not run the business-rules step when the frontend half throws', async () => {
+      makeBackend();
+      makeFrontend();
+      let businessRulesRan = false;
+
+      let thrown: Error | undefined;
+      try {
+        await addPackage(
+          find('tools'),
+          {},
+          {
+            async back() {
+              return 'done';
+            },
+            async businessRules() {
+              businessRulesRan = true;
+              return skipBusinessRules();
+            },
+            async front() {
+              throw new Error('frontend installer failed');
+            },
+          },
+        );
+      } catch (error) {
+        thrown = error as Error;
+      }
+
+      expect(thrown?.message).to.equal('frontend installer failed');
+      expect(businessRulesRan, 'business rules must not install after a frontend failure').to.be
+        .false;
     });
 
     it('forwards --force and --verbose to both halves', async () => {
@@ -173,6 +237,11 @@ describe('addPackage', () => {
             seen.back = flags;
             return 'done';
           },
+          async businessRules(definition, flags) {
+            seen.businessRules = flags;
+            seen.businessRulesDefinition = definition.packageFolder;
+            return skipBusinessRules();
+          },
           async front(_definition, flags) {
             seen.front = flags;
             return 'done';
@@ -182,6 +251,8 @@ describe('addPackage', () => {
 
       expect(seen.back).to.deep.equal({ force: true, verbose: true });
       expect(seen.front).to.deep.equal({ force: true, verbose: true });
+      expect(seen.businessRules).to.deep.equal({ force: true, verbose: true });
+      expect(seen.businessRulesDefinition).to.equal('tools');
     });
 
     it('joins the post-install messages of both halves, backend first', async () => {
@@ -195,13 +266,16 @@ describe('addPackage', () => {
           async back() {
             return 'back message';
           },
+          async businessRules() {
+            return 'rules message';
+          },
           async front() {
             return 'front message';
           },
         },
       );
 
-      expect(message).to.equal('back message\nfront message');
+      expect(message).to.equal('back message\nfront message\nrules message');
     });
   });
 
@@ -211,7 +285,7 @@ describe('addPackage', () => {
       // queue-manager ships a frontend template tree: the declaration, not the tree, decides.
       const backOnly: PackageDefinition = { ...find('queue-manager'), halves: ['back'] };
 
-      await addPackage(backOnly, {});
+      await addPackage(backOnly, {}, REAL_HALVES);
 
       expect(
         fs.existsSync(join(backendSrc(), '@api', 'queue-manager', 'queue-manager.module.ts')),
@@ -223,7 +297,7 @@ describe('addPackage', () => {
       makeBackend();
       makeFrontend();
 
-      await addPackage(find('tools'), {});
+      await addPackage(find('tools'), {}, REAL_HALVES);
 
       expect(fs.existsSync(join(backendSrc(), '@api', 'tools', 'tools.module.ts'))).to.be.true;
       expect(
@@ -241,7 +315,7 @@ describe('addPackage', () => {
       makeBackend();
       makeFrontend();
 
-      await addPackage(find('identity'), {});
+      await addPackage(find('identity'), {}, REAL_HALVES);
 
       for (const bc of ['iam', 'o-auth', 'tools']) {
         expect(

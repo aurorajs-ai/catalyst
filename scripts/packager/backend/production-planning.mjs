@@ -10,7 +10,13 @@
  * with the package: the `tools` boot loaders register it, the app owner activates and runs it.
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyIfExists,
+  copyToCLI,
+  writeBusinessRulesSidecar,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/packages/production-planning';
@@ -58,6 +64,7 @@ async function copyDirectoriesStartingWith(from, to, prefix) {
 cleanSourceDirectory();
 await copyProductionPlanning();
 await copyToCLI(PUBLISH, CLI_DEST);
+writeBusinessRulesSidecar({ boundedContext: 'production-planning' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend production-planning package published successfully');

@@ -120,14 +120,6 @@ describe('the emitted pnpm patches', () => {
 });
 
 describe('the emitted generated-catalog artifacts', () => {
-  it("normalizes cliter/business-rules-index.json's generatedAt to a fixed sentinel", () => {
-    const index = JSON.parse(
-      fs.readFileSync(path.join(TEMPLATE_DIR, 'cliter', 'business-rules-index.json'), 'utf8'),
-    );
-
-    assert.equal(index.generatedAt, SENTINEL_TIMESTAMP);
-  });
-
   it("normalizes cliter/harness-rules-index.json's generatedAt to a fixed sentinel", () => {
     const index = JSON.parse(
       fs.readFileSync(path.join(TEMPLATE_DIR, 'cliter', 'harness-rules-index.json'), 'utf8'),
@@ -136,15 +128,35 @@ describe('the emitted generated-catalog artifacts', () => {
     assert.equal(index.generatedAt, SENTINEL_TIMESTAMP);
   });
 
-  it('normalizes the business-rules and harness-rules INDEX.md "- Generado:" line', () => {
-    for (const relativePath of ['business-rules', 'harness-rules']) {
-      const content = fs.readFileSync(
-        path.join(TEMPLATE_DIR, 'docs', relativePath, 'INDEX.md'),
-        'utf8',
-      );
+  it('normalizes the harness-rules INDEX.md "- Generado:" line', () => {
+    const content = fs.readFileSync(
+      path.join(TEMPLATE_DIR, 'docs', 'harness-rules', 'INDEX.md'),
+      'utf8',
+    );
 
-      assert.match(content, new RegExp(`- Generado: \`${SENTINEL_TIMESTAMP}\``));
-    }
+    assert.match(content, new RegExp(`- Generado: \`${SENTINEL_TIMESTAMP}\``));
+  });
+});
+
+describe('the emitted template carries no business-rules index', () => {
+  it('emits neither the machine index nor its INDEX.md, both derived from the project own rules', () => {
+    assert.equal(
+      fs.existsSync(path.join(TEMPLATE_DIR, 'cliter', 'business-rules-index.json')),
+      false,
+    );
+    assert.equal(
+      fs.existsSync(path.join(TEMPLATE_DIR, 'docs', 'business-rules', 'INDEX.md')),
+      false,
+    );
+  });
+
+  it('still ships the rest of docs/business-rules/', () => {
+    assert.deepEqual(fileNamesIn(TEMPLATE_DIR, path.join('docs', 'business-rules')), [
+      'ARCHITECTURE.md',
+      'MIGRATION.md',
+      'README.md',
+      '_schema.json',
+    ]);
   });
 });
 

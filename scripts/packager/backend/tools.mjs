@@ -8,7 +8,13 @@
  * composition-root bindings its installer wires into `bridges.module.ts`.
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyIfExists,
+  copyToCLI,
+  writeBusinessRulesSidecar,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/packages/tools';
@@ -37,6 +43,7 @@ async function copyTools() {
 cleanSourceDirectory();
 await copyTools();
 await copyToCLI(PUBLISH, CLI_DEST);
+writeBusinessRulesSidecar({ boundedContext: 'tools' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend tools package published successfully');
