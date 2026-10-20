@@ -71,7 +71,10 @@ interface PendingOptionCheck {
 
 const isPresent = (value: unknown): boolean => value !== undefined && value !== null;
 
-/** @rule BR-AUTOMATION-RULES-ENGINE-022 */
+/**
+ * @rule BR-AUTOMATION-RULES-ENGINE-025
+ * @rule BR-AUTOMATION-RULES-ENGINE-026
+ */
 function validateColumn(
   column: DesiredColumn,
   catalog: AutomationRulesEngineValidationCatalog,
@@ -226,7 +229,7 @@ function validateConditionCell(
   }
 }
 
-/** @rule BR-AUTOMATION-RULES-ENGINE-022 */
+/** @rule BR-AUTOMATION-RULES-ENGINE-025 */
 function validateConditionValue(
   value: string,
   column: DesiredColumn,
@@ -398,7 +401,8 @@ function validateActionCell(
  * the options resolvers, which reach the consumer's data, are asked only once the payload is
  * otherwise sound. The first rejection is thrown as a translated 400.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-022
+ * @rule BR-AUTOMATION-RULES-ENGINE-025
+ * @rule BR-AUTOMATION-RULES-ENGINE-026
  */
 export async function automationRulesEngineValidateDefinition(
   desired: AutomationSaveRulesEngineDefinitionInput,

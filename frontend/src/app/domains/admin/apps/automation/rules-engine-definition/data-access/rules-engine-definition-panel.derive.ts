@@ -348,6 +348,8 @@ export function conditionControlKind(column: {
  * operator while no field is chosen (or the id matches none), so the column can still be built in
  * any order. The operator the column already holds stays in the list even when the field refuses
  * it, so the select shows what the column keeps while the type mismatch is flagged.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-026
  */
 export function operatorsForField(
   catalog: Pick<RulesEngineCatalog, 'fields' | 'operators'>,
@@ -481,6 +483,8 @@ function allowedValuesIssue(
 /**
  * The checks one value passes, alone or as an element of a list. The `LIST` cell passes the same
  * function to `au-string-list` as its element validator.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-025
  */
 export function conditionValueIssue(
   value: string,
@@ -617,6 +621,7 @@ export function validateDraft(draft: DefinitionDraft, catalog: RulesEngineCatalo
       continue;
     }
 
+    // @rule BR-AUTOMATION-RULES-ENGINE-026
     // Before the allowed values and the cells, like the server: the column alone is the error.
     if (!operator.valueTypes.includes(field.valueType)) {
       issues.push({ code: DRAFT_ISSUE.OPERATOR_TYPE_MISMATCH, columnId: column.id });

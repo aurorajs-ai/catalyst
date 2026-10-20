@@ -325,7 +325,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       });
     });
 
-    describe('operator and field type (BR-AUTOMATION-RULES-ENGINE-022)', () => {
+    describe('operator and field type (BR-AUTOMATION-RULES-ENGINE-026)', () => {
       it('rejects a condition column whose operator does not declare its field type, naming column, operator and type', async () => {
         const desired = payload();
         desired.columns[0]!.fieldId = 'f-flag';
@@ -462,7 +462,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       });
     });
 
-    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-022)', () => {
+    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-025)', () => {
       /** A definition whose only condition column is `<field> IN`, with one row filling it. */
       const listPayload = (
         values: string[] | null | undefined,
