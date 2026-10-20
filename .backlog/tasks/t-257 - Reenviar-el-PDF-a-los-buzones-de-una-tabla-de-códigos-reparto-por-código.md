@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-11 08:13'
-updated_date: '2026-10-20 17:17'
+updated_date: '2026-10-20 17:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,16 +40,39 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 FORWARD_PDF declara dos parámetros optativos de tipo TEXT, subject y body, sin variables en el texto
-- [ ] #2 Con subject o body informados, el correo usa ese texto; sin ellos, usa el asunto y el cuerpo actuales, con tests que lo prueban
-- [ ] #3 El PDF se adjunta sin transformación y un fallo de envío sigue trazado como PDF_FORWARD_FAILED
-- [ ] #4 T-169 configura el reparto por código con una regla FORWARD_PDF por código y su criterio de la tabla de códigos queda corregido
+- [x] #1 FORWARD_PDF declara dos parámetros optativos de tipo TEXT, subject y body, sin variables en el texto
+- [x] #2 Con subject o body informados, el correo usa ese texto; sin ellos, usa el asunto y el cuerpo actuales, con tests que lo prueban
+- [x] #3 El PDF se adjunta sin transformación y un fallo de envío sigue trazado como PDF_FORWARD_FAILED
+- [x] #4 T-169 configura el reparto por código con una regla FORWARD_PDF por código y su criterio de la tabla de códigos queda corregido
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-20 — Evidencia de los criterios (PR #499, commit 77a5a120f):
+- #1: registration.ts:221-222 declara subject y body como TEXT con required:false; el texto se envía tal cual, sin variables (registration.spec.ts, bloque FORWARD_PDF).
+- #2: pdf-forwarder.service.ts usa subject ?? asunto actual y body ?? cuerpo actual; la acción recorta y devuelve null en blanco (registration.spec.ts: it.each con undefined, null, '' y espacios); pdf-forwarder.service.spec.ts cubre texto informado, ausente y null; rules-evaluation.service.spec.ts cubre el paso por acción.
+- #3: el adjunto sigue siendo el original sin transformar y el catch sigue trazando PDF_FORWARD_FAILED (pdf-forwarder.service.spec.ts, tests de adjunto y de fallo con 'smtp down').
+- #4: criterio #3 de T-169 corregido en el tablero: una regla FORWARD_PDF por código, sin tabla de códigos.
+- Tests: pnpm --filter aurora-back test business-partner-portal-purchase-invoice-header → 15 ficheros, 241 tests en verde. Prettier y hr:lint-barrels correctos; back:lint ya falla en origin/main por ficheros que la PR no toca.
+- Aplazado a T-302: el editor presenta TEXT con un input de una línea, así que el cuerpo no admite saltos de línea.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; la exploración cambió el alcance con decisiones del propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: corrección de triaje
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #499
+<!-- SECTION:NOTES:END -->
