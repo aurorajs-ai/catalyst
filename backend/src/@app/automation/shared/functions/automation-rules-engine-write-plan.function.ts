@@ -218,12 +218,17 @@ export function automationRulesEngineBuildWritePlan(
         definitionId: desired.id,
         sort: rowIndex,
         isActive: row.isActive,
+        isStopsEvaluation: row.isStopsEvaluation,
       });
     } else {
       const rowDelta = delta(
         row.id,
-        { sort: rowIndex, isActive: row.isActive },
-        { sort: storedRow.sort, isActive: storedRow.isActive },
+        { sort: rowIndex, isActive: row.isActive, isStopsEvaluation: row.isStopsEvaluation },
+        {
+          sort: storedRow.sort,
+          isActive: storedRow.isActive,
+          isStopsEvaluation: storedRow.isStopsEvaluation,
+        },
       );
 
       if (rowDelta) {
@@ -266,6 +271,7 @@ export function automationRulesEngineBuildWritePlan(
       name: desired.name,
       priority: priorities.get(row.id)!,
       isActive: row.isActive,
+      isStopsEvaluation: row.isStopsEvaluation,
     };
     let ruleId: string;
 
@@ -278,6 +284,7 @@ export function automationRulesEngineBuildWritePlan(
         name: storedRule.name,
         priority: storedRule.priority,
         isActive: storedRule.isActive,
+        isStopsEvaluation: storedRule.isStopsEvaluation,
       });
 
       if (ruleDelta) {

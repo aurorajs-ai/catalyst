@@ -73,7 +73,10 @@ function rowChanged(
   desired: DesiredRow,
   survivingColumnIds: string[],
 ): boolean {
-  if (persisted.isActive !== desired.isActive) {
+  if (
+    persisted.isActive !== desired.isActive ||
+    persisted.isStopsEvaluation !== desired.isStopsEvaluation
+  ) {
     return true;
   }
 

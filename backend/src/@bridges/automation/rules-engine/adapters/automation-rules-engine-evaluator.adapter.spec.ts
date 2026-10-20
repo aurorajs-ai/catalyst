@@ -24,6 +24,7 @@ const row = {
     name: `rule ${id}`,
     priority,
     isActive: true,
+    isStopsEvaluation: false,
     conditions: [],
     actions: [],
     ...extra,
@@ -447,6 +448,78 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
 
       expect(result.rules[0].actions[0].error?.code).toBe('ACTION_TYPE_NOT_REGISTERED');
       expect(moveToStateService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('stop flag', () => {
+    const notifyRuns: string[] = [];
+
+    beforeEach(() => {
+      notifyRuns.length = 0;
+      register(
+        declaration({
+          actions: [
+            {
+              code: 'NOTIFY',
+              label: 'Notify',
+              execute: async (context) => {
+                notifyRuns.push(String(context.parameters.tag));
+              },
+            },
+          ],
+        }),
+      );
+    });
+
+    it('carries isStopsEvaluation of the loaded rule into the run: the matched flagged rule runs its actions, ends the evaluation and is named', async () => {
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 10, { actions: [row.action(1, 'NOTIFY', 1, { tag: 'first' })] }),
+        row.rule('r2', 2, 20, {
+          isStopsEvaluation: true,
+          actions: [row.action(2, 'NOTIFY', 1, { tag: 'stopper' })],
+        }),
+        row.rule('r3', 3, 30, { actions: [row.action(3, 'NOTIFY', 1, { tag: 'never' })] }),
+      ]);
+
+      const result = await adapter.evaluate('Thing', item, {});
+
+      expect(result.rules.map((rule) => rule.ruleId)).toEqual(['r1', 'r2']);
+      expect(result.stoppedAtRuleId).toBe('r2');
+      expect(notifyRuns).toEqual(['first', 'stopper']);
+    });
+
+    it('reports stoppedAtRuleId null and evaluates every rule when no matched rule is flagged', async () => {
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 10),
+        // Flagged but not matched: stops nothing.
+        row.rule('r2', 2, 20, {
+          isStopsEvaluation: true,
+          conditions: [row.condition(1, 'CODE', 'EQUALS', 'ZZZ')],
+        }),
+        row.rule('r3', 3, 30),
+      ]);
+
+      const result = await adapter.evaluate('Thing', item, {});
+
+      expect(result.rules.map((rule) => rule.ruleId)).toEqual(['r1', 'r2', 'r3']);
+      expect(result.stoppedAtRuleId).toBeNull();
+    });
+
+    it('does not load an inactive flagged rule, so it stops nothing', async () => {
+      const stored = [
+        row.rule('r1', 1, 10, { isActive: false, isStopsEvaluation: true }),
+        row.rule('r2', 2, 20),
+      ];
+      // Applies the isActive filter of the query the adapter sends, as the real service does.
+      getRulesService.main.mockImplementation(
+        async (query: { where: { isActive?: { eq: boolean } } }) =>
+          stored.filter((rule) => !query.where.isActive?.eq || rule.isActive),
+      );
+
+      const result = await adapter.evaluate('Thing', item, {});
+
+      expect(result.rules.map((rule) => rule.ruleId)).toEqual(['r2']);
+      expect(result.stoppedAtRuleId).toBeNull();
     });
   });
 

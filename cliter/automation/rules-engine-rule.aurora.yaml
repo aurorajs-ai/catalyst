@@ -12,7 +12,7 @@ front:
   solidIcon: lucideScale
   displayField: name
 description: |
-  Module for the rules of the rules engine. A rule belongs to one entity and holds conditions and actions: when every condition holds, its actions run. Rules are evaluated one at a time in ascending priority (ties by creation order), so an earlier rule's actions are visible to the later ones. A rule with no conditions always matches; an inactive rule is neither evaluated nor reported. OR is expressed as two rules. A rule is the generated projection of one row of a decision table: it is written only by saving its definition, never through its own create, update or delete, which are excluded from the API and the UI so a rule cannot diverge from its row. Deleting a rule deletes its conditions and actions in the same transaction. Bulk writes are excluded so no path bypasses the handlers.
+  Module for the rules of the rules engine. A rule belongs to one entity and holds conditions and actions: when every condition holds, its actions run. Rules are evaluated one at a time in ascending priority (ties by creation order), so an earlier rule's actions are visible to the later ones. A rule with no conditions always matches; an inactive rule is neither evaluated nor reported. A rule flagged `isStopsEvaluation` ends the evaluation when it matches. OR is expressed as two rules. A rule is the generated projection of one row of a decision table: it is written only by saving its definition, never through its own create, update or delete, which are excluded from the API and the UI so a rule cannot diverge from its row. Deleting a rule deletes its conditions and actions in the same transaction. Bulk writes are excluded so no path bypasses the handlers.
 aggregateProperties:
   - name: id
     type: id
@@ -86,6 +86,12 @@ aggregateProperties:
     defaultValue: true
     description: |
       False takes the rule out of every evaluation: it is neither evaluated nor reported. Copied from the active flag of its row, so the client switches a rule off by switching its row off.
+  - name: isStopsEvaluation
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      True makes a matching rule end the evaluation after its actions run, whatever their outcome: no rule of later priority is evaluated. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`.
   - name: conditions
     type: relationship
     nullable: true

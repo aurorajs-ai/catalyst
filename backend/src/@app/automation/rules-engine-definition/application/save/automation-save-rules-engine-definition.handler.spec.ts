@@ -92,6 +92,7 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
       {
         id: 'r-1',
         isActive: true,
+        isStopsEvaluation: false,
         cells: [
           { columnId: 'c-code', value: 'A-1' },
           { columnId: 'c-hold', parameters: { days: 7 } },
@@ -132,6 +133,7 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
         id: 'r-1',
         sort: 0,
         isActive: true,
+        isStopsEvaluation: false,
         cells: [
           { id: 'cell-1', columnId: 'c-code', value: 'A-1', parameters: null },
           { id: 'cell-2', columnId: 'c-hold', value: null, parameters: { days: 7 } },
@@ -146,6 +148,7 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
     name: 'Routing',
     priority: 10,
     isActive: true,
+    isStopsEvaluation: false,
     conditions: [{ id: 'cond-1' }],
     actions: [{ id: 'act-1' }],
   };
@@ -277,6 +280,32 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
       expect(plan.createConditions).toEqual([
         expect.objectContaining({ ruleId: 'rule-1', value: 'B-2' }),
       ]);
+    });
+
+    it('carries a toggled stop flag to the row and to its rule in the executor plan', async () => {
+      const desired = payload();
+      desired.rows[0]!.isStopsEvaluation = true;
+
+      await handler.main(desired, handlerMeta());
+
+      const plan = executor.main.mock.calls[0]![0];
+
+      expect(plan.updateRows).toEqual([{ id: 'r-1', isStopsEvaluation: true }]);
+      expect(plan.updateRules).toEqual([{ id: 'rule-1', isStopsEvaluation: true }]);
+    });
+
+    it('rejects a stop flag toggle from an account that holds only the structure permission (403)', async () => {
+      const desired = payload();
+      desired.rows[0]!.isStopsEvaluation = true;
+
+      const rejection = handler.main(
+        desired,
+        handlerMeta([AUTOMATION_RULES_ENGINE_STRUCTURE_PERMISSION]),
+      );
+
+      await expect(rejection).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(rejection).rejects.toThrow(AUTOMATION_RULES_ENGINE_ROWS_PERMISSION);
+      expectNoWrite();
     });
 
     it('excludes the definition itself from the "other definitions" it numbers around', async () => {

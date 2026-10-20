@@ -19,9 +19,9 @@ Workflow capabilities offered to every other bounded context: a configurable sta
 | rules-engine-action-type | Action types of one entity (`code` unique within the entity), including `MOVE_TO_STATE` when the entity opted in. Created only by registration, where each code is bound to its handler; `parameters` (jsonb, `readOnly`, `NULL` when the action takes none) holds the declaration of its typed parameters (code, label, type, required), never foreign ids, and follows the code on every boot; the client edits `label` only. |
 | rules-engine-definition | A decision table of one entity (fixed at creation): `name`, `sort` (position among the definitions of its entity) and its columns and rows. Written only through the save, reorder and delete operations; deleting it deletes its columns, rows, cells and generated rules in one transaction. |
 | rules-engine-definition-column | A condition column (field, operator and an optional list of `allowedValues`) or an action column (action type) of a definition; `kind` is fixed at creation and `sort` is the column order. Written only through the save operation. |
-| rules-engine-definition-row | A row of a definition: `isActive` and `sort`. Each row generates exactly one rule. Written only through the save and row-reorder operations. |
+| rules-engine-definition-row | A row of a definition: `isActive`, `isStopsEvaluation` (the rule it generates ends the evaluation when it matches) and `sort`. Each row generates exactly one rule. Written only through the save and row-reorder operations. |
 | rules-engine-definition-cell | The value of one row in one column, unique per (row, column): `value` for a condition column, `parameters` (codes only) for an action column. An absent cell means any value (condition) or no action. Written only through the save operation. |
-| rules-engine-rule | A rule of one entity generated from one row: the definition's `name`, a derived numeric `priority`, the row's `isActive`, and the links `definitionId` and `definitionRowId` (unique). Read-only through the API; no admin screen. |
+| rules-engine-rule | A rule of one entity generated from one row: the definition's `name`, a derived numeric `priority`, the row's `isActive` and `isStopsEvaluation`, and the links `definitionId` and `definitionRowId` (unique). Read-only through the API; no admin screen. |
 | rules-engine-condition | A condition of a generated rule: field, operator and a value, one per present condition cell. Read-only through the API; no admin screen. |
 | rules-engine-action | An action of a generated rule: action type, `parameters` and `sort` (the position of its column among the action columns), one per present action cell. Read-only through the API; no admin screen. |
 
@@ -62,7 +62,7 @@ it: retry counting, scheduling, notices and concurrency on the consumer's row st
 
 ## Rules engine capability
 
-A consuming entity gets cumulative rules that the client authors as decision tables, without a deploy. The consumer declares in code what is comparable (fields) and what can be done
+A consuming entity gets rules that the client authors as decision tables, without a deploy. They accumulate: every matching rule runs, until one flagged to stop ends the evaluation. The consumer declares in code what is comparable (fields) and what can be done
 (actions). The engine knows no concrete field or action:
 the only action it provides is `MOVE_TO_STATE`, and only for an entity that opts in. It persists no
 result and keeps no log.
@@ -101,8 +101,8 @@ result and keeps no log.
   its columns (condition or action), its rows and the cells where a row meets a column. Saving a
   definition makes the persisted rules equal to its rows: one rule per row (`definitionId`,
   `definitionRowId`), one condition per present condition cell, one action per present action cell
-  in column order; every definition is evaluated with hit policy COLLECT, and a free rule is a
-  one-row definition. Three operations write them, each in one transaction:
+  in column order. A row carries `isActive` and `isStopsEvaluation`, both copied to its rule. A free
+  rule is a one-row definition. Three operations write them, each in one transaction:
   `automationSaveRulesEngineDefinition` (the whole definition, client-generated ids, rejected as a
   whole), `automationReorderRulesEngineDefinition` (the complete ordered list of the definitions of
   an entity) and `automationReorderRulesEngineDefinitionRow` (the complete ordered list of the rows
@@ -116,7 +116,7 @@ result and keeps no log.
   of another entity are never touched.
 - **Permissions.** Structure (the name, the columns, the order of the definitions, creating and
   deleting a definition) needs `automation.rulesEngineDefinition.update`; rows (their cells, active
-  flag and order) need `automation.rulesEngineDefinitionRow.update`. A save is accepted only when the
+  flag, stop flag and order) need `automation.rulesEngineDefinitionRow.update`. A save is accepted only when the
   account holds the permission of every part it changes; deleting a column also deletes its cells
   under the structure permission alone. A caller without a valid token gets 401.
 - **Admin panel.** The client composes the decision tables in a hand-written panel, not in
@@ -130,7 +130,11 @@ result and keeps no log.
   A rule matches when every condition holds (no conditions: always); its actions run one at a time by
   ascending `sort`, then `rowId`, before the next rule is looked at. An inactive rule is neither
   evaluated nor reported. The run is a single pass: a rule is never evaluated twice and an action
-  never triggers a new evaluation. Every call runs the actions of every matching rule again.
+  never triggers a new evaluation. Every matching rule runs, except those after the first matching
+  rule flagged `isStopsEvaluation`: that rule runs its actions, whether they succeed, fail or are
+  absent, and then the call ends, across definitions. A flagged rule that does not match (or is
+  inactive) stops nothing. The result carries `stoppedAtRuleId` (`null` when no rule stopped it) and
+  omits the rules after the stop. Every call runs the actions of every matching rule it reaches again.
 - **Facts.** A field's resolver runs at most once while no action runs. After every rule that ran at
   least one action, successful or not, the memoized facts are cleared, so a later rule resolves them
   again and sees the persisted effect. A field an action can change must therefore be resolved from
@@ -140,7 +144,7 @@ result and keeps no log.
   of a string, number or boolean exactly; `NOT_EQUALS` holds exactly when `EQUALS` does not.
 - **Failure isolation.** Each action runs in its own savepoint of the evaluation transaction. An
   action that throws is rolled back alone, reported as failed with its message, and the remaining
-  actions and rules still run. A code the catalog holds but the running code no longer registers is
+  actions and the rules the evaluation reaches still run; a failure never cancels a stop. A code the catalog holds but the running code no longer registers is
   reported as an error naming it (a condition makes its rule not match; an action fails). Evaluating
   an `entityType` nobody registered throws.
 - **Consumer contract.** The consumer registers at boot, calls `evaluate` when its own process
