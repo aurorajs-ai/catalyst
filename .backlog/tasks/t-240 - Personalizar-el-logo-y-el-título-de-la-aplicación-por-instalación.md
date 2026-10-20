@@ -1,9 +1,10 @@
 ---
 id: T-240
 title: Personalizar el logo y el título de la aplicación por instalación
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-03 17:59'
+updated_date: '2026-10-20 20:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
