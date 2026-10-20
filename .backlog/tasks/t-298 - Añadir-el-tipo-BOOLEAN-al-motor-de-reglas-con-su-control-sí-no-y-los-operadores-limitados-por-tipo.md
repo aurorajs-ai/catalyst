@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-20 09:43'
-updated_date: '2026-10-20 12:26'
+updated_date: '2026-10-20 12:52'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -53,7 +53,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -78,5 +78,10 @@ Alcance ajustado con el propietario el 2026-10-20: la conversión a BOOLEAN de l
 created: 2026-10-20 12:10
 ---
 Alcance restaurado el 2026-10-20: T-277 ya está en main (PR #486), así que la conversión a BOOLEAN de sus discrepancias y campos personalizados de línea vuelve a esta tarea; la regla a derogar pasa a ser BR-BPP-PURCHASE-INVOICE-HEADER-032, sucesora de la 025.
+---
+
+created: 2026-10-20 12:52
+---
+PR #492 abierta contra main (https://github.com/avvale/aurora-catalyst/pull/492). Cambio OpenSpec archivado en openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type; reglas promovidas (024, 025, 026 y BPP-034).
 ---
 <!-- COMMENTS:END -->
