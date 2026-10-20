@@ -8,7 +8,7 @@ import {
   AutomationUpdateStateMachineTransitionByIdInput,
   AutomationUpdateStateMachineTransitionsInput,
 } from '@api/graphql.js';
-import { automationStateMachineTransitionRoleTable } from '@app/automation/state-machine-transition-role/index.js';
+import { automationStateMachineTransitionRoleTable } from '@app/automation/state-machine-transition-role/infrastructure/drizzle/automation-drizzle-state-machine-transition-role.schema.js';
 import { automationStateMachineTransitionTable } from '@app/automation/state-machine-transition/infrastructure/drizzle/automation-drizzle-state-machine-transition.schema.js';
 import {
   AuditingRunner,

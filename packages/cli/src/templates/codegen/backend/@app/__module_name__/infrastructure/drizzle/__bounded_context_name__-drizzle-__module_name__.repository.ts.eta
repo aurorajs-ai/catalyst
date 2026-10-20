@@ -58,10 +58,15 @@
       path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}.schema.js`,
     },
   ];
+  /* The pivot table comes from its schema file, never from the pivot module barrel: that barrel
+     also exports handlers that may depend on this module, closing an import cycle that leaves a
+     service undefined at injection time. */
   for (const prop of manyToManyProperties) {
+    const pivotBcKebab = it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName);
+    const pivotModKebab = it.fmt.toKebabCase(prop.relationship.pivot.moduleName);
     importsArray.push({
       items: [`${it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName)}${it.fmt.toPascalCase(prop.relationship.pivot.moduleName)}Table`],
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName)}/${it.fmt.toKebabCase(prop.relationship.pivot.moduleName)}/index.js`,
+      path: `${it.config.APP_CONTAINER}/${pivotBcKebab}/${pivotModKebab}/infrastructure/drizzle/${pivotBcKebab}-drizzle-${pivotModKebab}.schema.js`,
     });
   }
   if (manyToManyProperties.length > 0) {
