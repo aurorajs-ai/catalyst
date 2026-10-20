@@ -11,11 +11,13 @@ export type AutomationRulesEngineValueType =
   'TEXT' | 'NUMBER' | 'OPTIONS' | 'REFERENCE' | 'BOOLEAN';
 
 /**
- * Type of an action parameter: the value types plus a list of e-mail addresses. `BOOLEAN` is a
- * field type only, no action takes a yes/no parameter.
+ * Type of an action parameter: the value types plus a list of e-mail addresses and a text whose
+ * line breaks are part of the value (`MULTILINE_TEXT`). `BOOLEAN` is a field type only, no action
+ * takes a yes/no parameter. `MULTILINE_TEXT` is a parameter type only: it stays out of
+ * `AutomationRulesEngineValueType` so condition values keep their single-line control.
  */
 export type AutomationRulesEngineParameterType =
-  Exclude<AutomationRulesEngineValueType, 'BOOLEAN'> | 'EMAIL_LIST';
+  Exclude<AutomationRulesEngineValueType, 'BOOLEAN'> | 'EMAIL_LIST' | 'MULTILINE_TEXT';
 
 /** One selectable value: the stored `code` and the text a person reads. */
 export interface AutomationRulesEngineOption {

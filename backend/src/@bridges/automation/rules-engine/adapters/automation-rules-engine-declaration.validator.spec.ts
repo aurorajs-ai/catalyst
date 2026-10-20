@@ -238,6 +238,24 @@ describe('assertValidAutomationRulesEngineEntityDeclaration, typed vocabulary', 
     );
   });
 
+  it('accepts an optional MULTILINE_TEXT parameter without a resolver', () => {
+    const declaration = validDeclaration();
+    declaration.actions[0].parameters = [
+      { code: 'body', label: 'Body', type: 'MULTILINE_TEXT', required: false },
+    ];
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(declaration)).not.toThrow();
+  });
+
+  it('rejects a MULTILINE_TEXT field: it is a parameter type only', () => {
+    const declaration = validDeclaration();
+    (declaration.fields[1] as { valueType?: unknown }).valueType = 'MULTILINE_TEXT';
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(declaration)).toThrow(
+      /FixtureStatefulItem.*field "CHANNEL".*value type/i,
+    );
+  });
+
   it('rejects a BOOLEAN parameter naming entity, action and parameter', () => {
     const declaration = validDeclaration();
     declaration.actions[0].parameters = [
@@ -277,7 +295,7 @@ describe('assertValidAutomationRulesEngineEntityDeclaration, typed vocabulary', 
     },
   );
 
-  it.each(['TEXT', 'NUMBER', 'EMAIL_LIST'] as const)(
+  it.each(['TEXT', 'MULTILINE_TEXT', 'NUMBER', 'EMAIL_LIST'] as const)(
     'rejects a %s parameter that declares a resolver',
     (type) => {
       const declaration = validDeclaration();

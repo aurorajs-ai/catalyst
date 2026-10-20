@@ -81,6 +81,7 @@ describe('automationRulesEngineValidateDefinition', () => {
           parameters: [
             { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
             { code: 'note', label: 'Note', type: 'TEXT', required: false },
+            { code: 'body', label: 'Body', type: 'MULTILINE_TEXT', required: false },
           ],
         },
       ],
@@ -463,7 +464,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       });
     });
 
-    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-025)', () => {
+    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-029)', () => {
       /** A definition whose only condition column is `<field> IN`, with one row filling it. */
       const listPayload = (
         values: string[] | null | undefined,
@@ -808,6 +809,26 @@ describe('automationRulesEngineValidateDefinition', () => {
           withParameters('t-forward', { recipients: ['a@contoso.com'], note: 5 }),
           'rulesEngineDefinitionParameterInvalid',
           { parameterCode: 'note', type: 'TEXT' },
+        );
+      });
+
+      it('accepts a MULTILINE_TEXT parameter with line breaks', async () => {
+        await expect(
+          automationRulesEngineValidateDefinition(
+            withParameters('t-forward', {
+              recipients: ['a@contoso.com'],
+              body: 'Hello,\n\nThe invoice is attached.\n\nRegards',
+            }),
+            catalog(),
+          ),
+        ).resolves.toBeUndefined();
+      });
+
+      it('requires a MULTILINE_TEXT parameter to be a string', async () => {
+        await expectRejection(
+          withParameters('t-forward', { recipients: ['a@contoso.com'], body: 42 }),
+          'rulesEngineDefinitionParameterInvalid',
+          { parameterCode: 'body', type: 'MULTILINE_TEXT' },
         );
       });
 

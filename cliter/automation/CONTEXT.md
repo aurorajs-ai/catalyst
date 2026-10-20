@@ -83,7 +83,7 @@ result and keeps no log.
   `MOVE_TO_STATE`, fails boot naming the entity and the entry before any write; registering the same
   `entityType` or operator code twice in one process fails boot.
 - **Typed vocabulary.** A field declares a `valueType`; an action declares `parameters`, each with a
-  code (unique within the action), a label, a type (the value types plus `EMAIL_LIST`) and a required
+  code (unique within the action), a label, a type (the value types except `BOOLEAN`, plus `MULTILINE_TEXT`, a text whose line breaks are part of the value, and `EMAIL_LIST`) and a required
   flag. A field or parameter of type `OPTIONS` or `REFERENCE` declares an options resolver, which
   answers `{ code, label }` pairs for a search text or for a list of codes; the other types declare
   none. Values and parameters store codes, never foreign ids. The resolver lives in the in-memory

@@ -1947,7 +1947,7 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 
 | Campo | Valor |
 | --- | --- |
-| Estado | `active` |
+| Estado | `derogated` |
 | Severidad | `blocking` |
 | Origen | openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/proposal.md (Backlog T-298); sustituye a BR-AUTOMATION-RULES-ENGINE-022 |
 | Efecto en | automation/rules-engine-definition, -definition-column, -definition-cell |
@@ -2062,6 +2062,9 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-022**; todo lo que esa regla fijaba sig
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-multiline-text-rules-engine-parameter/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-026 — Una columna de condición solo usa un operador que declara el tipo de valor de su campo; el guardado rechaza cualquier otra combinación antes de escribir.
 
 | Campo | Valor |
@@ -2307,3 +2310,132 @@ La fila de una tabla de decisión lleva la marca `isStopsEvaluation`, desactivad
 **Diferencias título vs. código**: coincide. Matiz: «desactivada por defecto» lo garantizan la columna (`DEFAULT false`) y el panel (fila nueva en `false`); el guardado no aplica ningún valor por defecto, porque exige la marca. Por REST la fila no tiene pipe de validación (D6, igual que `isActive`), así que una fila REST sin la marca no se rechaza en la frontera; ningún test cubre qué escribe en ese caso. El caso 1 sale del `DEFAULT false` de la columna; ningún test lee una fila insertada sin valor para ella.
 
 ---
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-029 — Sustituye a BR-AUTOMATION-RULES-ENGINE-025: Los valores de condición, cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara el código antes de escribir; un valor `BOOLEAN` solo puede ser `true` o `false`, un parámetro `MULTILINE_TEXT` es una cadena como `TEXT`, y una lista vacía o con un elemento vacío se rechaza.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-10-20-add-multiline-text-rules-engine-parameter/proposal.md (Backlog T-302); sustituye a BR-AUTOMATION-RULES-ENGINE-025 |
+| Efecto en | automation/rules-engine-definition, -definition-column, -definition-cell |
+
+### Enunciado
+
+Sucesora de **BR-AUTOMATION-RULES-ENGINE-025**; todo lo que esa regla fijaba sigue vigente y los tipos de parámetro incluyen `MULTILINE_TEXT`, un texto cuyos saltos de línea forman parte del valor. Antes de la primera escritura, el guardado juzga el payload contra el catálogo: cada valor de una celda de condición, cada elemento de su lista `values` y cada parámetro de una celda de acción debe ajustarse al tipo que el código declaró para su campo (`TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE`, `BOOLEAN`) o para su parámetro (`TEXT`, `MULTILINE_TEXT`, `NUMBER`, `EMAIL_LIST`, `OPTIONS`, `REFERENCE`; `BOOLEAN` no es un tipo de parámetro y `MULTILINE_TEXT` no es un tipo de campo), a los valores permitidos de su columna (solo en campos `TEXT` y `NUMBER`; en una columna `LIST` restringen cada elemento) y, en `OPTIONS` y `REFERENCE`, a un código que el resolvedor de opciones devuelva. Un valor `BOOLEAN` solo puede ser `true` o `false`, exactos y en minúsculas. Un parámetro `MULTILINE_TEXT` debe ser una cadena, como `TEXT`, y se guarda tal cual, con sus saltos de línea. Una lista vacía y una lista con un elemento vacío se rechazan. El primer incumplimiento se rechaza con una `BadRequestException` traducida que nombra la columna y, cuando aplica, el elemento, y no se escribe nada.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Celda de condición sobre campo `NUMBER` con un valor, o un elemento de lista, que no es un número finito | `automation.error.rulesEngineDefinitionValueNotNumber` (params `columnId`, `value` con el valor o el elemento) |
+| 2 | Celda de condición sobre campo `NUMBER` con un número finito (o una lista de ellos) | Procede |
+| 3 | Columna `TEXT` o `NUMBER` con valores permitidos y celda con un valor, o un elemento, fuera de la lista | `automation.error.rulesEngineDefinitionValueNotAllowed` (params `columnId`, `value`) |
+| 4 | Celda de condición sobre campo `OPTIONS` o `REFERENCE` con un código, o un elemento, que el resolvedor del campo no devuelve | `automation.error.rulesEngineDefinitionValueUnknownOption`; el resolvedor se consulta por código, una comprobación por elemento |
+| 5 | Celda de condición sobre campo `BOOLEAN` con un valor, o un elemento de lista, que no es exactamente `true` ni `false` (`yes`, `1`, `TRUE`, `False`, ` true`) | `automation.error.rulesEngineDefinitionValueNotBoolean` (params `columnId`, `value`) |
+| 6 | Celda de condición sobre campo `BOOLEAN` con `true` o `false` | Procede; se guarda el texto tal cual y el evaluador compara la forma textual del hecho |
+| 7 | Valor, o elemento de lista, de más de 255 caracteres | `automation.error.rulesEngineDefinitionValueTooLong` (param `max`) |
+| 8 | Celda `LIST` con una lista ausente o vacía, o con un `value`; celda `SINGLE` o `NONE` con una lista no vacía; `values` que no es una lista (REST) | Lo rechaza la guarda de BR-023 (`rulesEngineConditionValuesRequired` / `...ValuesForbidden` / `...ValueRequired` / `...ValueForbidden`); aquí se reutiliza la misma función |
+| 9 | Lista con un elemento vacío (`''`) entre otros, en un campo `TEXT`, `NUMBER` u `OPTIONS` | `automation.error.rulesEngineDefinitionValueBlank` (param `columnId`); se comprueba antes que el tipo |
+| 10 | Valores permitidos en una columna cuyo operador es `NONE` o cuyo campo no es `TEXT` ni `NUMBER` (`OPTIONS`, `REFERENCE` o `BOOLEAN`) | `automation.error.rulesEngineDefinitionAllowedValuesForbidden` (en una columna `LIST` sí se admiten sobre un campo `TEXT` o `NUMBER`: restringen cada elemento) |
+| 11 | Valores permitidos vacíos, con textos en blanco, repetidos o que no son texto | `automation.error.rulesEngineDefinitionAllowedValuesInvalid` |
+| 12 | Parámetro requerido ausente (`undefined`, `null` o cadena vacía) | `automation.error.rulesEngineDefinitionParameterRequired` (params `columnId`, `parameterCode`); un parámetro opcional ausente se omite |
+| 13 | Clave de parámetro que el tipo de acción no declara | `automation.error.rulesEngineDefinitionParameterUnknown` |
+| 14 | Parámetro `TEXT` o `MULTILINE_TEXT` que no es una cadena | `automation.error.rulesEngineDefinitionParameterInvalid` (param `type`) |
+| 15 | Parámetro `MULTILINE_TEXT` con saltos de línea | Procede; se guarda tal cual, sin recortar ni sustituir los saltos de línea |
+| 16 | Parámetro `NUMBER` que no es un número finito (un texto como `"3"` no vale) | `automation.error.rulesEngineDefinitionParameterInvalid` |
+| 17 | Parámetro `EMAIL_LIST` que no es una lista no vacía de correos válidos y distintos | `automation.error.rulesEngineDefinitionParameterInvalid` |
+| 18 | Parámetro de acción de tipo `BOOLEAN`, o campo de tipo `MULTILINE_TEXT` | No existe: `BOOLEAN` es solo tipo de campo y `MULTILINE_TEXT` solo tipo de parámetro; el registro de BR-024 rechaza la declaración al arrancar y este guardado no tiene comprobación para ella |
+| 19 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de la máquina) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
+| 20 | Parámetros de una celda de acción que no son un objeto | `automation.error.rulesEngineDefinitionParametersInvalid` |
+| 21 | Valor o `values` en una celda de acción, o parámetros en una celda de condición | `automation.error.rulesEngineDefinitionCellKindMismatch` |
+| 22 | Columna con campo, operador o tipo de acción inexistente o de otra entidad; referencias que no son de su tipo; tipo de columna cambiado respecto a lo guardado | `rulesEngineDefinitionColumnTargetUnknown` / `...ColumnKindMismatch` / `...ColumnKindChanged` |
+| 23 | Celda de una columna que no es de esta definición, o dos celdas de una fila en la misma columna | `rulesEngineDefinitionCellColumnUnknown` / `rulesEngineDefinitionCellDuplicated` |
+| 24 | Nombre en blanco o de más de 128 caracteres; id repetido entre columnas y filas | `rulesEngineDefinitionNameInvalid` / `rulesEngineDefinitionIdDuplicated` |
+| 25 | Orden de las comprobaciones | Primero todo lo que no necesita consultas, columnas antes que celdas (el tipo del operador de BR-026 se juzga ya en la columna); los resolvedores de opciones, que llegan a datos del consumidor, solo se consultan cuando el resto del payload es válido; se lanza el primer rechazo |
+| 26 | El cliente (panel) valida lo que puede ver | `validateDraft` refleja estas comprobaciones, con `VALUES_REQUIRED` y `VALUE_BLANK` para las listas, `VALUE_NOT_BOOLEAN` para un valor `BOOLEAN` y cada elemento por las mismas comprobaciones de un valor, salvo la existencia de un código de opción, que decide solo el servidor; un parámetro `MULTILINE_TEXT` se comprueba como cadena, igual que `TEXT` |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:408` — `automationRulesEngineValidateDefinition` (con `@rule` en `:405`): nombre, ids, columnas, celdas y al final las opciones de los resolvedores.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:78` — `validateColumn` (con `@rule` en `:75`): destino existente y de la entidad, tipo fijo; valores permitidos solo con operador que toma valor y campo `TEXT` o `NUMBER`, no vacíos, no en blanco y distintos. La comprobación del tipo del operador es de BR-026.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:179` — `validateConditionCell`: guarda de BR-023; una lista se recorre elemento a elemento y un elemento vacío se rechaza; un valor único pasa por `validateConditionValue`.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:233` — `validateConditionValue` (con `@rule` en `:232`): longitud, `NUMBER`, `BOOLEAN` solo `true` o `false`, valores permitidos y una comprobación de opciones pendiente por valor o elemento.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:290` — `validateActionCell`: `value` o `values` en una celda de acción, objeto, parámetro desconocido, requerido y tipo (`TEXT` y `MULTILINE_TEXT` `:353-354`, `NUMBER` `:359`, `EMAIL_LIST` `:364`, `OPTIONS`/`REFERENCE` `:374`; sin caso `BOOLEAN`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.ts:22` — `PARAMETER_TYPES` incluye `MULTILINE_TEXT` y `VALUE_TYPES` (`:12`) no: un campo `MULTILINE_TEXT` falla el arranque (BR-024).
+- `backend/src/@app/automation/shared/services/automation-rules-engine-definition-catalog.service.ts:47` — lee los campos, operadores (con su `valueKind`, `:90`, y sus `valueTypes`, `:91`) y tipos de acción del payload y construye `findOptionCodes` (`:116`), que pregunta al resolvedor por código; `resolverOf` (`:141`) resuelve el de un campo, el de un parámetro o los estados de `MOVE_TO_STATE` (`:164`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-condition-guard.function.ts:26` — guarda compartida con BR-023.
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:106` — la validación corre antes del primer escrito.
+- `backend/src/i18n/en/automation.json:15-18` y `:34-35`, `:39-44` — claves traducidas de la guarda y de los valores, con `rulesEngineDefinitionValueNotBoolean` en `:41` y `rulesEngineDefinitionValueBlank` en `:42`; también en `es/automation.json` y en `frontend/public/i18n/automation/{en,es}.json` (`:113` para `ValueNotBoolean`).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:594` — `validateDraft`, la comprobación del cliente; `conditionCellIssue` (`:525`) y `conditionValueIssue` (`:500`, con `VALUE_NOT_BOOLEAN` en `:515`) aplican las mismas comprobaciones a un valor y a cada elemento; `allowedValuesIssue` (`:471`) y `canRestrictValues` (`:464`, solo `TEXT` y `NUMBER`); `isParameterValid` (`:447`) acepta un `MULTILINE_TEXT` que es una cadena.
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:324` — `conditionControlKind`: un campo `BOOLEAN` con un operador de un valor usa el control sí/no; su celda lo emite como `true` o `false` (`frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-cell.component.ts:168`). `parameterControlKind` (`:381`) da a un parámetro `MULTILINE_TEXT` su propio control, un `hlmTextarea` (`rules-engine-definition-cell.component.ts:137`), que conserva los saltos de línea.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:159` — `'accepts a valid definition'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:166` — `'rejects a blank name and a name longer than 128 characters'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:257` — `'rejects allowed values on an operator that takes no value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:266` — `'rejects allowed values on an OPTIONS or REFERENCE field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:320` — `'rejects allowed values on a BOOLEAN column: its field takes no free value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:278` — `'rejects allowed values that are empty, blank or duplicated'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:296` — `'accepts allowed values on a column of a LIST operator: only NONE forbids them'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:496` — `'accepts a list of values for a LIST operator'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:548` — `'rejects an element longer than the stored column, naming column and element'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:561` — `it.each` `'rejects an empty element in the values of a %s field, naming the column'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:569` — `'rejects an element that is not a number for a NUMBER field, naming it'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:580` — `'rejects an element outside the allowed values of the column, naming it'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:594` — `'checks every OPTIONS element against the resolver, one check each'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:613` — `'checks every REFERENCE element against the resolver'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:623` — `'rejects a value that is not a number for a NUMBER field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:643` — `'accepts a finite number for a NUMBER field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:677` — `'rejects a value outside the allowed list, naming the column and the value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:698` — `'rejects a value longer than the stored column'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:705` — `'checks an OPTIONS or REFERENCE value against the field resolver, by code'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:653` — `it.each` `'accepts the BOOLEAN value %j'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:664` — `it.each` `'rejects the BOOLEAN value %j, naming column and value'` (`yes`, `1`, `TRUE`, `False`, ` true`)
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:726` — `'rejects values in an action cell'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:746` — `'rejects a missing required parameter'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:765` — `'rejects an unknown parameter key'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:777` — `'rejects parameters that are not an object'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:797` — `'requires a NUMBER parameter to be a finite number'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:807` — `'requires a TEXT parameter to be a string'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:835` — `'rejects an invalid email, naming the parameter'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:843` — `'rejects an email list that is empty, duplicated, not an array or holds a non-string'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:870` — `'rejects a REFERENCE code the resolver does not return'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:893` — `'asks the resolvers nothing before the cheap checks have passed'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:395` — `'rejects an invalid payload with a translated 400 before the first write'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1775` — `'rejects a LIST operator filled with an empty values list and persists nothing'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1795` — `'rejects a value outside the allowed values of its column'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1805` — `'rejects a condition value that is not an option of an OPTIONS field'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1115` — `it.each` `'rejects %s in an action cell'` (correo inválido, texto donde se espera un número, parámetro requerido ausente, parámetro desconocido, código de referencia desconocido, código de estado desconocido)
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:22` — `describe('validateDraft')`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:937` — `'should require at least one element, an absent list and an empty one both counting'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:945` — `'should reject an empty element inside a non-empty list'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:969` — `'should reject an element outside the allowed values of its column'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:1361` — `'should allow a restriction for a list operator, where it limits each element'` (en `describe('canRestrictValues')`, `:1324`)
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:861` — `'should accept only true or false for a BOOLEAN field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:815` — `'accepts a MULTILINE_TEXT parameter with line breaks'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:827` — `'requires a MULTILINE_TEXT parameter to be a string'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:241` — `'accepts an optional MULTILINE_TEXT parameter without a resolver'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:250` — `'rejects a MULTILINE_TEXT field: it is a parameter type only'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-cell.component.spec.ts:727` — `'should edit a MULTILINE_TEXT parameter in a textarea that keeps the line breaks'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-cell.component.spec.ts:739` — `'should show a stored MULTILINE_TEXT value with its line breaks'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-cell.component.spec.ts:749` — `'should keep a TEXT parameter of the same action in a single-line input'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-025** — derogada por esta regla: los tipos de parámetro no incluían `MULTILINE_TEXT`.
+- **BR-AUTOMATION-RULES-ENGINE-022** — derogada antes por 025: los tipos de valor de campo no incluían `BOOLEAN`.
+- **BR-AUTOMATION-RULES-ENGINE-015** — derogada antes por 022: validaba un único `value` por celda.
+- **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de campo de la entidad y de `value` / `values` según `valueKind`; este guardado la reutiliza y añade la comprobación de tipos.
+- **BR-AUTOMATION-RULES-ENGINE-026** — regla hermana del mismo guardado: la columna solo usa un operador que declara el tipo de su campo, y se juzga antes que los valores de sus celdas.
+- **BR-AUTOMATION-RULES-ENGINE-024** — los tipos de valor, los `valueKind`, los `valueTypes` y los parámetros que declara el código y que el registro guarda en el catálogo.
+- **BR-AUTOMATION-RULES-ENGINE-021** — las celdas validadas son las que generan condiciones y acciones.
+- **BR-AUTOMATION-RULES-ENGINE-013** — nada se escribe si falla alguna comprobación.
+- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si el código deja de registrar un campo o una acción tras guardar.
+
+**Severidad `blocking`**: un valor de tipo equivocado (un texto en un `NUMBER`, un correo mal formado, un código de opción inexistente, un elemento vacío en una lista, un `yes` donde el evaluador espera `true`) se guardaría sin que ninguna clave foránea lo impida y fallaría en cada evaluación, o nunca casaría, o enviaría la acción a un destinatario inválido.
+
+**Diferencias título vs. código**: coincide. Matiz: los valores y parámetros se guardan como códigos, y la existencia de un código de opción se comprueba solo al guardar: si después desaparece de las opciones del consumidor, la regla ya guardada no se revalida. En una lista `OPTIONS` o `REFERENCE` los códigos se teclean como fichas y se validan en el servidor. La comprobación de tipos vive en el guardado de la definición; no existe en otra vía de escritura porque no hay otra (BR-021). Una regla guardada con `true` o `false` sobre un campo que antes era `TEXT` u `OPTIONS` conserva su resultado: el evaluador compara la forma textual del hecho. Un `body` de `FORWARD_PDF` guardado cuando el parámetro era `TEXT` sigue siendo una cadena válida para `MULTILINE_TEXT`; el registro reescribe el tipo del parámetro en el siguiente arranque y no hace falta migración.

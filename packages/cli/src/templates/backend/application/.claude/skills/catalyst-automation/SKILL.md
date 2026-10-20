@@ -188,9 +188,12 @@ await this.registrar.registerEntity<MyItem>({
 ```
 
 - **Value types.** A field is `TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE` or `BOOLEAN`; a parameter is
-  `TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE` or `EMAIL_LIST` (a non-empty array of distinct addresses):
-  `BOOLEAN` is a field type only. A `BOOLEAN` field's resolver returns `true`, `false` or `null`, it
-  takes no allowed values and no options resolver, and a condition cell on it stores `'true'` or
+  `TEXT`, `MULTILINE_TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE` or `EMAIL_LIST` (a non-empty array of
+  distinct addresses): `BOOLEAN` is a field type only. `MULTILINE_TEXT` is a string like `TEXT` whose
+  line breaks are part of the value (a mail body, a message); pick it over `TEXT` when the editor must
+  offer a text area, and keep `TEXT` for one-line values such as a subject. It is a parameter type
+  only: a field declared `MULTILINE_TEXT` fails the boot, and it takes no options resolver. A `BOOLEAN` field's resolver returns `true`, `false` or `null`,
+  it takes no allowed values and no options resolver, and a condition cell on it stores `'true'` or
   `'false'` (the evaluator compares the text form of the fact). A value and a parameter store
   CODES, never foreign aggregate ids. `OPTIONS` and `REFERENCE` take an options resolver
   `({ search?, codes?, limit }) => Promise<{ code, label }[]>`: `search` filters by text, `codes`

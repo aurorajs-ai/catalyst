@@ -683,6 +683,7 @@ describe('operatorsForField', () => {
 describe('parameterControlKind', () => {
   it('should map every parameter type to its own control', () => {
     expect(parameterControlKind('TEXT')).toBe(CELL_CONTROL.TEXT);
+    expect(parameterControlKind('MULTILINE_TEXT')).toBe(CELL_CONTROL.MULTILINE_TEXT);
     expect(parameterControlKind('NUMBER')).toBe(CELL_CONTROL.NUMBER);
     expect(parameterControlKind('OPTIONS')).toBe(CELL_CONTROL.OPTIONS);
     expect(parameterControlKind('REFERENCE')).toBe(CELL_CONTROL.REFERENCE);
