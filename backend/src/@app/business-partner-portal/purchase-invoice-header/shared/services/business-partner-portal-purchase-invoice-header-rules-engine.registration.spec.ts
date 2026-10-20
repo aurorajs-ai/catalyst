@@ -526,7 +526,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
           type: 'TEXT',
           required: false,
         }),
-        expect.objectContaining({ code: 'body', label: 'Body', type: 'TEXT', required: false }),
+        expect.objectContaining({
+          code: 'body',
+          label: 'Body',
+          type: 'MULTILINE_TEXT',
+          required: false,
+        }),
       ]);
     });
 
@@ -560,6 +565,23 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       ).execute(context({ recipients: ['a@contoso.com'], subject: blank, body: blank }));
 
       expect(output).toEqual({ recipients: ['a@contoso.com'], subject: null, body: null });
+    });
+
+    it('keeps the inner line breaks of the body and trims only its edges', async () => {
+      const output = await (
+        await action('FORWARD_PDF')
+      ).execute(
+        context({
+          recipients: ['a@contoso.com'],
+          body: '\n  Hello,\n\nThe invoice is attached.\n\nRegards \n',
+        }),
+      );
+
+      expect(output).toEqual({
+        recipients: ['a@contoso.com'],
+        subject: null,
+        body: 'Hello,\n\nThe invoice is attached.\n\nRegards',
+      });
     });
 
     it('reports a padded subject and body trimmed', async () => {

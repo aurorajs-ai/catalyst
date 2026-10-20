@@ -351,6 +351,7 @@ function validateActionCell(
 
     switch (parameter.type) {
       case 'TEXT':
+      case 'MULTILINE_TEXT':
         if (typeof value !== 'string') {
           throw invalid();
         }
