@@ -62,6 +62,7 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
  */

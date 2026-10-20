@@ -53,4 +53,4 @@ Depends on the owner's answer to design D8 (target state id). Tasks below follow
 
 ## 7. After archive
 
-- [ ] 7.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-PURCHASE-INVOICE-HEADER-025, create its successor and the discrepancy-lifetime rule, fill their bodies, then `pnpm br:generate && pnpm br:validate`; replace the `@rule` citations of BR-025 in the touched code by the successor id.
+- [x] 7.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-PURCHASE-INVOICE-HEADER-025, create its successor and the discrepancy-lifetime rule, fill their bodies, then `pnpm br:generate && pnpm br:validate`; replace the `@rule` citations of BR-025 in the touched code by the successor id.

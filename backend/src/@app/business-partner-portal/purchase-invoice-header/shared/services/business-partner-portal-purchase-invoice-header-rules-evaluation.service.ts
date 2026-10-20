@@ -69,7 +69,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationEvalu
  * every evaluation (the PRD wants a re-evaluation to forward again). Both the identification
  * pipeline and the manual correction run the two entry methods, identification first.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-022
  */
@@ -110,6 +110,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
   /**
    * `stepTwoFieldReads` is what makes a discrepancy visible: only the resume that follows a step 2
    * run passes them, so every other evaluation sees none.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
    */
   async main({
     invoiceId,

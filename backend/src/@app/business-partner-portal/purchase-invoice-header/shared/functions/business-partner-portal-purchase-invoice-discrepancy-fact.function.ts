@@ -27,6 +27,7 @@ const isDiscrepantRead = (
  * evaluation after the first one following step 2). Never null: the field is an OPTIONS Yes/No.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
  */
 export function businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact(
   reads: Reads,
@@ -42,6 +43,7 @@ export function businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact(
  * the list keeps one entry per line even without reads. An invoice without positions gives `[]`.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
  */
 export function businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact(
   reads: Reads,
