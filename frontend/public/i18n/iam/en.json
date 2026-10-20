@@ -177,6 +177,8 @@
     "InvalidPermissionsClipboard": "The clipboard does not contain a list of permissions copied from a role.",
     "NoKnownPermissionsToImport": "None of the permissions in the clipboard exist in this environment. The role was not changed.",
     "PermissionsCopied": "{{count}} permissions copied to the clipboard.",
+    "PermissionsCopyFailed": "The permissions could not be copied to the clipboard.",
+    "RoleHasNoPermissionsToCopy": "This role has no permissions to copy.",
     "PermissionsImported": "Permissions imported: {{added}} added, {{removed}} removed.",
     "PermissionsImportedWithMissing": "Permissions imported: {{added}} added, {{removed}} removed. {{missing}} permissions do not exist in this environment and were skipped."
   },

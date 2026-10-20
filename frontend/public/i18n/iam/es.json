@@ -177,6 +177,8 @@
     "InvalidPermissionsClipboard": "El portapapeles no contiene una lista de permisos copiada desde un rol.",
     "NoKnownPermissionsToImport": "Ninguno de los permisos del portapapeles existe en este entorno. El rol no se ha modificado.",
     "PermissionsCopied": "{{count}} permisos copiados al portapapeles.",
+    "PermissionsCopyFailed": "No se han podido copiar los permisos al portapapeles.",
+    "RoleHasNoPermissionsToCopy": "Este rol no tiene permisos que copiar.",
     "PermissionsImported": "Permisos importados: {{added}} añadidos, {{removed}} eliminados.",
     "PermissionsImportedWithMissing": "Permisos importados: {{added}} añadidos, {{removed}} eliminados. {{missing}} permisos no existen en este entorno y se han omitido."
   },
