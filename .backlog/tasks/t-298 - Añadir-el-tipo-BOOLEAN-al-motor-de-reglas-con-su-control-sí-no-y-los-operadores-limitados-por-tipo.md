@@ -3,9 +3,10 @@ id: T-298
 title: >-
   Añadir el tipo BOOLEAN al motor de reglas, con su control sí/no y los
   operadores limitados por tipo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-20 09:43'
+updated_date: '2026-10-20 10:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
