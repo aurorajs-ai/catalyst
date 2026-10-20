@@ -34,4 +34,6 @@ EXAMPLES
 
 The branch is the merge base of [`catalyst upgrade`](upgrade.md), which is its only writer. `git` must be on the PATH.
 
+The branch exists only in the clone that ran `catalyst new` until it is pushed with `main`: `git push origin main aurora/scaffold`. A fresh clone gets it with `git fetch origin aurora/scaffold:aurora/scaffold`.
+
 _See code: [src/commands/new/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/new/index.ts)_
