@@ -60,10 +60,7 @@ permission, and 1 of 30 rows in `iam_tenant_account` points to a deleted account
 
 ### Nuevas
 
-- en `iam/role` — Nadie concede un permiso que no tiene al escribir roles o permisos (sucesora de
-  BR-IAM-ROLE-003: mismos casos; el id desconocido se rechaza para devolver el error de dominio en
-  lugar de un fallo de clave foránea, y la asunción de filas heredadas queda acotada a
-  `iam_role_account`)
+- en `iam/role` — Nadie concede un permiso que no tiene al escribir roles o permisos (sucesora de BR-IAM-ROLE-003)
 
 ## Harness rules applicable
 
