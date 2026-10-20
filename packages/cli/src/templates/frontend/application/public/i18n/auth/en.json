@@ -19,10 +19,6 @@
     "ForgotPassword": "Forgot password?",
     "SubmitButton": "Login",
     "SubmitButtonLoading": "Signing in…",
-    "Divider": "Or continue with",
-    "GithubButton": "Login with GitHub",
-    "NoAccountPrompt": "Don't have an account?",
-    "SignUpLink": "Sign up",
     "errors": {
       "EmailRequired": "Email is required.",
       "EmailInvalid": "Enter a valid email address.",

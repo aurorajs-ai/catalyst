@@ -19,10 +19,6 @@
     "ForgotPassword": "¿Has olvidado la contraseña?",
     "SubmitButton": "Iniciar sesión",
     "SubmitButtonLoading": "Iniciando sesión…",
-    "Divider": "O continúa con",
-    "GithubButton": "Iniciar sesión con GitHub",
-    "NoAccountPrompt": "¿No tienes cuenta?",
-    "SignUpLink": "Regístrate",
     "errors": {
       "EmailRequired": "El correo electrónico es obligatorio.",
       "EmailInvalid": "Introduce una dirección de correo electrónico válida.",
