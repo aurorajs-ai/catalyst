@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 36,
-  "totalRules": 261,
-  "activeRules": 197,
+  "totalRules": 262,
+  "activeRules": 198,
   "derogatedRules": 64,
   "proposedRules": 0,
   "byId": {
@@ -1921,11 +1921,14 @@
         "hasTenant",
         "tenant-scope-decorators",
         "businessPartnerId reparent",
-        "re-parentar businessPartnerId"
+        "re-parentar businessPartnerId",
+        "iam.account.updated",
+        "sincronización de perfil",
+        "profile sync"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-16"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-004": {
       "id": "BR-BPP-004",
@@ -1969,11 +1972,14 @@
         "hasTenant",
         "tenant-scope-decorators",
         "businessPartnerId reparent",
-        "re-parentar businessPartnerId"
+        "re-parentar businessPartnerId",
+        "iam.account.updated",
+        "sincronización de perfil",
+        "profile sync"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-16"
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-005": {
       "id": "BR-BPP-005",
@@ -2017,11 +2023,65 @@
         "hasTenant",
         "tenant-scope-decorators",
         "businessPartnerId reparent",
-        "re-parentar businessPartnerId"
+        "re-parentar businessPartnerId",
+        "iam.account.updated",
+        "sincronización de perfil",
+        "profile sync"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-16"
+      "last_updated": "2026-10-20"
+    },
+    "BR-BPP-006": {
+      "id": "BR-BPP-006",
+      "title": "El perfil de la cuenta sincroniza email, nombre y apellidos del contacto vinculado",
+      "filePath": "cliter/business-partner-portal/business-rules/partner-contact.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/partner-contact"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/partner-contact/**",
+        "backend/src/@api/business-partner-portal/partner-contact/**",
+        "backend/src/@app/business-partner-portal/shared/**",
+        "backend/src/@bridges/iam/account/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**",
+        "backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts",
+        "cliter/business-partner-portal/partner-contact.aurora.yaml"
+      ],
+      "keywords": [
+        "partner contact",
+        "contacto de proveedor",
+        "isUser",
+        "account provisioning",
+        "provisión de cuenta",
+        "IamAccount",
+        "IamUser",
+        "account lifecycle",
+        "ciclo de vida de cuenta",
+        "isPrincipal",
+        "principal contact uniqueness",
+        "unicidad de contacto principal",
+        "credentials",
+        "credenciales",
+        "account deprovisioning",
+        "deprovisión de cuenta",
+        "tenant scope",
+        "alcance de tenant",
+        "assertPartnerTenantInCallerScope",
+        "hasTenant",
+        "tenant-scope-decorators",
+        "businessPartnerId reparent",
+        "re-parentar businessPartnerId",
+        "iam.account.updated",
+        "sincronización de perfil",
+        "profile sync"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-20"
     },
     "BR-BPP-PARTNER-EXTRACTION-FIELD-001": {
       "id": "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
@@ -17100,6 +17160,7 @@
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005",
+      "BR-BPP-006",
       "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
       "BR-BPP-PARTNER-EXTRACTION-FIELD-002",
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -17799,7 +17860,8 @@
     "business-partner-portal/partner-contact": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "business-partner-portal/partner-extraction-field": [
       "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
@@ -19141,32 +19203,38 @@
     "partner contact": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "contacto de proveedor": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "isuser": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "account provisioning": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "provisión de cuenta": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "iamaccount": [
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005",
+      "BR-BPP-006",
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003"
@@ -19175,6 +19243,7 @@
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005",
+      "BR-BPP-006",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
@@ -19197,52 +19266,62 @@
     "account lifecycle": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "ciclo de vida de cuenta": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "isprincipal": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "principal contact uniqueness": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "unicidad de contacto principal": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "credentials": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "credenciales": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "account deprovisioning": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "deprovisión de cuenta": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "tenant scope": [
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005",
+      "BR-BPP-006",
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
@@ -19263,32 +19342,56 @@
     "alcance de tenant": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "assertpartnertenantincallerscope": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "hastenant": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "tenant-scope-decorators": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "businesspartnerid reparent": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "re-parentar businesspartnerid": [
       "BR-BPP-003",
       "BR-BPP-004",
-      "BR-BPP-005"
+      "BR-BPP-005",
+      "BR-BPP-006"
+    ],
+    "iam.account.updated": [
+      "BR-BPP-003",
+      "BR-BPP-004",
+      "BR-BPP-005",
+      "BR-BPP-006"
+    ],
+    "sincronización de perfil": [
+      "BR-BPP-003",
+      "BR-BPP-004",
+      "BR-BPP-005",
+      "BR-BPP-006"
+    ],
+    "profile sync": [
+      "BR-BPP-003",
+      "BR-BPP-004",
+      "BR-BPP-005",
+      "BR-BPP-006"
     ],
     "extraction profile": [
       "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
@@ -28438,7 +28541,8 @@
         "BR-BPP-002",
         "BR-BPP-003",
         "BR-BPP-004",
-        "BR-BPP-005"
+        "BR-BPP-005",
+        "BR-BPP-006"
       ]
     },
     {
@@ -28536,7 +28640,8 @@
       "ruleIds": [
         "BR-BPP-003",
         "BR-BPP-004",
-        "BR-BPP-005"
+        "BR-BPP-005",
+        "BR-BPP-006"
       ]
     },
     {
@@ -28544,7 +28649,8 @@
       "ruleIds": [
         "BR-BPP-003",
         "BR-BPP-004",
-        "BR-BPP-005"
+        "BR-BPP-005",
+        "BR-BPP-006"
       ]
     },
     {
@@ -28552,7 +28658,8 @@
       "ruleIds": [
         "BR-BPP-003",
         "BR-BPP-004",
-        "BR-BPP-005"
+        "BR-BPP-005",
+        "BR-BPP-006"
       ]
     },
     {
@@ -28560,7 +28667,8 @@
       "ruleIds": [
         "BR-BPP-003",
         "BR-BPP-004",
-        "BR-BPP-005"
+        "BR-BPP-005",
+        "BR-BPP-006"
       ]
     },
     {
@@ -28568,7 +28676,8 @@
       "ruleIds": [
         "BR-BPP-003",
         "BR-BPP-004",
-        "BR-BPP-005"
+        "BR-BPP-005",
+        "BR-BPP-006"
       ]
     },
     {
@@ -28576,7 +28685,8 @@
       "ruleIds": [
         "BR-BPP-003",
         "BR-BPP-004",
-        "BR-BPP-005"
+        "BR-BPP-005",
+        "BR-BPP-006"
       ]
     },
     {

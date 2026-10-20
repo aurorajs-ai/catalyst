@@ -19,6 +19,7 @@ import {
   BusinessPartnerPortalExtractionProfileService,
   BusinessPartnerPortalIamProvisioningService,
   BusinessPartnerPortalNoticeNotificationService,
+  BusinessPartnerPortalPartnerContactAccountUpdatedListener,
   BusinessPartnerPortalPaymentMethodCatalogSeeder,
   BusinessPartnerPortalSupplierLegalEntityConditionService,
 } from '@app/business-partner-portal/shared/index.js';
@@ -230,6 +231,8 @@ import {
     BusinessPartnerPortalSeeder,
     /* #region customizations */
     BusinessPartnerPortalIamProvisioningService,
+    // Profile -> contact sync on `iam.account.updated` (the contact -> account side is the service above).
+    BusinessPartnerPortalPartnerContactAccountUpdatedListener,
     // PRD F13 notice emails. Hard dependency on the platform Mailer: boot fails with a DI error
     // naming MailerService when MAILER_ENABLED is not 'true'.
     BusinessPartnerPortalNoticeNotificationService,
