@@ -42,10 +42,15 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService {
   async main({
     invoiceId,
     recipients,
+    subject,
+    body,
     accountId,
   }: {
     invoiceId: string;
     recipients: string[];
+    /** Plain text of the rule, already trimmed; null or absent keeps the default. */
+    subject?: string | null;
+    body?: string | null;
     accountId: string | null;
   }): Promise<void> {
     try {
@@ -72,8 +77,10 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService {
 
       await this.mailerService.sendMail({
         to: recipients,
-        subject: `Purchase invoice ${file.originFilename}`,
-        text: `The original document of the purchase invoice is attached: ${file.originFilename}.`,
+        subject: subject ?? `Purchase invoice ${file.originFilename}`,
+        text:
+          body ??
+          `The original document of the purchase invoice is attached: ${file.originFilename}.`,
         attachments: [{ filename: file.originFilename, content, contentType: file.mimetype }],
       });
     } catch (error) {

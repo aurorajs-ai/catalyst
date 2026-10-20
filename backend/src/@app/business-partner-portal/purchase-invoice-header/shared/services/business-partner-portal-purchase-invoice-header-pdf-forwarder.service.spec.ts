@@ -65,6 +65,61 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
     ]);
   });
 
+  describe('subject and body', () => {
+    const send = (extra: { subject?: string | null; body?: string | null }) =>
+      service.main({
+        invoiceId: 'invoice-1',
+        recipients: ['a@x.test'],
+        accountId: 'account-1',
+        ...extra,
+      });
+    const defaults = {
+      subject: 'Purchase invoice invoice F-1.pdf',
+      text: 'The original document of the purchase invoice is attached: invoice F-1.pdf.',
+    };
+
+    it('uses the configured subject and body, and still attaches the original file', async () => {
+      await send({ subject: 'Please review', body: 'Details inside.' });
+
+      expect(mailerService.sendMail).toHaveBeenCalledTimes(1);
+      const [mail] = mailerService.sendMail.mock.calls[0];
+      expect(mail.subject).toBe('Please review');
+      expect(mail.text).toBe('Details inside.');
+      expect(mail.attachments).toEqual([
+        { filename: 'invoice F-1.pdf', content: bytes, contentType: 'application/pdf' },
+      ]);
+    });
+
+    it('keeps the current subject and text when neither is informed', async () => {
+      await send({});
+
+      expect(mailerService.sendMail).toHaveBeenCalledTimes(1);
+      const [mail] = mailerService.sendMail.mock.calls[0];
+      expect(mail.subject).toBe(defaults.subject);
+      expect(mail.text).toBe(defaults.text);
+    });
+
+    it('keeps the current subject and text when they are null', async () => {
+      await send({ subject: null, body: null });
+
+      expect(mailerService.sendMail).toHaveBeenCalledTimes(1);
+      const [mail] = mailerService.sendMail.mock.calls[0];
+      expect(mail.subject).toBe(defaults.subject);
+      expect(mail.text).toBe(defaults.text);
+    });
+
+    it('replaces each one independently of the other', async () => {
+      await send({ subject: 'Only subject' });
+      await send({ body: 'Only body' });
+
+      expect(mailerService.sendMail).toHaveBeenCalledTimes(2);
+      const [first] = mailerService.sendMail.mock.calls[0];
+      const [second] = mailerService.sendMail.mock.calls[1];
+      expect([first.subject, first.text]).toEqual(['Only subject', defaults.text]);
+      expect([second.subject, second.text]).toEqual([defaults.subject, 'Only body']);
+    });
+  });
+
   it('puts no address of the stored file in the mail: no URL, signed or not', async () => {
     await service.main({
       invoiceId: 'invoice-1',
