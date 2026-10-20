@@ -41,6 +41,11 @@ export const AutomationRulesEngineDefinitionRowFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'isStopsEvaluation',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
     name: 'cells',
     type: 'relation',
     cardinality: 'many',

@@ -88,6 +88,7 @@ describe('discrepancy rule end to end in the rules engine', () => {
     rowId: 1,
     name: `${fieldCode} EQUALS ${value} sends the invoice to review`,
     priority: 10,
+    isStopsEvaluation: false,
     conditions: [
       {
         id: 'condition-1',

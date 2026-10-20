@@ -12,7 +12,7 @@ front:
   solidIcon: lucideRows3
   displayField: "{sort}"
 description: |
-  Module for the rows of a decision table. Each row generates exactly one rule of the definition's entity: the rule is active when the row is, and the row's cells become the rule's conditions and actions. Rows are written only through the save operation of their definition, and reordered through the row reorder operation.
+  Module for the rows of a decision table. Each row generates exactly one rule of the definition's entity: the rule is active when the row is and stops the evaluation when the row is flagged `isStopsEvaluation`, and the row's cells become the rule's conditions and actions. Rows are written only through the save operation of their definition, and reordered through the row reorder operation.
 aggregateProperties:
   - name: id
     type: id
@@ -53,6 +53,12 @@ aggregateProperties:
     defaultValue: true
     description: |
       False switches the generated rule off: it is neither evaluated nor reported, but the row and its cells stay so the administrator can switch it back on.
+  - name: isStopsEvaluation
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      True makes the generated rule end the evaluation once it matches: its actions run, whatever their outcome, and no rule of later priority is evaluated. A row that does not match, or is inactive, stops nothing.
   - name: cells
     type: relationship
     nullable: true

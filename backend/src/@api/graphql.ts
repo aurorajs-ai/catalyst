@@ -485,18 +485,21 @@ export interface AutomationCreateRulesEngineDefinitionRowInput {
     definitionId: string;
     sort: GraphQLInt;
     isActive: GraphQLBoolean;
+    isStopsEvaluation: GraphQLBoolean;
 }
 
 export interface AutomationUpdateRulesEngineDefinitionRowByIdInput {
     id: string;
     sort?: Nullable<GraphQLInt>;
     isActive?: Nullable<GraphQLBoolean>;
+    isStopsEvaluation?: Nullable<GraphQLBoolean>;
 }
 
 export interface AutomationUpdateRulesEngineDefinitionRowsInput {
     id?: Nullable<string>;
     sort?: Nullable<GraphQLInt>;
     isActive?: Nullable<GraphQLBoolean>;
+    isStopsEvaluation?: Nullable<GraphQLBoolean>;
 }
 
 export interface AutomationReorderRulesEngineDefinitionRowInput {
@@ -543,6 +546,7 @@ export interface AutomationSaveRulesEngineDefinitionColumnInput {
 export interface AutomationSaveRulesEngineDefinitionRowInput {
     id: string;
     isActive: GraphQLBoolean;
+    isStopsEvaluation: GraphQLBoolean;
     cells: AutomationSaveRulesEngineDefinitionCellInput[];
 }
 
@@ -624,6 +628,7 @@ export interface AutomationCreateRulesEngineRuleInput {
     name: GraphQLString;
     priority: GraphQLInt;
     isActive: GraphQLBoolean;
+    isStopsEvaluation: GraphQLBoolean;
 }
 
 export interface AutomationUpdateRulesEngineRuleByIdInput {
@@ -631,6 +636,7 @@ export interface AutomationUpdateRulesEngineRuleByIdInput {
     name?: Nullable<GraphQLString>;
     priority?: Nullable<GraphQLInt>;
     isActive?: Nullable<GraphQLBoolean>;
+    isStopsEvaluation?: Nullable<GraphQLBoolean>;
 }
 
 export interface AutomationUpdateRulesEngineRulesInput {
@@ -638,6 +644,7 @@ export interface AutomationUpdateRulesEngineRulesInput {
     name?: Nullable<GraphQLString>;
     priority?: Nullable<GraphQLInt>;
     isActive?: Nullable<GraphQLBoolean>;
+    isStopsEvaluation?: Nullable<GraphQLBoolean>;
 }
 
 export interface AutomationCreateStateMachineCategoryInput {
@@ -4515,6 +4522,7 @@ export interface AutomationRulesEngineDefinitionRow {
     definition?: Nullable<AutomationRulesEngineDefinition>;
     sort: GraphQLInt;
     isActive: GraphQLBoolean;
+    isStopsEvaluation: GraphQLBoolean;
     cells?: Nullable<Nullable<AutomationRulesEngineDefinitionCell>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
@@ -4588,6 +4596,7 @@ export interface AutomationRulesEngineRule {
     name: GraphQLString;
     priority: GraphQLInt;
     isActive: GraphQLBoolean;
+    isStopsEvaluation: GraphQLBoolean;
     conditions?: Nullable<Nullable<AutomationRulesEngineCondition>[]>;
     actions?: Nullable<Nullable<AutomationRulesEngineAction>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;

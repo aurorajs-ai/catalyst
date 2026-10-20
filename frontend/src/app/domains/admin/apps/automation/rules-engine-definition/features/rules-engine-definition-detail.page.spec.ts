@@ -235,6 +235,20 @@ describe('RulesEngineDefinitionDetailPage', () => {
       expect(await leave).toBe(true);
     });
 
+    it('asks before leaving after toggling the stops-here switch of a stored row', async () => {
+      const { fixture } = await setup({ id: 'd-1' });
+
+      (
+        root(fixture).querySelector('[role="switch"][aria-label="Row 1 stops here"]') as HTMLElement
+      ).click();
+      await settle(fixture);
+
+      void fixture.componentInstance.canLeave();
+      await settle(fixture);
+
+      expect(dialog()).not.toBeNull();
+    });
+
     it('asks before a new definition with a typed name is abandoned', async () => {
       const { fixture } = await setup({ entityId: 'e-1' });
 

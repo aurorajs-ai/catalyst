@@ -25,4 +25,11 @@ export class AutomationUpdateRulesEngineDefinitionRowsDto {
       'False switches the generated rule off: it is neither evaluated nor reported, but the row and its cells stay so the administrator can switch it back on.',
   })
   isActive?: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'True makes the generated rule end the evaluation once it matches: its actions run, whatever their outcome, and no rule of later priority is evaluated. A row that does not match, or is inactive, stops nothing.',
+  })
+  isStopsEvaluation?: boolean;
 }

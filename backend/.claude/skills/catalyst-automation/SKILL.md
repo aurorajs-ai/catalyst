@@ -138,8 +138,8 @@ color, `categoryCode`, `isInitial`) or `null`.
 
 ## rules-engine — client-edited rules over a consuming entity
 
-The client configures cumulative rules (conditions plus actions) as decision tables (see "Decision
-tables" below); the consumer declares in code what is comparable (fields, each with a value type)
+The client configures rules (conditions plus actions) as decision tables (see "Decision
+tables" below); every matching rule runs unless one flagged to stop ends the evaluation; the consumer declares in code what is comparable (fields, each with a value type)
 and what can be done (actions, each with typed parameters). The engine knows
 no concrete field or action, persists no result and keeps no log. The only action it provides is
 `MOVE_TO_STATE`, and only for an entity that opts in. Ports live in
@@ -259,17 +259,19 @@ It is what a client uses to render a select and to show the label of a stored co
 
 A **definition** is a decision table of one entity: ordered **columns** (a condition column is a
 field plus an operator and an optional list of allowed values; an action column is an action type),
-ordered **rows** (an active flag) and **cells** (the value of a row in a column: for a condition
+ordered **rows** (an active flag and a stop flag) and **cells** (the value of a row in a column: for a condition
 column `value` when the operator is `SINGLE`, `values` when it is `LIST`, neither when it is `NONE`;
 `parameters` for an action column). Each row generates exactly ONE ordinary rule
 (`definitionId` and the unique `definitionRowId` on the rule). An absent condition cell means "any
-value" and produces no condition; a present action cell means the row runs that action. Every
-definition is evaluated with hit policy COLLECT (all matching rules run). The evaluator reads the
-generated rules and knows nothing about definitions. A "free" rule is a one-row definition.
+value" and produces no condition; a present action cell means the row runs that action. A row
+flagged `isStopsEvaluation` (default `false`, a required boolean of the save input row) makes its
+rule end the evaluation when it matches (see "Rule-by-rule semantics"). The row's `isActive` and
+`isStopsEvaluation` are copied to its rule. The evaluator reads the generated rules and knows nothing
+about definitions. A "free" rule is a one-row definition.
 
 | Operation | GraphQL | REST | Permission (`@Auth`) | Input |
 | --------- | ------- | ---- | -------------------- | ----- |
-| Save | `automationSaveRulesEngineDefinition` | `POST automation/rules-engine-definition/save` | `automation.rulesEngineDefinition.update` or `automation.rulesEngineDefinitionRow.update`; the handler requires the one of every part the save changes | the whole definition: `id`, `entityId`, `name`, `columns[]`, `rows[]` with `cells[]` |
+| Save | `automationSaveRulesEngineDefinition` | `POST automation/rules-engine-definition/save` | `automation.rulesEngineDefinition.update` or `automation.rulesEngineDefinitionRow.update`; the handler requires the one of every part the save changes | the whole definition: `id`, `entityId`, `name`, `columns[]`, `rows[]` (`id`, `isActive`, `isStopsEvaluation`, `cells[]`) |
 | Reorder definitions | `automationReorderRulesEngineDefinition` | `POST automation/rules-engine-definition/reorder` | `automation.rulesEngineDefinition.update` | `{ entityId, definitionIds }` |
 | Reorder rows | `automationReorderRulesEngineDefinitionRow` | `POST automation/rules-engine-definition-row/reorder` | `automation.rulesEngineDefinitionRow.update` | `{ definitionId, rowIds }` |
 | Delete a definition | `automationDeleteRulesEngineDefinitionById` | `DELETE automation/rules-engine-definition/delete/:id` | `automation.rulesEngineDefinition.update` | `id` |
@@ -291,7 +293,7 @@ generated rules and knows nothing about definitions. A "free" rule is a one-row 
   matches its type (`EMAIL_LIST` a non-empty list of distinct valid addresses, `OPTIONS` and
   `REFERENCE` an existing option code, checked through the resolver by code).
 - **Two permissions, two parts.** Structure = the definition name, its columns (and allowed values),
-  the order of the definitions, creating and deleting it; rows = rows, their active flag and order,
+  the order of the definitions, creating and deleting it; rows = rows, their active flag, stop flag and order,
   and their cells in the columns the save keeps. A save is accepted only when the account holds the
   permission of every part it changes, so a rows-only editor may fill cells and a structure-only
   editor may rename or add a column, and creating a definition that already carries rows needs both;
@@ -346,14 +348,16 @@ const result = await this.evaluator.evaluate(entityType, item, options);
   own. Either way every action runs in its own savepoint.
 - The active rules are read on every call (no cache), so a client edit applies to the next evaluation.
 - Evaluating an `entityType` nobody registered in this process throws.
-- The result is `{ entityType, itemId, rules[] }`, rules in the order they ran. Each rule carries
+- The result is `{ entityType, itemId, rules[], stoppedAtRuleId }`, rules in the order they ran;
+  `stoppedAtRuleId` is the id of the matching flagged rule that ended the evaluation, `null` when it ran
+  to the end. Each rule carries
   `isMatched`, its `conditions[]` (`outcome`: `held` | `not-held` | `error`, the `fact`) and its
   `actions[]` (`status`: `succeeded` | `failed`, `output`, `error`). Error codes:
   `FIELD_NOT_REGISTERED`, `OPERATOR_NOT_REGISTERED`, `ACTION_TYPE_NOT_REGISTERED`,
   `FACT_RESOLUTION_FAILED`, `LINE_FACT_NOT_A_LIST`, `ACTION_FAILED`.
 - **The engine persists nothing.** If the consumer needs a trace, the consumer logs the returned result.
-- Every call runs the actions of every matching rule again; making an action idempotent is the
-  action's concern.
+- Every call runs the actions of every matching rule it reaches again; making an action idempotent is
+  the action's concern.
 
 ### The action context
 
@@ -372,6 +376,12 @@ const result = await this.evaluator.evaluate(entityType, item, options);
   ascending `sort` (then `rowId`) before the next rule is looked at. An inactive rule is neither
   evaluated nor reported. Single pass: no rule is evaluated twice and no action triggers a new
   evaluation.
+- **A matching rule flagged `isStopsEvaluation` ends the evaluation.** It runs its actions as any
+  matching rule, then no later rule is evaluated or reported in that `evaluate` call, whichever
+  definition it belongs to. The stop depends on the match, never on the actions: it holds when an
+  action failed and when the rule has no actions. A flagged rule that does not match (a condition in
+  `error` included) or is inactive stops nothing. The scope is one `evaluate` call: a consumer that
+  evaluates several entities in turn decides itself whether to call the next one.
 - A resolver runs at most once while no action runs. After every rule that ran at least one action
   (succeeded or failed), the memoized facts are cleared, so the next rule resolves them again.
   The engine only re-calls the resolver; it does not refresh the `item`. **A field that an action can
@@ -392,7 +402,7 @@ const result = await this.evaluator.evaluate(entityType, item, options);
 ### Failure isolation and unregistered codes
 
 - An action that throws is rolled back alone (its savepoint), reported `failed` with `ACTION_FAILED`
-  and its message; the remaining actions and rules still run. A savepoint cannot undo an effect
+  and its message; the remaining actions and the rules the evaluation reaches still run; a failure never cancels a stop. A savepoint cannot undo an effect
   outside the database: do an external effect last, or tolerate its writes being rolled back.
 - A code the catalog holds but the running code no longer registers is reported, not hidden: a
   condition becomes `error` and its rule does not match; an action fails with
