@@ -46,20 +46,48 @@ columns) apart from the rules (the rows). Condition columns SHALL be grouped bef
 and SHALL NOT be interleaved with them: the order of condition columns has no effect on evaluation,
 and the order of action columns is the order in which a row runs its actions. The detail SHALL let
 the user set the name, add, remove and order condition and action columns, set a condition column's
-allowed values, and add, edit, deactivate and remove rows. Each cell SHALL use a control typed by its
-column: a text input for `TEXT`, a numeric input for `NUMBER`, a selection list when the column
-declares allowed values or the field is `OPTIONS`, an asynchronous search for `REFERENCE`, a toggle
-for an operator that takes no value, a list input (chips) for an operator that takes a list of
-values, an email-list input for `EMAIL_LIST`, and, for an action cell, one typed control per declared
-parameter. When the user changes a condition column's operator to one of a different `valueKind`
-(`NONE`, `SINGLE` or `LIST`), the panel SHALL empty every cell of that column. The panel SHALL never
-show or ask for JSON. A stored reference code SHALL be displayed with its label.
+allowed values, and add, edit, deactivate and remove rows. The operator list of a condition column
+SHALL offer only the operators whose declared value types include the value type of the column's
+field (for a `BOOLEAN` field, `EQUALS` and `NOT_EQUALS`); while the column has no field, it SHALL
+offer every operator. An operator the column already holds that does not accept its field's type (the
+field was changed afterwards, or the stored definition predates the restriction) SHALL be kept and
+marked as an error on the column, and the editor SHALL NOT submit the definition until the user picks
+an accepted operator. Each cell SHALL use a control typed by its column: a text input for `TEXT`, a
+numeric input for `NUMBER`, a yes/no control for `BOOLEAN` whose choices are "any value" (no cell),
+yes (`true`) and no (`false`), a selection list when the column declares allowed values or the field
+is `OPTIONS`, an asynchronous search for `REFERENCE`, a toggle for an operator that takes no value, a
+list input (chips) for an operator that takes a list of values, an email-list input for `EMAIL_LIST`,
+and, for an action cell, one typed control per declared parameter. A `BOOLEAN` cell holding a value
+other than `true` or `false` SHALL be marked as an error and SHALL block the submission, like the
+other client checks that mirror the server's validation. When the user changes a condition column's
+operator to one of a different `valueKind` (`NONE`, `SINGLE` or `LIST`), the panel SHALL empty every
+cell of that column. The panel SHALL never show or ask for JSON. A stored reference code SHALL be
+displayed with its label.
 
 #### Scenario: Typed controls instead of JSON
 
 - **WHEN** the user edits a row of a definition with columns `STATE EQUALS`, `FORWARD` and `HOLD`
 - **THEN** the state is picked from a list of states, the recipients are typed as an email list and
   the days as a number, and no JSON text is shown
+
+#### Scenario: A BOOLEAN field offers a yes/no control
+
+- **WHEN** the user edits a row of a definition with a column `IS_URGENT EQUALS` on a `BOOLEAN` field
+- **THEN** the cell offers "any value", yes and no; choosing yes stores `true`, choosing no stores
+  `false`, and choosing "any value" leaves the cell absent
+
+#### Scenario: A BOOLEAN field offers only its operators
+
+- **WHEN** the user opens the operator list of a condition column whose field is `BOOLEAN`
+- **THEN** only `EQUALS` and `NOT_EQUALS` are offered
+- **AND** a column on a `TEXT` field offers the six built-in operators
+
+#### Scenario: Changing the field to one the operator does not accept
+
+- **WHEN** a column holds `CODE IN` on a `TEXT` field and the user changes its field to the `BOOLEAN`
+  field `IS_URGENT`
+- **THEN** the column keeps `IN`, it is marked as an error, and Save does not submit until the user
+  picks `EQUALS` or `NOT_EQUALS`
 
 #### Scenario: A list operator offers a list input
 
