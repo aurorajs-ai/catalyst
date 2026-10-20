@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 17:35'
+updated_date: '2026-10-20 17:55'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -29,6 +29,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 LISTAS — sin dependencias abiertas
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
+  T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
@@ -37,17 +38,15 @@ LISTAS — sin dependencias abiertas
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
-  T-257 [In Progress] - Permitir asunto y cuerpo propios en el reenvío del PDF y repartir por código con una regla por código
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
+  T-302 [To Do] - Añadir al motor de reglas el tipo de parámetro de texto largo y usarlo en el cuerpo del reenvío del PDF
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
-  T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
-  T-302 [To Do] - Añadir al motor de reglas el tipo de parámetro de texto largo y usarlo en el cuerpo del reenvío del PDF  espera a: T-257
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-159, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->

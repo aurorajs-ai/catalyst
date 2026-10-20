@@ -3,9 +3,10 @@ id: T-302
 title: >-
   Añadir al motor de reglas el tipo de parámetro de texto largo y usarlo en el
   cuerpo del reenvío del PDF
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-20 17:27'
+updated_date: '2026-10-20 17:51'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
