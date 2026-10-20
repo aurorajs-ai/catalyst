@@ -23,9 +23,9 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
     HlmFieldImports,
     HlmInputImports,
     HlmSwitchImports,
+    DatePicker,
     HlmTooltipImports,
     NgIcon,
-    DatePicker,
   ],
   providers: [provideTranslocoScope('sap-integration'), provideIcons({ lucideInfo })],
   template: `
@@ -56,6 +56,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.BusinessObjectCodeHint')"
               [hlmTooltip]="businessObjectCodeHelp"
@@ -98,6 +99,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.ServiceHint')"
               [hlmTooltip]="serviceHelp"
@@ -140,6 +142,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.EntitySetHint')"
               [hlmTooltip]="entitySetHelp"
@@ -182,6 +185,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.KeyFieldHint')"
               [hlmTooltip]="keyFieldHelp"
@@ -218,6 +222,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.ExpandHint')"
               [hlmTooltip]="expandHelp"
@@ -253,6 +258,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.SelectHint')"
               [hlmTooltip]="selectHelp"
@@ -294,6 +300,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.CreationDateFieldHint')"
               [hlmTooltip]="creationDateFieldHelp"
@@ -336,6 +343,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.CreationTimeFieldHint')"
               [hlmTooltip]="creationTimeFieldHelp"
@@ -378,6 +386,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.ChangeDateFieldHint')"
               [hlmTooltip]="changeDateFieldHelp"
@@ -420,6 +429,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.ChangeTimeFieldHint')"
               [hlmTooltip]="changeTimeFieldHelp"
@@ -462,6 +472,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.PageSizeHint')"
               [hlmTooltip]="pageSizeHelp"
@@ -506,6 +517,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.IntervalMinutesHint')"
               [hlmTooltip]="intervalMinutesHelp"
@@ -550,6 +562,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.OverlapSecondsHint')"
               [hlmTooltip]="overlapSecondsHelp"
@@ -594,6 +607,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.MaxAttemptsHint')"
               [hlmTooltip]="maxAttemptsHelp"
@@ -638,6 +652,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.RetentionDaysHint')"
               [hlmTooltip]="retentionDaysHelp"
@@ -688,6 +703,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
               [attr.aria-label]="t('sap-integration.sap-pull-source.IsActiveHint')"
               [hlmTooltip]="isActiveHelp"
@@ -706,7 +722,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
               {{ t('sap-integration.sap-pull-source.WatermarkDate') }}
             </label>
             <ng-template #watermarkDateHelp>
-              {{ t('sap-integration.sap-pull-source.WatermarkHint') }}
+              {{ t('sap-integration.sap-pull-source.WatermarkDateHint') }}
               <span class="block">
                 {{ t('sap-integration.sap-pull-source.Example') }}:
                 {{ t('sap-integration.sap-pull-source.WatermarkDateExample') }}
@@ -714,8 +730,9 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
-              [attr.aria-label]="t('sap-integration.sap-pull-source.WatermarkHint')"
+              [attr.aria-label]="t('sap-integration.sap-pull-source.WatermarkDateHint')"
               [hlmTooltip]="watermarkDateHelp"
             >
               <ng-icon
@@ -741,7 +758,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
               {{ t('sap-integration.sap-pull-source.WatermarkTime') }}
             </label>
             <ng-template #watermarkTimeHelp>
-              {{ t('sap-integration.sap-pull-source.WatermarkHint') }}
+              {{ t('sap-integration.sap-pull-source.WatermarkTimeHint') }}
               <span class="block">
                 {{ t('sap-integration.sap-pull-source.Example') }}:
                 {{ t('sap-integration.sap-pull-source.WatermarkTimeExample') }}
@@ -749,8 +766,9 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
-              [attr.aria-label]="t('sap-integration.sap-pull-source.WatermarkHint')"
+              [attr.aria-label]="t('sap-integration.sap-pull-source.WatermarkTimeHint')"
               [hlmTooltip]="watermarkTimeHelp"
             >
               <ng-icon
@@ -776,7 +794,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
               {{ t('sap-integration.sap-pull-source.CreationWatermarkDate') }}
             </label>
             <ng-template #creationWatermarkDateHelp>
-              {{ t('sap-integration.sap-pull-source.CreationWatermarkHint') }}
+              {{ t('sap-integration.sap-pull-source.CreationWatermarkDateHint') }}
               <span class="block">
                 {{ t('sap-integration.sap-pull-source.Example') }}:
                 {{ t('sap-integration.sap-pull-source.CreationWatermarkDateExample') }}
@@ -784,8 +802,9 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
-              [attr.aria-label]="t('sap-integration.sap-pull-source.CreationWatermarkHint')"
+              [attr.aria-label]="t('sap-integration.sap-pull-source.CreationWatermarkDateHint')"
               [hlmTooltip]="creationWatermarkDateHelp"
             >
               <ng-icon
@@ -811,7 +830,7 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
               {{ t('sap-integration.sap-pull-source.CreationWatermarkTime') }}
             </label>
             <ng-template #creationWatermarkTimeHelp>
-              {{ t('sap-integration.sap-pull-source.CreationWatermarkHint') }}
+              {{ t('sap-integration.sap-pull-source.CreationWatermarkTimeHint') }}
               <span class="block">
                 {{ t('sap-integration.sap-pull-source.Example') }}:
                 {{ t('sap-integration.sap-pull-source.CreationWatermarkTimeExample') }}
@@ -819,8 +838,9 @@ import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
             </ng-template>
             <span
               tabindex="0"
+              role="button"
               class="text-muted-foreground inline-flex cursor-help"
-              [attr.aria-label]="t('sap-integration.sap-pull-source.CreationWatermarkHint')"
+              [attr.aria-label]="t('sap-integration.sap-pull-source.CreationWatermarkTimeHint')"
               [hlmTooltip]="creationWatermarkTimeHelp"
             >
               <ng-icon

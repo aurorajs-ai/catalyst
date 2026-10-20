@@ -1,0 +1,17 @@
+<%_
+  // The two siblings that follow a field label when the property declares
+  // widget.hint: the tooltip template and its trigger. The trigger must stay
+  // OUTSIDE the label, since a click inside a label activates its control.
+  // Only translation keys are emitted, never the YAML texts.
+  const hint = it.property.widget.hint;
+  const modulePrefix = it.bcKebab + '.' + it.modKebab + '.';
+-%>
+<ng-template #<%= it.propCamel %>Help>
+  {{ t('<%= it.propLabel %>Hint') }}
+<% if (hint.example !== undefined) { -%>
+  <span class="block">{{ t('<%= modulePrefix %>Example') }}: {{ t('<%= it.propLabel %>Example') }}</span>
+<% } -%>
+</ng-template>
+<span tabindex="0" role="button" class="text-muted-foreground inline-flex cursor-help" [attr.aria-label]="t('<%= it.propLabel %>Hint')" [hlmTooltip]="<%= it.propCamel %>Help">
+  <ng-icon name="lucideInfo" class="text-[length:--spacing(3.5)]" />
+</span>

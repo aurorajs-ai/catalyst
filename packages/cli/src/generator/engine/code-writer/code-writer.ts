@@ -51,7 +51,10 @@ import {
   isOperationExcluded,
   uuid,
 } from '../../domain/property-filters.js';
-import { getPropertyEnumOptions } from '../../domain/property-mappers.js';
+import {
+  getPropertyEnumOptions,
+  getPropertyName,
+} from '../../domain/property-mappers.js';
 import {
   buildBcRelationsModuleEntry,
   buildCustomFieldValueRelationsModuleEntry,
@@ -1490,6 +1493,9 @@ export class CodeWriter {
       }
     }
 
+    // Seeded after labels and enum options so a label wins any collision.
+    seedHintTranslations(moduleTranslations, visibleProperties);
+
     const pluralPascal = toPascalCase(this.moduleNames);
     if (moduleTranslations.Title === undefined) {
       moduleTranslations.Title = pluralPascal;
@@ -2370,6 +2376,39 @@ function getRoutePathValue(
   }
 
   return undefined;
+}
+
+/**
+ * Field help tooltips (`widget.hint`): the YAML text is a seed, the JSON owns
+ * the translation afterwards. The key base is the one the form label uses
+ * (`getPropertyName`, `<singularName>Ids` for a many-to-many), and the module
+ * `Example` key is seeded only when a hint declares an example.
+ */
+function seedHintTranslations(
+  moduleTranslations: Record<string, string>,
+  properties: Property[],
+): void {
+  let hasHintExample = false;
+  for (const property of properties) {
+    const { hint } = property.widget ?? {};
+    if (!hint) continue;
+    const keyBase = toPascalCase(getPropertyName(property));
+    const hintKey = `${keyBase}Hint`;
+    if (moduleTranslations[hintKey] === undefined) {
+      moduleTranslations[hintKey] = hint.text;
+    }
+
+    if (hint.example === undefined) continue;
+    hasHintExample = true;
+    const exampleKey = `${keyBase}Example`;
+    if (moduleTranslations[exampleKey] === undefined) {
+      moduleTranslations[exampleKey] = hint.example;
+    }
+  }
+
+  if (hasHintExample && moduleTranslations.Example === undefined) {
+    moduleTranslations.Example = 'Example';
+  }
 }
 
 function buildIconsAggregatorContent(

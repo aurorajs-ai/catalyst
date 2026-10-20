@@ -31,118 +31,197 @@ aggregateProperties:
     maxLength: 64
     nullable: false
     index: unique
+    widget:
+      hint:
+        text: "Free, unique name that identifies the source. It is also the name of the notice the consumer listens to."
+        example: "BusinessPartner, Supplier"
     description: |
       Code of the business object, for example "BusinessPartner". It is the key consumers listen on (the end-of-cycle doorbell event carries it) and the entityType of the monitoring rows. One source per business object: the unique index rejects a second row with the same code.
   - name: service
     type: varchar
     maxLength: 128
     nullable: false
+    widget:
+      hint:
+        text: "SAP OData service that publishes the object. It goes in the URL right after the base URL of the connection."
+        example: "API_BUSINESS_PARTNER"
     description: |
       Path segment of the OData service that exposes the entity set. Example: "API_BUSINESS_PARTNER". Appended to the SAP connection base URL.
   - name: entitySet
     type: varchar
     maxLength: 128
     nullable: false
+    widget:
+      hint:
+        text: "Collection of the service that is read. A service publishes several."
+        example: "A_BusinessPartner, A_Supplier"
     description: |
       Name of the OData entity set to extract. Example: "A_BusinessPartner".
   - name: keyField
     type: varchar
     maxLength: 128
     nullable: false
+    widget:
+      hint:
+        text: "Key field of the record, of text type (Edm.String). It orders and pages the extraction."
+        example: "BusinessPartner"
     description: |
       Name of the property that is the entity key. Example: "BusinessPartner". It is the last $orderby tiebreaker of every pass, so it must be unique and never null. Its value is stored as sapKey in each extracted record.
   - name: expand
     type: varchar
     maxLength: 1024
     nullable: true
+    widget:
+      hint:
+        text: "Related entities that arrive inside each record in the same request. Empty: header only."
+        example: "to_BusinessPartnerAddress, to_BusinessPartnerRole"
     description: |
       Optional $expand in OData comma syntax. Example: "to_BusinessPartnerAddress,to_Supplier". NULL requests no expansion.
   - name: select
     type: varchar
     maxLength: 2048
     nullable: true
+    widget:
+      hint:
+        text: "Fields that are requested. Empty: all. The extraction always adds the key and the four date and time fields."
+        example: "BusinessPartner, BusinessPartnerFullName"
     description: |
       Optional $select in OData comma syntax. When set, the request selects these properties plus the key field and the four date and time fields, because the cycle cannot compute the watermark without them. NULL requests every property.
   - name: creationDateField
     type: varchar
     maxLength: 64
     nullable: false
+    widget:
+      hint:
+        text: "SAP field holding the creation date."
+        example: "CreationDate"
     description: |
       Name of the property holding the creation date of a record. Example: "CreationDate". Pass B reads the records without change date ordered by it.
   - name: creationTimeField
     type: varchar
     maxLength: 64
     nullable: false
+    widget:
+      hint:
+        text: "SAP field holding the creation time."
+        example: "CreationTime"
     description: |
       Name of the property holding the creation time of a record, paired with the creation date. Example: "CreationTime".
   - name: changeDateField
     type: varchar
     maxLength: 64
     nullable: false
+    widget:
+      hint:
+        text: "SAP field holding the last change date."
+        example: "LastChangeDate"
     description: |
       Name of the property holding the last change date of a record. Example: "LastChangeDate". It is null for a record never modified, which is why the cycle reads two passes.
   - name: changeTimeField
     type: varchar
     maxLength: 64
     nullable: false
+    widget:
+      hint:
+        text: "SAP field holding the last change time."
+        example: "LastChangeTime"
     description: |
       Name of the property holding the last change time of a record, paired with the change date. Example: "LastChangeTime".
   - name: pageSize
     type: int
     nullable: false
     defaultValue: 500
+    widget:
+      hint:
+        text: "Records per request to SAP. Must be greater than 0."
+        example: "500"
     description: |
       Number of records requested per page ($top). A pass ends when a page returns fewer records than this value.
   - name: intervalMinutes
     type: int
     nullable: false
     defaultValue: 15
+    widget:
+      hint:
+        text: "Minutes between two extractions. Must be greater than 0."
+        example: "15"
     description: |
       Minutes between two scheduled extraction cycles of this source. Changing it from the panel reschedules the job.
   - name: overlapSeconds
     type: int
     nullable: false
     defaultValue: 600
+    widget:
+      hint:
+        text: "Margin that is re-read before the marker so no changes are lost."
+        example: "600"
     description: |
       Seconds subtracted from the watermark to build the lower bound of the first page of each pass, so records committed late in SAP are read again. Duplicates are absorbed by the idempotent consumer. Raise it above 3600 if SAP stamps change times in a local time zone with daylight saving.
   - name: maxAttempts
     type: int
     nullable: false
     defaultValue: 5
+    widget:
+      hint:
+        text: "Consumer attempts on a failed row before giving up on it."
+        example: "5"
     description: |
       Maximum processing attempts of an extracted record. A record is retryable while it is FAILED and its attempts are below this value. Read by the consumer of the records, not by the extraction.
   - name: retentionDays
     type: int
     nullable: false
     defaultValue: 30
+    widget:
+      hint:
+        text: "Days that already processed rows are kept before the purge."
+        example: "30"
     description: |
       Days a PROCESSED record is kept after its processedAt before the extraction cycle purges it. PENDING and FAILED records are never purged.
   - name: isActive
     type: boolean
     nullable: false
     defaultValue: false
+    widget:
+      hint:
+        text: "Enables the periodic extraction of this source."
     description: |
       Only active sources get a scheduled extraction job. Defaults to false so a new source is reviewed before it starts, and so the first cycle (a full load when no watermark exists) is a deliberate act.
   - name: watermarkDate
     type: date
     nullable: true
+    widget:
+      hint:
+        text: "Marker of the last extraction of modified records, in SAP time. Clearing both forces a full load on that pass."
+        example: "2026-10-08"
     description: |
       SAP-side calendar date of the newest change already stored by pass A (records with a change date). It is SAP's own wall-clock date, compared against SAP and never read as an Aurora instant. NULL together with watermarkTime means pass A never ran: its first cycle is a full load. Editable from the panel: rewinding it is the way to force a re-extraction.
   - name: watermarkTime
     type: varchar
     maxLength: 8
     nullable: true
+    widget:
+      hint:
+        text: "Marker of the last extraction of modified records, in SAP time. Clearing both forces a full load on that pass."
+        example: "10:30:00"
     description: |
       SAP-side time of day, HH:MM:SS, paired with watermarkDate. It is a string on purpose: it is SAP's own wall-clock time and the schema has no time-of-day type. NULL together with watermarkDate means pass A never ran.
   - name: creationWatermarkDate
     type: date
     nullable: true
+    widget:
+      hint:
+        text: "Marker of the last extraction of never-modified records, by creation date. Clearing both forces a full load on that pass."
+        example: "2026-10-08"
     description: |
       SAP-side calendar date of the newest creation already stored by pass B (records never modified). It is SAP's own wall-clock date, compared against SAP and never read as an Aurora instant. NULL together with creationWatermarkTime means pass B never ran: its first cycle is a full load. Editable from the panel: rewinding it is the way to force a re-extraction.
   - name: creationWatermarkTime
     type: varchar
     maxLength: 8
     nullable: true
+    widget:
+      hint:
+        text: "Marker of the last extraction of never-modified records, by creation date. Clearing both forces a full load on that pass."
+        example: "10:30:00"
     description: |
       SAP-side time of day, HH:MM:SS, paired with creationWatermarkDate. It is a string on purpose: it is SAP's own wall-clock time and the schema has no time-of-day type. NULL together with creationWatermarkDate means pass B never ran.
   - name: createdAt

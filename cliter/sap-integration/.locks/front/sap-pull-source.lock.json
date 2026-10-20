@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/features/sap-pull-source-detail.component.ts"
     },
     {
-      "integrity": "sha1:82a6c6b7154d39d732d1ab7d004a96e920879783",
+      "integrity": "sha1:6a734434399c1f91f275863377f679737f7db691",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/features/sap-pull-source-form.component.ts"
     },
     {

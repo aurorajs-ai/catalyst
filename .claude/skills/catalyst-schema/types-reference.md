@@ -400,3 +400,11 @@ The generator does not check that the layers you exclude fit together. `[app]` a
 The `createBatch` REST controller imports a DTO that belongs to another operation, the `create` DTO (`rest` of `create`), so excluding `rest` of `create` without `createBatch` breaks compilation. Exclude `rest` of `create` together with `createBatch`, or keep both. This also holds for `{ operation: create, layers: [api, ...] }`, because `api` includes `rest`.
 
 The guards that need an operation gone entirely still require its FULL exclusion, meaning every layer it has: `getRaw` on masked or tenant modules, `upsert` on tenant or `createOnly` modules, and the frontend operation-name collision check.
+
+## Widget key: `hint`
+
+`widget.hint` is an optional `{ text, example? }` object on any property the detail form renders. It
+adds an info icon beside the field label with a tooltip holding the help text and, when declared,
+an example line. It works without a `widget.type`. `text` and `example` are non-empty strings and
+no other key is accepted. What it renders, the derived translation keys and the seed-only contract
+are in [front-presentation.md](front-presentation.md#field-help--widgethint).
