@@ -34,6 +34,7 @@ export const automationRulesEngineRuleTable = pgTable(
     name: varchar('name', { length: 128 }).notNull(),
     priority: integer('priority').notNull(),
     isActive: boolean('is_active').notNull().default(true),
+    isStopsEvaluation: boolean('is_stops_evaluation').notNull().default(false),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

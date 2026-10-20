@@ -55,6 +55,7 @@ export function row(id: string, sort: number, code: string) {
     id,
     sort,
     isActive: true,
+    isStopsEvaluation: false,
     cells: [
       { id: `${id}-code`, columnId: 'c-code', value: code, parameters: null },
       { id: `${id}-hold`, columnId: 'c-hold', value: null, parameters: { days: 3 } },
@@ -101,7 +102,7 @@ export interface SavePayload {
   entityId: string;
   name: string;
   columns: { id: string; kind: string; fieldId?: string; operatorId?: string }[];
-  rows: { id: string; isActive: boolean }[];
+  rows: { id: string; isActive: boolean; isStopsEvaluation: boolean }[];
 }
 
 /** What the server would answer to a save: the payload as persisted entities. */

@@ -506,6 +506,9 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                     <th hlmTh>
                       {{ t('automation.rules-engine-definition.EditorRowActiveHeader') }}
                     </th>
+                    <th hlmTh>
+                      {{ t('automation.rules-engine-definition.EditorRowStopsHeader') }}
+                    </th>
                     @for (column of columnViews(); track column.id) {
                       <th hlmTh>
                         {{
@@ -532,6 +535,18 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                           [checked]="row.isActive"
                           [disabled]="!canEditRows()"
                           (checkedChange)="setActive(row.id, $event)"
+                        />
+                      </td>
+                      <td hlmTd>
+                        <hlm-switch
+                          [aria-label]="
+                            t('automation.rules-engine-definition.EditorRowStops', {
+                              position: index + 1,
+                            })
+                          "
+                          [checked]="row.isStopsEvaluation"
+                          [disabled]="!canEditRows()"
+                          (checkedChange)="setStopsEvaluation(row.id, $event)"
                         />
                       </td>
                       @for (
@@ -841,7 +856,12 @@ export class RulesEngineDefinitionEditor {
   // ─── rows ──────────────────────────────────────────────────────────────
 
   protected addRow(): void {
-    const row: DraftRow = { id: crypto.randomUUID(), isActive: true, cells: {} };
+    const row: DraftRow = {
+      id: crypto.randomUUID(),
+      isActive: true,
+      isStopsEvaluation: false,
+      cells: {},
+    };
 
     this.edit((draft) => ({ ...draft, rows: [...draft.rows, row] }));
   }
@@ -856,6 +876,10 @@ export class RulesEngineDefinitionEditor {
 
   protected setActive(rowId: string, isActive: boolean): void {
     this.patchRow(rowId, (row) => ({ ...row, isActive }));
+  }
+
+  protected setStopsEvaluation(rowId: string, isStopsEvaluation: boolean): void {
+    this.patchRow(rowId, (row) => ({ ...row, isStopsEvaluation }));
   }
 
   /** `undefined` is an absent cell: its key leaves the row. */

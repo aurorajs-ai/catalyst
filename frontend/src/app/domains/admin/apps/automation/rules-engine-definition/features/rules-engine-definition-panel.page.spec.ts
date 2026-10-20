@@ -319,9 +319,27 @@ describe('RulesEngineDefinitionPanelPage (list)', () => {
           },
         ],
         rows: [
-          { id: 'p-1', sort: 0, isActive: true, cells: [cell('p-1', 'P-1')] },
-          { id: 'p-2', sort: 1, isActive: true, cells: [cell('p-2', 'P-2')] },
-          { id: 'p-3', sort: 2, isActive: true, cells: [cell('p-3', 'P-1')] },
+          {
+            id: 'p-1',
+            sort: 0,
+            isActive: true,
+            isStopsEvaluation: false,
+            cells: [cell('p-1', 'P-1')],
+          },
+          {
+            id: 'p-2',
+            sort: 1,
+            isActive: true,
+            isStopsEvaluation: false,
+            cells: [cell('p-2', 'P-2')],
+          },
+          {
+            id: 'p-3',
+            sort: 2,
+            isActive: true,
+            isStopsEvaluation: false,
+            cells: [cell('p-3', 'P-1')],
+          },
         ],
       };
     }
@@ -383,8 +401,20 @@ describe('RulesEngineDefinitionPanelPage (list)', () => {
 
       definition.columns = [{ ...definition.columns[0], id: 'c-urgent', fieldId: 'f-urgent' }];
       definition.rows = [
-        { id: 'u-1', sort: 0, isActive: true, cells: [cell('u-1', 'true')] },
-        { id: 'u-2', sort: 1, isActive: true, cells: [cell('u-2', 'false')] },
+        {
+          id: 'u-1',
+          sort: 0,
+          isActive: true,
+          isStopsEvaluation: false,
+          cells: [cell('u-1', 'true')],
+        },
+        {
+          id: 'u-2',
+          sort: 1,
+          isActive: true,
+          isStopsEvaluation: false,
+          cells: [cell('u-2', 'false')],
+        },
       ];
 
       const { fixture, backend } = await setup({
@@ -435,6 +465,7 @@ describe('RulesEngineDefinitionPanelPage (list)', () => {
           id: 'p-1',
           sort: 0,
           isActive: true,
+          isStopsEvaluation: false,
           cells: [
             {
               id: 'a',
@@ -497,6 +528,7 @@ describe('RulesEngineDefinitionPanelPage (list)', () => {
           id: 'p-1',
           sort: 0,
           isActive: true,
+          isStopsEvaluation: false,
           cells: [cell('a', 'c-partner'), cell('b', 'c-site')],
         },
       ];

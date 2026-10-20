@@ -45,6 +45,7 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
         id: 'row-1',
         sort: 0,
         isActive: true,
+        isStopsEvaluation: false,
         cells: [
           { id: 'cell-1', columnId: 'col-code', value: 'A-1', values: null, parameters: null },
           {
@@ -56,7 +57,7 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
           },
         ],
       },
-      { id: 'row-2', sort: 1, isActive: true, cells: [] },
+      { id: 'row-2', sort: 1, isActive: true, isStopsEvaluation: false, cells: [] },
     ],
   };
 
@@ -87,12 +88,13 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
       {
         id: 'row-1',
         isActive: true,
+        isStopsEvaluation: false,
         cells: [
           { columnId: 'col-code', value: 'A-1', values: null, parameters: null },
           { columnId: 'col-hold', value: null, values: null, parameters: { days: 7 } },
         ],
       },
-      { id: 'row-2', isActive: true, cells: [] },
+      { id: 'row-2', isActive: true, isStopsEvaluation: false, cells: [] },
     ],
   });
 
@@ -280,6 +282,20 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
         rows: true,
       });
     }
+  });
+
+  it('counts a toggled stop flag as rows only, and an unchanged one as nothing', () => {
+    const toggled = unchangedPayload();
+    toggled.rows[1]!.isStopsEvaluation = true;
+
+    expect(automationRulesEngineDefinitionPermissionParts(persisted, toggled)).toEqual({
+      structure: false,
+      rows: true,
+    });
+    expect(automationRulesEngineDefinitionPermissionParts(persisted, unchangedPayload())).toEqual({
+      structure: false,
+      rows: false,
+    });
   });
 
   it('needs both parts for a new definition that carries rows', () => {

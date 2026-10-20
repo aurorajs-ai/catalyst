@@ -51,6 +51,13 @@ export class AutomationRulesEngineDefinitionRowDto {
   isActive: boolean;
 
   @ApiProperty({
+    type: Boolean,
+    description:
+      'True makes the generated rule end the evaluation once it matches: its actions run, whatever their outcome, and no rule of later priority is evaluated. A row that does not match, or is inactive, stops nothing.',
+  })
+  isStopsEvaluation: boolean;
+
+  @ApiProperty({
     type: () => [AutomationRulesEngineDefinitionCellDto],
     description:
       'One-to-many navigation to the cells of the row, at most one per column. A missing cell means "any value" in a condition column and "do nothing" in an action column. Written only through the save operation.',
