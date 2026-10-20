@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 12:29'
+updated_date: '2026-10-20 12:49'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -43,7 +43,7 @@ LISTAS — sin dependencias abiertas
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
-  T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
+  T-281 [In Progress] - Guardar en la factura de compra el número de la factura original que rectifica un abono
   T-295 [To Do] - Copiar e importar los permisos de un rol por el portapapeles
   T-298 [In Progress] - Añadir el tipo BOOLEAN al motor de reglas, con su control sí/no y los operadores limitados por tipo
 EN ESPERA
