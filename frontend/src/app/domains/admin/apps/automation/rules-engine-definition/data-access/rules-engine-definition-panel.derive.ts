@@ -240,6 +240,11 @@ function isSameValue(first: unknown, second: unknown): boolean {
   return isDeepEqual(first ?? null, second ?? null);
 }
 
+/**
+ * A row whose active flag, stop flag or surviving cells differ from what is stored is a rows change.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-028 (a toggled stop flag is a rows change)
+ */
 function isRowChanged(
   stored: SaveRow,
   sent: SaveRow,
