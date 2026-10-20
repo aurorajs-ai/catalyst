@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **261**
-  - Activas: 197
+- Reglas totales: **262**
+  - Activas: 198
   - Derogadas: 64
   - Propuestas: 0
 - Archivos: 36
@@ -50,9 +50,10 @@
 | `BR-AUTOMATION-STATE-MACHINE-007` | El estado actual lo guarda el consumidor en un `stateId` de solo lectura que solo cambia a través del puerto | automation | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-30 | [link](../../cliter/automation/business-rules/state-machine.md) |
 | `BR-BPP-001` | Provisión atómica del IamTenant hijo al crear un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
-| `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
-| `BR-BPP-004` | Unicidad del contacto principal (isPrincipal) por business-partner | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
-| `BR-BPP-005` | El tenant del business-partner destino se verifica contra el alcance del llamante antes de provisionar | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
+| `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
+| `BR-BPP-004` | Unicidad del contacto principal (isPrincipal) por business-partner | business-partner-portal | partner-contact | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
+| `BR-BPP-005` | El tenant del business-partner destino se verifica contra el alcance del llamante antes de provisionar | business-partner-portal | partner-contact | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
+| `BR-BPP-006` | El perfil de la cuenta sincroniza email, nombre y apellidos del contacto vinculado | business-partner-portal | partner-contact | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-EXTRACTION-FIELD-001` | El diccionario contiene los campos fijos sembrados y exactamente los campos personalizados activos de cabecera y línea | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
 | `BR-BPP-EXTRACTION-FIELD-002` | Un campo personalizado nuevo entra con el contexto vacío y uno que deja de estar activo sale del diccionario | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
 | `BR-BPP-EXTRACTION-FIELD-003` | Los campos fijos se siembran una sola vez, con el diccionario sin filas fijas | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
