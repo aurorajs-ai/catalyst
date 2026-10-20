@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-20 09:56'
+updated_date: '2026-10-20 10:11'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -62,7 +62,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -91,6 +91,17 @@ Files to touch:
 - #4: discrepancias OPTIONS Yes/No (dictionary-fields.service.ts, YES_NO_OPTIONS); en línea, isLine con un booleano por posición leído de las posiciones. discrepancy-rule.spec.ts con el motor real y EQUALS: regla en otro campo → sin movimiento; línea 2 de 3 discrepante con EQUALS true → IN_REVIEW; ninguna discrepante → sin movimiento; cabecera discrepante → IN_REVIEW; EQUALS false se cumple por las líneas limpias (semántica línea a línea aceptada).
 - #5: sin lecturas del paso 2, cabecera false y línea [false, false, false]; casos (d) y (f) del mismo spec. Re-juicio de 5b8a8daf7 sin hallazgos de código.
 - Los demás criterios mantienen la evidencia anterior.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con mode:supervised; SDD interactivo con el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #486
 <!-- SECTION:NOTES:END -->
 
 ## Comments
