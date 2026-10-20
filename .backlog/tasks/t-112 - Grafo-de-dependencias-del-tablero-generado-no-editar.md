@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 20:10'
+updated_date: '2026-10-20 20:40'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,7 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse
+  T-159 [In Progress] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
