@@ -30,7 +30,7 @@ on:
       - '.claude/**'
       - '.husky/**'
       - '.vscode/**'
-      - 'cliter/business-rules-index.json'
+      - 'cliter/*/business-rules/*.md'
       - 'cliter/harness-rules-index.json'
       - 'cliter/harness-rules/**'
       - 'docs/**'

@@ -12,7 +12,13 @@ import {
   prunePackageOfUndistributedBoundedContexts,
   readTsconfigAliases,
 } from '../lib/bc-pruning.mjs';
-import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyIfExists,
+  copyToCLI,
+  writeBusinessRulesSidecar,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/packages/iam';
@@ -66,6 +72,7 @@ cleanSourceDirectory();
 await copyIam();
 leaveOutAdaptersOfUndistributedBoundedContexts();
 await copyToCLI(PUBLISH, CLI_DEST);
+writeBusinessRulesSidecar({ boundedContext: 'iam' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend IAM package published successfully');

@@ -4,7 +4,13 @@
  * Standalone ESM script — run with: node scripts/packager/backend/authorization-code.mjs
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyIfExists,
+  copyToCLI,
+  writeBusinessRulesSidecar,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/packages/authorization-code';
@@ -29,6 +35,7 @@ async function copyAuthorizationCode() {
 cleanSourceDirectory();
 await copyAuthorizationCode();
 await copyToCLI(PUBLISH, CLI_DEST);
+writeBusinessRulesSidecar({ boundedContext: 'authorization-code' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Authorization-code package published successfully');
