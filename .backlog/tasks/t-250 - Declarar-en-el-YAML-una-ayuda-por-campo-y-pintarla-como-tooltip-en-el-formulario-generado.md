@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-08 09:01'
-updated_date: '2026-10-20 19:58'
+updated_date: '2026-10-20 23:08'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -19,6 +19,8 @@ dependencies:
 references:
   - T-156
   - packages/cli/src/templates/codegen/partials/form/field-label.eta
+  - 'https://github.com/avvale/aurora-catalyst/pull/506'
+  - 'https://github.com/avvale/aurora-json-schema/pull/14'
 priority: medium
 type: feature
 ordinal: 120001
@@ -43,16 +45,47 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un campo del YAML puede declarar una ayuda con un texto y un ejemplo, y el esquema del YAML la valida
-- [ ] #2 El formulario generado muestra junto a la etiqueta un icono «i» con un tooltip de Spartan que contiene el texto y el ejemplo, traducibles por i18n
-- [ ] #3 Un campo sin ayuda declarada se genera exactamente igual que hoy
-- [ ] #4 Los tooltips escritos a mano en sap-pull-source pasan a declararse en su YAML y el formulario regenerado los conserva
+- [x] #1 Un campo del YAML puede declarar una ayuda con un texto y un ejemplo, y el esquema del YAML la valida
+- [x] #2 El formulario generado muestra junto a la etiqueta un icono «i» con un tooltip de Spartan que contiene el texto y el ejemplo, traducibles por i18n
+- [x] #3 Un campo sin ayuda declarada se genera exactamente igual que hoy
+- [x] #4 Los tooltips escritos a mano en sap-pull-source pasan a declararse en su YAML y el formulario regenerado los conserva
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — cambio del contrato del generador (Architectural Artifact Gate), forma decidida con el responsable
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #506
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 23:08
+---
+Evidencia de los criterios (cambio OpenSpec `add-field-hint-tooltip`, rama `task/T-250`):
+
+- **#1** `widget.hint: { text, example? }` en `PropertyWidget` (`packages/cli/src/generator/domain/model.ts`) y en `widgetDefinition` de `aurora-2.0.json` (avvale/aurora-json-schema#14). Ajv estricto: el esquema compila, el fixture positivo pasa y los dos negativos fallan en `required` y `additionalProperties`; el YAML de sap-pull-source con 20 ayudas valida.
+- **#2** `partials/form/field-hint.eta` emite el icono `lucideInfo` con `[hlmTooltip]` y `role="button"` junto a la etiqueta (17 parciales con `field-label.eta` + `boolean-field.eta`). Claves `<Campo>Hint`, `<Campo>Example` y `Example`, escritas en en/es solo si faltan. Tests: `field-hint.test.ts`, `code-writer-translations.test.ts`. Navegador: 20 tooltips en es y en; axe sin violaciones en los iconos.
+- **#3** Los goldens byte a byte (`excluded-api-ui-emission-baseline.test.ts`, `encrypted-field-form.test.ts`) pasan sin tocar ningún fixture; las importaciones de tooltip solo se emiten si un campo renderizado declara ayuda.
+- **#4** 20 `widget.hint` en `cliter/sap-integration/sap-pull-source.aurora.yaml`; el formulario regenerado es salida pura del generador (sin `.origin`, hash del lock igual) con 20 tooltips. Las claves compartidas `WatermarkHint`/`CreationWatermarkHint` pasan a una por campo, con la traducción al español copiada.
+
+Puertas: conformidad con la spec 4/4; judgment-day con dos jueces APPROVED (2 hallazgos reales corregidos); `/code-review high` (2 aplicados, 6 descartados). Suite del CLI: 4873 tests pasan; packager 363/0.
+---
+<!-- COMMENTS:END -->
