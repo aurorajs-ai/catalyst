@@ -1,9 +1,10 @@
 ---
 id: T-295
 title: Copiar e importar los permisos de un rol por el portapapeles
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-19 23:18'
+updated_date: '2026-10-20 15:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
