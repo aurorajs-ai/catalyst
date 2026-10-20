@@ -137,7 +137,8 @@ A catalog file whose path is hardcoded by a script, or that is produced by a gen
 
 This fixes `docs/business-rules/_schema.json` and `docs/harness-rules/_schema.json` (read by the
 catalog validators) and `docs/business-rules/INDEX.md` and `docs/harness-rules/INDEX.md` (written by
-the index generators and asserted by the packager mirror tests).
+the index generators; the harness one is also asserted by the packager mirror tests, while the
+business-rules one is not emitted into the scaffold mirror and is generated in each project).
 
 #### Scenario: Catalog validation after the documentation is reorganized
 
@@ -148,7 +149,7 @@ the index generators and asserted by the packager mirror tests).
 
 - **WHEN** `pnpm br:generate` and `pnpm hr:generate` run after the documentation reorganization
 - **THEN** each writes its `INDEX.md` to the same path as before
-- **AND** the packager mirror tests over the emitted `INDEX.md` still pass
+- **AND** the packager mirror tests over the emitted harness-rules `INDEX.md` still pass
 
 ### Requirement: `docs/` carries only documentation a generated project should inherit
 
