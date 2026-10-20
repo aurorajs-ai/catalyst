@@ -1,0 +1,54 @@
+/**
+ * Tests for `bootstrapScaffoldRepository`, the git bootstrap of `catalyst new`. Runs real git in a
+ * temp dir.
+ */
+
+import { expect } from 'chai';
+import * as fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { bootstrapScaffoldRepository } from '../../../src/generator/handlers/monorepo.handler.js';
+import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
+
+describe('bootstrapScaffoldRepository', () => {
+  let projectDir: string;
+
+  beforeEach(() => {
+    projectDir = fs.mkdtempSync(join(tmpdir(), 'aurora-bootstrap-scaffold-'));
+    writeTree(projectDir, {
+      '.gitignore': 'node_modules\n',
+      'backend/src/main.ts': '// back',
+      'frontend/src/main.ts': '// front',
+      'package.json': '{}',
+    });
+    setGitIdentityEnv();
+  });
+
+  afterEach(() => {
+    clearGitIdentityEnv();
+    fs.rmSync(projectDir, { force: true, recursive: true });
+  });
+
+  it('points aurora/scaffold and main at one single commit, with main checked out', () => {
+    bootstrapScaffoldRepository(projectDir);
+
+    expect(git(projectDir, 'rev-parse', 'aurora/scaffold')).to.equal(git(projectDir, 'rev-parse', 'main'));
+    expect(git(projectDir, 'branch', '--show-current')).to.equal('main');
+    expect(git(projectDir, 'rev-list', '--count', 'main')).to.equal('1');
+    expect(git(projectDir, 'status', '--porcelain')).to.equal('');
+  });
+
+  it('commits exactly the rendered files', () => {
+    bootstrapScaffoldRepository(projectDir);
+
+    const committed = git(projectDir, 'ls-tree', '-r', '--name-only', 'aurora/scaffold').split('\n');
+
+    expect(committed).to.have.members([
+      '.gitignore',
+      'backend/src/main.ts',
+      'frontend/src/main.ts',
+      'package.json',
+    ]);
+  });
+});

@@ -1,0 +1,39 @@
+/** Helpers shared by the scaffold tests: fixture template trees and real git repositories. */
+
+import { execFileSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import { join } from 'node:path';
+
+const GIT_IDENTITY = {
+  GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'Test',
+};
+
+/** The code under test commits with the caller's identity, so the tests provide one via env. */
+export function setGitIdentityEnv(): void {
+  Object.assign(process.env, GIT_IDENTITY);
+}
+
+export function clearGitIdentityEnv(): void {
+  for (const name of Object.keys(GIT_IDENTITY)) delete process.env[name];
+}
+
+/** Writes `files` (relative path -> content) under `root`, creating parent directories. */
+export function writeTree(root: string, files: Record<string, string>): void {
+  for (const [relativePath, content] of Object.entries(files)) {
+    const filePath = join(root, relativePath);
+    fs.mkdirSync(join(filePath, '..'), { recursive: true });
+    fs.writeFileSync(filePath, content);
+  }
+}
+
+/** Runs git in `cwd` with a fixed identity, so no test depends on the machine's git config. */
+export function git(cwd: string, ...args: string[]): string {
+  return execFileSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, ...GIT_IDENTITY },
+  }).trim();
+}
