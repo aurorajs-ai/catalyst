@@ -13,16 +13,19 @@ operators.
   field of the extraction field dictionary: `DISCREPANCY_<UPPER_SNAKE code>` for a FIXED header
   field (`DISCREPANCY_SUPPLIER_INVOICE_NUMBER`), `DISCREPANCY_LINE_<UPPER_SNAKE code>` for a FIXED
   line field (`DISCREPANCY_LINE_QUANTITY`), `DISCREPANCY_CF_<key>` and `DISCREPANCY_LINE_CF_<key>` for
-  custom fields. A discrepancy is `true` or null, header and line alike: a line
-  discrepancy is a scalar meaning "some line of that field is discrepant". The list is built at boot from the dictionary's own sources, so a
-  new dictionary field reaches the engine after a restart with no code change.
+  custom fields. Every discrepancy field is an `OPTIONS` field with two options, `true` (Yes) and
+  `false` (No), and a rule reads `DISCREPANCY_<field> EQUALS true`. A header discrepancy is one
+  boolean; a line discrepancy is a line field with one boolean per position of the invoice, so the
+  condition holds when some line is discrepant. The list is built at boot from the dictionary's own
+  sources, so a new dictionary field reaches the engine after a restart with no code change.
+  A `BOOLEAN` value type and a per-rule stop flag are deferred to Backlog T-298 and T-299.
 - Every line custom field (`TEXT`, `NUMBER`, `DATE`, `BOOLEAN`, `SELECT`) is published as a line field
   `LINE_CF_<key>`, one value per position, so a condition reads "some line …".
 - **BREAKING (catalog codes, no production data)**: the header custom field codes move from
   `CF_<definitionId>` to `CF_<key>`. Custom field codes use the key verbatim, never normalised.
 - A discrepancy counts only in the first business evaluation after a step 2 run (the one the step 2
   job's resume performs). Every later re-evaluation (manual save, manual transition
-  `IN_REVIEW` → `EXTRACTED`) sees none; a new step 2 run (reprocess) raises it again. Without a rule
+  `IN_REVIEW` → `EXTRACTED`) sees none (every discrepancy is `false`); a new step 2 run (reprocess) raises it again. Without a rule
   on it, a discrepancy changes nothing.
 - The review screen of an invoice in `IN_REVIEW` shows «Aprobar y reprocesar»: it runs the existing
   manual transition `IN_REVIEW` → `EXTRACTED`, which re-runs the identification and counts as the
@@ -79,7 +82,7 @@ None.
 
 ### Nuevas
 
-- en `business-partner-portal/purchase-invoice-header` — Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-025: la identificación evalúa la tabla de identificación, después el paso 2 (solo en la primera pasada) y la comprobación de campos obligatorios, y después la tabla de negocio, que publica un campo por cada campo personalizado de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`, «alguna línea…») y un campo de discrepancia por cada campo del diccionario
+- en `business-partner-portal/purchase-invoice-header` — Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-025: la identificación evalúa la tabla de identificación, después el paso 2 (solo en la primera pasada) y la comprobación de campos obligatorios, y después la tabla de negocio, que publica un campo por cada campo personalizado de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`, «alguna línea…») y un campo de discrepancia Sí/No por cada campo del diccionario (una lista con un valor por línea para los campos de línea)
 - en `business-partner-portal/purchase-invoice-header` — La discrepancia de un campo solo cuenta en la primera evaluación de negocio tras un paso 2; las re-evaluaciones posteriores (guardado manual, transición manual a `EXTRACTED`) no la ven y un paso 2 nuevo la vuelve a levantar (extiende BR-BPP-PURCHASE-INVOICE-HEADER-031)
 
 ## Harness rules applicable

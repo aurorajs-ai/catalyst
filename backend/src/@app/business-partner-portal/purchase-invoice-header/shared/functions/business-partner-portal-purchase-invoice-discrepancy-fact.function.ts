@@ -6,30 +6,53 @@ import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from '../../../s
 
 type Reads = readonly BusinessPartnerPortalExtractionStepTwoFieldRead[] | null;
 
+type Field = {
+  scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+  origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+  code: string;
+};
+
+const isDiscrepantRead = (
+  entry: BusinessPartnerPortalExtractionStepTwoFieldRead,
+  field: Field,
+): boolean =>
+  entry.scope === field.scope &&
+  entry.origin === field.origin &&
+  entry.code === field.code &&
+  entry.isDiscrepant;
+
 /**
- * The discrepancy of a dictionary field: `true` when the step 2 read of the same scope, origin and
- * code is discrepant (for a LINE field: when ANY position is), null otherwise (also without reads).
- * `true` or null, never `false` nor a list: the engine's `EXISTS` counts `false` as present and a
- * line field is quantified per position, so only a scalar null lets `EXISTS` / `NOT_EXISTS` mean
- * "some line is discrepant" / "no line is discrepant".
+ * The discrepancy of a HEADER dictionary field: `true` when the step 2 read of the same scope,
+ * origin and code is discrepant, `false` otherwise, also when the item carries no reads (every
+ * evaluation after the first one following step 2). Never null: the field is an OPTIONS Yes/No.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
  */
 export function businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact(
   reads: Reads,
-  field: {
-    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
-    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
-    code: string;
-  },
-): true | null {
-  return reads?.some(
-    (entry) =>
-      entry.scope === field.scope &&
-      entry.origin === field.origin &&
-      entry.code === field.code &&
-      entry.isDiscrepant,
-  )
-    ? true
-    : null;
+  field: Field,
+): boolean {
+  return reads?.some((entry) => isDiscrepantRead(entry, field)) ?? false;
+}
+
+/**
+ * The discrepancy of a LINE dictionary field: one boolean per position, in the order of the given
+ * positions (the caller orders them by `positionNumber`). A position is `true` when the read of
+ * the same scope, origin and code matched by `positionId` is discrepant, `false` otherwise, so
+ * the list keeps one entry per line even without reads. An invoice without positions gives `[]`.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
+ */
+export function businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact(
+  reads: Reads,
+  field: Field,
+  positions: readonly { id: string }[],
+): boolean[] {
+  const discrepantPositionIds = new Set(
+    (reads ?? [])
+      .filter((entry) => isDiscrepantRead(entry, field))
+      .map((entry) => entry.positionId),
+  );
+
+  return positions.map((position) => discrepantPositionIds.has(position.id));
 }

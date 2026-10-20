@@ -22,7 +22,10 @@ import {
 } from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from '../../../shared/extraction-step-two/business-partner-portal-extraction-step-two-reconciliation.types.js';
-import { businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact } from '../functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.js';
+import {
+  businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact,
+  businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact,
+} from '../functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.js';
 import {
   businessPartnerPortalPurchaseInvoiceCustomValueFieldCode,
   businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode,
@@ -58,6 +61,22 @@ const asNumber = (value: unknown): number | null =>
 /** The text a person reads: English first (the static labels are English), else any, else the fallback. */
 const translatedText = (labelI18n: Record<string, string> | null, fallback: string): string =>
   labelI18n?.en ?? Object.values(labelI18n ?? {})[0] ?? fallback;
+
+/** The two options of every discrepancy field; a rule reads `DISCREPANCY_<field> EQUALS true`. */
+const YES_NO_OPTIONS: AutomationRulesEngineOptionsResolver = async ({ codes, search, limit }) => {
+  const needle = search?.toLowerCase();
+
+  return [
+    { code: 'true', label: 'Yes' },
+    { code: 'false', label: 'No' },
+  ]
+    .filter((option) => !codes || codes.includes(option.code))
+    .filter(
+      (option) =>
+        !needle || option.code.includes(needle) || option.label.toLowerCase().includes(needle),
+    )
+    .slice(0, limit);
+};
 
 /**
  * The business table's vocabulary that follows the extraction field dictionary, built from the
@@ -116,14 +135,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
   /** Same typing as the header, one value per stored position of the invoice (null without value). */
   private lineValueField(definition: ToolsCustomFieldDefinitionSnapshot): Field[] {
     const readPositions = async (item: Item, options: RepositoryOptions) => {
-      const positions = await this.getPositionsService.main(
-        {
-          where: { purchaseInvoiceHeaderId: { eq: item.id } },
-          order: [{ field: 'positionNumber', dir: 'asc' }],
-        },
-        undefined,
-        { repositoryOptions: options },
-      );
+      const positions = await this.readOrderedPositions(item, options);
 
       // One at a time: the run's options may carry a transaction, which serialises its queries.
       const values: unknown[] = [];
@@ -147,6 +159,18 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
         isLine: true,
       },
       readPositions,
+    );
+  }
+
+  /** The positions of the invoice ordered by `positionNumber`, read with the run's options. */
+  private readOrderedPositions(item: Item, options: RepositoryOptions) {
+    return this.getPositionsService.main(
+      {
+        where: { purchaseInvoiceHeaderId: { eq: item.id } },
+        order: [{ field: 'positionNumber', dir: 'asc' }],
+      },
+      undefined,
+      { repositoryOptions: options },
     );
   }
 
@@ -228,8 +252,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
 
   /**
    * One discrepancy field per dictionary field: the seeded FIXED rows, then every active header
-   * and line definition whatever its type. Always a scalar: for a line field `true` means some
-   * position is discrepant. Null when the item carries no reads.
+   * and line definition whatever its type. Every field is OPTIONS Yes (`true`) / No (`false`). A
+   * HEADER field resolves to one boolean; a LINE field is `isLine` and resolves to one boolean per
+   * position of the invoice, `false` for all of them when the item carries no reads.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
    */
@@ -254,10 +279,28 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
         code,
       );
 
-      return {
+      const base = {
         code: fieldCode,
         label: scope === Scope.LINE ? `Discrepancy (line): ${label}` : `Discrepancy: ${label}`,
-        valueType: 'TEXT',
+        valueType: 'OPTIONS' as const,
+        options: YES_NO_OPTIONS,
+      };
+
+      if (scope === Scope.LINE) {
+        return {
+          ...base,
+          isLine: true,
+          resolve: async (item, options) =>
+            businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact(
+              item.stepTwoFieldReads,
+              { scope, origin, code },
+              await this.readOrderedPositions(item, options),
+            ),
+        };
+      }
+
+      return {
+        ...base,
         resolve: (item) =>
           businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact(item.stepTwoFieldReads, {
             scope,

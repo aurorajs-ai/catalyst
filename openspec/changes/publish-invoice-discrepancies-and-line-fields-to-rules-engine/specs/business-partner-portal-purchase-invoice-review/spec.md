@@ -7,7 +7,7 @@ While the invoice is in the state `IN_REVIEW` and the screen is read-only, the t
 SHALL NOT be offered in any other state nor in edit mode. Clicking it SHALL run the existing manual
 transition operation of the invoice from `IN_REVIEW` to `EXTRACTED` with the reviewer's account, which
 re-runs the identification with origin `RE_IDENTIFICATION` (BR-BPP-PURCHASE-INVOICE-HEADER-007). That
-run counts as the review of every discrepancy of the last step 2 run: no discrepancy field holds in it.
+run counts as the review of every discrepancy of the last step 2 run: every discrepancy is `false` in it, so no `EQUALS true` condition on one holds.
 While the transition runs the button SHALL be disabled. On success the screen SHALL read the invoice
 again and show it as stored after the run (its new state included) and confirm with a success
 message; when a rule deleted the invoice, it SHALL show the invoice the operation returned. On failure

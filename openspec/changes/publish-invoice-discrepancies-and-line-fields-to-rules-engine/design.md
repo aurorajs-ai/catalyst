@@ -151,17 +151,25 @@ owner accepts as "the transition counts as the review".
 
 `purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.ts`:
 
-- scalar: `true` when the read with the same `(scope, origin, code)` has `isDiscrepant`, else `null`;
-  `null` when the reads are `null`.
-- the same function serves a LINE field: `true` when ANY read with `(LINE, origin, code)` has
-  `isDiscrepant`, else `null`; `null` when the reads are `null`. A line discrepancy is a scalar, never an
-  `isLine` field: the engine quantifies a line field as "some position holds", so a per-position list
-  would make `NOT_EXISTS` mean "some line is not discrepant".
-- Outside the first evaluation every discrepancy is `null`: `EXISTS` never holds and `NOT_EXISTS` holds
-  ("no pending discrepancy"). `NOT_EXISTS` on a line discrepancy means "no line is discrepant".
+- HEADER (scalar function): `true` when the read with the same `(scope, origin, code)` has
+  `isDiscrepant`, else `false`, also when the reads are `null`.
+- LINE (a second function, an `isLine` field): one boolean per position of the invoice, in
+  `positionNumber` order: `true` for a position whose read (same `(LINE, origin, code)`, matched by
+  `positionId`) has `isDiscrepant`, else `false`. The resolver reads the positions (same service and
+  `RepositoryOptions` as `LINE_CF_<key>`), so the list has one entry per line even when the reads are
+  `null`: all `false`. An invoice without positions gives `[]`.
+- No discrepancy fact is ever `null`. Outside the first evaluation every header discrepancy is `false`
+  and every line discrepancy is a list of `false`, so `DISCREPANCY_<field> EQUALS true` never holds.
 
-`true`/`null` (value type `TEXT`) follows `SUPPLIER_EXISTS`: the engine's `EXISTS` treats `false` as
-present, so only `null` makes `EXISTS`/`NOT_EXISTS` mean what they say. The fact is `isDiscrepant` as
+Every discrepancy field is `OPTIONS` with exactly two options, code `true` (label `Yes`) and code
+`false` (label `No`), and a rule reads `EQUALS true`: the engine's `EQUALS` compares the text form of
+the fact (`true` → `"true"`). The engine applies a line field's operator per position and the
+condition holds when any position holds, so `EQUALS true` on a line discrepancy means "some line is
+discrepant" and `EQUALS false` means "some line is not discrepant" (per-line semantics, not "no line
+is discrepant"). The earlier `true`/`null` scalar `TEXT` shape with `EXISTS`/`NOT_EXISTS` is replaced:
+a scalar line discrepancy could not say which line and `null` hid the "no discrepancy" answer. A
+`BOOLEAN` engine value type (instead of `OPTIONS` Yes/No) and a per-rule stop flag are deferred to
+Backlog T-298 and T-299. The fact is `isDiscrepant` as
 step 2 recorded it (BR-BPP-PURCHASE-INVOICE-HEADER-027), including a field whose value a person kept
 (`KEPT_HUMAN_CORRECTION`): the rule author decides what a discrepancy means.
 
@@ -244,8 +252,8 @@ BR-BPP-PURCHASE-INVOICE-HEADER-025`, `-027`, `-029`, `-031`); the successor ids 
 | Layer | Spec file (co-located) | What |
 | ----- | ---------------------- | ---- |
 | Codes | `…-rules-engine-field-code.function.spec.ts` | the six families, `UPPER_SNAKE` of every FIXED seed code (incl. `supplierAddressLine1`), keys verbatim (`Locator` ≠ `locator`) |
-| Facts | `…-discrepancy-fact.function.spec.ts` | scalar true/null for a header and for a line field (some position), origin and scope disambiguate, `null` reads → `null` |
-| Dictionary fields | `…-rules-engine-dictionary-fields.service.spec.ts` | 20 FIXED + N custom discrepancy fields, `isLine` on none of the discrepancy fields, `CF_<key>`, `LINE_CF_<key>` per type (TEXT/DATE/BOOLEAN/NUMBER/SELECT; none for MULTISELECT/ENCRYPTED), line resolver reads positions with the run's options and maps SELECT ids to codes, labels |
+| Facts | `…-discrepancy-fact.function.spec.ts` | header true/false; line one boolean per position matched by `positionId`; origin and scope disambiguate; `null` reads → `false` / all `false` |
+| Dictionary fields | `…-rules-engine-dictionary-fields.service.spec.ts` | 20 FIXED + N custom discrepancy fields, all `OPTIONS` Yes/No, `isLine` on the line ones only, the line resolver reads the positions, `CF_<key>`, `LINE_CF_<key>` per type (TEXT/DATE/BOOLEAN/NUMBER/SELECT; none for MULTISELECT/ENCRYPTED), line resolver reads positions with the run's options and maps SELECT ids to codes, labels |
 | Registration | `…-rules-engine.registration.spec.ts` | reads HEADER and POSITION definitions once, one `registerEntity` holding the dictionary fields; no field named after a definition id |
 | Evaluation | `…-rules-evaluation.service.spec.ts` | `main` passes `stepTwoFieldReads` on the item when given and `null` otherwise; `identifySupplier` item unchanged |
 | Pipeline | `…-identification.service.spec.ts`, `…-step-two.worker.spec.ts` | `resume` forwards the reads to the business evaluation only; `main` (every origin) forwards none; the worker passes `reconciliation.entries`; a required-field stop evaluates no business rule |
