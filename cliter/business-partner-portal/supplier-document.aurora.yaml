@@ -70,7 +70,7 @@ aggregateProperties:
       field: legalEntity
       avoidConstraint: true
     description: |
-      Foreign key to the legal entity (receiving company/"sociedad") that received this document, recorded when known. For the EMAIL channel it is the company whose mailbox the ingestion job read it from. For MANUAL it is required by the admin file upload: the operator picks the receiving company once and it applies to every file of the batch. NULL at creation for PORTAL, because a portal supplier does not know which legal entity they are invoicing until the receiving company is identified from the invoice's customer tax id.
+      Foreign key to the legal entity (receiving company/"sociedad") that received this document, recorded when known. For the EMAIL channel it is the company whose mailbox the ingestion job read it from. For MANUAL it is required by the admin file upload: the operator picks the receiving company once and it applies to every file of the batch. For PORTAL it is required at creation: the only legal entity assigned to the supplier, or the one the supplier picks when it has several.
     widget:
       type: select
   - name: receptionChannel

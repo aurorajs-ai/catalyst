@@ -454,8 +454,8 @@ canal `EMAIL`. Esta en `backend/src/@app/business-partner-portal/shared/mailbox-
    - MANUAL: dado de alta a mano en el back office. Tampoco conoce supplier
      ni tenant en el alta.
    - PORTAL: subido por un proveedor autenticado. Unico canal que aporta
-     businessPartnerId y tenantId desde la creacion; legalEntityId queda
-     null hasta identificar la sociedad receptora por el NIF del cliente.
+     businessPartnerId, tenantId y legalEntityId desde la creacion: la unica
+     sociedad asignada al proveedor, o la que elige si tiene varias.
    - Los documentos EMAIL/MANUAL se vinculan a un supplier/tenant mas tarde,
      por un flujo de identificacion posterior (fuera del alcance actual).
 

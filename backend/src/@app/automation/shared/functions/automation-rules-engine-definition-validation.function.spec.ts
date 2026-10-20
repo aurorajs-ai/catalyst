@@ -116,6 +116,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       {
         id: 'r-1',
         isActive: true,
+        isStopsEvaluation: false,
         cells: [
           { columnId: 'c-code', value: 'A-1' },
           { columnId: 'c-hold', parameters: { days: 7 } },
@@ -173,7 +174,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       const columns = payload();
       columns.columns[1]!.id = 'c-code';
       const rows = payload();
-      rows.rows.push({ id: 'r-1', isActive: true, cells: [] });
+      rows.rows.push({ id: 'r-1', isActive: true, isStopsEvaluation: false, cells: [] });
 
       await expectRejection(columns, 'rulesEngineDefinitionIdDuplicated', { id: 'c-code' });
       await expectRejection(rows, 'rulesEngineDefinitionIdDuplicated', { id: 'r-1' });
@@ -481,7 +482,14 @@ describe('automationRulesEngineValidateDefinition', () => {
             ...(allowedValues ? { allowedValues } : {}),
           },
         ],
-        rows: [{ id: 'r-1', isActive: true, cells: [{ columnId: 'c-in', values }] }],
+        rows: [
+          {
+            id: 'r-1',
+            isActive: true,
+            isStopsEvaluation: false,
+            cells: [{ columnId: 'c-in', values }],
+          },
+        ],
       });
 
       it('accepts a list of values for a LIST operator', async () => {

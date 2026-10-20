@@ -81,6 +81,7 @@ export type AutomationCreateRulesEngineDefinitionRowInput = {
   definitionId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
+  isStopsEvaluation: Scalars['GraphQLBoolean']['input'];
   sort: Scalars['GraphQLInt']['input'];
 };
 
@@ -109,6 +110,7 @@ export type AutomationCreateRulesEngineRuleInput = {
   entityId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
+  isStopsEvaluation: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
   priority: Scalars['GraphQLInt']['input'];
 };
@@ -371,6 +373,8 @@ export type AutomationRulesEngineDefinitionRow = {
   id: Scalars['ID']['output'];
   /** False switches the generated rule off: it is neither evaluated nor reported, but the row and its cells stay so the administrator can switch it back on. */
   isActive: Scalars['GraphQLBoolean']['output'];
+  /** True makes the generated rule end the evaluation once it matches: its actions run, whatever their outcome, and no rule of later priority is evaluated. A row that does not match, or is inactive, stops nothing. */
+  isStopsEvaluation: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all row records. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Position of the row among the rows of its definition, ascending. It is the second level of the evaluation order, after the definition's own position. Renumbered by the save and the reorder operations. */
@@ -499,6 +503,8 @@ export type AutomationRulesEngineRule = {
   id: Scalars['ID']['output'];
   /** False takes the rule out of every evaluation: it is neither evaluated nor reported. Copied from the active flag of its row, so the client switches a rule off by switching its row off. */
   isActive: Scalars['GraphQLBoolean']['output'];
+  /** True makes a matching rule end the evaluation after its actions run, whatever their outcome: no rule of later priority is evaluated. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`. */
+  isStopsEvaluation: Scalars['GraphQLBoolean']['output'];
   /** Human-readable name of the rule shown in the admin screens and in the evaluation result. Generated from the name of its definition. */
   name: Scalars['GraphQLString']['output'];
   /** Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row. */
@@ -552,6 +558,11 @@ export type AutomationSaveRulesEngineDefinitionRowInput = {
   cells: Array<AutomationSaveRulesEngineDefinitionCellInput>;
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
+  /**
+   * Whether a matching rule ends the evaluation after its actions. Required: the save replaces the
+   * whole definition, so an omitted flag would silently clear it.
+   */
+  isStopsEvaluation: Scalars['GraphQLBoolean']['input'];
 };
 
 export type AutomationStateMachineCategory = {
@@ -773,12 +784,14 @@ export type AutomationUpdateRulesEngineDefinitionColumnsInput = {
 export type AutomationUpdateRulesEngineDefinitionRowByIdInput = {
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isStopsEvaluation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type AutomationUpdateRulesEngineDefinitionRowsInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isStopsEvaluation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
@@ -821,6 +834,7 @@ export type AutomationUpdateRulesEngineOperatorsInput = {
 export type AutomationUpdateRulesEngineRuleByIdInput = {
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isStopsEvaluation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   priority?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
@@ -828,6 +842,7 @@ export type AutomationUpdateRulesEngineRuleByIdInput = {
 export type AutomationUpdateRulesEngineRulesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isStopsEvaluation?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   priority?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
@@ -2287,7 +2302,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   /** Timestamp of the last retry attempt. NULL if never retried. Used for retry scheduling (exponential backoff), preventing too-frequent retries, and audit trail. Updated each time a retry is initiated. */
   lastRetryAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   legalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
-  /** Foreign key to the legal entity (receiving company/"sociedad") this document was received by, for the EMAIL and MANUAL channels. NULL for a PORTAL upload until the receiving company is identified from the invoice's customer tax id — the portal supplier has no notion of which of the organization's legal entities they are invoicing at upload time. */
+  /** Foreign key to the legal entity (receiving company/"sociedad") this document was received by. For a PORTAL upload it is required at creation: the only legal entity assigned to the supplier, or the one the supplier picks when it has several. */
   legalEntityId?: Maybe<Scalars['ID']['output']>;
   /** Timestamp when purchase invoice was created and linked to this document. NULL until linking occurs. Set when status transitions to LINKED. Represents the moment the supplier's invoice becomes a registered purchase invoice in the system. */
   linkedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -2966,6 +2981,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
   files: Array<StorageAccountFileManagerFileUploadedInput>;
   id: Scalars['ID']['input'];
+  legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -12034,6 +12050,7 @@ export type AutomationRulesEngineDefinitionPanelFieldsFragment = {
     id: string;
     sort: number;
     isActive: boolean;
+    isStopsEvaluation: boolean;
     cells?: Array<{
       __typename?: 'AutomationRulesEngineDefinitionCell';
       id: string;
@@ -12073,6 +12090,7 @@ export type AutomationGetRulesEngineDefinitionsForPanelQuery = {
       id: string;
       sort: number;
       isActive: boolean;
+      isStopsEvaluation: boolean;
       cells?: Array<{
         __typename?: 'AutomationRulesEngineDefinitionCell';
         id: string;
@@ -12112,6 +12130,7 @@ export type AutomationSaveRulesEngineDefinitionMutation = {
       id: string;
       sort: number;
       isActive: boolean;
+      isStopsEvaluation: boolean;
       cells?: Array<{
         __typename?: 'AutomationRulesEngineDefinitionCell';
         id: string;
