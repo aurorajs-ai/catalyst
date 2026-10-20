@@ -1,4 +1,4 @@
-import { createHash, createHmac, pbkdf2Sync, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, pbkdf2Sync, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /**
  * The read-only PostgreSQL role of the reporting engine. `ReportPreflightService` refuses to boot in
@@ -11,6 +11,8 @@ import { createHash, createHmac, pbkdf2Sync, timingSafeEqual } from 'node:crypto
 
 const USER_KEY = 'REPORTS_DATABASE_USER';
 const PASSWORD_KEY = 'REPORTS_DATABASE_PASSWORD';
+const PRINTABLE_ASCII = /^[\u0020-\u007E]+$/;
+const SCRAM_ITERATIONS = 4096;
 const SAFE_IDENTIFIER = /^[A-Z_a-z][\w-]{0,62}$/;
 const STATE_MARKER = 'REPORTS_ROLE_STATE=';
 const VERIFIER_MARKER = 'REPORTS_ROLE_VERIFIER=';
@@ -80,8 +82,10 @@ export function readReportsRoleDeclaration(options: {
     );
   }
 
-  if (password.includes('\u0000')) {
-    throw new Error(`${PASSWORD_KEY} in ${options.file} contains a NUL byte, which PostgreSQL cannot store.`);
+  // PostgreSQL normalises a password (SASLprep) before hashing it; Node has no SASLprep, so only
+  // printable ASCII, which it leaves untouched, is accepted and the verifier we send always logs in.
+  if (!PRINTABLE_ASCII.test(password)) {
+    throw new Error(`${PASSWORD_KEY} in ${options.file} must be printable ASCII (no accents, no control characters).`);
   }
 
   if (user === options.mainUser) {
@@ -171,31 +175,39 @@ export function passwordMatches(verifier: string | undefined, password: string, 
   return false;
 }
 
-/** An escape string literal: valid whatever `standard_conforming_strings` says. */
-function escapeLiteral(value: string): string {
-  return `E'${value.replaceAll('\\', String.raw`\\`).replaceAll("'", "''")}'`;
+/**
+ * The SCRAM-SHA-256 verifier PostgreSQL stores (`\password` sends the same string). The server keeps
+ * a pre-hashed verifier as is, so the plaintext password never leaves this process.
+ */
+export function buildScramVerifier(password: string, salt: Buffer = randomBytes(16)): string {
+  const salted = pbkdf2Sync(password, salt, SCRAM_ITERATIONS, 32, 'sha256');
+  const clientKey = createHmac('sha256', salted).update('Client Key').digest();
+  const storedKey = createHash('sha256').update(clientKey).digest();
+  const serverKey = createHmac('sha256', salted).update('Server Key').digest();
+
+  return `SCRAM-SHA-256$${SCRAM_ITERATIONS}:${salt.toString('base64')}$${storedKey.toString('base64')}:${serverKey.toString('base64')}`;
 }
 
 /**
  * One script that inspects the role and applies only what differs, then prints
- * `REPORTS_ROLE=created|aligned|unchanged`. The password enters through a session setting set
- * outside the dollar-quoted body (a password containing the quote tag cannot break out of it), and
- * `\gset` keeps the statement's result from being printed.
+ * `REPORTS_ROLE=created|aligned|unchanged`. The password verifier (never the plaintext) enters
+ * through a session setting set outside the dollar-quoted body, and `\gset` keeps the statement's
+ * result from being printed. Without a verifier the password is left as it is.
  */
 export function buildApplyScript(options: {
   database: string;
   mainUser: string;
-  password: string;
   role: string;
-  setPassword: boolean;
+  /** Set only when the stored password is missing or differs. */
+  verifier?: string;
 }): string {
   assertSafeIdentifier(options.role, 'role');
   assertSafeIdentifier(options.mainUser, 'database user');
   assertSafeIdentifier(options.database, 'database name');
 
   const { mainUser, role } = options;
-  const passwordStep = options.setPassword
-    ? [`SELECT set_config('catalyst.reports_password', ${escapeLiteral(options.password)}, false) AS catalyst_unused \\gset`]
+  const passwordStep = options.verifier
+    ? [`SELECT set_config('catalyst.reports_verifier', '${options.verifier}', false) AS catalyst_unused \\gset`]
     : [];
 
   return [
@@ -204,7 +216,7 @@ export function buildApplyScript(options: {
     'DECLARE',
     `  target text := '${role}';`,
     `  owner_role text := '${mainUser}';`,
-    "  new_password text := current_setting('catalyst.reports_password', true);",
+    "  new_password text := current_setting('catalyst.reports_verifier', true);",
     '  created boolean := false;',
     '  changed boolean := false;',
     'BEGIN',
@@ -266,22 +278,4 @@ export function parseApplyResult(stdout: string): ReportsRoleResult {
   }
 
   return match[1] as ReportsRoleResult;
-}
-
-/** Removes the password from a text in the forms it can take inside a failed statement. */
-export function redactPassword(text: string, password: string): string {
-  const forms = [
-    password,
-    password.replaceAll("'", "''"),
-    password.replaceAll('\\', String.raw`\\`).replaceAll("'", "''"),
-  ];
-
-  let result = text;
-  for (const form of forms) {
-    if (form !== '') {
-      result = result.replaceAll(form, '[redacted]');
-    }
-  }
-
-  return result;
 }

@@ -50,10 +50,10 @@ import {
   buildApplyScript,
   buildReadStateScript,
   buildReportsRoleArgv,
+  buildScramVerifier,
   parseApplyResult,
   parseRoleState,
   passwordMatches,
-  redactPassword,
   type ReportsRoleDeclaration,
 } from '../domain/reports-role.js';
 import { closeSession, detectPrivilege, openSession } from './coolify-session.js';
@@ -111,6 +111,13 @@ interface Run {
   privilege: Privilege;
   remote: RemoteTarget;
   token: string;
+}
+
+/** The first `ERROR:` line of psql's stderr (else the first line), then truncated. */
+function firstError(stderr: string): string {
+  const lines = stderr.trim().split('\n');
+
+  return (lines.find((line) => line.startsWith('ERROR:')) ?? lines[0]).slice(0, STDERR_LIMIT);
 }
 
 function tail(text: string): string {
@@ -451,8 +458,8 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
    * Creates or aligns the read-only role of the reporting engine inside the PostgreSQL container
    * (`docker exec -i <uuid> psql`, authenticated by the image's local socket). Two steps, both
    * judged by their marker: read the role's password verifier, then apply one script that changes
-   * only what differs. The password reaches the container only on stdin, and only when the stored
-   * verifier is not the one it produces.
+   * only what differs. Only a SCRAM verifier derived here reaches the container (on stdin), and only
+   * when the stored verifier is not the one the password produces: the plaintext never leaves the CLI.
    */
   private async ensureReportsRole(
     run: Run,
@@ -463,7 +470,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     const role = declaration.user;
     const failed = (what: string, result: RemoteRunResult): Error =>
       new Error(
-        `${what} for the reporting role ${role} failed on ${run.remote.host} (exit ${result.exitCode}): ${redactPassword(tail(result.stderr).split('\n')[0], declaration.password)}`,
+        `${what} for the reporting role ${role} failed on ${run.remote.host} (exit ${result.exitCode}): ${firstError(result.stderr)}`,
       );
 
     let state = await this.privileged(run, argv, buildReadStateScript(role));
@@ -484,9 +491,8 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       buildApplyScript({
         database: postgres.database,
         mainUser: postgres.user,
-        password: declaration.password,
         role,
-        setPassword,
+        verifier: setPassword ? buildScramVerifier(declaration.password) : undefined,
       }),
     );
 

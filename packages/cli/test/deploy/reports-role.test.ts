@@ -5,19 +5,18 @@ import {
   buildApplyScript,
   buildReadStateScript,
   buildReportsRoleArgv,
+  buildScramVerifier,
   parseApplyResult,
   parseRoleState,
   passwordMatches,
   readReportsRoleDeclaration,
-  redactPassword,
 } from '../../src/deploy/domain/reports-role.js';
 
 const FILE = 'backend/.env.prod.enc';
 const MAIN = { host: 'pguuid', port: '5432', schema: 'prod_db' };
 const PASSWORD = String.raw`p'a\ss$catalyst$word`;
 
-function scram(password: string, iterations = 4096): string {
-  const salt = Buffer.from('0123456789abcdef');
+function scram(password: string, iterations = 4096, salt = Buffer.from('0123456789abcdef')): string {
   const salted = pbkdf2Sync(password, salt, iterations, 32, 'sha256');
   const clientKey = createHmac('sha256', salted).update('Client Key').digest();
   const serverKey = createHmac('sha256', salted).update('Server Key').digest();
@@ -33,6 +32,8 @@ const declare = (extra: Record<string, string>) =>
     main: MAIN,
     mainUser: 'aurora',
   });
+
+const VERIFIER = scram('verifier-fixture');
 
 describe('reports-role', () => {
 describe('readReportsRoleDeclaration', () => {
@@ -110,10 +111,10 @@ describe('readReportsRoleDeclaration', () => {
     ).to.throw(/REPORTS_DATABASE_USER/);
   });
 
-  it('fails on a password with a NUL byte', () => {
+  it('fails on a password with non-ASCII or control characters, which PostgreSQL would normalise (SASLprep)', () => {
     expect(() =>
       readReportsRoleDeclaration({
-        decrypted: { REPORTS_DATABASE_PASSWORD: 'a\u0000b', REPORTS_DATABASE_USER: 'reports_ro' },
+        decrypted: { REPORTS_DATABASE_PASSWORD: 'cl\u00E9', REPORTS_DATABASE_USER: 'reports_ro' },
         file: FILE,
         main: MAIN,
         mainUser: 'aurora',
@@ -215,7 +216,7 @@ describe('buildApplyScript', () => {
   const base = { database: 'prod_db', mainUser: 'prod_user', role: 'reports_ro' };
 
   it('grants exactly the read-only privileges and nothing else', () => {
-    const script = buildApplyScript({ ...base, password: PASSWORD, setPassword: true });
+    const script = buildApplyScript({ ...base, verifier: VERIFIER });
 
     expect(script).to.include('LOGIN');
     expect(script).to.include('GRANT CONNECT ON DATABASE');
@@ -229,25 +230,46 @@ describe('buildApplyScript', () => {
   });
 
   it('prints the marker as the last statement', () => {
-    const script = buildApplyScript({ ...base, password: 'x', setPassword: true }).trimEnd();
+    const script = buildApplyScript({ ...base, verifier: VERIFIER }).trimEnd();
 
     expect(script.split('\n').at(-1)).to.equal("SELECT 'REPORTS_ROLE=' || current_setting('catalyst.reports_result');");
   });
 
-  it('carries the password once, as an escaped string literal outside any dollar-quoted body', () => {
-    const script = buildApplyScript({ ...base, password: PASSWORD, setPassword: true });
-    const literal = String.raw`E'p''a\\ss$catalyst$word'`;
+  it('never contains the plaintext password, only the verifier, set before the DO body', () => {
+    const plain = 'Distinct-Plaintext-Value-7731';
+    const verifier = buildScramVerifier(plain);
+    const script = buildApplyScript({ ...base, verifier });
 
-    expect(script.split(literal)).to.have.length(2);
-    expect(script.indexOf(literal)).to.be.lessThan(script.indexOf('DO $catalyst$'));
+    expect(script).to.not.include(plain);
+    expect(script.split(verifier)).to.have.length(2);
+    expect(script.indexOf(verifier)).to.be.lessThan(script.indexOf('DO $catalyst$'));
     expect(script).to.include(String.raw`\gset`);
   });
 
-  it('carries no password when it is already right', () => {
-    const script = buildApplyScript({ ...base, password: PASSWORD, setPassword: false });
+  it('carries no verifier when the password is already right', () => {
+    const script = buildApplyScript({ ...base });
 
-    expect(script).to.not.include('p\'\'a');
-    expect(script).to.not.include('set_config(\'catalyst.reports_password\'');
+    expect(script).to.not.include('SCRAM-SHA-256');
+    expect(script).to.not.include("set_config('catalyst.reports_verifier'");
+  });
+});
+
+describe('buildScramVerifier', () => {
+  it('is a well-formed SCRAM-SHA-256 verifier that the same derivation confirms (StoredKey and ServerKey)', () => {
+    const salt = Buffer.from('fedcba9876543210');
+    const verifier = buildScramVerifier(PASSWORD, salt);
+    const match = /^SCRAM-SHA-256\$4096:([^$:]+)\$([^$:]+):([^$:]+)$/.exec(verifier);
+
+    expect(match).to.not.equal(null);
+    expect(Buffer.from(match![1], 'base64').equals(salt)).to.equal(true);
+    expect(verifier).to.equal(scram(PASSWORD, 4096, salt));
+    expect(passwordMatches(verifier, PASSWORD, 'reports_ro')).to.equal(true);
+    expect(passwordMatches(verifier, `${PASSWORD}x`, 'reports_ro')).to.equal(false);
+    expect(verifier).to.not.include(PASSWORD);
+  });
+
+  it('uses a fresh random salt each time', () => {
+    expect(buildScramVerifier('same')).to.not.equal(buildScramVerifier('same'));
   });
 });
 
@@ -261,14 +283,6 @@ describe('parseApplyResult', () => {
   it('fails without a known marker', () => {
     expect(() => parseApplyResult('')).to.throw(/marker/);
     expect(() => parseApplyResult('REPORTS_ROLE=banana')).to.throw(/marker/);
-  });
-});
-
-describe('redactPassword', () => {
-  it('removes the raw, the SQL-quoted and the escaped forms', () => {
-    const text = `a ${PASSWORD} b p''a\\\\ss$catalyst$word c`;
-
-    expect(redactPassword(text, PASSWORD)).to.not.include('ss$catalyst$word');
   });
 });
 });
