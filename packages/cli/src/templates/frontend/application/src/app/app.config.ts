@@ -14,6 +14,7 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { environment } from 'environments/environment';
 import { forkJoin, lastValueFrom } from 'rxjs';
 import { routes } from './app.routes';
+import { applyBrand } from './apply-brand';
 import { provideAurora } from './aurora.provider';
 import { buildTranslocoLangConfig } from './transloco-lang.factory';
 import { TranslocoHttpLoader } from './transloco-loader';
@@ -49,6 +50,9 @@ export const appConfig: ApplicationConfig = {
     // Fetch health data (version + status) from the backend at startup.
     // The endpoint is public — no auth gate needed.
     provideAppInitializer(() => inject(HealthService).fetch()),
+
+    // Brand: browser tab title and favicon from `environment.appearance.brand`.
+    provideAppInitializer(applyBrand),
 
     /* #region customizations */
     provideAurora(),
