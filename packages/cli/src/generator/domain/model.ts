@@ -181,6 +181,13 @@ export interface PropertyRelationship {
   type: RelationshipType;
 }
 
+/** Tooltip help of a form field (`widget.hint`). */
+export interface PropertyWidgetHint {
+  /** Optional example line shown under the help text. */
+  example?: string;
+  text: string;
+}
+
 /**
  * Frontend widget configuration. Added to a property when the detail/list
  * view should render a specific reusable component.
@@ -190,6 +197,11 @@ export interface PropertyWidget {
   detailSort?: number;
   /** Logical group identifier — fields sharing a group render together with a header. */
   group?: string;
+  /**
+   * Field help rendered as an info tooltip beside the form label. Both values
+   * are i18n seeds: they reach the module JSON add-if-missing, never the template.
+   */
+  hint?: PropertyWidgetHint;
   /** If true, hide the property from the detail form. */
   isDetailHidden?: boolean;
   /** If true, hide the property from the list view. */

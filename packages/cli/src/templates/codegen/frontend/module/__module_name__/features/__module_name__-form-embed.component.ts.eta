@@ -197,6 +197,9 @@
   // emitted set, not the scalar-only renderedFields.
   const hasAnyEmittedField = emittedFormFields.length > 0;
   const hasAnyNonBooleanEmittedField = emittedFormFields.some(p => p.type !== 'boolean');
+  /* widget.hint: the tooltip pieces are imported only when a field the form
+     really emits declares a hint (the emitted set, not the declared one). */
+  const hasHintField = emittedFormFields.some(p => p.widget?.hint);
 
   const hasTextField = renderedFields.some(p => p.type === 'text');
   const hasBooleanField = renderedFields.some(p => p.type === 'boolean');
@@ -373,6 +376,12 @@
     importsArray.push({ items: ['HlmCardImports'], path: '@spartan-ng/helm/card' });
   }
 
+  if (hasHintField) {
+    importsArray.push({ items: ['HlmTooltipImports'], path: '@spartan-ng/helm/tooltip' });
+    importsArray.push({ items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' });
+    importsArray.push({ items: ['lucideInfo'], path: '@ng-icons/lucide' });
+  }
+
   // ================================================================
   // Build component imports list for @Component.imports — mirrors importsArray
   // ================================================================
@@ -403,6 +412,8 @@
     componentImports.push('HlmCardImports');
   }
   if (hasCustomFields) componentImports.push('CustomFieldCaptureForm');
+  if (hasHintField) componentImports.push('HlmTooltipImports', 'NgIcon');
+  const providers = "provideTranslocoScope('" + bcKebab + "')" + (hasHintField ? ', provideIcons({ lucideInfo })' : '');
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -412,7 +423,7 @@ _%>
     <%= imp %>,
 <% } -%>
   ],
-  providers: [provideTranslocoScope('<%= bcKebab %>')],
+  providers: [<%~ providers %>],
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
 <%~ include('/partials/form/form-body', { ...it, schema: embedSchema, formIdEmbed: true }) -%>

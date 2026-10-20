@@ -37,11 +37,23 @@
   // condition, or it keeps promising a required field in edit mode after the
   // validator has stopped enforcing it there.
   const isEncryptedRequired = isRequired && it.property.type === 'encrypted';
+
+  const asterisk = '<span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span>';
+  const labelText = "{{ t('" + it.propLabel + "') }}";
+  const labelContent = isEncryptedRequired
+    ? labelText + "@if ((transportMode() ?? mode()) !== 'edit') {" + asterisk + '}'
+    : labelText + (isRequired ? asterisk : '');
+
+  // widget.hint: label and the hint pieces (field-hint.eta) are siblings in one row.
+  const hasHint = Boolean(it.property.widget?.hint);
 -%>
+<% if (hasHint) { -%>
+<div class="flex items-center gap-1">
+  <label hlmFieldLabel>
+    <%~ labelContent %>
+  </label>
+<%~ it.fmt.indent(include('/partials/form/field-hint', it), 2) %>
+</div><% } else { -%>
 <label hlmFieldLabel>
-<% if (isEncryptedRequired) { -%>
-  {{ t('<%= it.propLabel %>') }}@if ((transportMode() ?? mode()) !== 'edit') {<span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span>}
-<% } else { -%>
-  {{ t('<%= it.propLabel %>') }}<% if (isRequired) { %><span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span><% } %>
-<% } -%>
-</label>
+  <%~ labelContent %>
+</label><% } -%>

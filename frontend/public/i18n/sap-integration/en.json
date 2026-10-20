@@ -129,13 +129,15 @@
     "MaxAttemptsExample": "5",
     "RetentionDaysHint": "Days that already processed rows are kept before the purge.",
     "RetentionDaysExample": "30",
-    "WatermarkHint": "Marker of the last extraction of modified records, in SAP time. Clearing both forces a full load on that pass.",
     "WatermarkDateExample": "2026-10-08",
     "WatermarkTimeExample": "10:30:00",
-    "CreationWatermarkHint": "Marker of the last extraction of never-modified records, by creation date. Clearing both forces a full load on that pass.",
     "CreationWatermarkDateExample": "2026-10-08",
     "CreationWatermarkTimeExample": "10:30:00",
-    "IsActiveHint": "Enables the periodic extraction of this source."
+    "IsActiveHint": "Enables the periodic extraction of this source.",
+    "WatermarkDateHint": "Marker of the last extraction of modified records, in SAP time. Clearing both forces a full load on that pass.",
+    "WatermarkTimeHint": "Marker of the last extraction of modified records, in SAP time. Clearing both forces a full load on that pass.",
+    "CreationWatermarkDateHint": "Marker of the last extraction of never-modified records, by creation date. Clearing both forces a full load on that pass.",
+    "CreationWatermarkTimeHint": "Marker of the last extraction of never-modified records, by creation date. Clearing both forces a full load on that pass."
   },
   "sap-pull-record": {
     "RowId": "RowId",
