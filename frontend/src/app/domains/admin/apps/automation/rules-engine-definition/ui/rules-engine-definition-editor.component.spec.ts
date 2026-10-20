@@ -399,6 +399,13 @@ describe('RulesEngineDefinitionEditor', () => {
         byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0).getAttribute('aria-invalid'),
       ).toBe('true');
 
+      const operatorSelect = byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0);
+      const offered = Array.from(operatorSelect.options).map((option) => option.value);
+
+      expect(operatorSelect.value).toBe('o-in');
+      expect(offered).toContain('o-in');
+      expect(offered).not.toContain('o-exists');
+
       choose(state.fixture, byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0), 'o-eq');
       testButton(state.fixture, 'save').click();
       await settle(state.fixture);

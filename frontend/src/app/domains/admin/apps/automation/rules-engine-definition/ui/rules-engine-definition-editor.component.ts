@@ -348,7 +348,10 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                     >
                       {{ t('automation.rules-engine-definition.EditorSelect') }}
                     </option>
-                    @for (operator of operatorsOf(column.fieldId); track operator.id) {
+                    @for (
+                      operator of operatorsOf(column.fieldId, column.operatorId);
+                      track operator.id
+                    ) {
                       <option
                         [selected]="operator.id === column.operatorId"
                         [value]="operator.id"
@@ -743,9 +746,9 @@ export class RulesEngineDefinitionEditor {
     );
   }
 
-  /** Only the operators that accept the field's type; every one while the column has no field. */
-  protected operatorsOf(fieldId: string | null) {
-    return operatorsForField(this.catalog(), fieldId);
+  /** The operators that accept the field's type plus the one held; every one while no field. */
+  protected operatorsOf(fieldId: string | null, heldOperatorId: string | null) {
+    return operatorsForField(this.catalog(), fieldId, heldOperatorId);
   }
 
   protected issuesOf(rowId: string, columnId: string) {

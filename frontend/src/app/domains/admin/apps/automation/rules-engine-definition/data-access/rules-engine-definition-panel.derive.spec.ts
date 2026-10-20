@@ -632,6 +632,15 @@ describe('operatorsForField', () => {
     expect(codes('f-urgent')).toEqual(['EQUALS', 'NOT_EQUALS']);
   });
 
+  it('should also offer the operator the column holds, and no other refused one', () => {
+    const held = (heldId: string | null) =>
+      operatorsForField(catalog, 'f-urgent', heldId).map((operator) => operator.code);
+
+    expect(held('o-in')).toEqual(['EQUALS', 'NOT_EQUALS', 'IN']);
+    expect(held('o-eq')).toEqual(['EQUALS', 'NOT_EQUALS']);
+    expect(held(null)).toEqual(['EQUALS', 'NOT_EQUALS']);
+  });
+
   it('should offer every operator that declares the type for a TEXT field', () => {
     expect(codes('f-code')).toEqual(['EQUALS', 'NOT_EQUALS', 'EXISTS', 'IN']);
   });
@@ -1120,6 +1129,37 @@ describe('cellDisplayText', () => {
     expect(
       cellDisplayText({ value: 'GONE', values: null, parameters: null }, state, catalog, labelOf),
     ).toBe('GONE');
+  });
+
+  it('should resolve the stored text of a BOOLEAN cell through the label lookup', () => {
+    const draft = persistedDraft();
+    const urgentColumn = {
+      ...columnOf(draft, 'c-state'),
+      id: 'c-urgent',
+      fieldId: 'f-urgent',
+      operatorId: 'o-eq',
+    };
+    const yesNo = (code: string, target: unknown) =>
+      JSON.stringify(target) === JSON.stringify({ fieldCode: 'IS_URGENT' })
+        ? { true: 'Yes', false: 'No' }[code]
+        : undefined;
+
+    expect(
+      cellDisplayText(
+        { value: 'true', values: null, parameters: null },
+        urgentColumn,
+        catalog,
+        yesNo,
+      ),
+    ).toBe('Yes');
+    expect(
+      cellDisplayText(
+        { value: 'false', values: null, parameters: null },
+        urgentColumn,
+        catalog,
+        yesNo,
+      ),
+    ).toBe('No');
   });
 
   it('should mark a present cell of an operator without value', () => {
