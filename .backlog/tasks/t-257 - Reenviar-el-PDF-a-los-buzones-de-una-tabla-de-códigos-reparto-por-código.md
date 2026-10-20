@@ -1,10 +1,10 @@
 ---
 id: T-257
 title: Reenviar el PDF a los buzones asociados al código de reparto de ACME
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-11 08:13'
-updated_date: '2026-10-15 11:18'
+updated_date: '2026-10-20 16:40'
 labels:
   - 'tier:complex'
   - 'lane:frontier'

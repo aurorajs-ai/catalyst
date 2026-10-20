@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 16:35'
+updated_date: '2026-10-20 16:45'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,8 +41,8 @@ LISTAS — sin dependencias abiertas
   T-257 [To Do] - Reenviar el PDF a los buzones asociados al código de reparto de ACME
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
-  T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
+  T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis
+  T-278 [In Progress] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
   T-301 [In Progress] - Las reglas de negocio viajan con su paquete y el andamiaje deja de llevar el índice de catalyst
 EN ESPERA
@@ -50,6 +50,5 @@ EN ESPERA
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
-  T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-159, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->

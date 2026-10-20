@@ -4,7 +4,7 @@ title: Sincronizar el contacto del portal con los cambios del perfil del usuario
 status: In Progress
 assignee: []
 created_date: '2026-10-03 07:22'
-updated_date: '2026-10-20 15:20'
+updated_date: '2026-10-20 16:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -38,16 +38,38 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un cambio de email desde el perfil actualiza el email del contacto vinculado
-- [ ] #2 Un cambio de nombre o apellidos desde el perfil actualiza firstName y lastName del contacto vinculado
-- [ ] #3 La actualización del contacto no vuelve a sincronizar la cuenta (sin bucle de eventos)
-- [ ] #4 Una cuenta sin contacto vinculado no produce ningún cambio en el portal
+- [x] #1 Un cambio de email desde el perfil actualiza el email del contacto vinculado
+- [x] #2 Un cambio de nombre o apellidos desde el perfil actualiza firstName y lastName del contacto vinculado
+- [x] #3 La actualización del contacto no vuelve a sincronizar la cuenta (sin bucle de eventos)
+- [x] #4 Una cuenta sin contacto vinculado no produce ningún cambio en el portal
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (PR #497):
+- #1 `business-partner-portal-partner-contact-account-updated.listener.spec.ts`: 'writes the new email to the contact'.
+- #2 mismo spec: 'writes the new first name and last name to the contact'.
+- #3 la escritura va por `BusinessPartnerPortalUpdatePartnerContactByIdService` (sin `syncAccount` ni eventos); spec: 'does not write when the payload equals the stored contact' y 'subscribes to the exact `iam.account.updated` event name' (bus real).
+- #4 mismo spec: 'does not write when no contact is linked to the account'.
+- DoD: `pnpm --filter aurora-back test src/@app/business-partner-portal/` 1862/1862; Prettier sin cambios; `hr:lint-barrels` sin hallazgos en el diff (16 previos en main); regla nueva BR-BPP-006.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el usuario la trabajó en sesión interactiva con `/task`
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #497
+<!-- SECTION:NOTES:END -->
