@@ -520,6 +520,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
     it('declares one required EMAIL_LIST parameter, recipients', async () => {
       expect((await action('FORWARD_PDF')).parameters).toEqual([
         expect.objectContaining({ code: 'recipients', type: 'EMAIL_LIST', required: true }),
+        expect.objectContaining({
+          code: 'subject',
+          label: 'Subject',
+          type: 'TEXT',
+          required: false,
+        }),
+        expect.objectContaining({ code: 'body', label: 'Body', type: 'TEXT', required: false }),
       ]);
     });
 
@@ -528,8 +535,49 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
 
       const output = await (await action('FORWARD_PDF')).execute(context({ recipients }));
 
-      expect(output).toEqual({ recipients });
+      expect(output).toEqual({ recipients, subject: null, body: null });
       expect(updateInvoiceService.main).not.toHaveBeenCalled();
+    });
+
+    it('reports the configured subject and body next to the recipients', async () => {
+      const recipients = ['a@contoso.com'];
+
+      const output = await (
+        await action('FORWARD_PDF')
+      ).execute(context({ recipients, subject: 'Please review', body: 'See the attachment.' }));
+
+      expect(output).toEqual({ recipients, subject: 'Please review', body: 'See the attachment.' });
+    });
+
+    it.each([
+      ['undefined', undefined],
+      ['null', null],
+      ['empty', ''],
+      ['whitespace only', ' \n\t '],
+    ])('reports a %s subject and body as null', async (_label, blank) => {
+      const output = await (
+        await action('FORWARD_PDF')
+      ).execute(context({ recipients: ['a@contoso.com'], subject: blank, body: blank }));
+
+      expect(output).toEqual({ recipients: ['a@contoso.com'], subject: null, body: null });
+    });
+
+    it('reports a padded subject and body trimmed', async () => {
+      const output = await (
+        await action('FORWARD_PDF')
+      ).execute(
+        context({
+          recipients: ['a@contoso.com'],
+          subject: '  Please review \n',
+          body: '\tDetails  ',
+        }),
+      );
+
+      expect(output).toEqual({
+        recipients: ['a@contoso.com'],
+        subject: 'Please review',
+        body: 'Details',
+      });
     });
   });
 });

@@ -12,7 +12,7 @@
  * - Actions: `DELETE`, `APPROVE`, `HOLD` and `FORWARD_PDF`; `stateMachine` opts in to the built-in
  *   `MOVE_TO_STATE`. `APPROVE` is the automatic move to `READY_TO_SEND` through the same state
  *   binding; `HOLD` is the move to `HELD`, its `days` parameter configured per rule; `FORWARD_PDF`
- *   only reports the mailboxes of its `recipients` parameter.
+ *   only reports its `recipients` and its optional `subject` and `body`.
  * - `ASSOCIATE_TO_SUPPLIER` is NOT here: it belongs to the supplier-identification table, which the
  *   pipeline evaluates BEFORE this one, so these rules already see the supplier it chose. The order
  *   between the two tables is the pipeline's, not rule priority's.
@@ -218,11 +218,19 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
           label: 'Forward PDF',
           parameters: [
             { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
+            { code: 'subject', label: 'Subject', type: 'TEXT', required: false },
+            { code: 'body', label: 'Body', type: 'TEXT', required: false },
           ],
           execute: async ({ parameters }) => {
             const recipients = parameters.recipients as string[];
+            // The engine treats undefined, null and '' as a missing optional parameter; whitespace-only
+            // counts as missing too. Blank becomes null and any other text is trimmed, once, here.
+            const text = (value: unknown): string | null =>
+              typeof value === 'string' && value.trim() ? value.trim() : null;
+            const subject = text(parameters.subject);
+            const body = text(parameters.body);
 
-            return { recipients };
+            return { recipients, subject, body };
           },
         },
       ],
