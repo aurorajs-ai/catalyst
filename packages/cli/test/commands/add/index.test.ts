@@ -15,6 +15,7 @@ import type { PackageDefinition } from '../../../src/generator/domain/config.js'
 
 import Add from '../../../src/commands/add/index.js';
 import { PACKAGES } from '../../../src/generator/domain/config.js';
+import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
 
 /** Records every prompt the command opens, and answers with `tools`. */
 class SpyAdd extends Add {
@@ -41,7 +42,12 @@ describe('add', () => {
     // The install ends with `pnpm br:generate` at the monorepo root; a no-op stands in for it here.
     fs.writeFileSync(
       join(tempDir, 'package.json'),
-      JSON.stringify({ name: 'add-command-fixture', scripts: { 'br:generate': 'node -e ""' } }),
+      JSON.stringify({
+        name: 'add-command-fixture',
+        scripts: {
+          'br:generate': 'node -e "require(\'node:fs\').writeFileSync(\'br-generate.marker\', \'ran\')"',
+        },
+      }),
       'utf8',
     );
     process.chdir(tempDir);
@@ -75,6 +81,27 @@ describe('add', () => {
       fs.existsSync(
         join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'apps', 'tools', 'tools.routes.ts'),
       ),
+    ).to.be.true;
+  });
+
+  it('installs the identity business rules and regenerates the index at the project root', async () => {
+    const command = await buildCommand(['identity']);
+
+    await command.run();
+
+    for (const bc of ['iam', 'o-auth', 'tools']) {
+      const sidecar = join(getBaseTemplatesDir(), 'backend', 'business-rules', bc);
+      const expected = fs.readdirSync(sidecar).sort();
+
+      expect(expected.length, `the ${bc} sidecar must hold rule files`).to.be.greaterThan(0);
+      expect(fs.readdirSync(join(tempDir, 'cliter', bc, 'business-rules')).sort(), bc).to.deep.equal(
+        expected,
+      );
+    }
+
+    expect(
+      fs.existsSync(join(tempDir, 'br-generate.marker')),
+      'br:generate must run with the project root as its working directory',
     ).to.be.true;
   });
 
