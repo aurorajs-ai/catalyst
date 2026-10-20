@@ -48,7 +48,7 @@ Depends on the owner's answer to design D8 (target state id). Tasks below follow
 
 - [x] 6.1 Run Prettier and the barrels lint on the diff (`pnpm --filter aurora-back format`, `pnpm back:lint`, front lint) and verify no finding.
 - [x] 6.2 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of the three delta specs, classify each as implemented, partial or missing with file:line and the covering test; checked boxes here are not evidence. Any partial or missing item returns to implementation before 6.3.
-- [ ] 6.3 FINAL VERIFICATION (fresh context, not the implementer): `judgment-day` with two blind judges, the orchestrator verifies every severe finding against the code, fixes, then one scoped re-judge. Judges check test quality: each new test must fail if the logic it covers breaks.
+- [x] 6.3 FINAL VERIFICATION (fresh context, not the implementer): `judgment-day` with two blind judges, the orchestrator verifies every severe finding against the code, fixes, then one scoped re-judge. Judges check test quality: each new test must fail if the logic it covers breaks.
 - [ ] 6.4 Tick every acceptance criterion of Backlog T-277 with its evidence before opening the PR to `main`.
 
 ## 7. After archive
