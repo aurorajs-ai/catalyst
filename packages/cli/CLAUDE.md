@@ -290,6 +290,14 @@ The full contract (scenarios, argument order, exclusion) lives in `openspec/spec
 
 A frontend package ships, beside its template tree, `templates/frontend/navigation-i18n/<folder>/{en,es}.json`: the `navigation.<Key>` translations of its bounded contexts, built by the packager from the monorepo dictionaries. `catalyst add` merges them into the consumer's `public/i18n/navigation/{lang}.json` add-if-missing (`mergeNavigationI18n`, `src/generator/handlers/handler-utils.ts`): an existing value is never overwritten, not even with `--force`. No installer is involved.
 
+## Package business rules
+
+A package ships, beside its template trees, `templates/backend/business-rules/<bc>/*.md`: the business-rule files of its bounded contexts, selected by directory (`members ?? [packageFolder]`, never by the rule's frontmatter) and built by the packager (`scripts/packager/lib/business-rules-sidecar.mjs`, called from each backend publisher) from `cliter/<bc>/business-rules/`. A bounded context without that directory, or that no package installs, has no folder.
+
+`catalyst add` runs `installPackageBusinessRules` (`add-package.handler.ts`) after both halves: it copies each sidecar into the project's `cliter/<bc>/business-rules/` (existing files are skipped and reported; `--force` overwrites them) and then runs `pnpm br:generate` at the monorepo root, whether or not anything was copied. A failing half skips both steps.
+
+The scaffold carries no business-rules index: neither `cliter/business-rules-index.json` nor `docs/business-rules/INDEX.md` is in `templates/monorepo/`. `catalyst new` runs `pnpm br:generate` after `pnpm install` (both calls go through `regenerateBusinessRulesIndex`, `handler-utils.ts`), so the project's index lives in the working tree of `main`, outside the `aurora/scaffold` commit that `catalyst upgrade` merges against.
+
 ## Scaffold dotfiles
 
 `npm pack` always drops `.gitignore` and `.npmrc` from a tarball, whatever `package.json#files` says. The scaffold mirror therefore stores them as `gitignore` and `npmrc` (`templates/monorepo/{gitignore,npmrc}`, `templates/backend/application/gitignore`, `templates/frontend/application/gitignore`). The packager writes them through one table, `SCAFFOLD_DOTFILES` in `scripts/packager/lib/scaffold-dotfiles.mjs`; `copyDirRecursive` (`src/generator/handlers/handler-utils.ts`) restores the dot on copy through the same two entries, for `catalyst new` and `catalyst add` alike. Keep both tables equal; never add the dotted names back to the mirror.
