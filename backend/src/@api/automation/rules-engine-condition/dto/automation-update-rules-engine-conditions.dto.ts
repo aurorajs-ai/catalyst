@@ -23,7 +23,7 @@ export class AutomationUpdateRulesEngineConditionsDto {
   @ApiProperty({
     type: String,
     description:
-      "Foreign key to the operator that compares the field's value with the condition value. Its requiresValue flag decides whether the value is required or forbidden.",
+      "Foreign key to the operator that compares the field's value with the condition value. Its valueKind decides whether the value is required (SINGLE), the values are required (LIST) or neither is allowed (NONE).",
     example: '21e24127-dae5-55b4-9d51-58bf2a7b95e2',
   })
   operatorId?: string;
@@ -31,7 +31,14 @@ export class AutomationUpdateRulesEngineConditionsDto {
   @ApiProperty({
     type: String,
     description:
-      'Text the operator compares the fact against (for example "A-1" for EQUALS). Required when the operator takes a value and absent when it does not; an empty string counts as absent. Comparison is by exact text, with no trimming or case folding.',
+      'Text a SINGLE operator compares the fact against (for example "A-1" for EQUALS). Required for a SINGLE operator and absent otherwise; an empty string counts as absent. Comparison is by exact text, with no trimming or case folding.',
   })
   value?: string;
+
+  @ApiProperty({
+    type: Array,
+    description:
+      'List of texts a LIST operator compares the fact against (for example ["A-1", "B-2"] for IN). Required, with at least one element, for a LIST operator and absent otherwise. Each element is compared by exact text, with no trimming or case folding.',
+  })
+  values?: string[];
 }

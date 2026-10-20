@@ -16,6 +16,7 @@ export interface AutomationRulesEngineRunCondition {
   fieldCode: string;
   operatorCode: string;
   value: string | null;
+  values: readonly string[] | null;
 }
 
 export interface AutomationRulesEngineRunAction {
@@ -44,7 +45,7 @@ export interface AutomationRulesEngineRunInput<TItem extends { id: string }> {
   options: RepositoryOptions;
   findField(
     code: string,
-  ): Pick<AutomationRulesEngineFieldDeclaration<TItem>, 'resolve'> | undefined;
+  ): Pick<AutomationRulesEngineFieldDeclaration<TItem>, 'resolve' | 'isLine'> | undefined;
   findOperator(
     code: string,
   ): Pick<AutomationRulesEngineOperatorDeclaration, 'evaluate'> | undefined;
@@ -91,6 +92,15 @@ function createAlmanac(read: (fieldCode: string) => unknown) {
  * at a time, each in its own savepoint, before the next rule is looked at. The almanac is cleared
  * after every rule that executed an action, so later rules see the persisted effects. Single pass:
  * a rule already evaluated is never evaluated again.
+ *
+ * A condition on a line field holds when SOME position of the resolved list satisfies its operator;
+ * every condition applies the quantifier on its own, so two of them need not match on the same
+ * position. A line field that does not resolve to a list is an error, never a guessed result.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-018 (line fields are evaluated per position)
+ * @rule BR-AUTOMATION-RULES-ENGINE-002 (the quantifier lives inside one condition; a rule still
+ * needs every condition held)
+ * @rule BR-AUTOMATION-RULES-ENGINE-005 (explicit error outcomes, incl. `LINE_FACT_NOT_A_LIST`)
  */
 export async function automationRulesEngineRun<TItem extends { id: string }>(
   input: AutomationRulesEngineRunInput<TItem>,
@@ -116,6 +126,7 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
       fieldCode: condition.fieldCode,
       operatorCode: condition.operatorCode,
       value: condition.value,
+      values: condition.values,
     };
     const failure = (error: AutomationRulesEngineError): AutomationRulesEngineConditionResult => ({
       ...base,
@@ -123,7 +134,9 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
       error,
     });
 
-    if (!input.findField(condition.fieldCode)) {
+    const field = input.findField(condition.fieldCode);
+
+    if (!field) {
       return failure({
         code: 'FIELD_NOT_REGISTERED',
         message: `Field "${condition.fieldCode}" is not registered for entity "${entityType}"`,
@@ -150,10 +163,29 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
       });
     }
 
+    const operand = { value: condition.value, values: condition.values };
+
+    if (field.isLine) {
+      if (!Array.isArray(fact)) {
+        return failure({
+          code: 'LINE_FACT_NOT_A_LIST',
+          message: `Line field "${condition.fieldCode}" of entity "${entityType}" must resolve to a list`,
+        });
+      }
+
+      return {
+        ...base,
+        fact,
+        outcome: fact.some((position) => operator.evaluate(position, operand))
+          ? 'held'
+          : 'not-held',
+      };
+    }
+
     return {
       ...base,
       fact,
-      outcome: operator.evaluate(fact, condition.value) ? 'held' : 'not-held',
+      outcome: operator.evaluate(fact, operand) ? 'held' : 'not-held',
     };
   };
 

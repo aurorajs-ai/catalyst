@@ -50,8 +50,9 @@ describe('AutomationRulesEngineDefinitionCatalogService', () => {
       { id: 'f-state', entityId: 'entity-1', code: 'STATE', valueType: 'OPTIONS' },
     ]);
     getOperatorsService.main.mockResolvedValue([
-      { id: 'op-equals', code: 'EQUALS', requiresValue: true },
-      { id: 'op-exists', code: 'EXISTS', requiresValue: false },
+      { id: 'op-equals', code: 'EQUALS', valueKind: 'SINGLE' },
+      { id: 'op-exists', code: 'EXISTS', valueKind: 'NONE' },
+      { id: 'op-in', code: 'IN', valueKind: 'LIST' },
     ]);
     getActionTypesService.main.mockResolvedValue([
       { id: 't-associate', entityId: 'entity-1', code: 'ASSOCIATE_PARTNER', parameters: null },
@@ -161,7 +162,8 @@ describe('AutomationRulesEngineDefinitionCatalogService', () => {
 
     expect(catalog.entityId).toBe('entity-1');
     expect(catalog.fields.get('f-state')).toMatchObject({ code: 'STATE', valueType: 'OPTIONS' });
-    expect(catalog.operators.get('op-exists')).toMatchObject({ requiresValue: false });
+    expect(catalog.operators.get('op-exists')).toMatchObject({ valueKind: 'NONE' });
+    expect(catalog.operators.get('op-in')).toMatchObject({ valueKind: 'LIST' });
     expect(catalog.actionTypes.get('t-associate')).toMatchObject({ code: 'ASSOCIATE_PARTNER' });
     expect([...catalog.persistedColumnKinds]).toEqual([['c-1', CONDITION]]);
   });

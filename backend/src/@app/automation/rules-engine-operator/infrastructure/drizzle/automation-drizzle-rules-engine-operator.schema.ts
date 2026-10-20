@@ -2,15 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-operator.aurora.yaml
  */
-import {
-  bigint,
-  boolean,
-  pgTable,
-  timestamp,
-  uniqueIndex,
-  uuid,
-  varchar,
-} from 'drizzle-orm/pg-core';
+import { bigint, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const automationRulesEngineOperatorTable = pgTable(
   'automation_rules_engine_operator',
@@ -19,7 +11,7 @@ export const automationRulesEngineOperatorTable = pgTable(
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     code: varchar('code', { length: 64 }).notNull(),
     label: varchar('label', { length: 128 }).notNull(),
-    requiresValue: boolean('requires_value').notNull(),
+    valueKind: varchar('value_kind').notNull().default('SINGLE'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

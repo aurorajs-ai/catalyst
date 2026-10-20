@@ -67,6 +67,13 @@ aggregateProperties:
     defaultValue: TEXT
     description: |
       Type of the value the field exposes, which tells a client how to render and validate the value of a condition on it: free text, a number, one code out of a list, or one code that references consumer data (OPTIONS and REFERENCE take their choices from the consumer's options resolver). Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default TEXT exists only so the migration can add the column to rows registered before the type existed; the next boot overwrites it with the declared type.
+  - name: isLine
+    type: boolean
+    nullable: false
+    readOnly: true
+    defaultValue: false
+    description: |
+      True when the field exposes one value per line of the item (a list of positions) instead of a single value; a condition on it holds when at least one position satisfies it. Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default false exists only so the migration can add the column to rows registered before the flag existed.
   - name: createdAt
     type: dateTime
     nullable: true

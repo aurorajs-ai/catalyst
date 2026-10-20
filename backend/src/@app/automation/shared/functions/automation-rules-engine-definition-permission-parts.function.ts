@@ -62,6 +62,12 @@ function structureChanged(
   return desired.columns.some((column, index) => columnChanged(persistedColumns[index]!, column));
 }
 
+/**
+ * A cell's `value`, `values` list or `parameters` that differ from what is stored is a rows change.
+ * Leaving `values` out would let a save that only edits a list skip the rows permission.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-016
+ */
 function rowChanged(
   persisted: AutomationRulesEnginePersistedRow,
   desired: DesiredRow,
@@ -81,7 +87,11 @@ function rowChanged(
       return !!stored !== !!sent;
     }
 
-    return !sameValue(stored.value, sent.value) || !sameValue(stored.parameters, sent.parameters);
+    return (
+      !sameValue(stored.value, sent.value) ||
+      !sameValue(stored.values, sent.values) ||
+      !sameValue(stored.parameters, sent.parameters)
+    );
   });
 }
 

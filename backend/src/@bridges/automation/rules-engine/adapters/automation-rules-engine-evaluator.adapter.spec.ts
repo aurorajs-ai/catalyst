@@ -3,6 +3,7 @@ import {
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
   automationRulesEngineEquals,
+  automationRulesEngineIn,
 } from '@app/automation/shared/index.js';
 import { DRIZZLE_CONNECTION, type RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
@@ -27,11 +28,19 @@ const row = {
     actions: [],
     ...extra,
   }),
-  condition: (rowId: number, fieldCode: string, operatorCode: string, value: string | null) => ({
+  condition: (
+    rowId: number,
+    fieldCode: string,
+    operatorCode: string,
+    value: string | null,
+    values: string[] | null = null,
+    fieldRow: Record<string, unknown> = {},
+  ) => ({
     id: `c-${rowId}`,
     rowId,
     value,
-    field: { id: `f-${fieldCode}`, code: fieldCode },
+    values,
+    field: { id: `f-${fieldCode}`, code: fieldCode, ...fieldRow },
     operator: { id: `o-${operatorCode}`, code: operatorCode },
   }),
   action: (rowId: number, code: string, sort: number, parameters: unknown = null) => ({
@@ -103,8 +112,14 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
     registry.registerOperator({
       code: 'EQUALS',
       label: 'Equals',
-      requiresValue: true,
+      valueKind: 'SINGLE',
       evaluate: automationRulesEngineEquals,
+    });
+    registry.registerOperator({
+      code: 'IN',
+      label: 'Is one of',
+      valueKind: 'LIST',
+      evaluate: automationRulesEngineIn,
     });
   });
 
@@ -127,6 +142,62 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         conditions: { relations: { field: true, operator: true } },
         actions: { relations: { actionType: true } },
       },
+    });
+  });
+
+  describe('condition operands and line fields', () => {
+    const lineDeclaration = (isLine: boolean | undefined, fact: unknown) =>
+      declaration({
+        fields: [
+          {
+            code: 'LOCATOR',
+            label: 'Locator',
+            valueType: 'TEXT',
+            isLine,
+            resolve: () => fact,
+          },
+        ],
+      });
+
+    it('maps the values of the condition row, so a list operator sees its operand', async () => {
+      register(lineDeclaration(undefined, 'B'));
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 1, {
+          conditions: [row.condition(1, 'LOCATOR', 'IN', null, ['A', 'B'])],
+        }),
+        row.rule('r2', 2, 2, {
+          conditions: [row.condition(2, 'LOCATOR', 'IN', null, ['X', 'Y'])],
+        }),
+      ]);
+
+      const result = await adapter.evaluate('Thing', item, {});
+
+      expect(result.rules.map((rule) => rule.isMatched)).toEqual([true, false]);
+      expect(result.rules[0].conditions[0]).toMatchObject({ values: ['A', 'B'], value: null });
+    });
+
+    it('reads isLine from the in-memory declaration: a line field matches on any position', async () => {
+      register(lineDeclaration(true, ['A', 'B']));
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 1, { conditions: [row.condition(1, 'LOCATOR', 'EQUALS', 'B')] }),
+      ]);
+
+      const result = await adapter.evaluate('Thing', item, {});
+
+      expect(result.rules[0].isMatched).toBe(true);
+    });
+
+    it('ignores isLine on the catalog row: a declaration without it stays scalar', async () => {
+      register(lineDeclaration(undefined, ['A', 'B']));
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 1, {
+          conditions: [row.condition(1, 'LOCATOR', 'EQUALS', 'B', null, { isLine: true })],
+        }),
+      ]);
+
+      const result = await adapter.evaluate('Thing', item, {});
+
+      expect(result.rules[0].isMatched).toBe(false);
     });
   });
 
@@ -400,6 +471,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       fieldCode: 'CODE',
       operatorCode: 'EQUALS',
       value: 'ZZZ',
+      values: null,
       fact: 'A-1',
       outcome: 'not-held',
     });
