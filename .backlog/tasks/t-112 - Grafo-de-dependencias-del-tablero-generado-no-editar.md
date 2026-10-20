@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 07:09'
+updated_date: '2026-10-20 07:38'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -54,6 +54,7 @@ EN ESPERA
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
+  T-297 [In Progress] - Declarar acciones referenciales (onDelete/onUpdate) en relaciones y aplicarlas a las pivotes de IAM  espera a: T-296
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-159, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
