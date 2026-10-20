@@ -24,7 +24,6 @@ async function copyMonorepo() {
       '.claude/**',
       '.husky/**',
       '.vscode/**',
-      'cliter/business-rules-index.json',
       'cliter/harness-rules-index.json',
       'cliter/harness-rules/**',
       'docs/**',
@@ -58,7 +57,16 @@ async function copyMonorepo() {
       //
       // `.husky/_/**`: `husky install` output, kept out of git by its own gitignore, which the
       // mirror stores undotted and so would no longer hide it.
-      ignore: ['.claude/settings.local.json', '.claude/worktrees/**', '.husky/_/**'],
+      //
+      // `docs/business-rules/INDEX.md`: derived from the `cliter/*/business-rules/*.md` the PROJECT
+      // holds, and the template ships none of them. `catalyst new` and `catalyst add` generate it
+      // (and the machine index) in the project, outside the scaffold commit.
+      ignore: [
+        '.claude/settings.local.json',
+        '.claude/worktrees/**',
+        '.husky/_/**',
+        'docs/business-rules/INDEX.md',
+      ],
     },
   );
 
@@ -82,43 +90,35 @@ function createDirectories() {
 const GENERATED_TIMESTAMP_SENTINEL = '1970-01-01T00:00:00.000Z';
 
 /**
- * Normalize the wall-clock generation timestamp embedded in the copied rule-catalog artifacts.
+ * Normalize the wall-clock generation timestamp embedded in the copied harness-rules artifacts.
  *
- * `cliter/{business-rules,harness-rules}-index.json` and `docs/{business-rules,harness-rules}/INDEX.md`
- * are copied verbatim by `copyMonorepo()`, but `br:generate`/`hr:generate` stamp each with a
- * `generatedAt` / `- Generado:` value taken from `Date.now()` at the moment they last ran — unrelated to any
- * semantic change in the source `.md` catalogs this repository's `cliter/**\/business-rules/*.md`
- * or `cliter/harness-rules/*.md` actually contain. Left un-normalized, the drift check
+ * `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md` are copied verbatim by
+ * `copyMonorepo()`, but `hr:generate` stamps each with a `generatedAt` / `- Generado:` value taken
+ * from `Date.now()` at the moment it last ran — unrelated to any semantic change in the source
+ * `cliter/harness-rules/*.md` catalog. Left un-normalized, the drift check
  * (`cli-template-drift-check.yml`) would report drift on this change's OWN commit whenever an
- * unrelated PR's `br:generate`/`hr:generate` run landed after this mirror's last regeneration —
- * exactly what happened once already (see `openspec/changes/consolidate-cli-into-monorepo/tasks.md`,
- * group 9). `business-rules-check.yml` sidesteps the same problem by excluding the line from ITS
- * diff, but the drift check compares whole directories via `git status --porcelain`, where
- * filtering one line inside one file is not an option — normalizing the value at copy time is.
+ * unrelated PR's `hr:generate` run landed after this mirror's last regeneration — exactly what
+ * happened once already (see `openspec/changes/consolidate-cli-into-monorepo/tasks.md`, group 9).
+ * The drift check compares whole directories via `git status --porcelain`, where filtering one line
+ * inside one file is not an option — normalizing the value at copy time is.
+ *
+ * The business-rules index is not copied at all: the project that holds the rules generates it.
  */
 function normalizeGeneratedTimestamps() {
-  for (const jsonPath of [
-    `${PUBLISH}/cliter/business-rules-index.json`,
-    `${PUBLISH}/cliter/harness-rules-index.json`,
-  ]) {
-    const index = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-    index.generatedAt = GENERATED_TIMESTAMP_SENTINEL;
-    fs.writeFileSync(jsonPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
-  }
+  const jsonPath = `${PUBLISH}/cliter/harness-rules-index.json`;
+  const index = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+  index.generatedAt = GENERATED_TIMESTAMP_SENTINEL;
+  fs.writeFileSync(jsonPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
 
-  for (const mdPath of [
-    `${PUBLISH}/docs/business-rules/INDEX.md`,
-    `${PUBLISH}/docs/harness-rules/INDEX.md`,
-  ]) {
-    const content = fs.readFileSync(mdPath, 'utf8');
-    const normalized = content.replace(
-      /^- Generado: `[^`]*`$/m,
-      `- Generado: \`${GENERATED_TIMESTAMP_SENTINEL}\``,
-    );
-    fs.writeFileSync(mdPath, normalized, 'utf8');
-  }
+  const mdPath = `${PUBLISH}/docs/harness-rules/INDEX.md`;
+  const content = fs.readFileSync(mdPath, 'utf8');
+  const normalized = content.replace(
+    /^- Generado: `[^`]*`$/m,
+    `- Generado: \`${GENERATED_TIMESTAMP_SENTINEL}\``,
+  );
+  fs.writeFileSync(mdPath, normalized, 'utf8');
 
-  console.log('✓ Normalized generated-catalog timestamps (business-rules, harness-rules)');
+  console.log('✓ Normalized generated-catalog timestamps (harness-rules)');
 }
 
 export async function editPackageJson(publishDir = PUBLISH) {
