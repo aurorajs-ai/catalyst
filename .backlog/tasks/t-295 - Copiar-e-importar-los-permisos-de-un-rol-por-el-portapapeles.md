@@ -1,10 +1,10 @@
 ---
 id: T-295
 title: Copiar e importar los permisos de un rol por el portapapeles
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-19 23:18'
-updated_date: '2026-10-20 15:37'
+updated_date: '2026-10-20 16:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -69,4 +69,24 @@ Evidencia de criterios (rama task/T-295):
 - #6 i18n: frontend/public/i18n/iam/{es,en}.json, 10 claves bajo role.
 - #7 Tests: 28 en verde (2 ficheros) con el comando de la tarea.
 Revisión: /security-review sin hallazgos; judgment-day 1 juez (6 hallazgos verificados y corregidos) + re-juicio resuelto; /code-review medium (hallazgos restantes descartados como INFO: diseño aceptado o sin incidente).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el usuario la trabajó en sesión con /task T-295
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra (aprobación de las correcciones de la ronda 1)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #496
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 16:31
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

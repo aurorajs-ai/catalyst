@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-14 22:53'
-updated_date: '2026-10-14 22:53'
+updated_date: '2026-10-20 16:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -15,7 +15,7 @@ labels:
   - 'bc:queue-manager'
 milestone: m-28
 dependencies:
-  - T-271
+  - T-276
 references:
   - >-
     .backlog/tasks/t-271 -
@@ -65,3 +65,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 16:34
+---
+2026-10-20 (T-278): la dependencia pasa de T-271 a T-276. El job aplazado con moveToDelayed y DelayedError vive en el paso 2 de extracción (doc-12), que construyó T-276; T-271 se cierra sin merge.
+---
+<!-- COMMENTS:END -->

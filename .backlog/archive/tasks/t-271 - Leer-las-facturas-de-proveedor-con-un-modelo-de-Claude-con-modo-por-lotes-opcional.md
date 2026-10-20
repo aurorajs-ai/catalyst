@@ -6,7 +6,7 @@ title: >-
 status: Blocked
 assignee: []
 created_date: '2026-10-14 22:09'
-updated_date: '2026-10-15 11:27'
+updated_date: '2026-10-20 16:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -81,6 +81,8 @@ Files to touch:
 2026-10-15 — Decisión del propietario que sustituye a la nota anterior en un punto: el paso 1 es un OCR especializado (Azure DI), obligatorio; en el paso 1 no tiene cabida un modelo, porque la confianza de un modelo no está calibrada y el paso 2 necesita una puntuación fiable por campo. El paso 2 (modelo, opcional) se ejecuta si el perfil efectivo del proveedor tiene campos o si algún campo con dato tiene una puntuación poco fiable; contrasta esos campos. El resto del diseño de la nota anterior se mantiene (conciliación, discrepancias en el motor, diccionario, plantillas global/sociedad/proveedor con herencia al leer, valores admitidos).
 Hueco medido: el resultado normalizado del puerto descarta la confianza por campo de Azure en cabecera, líneas e impuestos (solo la guardan la clasificación y los campos extra); Azure la trae en cada campo (azure/shared/types/business-partner-portal-azure-analyze-result.types.ts:22). El paso 2 necesita que el puerto la devuelva.
 Consecuencia para esta tarea: su objetivo (Claude como OCR del paso 1) desaparece. No se hace merge. El código reutilizable para el paso 2 (constructor de la petición, esquema de respuesta, resolvedor de ANTHROPIC_API_KEY, modo lote, job aplazado con DelayedError) queda en el commit 86f9803e1 de la rama local task/T-271. Filas sembradas por esta rama en la BD de desarrollo: businessPartnerPortal.anthropicInvoiceOcr.model y .batchMode.
+
+2026-10-20 — Cerrada sin merge por T-278 (doc-12): el paso 1 de la extracción es siempre Azure DI y el modelo de Claude vive en el paso 2, que construyó T-276. La rama task/T-271 (commit 86f9803e1) se conserva en origin solo para copiar ficheros concretos, nunca para fusionarla.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
