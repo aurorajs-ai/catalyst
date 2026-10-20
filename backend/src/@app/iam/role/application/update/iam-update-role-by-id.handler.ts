@@ -29,7 +29,7 @@ export class IamUpdateRoleByIdHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ROLE-003
+   * @rule BR-IAM-ROLE-004
    */
   @EmitEvent('iam.role.updated')
   @ApplySchema({ schema: IamRoleFieldSchema, operation: 'update' })
