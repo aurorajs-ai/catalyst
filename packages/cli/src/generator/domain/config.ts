@@ -5,6 +5,8 @@ import { toSnakeCase } from '../utils/string-utils.js';
 export const FRONT_APPS_CONTAINER = '@apps';
 export const FRONT_TYPES_PATH = '@src/app/aurora.types';
 
+/** Branch of an installed project that holds the pristine scaffold: the merge base of `catalyst upgrade`. */
+export const SCAFFOLD_BRANCH = 'aurora/scaffold';
 export const APP_CONTAINER = '@app';
 export const API_CONTAINER = '@api';
 export const DASHBOARD_CONTAINER = 'app/domains/admin/apps';

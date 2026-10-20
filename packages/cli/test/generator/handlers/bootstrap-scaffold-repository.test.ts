@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { bootstrapScaffoldRepository } from '../../../src/generator/handlers/monorepo.handler.js';
-import { git, writeTree } from './scaffold-fixtures.js';
+import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
 
 describe('bootstrapScaffoldRepository', () => {
   let projectDir: string;
@@ -22,18 +22,11 @@ describe('bootstrapScaffoldRepository', () => {
       'frontend/src/main.ts': '// front',
       'package.json': '{}',
     });
-    // The bootstrap commits with the caller's identity, like any commit would
-    process.env.GIT_AUTHOR_NAME = 'Test';
-    process.env.GIT_AUTHOR_EMAIL = 'test@example.com';
-    process.env.GIT_COMMITTER_NAME = 'Test';
-    process.env.GIT_COMMITTER_EMAIL = 'test@example.com';
+    setGitIdentityEnv();
   });
 
   afterEach(() => {
-    for (const name of ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL']) {
-      delete process.env[name];
-    }
-
+    clearGitIdentityEnv();
     fs.rmSync(projectDir, { force: true, recursive: true });
   });
 
