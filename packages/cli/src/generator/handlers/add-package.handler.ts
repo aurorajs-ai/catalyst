@@ -41,10 +41,9 @@ export interface PackageRunners {
 export async function installPackageBusinessRules(
   definition: PackageDefinition,
   flags: GenerationContext['flags'],
-  regenerate: (root: string, env: NodeJS.ProcessEnv) => void = regenerateBusinessRulesIndex,
+  regenerate: (root: string) => void = regenerateBusinessRulesIndex,
 ): Promise<string | undefined> {
   const { packageFolder } = definition;
-  if (!packageFolder) throw new Error('Package folder is required');
 
   const monorepoRoot = process.cwd();
   const force = flags.force ?? false;
@@ -63,10 +62,10 @@ export async function installPackageBusinessRules(
     );
   }
 
-  regenerate(monorepoRoot, process.env);
+  regenerate(monorepoRoot);
 
   if (skipped.length > 0 && !force) {
-    return `⚠ Skipped ${skipped.length} existing file(s): already installed or customised. --force overwrites them, your changes included.`;
+    return `⚠ Skipped ${skipped.length} existing business-rule file(s): already installed or customised. --force overwrites them, your changes included.`;
   }
 
   return undefined;
