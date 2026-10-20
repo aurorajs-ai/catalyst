@@ -48,6 +48,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
         id: 'r-1',
         sort: 0,
         isActive: true,
+        isStopsEvaluation: false,
         cells: [
           { id: 'cell-1', columnId: 'c-code', value: 'A-1', values: null, parameters: null },
           { id: 'cell-2', columnId: 'c-hold', value: null, values: null, parameters: { days: 7 } },
@@ -57,6 +58,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
         id: 'r-2',
         sort: 1,
         isActive: true,
+        isStopsEvaluation: false,
         cells: [{ id: 'cell-3', columnId: 'c-code', value: 'B-2', values: null, parameters: null }],
       },
     ],
@@ -69,6 +71,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
       name: 'Routing',
       priority: 10,
       isActive: true,
+      isStopsEvaluation: false,
       conditionIds: ['cond-1'],
       actionIds: ['act-1'],
     },
@@ -78,6 +81,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
       name: 'Routing',
       priority: 20,
       isActive: true,
+      isStopsEvaluation: false,
       conditionIds: ['cond-2'],
       actionIds: [],
     },
@@ -101,12 +105,18 @@ describe('automationRulesEngineBuildWritePlan', () => {
       {
         id: 'r-1',
         isActive: true,
+        isStopsEvaluation: false,
         cells: [
           { columnId: 'c-code', value: 'A-1' },
           { columnId: 'c-hold', parameters: { days: 7 } },
         ],
       },
-      { id: 'r-2', isActive: true, cells: [{ columnId: 'c-code', value: 'B-2' }] },
+      {
+        id: 'r-2',
+        isActive: true,
+        isStopsEvaluation: false,
+        cells: [{ columnId: 'c-code', value: 'B-2' }],
+      },
     ],
   });
 
@@ -187,9 +197,18 @@ describe('automationRulesEngineBuildWritePlan', () => {
         },
       ]);
       expect(created.createRows).toEqual([
-        { id: 'r-1', definitionId: 'def-1', sort: 0, isActive: true },
-        { id: 'r-2', definitionId: 'def-1', sort: 1, isActive: true },
+        { id: 'r-1', definitionId: 'def-1', sort: 0, isActive: true, isStopsEvaluation: false },
+        { id: 'r-2', definitionId: 'def-1', sort: 1, isActive: true, isStopsEvaluation: false },
       ]);
+    });
+
+    it('copies the stop flag of each row to the row and to its rule', () => {
+      const desired = unchangedPayload();
+      desired.rows[1]!.isStopsEvaluation = true;
+      const flagged = plan(desired, { persisted: null });
+
+      expect(flagged.createRows.map((row) => row.isStopsEvaluation)).toEqual([false, true]);
+      expect(flagged.createRules.map((rule) => rule.isStopsEvaluation)).toEqual([false, true]);
     });
 
     it('creates one cell per present cell, with a generated id, and nothing for an absent one', () => {
@@ -216,6 +235,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
           name: 'Routing',
           priority: 40,
           isActive: true,
+          isStopsEvaluation: false,
         }),
         expect.objectContaining({
           entityId: 'entity-1',
@@ -398,6 +418,17 @@ describe('automationRulesEngineBuildWritePlan', () => {
       expect(edited.updateRules).toEqual([{ id: 'rule-2', isActive: false, priority: 30 }]);
     });
 
+    it('updates the stop flag of the row and of its rule, and nothing when it is unchanged', () => {
+      const desired = unchangedPayload();
+      desired.rows[0]!.isStopsEvaluation = true;
+      const edited = plan(desired);
+
+      expect(edited.updateRows).toEqual([{ id: 'r-1', isStopsEvaluation: true }]);
+      expect(edited.updateRules).toEqual([{ id: 'rule-1', isStopsEvaluation: true }]);
+      expect(plan(unchangedPayload()).updateRows).toEqual([]);
+      expect(plan(unchangedPayload()).updateRules).toEqual([]);
+    });
+
     it('updates the sort of reordered columns and rows', () => {
       const desired = unchangedPayload();
       desired.columns.reverse();
@@ -428,6 +459,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
       desired.rows.push({
         id: 'r-3',
         isActive: true,
+        isStopsEvaluation: false,
         cells: [{ columnId: 'c-code', value: 'C-3' }],
       });
       const added = plan(desired, {
@@ -439,7 +471,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
       });
 
       expect(added.createRows).toEqual([
-        { id: 'r-3', definitionId: 'def-1', sort: 2, isActive: true },
+        { id: 'r-3', definitionId: 'def-1', sort: 2, isActive: true, isStopsEvaluation: false },
       ]);
       expect(added.createRules).toEqual([
         expect.objectContaining({ definitionRowId: 'r-3', priority: 30 }),

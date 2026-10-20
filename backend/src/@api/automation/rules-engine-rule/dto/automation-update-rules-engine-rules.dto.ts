@@ -32,4 +32,11 @@ export class AutomationUpdateRulesEngineRulesDto {
       'False takes the rule out of every evaluation: it is neither evaluated nor reported. Copied from the active flag of its row, so the client switches a rule off by switching its row off.',
   })
   isActive?: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'True makes a matching rule end the evaluation after its actions run, whatever their outcome: no rule of later priority is evaluated. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`.',
+  })
+  isStopsEvaluation?: boolean;
 }

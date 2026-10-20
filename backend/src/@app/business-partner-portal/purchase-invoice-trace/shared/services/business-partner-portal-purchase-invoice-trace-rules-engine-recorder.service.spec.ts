@@ -42,6 +42,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService', 
     entityType: 'BusinessPartnerPortalPurchaseInvoiceHeader',
     itemId: 'invoice-1',
     rules,
+    stoppedAtRuleId: null,
   });
 
   const payloadOf = (call: number) => createService.main.mock.calls[call][0];

@@ -15,7 +15,7 @@ export interface AutomationRulesEnginePriorityDefinition {
 }
 
 /**
- * Two-level evaluation order of an entity (BR-AUTOMATION-RULES-ENGINE-001 reads the result): every
+ * Two-level evaluation order of an entity (BR-AUTOMATION-RULES-ENGINE-027 reads the result): every
  * row of an earlier definition runs before any row of a later one, so a priority is
  * `10 × position` in the list of all rows ordered by (definition sort, row sort). Returns the
  * priority of each row id; definitions of other entities are ignored. A tie in `sort` keeps the

@@ -18,6 +18,7 @@ export interface AutomationRulesEnginePersistedRow {
   id: string;
   sort: number;
   isActive: boolean;
+  isStopsEvaluation: boolean;
   cells: AutomationRulesEnginePersistedCell[];
 }
 
@@ -47,6 +48,7 @@ export interface AutomationRulesEnginePersistedRule {
   name: string;
   priority: number;
   isActive: boolean;
+  isStopsEvaluation: boolean;
   conditionIds: string[];
   actionIds: string[];
 }

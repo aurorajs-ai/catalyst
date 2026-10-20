@@ -36,6 +36,7 @@ describe('automationRulesEngineToPersistedDefinition', () => {
           definitionId: 'def-1',
           sort: 0,
           isActive: false,
+          isStopsEvaluation: true,
           cells: [{ id: 'cell-1', rowId: 4, definitionRowId: 'r-1', columnId: 'c-1', value: 'A' }],
         },
       ],
@@ -62,6 +63,7 @@ describe('automationRulesEngineToPersistedDefinition', () => {
           id: 'r-1',
           sort: 0,
           isActive: false,
+          isStopsEvaluation: true,
           cells: [{ id: 'cell-1', columnId: 'c-1', value: 'A', values: null, parameters: null }],
         },
       ],
@@ -82,6 +84,7 @@ describe('automationRulesEngineToPersistedDefinition', () => {
           definitionId: 'def-1',
           sort: 0,
           isActive: true,
+          isStopsEvaluation: false,
           cells: [
             { id: 'cell-1', rowId: 4, definitionRowId: 'r-1', columnId: 'c-1', values: ['A', 'B'] },
             { id: 'cell-2', rowId: 5, definitionRowId: 'r-1', columnId: 'c-2', value: 'A' },
@@ -120,6 +123,7 @@ describe('automationRulesEngineToPersistedDefinition', () => {
           definitionId: 'def-1',
           sort: 0,
           isActive: true,
+          isStopsEvaluation: false,
           cells: [
             {
               id: 'cell-1',
@@ -156,6 +160,7 @@ describe('automationRulesEngineToPersistedRules', () => {
           name: 'Routing',
           priority: 10,
           isActive: true,
+          isStopsEvaluation: true,
           conditions: [{ id: 'cond-1' } as never, { id: 'cond-2' } as never],
           actions: [{ id: 'act-1' } as never],
         },
@@ -168,6 +173,7 @@ describe('automationRulesEngineToPersistedRules', () => {
           name: 'Routing',
           priority: 20,
           isActive: false,
+          isStopsEvaluation: false,
         },
       ]),
     ).toEqual([
@@ -177,6 +183,7 @@ describe('automationRulesEngineToPersistedRules', () => {
         name: 'Routing',
         priority: 10,
         isActive: true,
+        isStopsEvaluation: true,
         conditionIds: ['cond-1', 'cond-2'],
         actionIds: ['act-1'],
       },
@@ -186,6 +193,7 @@ describe('automationRulesEngineToPersistedRules', () => {
         name: 'Routing',
         priority: 20,
         isActive: false,
+        isStopsEvaluation: false,
         conditionIds: [],
         actionIds: [],
       },
