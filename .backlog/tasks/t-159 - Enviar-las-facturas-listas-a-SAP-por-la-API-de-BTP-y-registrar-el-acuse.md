@@ -1,10 +1,10 @@
 ---
 id: T-159
 title: Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-16 10:04'
+updated_date: '2026-10-20 20:25'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
