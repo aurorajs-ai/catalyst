@@ -30,6 +30,7 @@ export function automationRulesEngineToPersistedDefinition(
       id: row!.id,
       sort: row!.sort,
       isActive: row!.isActive,
+      isStopsEvaluation: row!.isStopsEvaluation,
       cells: (row!.cells ?? []).map((cell) => ({
         id: cell!.id,
         columnId: cell!.columnId,
@@ -51,6 +52,7 @@ export function automationRulesEngineToPersistedRules(
     name: rule.name,
     priority: rule.priority,
     isActive: rule.isActive,
+    isStopsEvaluation: rule.isStopsEvaluation,
     conditionIds: (rule.conditions ?? []).map((condition) => condition!.id),
     actionIds: (rule.actions ?? []).map((action) => action!.id),
   }));

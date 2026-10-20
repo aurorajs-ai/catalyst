@@ -145,12 +145,14 @@ const source: RulesEngineDefinitionSource = {
       id: 'r-2',
       sort: 2,
       isActive: false,
+      isStopsEvaluation: true,
       cells: [{ id: 'x-3', columnId: 'c-code', value: 'B-2', parameters: null }],
     },
     {
       id: 'r-1',
       sort: 1,
       isActive: true,
+      isStopsEvaluation: false,
       cells: [
         { id: 'x-1', columnId: 'c-code', value: 'A-1', parameters: null },
         { id: 'x-2', columnId: 'c-hold', value: null, parameters: { days: 7 } },
@@ -194,6 +196,7 @@ function listSource(values: string[] | null): RulesEngineDefinitionSource {
         id: 'r-1',
         sort: 1,
         isActive: true,
+        isStopsEvaluation: false,
         cells: [{ id: 'x-1', columnId: 'c-list', value: null, values, parameters: null }],
       },
     ],
@@ -264,6 +267,12 @@ describe('draftFromDefinition', () => {
     expect(draft.rows.map((row) => row.isActive)).toEqual([true, false]);
     expect(draft.columns[0].allowedValues).toEqual(['A-1', 'B-2']);
     expect(draft.columns[1].allowedValues).toBeNull();
+  });
+
+  it('should copy the stops-evaluation flag of every row', () => {
+    const draft = persistedDraft();
+
+    expect(draft.rows.map((row) => row.isStopsEvaluation)).toEqual([false, true]);
   });
 
   it('should not share the stored parameters object with the draft', () => {
@@ -375,6 +384,12 @@ describe('draftToSavePayload', () => {
 
     expect(payload).toMatchObject({ id: 'd-1', entityId: 'e-1', name: 'Routing' });
     expect(payload.rows.map((row) => row.isActive)).toEqual([true, false]);
+  });
+
+  it('should send the stops-evaluation flag of every row', () => {
+    const payload = draftToSavePayload(persistedDraft());
+
+    expect(payload.rows.map((row) => row.isStopsEvaluation)).toEqual([false, true]);
   });
 
   it('should keep a present cell of an operator without value, which is how "exists" is sent', () => {
@@ -504,9 +519,20 @@ describe('definitionDirtyParts', () => {
     expect(definitionDirtyParts(original, current)).toEqual({ structure: false, rows: false });
   });
 
+  it('should report rows only when the stops-evaluation flag of a row is toggled', () => {
+    const toggled = edited((draft) => (draft.rows[0].isStopsEvaluation = true));
+
+    expect(definitionDirtyParts(persistedDraft(), toggled)).toEqual({
+      structure: false,
+      rows: true,
+    });
+  });
+
   it('should report rows only for the active flag, a new row and a reordered row', () => {
     const toggled = edited((draft) => (draft.rows[0].isActive = false));
-    const appended = edited((draft) => draft.rows.push({ id: 'r-3', isActive: true, cells: {} }));
+    const appended = edited((draft) =>
+      draft.rows.push({ id: 'r-3', isActive: true, isStopsEvaluation: false, cells: {} }),
+    );
     const reordered = edited((draft) => draft.rows.reverse());
 
     for (const current of [toggled, appended, reordered]) {
@@ -561,7 +587,10 @@ describe('definitionDirtyParts', () => {
 
   it('should report a new definition as structure, and as rows only when it carries rows', () => {
     const withoutRows = emptyDraft('e-1', 'd-new');
-    const withRows = { ...withoutRows, rows: [{ id: 'r-1', isActive: true, cells: {} }] };
+    const withRows = {
+      ...withoutRows,
+      rows: [{ id: 'r-1', isActive: true, isStopsEvaluation: false, cells: {} }],
+    };
 
     expect(definitionDirtyParts(null, withoutRows)).toEqual({ structure: true, rows: false });
     expect(definitionDirtyParts(null, withRows)).toEqual({ structure: true, rows: true });
@@ -987,6 +1016,7 @@ describe('validateDraft', () => {
         {
           id: 'r-1',
           isActive: true,
+          isStopsEvaluation: false,
           cells: { 'c-act': { value: null, values: null, parameters } },
         },
       ];

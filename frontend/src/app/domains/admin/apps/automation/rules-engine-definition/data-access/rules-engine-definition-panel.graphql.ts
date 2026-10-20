@@ -43,6 +43,7 @@ export const automationRulesEngineDefinitionPanelFields: TypedDocumentNode<
       id
       sort
       isActive
+      isStopsEvaluation
       cells {
         id
         columnId

@@ -439,8 +439,9 @@ export class BusinessPartnerPortalIamProvisioningService {
 
       // Only call syncAccount when at least one IDENTITY field is actually present OR the tenant
       // changed — an update that touches neither (only isActive/isPrincipal/notes) would
-      // otherwise issue an empty IamAccount update and emit a spurious `iam.account.updated`
-      // event with no listener consuming it.
+      // otherwise issue an empty IamAccount update and emit an `iam.account.updated` event for
+      // nothing (consumers such as `BusinessPartnerPortalPartnerContactAccountUpdatedListener`
+      // would run for no change).
       const hasNonEmptyPassword = Boolean(password);
       const hasIdentityField =
         payload.firstName !== undefined ||

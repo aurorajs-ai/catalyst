@@ -32,6 +32,8 @@ export interface AutomationRulesEngineRunRule {
   rowId: number;
   name: string;
   priority: number;
+  /** A matched rule with this flag ends the evaluation once its actions have run. */
+  isStopsEvaluation: boolean;
   conditions: AutomationRulesEngineRunCondition[];
   actions: AutomationRulesEngineRunAction[];
 }
@@ -93,10 +95,17 @@ function createAlmanac(read: (fieldCode: string) => unknown) {
  * after every rule that executed an action, so later rules see the persisted effects. Single pass:
  * a rule already evaluated is never evaluated again.
  *
+ * The collection ends at the first MATCHED rule flagged `isStopsEvaluation`: it runs its actions,
+ * whatever their outcome and even with none, and no later rule is evaluated or reported;
+ * `stoppedAtRuleId` names it (`null` when nothing stopped). A flagged rule that does not match, or
+ * whose condition errors, stops nothing.
+ *
  * A condition on a line field holds when SOME position of the resolved list satisfies its operator;
  * every condition applies the quantifier on its own, so two of them need not match on the same
  * position. A line field that does not resolve to a list is an error, never a guessed result.
  *
+ * @rule BR-AUTOMATION-RULES-ENGINE-027 (cumulative collection, cut at the first matched rule flagged
+ * to stop)
  * @rule BR-AUTOMATION-RULES-ENGINE-018 (line fields are evaluated per position)
  * @rule BR-AUTOMATION-RULES-ENGINE-002 (the quantifier lives inside one condition; a rule still
  * needs every condition held)
@@ -244,6 +253,7 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
   };
 
   const rules: AutomationRulesEngineRuleResult[] = [];
+  let stoppedAtRuleId: string | null = null;
 
   for (const rule of [...input.rules].sort((a, b) => a.priority - b.priority || byRowId(a, b))) {
     const conditions: AutomationRulesEngineConditionResult[] = [];
@@ -274,7 +284,12 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
       conditions,
       actions,
     });
+
+    if (isMatched && rule.isStopsEvaluation) {
+      stoppedAtRuleId = rule.id;
+      break;
+    }
   }
 
-  return { entityType, itemId: item.id, rules };
+  return { entityType, itemId: item.id, rules, stoppedAtRuleId };
 }

@@ -45,6 +45,12 @@ export class AutomationSaveRulesEngineDefinitionRowDto {
   isActive: boolean;
 
   @ApiProperty({
+    type: Boolean,
+    description: 'Whether a matching rule ends the evaluation after its actions.',
+  })
+  isStopsEvaluation: boolean;
+
+  @ApiProperty({
     type: [AutomationSaveRulesEngineDefinitionCellDto],
     description:
       'One cell per column that is not empty; an absent cell means any value or no action.',

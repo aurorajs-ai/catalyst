@@ -52,7 +52,7 @@ paths:
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
 
@@ -99,6 +99,9 @@ El evaluador toma las reglas activas de la entidad y ejecuta las acciones de **t
 
 **Severidad `blocking`**: el orden decide qué efectos ve cada regla posterior; alterarlo (o cortar en la primera regla que se cumple) cambia el comportamiento del dominio sin ningún error visible.
 
+### Derogación
+
+Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-stop-processing-flag/`. Reemplazada por **BR-AUTOMATION-RULES-ENGINE-027**. Razón: la evaluación deja de ser incondicionalmente acumulativa: una regla que se cumple con la marca «parar aquí» (`isStopsEvaluation`) termina la evaluación tras ejecutar sus acciones. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-002 — Una regla se cumple cuando se cumplen todas sus condiciones y una regla sin condiciones se cumple siempre; las reglas se procesan una a una: se evalúan sus condiciones y, si se cumple, se ejecutan sus acciones antes de pasar a la siguiente regla, de modo que una regla posterior ve los efectos de las anteriores y el orden de prioridad es semántico.
 
 | Campo     | Valor                                                                  |
@@ -165,7 +168,7 @@ siguiente regla (lee los efectos de las anteriores)
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-001** — el orden por prioridad que hace semántico este procesado.
+- **BR-AUTOMATION-RULES-ENGINE-027** — el orden por prioridad que hace semántico este procesado.
 - **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos que se vacía tras cada regla que actuó.
 - **BR-AUTOMATION-RULES-ENGINE-008** — la contrapartida: una regla anterior no se reevalúa aunque una acción posterior cambie sus hechos.
 
@@ -509,7 +512,7 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-001** — qué reglas y en qué orden se ejecutan en cada pasada.
+- **BR-AUTOMATION-RULES-ENGINE-027** — qué reglas y en qué orden se ejecutan en cada pasada.
 - **BR-AUTOMATION-RULES-ENGINE-002** — una regla posterior sí ve los efectos de las anteriores; una anterior no se reevalúa.
 - **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos se vacía tras actuar, pero eso no reabre reglas ya evaluadas.
 
@@ -926,7 +929,7 @@ La prioridad de cada regla generada es `10 × posición` de su fila en la lista 
 | 9  | Filas de definiciones distintas                                                              | Nunca se intercalan: toda fila de una definición anterior se ejecuta antes que cualquiera de una posterior                                                 |
 | 10 | Guardar o reordenar en una entidad                                                           | Las reglas de otras entidades no cambian de prioridad (se filtra por entidad al calcular y al leer las reglas)                                             |
 | 11 | Tras cualquier guardado, borrado o reordenación                                              | Las posiciones de las definiciones pasan a 0..n-1 y solo se escriben las reglas cuya prioridad difiere; si ya es coherente no se escribe nada               |
-| 12 | Dos definiciones con la misma posición                                                       | Se respeta el orden de llegada; el empate no se guarda porque la renumeración lo elimina; el desempate por `rowId` del evaluador (BR-001) queda como red de seguridad que esta derivación no usa |
+| 12 | Dos definiciones con la misma posición                                                       | Se respeta el orden de llegada; el empate no se guarda porque la renumeración lo elimina; el desempate por `rowId` del evaluador (BR-027) queda como red de seguridad que esta derivación no usa |
 | 13 | Borrar una definición                                                                        | Se renumera la entidad: las definiciones restantes cierran el hueco                                                                                        |
 
 ### Implementa
@@ -964,7 +967,7 @@ La prioridad de cada regla generada es `10 × posición` de su fila en la lista 
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-001** — el evaluador ejecuta por prioridad ascendente; esta regla es quien produce esas prioridades para las reglas generadas.
+- **BR-AUTOMATION-RULES-ENGINE-027** — el evaluador ejecuta por prioridad ascendente; esta regla es quien produce esas prioridades para las reglas generadas.
 - **BR-AUTOMATION-RULES-ENGINE-002** — el orden de prioridad es semántico: una regla posterior ve los efectos de las anteriores.
 - **BR-AUTOMATION-RULES-ENGINE-012** — las reglas a las que se asigna la prioridad.
 - **BR-AUTOMATION-RULES-ENGINE-013** — la renumeración va en la misma transacción que la escritura.
@@ -1154,6 +1157,7 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 - **BR-AUTOMATION-RULES-ENGINE-012** — los cambios de estructura y de filas son los que generan o borran reglas.
 - **BR-AUTOMATION-RULES-ENGINE-013** — el rechazo ocurre antes de la transacción de escritura.
 - **BR-AUTOMATION-RULES-ENGINE-014** — reordenar definiciones es estructura y reordenar filas es filas.
+- **BR-AUTOMATION-RULES-ENGINE-028** — la marca «parar aquí» de una fila también es parte de filas.
 
 **Severidad `blocking`**: sin la separación, quien solo debe rellenar valores de la tabla podría añadir o quitar columnas, y quien solo diseña la estructura podría cambiar los valores que gobiernan los envíos; son dos responsabilidades distintas del administrador.
 
@@ -1523,13 +1527,13 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-012**; todo lo que esa regla fijaba sig
 | 9  | Celda nueva con lista                                                                      | Se crea la celda con su `values`                                                                                                                                                                       |
 | 10 | Celda de acción presente                                                                   | Una acción con el tipo de acción de su columna, los parámetros de la celda y `sort` igual a la posición de su columna entre las columnas de acción                                                     |
 | 11 | Celda de acción ausente                                                                    | Esa fila no ejecuta esa acción                                                                                                                                                                         |
-| 12 | Fila guardada como inactiva                                                                | Su regla queda inactiva: la evaluación ni la ejecuta ni la informa (BR-001)                                                                                                                            |
+| 12 | Fila guardada como inactiva                                                                | Su regla queda inactiva: la evaluación ni la ejecuta ni la informa (BR-027)                                                                                                                            |
 | 13 | Renombrar la definición                                                                    | Todas sus reglas generadas toman el nuevo nombre                                                                                                                                                       |
 | 14 | Quitar una columna del payload                                                             | Se borran la columna y sus celdas; ninguna regla vuelve a generar condiciones ni acciones de esa columna                                                                                               |
 | 15 | Guardar con una `entityId` distinta de la de una definición ya guardada                    | `BadRequestException` `automation.error.rulesEngineDefinitionEntityChanged` (param `definitionId`); nada escrito                                                                                       |
 | 16 | Borrar una definición                                                                      | Equivale a guardarla sin columnas ni filas: el plan borra reglas, condiciones, acciones, celdas, filas y columnas, y después la definición                                                             |
 | 17 | Crear, actualizar o borrar una regla, condición o acción desde GraphQL o REST              | No existe: GraphQL responde `Cannot query field` y REST 404; las lecturas siguen disponibles, incluida la lista `values` de una condición                                                              |
-| 18 | Evaluar las reglas generadas                                                               | Son reglas ordinarias: el evaluador no conoce las definiciones y aplica COLLECT (BR-001) y BR-002 sin cambios                                                                                          |
+| 18 | Evaluar las reglas generadas                                                               | Son reglas ordinarias: el evaluador no conoce las definiciones y aplica COLLECT (BR-027) y BR-002 sin cambios                                                                                          |
 
 ### Implementa
 
@@ -1578,7 +1582,8 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-012**; todo lo que esa regla fijaba sig
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-012** — derogada por esta regla: la celda solo llevaba `value`.
-- **BR-AUTOMATION-RULES-ENGINE-001** — las reglas generadas son las que el evaluador ordena y ejecuta con COLLECT.
+- **BR-AUTOMATION-RULES-ENGINE-027** — las reglas generadas son las que el evaluador ordena y ejecuta con COLLECT, hasta la primera marcada para parar que se cumple.
+- **BR-AUTOMATION-RULES-ENGINE-028** — la regla generada también copia de su fila la marca «parar aquí».
 - **BR-AUTOMATION-RULES-ENGINE-002** — una regla sin condiciones (todas las celdas de condición ausentes) se cumple siempre.
 - **BR-AUTOMATION-RULES-ENGINE-013** — el guardado completo es una transacción.
 - **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad que lleva cada regla generada.
@@ -2127,3 +2132,178 @@ Cada operador declara, en su lista `valueTypes`, los tipos de valor de campo que
 **Severidad `blocking`**: sin esta comprobación el panel (o la API) podría guardar `IN` o `EXISTS` sobre un campo `BOOLEAN`, una condición sin sentido que el evaluador aceptaría y evaluaría en silencio con un resultado que nadie esperaba.
 
 **Diferencias título vs. código**: coincide. Matiz: la comprobación es solo del guardado. El caso 12 (una condición ya guardada con un operador que el campo ya no admite sigue evaluándose) sale del código y del diseño del cambio: ni `automation-rules-engine-run.function.ts` ni el adaptador del evaluador leen `valueTypes` (comprobado por búsqueda), y ningún test lo cubre; la definición afectada se rechaza en su siguiente guardado. El caso 13 sale de que la guarda de BR-023 no recibe `valueTypes`. No hay e2e de esta regla: la cubren los tests unitarios del guardado y del panel.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-027 — Sustituye a BR-AUTOMATION-RULES-ENGINE-001: La evaluación es acumulativa (COLLECT / RULE ORDER) con corte por regla: se ejecutan las acciones de todas las reglas activas que se cumplen, por prioridad numérica ascendente y, a igual prioridad, por `rowId`, nunca en paralelo, hasta la primera regla con la marca «parar aquí» (`isStopsEvaluation`) que se cumple; esa regla ejecuta sus acciones, haya fallado alguna o no, y ninguna regla posterior de la entidad, sea de la tabla que sea, se evalúa ni aparece en el resultado, que registra en `stoppedAtRuleId` la regla que cortó.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-10-20-add-rules-engine-stop-processing-flag/proposal.md (Backlog T-299); sustituye a BR-AUTOMATION-RULES-ENGINE-001 |
+
+### Enunciado
+
+Sucesora de **BR-AUTOMATION-RULES-ENGINE-001**. El evaluador toma las reglas activas de la entidad, las ordena por `priority` ascendente y, a igual prioridad, por `rowId` ascendente, y ejecuta las acciones de cada una que se cumple hasta la primera regla que se cumple con la marca «parar aquí» (`isStopsEvaluation`), que corta la evaluación; dentro de una regla, las acciones van por `sort` ascendente y, a igual `sort`, por `rowId`. Todo es secuencial: ni las reglas, ni las condiciones, ni las acciones se lanzan en paralelo. Una regla inactiva no se evalúa ni aparece en el resultado.
+
+El corte depende solo de que la regla marcada se cumpla, nunca del resultado de sus acciones: esa regla ejecuta todas sus acciones (cada una en su punto de guardado, BR-004), aunque alguna falle o aunque no tenga ninguna, y después termina la evaluación. Ninguna regla de prioridad posterior se evalúa ni aparece en el resultado, sea de la misma tabla de decisión o de otra, porque la prioridad derivada ya cruza las definiciones de la entidad (BR-014). El resultado lleva `stoppedAtRuleId` con el id de la regla que cortó, o `null` cuando se evaluaron todas las reglas activas. Una regla marcada que no se cumple, también cuando una de sus condiciones termina en error, no corta nada.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Dos reglas activas que se cumplen, prioridades 20 y 10, ninguna marcada | Se ejecutan las acciones de la de prioridad 10 y después las de la de 20; `stoppedAtRuleId` es `null` |
+| 2 | Reglas activas que se cumplen y otra que no, ninguna marcada | Se ejecutan las acciones de todas las que se cumplen; la que no se cumple se informa sin acciones |
+| 3 | Dos reglas con la misma prioridad | Va primero la de `rowId` menor, sea cual sea su nombre o el orden de entrada |
+| 4 | Las reglas llegan al motor en cualquier orden | El motor las ordena: el orden de entrada no influye |
+| 5 | Acciones de una regla con `sort` distinto | Por `sort` ascendente |
+| 6 | Acciones de una regla con el mismo `sort` | Por `rowId` ascendente |
+| 7 | Regla inactiva (`isActive = false`) que cumpliría sus condiciones | No se evalúa, no ejecuta acciones y no aparece en el resultado (el filtro va en la lectura de reglas) |
+| 8 | Reglas y acciones | Se procesan una a una con `await`; nunca hay dos acciones ni dos reglas en vuelo a la vez |
+| 9 | R1 (prioridad 10, marcada), R2 (20) y R3 (30) se cumplen | Se ejecutan las acciones de R1; R2 y R3 ni se evalúan ni aparecen en el resultado; `stoppedAtRuleId` es el id de R1 |
+| 10 | R1 (prioridad 10, marcada) no se cumple y R2 (20) sí | R1 se informa como no cumplida; R2 ejecuta sus acciones; `stoppedAtRuleId` es `null` |
+| 11 | R1 (prioridad 10, marcada) tiene una condición en error (por ejemplo, su resolutor lanza) y R2 (20) se cumple | R1 se informa como no cumplida, con el error; R2 ejecuta sus acciones; `stoppedAtRuleId` es `null` |
+| 12 | R1 (prioridad 10, marcada) se cumple, ejecuta A y B, B lanza, y R2 (20) se cumpliría | A se informa correcta y B fallida y deshecha sola (BR-004); R2 ni se evalúa ni aparece; `stoppedAtRuleId` es el id de R1 |
+| 13 | R1 (prioridad 10, marcada) se cumple y no tiene acciones; R2 (20) se cumpliría | R2 ni se evalúa ni aparece; `stoppedAtRuleId` es el id de R1 |
+| 14 | R1 (prioridad 10, marcada) está inactiva y se cumpliría; R2 (20) se cumple | R1 no aparece en el resultado y no corta; R2 ejecuta sus acciones; `stoppedAtRuleId` es `null` |
+| 15 | Una regla marcada de la primera definición de la entidad se cumple y una regla de la segunda definición también se cumpliría | La regla de la segunda definición ni se evalúa ni aparece: el corte cruza las tablas de decisión |
+| 16 | Dos reglas marcadas que se cumplen | Corta la primera en el orden (prioridad, `rowId`); la segunda ni se evalúa ni aparece |
+| 17 | Ninguna regla marcada (una regla sin valor explícito de la marca lee `false`) | Se evalúan todas las reglas activas y se ejecutan las acciones de todas las que se cumplen; `stoppedAtRuleId` es `null` |
+| 18 | Forma del resultado de una evaluación cortada | `rules` lista, en el orden en que se procesaron, las reglas hasta la que cortó incluida, con sus acciones; ninguna posterior |
+| 19 | Alcance del corte | Una sola llamada a `evaluate`: la siguiente llamada empieza de nuevo por la primera regla; un consumidor que evalúa dos entidades decide él si llama a la segunda |
+| 20 | Se guarda la marca en una regla entre dos evaluaciones del mismo elemento | La primera evaluación ejecuta todas las reglas que se cumplen; la segunda corta en esa regla (las reglas se leen en cada llamada, sin caché) |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:258` — ordena las reglas por `priority` y, a igual prioridad, por `rowId`, y las recorre una a una.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:208` — ordena las acciones de la regla por `sort` y, a igual `sort`, por `rowId`, y las ejecuta con `await` dentro de un bucle `for`.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:261` — las condiciones de una regla también se evalúan en secuencia (por `rowId`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:288` — el corte: tras ejecutar las acciones (`:268`) y registrar la regla en el resultado (`:279`), una regla cumplida con `isStopsEvaluation` fija `stoppedAtRuleId` (`:289`) y sale del bucle (`:290`); no mira el estado de sus acciones.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:294` — devuelve `stoppedAtRuleId`, `null` si nada cortó (`:256`); la marca entra por `AutomationRulesEngineRunRule.isStopsEvaluation` (`:36`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:70` — la lectura de reglas filtra `isActive = true` y la entidad; se hace en cada llamada, sin caché.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:85` — pasa la marca `isStopsEvaluation` de la regla leída a la entrada del run.
+- `backend/src/@bridges/automation/rules-engine/ports/automation-rules-engine-evaluation-result.dto.ts:55` — `stoppedAtRuleId` en el resultado de la evaluación.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:166` — `'processes rules by ascending priority and, on a tie, by ascending rowId, whatever the input order'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:180` — `'runs the actions of a rule by ascending sort and, on a tie, by ascending rowId'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:199` — `'processes one rule at a time: the next rule is evaluated after the actions of the previous one'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:687` — `'ends the evaluation after a matched flagged rule: later rules are neither evaluated nor reported'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:711` — `'does not stop at a flagged rule that does not match'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:729` — `'does not stop at a flagged rule with a condition in error'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:743` — `'stops at a matched flagged rule whose action fails, reporting the failure rolled back through its savepoint'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:774` — `'stops at a matched flagged rule that has no actions'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:788` — `'reports stoppedAtRuleId as null when no rule is flagged'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:797` — `'yields the unchanged result for a fixed scenario when no rule is flagged (compatibility)'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:136` — `'loads only the active rules of the entity, with their conditions, operators, fields and action types'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:474` — `'carries isStopsEvaluation of the loaded rule into the run: the matched flagged rule runs its actions, ends the evaluation and is named'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:491` — `'reports stoppedAtRuleId null and evaluates every rule when no matched rule is flagged'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:508` — `'does not load an inactive flagged rule, so it stops nothing'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:526` — `'turns the loaded rows into an ordered, complete result'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2659` — `'runs every matching rule by ascending priority and skips the one that does not match'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2677` — `'runs definitions of equal authoring priority in call order, whatever the names say'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2685` — `'runs the actions of a rule by ascending sort, then creation order'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2752` — `'ends the evaluation at a matching flagged rule, across definitions, and reports where'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2781` — `'runs the next definition when the flagged rule does not match'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2805` — `'applies a flag saved between two evaluations to the second one'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2828` — `'matches a rule with no conditions and ignores an inactive one'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-001** — derogada por esta regla: la evaluación no se detenía nunca y su nota de severidad prohibía cortar.
+- **BR-AUTOMATION-RULES-ENGINE-002** — el orden es semántico porque cada regla se evalúa tras las acciones de las anteriores; el corte solo quita las reglas posteriores, no cambia cómo se procesa una regla alcanzada.
+- **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos se vacía tras la regla que cortó si ejecutó alguna acción; después ninguna regla la lee.
+- **BR-AUTOMATION-RULES-ENGINE-004** — una acción fallida se deshace sola y no termina la evaluación por sí misma; lo que la termina es la marca de una regla cumplida, haya fallado o no.
+- **BR-AUTOMATION-RULES-ENGINE-008** — la pasada es única y una re-evaluación vuelve a ejecutar las acciones de las reglas que se cumplen y que la evaluación alcanza; esta regla fija hasta dónde alcanza.
+- **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad derivada en dos niveles es la que hace que el corte cruce las definiciones de la entidad.
+- **BR-AUTOMATION-RULES-ENGINE-018** — un campo de línea se evalúa posición a posición; si la regla marcada se cumple por una posición, corta igual.
+- **BR-AUTOMATION-RULES-ENGINE-028** — de dónde sale la marca: se declara en la fila y el guardado la copia a la regla.
+
+**Severidad `blocking`**: el orden decide qué efectos ve cada regla posterior y la marca decide cuáles se ejecutan; si el corte no ocurriera, una regla que retiene un elemento no impediría que las posteriores (un envío de correo, por ejemplo) actuaran sobre él, y si el corte dependiera del resultado de las acciones, un fallo transitorio de la acción de retención dejaría actuar a las reglas posteriores sin ningún error visible.
+
+**Diferencias título vs. código**: coincide. Matiz: el corte se decide en la función pura del run, que no conoce las definiciones; que cruce las tablas de decisión se debe a que el adaptador le pasa todas las reglas activas de la entidad con la prioridad global derivada (BR-014), y lo cubre el e2e `:2752`. El caso 16 (dos reglas marcadas que se cumplen) sale del `break` de `:290` y no tiene test propio. El caso 19 sale de que `stoppedAtRuleId` es local a cada llamada; ningún test encadena dos entidades.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-028 — La marca «parar aquí» (`isStopsEvaluation`) se declara en la fila de una tabla de decisión, está desactivada por defecto y el guardado la copia a la regla que genera la fila, como `isActive`; cambiarla es un cambio de la parte de filas y exige `automation.rulesEngineDefinitionRow.update`.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-10-20-add-rules-engine-stop-processing-flag/proposal.md (Backlog T-299) |
+| Efecto en | automation/rules-engine-definition-row, -rule |
+
+### Enunciado
+
+La fila de una tabla de decisión lleva la marca `isStopsEvaluation`, desactivada por defecto, con el mismo ciclo de vida que `isActive`: el guardado la escribe en la fila y la copia a la regla que genera esa fila, al crearla y en cada guardado en que cambia, y la regla no tiene otra vía de escritura (BR-021). El guardado exige la marca de cada fila, porque reemplaza la definición entera y una marca omitida la borraría en silencio. Cambiarla es un cambio de la parte de filas: exige `automation.rulesEngineDefinitionRow.update`, en el servidor y en el panel, que ofrece un interruptor por fila y marca en la lista las filas que cortan la evaluación.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Fila o regla almacenada sin valor explícito de la marca | Lee `false`: en ambas tablas la columna es `is_stops_evaluation boolean NOT NULL DEFAULT false` |
+| 2 | Se añade una fila en el panel | Empieza con el interruptor «parar aquí» apagado (`isStopsEvaluation: false`) |
+| 3 | Se guarda una fila nueva marcada | Se crean la fila y su regla con `isStopsEvaluation: true` |
+| 4 | Se guarda una fila nueva sin marcar | Se crean la fila y su regla con `isStopsEvaluation: false` |
+| 5 | Se guarda una fila existente cambiando solo la marca | La fila y su regla reciben un cambio con `isStopsEvaluation` (y nada más); la regla conserva su id |
+| 6 | Se guarda una fila existente sin cambiar la marca | La marca no genera cambio en la fila ni en la regla |
+| 7 | Fila inactiva y marcada | Su regla se guarda inactiva y marcada; no corta nada porque no se evalúa (BR-027) |
+| 8 | Guardado por GraphQL cuya fila omite la marca | Lo rechaza el esquema (`isStopsEvaluation: GraphQLBoolean!`) como entrada inválida; nada escrito |
+| 9 | Cuenta con solo el permiso de estructura que solo cambia la marca de una fila | `ForbiddenException` 403 del manejador con el permiso de filas que falta (REST HTTP 403, GraphQL `originalError.statusCode` 403); nada escrito |
+| 10 | Cuenta con solo el permiso de filas que cambia la marca | Procede: la fila y su regla quedan con la marca nueva |
+| 11 | Payload con la marca igual a la guardada | La marca no cuenta como cambio de ninguna parte |
+| 12 | Panel sin el permiso de filas | El interruptor «parar aquí» de cada fila está deshabilitado |
+| 13 | Panel: se conmuta la marca de una fila guardada | La definición queda modificada en la parte de filas: Guardar la envía y salir sin guardar pide confirmación |
+| 14 | Panel: Guardar | Envía la marca de cada fila, la cambiada y las demás |
+| 15 | Panel: lista compacta de una definición con una fila marcada y otra no | Solo la fila marcada muestra la insignia traducida «Para aquí» |
+
+### Implementa
+
+- `cliter/automation/rules-engine-definition-row.aurora.yaml:56` y `cliter/automation/rules-engine-rule.aurora.yaml:89` — `isStopsEvaluation` (`boolean`, `nullable: false`, `defaultValue: false`) en la fila y en la regla, junto a `isActive`.
+- `backend/src/database/migrations/drizzle/20261020143746_add-rules-engine-stops-evaluation/migration.sql:1` — añade la columna, `DEFAULT false NOT NULL`, a la tabla de filas (`:1`) y a la de reglas (`:2`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:216` — fila nueva con la marca (`:221`); fila existente: cambio de `sort`, `isActive` e `isStopsEvaluation` contra lo guardado (`:224`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:270` — `ruleFields` copia la marca de la fila a la regla (`:274`); cambio de la regla existente contra lo guardado (`:283`) y creación de la regla nueva con esos campos (`:295`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-persisted-state.function.ts:33` y `:55` — lo guardado de la fila y de la regla lleva la marca, para que el plan y los permisos la comparen; tipos en `automation-rules-engine-definition.types.ts:21` y `:51`.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:71` — `rowChanged`: una marca distinta de la guardada es cambio de filas (`:78`).
+- `backend/src/@api/automation/rules-engine-definition/graphql/automation-rules-engine-definition.graphql:105` y `.../dto/automation-save-rules-engine-definition.dto.ts:51` — la fila del guardado exige la marca (GraphQL `GraphQLBoolean!`; REST la declara, sin pipe de validación).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:145` y `:193` — el borrador copia la marca de cada fila y el payload la envía.
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:243` — `isRowChanged`: una marca distinta es cambio de filas (`:248`), con el mismo criterio que el servidor.
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.ts:547` — el interruptor por fila, deshabilitado sin `canEditRows` (`:548`); una fila nueva empieza en `false` (`:862`); `setStopsEvaluation` (`:881`).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-table.component.ts:211` — la insignia «Para aquí» en las filas marcadas.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:205` — `'copies the stop flag of each row to the row and to its rule'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:421` — `'updates the stop flag of the row and of its rule, and nothing when it is unchanged'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:287` — `'counts a toggled stop flag as rows only, and an unchanged one as nothing'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-persisted-state.function.spec.ts:13` — `'maps columns, rows and cells, dropping the columns the functions never read'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-persisted-state.function.spec.ts:151` — `'maps a rule to its identity and the ids of its conditions and actions'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:285` — `'carries a toggled stop flag to the row and to its rule in the executor plan'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:297` — `'rejects a stop flag toggle from an account that holds only the structure permission (403)'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1696` — `'generates a rule that carries the flag of its row and follows a later edit of the row'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1883` — `'rejects a save whose row omits isStopsEvaluation and writes nothing'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2295` — `'rejects, with a 403 from the handler, an account holding only the structure permission that toggles the stop flag of a row'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:272` — `'should copy the stops-evaluation flag of every row'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:389` — `'should send the stops-evaluation flag of every row'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:522` — `'should report rows only when the stops-evaluation flag of a row is toggled'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.spec.ts:781` — `'should add an active row with no cells, with its own id'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.spec.ts:813` — `'should offer a stops-here switch per row, named by the row position, next to the active one'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.spec.ts:828` — `'should toggle the stops-evaluation flag of one row only'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.spec.ts:937` — `'should lock the row controls and keep the structure controls with only the structure permission'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-table.component.spec.ts:268` — `'should badge a row that stops the evaluation and only that row'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/features/rules-engine-definition-detail.page.spec.ts:238` — `'asks before leaving after toggling the stops-here switch of a stored row'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-016** — la marca es un miembro más de la parte de filas, junto al indicador de activa.
+- **BR-AUTOMATION-RULES-ENGINE-021** — la regla generada copia de su fila la marca, como copia `isActive`; esa es la única vía que escribe la regla.
+- **BR-AUTOMATION-RULES-ENGINE-027** — lo que la marca hace en la evaluación: una regla marcada que se cumple corta las posteriores.
+
+**Severidad `blocking`**: si el guardado no copiara la marca a la regla, el evaluador (que solo lee reglas) nunca cortaría y la tabla mostraría una configuración distinta de la que se ejecuta; si la marca no contara como parte de filas, una cuenta con solo el permiso de estructura podría decidir qué reglas dejan de ejecutarse; y si el guardado aceptara una fila sin la marca, un cliente que no la conoce la borraría en silencio al volver a guardar.
+
+**Diferencias título vs. código**: coincide. Matiz: «desactivada por defecto» lo garantizan la columna (`DEFAULT false`) y el panel (fila nueva en `false`); el guardado no aplica ningún valor por defecto, porque exige la marca. Por REST la fila no tiene pipe de validación (D6, igual que `isActive`), así que una fila REST sin la marca no se rechaza en la frontera; ningún test cubre qué escribe en ese caso. El caso 1 sale del `DEFAULT false` de la columna; ningún test lee una fila insertada sin valor para ella.
+
+---

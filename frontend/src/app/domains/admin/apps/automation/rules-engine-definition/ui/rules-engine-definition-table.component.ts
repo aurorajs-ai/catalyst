@@ -199,14 +199,24 @@ export interface RulesEngineRowDrop {
                   </td>
                 }
                 <td hlmTd>
-                  @if (!row.isActive) {
-                    <span
-                      variant="secondary"
-                      hlmBadge
-                    >
-                      {{ t('automation.rules-engine-definition.TableInactive') }}
-                    </span>
-                  }
+                  <div class="flex flex-wrap gap-1">
+                    @if (!row.isActive) {
+                      <span
+                        variant="secondary"
+                        hlmBadge
+                      >
+                        {{ t('automation.rules-engine-definition.TableInactive') }}
+                      </span>
+                    }
+                    @if (row.isStopsEvaluation) {
+                      <span
+                        variant="outline"
+                        hlmBadge
+                      >
+                        {{ t('automation.rules-engine-definition.TableStopsEvaluation') }}
+                      </span>
+                    }
+                  </div>
                 </td>
               </tr>
             } @empty {
@@ -266,6 +276,7 @@ export class RulesEngineDefinitionTable {
       rows: rows.map((row) => ({
         id: row.id,
         isActive: row.isActive,
+        isStopsEvaluation: row.isStopsEvaluation,
         cells: columns.map((column, index) => ({
           startsActions: index === firstAction,
           text: cellDisplayText(row.cells[column.id], column, catalog, labelOf),

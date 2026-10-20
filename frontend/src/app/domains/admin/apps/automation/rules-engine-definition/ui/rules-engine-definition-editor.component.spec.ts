@@ -91,6 +91,7 @@ function persisted(): DefinitionDraft {
       {
         id: 'r-1',
         isActive: true,
+        isStopsEvaluation: false,
         cells: {
           'c-code': { value: 'A-1', values: null, parameters: null },
           'c-note': { value: 'x', values: null, parameters: null },
@@ -100,6 +101,7 @@ function persisted(): DefinitionDraft {
       {
         id: 'r-2',
         isActive: false,
+        isStopsEvaluation: false,
         cells: { 'c-code': { value: 'B-2', values: null, parameters: null } },
       },
     ],
@@ -784,7 +786,7 @@ describe('RulesEngineDefinitionEditor', () => {
       const rows = lastChange(state).rows;
 
       expect(rows).toHaveLength(3);
-      expect(rows[2]).toMatchObject({ isActive: true, cells: {} });
+      expect(rows[2]).toMatchObject({ isActive: true, isStopsEvaluation: false, cells: {} });
       expect(rows[2].id).not.toBe('');
     });
 
@@ -806,6 +808,36 @@ describe('RulesEngineDefinitionEditor', () => {
       ).click();
 
       expect(lastChange(state).rows.map((row) => row.isActive)).toEqual([true, true]);
+    });
+
+    it('should offer a stops-here switch per row, named by the row position, next to the active one', async () => {
+      const { fixture } = await setup();
+      const switches = Array.from(root(fixture).querySelectorAll('[role="switch"]')).map(
+        (element) => element.getAttribute('aria-label'),
+      );
+
+      expect(switches.slice(0, 4)).toEqual([
+        'Row 1 is active',
+        'Row 1 stops here',
+        'Row 2 is active',
+        'Row 2 stops here',
+      ]);
+      expect(root(fixture).querySelector('thead')!.textContent).toContain('Stops here');
+    });
+
+    it('should toggle the stops-evaluation flag of one row only', async () => {
+      const state = await setup();
+
+      (
+        root(state.fixture).querySelector(
+          '[role="switch"][aria-label="Row 2 stops here"]',
+        ) as HTMLElement
+      ).click();
+
+      const rows = lastChange(state).rows;
+
+      expect(rows.map((row) => row.isStopsEvaluation)).toEqual([false, true]);
+      expect(rows.map((row) => row.isActive)).toEqual([true, false]);
     });
 
     it('should write a typed cell into its row and column only', async () => {
@@ -917,6 +949,13 @@ describe('RulesEngineDefinitionEditor', () => {
         (
           root(fixture).querySelector(
             '[role="switch"][aria-label="Row 1 is active"]',
+          ) as HTMLElement
+        ).getAttribute('data-disabled'),
+      ).not.toBeNull();
+      expect(
+        (
+          root(fixture).querySelector(
+            '[role="switch"][aria-label="Row 1 stops here"]',
           ) as HTMLElement
         ).getAttribute('data-disabled'),
       ).not.toBeNull();

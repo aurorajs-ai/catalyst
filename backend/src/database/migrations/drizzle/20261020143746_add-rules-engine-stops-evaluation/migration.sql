@@ -1,0 +1,2 @@
+ALTER TABLE "automation_rules_engine_definition_row" ADD COLUMN "is_stops_evaluation" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "automation_rules_engine_rule" ADD COLUMN "is_stops_evaluation" boolean DEFAULT false NOT NULL;

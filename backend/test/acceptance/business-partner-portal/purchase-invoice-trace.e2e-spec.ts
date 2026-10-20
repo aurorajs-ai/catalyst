@@ -237,6 +237,7 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
                 ],
               },
             ],
+            stoppedAtRuleId: null,
           },
           accountId,
         );
@@ -331,6 +332,7 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
                     ],
                   },
                 ],
+                stoppedAtRuleId: null,
               },
               null,
               { repositoryOptions: { transaction } } as HandlerMeta,

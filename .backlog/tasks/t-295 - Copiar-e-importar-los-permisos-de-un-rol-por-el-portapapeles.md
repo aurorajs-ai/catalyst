@@ -1,9 +1,10 @@
 ---
 id: T-295
 title: Copiar e importar los permisos de un rol por el portapapeles
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-19 23:18'
+updated_date: '2026-10-20 15:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,13 +40,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La lista de roles tiene la acción «Copiar permisos», que deja en el portapapeles un JSON con los ids de los permisos del rol y avisa con un toast
-- [ ] #2 La lista de roles tiene la acción «Importar permisos», que pide confirmación indicando que sustituye los permisos actuales del rol
-- [ ] #3 La importación rechaza, con un mensaje y sin tocar el rol, un portapapeles que no es un array JSON de UUID
-- [ ] #4 Si la inserción de los permisos nuevos falla, el rol conserva sus permisos anteriores (nunca queda vacío)
-- [ ] #5 Un id de permiso que no existe en el entorno de destino no rompe la importación de los demás, y el aviso final lo indica
-- [ ] #6 Textos en es y en en frontend/public/i18n/iam
-- [ ] #7 Tests del componente que fallarían si se rompe la validación del portapapeles o el orden insertar/borrar
+- [x] #1 La lista de roles tiene la acción «Copiar permisos», que deja en el portapapeles un JSON con los ids de los permisos del rol y avisa con un toast
+- [x] #2 La lista de roles tiene la acción «Importar permisos», que pide confirmación indicando que sustituye los permisos actuales del rol
+- [x] #3 La importación rechaza, con un mensaje y sin tocar el rol, un portapapeles que no es un array JSON de UUID
+- [x] #4 Si la inserción de los permisos nuevos falla, el rol conserva sus permisos anteriores (nunca queda vacío)
+- [x] #5 Un id de permiso que no existe en el entorno de destino no rompe la importación de los demás, y el aviso final lo indica
+- [x] #6 Textos en es y en en frontend/public/i18n/iam
+- [x] #7 Tests del componente que fallarían si se rompe la validación del portapapeles o el orden insertar/borrar
 <!-- AC:END -->
 
 ## Definition of Done
@@ -55,3 +56,17 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de criterios (rama task/T-295):
+- #1 Copiar: role-list-actions-cell.component.ts (menú), role-list.component.ts onCopyPermissions (ClipboardItem síncrono + toast PermissionsCopied con count). Test: role-list.component.spec.ts «copies the ids as a JSON array and confirms».
+- #2 Importar con confirmación: diálogo #importDialog en role-list.component.ts; texto ImportPermissionsConfirmation (sustituye los permisos actuales).
+- #3 Portapapeles inválido: parsePermissionIds (role-permissions-transfer.service.ts) + guarda en onImportPermissions. Tests: «rejects %s» del servicio y tests de onImportPermissions del componente (falla si se quita la guarda, mutación medida).
+- #4 Nunca vacío: importPermissions inserta antes de borrar; las lecturas usan errorPolicy 'none' y abortan sin mutar. Tests: «inserts the missing pairs first…», «never deletes when the insert fails», errores de lectura.
+- #5 Ids inexistentes: pre-filtro con iamPaginatePermissions (where id in); toast PermissionsImportedWithMissing. Test: «skips ids unknown in this environment…».
+- #6 i18n: frontend/public/i18n/iam/{es,en}.json, 10 claves bajo role.
+- #7 Tests: 28 en verde (2 ficheros) con el comando de la tarea.
+Revisión: /security-review sin hallazgos; judgment-day 1 juez (6 hallazgos verificados y corregidos) + re-juicio resuelto; /code-review medium (hallazgos restantes descartados como INFO: diseño aceptado o sin incidente).
+<!-- SECTION:NOTES:END -->
