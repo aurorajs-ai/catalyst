@@ -80,7 +80,13 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/cli" "$RUNNER_TEMP/pack/"*.tgz
           echo "CATALYST_BIN=$RUNNER_TEMP/cli/node_modules/.bin/catalyst" >> "$GITHUB_ENV"
 
+      # `catalyst new` commits the scaffold, and a runner has no git identity.
       - name: Assemble the project with catalyst new
+        env:
+          GIT_AUTHOR_NAME: catalyst-ci
+          GIT_AUTHOR_EMAIL: catalyst-ci@users.noreply.github.com
+          GIT_COMMITTER_NAME: catalyst-ci
+          GIT_COMMITTER_EMAIL: catalyst-ci@users.noreply.github.com
         run: $CATALYST_BIN new "$RUNNER_TEMP/app" < /dev/null
 
       - name: Check the dotfiles npm leaves out of a tarball
