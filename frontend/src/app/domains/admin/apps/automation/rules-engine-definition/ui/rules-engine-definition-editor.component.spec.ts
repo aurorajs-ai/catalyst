@@ -6,6 +6,7 @@ import { StringList } from '@aurora';
 import { TranslocoTestingModule, type Translation } from '@jsverse/transloco';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
+  AutomationRulesEngineOperatorValueKindEnum as ValueKind,
   AutomationRulesEngineFieldValueTypeEnum as ValueType,
 } from '@src/src/app/aurora.types';
 import { of } from 'rxjs';
@@ -21,8 +22,9 @@ const catalog: RulesEngineCatalog = {
     { id: 'f-state', code: 'STATE', label: 'State', valueType: ValueType.OPTIONS },
   ],
   operators: [
-    { id: 'o-eq', code: 'EQUALS', label: 'equals', requiresValue: true },
-    { id: 'o-exists', code: 'EXISTS', label: 'exists', requiresValue: false },
+    { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
+    { id: 'o-exists', code: 'EXISTS', label: 'exists', valueKind: ValueKind.NONE },
+    { id: 'o-in', code: 'IN', label: 'is one of', valueKind: ValueKind.LIST },
   ],
   actionTypes: [
     {
@@ -71,14 +73,29 @@ function persisted(): DefinitionDraft {
         id: 'r-1',
         isActive: true,
         cells: {
-          'c-code': { value: 'A-1', parameters: null },
-          'c-note': { value: 'x', parameters: null },
-          'c-hold': { value: null, parameters: { days: 7 } },
+          'c-code': { value: 'A-1', values: null, parameters: null },
+          'c-note': { value: 'x', values: null, parameters: null },
+          'c-hold': { value: null, values: null, parameters: { days: 7 } },
         },
       },
-      { id: 'r-2', isActive: false, cells: { 'c-code': { value: 'B-2', parameters: null } } },
+      {
+        id: 'r-2',
+        isActive: false,
+        cells: { 'c-code': { value: 'B-2', values: null, parameters: null } },
+      },
     ],
   };
+}
+
+/** The persisted draft with its first condition turned into `CODE IN`, holding list cells. */
+function withListColumn(): DefinitionDraft {
+  const draft = persisted();
+
+  draft.columns[0].operatorId = 'o-in';
+  draft.rows[0].cells['c-code'] = { value: null, values: ['A-1', 'B-2'], parameters: null };
+  draft.rows[1].cells['c-code'] = { value: null, values: ['B-2'], parameters: null };
+
+  return draft;
 }
 
 interface Setup {
@@ -266,6 +283,18 @@ describe('RulesEngineDefinitionEditor', () => {
       choose(fixture, byLabel<HTMLSelectElement>(fixture, 'Operator', 0), 'o-exists');
 
       expect(lists()).toHaveLength(1);
+    });
+
+    it('should show the allowed values for a column whose operator takes a list', async () => {
+      const { fixture } = await setup({ draft: withListColumn() });
+
+      // Allowed values of both text columns, plus the list cell of each of the two rows.
+      expect(root(fixture).querySelectorAll('au-string-list')).toHaveLength(4);
+
+      choose(fixture, byLabel<HTMLSelectElement>(fixture, 'Operator', 0), 'o-exists');
+
+      // Only the allowed values of the note column remain.
+      expect(root(fixture).querySelectorAll('au-string-list')).toHaveLength(1);
     });
   });
 
@@ -470,7 +499,7 @@ describe('RulesEngineDefinitionEditor', () => {
         ...catalog,
         operators: [
           ...catalog.operators,
-          { id: 'o-ne', code: 'NOT_EQUALS', label: 'differs', requiresValue: true },
+          { id: 'o-ne', code: 'NOT_EQUALS', label: 'differs', valueKind: ValueKind.SINGLE },
         ],
       });
       await settle(state.fixture);
@@ -480,7 +509,7 @@ describe('RulesEngineDefinitionEditor', () => {
       const draft = lastChange(state);
 
       expect(draft.columns[1].operatorId).toBe('o-ne');
-      expect(draft.rows[0].cells['c-note']).toEqual({ value: 'x', parameters: null });
+      expect(draft.rows[0].cells['c-note']).toEqual({ value: 'x', values: null, parameters: null });
     });
 
     it('should reset the cells when the operator stops taking a value', async () => {
@@ -492,6 +521,73 @@ describe('RulesEngineDefinitionEditor', () => {
 
       expect(draft.columns[0]).toMatchObject({ operatorId: 'o-exists', allowedValues: null });
       expect(draft.rows.every((row) => !('c-code' in row.cells))).toBe(true);
+    });
+
+    it('should empty the cells but keep the allowed values when the value kind goes from single to list', async () => {
+      const state = await setup();
+
+      choose(state.fixture, byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0), 'o-in');
+
+      const draft = lastChange(state);
+
+      expect(draft.columns[0]).toMatchObject({
+        operatorId: 'o-in',
+        allowedValues: ['A-1', 'B-2'],
+      });
+      expect(draft.rows.every((row) => !('c-code' in row.cells))).toBe(true);
+      expect(draft.rows[0].cells['c-note']).toBeDefined();
+    });
+
+    it('should empty the cells but keep the allowed values when the value kind goes from list to single', async () => {
+      const state = await setup({ draft: withListColumn() });
+
+      choose(state.fixture, byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0), 'o-eq');
+
+      const draft = lastChange(state);
+
+      expect(draft.columns[0]).toMatchObject({
+        operatorId: 'o-eq',
+        allowedValues: ['A-1', 'B-2'],
+      });
+      expect(draft.rows.every((row) => !('c-code' in row.cells))).toBe(true);
+    });
+
+    it('should empty the cells and clear the allowed values when a list operator stops taking a value', async () => {
+      const state = await setup({ draft: withListColumn() });
+
+      choose(state.fixture, byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0), 'o-exists');
+
+      const draft = lastChange(state);
+
+      expect(draft.columns[0]).toMatchObject({ operatorId: 'o-exists', allowedValues: null });
+      expect(draft.rows.every((row) => !('c-code' in row.cells))).toBe(true);
+    });
+
+    it('should keep the cells when the operator changes to another one of the same value kind', async () => {
+      const state = await setup({ draft: withListColumn() });
+
+      state.fixture.componentRef.setInput('catalog', {
+        ...catalog,
+        operators: [
+          ...catalog.operators,
+          { id: 'o-nin', code: 'NOT_IN', label: 'is none of', valueKind: ValueKind.LIST },
+        ],
+      });
+      await settle(state.fixture);
+
+      choose(state.fixture, byLabel<HTMLSelectElement>(state.fixture, 'Operator', 0), 'o-nin');
+
+      const draft = lastChange(state);
+
+      expect(draft.columns[0]).toMatchObject({
+        operatorId: 'o-nin',
+        allowedValues: ['A-1', 'B-2'],
+      });
+      expect(draft.rows[0].cells['c-code']).toEqual({
+        value: null,
+        values: ['A-1', 'B-2'],
+        parameters: null,
+      });
     });
 
     it('should set the allowed values and fall back to unrestricted when emptied', async () => {
@@ -613,8 +709,12 @@ describe('RulesEngineDefinitionEditor', () => {
 
       const draft = lastChange(state);
 
-      expect(draft.rows[1].cells['c-note']).toEqual({ value: 'new', parameters: null });
-      expect(draft.rows[0].cells['c-note']).toEqual({ value: 'x', parameters: null });
+      expect(draft.rows[1].cells['c-note']).toEqual({
+        value: 'new',
+        values: null,
+        parameters: null,
+      });
+      expect(draft.rows[0].cells['c-note']).toEqual({ value: 'x', values: null, parameters: null });
     });
 
     it('should delete the key of a cell that goes back to absent', async () => {

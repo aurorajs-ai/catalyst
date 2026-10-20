@@ -33,32 +33,54 @@ describe('AutomationRulesEngineBuiltInOperatorsRegistration', () => {
     registration = moduleRef.get(AutomationRulesEngineBuiltInOperatorsRegistration);
   });
 
-  it('registers exactly the four PRD operators through the registrar token, once each', async () => {
+  it('registers exactly the six built-in operators through the registrar token, once each', async () => {
     const operators = await registered();
 
-    expect(registrar.registerOperator).toHaveBeenCalledTimes(4);
-    expect(Object.keys(operators).sort()).toEqual(['EQUALS', 'EXISTS', 'NOT_EQUALS', 'NOT_EXISTS']);
+    expect(registrar.registerOperator).toHaveBeenCalledTimes(6);
+    expect(Object.keys(operators).sort()).toEqual([
+      'EQUALS',
+      'EXISTS',
+      'IN',
+      'NOT_EQUALS',
+      'NOT_EXISTS',
+      'NOT_IN',
+    ]);
   });
 
-  it('declares EXISTS and NOT_EXISTS without a value and EQUALS and NOT_EQUALS with one', async () => {
+  it('declares the value kind of each operator: none, a single value or a list', async () => {
     const operators = await registered();
 
     expect(
-      Object.fromEntries(Object.entries(operators).map(([code, o]) => [code, o.requiresValue])),
-    ).toEqual({ EXISTS: false, NOT_EXISTS: false, EQUALS: true, NOT_EQUALS: true });
+      Object.fromEntries(Object.entries(operators).map(([code, o]) => [code, o.valueKind])),
+    ).toEqual({
+      EXISTS: 'NONE',
+      NOT_EXISTS: 'NONE',
+      EQUALS: 'SINGLE',
+      NOT_EQUALS: 'SINGLE',
+      IN: 'LIST',
+      NOT_IN: 'LIST',
+    });
   });
 
   it('binds each code to its own comparison, not a neighbour', async () => {
     const operators = await registered();
 
-    expect(operators.EXISTS.evaluate('x', null)).toBe(true);
-    expect(operators.EXISTS.evaluate('', null)).toBe(false);
-    expect(operators.NOT_EXISTS.evaluate('', null)).toBe(true);
-    expect(operators.NOT_EXISTS.evaluate('x', null)).toBe(false);
-    expect(operators.EQUALS.evaluate('A-1', 'A-1')).toBe(true);
-    expect(operators.EQUALS.evaluate('A-1', 'A-2')).toBe(false);
-    expect(operators.NOT_EQUALS.evaluate('A-1', 'A-2')).toBe(true);
-    expect(operators.NOT_EQUALS.evaluate('A-1', 'A-1')).toBe(false);
+    const none = { value: null, values: null };
+    const single = (value: string) => ({ value, values: null });
+    const list = (...values: string[]) => ({ value: null, values });
+
+    expect(operators.EXISTS.evaluate('x', none)).toBe(true);
+    expect(operators.EXISTS.evaluate('', none)).toBe(false);
+    expect(operators.NOT_EXISTS.evaluate('', none)).toBe(true);
+    expect(operators.NOT_EXISTS.evaluate('x', none)).toBe(false);
+    expect(operators.EQUALS.evaluate('A-1', single('A-1'))).toBe(true);
+    expect(operators.EQUALS.evaluate('A-1', single('A-2'))).toBe(false);
+    expect(operators.NOT_EQUALS.evaluate('A-1', single('A-2'))).toBe(true);
+    expect(operators.NOT_EQUALS.evaluate('A-1', single('A-1'))).toBe(false);
+    expect(operators.IN.evaluate('A-1', list('A-2', 'A-1'))).toBe(true);
+    expect(operators.IN.evaluate('A-1', list('A-2'))).toBe(false);
+    expect(operators.NOT_IN.evaluate('A-1', list('A-2'))).toBe(true);
+    expect(operators.NOT_IN.evaluate('A-1', list('A-1'))).toBe(false);
   });
 
   it('gives every operator a label', async () => {

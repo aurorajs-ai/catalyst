@@ -17,6 +17,12 @@ export const AutomationRulesEngineFieldFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'entityId',
     type: 'id',
     nullable: false,
@@ -49,6 +55,12 @@ export const AutomationRulesEngineFieldFieldSchema: FieldSchema[] = [
     type: 'enum',
     nullable: false,
     enumOptions: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+    readOnly: true,
+  },
+  {
+    name: 'isLine',
+    type: 'boolean',
+    nullable: false,
     readOnly: true,
   },
   {

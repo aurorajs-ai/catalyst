@@ -31,12 +31,13 @@ describe('AutomationCreateRulesEngineConditionHandler', () => {
 
   let handler: AutomationCreateRulesEngineConditionHandler;
 
-  const payload = (value?: string | null) => ({
+  const payload = (value?: string | null, values?: string[] | null) => ({
     id: CONDITION_ID,
     ruleId: RULE_ID,
     fieldId: FIELD_ID,
     operatorId: OPERATOR_ID,
     ...(value === undefined ? {} : { value }),
+    ...(values === undefined ? {} : { values }),
   });
 
   const bodyOf = async (promise: Promise<unknown>) => {
@@ -55,7 +56,7 @@ describe('AutomationCreateRulesEngineConditionHandler', () => {
     operatorFindByIdService.main.mockResolvedValue({
       id: OPERATOR_ID,
       code: 'EQUALS',
-      requiresValue: true,
+      valueKind: 'SINGLE',
     });
     findByIdService.main.mockResolvedValue({ id: CONDITION_ID });
 
@@ -109,7 +110,7 @@ describe('AutomationCreateRulesEngineConditionHandler', () => {
       operatorFindByIdService.main.mockResolvedValue({
         id: OPERATOR_ID,
         code: 'EXISTS',
-        requiresValue: false,
+        valueKind: 'NONE',
       });
     });
 
@@ -126,6 +127,57 @@ describe('AutomationCreateRulesEngineConditionHandler', () => {
 
     it.each([undefined, null, ''])('accepts an absent value (%j)', async (value) => {
       await handler.main(payload(value), handlerMeta);
+
+      expect(createService.main).toHaveBeenCalledOnce();
+    });
+  });
+
+  it('rejects a list of values for an operator that takes a single value', async () => {
+    const body = await bodyOf(handler.main(payload('A-1', ['A-1']), handlerMeta));
+
+    expect(body).toMatchObject({
+      statusCode: 400,
+      translation: 'automation.error.rulesEngineConditionValuesForbidden',
+      params: { operatorCode: 'EQUALS' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  describe('operator that takes a list of values', () => {
+    beforeEach(() => {
+      operatorFindByIdService.main.mockResolvedValue({
+        id: OPERATOR_ID,
+        code: 'IN',
+        valueKind: 'LIST',
+      });
+    });
+
+    it.each([{ values: undefined }, { values: null }, { values: [] }])(
+      'rejects a missing list (%j)',
+      async ({ values }) => {
+        const body = await bodyOf(handler.main(payload(undefined, values), handlerMeta));
+
+        expect(body).toMatchObject({
+          statusCode: 400,
+          translation: 'automation.error.rulesEngineConditionValuesRequired',
+          params: { operatorCode: 'IN' },
+        });
+        expect(createService.main).not.toHaveBeenCalled();
+      },
+    );
+
+    it('rejects a single value', async () => {
+      const body = await bodyOf(handler.main(payload('A-1', ['A-1']), handlerMeta));
+
+      expect(body).toMatchObject({
+        translation: 'automation.error.rulesEngineConditionValueForbidden',
+        params: { operatorCode: 'IN' },
+      });
+      expect(createService.main).not.toHaveBeenCalled();
+    });
+
+    it('accepts a list with at least one element', async () => {
+      await handler.main(payload(undefined, ['A-1', 'A-2']), handlerMeta);
 
       expect(createService.main).toHaveBeenCalledOnce();
     });

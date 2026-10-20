@@ -195,6 +195,10 @@ await this.registrar.registerEntity<MyItem>({
   maps whatever else you return away, because the resolver answers an authenticated query and
   nothing else of your data may leave through it. Return at most `limit` (50); the engine truncates
   too.
+- **Line fields.** `isLine: true` declares a field that resolves to the list of positions of a
+  document (invoice lines, say): `resolve` must return an array, and a condition on it holds when
+  at least one position satisfies the operator (see "Rule-by-rule semantics"). `isLine` is read
+  from the in-memory declaration and synced to the catalog by `registerEntity`.
 - `resolve(item, options)` may be sync or async and returns the fact. `item` is only required to
   carry `id` (`AutomationRulesEngineItem`); the engine never mutates it.
 - `execute(context)` succeeds by returning (optionally an output object) and fails by throwing.
@@ -211,9 +215,12 @@ await this.registrar.registerEntity<MyItem>({
   and the other actions) evaluated after it
   (`backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/`, the two
   `*rules-engine.registration.ts` files).
-- **Custom operators** go through `registerOperator({ code, label, requiresValue, evaluate(fact, value) })`.
-  Operators are global, not per entity. The four built-ins (`EXISTS`, `NOT_EXISTS`, `EQUALS`,
-  `NOT_EQUALS`) use the same path.
+- **Custom operators** go through
+  `registerOperator({ code, label, valueKind, evaluate(fact, { value, values }) })`. `valueKind` is
+  how many operands the operator takes: `NONE`, `SINGLE` (one `value`) or `LIST` (a list of
+  `values`); the operand column its kind does not use is `null`. Operators are global, not per
+  entity. The six built-ins use the same path: `EXISTS` and `NOT_EXISTS` (`NONE`), `EQUALS` and
+  `NOT_EQUALS` (`SINGLE`), `IN` and `NOT_IN` (`LIST`).
 - Validated before any write: an empty or duplicated code, a missing or unknown value type, an
   options type without a resolver (or any other type with one), a duplicated parameter code within an
   action, or a consumer action using the reserved `MOVE_TO_STATE`, fails boot naming the entity and
@@ -223,10 +230,10 @@ await this.registrar.registerEntity<MyItem>({
 ### Catalog in tables
 
 `registerEntity` ensures, in one transaction, the entity, each field and each action type: found by
-code and created when missing. An existing field or action type gets only the metadata the code owns
-rewritten (`valueType` of the field, `parameters` of the action type: type, label and required flag,
-no resolver) and only when it differs from the declaration; the **label is never written and no row is
-ever deleted**. The client edits only the `label` of those rows (they cannot create or delete them,
+code and created when missing; `registerOperator` does the same for an operator. An existing row gets
+only the metadata the code owns rewritten (`valueType` and `isLine` of the field, `parameters` of the
+action type: type, label and required flag, no resolver; `valueKind` of the operator) and only when it
+differs from the declaration; the **label is never written and no row is ever deleted**. The client edits only the `label` of those rows (they cannot create or delete them,
 and the code-owned metadata is `readOnly` to them), so a label edit survives every boot and a code
 the declaration later drops stays in the catalog with its last metadata. Resolvers, handlers and
 operator functions live in an in-memory registry keyed by the same codes: tables name, code
@@ -245,8 +252,9 @@ It is what a client uses to render a select and to show the label of a stored co
 
 A **definition** is a decision table of one entity: ordered **columns** (a condition column is a
 field plus an operator and an optional list of allowed values; an action column is an action type),
-ordered **rows** (an active flag) and **cells** (the value of a row in a column: `value` for a
-condition column, `parameters` for an action column). Each row generates exactly ONE ordinary rule
+ordered **rows** (an active flag) and **cells** (the value of a row in a column: for a condition
+column `value` when the operator is `SINGLE`, `values` when it is `LIST`, neither when it is `NONE`;
+`parameters` for an action column). Each row generates exactly ONE ordinary rule
 (`definitionId` and the unique `definitionRowId` on the rule). An absent condition cell means "any
 value" and produces no condition; a present action cell means the row runs that action. Every
 definition is evaluated with hit policy COLLECT (all matching rules run). The evaluator reads the
@@ -268,8 +276,8 @@ generated rules and knows nothing about definitions. A "free" rule is a one-row 
 - **Validated before the first write**, with a translated 400: the field, operator or action type of
   a column exists and belongs to the entity; allowed values only for a `TEXT`/`NUMBER` field with an
   operator that takes a value, and non-empty, non-blank and distinct; a cell refers to a column of
-  its definition, once per row; a condition cell carries a value exactly when its operator takes one
-  (BR-AUTOMATION-RULES-ENGINE-007, the pure guard `assertAutomationRulesEngineCondition`), a number
+  its definition, once per row; a condition cell carries the operand its operator's `valueKind` asks for and no other
+  (BR-AUTOMATION-RULES-ENGINE-017, the pure guard `assertAutomationRulesEngineCondition`), a number
   for a `NUMBER` field, one of its allowed values, an existing option code for `OPTIONS` or
   `REFERENCE`; an action cell carries every required parameter, no unknown one, and each value
   matches its type (`EMAIL_LIST` a non-empty list of distinct valid addresses, `OPTIONS` and
@@ -334,7 +342,7 @@ const result = await this.evaluator.evaluate(entityType, item, options);
   `isMatched`, its `conditions[]` (`outcome`: `held` | `not-held` | `error`, the `fact`) and its
   `actions[]` (`status`: `succeeded` | `failed`, `output`, `error`). Error codes:
   `FIELD_NOT_REGISTERED`, `OPERATOR_NOT_REGISTERED`, `ACTION_TYPE_NOT_REGISTERED`,
-  `FACT_RESOLUTION_FAILED`, `ACTION_FAILED`.
+  `FACT_RESOLUTION_FAILED`, `LINE_FACT_NOT_A_LIST`, `ACTION_FAILED`.
 - **The engine persists nothing.** If the consumer needs a trace, the consumer logs the returned result.
 - Every call runs the actions of every matching rule again; making an action idempotent is the
   action's concern.
@@ -365,7 +373,13 @@ const result = await this.evaluator.evaluate(entityType, item, options);
 - A resolver that throws marks its conditions as `error` and their rules do not match.
 - Operators: a fact exists when it is not null, undefined, an empty string or an empty array;
   `EQUALS` compares the text form of a string, number or boolean exactly (no trimming, no case
-  folding); `NOT_EQUALS` holds exactly when `EQUALS` does not.
+  folding); `NOT_EQUALS` holds exactly when `EQUALS` does not; `IN` holds when the text form of the
+  fact is one of the condition's `values`, `NOT_IN` when it is not.
+- Line fields: the operator is evaluated per position and the condition holds when at least one
+  position satisfies it. Each condition finds its own position (two conditions on the same field
+  need not hold on the same one). No positions never holds, whatever the operator. A `null` inside
+  the list is one position with no value. A line resolver that returns something other than a list
+  marks the condition `error` with `LINE_FACT_NOT_A_LIST`.
 
 ### Failure isolation and unregistered codes
 

@@ -31,13 +31,19 @@ it.
 
 ### Requirement: Pluggable operators
 
-The engine SHALL evaluate every condition through an operator registry. It SHALL register the four
-PRD operators through the same registration path any consumer uses: `EXISTS` and `NOT_EXISTS`
-(take no value) and `EQUALS` and `NOT_EQUALS` (take a value). A fact exists when it is neither
-null, undefined, an empty string nor an empty array. `EQUALS` holds when the fact is a string,
-number or boolean whose text form equals the condition value exactly; any other fact never equals.
-`NOT_EQUALS` holds exactly when `EQUALS` does not. Registering a new operator SHALL make it
-available to conditions with no change to the evaluator.
+The engine SHALL evaluate every condition through an operator registry. Every operator SHALL declare
+a `valueKind`: `NONE` (the condition carries no value), `SINGLE` (it carries one `value`) or `LIST`
+(it carries a list `values`). It SHALL register its built-in operators through the same registration
+path any consumer uses: `EXISTS` and `NOT_EXISTS` (`NONE`), `EQUALS` and `NOT_EQUALS` (`SINGLE`), and
+`IN` and `NOT_IN` (`LIST`). A fact exists when it is neither null, undefined, an empty string nor an
+empty array. `EQUALS` holds when the fact is a string, number or boolean whose text form equals the
+condition value exactly; any other fact never equals. `NOT_EQUALS` holds exactly when `EQUALS` does
+not. `IN` holds when the fact is a string, number or boolean whose text form equals exactly one
+element of the condition's list, with the same text comparison as `EQUALS` (no trimming, no case
+folding); a non-scalar fact never equals an element. `NOT_IN` holds exactly when `IN` does not. The
+four scalar operators keep their previous semantics, and `IN` and `NOT_IN` work on a scalar field
+and, position by position, on a line field (see "Line fields are evaluated per position").
+Registering a new operator SHALL make it available to conditions with no change to the evaluator.
 
 #### Scenario: Existence of a field
 
@@ -56,6 +62,29 @@ available to conditions with no change to the evaluator.
 - **WHEN** a condition `CHANNEL NOT_EQUALS "5"` is evaluated for an item with no channel
 - **THEN** the condition holds
 
+#### Scenario: IN on a header field
+
+- **WHEN** a condition `CODE IN ["A-1", "B-2"]` is evaluated for an item whose code is `A-1`
+- **THEN** the condition holds
+- **AND** `CODE NOT_IN ["A-1", "B-2"]` does not hold for the same item
+
+#### Scenario: IN compares exact text
+
+- **WHEN** a condition `CODE IN ["a-1"]` is evaluated for an item whose code is `A-1`
+- **THEN** the condition does not hold
+- **AND** `CODE NOT_IN ["a-1"]` holds
+
+#### Scenario: A missing fact is not in the list
+
+- **WHEN** a condition `CHANNEL NOT_IN ["5"]` is evaluated for an item with no channel
+- **THEN** the condition holds
+
+#### Scenario: Built-in operators declare their value kind
+
+- **WHEN** the operator catalog is read after boot
+- **THEN** `EXISTS` and `NOT_EXISTS` read `NONE`, `EQUALS` and `NOT_EQUALS` read `SINGLE`, and `IN`
+  and `NOT_IN` read `LIST`
+
 #### Scenario: A new operator needs no evaluator change
 
 - **WHEN** a test registers an operator `STARTS_WITH` and a rule uses it
@@ -64,11 +93,13 @@ available to conditions with no change to the evaluator.
 ### Requirement: Conditions and actions stay inside their rule's entity
 
 A condition's field SHALL belong to the entity of the condition's rule, and an action's action type
-SHALL belong to the entity of the action's rule. A condition SHALL carry a value when its operator
-takes one and SHALL carry none when it does not. These guards SHALL be enforced when a decision
-table is saved, on its columns and cells, so every generated condition and action satisfies them
-(implements BR-AUTOMATION-RULES-ENGINE-007). A save breaking any of them SHALL be rejected with a
-translated error before any write.
+SHALL belong to the entity of the action's rule. A condition SHALL carry exactly what its operator's
+`valueKind` asks for: a `value` when it is `SINGLE`, a list `values` when it is `LIST`, and neither
+when it is `NONE`; any other combination (a missing one, a superfluous one, or both) is invalid
+(implements BR-AUTOMATION-RULES-ENGINE-017). These guards SHALL be enforced when a decision table is
+saved, on its columns and cells, so every generated condition and action satisfies them (implements
+BR-AUTOMATION-RULES-ENGINE-007). A save breaking any of them SHALL be rejected with a translated
+error before any write.
 
 #### Scenario: Field of another entity rejected
 
@@ -84,6 +115,21 @@ translated error before any write.
 #### Scenario: Superfluous value rejected
 
 - **WHEN** a row fills the cell of a column `CHANNEL EXISTS` with value `x`
+- **THEN** the save is rejected with a translated error
+
+#### Scenario: Value on a LIST operator rejected
+
+- **WHEN** a row fills the cell of a column `CODE IN` with `value` `A-1` instead of `values`
+- **THEN** the save is rejected with a translated error
+
+#### Scenario: Values on a SINGLE operator rejected
+
+- **WHEN** a row fills the cell of a column `CODE EQUALS` with `values` `["A-1"]`
+- **THEN** the save is rejected with a translated error
+
+#### Scenario: Empty values rejected
+
+- **WHEN** a row fills the cell of a column `CODE IN` with an empty `values` list
 - **THEN** the save is rejected with a translated error
 
 #### Scenario: Action type of another entity rejected
@@ -176,7 +222,8 @@ error, and the rules owning those conditions SHALL not match.
 
 `evaluate` SHALL return, for the entity and the item, one result per evaluated rule in the order
 the rules ran, with the rule's id, name, priority and whether it matched; one result per condition with its
-field code, operator code, value, the resolved fact and its outcome (held, not held, error); and,
+field code, operator code, value or values (by the operator's `valueKind`), the resolved fact (for a
+line field, the list of its positions) and its outcome (held, not held, error); and,
 for a matching rule, one result per action with its action type code, parameters, status
 (succeeded or failed) and either the action's output or the error. The engine SHALL NOT persist
 this result; logging it is the consumer's responsibility.
@@ -186,6 +233,12 @@ this result; logging it is the consumer's responsibility.
 - **WHEN** an item matches one rule with two actions that both succeed
 - **THEN** the result lists that rule as matched with both actions succeeded and their outputs
 - **AND** lists every other active rule of the entity as not matched with no actions
+
+#### Scenario: Result of a list condition carries its values
+
+- **WHEN** a condition `LOCATOR IN ["A", "B"]` on a line field is evaluated
+- **THEN** its result carries the values `["A", "B"]`, the list of positions as the fact, and the
+  outcome
 
 ### Requirement: A failing action does not stop the others
 
@@ -266,14 +319,15 @@ evaluation SHALL each start from the state the previous one left.
 
 ### Requirement: Typed vocabulary
 
-Every field declaration SHALL carry a value type: `TEXT`, `NUMBER`, `OPTIONS` or `REFERENCE`.
-Every action declaration MAY carry parameters, each with a code unique within the action, a label,
-a type (`TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE` or `EMAIL_LIST`) and a required flag. A field or
-parameter of type `OPTIONS` or `REFERENCE` SHALL declare an options resolver that returns
-`{ code, label }` pairs for a search text or for a list of codes; any other type SHALL NOT declare
-one. Values and parameters SHALL store codes, never foreign aggregate ids. A declaration that breaks
-any of these SHALL fail the boot naming the entity and the offending entry before any write, through
-the registration port (per HR-BRIDGES-002).
+Every field declaration SHALL carry a value type: `TEXT`, `NUMBER`, `OPTIONS` or `REFERENCE`, and
+MAY carry `isLine` (default `false`; see "Line fields are evaluated per position"). Every action
+declaration MAY carry parameters, each with a code unique within the action, a label, a type (`TEXT`,
+`NUMBER`, `OPTIONS`, `REFERENCE` or `EMAIL_LIST`) and a required flag. A field or parameter of type
+`OPTIONS` or `REFERENCE` SHALL declare an options resolver that returns `{ code, label }` pairs for a
+search text or for a list of codes; any other type SHALL NOT declare one. Values and parameters SHALL
+store codes, never foreign aggregate ids. A declaration that breaks any of these SHALL fail the boot
+naming the entity and the offending entry before any write, through the registration port (per
+HR-BRIDGES-002).
 
 #### Scenario: Typed declaration accepted
 
@@ -281,6 +335,16 @@ the registration port (per HR-BRIDGES-002).
   with the required `NUMBER` parameter `days`
 - **THEN** the boot succeeds and the catalog exposes `STATE` as `OPTIONS` and `HOLD` with its
   parameter `days`
+
+#### Scenario: Line field declaration accepted
+
+- **WHEN** a consumer registers field `LOCATOR` of type `TEXT` with `isLine` true
+- **THEN** the boot succeeds and the catalog exposes `LOCATOR` as a line field
+
+#### Scenario: A field without isLine is not a line field
+
+- **WHEN** a consumer registers field `CODE` of type `TEXT` without `isLine`
+- **THEN** the catalog exposes `CODE` as not a line field
 
 #### Scenario: Missing value type fails the boot
 
@@ -300,16 +364,17 @@ the registration port (per HR-BRIDGES-002).
 ### Requirement: Registration ensures the catalog and syncs code-owned metadata
 
 Registration SHALL record each entity, field, action type and operator in a catalog table, found by
-code and created when missing, on every boot. For an existing field or action type it SHALL rewrite
-the metadata the code owns (the field's value type, the action type's parameters) when it differs
-from the declaration, and SHALL NOT write when it is equal. It SHALL NOT update the label of an
-existing row and SHALL NOT delete any row, so a client-edited label survives a reboot and a code the
-declaration dropped stays in the catalog with its last metadata. Code-owned metadata SHALL be
-read-only for clients. A declaration with an empty or duplicated code, or a consumer action using
-the reserved code `MOVE_TO_STATE`, SHALL fail the boot naming the entity and the offending entry
-before any write. Registering the same `entityType` or the same operator code twice in one process
-SHALL fail the boot. The client SHALL NOT create or delete catalog rows through the API or the admin
-screens; it MAY edit their label.
+code and created when missing, on every boot. For an existing row it SHALL rewrite the metadata the
+code owns (the field's value type and `isLine`, the action type's parameters, the operator's
+`valueKind`) when it differs from the declaration, and SHALL NOT write when it is equal (implements
+BR-AUTOMATION-RULES-ENGINE-011). It SHALL NOT update the label of an existing row and SHALL NOT
+delete any row, so a client-edited label survives a reboot and a code the declaration dropped stays
+in the catalog with its last metadata. Code-owned metadata SHALL be read-only for clients. A
+declaration with an empty or duplicated code, or a consumer action using the reserved code
+`MOVE_TO_STATE`, SHALL fail the boot naming the entity and the offending entry before any write.
+Registering the same `entityType` or the same operator code twice in one process SHALL fail the boot.
+The client SHALL NOT create or delete catalog rows through the API or the admin screens; it MAY edit
+their label.
 
 #### Scenario: Reboot preserves the client's label
 
@@ -321,9 +386,20 @@ screens; it MAY edit their label.
 - **WHEN** a field stored as `TEXT` is declared `OPTIONS` and the application reboots
 - **THEN** the catalog row reads `OPTIONS` and its label is unchanged
 
+#### Scenario: Changed isLine follows the code
+
+- **WHEN** a field stored as not a line field is declared with `isLine` true and the application
+  reboots
+- **THEN** the catalog row reads as a line field and its label is unchanged
+
+#### Scenario: Changed valueKind follows the code
+
+- **WHEN** an operator stored as `SINGLE` is declared `LIST` and the application reboots
+- **THEN** the catalog row reads `LIST` and its label is unchanged
+
 #### Scenario: Unchanged metadata writes nothing
 
-- **WHEN** every declared field and action type already holds the declared metadata
+- **WHEN** every declared field, action type and operator already holds the declared metadata
 - **THEN** registration writes no catalog row
 
 #### Scenario: A field removed from the code stays in the catalog
@@ -333,8 +409,9 @@ screens; it MAY edit their label.
 
 #### Scenario: Client cannot write code-owned metadata
 
-- **WHEN** a client updates a field sending a value type
-- **THEN** the write is rejected and the value type is unchanged
+- **WHEN** a client updates a field sending a value type or `isLine`, or an operator sending a
+  `valueKind`
+- **THEN** the write is rejected and the stored metadata is unchanged
 
 #### Scenario: Client cannot create a catalog row
 
@@ -381,9 +458,9 @@ SHALL require an authenticated account holding the permission to read rules-engi
 ### Requirement: Rules, conditions and actions are read-only through the API
 
 The engine SHALL store rules (entity, name, numeric priority, active flag, definition, definition
-row), conditions (rule, field, operator, value) and actions (rule, action type, parameters as a JSON
-object, execution order) as rows written only by the decision-table operations of the
-`rules-engine-decision-tables` capability. The API SHALL expose reads of rules, conditions and
+row), conditions (rule, field, operator, `value` or list `values`) and actions (rule, action type,
+parameters as a JSON object, execution order) as rows written only by the decision-table operations
+of the `rules-engine-decision-tables` capability. The API SHALL expose reads of rules, conditions and
 actions for debugging and tracing, and SHALL NOT expose any create, update or delete operation on
 them, over GraphQL or REST. The admin frontend SHALL offer no screen for them.
 
@@ -397,3 +474,70 @@ them, over GraphQL or REST. The admin frontend SHALL offer no screen for them.
 - **WHEN** a client with the read permission paginates the rules of an entity with their
   conditions and actions
 - **THEN** it receives them, each rule with its definition and its definition row
+
+#### Scenario: Reading a list condition
+
+- **WHEN** a client reads a condition generated from a `LIST` operator column
+- **THEN** it receives the condition's `values` list
+
+### Requirement: Line fields are evaluated per position
+
+A field declaration MAY set `isLine` (default `false`) to mark a line field: a field whose resolver
+returns one value per position of a list (for example, the lines of an invoice). The engine SHALL
+treat a field as a line field only when its declaration sets `isLine`; it SHALL NOT infer it from a
+fact that happens to be an array. A condition on a line field SHALL hold when AT LEAST ONE position
+satisfies the condition's operator, every operator applying to each position on its own: `EQUALS`
+holds on a position whose text equals the value, `NOT_EQUALS` on a position that differs, `EXISTS` on
+a position that has a value, `NOT_EXISTS` on a position that has none, `IN` and `NOT_IN` as defined
+by "Pluggable operators". Each condition SHALL find its own position: the engine SHALL NOT correlate
+the line conditions of one rule, so two line conditions of a rule MAY hold on different positions.
+A line field with no positions SHALL never hold, for every operator, including `NOT_EQUALS`,
+`NOT_EXISTS` and `NOT_IN`. A rule's conditions keep combining with AND (implements
+BR-AUTOMATION-RULES-ENGINE-002); a line condition is one condition with its own "some position"
+quantifier. A field not declared as a line field SHALL keep the scalar semantics of "Pluggable
+operators", whatever its resolver returns. When the resolver of a line field returns anything other
+than a list (`null` and `undefined` included), the condition's outcome SHALL be an error with the
+code `LINE_FACT_NOT_A_LIST`; the engine SHALL NOT read it as one position or as no positions. A
+`null` inside the list is one position with no value.
+
+#### Scenario: One position outside the list among good ones holds
+
+- **WHEN** a condition `LOCATOR NOT_IN ["A", "B", "C"]` on a line field is evaluated for an item
+  whose positions are `A`, `B` and `Z`
+- **THEN** the condition holds, because position `Z` is outside the list
+
+#### Scenario: Every position inside the list does not hold
+
+- **WHEN** the same condition is evaluated for an item whose positions are `A`, `B` and `C`
+- **THEN** the condition does not hold
+
+#### Scenario: Two line conditions may match on different positions
+
+- **WHEN** a rule has the conditions `LOCATOR EQUALS "A"` and `AMOUNT EQUALS "10"` on line fields,
+  and the item has position 1 with locator `A` and amount `5` and position 2 with locator `B` and
+  amount `10`
+- **THEN** both conditions hold and the rule matches
+
+#### Scenario: A line field with no positions never holds
+
+- **WHEN** the line field `LOCATOR` has an empty list of positions
+- **THEN** `LOCATOR EQUALS "A"`, `LOCATOR NOT_EQUALS "A"`, `LOCATOR EXISTS`, `LOCATOR NOT_EXISTS`,
+  `LOCATOR IN ["A"]` and `LOCATOR NOT_IN ["A"]` all do not hold
+
+#### Scenario: NOT_EXISTS means some position has no value
+
+- **WHEN** `LOCATOR NOT_EXISTS` is evaluated for a line field whose positions are `A` and an empty
+  string
+- **THEN** the condition holds
+
+#### Scenario: An undeclared field returning an array keeps the scalar behavior
+
+- **WHEN** a field not declared as a line field resolves to the array `["A", "B"]`
+- **THEN** `EQUALS "A"` does not hold and `NOT_EQUALS "A"` holds
+
+#### Scenario: A line resolver that does not return a list is an error
+
+- **WHEN** the resolver of the line field `LOCATOR` returns `undefined` (for example, because the
+  positions relation was not loaded)
+- **THEN** the condition's outcome is an error with the code `LINE_FACT_NOT_A_LIST`, and the rule
+  does not match

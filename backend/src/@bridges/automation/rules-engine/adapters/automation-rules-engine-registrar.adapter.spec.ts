@@ -15,13 +15,15 @@ import {
 import {
   AutomationCreateRulesEngineOperatorService,
   AutomationFindRulesEngineOperatorService,
+  AutomationUpdateRulesEngineOperatorByIdService,
 } from '@app/automation/rules-engine-operator/index.js';
 import { AutomationRulesEngineRegistryService } from '@app/automation/shared/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
-import type {
-  AutomationRulesEngineEntityDeclaration,
-  AutomationRulesEngineOperatorDeclaration,
+import {
+  AUTOMATION_RULES_ENGINE_VALUE_KIND,
+  type AutomationRulesEngineEntityDeclaration,
+  type AutomationRulesEngineOperatorDeclaration,
 } from '../ports/index.js';
 import { AutomationRulesEngineRegistrarAdapter } from './automation-rules-engine-registrar.adapter.js';
 
@@ -68,7 +70,7 @@ const operator = (
 ): AutomationRulesEngineOperatorDeclaration => ({
   code: 'STARTS_WITH',
   label: 'Starts with',
-  requiresValue: true,
+  valueKind: AUTOMATION_RULES_ENGINE_VALUE_KIND.SINGLE,
   evaluate: () => true,
   ...overrides,
 });
@@ -88,6 +90,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
   const createOperatorService = { main: vi.fn() };
   const updateFieldService = { main: vi.fn() };
   const updateActionTypeService = { main: vi.fn() };
+  const updateOperatorService = { main: vi.fn() };
   const creates = [
     createEntityService,
     createFieldService,
@@ -95,6 +98,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
     createOperatorService,
     updateFieldService,
     updateActionTypeService,
+    updateOperatorService,
   ];
 
   let adapter: AutomationRulesEngineRegistrarAdapter;
@@ -130,6 +134,10 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
         {
           provide: AutomationUpdateRulesEngineActionTypeByIdService,
           useValue: updateActionTypeService,
+        },
+        {
+          provide: AutomationUpdateRulesEngineOperatorByIdService,
+          useValue: updateOperatorService,
         },
       ],
     }).compile();
@@ -188,6 +196,25 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
           label: 'Fail',
           parameters: null,
         }),
+      ]);
+    });
+
+    it('creates a field with its isLine flag, false when undeclared', async () => {
+      const declared = declaration();
+      declared.fields.push({
+        code: 'LOCATOR',
+        label: 'Locator',
+        valueType: 'TEXT',
+        isLine: true,
+        resolve: () => [],
+      });
+
+      await adapter.registerEntity(declared);
+
+      expect(createFieldService.main.mock.calls.map((c) => [c[0].code, c[0].isLine])).toEqual([
+        ['CODE', false],
+        ['CHANNEL', false],
+        ['LOCATOR', true],
       ]);
     });
 
@@ -260,8 +287,8 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
     it('writes nothing when every row already exists, and never updates a client-edited label', async () => {
       findEntityService.main.mockResolvedValue(existingEntity);
       getFieldsService.main.mockResolvedValue([
-        { id: 'f1', code: 'CODE', label: 'Client label', valueType: 'TEXT' },
-        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT' },
+        { id: 'f1', code: 'CODE', label: 'Client label', valueType: 'TEXT', isLine: false },
+        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT', isLine: false },
       ]);
       getActionTypesService.main.mockResolvedValue([
         { id: 'a1', code: 'FORWARD', label: 'x', parameters: FORWARD_PARAMETERS },
@@ -290,7 +317,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
     it('creates only the codes that are missing, under the existing entity', async () => {
       findEntityService.main.mockResolvedValue(existingEntity);
       getFieldsService.main.mockResolvedValue([
-        { id: 'f1', code: 'CODE', label: 'Code', valueType: 'TEXT' },
+        { id: 'f1', code: 'CODE', label: 'Code', valueType: 'TEXT', isLine: false },
       ]);
       getActionTypesService.main.mockResolvedValue([
         { id: 'a2', code: 'FAIL', label: 'Fail', parameters: null },
@@ -310,8 +337,8 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
     it('keeps in the catalog a code the declaration no longer lists, creating nothing for it', async () => {
       findEntityService.main.mockResolvedValue(existingEntity);
       getFieldsService.main.mockResolvedValue([
-        { id: 'f1', code: 'CODE', label: 'Code', valueType: 'TEXT' },
-        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT' },
+        { id: 'f1', code: 'CODE', label: 'Code', valueType: 'TEXT', isLine: false },
+        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT', isLine: false },
         { id: 'f3', code: 'LEGACY', label: 'Legacy', valueType: 'NUMBER' },
       ]);
       getActionTypesService.main.mockResolvedValue([
@@ -327,8 +354,8 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
 
     describe('code-owned metadata', () => {
       const matchingFields = () => [
-        { id: 'f1', code: 'CODE', label: 'Client label', valueType: 'TEXT' },
-        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT' },
+        { id: 'f1', code: 'CODE', label: 'Client label', valueType: 'TEXT', isLine: false },
+        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT', isLine: false },
       ];
       const matchingActionTypes = () => [
         { id: 'a1', code: 'FORWARD', label: 'Client forward', parameters: FORWARD_PARAMETERS },
@@ -355,6 +382,43 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
         });
         expect(updateActionTypeService.main).not.toHaveBeenCalled();
         expect(createFieldService.main).not.toHaveBeenCalled();
+      });
+
+      it('rewrites only isLine of a field declared as a line field, never its label', async () => {
+        const changed = declaration();
+        changed.fields[1].isLine = true;
+
+        await adapter.registerEntity(changed);
+
+        expect(updateFieldService.main.mock.calls.map((c) => c[0])).toEqual([
+          { id: 'f2', isLine: true },
+        ]);
+      });
+
+      it('rewrites isLine back to false when a stored line field is declared without the flag', async () => {
+        getFieldsService.main.mockResolvedValue([
+          { ...matchingFields()[0], isLine: true },
+          matchingFields()[1],
+        ]);
+
+        await adapter.registerEntity(declaration());
+
+        expect(updateFieldService.main.mock.calls.map((c) => c[0])).toEqual([
+          { id: 'f1', isLine: false },
+        ]);
+      });
+
+      it('writes nothing when a stored line field is declared as a line field again', async () => {
+        getFieldsService.main.mockResolvedValue([
+          { ...matchingFields()[0], isLine: true },
+          matchingFields()[1],
+        ]);
+        const same = declaration();
+        same.fields[0].isLine = true;
+
+        await adapter.registerEntity(same);
+
+        expect(writeCount()).toBe(0);
       });
 
       it('rewrites only the parameters of an action type whose declaration changed, never its label', async () => {
@@ -472,8 +536,8 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
   });
 
   describe('registerOperator', () => {
-    it('ensures the operator row with its requiresValue and fills the registry', async () => {
-      const declared = operator({ requiresValue: false });
+    it('ensures the operator row with its valueKind and fills the registry', async () => {
+      const declared = operator({ valueKind: AUTOMATION_RULES_ENGINE_VALUE_KIND.LIST });
 
       await adapter.registerOperator(declared);
 
@@ -485,19 +549,41 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
         id: expect.any(String),
         code: 'STARTS_WITH',
         label: 'Starts with',
-        requiresValue: false,
+        valueKind: 'LIST',
       });
       expect(registry.findOperator('STARTS_WITH')).toBe(declared);
     });
 
-    it('creates nothing when the row exists, but still fills the registry', async () => {
-      findOperatorService.main.mockResolvedValue({ id: 'o1', code: 'STARTS_WITH' });
+    it('writes nothing when the row exists with the declared valueKind, but still fills the registry', async () => {
+      findOperatorService.main.mockResolvedValue({
+        id: 'o1',
+        code: 'STARTS_WITH',
+        label: 'Client label',
+        valueKind: 'SINGLE',
+      });
       const declared = operator();
 
       await adapter.registerOperator(declared);
 
-      expect(createOperatorService.main).not.toHaveBeenCalled();
+      expect(writeCount()).toBe(0);
       expect(registry.findOperator('STARTS_WITH')).toBe(declared);
+    });
+
+    it('rewrites only the valueKind of an existing operator whose declaration changed, never its label', async () => {
+      findOperatorService.main.mockResolvedValue({
+        id: 'o1',
+        code: 'STARTS_WITH',
+        label: 'Client label',
+        valueKind: 'SINGLE',
+      });
+
+      await adapter.registerOperator(
+        operator({ label: 'Renamed in code', valueKind: AUTOMATION_RULES_ENGINE_VALUE_KIND.LIST }),
+      );
+
+      expect(updateOperatorService.main).toHaveBeenCalledTimes(1);
+      expect(updateOperatorService.main.mock.calls[0][0]).toEqual({ id: 'o1', valueKind: 'LIST' });
+      expect(createOperatorService.main).not.toHaveBeenCalled();
     });
 
     it('rejects an empty code and a second registration of the same code before any write', async () => {

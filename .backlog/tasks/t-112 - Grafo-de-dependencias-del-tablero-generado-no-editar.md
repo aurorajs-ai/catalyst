@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-19 19:01'
+updated_date: '2026-10-19 23:29'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -45,6 +45,7 @@ LISTAS — sin dependencias abiertas
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
   T-293 [In Progress] - Evaluar campos de línea posición a posición y comparar con listas (IN / NOT_IN) en el motor de reglas
+  T-295 [To Do] - Copiar e importar los permisos de un rol por el portapapeles
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse  espera a: T-281
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161

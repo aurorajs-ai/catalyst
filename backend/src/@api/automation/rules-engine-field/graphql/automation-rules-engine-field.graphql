@@ -34,6 +34,10 @@ type AutomationRulesEngineField {
   """
   valueType: AutomationRulesEngineFieldValueTypeEnum!
   """
+  True when the field exposes one value per line of the item (a list of positions) instead of a single value; a condition on it holds when at least one position satisfies it. Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default false exists only so the migration can add the column to rows registered before the flag existed.
+  """
+  isLine: GraphQLBoolean!
+  """
   Timestamp when the field was created. Automatically set by the system. Part of the audit trail.
   """
   createdAt: GraphQLISODateTime

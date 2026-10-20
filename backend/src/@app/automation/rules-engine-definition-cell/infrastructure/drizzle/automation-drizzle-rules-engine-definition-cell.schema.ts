@@ -18,6 +18,7 @@ export const automationRulesEngineDefinitionCellTable = pgTable(
       .notNull()
       .references(() => automationRulesEngineDefinitionColumnTable.id),
     value: varchar('value', { length: 255 }),
+    values: varchar('values', { length: 255 }).array(),
     parameters: jsonb('parameters'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),

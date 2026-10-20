@@ -4,6 +4,7 @@
  */
 import {
   AutomationCreateRulesEngineOperatorInput,
+  AutomationRulesEngineOperatorValueKindEnum,
   AutomationUpdateRulesEngineOperatorByIdInput,
   AutomationUpdateRulesEngineOperatorsInput,
 } from '@api/graphql.js';
@@ -16,15 +17,15 @@ import {
  */
 export type AutomationCreateRulesEngineOperatorPayload =
   AutomationCreateRulesEngineOperatorInput & {
-    requiresValue?: boolean;
+    valueKind?: AutomationRulesEngineOperatorValueKindEnum;
   };
 
 export type AutomationUpdateRulesEngineOperatorByIdPayload =
   AutomationUpdateRulesEngineOperatorByIdInput & {
-    requiresValue?: boolean;
+    valueKind?: AutomationRulesEngineOperatorValueKindEnum;
   };
 
 export type AutomationUpdateRulesEngineOperatorsPayload =
   AutomationUpdateRulesEngineOperatorsInput & {
-    requiresValue?: boolean;
+    valueKind?: AutomationRulesEngineOperatorValueKindEnum;
   };

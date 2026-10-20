@@ -1,9 +1,11 @@
 import {
   AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
+  AUTOMATION_RULES_ENGINE_VALUE_KIND,
   type AutomationRulesEngineEntityDeclaration,
   type AutomationRulesEngineOperatorDeclaration,
   type AutomationRulesEngineOptionsResolver,
   type AutomationRulesEngineParameterType,
+  type AutomationRulesEngineValueKind,
   type AutomationRulesEngineValueType,
 } from '../ports/index.js';
 
@@ -18,6 +20,10 @@ const PARAMETER_TYPES: readonly AutomationRulesEngineParameterType[] = [
   ...VALUE_TYPES,
   'EMAIL_LIST',
 ];
+
+const VALUE_KINDS: readonly AutomationRulesEngineValueKind[] = Object.values(
+  AUTOMATION_RULES_ENGINE_VALUE_KIND,
+);
 
 const TYPES_WITH_OPTIONS: readonly string[] = ['OPTIONS', 'REFERENCE'];
 
@@ -125,5 +131,11 @@ export function assertValidAutomationRulesEngineOperatorDeclaration(
 ): void {
   if (isBlank(declaration.code)) {
     throw new Error('Invalid rules engine operator declaration: the operator code is empty');
+  }
+
+  if (!VALUE_KINDS.includes(declaration.valueKind)) {
+    throw new Error(
+      `Invalid rules engine operator declaration: operator "${declaration.code}" has a missing or unknown valueKind "${declaration.valueKind}"`,
+    );
   }
 }

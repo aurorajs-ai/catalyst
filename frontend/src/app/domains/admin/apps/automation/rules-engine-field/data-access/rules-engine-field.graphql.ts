@@ -34,6 +34,7 @@ export const automationRulesEngineFieldFields: TypedDocumentNode<
     code
     label
     valueType
+    isLine
     createdAt
     updatedAt
   }

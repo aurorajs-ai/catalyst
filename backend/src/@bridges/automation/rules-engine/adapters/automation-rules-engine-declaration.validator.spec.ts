@@ -1,6 +1,8 @@
-import type {
-  AutomationRulesEngineEntityDeclaration,
-  AutomationRulesEngineOperatorDeclaration,
+import {
+  AUTOMATION_RULES_ENGINE_VALUE_KIND,
+  type AutomationRulesEngineEntityDeclaration,
+  type AutomationRulesEngineOperatorDeclaration,
+  type AutomationRulesEngineValueKind,
 } from '../ports/index.js';
 import {
   assertValidAutomationRulesEngineEntityDeclaration,
@@ -35,6 +37,38 @@ describe('assertValidAutomationRulesEngineEntityDeclaration', () => {
     };
 
     expect(() => assertValidAutomationRulesEngineEntityDeclaration(bound)).not.toThrow();
+  });
+
+  it('accepts a line field, with or without options, and a field without isLine', () => {
+    const declaration = validDeclaration();
+    declaration.fields.push(
+      { code: 'LOCATOR', label: 'Locator', valueType: 'TEXT', isLine: true, resolve: () => [] },
+      {
+        code: 'CHANNEL_LINE',
+        label: 'Channel',
+        valueType: 'OPTIONS',
+        isLine: true,
+        options: async () => [],
+        resolve: () => [],
+      },
+    );
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(declaration)).not.toThrow();
+  });
+
+  it('still demands a resolver for an OPTIONS line field', () => {
+    const declaration = validDeclaration();
+    declaration.fields.push({
+      code: 'LOCATOR',
+      label: 'Locator',
+      valueType: 'OPTIONS',
+      isLine: true,
+      resolve: () => [],
+    });
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(declaration)).toThrow(
+      /LOCATOR.*options resolver/,
+    );
   });
 
   it('accepts a declaration with no fields and no actions', () => {
@@ -251,22 +285,45 @@ describe('assertValidAutomationRulesEngineEntityDeclaration, typed vocabulary', 
 });
 
 describe('assertValidAutomationRulesEngineOperatorDeclaration', () => {
-  const operator = (code: string): AutomationRulesEngineOperatorDeclaration => ({
+  // No default: an explicit `undefined` must reach the validator as a missing valueKind.
+  const operator = (
+    code: string,
+    valueKind: unknown,
+  ): AutomationRulesEngineOperatorDeclaration => ({
     code,
     label: 'Starts with',
-    requiresValue: true,
+    valueKind: valueKind as AutomationRulesEngineValueKind,
     evaluate: () => true,
   });
 
   it('accepts a declaration with a code', () => {
     expect(() =>
-      assertValidAutomationRulesEngineOperatorDeclaration(operator('STARTS_WITH')),
+      assertValidAutomationRulesEngineOperatorDeclaration(
+        operator('STARTS_WITH', AUTOMATION_RULES_ENGINE_VALUE_KIND.SINGLE),
+      ),
     ).not.toThrow();
   });
 
   it.each(['', '  '])('rejects an empty operator code (%j)', (code) => {
-    expect(() => assertValidAutomationRulesEngineOperatorDeclaration(operator(code))).toThrow(
-      /operator.*empty/i,
-    );
+    expect(() =>
+      assertValidAutomationRulesEngineOperatorDeclaration(
+        operator(code, AUTOMATION_RULES_ENGINE_VALUE_KIND.SINGLE),
+      ),
+    ).toThrow(/operator.*empty/i);
   });
+
+  it.each(Object.values(AUTOMATION_RULES_ENGINE_VALUE_KIND))('accepts valueKind %s', (kind) => {
+    expect(() =>
+      assertValidAutomationRulesEngineOperatorDeclaration(operator('STARTS_WITH', kind)),
+    ).not.toThrow();
+  });
+
+  it.each([undefined, 'MANY', '', 'single', true])(
+    'rejects a missing or unknown valueKind (%j) naming the operator',
+    (kind) => {
+      expect(() =>
+        assertValidAutomationRulesEngineOperatorDeclaration(operator('STARTS_WITH', kind)),
+      ).toThrow(/STARTS_WITH.*valueKind/);
+    },
+  );
 });

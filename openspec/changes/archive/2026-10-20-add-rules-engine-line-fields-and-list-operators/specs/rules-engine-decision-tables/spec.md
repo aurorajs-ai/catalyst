@@ -1,0 +1,148 @@
+## MODIFIED Requirements
+
+### Requirement: A definition is a decision table of one entity
+
+A definition SHALL belong to exactly one rules-engine entity, fixed at creation, and SHALL have a
+name and a position among the definitions of that entity. It SHALL hold ordered columns of two
+kinds: a condition column (a field and an operator, and, only when the operator takes a value, that
+is its `valueKind` is not `NONE`, and the field's value type is `TEXT` or `NUMBER`, an optional list
+of allowed values) and an action column (an action type). It SHALL hold ordered rows; each row has an
+active flag and at most one cell per column. A condition cell holds what its column's operator takes:
+the `value` compared by a `SINGLE` operator, or the list `values` compared by a `LIST` operator, and
+nothing for a `NONE` operator; an absent condition cell means "any value" and produces no condition.
+An action cell holds the parameters of its column's action type; a present action cell means the row
+runs that action, an absent one means it does not. Every definition SHALL be evaluated with hit
+policy COLLECT (implements BR-AUTOMATION-RULES-ENGINE-001).
+
+#### Scenario: A free rule is a one-row definition
+
+- **WHEN** an administrator saves a definition with one condition column `CODE EQUALS`, one action
+  column `HOLD` and one row with `A-1` and `days = 7`
+- **THEN** exactly one rule exists for the entity, with condition `CODE EQUALS "A-1"` and action
+  `HOLD` with parameters `{ "days": 7 }`
+
+#### Scenario: A list cell holds values
+
+- **WHEN** an administrator saves a definition with one condition column `CODE IN` and a row whose
+  cell holds the values `A-1` and `B-2`
+- **THEN** the row's rule has the condition `CODE IN ["A-1", "B-2"]`
+
+#### Scenario: An empty condition cell matches any value
+
+- **WHEN** a row leaves the cell of column `CHANNEL EQUALS` empty
+- **THEN** its rule has no condition on `CHANNEL`
+
+#### Scenario: An absent list cell matches any value
+
+- **WHEN** a row leaves the cell of column `CODE IN` absent
+- **THEN** its rule has no condition on `CODE`
+
+#### Scenario: The entity of a definition cannot change
+
+- **WHEN** an existing definition is saved with another entity
+- **THEN** the save is rejected with a translated error and nothing changes
+
+### Requirement: Saving a definition generates its rules
+
+Saving a definition SHALL make the persisted rules of that definition equal to its rows: one rule
+per row, created for a new row, updated for an existing row, deleted with its conditions and actions
+for a removed row. Each generated rule SHALL carry the definition's entity, the definition's name,
+the row's active flag, the definition and the row it comes from, one condition per present
+condition cell (field and operator of its column, and the `value` or the `values` of the cell, copied
+as the cell holds them, according to the operator's `valueKind`; implements
+BR-AUTOMATION-RULES-ENGINE-012) and one action per present action cell (action type of its column,
+parameters of the cell, execution order equal to the column's position). Generated rules SHALL be
+evaluated by the unchanged evaluator. Nothing other than the decision-table operations SHALL write
+rules, conditions or actions.
+
+#### Scenario: Editing a row updates its rule
+
+- **WHEN** an administrator changes the `CODE EQUALS` cell of a saved row from `A-1` to `B-2`
+- **THEN** the same rule now has the condition `CODE EQUALS "B-2"` and no condition with `A-1`
+
+#### Scenario: Cell values are copied to the condition
+
+- **WHEN** an administrator saves a row whose `CODE IN` cell holds the values `A-1` and `B-2`
+- **THEN** the generated condition holds the list `["A-1", "B-2"]` in `values` and no `value`
+
+#### Scenario: Editing a list cell updates its condition
+
+- **WHEN** an administrator changes the `CODE IN` cell of a saved row from `A-1`, `B-2` to `C-3`
+- **THEN** the same rule now has the condition `CODE IN ["C-3"]`
+
+#### Scenario: Removing a row removes its rule
+
+- **WHEN** an administrator saves a definition without one of its previous rows
+- **THEN** that row's rule, conditions and actions no longer exist
+
+#### Scenario: Action order follows the columns
+
+- **WHEN** a row has the action cells of columns `FORWARD` (first) and `MOVE_TO_STATE` (second)
+- **THEN** its rule runs `FORWARD` before `MOVE_TO_STATE`
+
+#### Scenario: Inactive row
+
+- **WHEN** a row is saved inactive
+- **THEN** its rule is inactive and an evaluation neither runs nor reports it
+
+### Requirement: Columns and cells are validated before any write
+
+A save SHALL be rejected with a translated error before any write when: a column's field, operator
+or action type does not exist or belongs to another entity; a condition column of an operator that
+takes no value declares allowed values; allowed values are declared for a field of type `OPTIONS`
+or `REFERENCE`, or are empty, blank or duplicated; a cell refers to a column of another definition
+or two cells of a row target the same column; a condition cell does not carry exactly what its
+operator's `valueKind` asks for, that is it lacks the `value` of a `SINGLE` operator, lacks the
+`values` of a `LIST` operator, or carries a `value` or `values` its operator forbids (implements
+BR-AUTOMATION-RULES-ENGINE-007 and BR-AUTOMATION-RULES-ENGINE-017); a `values` list is empty; a
+condition value, or any element of a `values` list, is longer than 255 characters, is not a number
+for a `NUMBER` field, is not one of its column's allowed values, or is not an existing option code for
+an `OPTIONS` or `REFERENCE` field (implements BR-AUTOMATION-RULES-ENGINE-015); an action cell lacks a
+required parameter, carries an unknown parameter, or carries a value that does not match its declared
+type (`NUMBER` a finite number, `TEXT` a string, `EMAIL_LIST` a non-empty list of valid distinct
+email addresses, `OPTIONS` or `REFERENCE` an existing option code).
+
+#### Scenario: Value outside the allowed list
+
+- **WHEN** column `CHANNEL EQUALS` allows `1` and `2` and a row fills it with `3`
+- **THEN** the save is rejected with a translated error naming the column and the value
+
+#### Scenario: Value on a LIST operator rejected
+
+- **WHEN** a row fills the cell of a column `CODE IN` with a `value` instead of `values`
+- **THEN** the save is rejected with a translated error and nothing is persisted
+
+#### Scenario: Empty values list rejected
+
+- **WHEN** a row fills the cell of a column `CODE IN` with an empty `values` list
+- **THEN** the save is rejected with a translated error and nothing is persisted
+
+#### Scenario: One bad element rejected
+
+- **WHEN** column `AMOUNT IN` is of a `NUMBER` field and a row fills it with the values `10` and `abc`
+- **THEN** the save is rejected with a translated error naming the column and the element `abc`
+
+#### Scenario: Element outside the allowed list
+
+- **WHEN** column `CHANNEL IN` allows `1` and `2` and a row fills it with the values `1` and `3`
+- **THEN** the save is rejected with a translated error naming the column and the element `3`
+
+#### Scenario: Element too long
+
+- **WHEN** a row fills the cell of a column `CODE IN` with an element of 256 characters
+- **THEN** the save is rejected with a translated error
+
+#### Scenario: Invalid email
+
+- **WHEN** a `FORWARD` cell carries recipients `1@contoso.com` and `not-an-email`
+- **THEN** the save is rejected with a translated error naming the parameter
+
+#### Scenario: Unknown reference code
+
+- **WHEN** an `ASSOCIATE_PARTNER` cell carries a partner code its resolver does not return
+- **THEN** the save is rejected with a translated error
+
+#### Scenario: Missing required parameter
+
+- **WHEN** a `HOLD` cell carries no `days`
+- **THEN** the save is rejected with a translated error
