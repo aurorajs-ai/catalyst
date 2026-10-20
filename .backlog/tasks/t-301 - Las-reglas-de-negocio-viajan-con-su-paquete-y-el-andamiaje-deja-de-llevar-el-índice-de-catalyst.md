@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-20 15:03'
-updated_date: '2026-10-20 15:15'
+updated_date: '2026-10-20 17:15'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -41,12 +41,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El andamiaje que generan `catalyst new` y `catalyst upgrade` no contiene `cliter/business-rules-index.json` ni `docs/business-rules/INDEX.md`
-- [ ] #2 `catalyst add <paquete>` copia a `cliter/<bc>/business-rules/` los `.md` de reglas de los contextos del paquete
-- [ ] #3 `catalyst add <paquete>` regenera el índice de reglas del proyecto a partir de los `.md` en disco
-- [ ] #4 `catalyst upgrade` no crea, cambia ni borra ficheros de reglas de negocio una vez aplicado el cambio
-- [ ] #5 La adaptación de `tradichem-pp-aurora` queda fuera del alcance: es manual
-- [ ] #6 `catalyst new` genera el índice de reglas del proyecto con `pnpm br:generate` después de `pnpm install`, fuera del commit de `aurora/scaffold`
+- [x] #1 El andamiaje que generan `catalyst new` y `catalyst upgrade` no contiene `cliter/business-rules-index.json` ni `docs/business-rules/INDEX.md`
+- [x] #2 `catalyst add <paquete>` copia a `cliter/<bc>/business-rules/` los `.md` de reglas de los contextos del paquete
+- [x] #3 `catalyst add <paquete>` regenera el índice de reglas del proyecto a partir de los `.md` en disco
+- [x] #4 `catalyst upgrade` no crea, cambia ni borra ficheros de reglas de negocio una vez aplicado el cambio
+- [x] #5 La adaptación de `tradichem-pp-aurora` queda fuera del alcance: es manual
+- [x] #6 `catalyst new` genera el índice de reglas del proyecto con `pnpm br:generate` después de `pnpm install`, fuera del commit de `aurora/scaffold`
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,6 +56,19 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-301):
+- CA1: monorepo.mjs deja de copiar el índice y excluye docs/business-rules/INDEX.md; test monorepo-mirror-artifacts.test.mjs; los dos ficheros borrados del espejo.
+- CA2: complemento templates/backend/business-rules/<bc>/ (iam 4, o-auth 7, production-planning 4, reporting 3, tools 1) sin secciones Implementa; installPackageBusinessRules copia members ?? [packageFolder]; tests business-rules-sidecar*.test.mjs, package-business-rules.test.ts y commands/add/index.test.ts.
+- CA3: regenerateBusinessRulesIndex en la raíz tras las dos mitades; prueba real: add identity → 81 reglas, todas de iam/o-auth/tools; br:validate 0 avisos.
+- CA4: renderScaffold no lee templates/backend/business-rules y el espejo ya no tiene índice; upgrade no toca reglas.
+- CA5: proposal.md deja fuera tradichem-pp-aurora (adaptación manual).
+- CA6: newMonorepo regenera tras pnpm install; prueba real: índice con 0 reglas, fuera de aurora/scaffold; paso nuevo en scaffold-build-check.yml.
+Verificación: conformidad con la spec, judgment-day (2 jueces + re-juicio, APPROVED) y /code-review high; test:packager 363/363; cli:test 4847 en verde; espejo sin cambios.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
