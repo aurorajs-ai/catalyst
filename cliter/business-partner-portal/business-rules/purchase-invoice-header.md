@@ -3377,3 +3377,278 @@ guardado manual ──► identificación ─► negocio (sin paso 2, sin compro
 - **BR-AUTOMATION-STATE-MACHINE-007** — todo cambio de estado de una acción de negocio pasa por el puerto de transición.
 - **BR-AUTOMATION-RULES-ENGINE-025** — un valor de condición sobre un campo `BOOLEAN` solo puede ser `true` o `false`.
 - **BR-AUTOMATION-RULES-ENGINE-026** — un campo `BOOLEAN` solo admite los operadores que lo declaran (`EQUALS`, `NOT_EQUALS`).
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-035 — Una factura que entra en un estado de categoría `READY_TO_SEND` se encola para su envío, una factura por llamada, y el envío solo se hace mientras la factura sigue en esa categoría, de modo que repetir el job no la envía dos veces
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | openspec/changes/archive/2026-10-21-send-purchase-invoices-to-acme-btp/proposal.md (Backlog T-159) |
+| Trigger en | business-partner-portal/purchase-invoice-header (entrada en cualquier estado de categoría `READY_TO_SEND`, desde cualquier movimiento: pipeline, liberación de retención, motor de reglas, transición manual) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (cola `business-partner-portal-purchase-invoice-send`; la factura solo cambia de estado si el envío se confirma, BR-BPP-PURCHASE-INVOICE-HEADER-036) |
+
+### Enunciado
+
+Tras confirmarse la transacción que mueve la factura a un estado cuya categoría es `READY_TO_SEND` (la categoría, no un código de estado, porque un cliente puede configurar varios), el servicio de estado encola un único trabajo de envío cuyo contenido es solo el id de la factura. Cada trabajo envía una factura en una llamada al adaptador, y en cada intento comprueba que el estado guardado siga siendo de categoría `READY_TO_SEND` y reconstruye la instantánea desde datos guardados; si la factura ya no está en esa categoría, termina sin llamar al adaptador y sin escribir nada. El `jobId` es `send-<invoiceId>`: encolar de nuevo mientras el trabajo está vivo se absorbe, y un trabajo terminado (`completed` o `failed`) de una entrada anterior se elimina antes de añadir, para que el reintento manual desde `SEND_ERROR` no lo ignore.
+
+### Diagrama de cascada
+
+```
+entrada en estado de categoría READY_TO_SEND (tras confirmar la transacción del movimiento)
+  │
+  ▼
+servicio de estado: ¿categoría READY_TO_SEND?  ── no ──► no encola
+  │ sí
+  ▼
+productor: jobId `send-<id>`; si existe uno terminado, se elimina; si está vivo, se absorbe
+  │
+  ▼
+trabajo (cada intento): ¿estado guardado de categoría READY_TO_SEND?  ── no ──► termina sin llamar ni escribir
+  │ sí
+  ▼
+instantánea reconstruida ─► un único `send()` al puerto ─► BR-BPP-PURCHASE-INVOICE-HEADER-036 (éxito) / -037 (fallo)
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | La factura entra en `READY_TO_SEND` (estado sembrado) | Tras confirmar la transacción, se encola un trabajo `{ invoiceId }` con `jobId` `send-<id>` |
+| 2 | La factura entra en un estado configurado por el cliente cuya categoría es `READY_TO_SEND` | Se encola igual: el disparador es la categoría |
+| 3 | La factura entra en `EXTRACTED`, `IN_REVIEW`, `HELD`, `SENT_TO_SAP`, `SEND_ERROR` o `EXTENSION_IN_PROGRESS` | No se encola ningún envío |
+| 4 | La factura entra en `READY_TO_SEND` sin sociedad (`legalEntityId` nulo) | Se encola igual; el envío falla de forma visible (BR-BPP-PURCHASE-INVOICE-HEADER-037) |
+| 5 | Se encola dos veces mientras el trabajo está `waiting`, `active`, `delayed`, `waiting-children` o `prioritized` | El segundo encolado se absorbe: el adaptador se llama una vez |
+| 6 | Existe un trabajo con ese `jobId` ya `completed` o `failed` (entrada anterior terminada) | Se elimina antes de añadir; el nuevo trabajo se ejecuta aunque el anterior siga retenido |
+| 7 | El trabajo corre y el estado guardado ya no es de categoría `READY_TO_SEND` (`REVIEW`, `SENT`, `ERROR`, `ARCHIVED`, `WAITING`) | No llama al adaptador, no escribe, no mueve y no emite el evento |
+| 8 | Un trabajo se repite tras un envío confirmado (la factura está en `SENT_TO_SAP`) | No llama al adaptador; `externalId` y la traza no cambian |
+| 9 | Cada intento | Reconstruye la instantánea desde datos guardados: un reintento tras un reinicio envía lo que hay guardado ahora |
+| 10 | El encolado falla (cola no disponible) | El productor no lanza: traza `SEND_FAILED` de tipo `ENQUEUE` y la factura pasa a `SEND_ERROR` (BR-BPP-PURCHASE-INVOICE-HEADER-037) |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.ts:66` — entrar en un estado de categoría `READY_TO_SEND` encola el envío (`:69`), tras confirmar la transacción del movimiento y antes de comprobar la sociedad
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.ts:119` — `main()` llama al servicio de estado después de la transacción
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.ts:53` — `enqueue()`: `jobId` `send-<id>` (`:54`), elimina un trabajo terminado (`:57-61`), contenido solo `{ invoiceId }` (`:63-67`)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.ts:75` — `process()`: omite la factura que ya no es de categoría `READY_TO_SEND` (`:79`), un único `send` por intento (`:84`); `:204` `isReady()` lee la categoría del estado guardado
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.ts:167` — `sendOnce()`: reconstruye la instantánea y llama al puerto
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-job.types.ts:5` — el contenido del trabajo: solo `invoiceId`
+- `backend/src/@config/bullmq/business-partner-portal-queue.constants.ts` — cola `business-partner-portal-purchase-invoice-send` con su retención
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.spec.ts:'enqueues the send with the invoice id when %s (category %s) is entered'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.spec.ts:'enqueues no send when %s (category %s) is entered'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.spec.ts:'enqueues even when the invoice has no legal entity: the send job rejects it visibly'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.spec.ts:'enqueues one job carrying only the invoice id, under a job id derived from the invoice alone'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.spec.ts:'uses the same job id on every call, so BullMQ absorbs a second enqueue while one job is live'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.spec.ts:'gives different invoices different job ids and never puts a colon in one: BullMQ forbids it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.spec.ts:'is removed before adding when it is %s: it belongs to an entry that already ended'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.spec.ts:'is left alone when it is %s: it is the live job of this invoice'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'in %s it calls no port, writes nothing, moves nothing and emits nothing'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'reads the category of the stored state, not a state code'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'sends the snapshot of the invoice once'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.idempotency.spec.ts:'two enqueues of the same invoice before the job runs call the port exactly once'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.idempotency.spec.ts:'a job that runs again after the invoice reached SENT_TO_SAP calls nothing and leaves externalId and the trace unchanged'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.idempotency.spec.ts:'a new entry after an ended one is not swallowed by the retained job: it sends again'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-036** — qué ocurre cuando el envío se confirma.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-037** — qué ocurre cuando el envío falla, incluido el fallo de encolado.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-031** — comparte el servicio de estado: entrar en `EXTENSION_IN_PROGRESS` encola el paso 2 con el mismo patrón de encolado tras confirmar.
+- **BR-AUTOMATION-STATE-MACHINE-007** — todo movimiento pasa por el puerto de transición.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-036 — Un envío confirmado guarda el id del acuse en `externalId` y en la traza, pasa la factura a `SENT_TO_SAP` en una sola transacción y, tras confirmarla, emite el evento de envío confirmado
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | openspec/changes/archive/2026-10-21-send-purchase-invoices-to-acme-btp/proposal.md (Backlog T-159) |
+| Trigger en | business-partner-portal/purchase-invoice-header (el puerto de envío devuelve un acuse) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`externalId`, `stateId`: `READY_TO_SEND` → `SENT_TO_SAP`); business-partner-portal/purchase-invoice-trace (`SENT_TO_ERP`); evento `businessPartnerPortal.purchaseInvoiceHeader.sentToErp` |
+
+### Enunciado
+
+Un envío está confirmado cuando el puerto devuelve un acuse con el id externo (para el adaptador de ACME: un HTTP 200 sin mensaje `E` y con un id no vacío en `content[0]`). Entonces, en una sola transacción, se escribe ese id en `externalId` de la factura, se escribe una traza `SENT_TO_ERP` cuyo detalle guarda el id (y los mensajes no `E`, si los hay) y la factura pasa a `SENT_TO_SAP` por la arista automática; si cualquiera de las escrituras falla, el movimiento se revierte y la factura sigue lista. Tras confirmarse la transacción, el trabajo emite el evento `businessPartnerPortal.purchaseInvoiceHeader.sentToErp` con el id de la factura, el de su sociedad y el id del acuse; el evento no se emite si el envío falla, si el trabajo se omite o si la transacción se revierte. Un reintento tras un acuse confirmado cuya escritura falló es seguro porque el sistema destino responde a una repetición con el mismo id.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | El puerto devuelve un acuse sin mensajes | `externalId` = id del acuse, traza `SENT_TO_ERP` con `{ externalId }` y factura en `SENT_TO_SAP`, todo en una transacción; después se emite el evento |
+| 2 | El acuse trae mensajes no `E` (`S`, `I`, `W`) | El envío se confirma y la traza `SENT_TO_ERP` conserva `messages` |
+| 3 | El acuse no trae mensajes (lista ausente o vacía) | La traza no lleva la clave `messages` |
+| 4 | Orden de las operaciones | El movimiento a `SENT_TO_SAP` se pide después de la llamada al puerto, nunca antes |
+| 5 | Falla la escritura de `externalId`, la de la traza o el movimiento | La transacción se revierte y la factura sigue lista; el error sube como inesperado y BullMQ reintenta (BR-BPP-PURCHASE-INVOICE-HEADER-037) |
+| 6 | Reintento tras una llamada ya confirmada | El puerto vuelve a llamarse y devuelve el mismo id; es seguro porque el sistema destino clasifica la factura por referencia, proveedor y año |
+| 7 | Factura liberada con «forzar duplicada» y el sistema destino devuelve el id de la que ya tenía | El envío se confirma con ese id, de modo que dos facturas del portal pueden compartir `externalId` |
+| 8 | Adaptador vacío (instalación sin ERP) | Envío simulado sin llamada de red con un id único; recorre el mismo flujo completo: `externalId`, traza, `SENT_TO_SAP` y evento |
+| 9 | Fallo del envío, trabajo omitido o transacción revertida | No se emite el evento |
+| 10 | La factura ya está en `SENT_TO_SAP` | La categoría `SENT` bloquea su edición |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.ts:84-107` — `process()`: llama al puerto y, tras la llamada, mueve a `SENT_TO_SAP` escribiendo `externalId` (`:89`) y la traza `SENT_TO_ERP` (`:94`) dentro de la transacción del movimiento
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.ts:109` — emite el evento después de que `moveTo` confirme
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.ts:91-115` — la transacción del movimiento: arista, `stateId` y lo que escribe `inTransaction` se confirman o se revierten juntos
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.ts:125` — `moveTo()` automático por código de estado
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.ts:188` — arista automática `READY_TO_SEND` → `SENT_TO_SAP`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-sent.event.ts:6` — nombre y forma del evento
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-sender-empty.service.ts:15` — adaptador vacío: acuse con `uuid()`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-assert-purchase-invoice-header-is-editable.function.ts:5` — las categorías `SENT` y `ARCHIVED` bloquean la edición
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.ts:92` — `readAnswer()`: confirma con id no vacío y sin mensaje `E`
+- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.ts:46` — `send()`: devuelve `externalId` y los mensajes no `E`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'moves the invoice to SENT_TO_SAP after the call, never before'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'writes the acknowledgement in externalId through an id-scoped update inside the transaction of the move'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'writes the SENT_TO_ERP trace with the id inside the same transaction'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'keeps the non-error messages of the acknowledgement in the trace'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'emits the sent event with invoice, legal entity and acknowledgement, only after the move committed'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'rethrows an unexpected error as it is: the retry calls the port again and gets the same acknowledgement'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-sender-empty.service.spec.ts:'acknowledges with a uuid external id'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-sender-empty.service.spec.ts:'returns a different acknowledgement on every call, even for the same invoice'`
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'returns the BTP id when lstMessage is %s'`
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'returns the non-error messages, S, I and W, with the id'`
+- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.spec.ts:'returns the BTP id as the acknowledgement'`
+- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.spec.ts:'keeps the non-error messages of BTP in the acknowledgement'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.idempotency.spec.ts:'a job that runs again after the invoice reached SENT_TO_SAP calls nothing and leaves externalId and the trace unchanged'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-035** — qué dispara el trabajo y por qué no se repite el envío.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-037** — el camino de fallo del mismo trabajo.
+- **BR-AUTOMATION-STATE-MACHINE-007** — todo cambio de estado pasa por el puerto de transición.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-037 — Un fallo de transporte se reintenta en el job con espera exponencial; un rechazo (mensaje `E`, respuesta sin id o 4xx) o los intentos agotados llevan la factura a `SEND_ERROR` con el detalle en la traza y el aviso `SAP_SEND_ERROR`, y solo el reintento manual la devuelve a `READY_TO_SEND`
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | openspec/changes/archive/2026-10-21-send-purchase-invoices-to-acme-btp/proposal.md (Backlog T-159) |
+| Trigger en | business-partner-portal/purchase-invoice-header (un intento del trabajo de envío falla, o el encolado falla) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`: `READY_TO_SEND` → `SEND_ERROR`, y de vuelta a `READY_TO_SEND` solo por la transición manual); business-partner-portal/purchase-invoice-trace (`SEND_FAILED`); business-partner-portal/legal-entity-contact (aviso `SAP_SEND_ERROR` a los contactos suscritos de la sociedad) |
+
+### Enunciado
+
+El puerto de envío clasifica cada fallo: `TRANSPORT` (red, tiempo de espera, fallo del token, un HTTP 401 del endpoint de facturas o un 5xx) es reintentable, y `REJECTED` (un mensaje `E`, una respuesta 200 sin id, cualquier otro 4xx, o una factura sin los datos clave del envío) no lo es. Un fallo reintentable, o un error inesperado (por ejemplo, de base de datos), se relanza y BullMQ lo reintenta con espera exponencial, con el número de intentos y la espera base leídos de `BPP_PURCHASE_INVOICE_SEND_MAX_ATTEMPTS` y `BPP_PURCHASE_INVOICE_SEND_BACKOFF_MS` (por defecto 5 y 2000 ms); un fallo no reintentable se relanza como `UnrecoverableError` y falla de inmediato. Solo un rechazo o los intentos agotados llevan la factura a `SEND_ERROR`, y solo si sigue en una categoría `READY_TO_SEND`: una única transacción escribe la traza `SEND_FAILED` (con el tipo de fallo, el estado HTTP si lo hay y los mensajes) y mueve la factura. Tras confirmarse, entrar en `SEND_ERROR` envía el aviso `SAP_SEND_ERROR` a los contactos suscritos de la sociedad (ninguno si la factura no tiene sociedad). Si el encolado falla, el productor hace lo mismo con un detalle de tipo `ENQUEUE`. La factura sale de `SEND_ERROR` solo por la transición manual a `READY_TO_SEND`, cuya reentrada encola un trabajo nuevo; el portal no ejecuta ningún barrido periódico.
+
+### Diagrama de cascada
+
+```
+intento del trabajo
+  │
+  ▼
+¿falla?
+  ├─ no ──► BR-BPP-PURCHASE-INVOICE-HEADER-036
+  │
+  ▼ sí
+¿fallo no reintentable (REJECTED / datos clave ausentes)?
+  ├─ sí ──► UnrecoverableError ─────────────────────────┐
+  └─ no (TRANSPORT o error inesperado) ─► BullMQ reintenta con espera exponencial
+                                          │ ¿intentos agotados?
+                                          └─ sí ────────┤
+                                                        ▼
+                                  ¿la factura sigue en categoría READY_TO_SEND?  ── no ──► se registra en el log, sin escribir
+                                                        │ sí
+                                                        ▼
+                         UNA transacción: traza SEND_FAILED + READY_TO_SEND ─► SEND_ERROR
+                                                        │ tras confirmar (estado de entrada)
+                                                        ▼
+                         aviso SAP_SEND_ERROR a los contactos suscritos de la sociedad
+                                                        │
+                                                        ▼
+                  transición manual SEND_ERROR ─► READY_TO_SEND ─► BR-BPP-PURCHASE-INVOICE-HEADER-035
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Red caída, tiempo de espera agotado o fallo de red al pedir el token | `TRANSPORT`, reintentable: se relanza y BullMQ reintenta con espera exponencial |
+| 2 | El endpoint del token responde un estado no 2xx, o un 200 sin `access_token` | `TRANSPORT`, y el endpoint de facturas no se llama |
+| 3 | El endpoint de facturas responde 401 o 5xx | `TRANSPORT` con el estado: se reintenta |
+| 4 | El endpoint de facturas responde otro estado no 2xx (400, 403, 404, 422…) | `REJECTED` con el estado: no se reintenta |
+| 5 | Respuesta 200 con algún mensaje de tipo `E` (aunque traiga un id), con el cuerpo ilegible o sin id en `content` | `REJECTED`: no se reintenta; la traza guarda los mensajes |
+| 6 | Factura sin número de factura del proveedor (en blanco cuenta como ausente), sin fecha o sin sociedad | `REJECTED` antes de llamar a nadie: `UnrecoverableError` |
+| 7 | Error inesperado (por ejemplo, base de datos tras una llamada ya confirmada) | Se relanza tal cual: se reintenta, y al agotarse se traza como `TRANSPORT` |
+| 8 | Falla un intento y quedan intentos (fallo reintentable) | No se mueve la factura ni se escribe nada |
+| 9 | Se agotan los intentos | Una transacción: traza `SEND_FAILED` (tipo `TRANSPORT`, estado HTTP si lo hay) y paso a `SEND_ERROR` |
+| 10 | Fallo no reintentable (`UnrecoverableError`) | Paso inmediato a `SEND_ERROR` con tipo, estado HTTP y mensajes del sistema destino en el detalle |
+| 11 | El trabajo falla pero la factura ya no está en categoría `READY_TO_SEND` | No se escribe la traza ni se mueve |
+| 12 | Falla la escritura de la traza o del movimiento a `SEND_ERROR` | Solo se registra en el log (el oyente del worker no lanza); la factura sigue lista |
+| 13 | Entra en `SEND_ERROR` una factura con sociedad | Tras confirmar, se envía `SAP_SEND_ERROR` a los contactos suscritos de la sociedad |
+| 14 | Entra en `SEND_ERROR` una factura sin sociedad | No se envía ningún aviso |
+| 15 | El encolado falla (incluida la consulta del trabajo previo) | El productor no lanza: traza `SEND_FAILED` con `{ kind: 'ENQUEUE', error }` y paso a `SEND_ERROR` en la misma transacción; si esa compensación falla, solo se registra en el log |
+| 16 | Un usuario autorizado mueve la factura de `SEND_ERROR` a `READY_TO_SEND` | La reentrada encola un trabajo nuevo (BR-BPP-PURCHASE-INVOICE-HEADER-035) y la factura se envía de nuevo |
+| 17 | La factura está en `SEND_ERROR` y nadie la mueve | Se queda ahí: la arista automática `SEND_ERROR` → `READY_TO_SEND` sigue declarada pero ningún código la usa |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: la transición manual `SEND_ERROR` → `READY_TO_SEND` no declara roles, así que está cerrada hasta que un administrador los asigne (`state-machine.registration.spec.ts`, «declares no role on any transition: a manual one is fail-closed until an admin assigns roles»). La regla describe el comportamiento con roles ya asignados.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.ts:167` — `sendOnce()`: un fallo no reintentable del puerto se convierte en `UnrecoverableError`; el resto se relanza tal cual
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-unrecoverable.error.ts:9` — `UnrecoverableError` que conserva el fallo original para la traza
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.ts:122` — `onWorkerFailed()`: solo actúa si el error es irrecuperable o se agotaron los intentos (`:133`), comprueba que la factura siga lista (`:141`) y escribe `SEND_FAILED` y el paso a `SEND_ERROR` en una transacción (`:148`); un fallo de escritura se registra en el log (`:160`)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.ts:181` — `failureDetail()`: tipo, estado HTTP, mensajes y error; un error ajeno al envío cuenta como `TRANSPORT`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.ts:75` — datos clave ausentes (`:75`, `:76`) y sociedad ausente (`:79`): `REJECTED` antes de llamar; `:170` `cannotFormKey()`
+- `backend/src/@bridges/business-partner-portal/purchase-invoice-sending/ports/business-partner-portal-purchase-invoice-send.error.ts:38` — `isRetryable` es verdadero solo para `TRANSPORT`
+- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.ts:54` — traduce el fallo del cliente BTP al fallo del puerto conservando tipo, estado y mensajes
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.ts:54` — clasificación: 401 y 5xx son `TRANSPORT` (`:54`), otro no 2xx es `REJECTED` (`:57`); `:77` fallo del token; `:100` mensaje `E`; `:105` respuesta sin id; `:125` red y tiempo de espera
+- `backend/src/@config/bullmq/business-partner-portal-queue.module.ts:99` — intentos y espera exponencial de la cola de envío
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.ts:68` — fallo de encolado: registro y compensación visible; `:76` `failVisibly()`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.ts:77` — entrar en `SEND_ERROR` envía `SAP_SEND_ERROR` si la factura tiene sociedad
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.ts:189-191` — aristas `READY_TO_SEND` → `SEND_ERROR` (automática), `SEND_ERROR` → `READY_TO_SEND` (manual, y la automática declarada sin uso)
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'rethrows a non-retryable failure of the port as an UnrecoverableError that keeps the failure'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'rethrows a non-retryable failure of the snapshot build (missing key data) as an UnrecoverableError, without calling the port'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'rethrows a retryable failure as it is, so BullMQ retries it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'rethrows an unexpected error as it is: the retry calls the port again and gets the same acknowledgement'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'moves nothing and writes nothing itself: the invoice stays ready until onWorkerFailed decides'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'does nothing while attempts remain for a retryable failure'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'moves the invoice to SEND_ERROR with the SEND_FAILED trace in the same transaction when the attempts are exhausted'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'moves to SEND_ERROR at once on an unrecoverable failure, with kind, status and the messages of the target system'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'records an unexpected error of the last attempt as a TRANSPORT failure'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'does not throw when the write fails: it runs inside a worker event listener'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.spec.ts:'does nothing for a job without invoice id'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.spec.ts:'treats a blank supplier invoice number as missing'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.spec.ts:'throws a non-retryable REJECTED failure when the invoice has no legal entity'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.spec.ts:'moves the invoice to SEND_ERROR and writes a SEND_FAILED trace of kind ENQUEUE in the same transaction'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.spec.ts:'also fails visibly when the lookup of the existing job fails'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.spec.ts:'does not throw, even when the compensation fails too: the caller already committed'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-cycle.spec.ts:'a failed send enqueue moves the invoice to SEND_ERROR and writes the SEND_FAILED trace in the move, through the real mover'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.spec.ts:'sends SAP_SEND_ERROR to the legal entity, with the invoice, when SEND_ERROR is entered'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.spec.ts:'sends no SAP_SEND_ERROR notice when the invoice has no legal entity'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.spec.ts:'declares the PRD retry, release, force and supplier-sync edges in the modes the PRD describes'`
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is TRANSPORT for a network error'`
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is TRANSPORT for a timeout'`
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is TRANSPORT, with the status, when the token endpoint answers HTTP %i, and the invoice is never called'`
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is TRANSPORT, with the status, when the invoice endpoint answers HTTP %i'`
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is REJECTED, with the status, when the invoice endpoint answers HTTP %i'`
+- `backend/src/@app/acme/btp/infrastructure/acme-btp.client.spec.ts:'is REJECTED when a 200 body cannot be parsed'`
+- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.spec.ts:'translates a transport failure keeping kind, status and messages, and it stays retryable'`
+- `backend/src/@bridges/acme/purchase-invoice-sending/adapters/acme-purchase-invoice-sender.adapter.spec.ts:'translates a rejection keeping the messages, and it is not retryable'`
+- `backend/src/@config/bullmq/business-partner-portal-queue.module.spec.ts:'reads attempts and the exponential backoff delay from its own variables'`
+- `backend/src/@config/bullmq/business-partner-portal-queue.module.spec.ts:'falls back to 5 attempts and a 2000 ms delay when the variables are absent'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-035** — la reentrada en `READY_TO_SEND` encola un trabajo nuevo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-036** — la rama de éxito del mismo trabajo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-028** — patrón análogo para el paso 2 (agotar intentos, error sin remedio o encolado fallido llevan a un estado de fallo visible).
+- **BR-AUTOMATION-STATE-MACHINE-007** — todo cambio de estado pasa por el puerto de transición.
+
