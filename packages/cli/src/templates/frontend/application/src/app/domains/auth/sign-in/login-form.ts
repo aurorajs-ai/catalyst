@@ -11,7 +11,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGithub, lucideLoader } from '@ng-icons/lucide';
+import { lucideLoader } from '@ng-icons/lucide';
 import { BrnInputOtp } from '@spartan-ng/brain/input-otp';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -129,7 +129,7 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
     BrnInputOtp,
     HlmInputOtpImports,
   ],
-  providers: [provideIcons({ lucideGithub, lucideLoader }), provideTranslocoScope('auth')],
+  providers: [provideIcons({ lucideLoader }), provideTranslocoScope('auth')],
   template: `
     @if (showForm) {
       @switch (step()) {
@@ -211,27 +211,6 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
                     {{ t('auth.signIn.SubmitButton') }}
                   }
                 </button>
-              </hlm-field>
-              <hlm-field-separator>{{ t('auth.signIn.Divider') }}</hlm-field-separator>
-              <hlm-field>
-                <button
-                  type="button"
-                  hlmBtn
-                  variant="outline"
-                >
-                  <ng-icon
-                    name="lucideGithub"
-                    class="text-xl"
-                  />
-                  {{ t('auth.signIn.GithubButton') }}
-                </button>
-                <p
-                  class="text-center"
-                  hlmFieldDescription
-                >
-                  {{ t('auth.signIn.NoAccountPrompt') }}
-                  <a routerLink="/auth/sign-up">{{ t('auth.signIn.SignUpLink') }}</a>
-                </p>
               </hlm-field>
             </hlm-field-group>
           </form>
