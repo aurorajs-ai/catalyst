@@ -3,10 +3,10 @@ id: T-257
 title: >-
   Permitir asunto y cuerpo propios en el reenvío del PDF y repartir por código
   con una regla por código
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-11 08:13'
-updated_date: '2026-10-20 17:32'
+updated_date: '2026-10-20 17:51'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -76,3 +76,12 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #499
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 17:51
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
