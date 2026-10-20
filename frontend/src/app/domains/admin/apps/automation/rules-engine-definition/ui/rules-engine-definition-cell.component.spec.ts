@@ -32,11 +32,30 @@ const catalog: RulesEngineCatalog = {
     { id: 'f-amount', code: 'AMOUNT', label: 'Amount', valueType: ValueType.NUMBER },
     { id: 'f-state', code: 'STATE', label: 'State', valueType: ValueType.OPTIONS },
     { id: 'f-partner', code: 'PARTNER', label: 'Partner', valueType: ValueType.REFERENCE },
+    { id: 'f-urgent', code: 'IS_URGENT', label: 'Is urgent', valueType: ValueType.BOOLEAN },
   ],
   operators: [
-    { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
-    { id: 'o-exists', code: 'EXISTS', label: 'exists', valueKind: ValueKind.NONE },
-    { id: 'o-in', code: 'IN', label: 'is one of', valueKind: ValueKind.LIST },
+    {
+      id: 'o-eq',
+      code: 'EQUALS',
+      label: 'equals',
+      valueKind: ValueKind.SINGLE,
+      valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+    },
+    {
+      id: 'o-exists',
+      code: 'EXISTS',
+      label: 'exists',
+      valueKind: ValueKind.NONE,
+      valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+    },
+    {
+      id: 'o-in',
+      code: 'IN',
+      label: 'is one of',
+      valueKind: ValueKind.LIST,
+      valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+    },
   ],
   actionTypes: [
     {
@@ -373,6 +392,60 @@ describe('RulesEngineDefinitionCell', () => {
       choose(fixture, selectElement(fixture), '');
 
       expect(emitted).toEqual([{ value: 'A-1', values: null, parameters: null }, undefined]);
+    });
+  });
+
+  describe('a boolean condition', () => {
+    const column = condition('f-urgent');
+
+    it('should offer any value, yes and no in a native select', async () => {
+      const { fixture } = await setup({ column });
+
+      expect(inputs(fixture)).toHaveLength(0);
+      expect(optionTexts(selectElement(fixture))).toEqual(['Any value', 'Yes', 'No']);
+      expect(selectElement(fixture).value).toBe('');
+    });
+
+    it('should emit true for yes and false for no', async () => {
+      const { fixture, emitted } = await setup({ column });
+
+      choose(fixture, selectElement(fixture), 'true');
+      choose(fixture, selectElement(fixture), 'false');
+
+      expect(emitted).toEqual([
+        { value: 'true', values: null, parameters: null },
+        { value: 'false', values: null, parameters: null },
+      ]);
+    });
+
+    it('should make the cell absent when any value is chosen', async () => {
+      const { fixture, emitted } = await setup({
+        column,
+        cell: { value: 'true', values: null, parameters: null },
+      });
+
+      choose(fixture, selectElement(fixture), '');
+
+      expect(emitted).toEqual([undefined]);
+    });
+
+    it('should show a stored true as yes and a stored false as no', async () => {
+      const yes = await setup({
+        column,
+        cell: { value: 'true', values: null, parameters: null },
+      });
+
+      expect(yes.fixture.nativeElement.querySelector('select').value).toBe('true');
+      expect(selectElement(yes.fixture).selectedOptions[0].textContent!.trim()).toBe('Yes');
+
+      TestBed.resetTestingModule();
+
+      const no = await setup({
+        column,
+        cell: { value: 'false', values: null, parameters: null },
+      });
+
+      expect(selectElement(no.fixture).selectedOptions[0].textContent!.trim()).toBe('No');
     });
   });
 

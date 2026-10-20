@@ -1,3 +1,4 @@
+import { automationRulesEngineEquals } from '@app/automation/shared/index.js';
 import { BusinessPartnerPortalGetBusinessPartnersLegalEntitiesService } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-partner-portal/business-partner/index.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.js';
@@ -300,7 +301,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       ['TEXT', 'TEXT'],
       ['NUMBER', 'NUMBER'],
       ['DATE', 'TEXT'],
-      ['BOOLEAN', 'TEXT'],
+      ['BOOLEAN', 'BOOLEAN'],
       ['SELECT', 'OPTIONS'],
     ])('maps a %s definition to a %s field', async (type, valueType) => {
       definitionReader.listActiveDefinitions.mockResolvedValue([definition({ type })]);
@@ -340,6 +341,27 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       valueStore.readByKey.mockResolvedValue({ weight: '12.50' });
 
       expect(await (await field('CF_def-1')).resolve(staleItem(), options)).toBe(12.5);
+    });
+
+    it('resolves a stored BOOLEAN so a rule value of true matches, and a missing value matches neither true nor false', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([
+        definition({ key: 'urgent', type: 'BOOLEAN' }),
+      ]);
+      const urgent = await field('CF_def-1');
+
+      valueStore.readByKey.mockResolvedValue({ urgent: true });
+      const fact = await urgent.resolve(staleItem(), options);
+
+      expect(fact).toBe(true);
+      expect(automationRulesEngineEquals(fact, { value: 'true', values: null })).toBe(true);
+      expect(automationRulesEngineEquals(fact, { value: 'false', values: null })).toBe(false);
+
+      valueStore.readByKey.mockResolvedValue({});
+      const missing = await urgent.resolve(staleItem(), options);
+
+      expect(missing).toBeNull();
+      expect(automationRulesEngineEquals(missing, { value: 'true', values: null })).toBe(false);
+      expect(automationRulesEngineEquals(missing, { value: 'false', values: null })).toBe(false);
     });
 
     describe('SELECT', () => {

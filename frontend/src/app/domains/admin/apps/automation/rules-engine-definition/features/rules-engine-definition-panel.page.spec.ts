@@ -380,7 +380,13 @@ describe('RulesEngineDefinitionPanelPage (list)', () => {
     });
 
     it('resolves every element of a list cell in the same call as the single values', async () => {
-      const inOperator = { id: 'o-in', code: 'IN', label: 'is one of', valueKind: ValueKind.LIST };
+      const inOperator = {
+        id: 'o-in',
+        code: 'IN',
+        label: 'is one of',
+        valueKind: ValueKind.LIST,
+        valueTypes: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+      };
       const definition = partnerDefinition();
 
       definition.columns[0].operatorId = 'o-in';
