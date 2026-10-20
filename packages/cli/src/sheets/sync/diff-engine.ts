@@ -70,8 +70,8 @@ const SHEET_BLIND_NESTED_KEYS: Record<string, Set<string>> = {
   // A pivot lives in its own section of the sheet, parsed into `schema.pivots`,
   // never inside the relationship cell — so a sheet-derived relationship cannot
   // carry one, and comparing it would flag every many-to-many forever.
-  // `avoidConstraint` and `traversableInTenantScope` have no column: the YAML owns them.
-  relationship: new Set(['avoidConstraint', 'pivot', 'traversableInTenantScope']),
+  // `avoidConstraint`, `onDelete`, `onUpdate` and `traversableInTenantScope` have no column: the YAML owns them.
+  relationship: new Set(['avoidConstraint', 'onDelete', 'onUpdate', 'pivot', 'traversableInTenantScope']),
 };
 
 function normalizeProperty(property: AuroraProperty): Record<string, unknown> {
