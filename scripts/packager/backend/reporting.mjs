@@ -10,7 +10,13 @@
  * application scaffold, and each package that contributes a cube registers it with `forFeature`.
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyIfExists,
+  copyToCLI,
+  writeBusinessRulesSidecar,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/packages/reporting';
@@ -33,6 +39,7 @@ async function copyReporting() {
 cleanSourceDirectory();
 await copyReporting();
 await copyToCLI(PUBLISH, CLI_DEST);
+writeBusinessRulesSidecar({ boundedContext: 'reporting' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend reporting package published successfully');

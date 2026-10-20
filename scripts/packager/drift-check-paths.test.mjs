@@ -6,10 +6,12 @@
  * `copyMonorepo()` (`scripts/packager/monorepo.mjs`) mirrors far more of the repository root than
  * `backend/**`/`frontend/**`/`package.json`/`pnpm-workspace.yaml`/`scripts/packager/**` (the set the
  * workflow listed before this test existed): `.claude/**`, `.husky/**`, `docs/**`,
- * `cliter/business-rules-index.json`, `CLAUDE.md`, etc. A PR that only edits a skill under
+ * `cliter/harness-rules-index.json`, `CLAUDE.md`, etc. A PR that only edits a skill under
  * `.claude/skills/` desynchronizes the mirror and the gate never even triggers. This test resolves
  * every glob `copyMonorepo()` copies against the workflow's `paths:` list and fails if one is
- * missing, so the two cannot drift apart the way they did before.
+ * missing, so the two cannot drift apart the way they did before. The business-rules sidecar
+ * (`lib/business-rules-sidecar.mjs`) is built from `cliter/*\/business-rules/*.md`, which is not a
+ * `copyMonorepo()` glob, so its own source glob is asserted separately.
  *
  * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`).
  */
@@ -17,6 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { BUSINESS_RULES_SOURCE_GLOB } from './lib/index.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const MONOREPO_PACKAGER_PATH = path.join(REPO_ROOT, 'scripts', 'packager', 'monorepo.mjs');
@@ -44,6 +47,16 @@ function extractWorkflowPaths() {
 
   return [...pathsMatch[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
 }
+
+describe('the drift-check workflow paths: filter covers the business-rules sidecar sources', () => {
+  it('lists BUSINESS_RULES_SOURCE_GLOB, so a PR that changes only a rule file runs the check', () => {
+    assert.ok(
+      extractWorkflowPaths().includes(BUSINESS_RULES_SOURCE_GLOB),
+      `the sidecar is built from ${BUSINESS_RULES_SOURCE_GLOB}, but the workflow's paths: filter ` +
+        'does not list it',
+    );
+  });
+});
 
 describe('the drift-check workflow paths: filter stays in lockstep with copyMonorepo()', () => {
   it('lists every glob copyMonorepo() copies from the repository root', () => {

@@ -1,5 +1,6 @@
 /** Shared utilities for back and front handlers. */
 
+import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import path, { join } from 'node:path';
 
@@ -98,6 +99,25 @@ export function mergeNavigationI18n(fragmentDir: string, frontendDir: string): v
       `${JSON.stringify({ ...dictionary, ...Object.fromEntries(missing) }, null, 2)}\n`,
     );
   }
+}
+
+/**
+ * Regenerates the project's business-rules index (`cliter/business-rules-index.json` and
+ * `docs/business-rules/INDEX.md`) from the rule files on disk. The script lives at the monorepo
+ * root, unlike every other handler step, which works inside `backend/` or `frontend/`: this is the
+ * one place that decides its working directory.
+ */
+export function regenerateBusinessRulesIndex(monorepoRoot: string): void {
+  // Without NODE_OPTIONS: in dev mode it carries the ts-node loader, which breaks the project's tsx.
+  const env = { ...process.env };
+  delete env.NODE_OPTIONS;
+
+  // Only errors reach the terminal: the script's progress output would interleave with the spinner.
+  execFileSync('pnpm', ['br:generate'], {
+    cwd: monorepoRoot,
+    env,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
 }
 
 export function ensureDir(baseDir: string, relativePath: string): void {

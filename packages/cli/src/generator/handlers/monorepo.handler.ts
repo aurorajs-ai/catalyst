@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
 import { getBaseTemplatesDir } from '../engine/template-engine.js';
-import { copyDirRecursive } from './handler-utils.js';
+import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
 
 /**
  * Renders the scaffold (monorepo root, `backend/` and `frontend/` applications) into `dest`.
@@ -38,8 +38,8 @@ export function renderScaffold(templatesDir: string, dest: string): void {
 
 /**
  * Records the rendered scaffold as the merge base of every later `catalyst upgrade`: the commit
- * lands on `aurora/scaffold` and `main` starts from it. Must run before the install and the
- * codegen, so none of their output enters that commit.
+ * lands on `aurora/scaffold` and `main` starts from it. Must run before the install, the
+ * business-rules index generation and the codegen, so none of their output enters that commit.
  */
 export function bootstrapScaffoldRepository(projectDir: string): void {
   const git = (...args: string[]): void => {
@@ -73,13 +73,17 @@ export async function newMonorepo(
 
   execSync('pnpm install', { cwd: appName, env: cleanEnv, stdio: 'inherit' });
 
-  // 4. Copy backend .env file
+  // 4. Generate the project's own business-rules index. It needs `tsx`, which the install provides,
+  // and it lands in the working tree of `main`, outside the scaffold commit
+  regenerateBusinessRulesIndex(appName);
+
+  // 5. Copy backend .env file
   const envSrc = join(templatesDir, 'backend', 'env', '.env');
   if (fs.existsSync(envSrc)) {
     fs.copyFileSync(envSrc, join(appName, 'backend', '.env'));
   }
 
-  // 5. Generate GraphQL types
+  // 6. Generate GraphQL types
   execSync('pnpm --filter aurora-back graphql:types', {
     cwd: appName,
     env: cleanEnv,

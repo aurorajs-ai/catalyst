@@ -21,7 +21,13 @@
  * adds them when the package is selected.
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyIfExists,
+  copyToCLI,
+  writeBusinessRulesSidecar,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/packages/queue-manager';
@@ -99,6 +105,7 @@ cleanSourceDirectory();
 await copyQueueManager();
 await neutralizeSapCoupling();
 await copyToCLI(PUBLISH, CLI_DEST);
+writeBusinessRulesSidecar({ boundedContext: 'queue-manager' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend queue-manager package published successfully');
