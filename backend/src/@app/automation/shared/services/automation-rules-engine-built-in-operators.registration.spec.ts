@@ -62,6 +62,22 @@ describe('AutomationRulesEngineBuiltInOperatorsRegistration', () => {
     });
   });
 
+  it('declares the field value types each operator accepts: BOOLEAN only for EQUALS and NOT_EQUALS', async () => {
+    const operators = await registered();
+    const nonBoolean = ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'];
+
+    expect(
+      Object.fromEntries(Object.entries(operators).map(([code, o]) => [code, o.valueTypes])),
+    ).toEqual({
+      EXISTS: nonBoolean,
+      NOT_EXISTS: nonBoolean,
+      EQUALS: [...nonBoolean, 'BOOLEAN'],
+      NOT_EQUALS: [...nonBoolean, 'BOOLEAN'],
+      IN: nonBoolean,
+      NOT_IN: nonBoolean,
+    });
+  });
+
   it('binds each code to its own comparison, not a neighbour', async () => {
     const operators = await registered();
 

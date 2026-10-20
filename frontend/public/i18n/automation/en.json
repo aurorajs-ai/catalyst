@@ -145,7 +145,8 @@
     "ValueType.NUMBER": "Number",
     "ValueType.OPTIONS": "Options",
     "ValueType.REFERENCE": "Reference",
-    "IsLine": "Line field"
+    "IsLine": "Line field",
+    "ValueType.BOOLEAN": "Boolean"
   },
   "rules-engine-operator": {
     "RowId": "Row ID",
@@ -160,7 +161,13 @@
     "ValueKind": "Value kind",
     "ValueKind.NONE": "No value",
     "ValueKind.SINGLE": "Single value",
-    "ValueKind.LIST": "List of values"
+    "ValueKind.LIST": "List of values",
+    "ValueTypes": "Value types",
+    "ValueTypes.TEXT": "Text",
+    "ValueTypes.NUMBER": "Number",
+    "ValueTypes.OPTIONS": "Options",
+    "ValueTypes.REFERENCE": "Reference",
+    "ValueTypes.BOOLEAN": "Boolean"
   },
   "rules-engine-action-type": {
     "RowId": "Row ID",

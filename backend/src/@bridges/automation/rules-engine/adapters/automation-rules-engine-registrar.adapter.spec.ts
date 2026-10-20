@@ -71,6 +71,7 @@ const operator = (
   code: 'STARTS_WITH',
   label: 'Starts with',
   valueKind: AUTOMATION_RULES_ENGINE_VALUE_KIND.SINGLE,
+  valueTypes: ['TEXT', 'NUMBER'],
   evaluate: () => true,
   ...overrides,
 });
@@ -536,7 +537,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
   });
 
   describe('registerOperator', () => {
-    it('ensures the operator row with its valueKind and fills the registry', async () => {
+    it('ensures the operator row with its valueKind and valueTypes and fills the registry', async () => {
       const declared = operator({ valueKind: AUTOMATION_RULES_ENGINE_VALUE_KIND.LIST });
 
       await adapter.registerOperator(declared);
@@ -550,16 +551,18 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
         code: 'STARTS_WITH',
         label: 'Starts with',
         valueKind: 'LIST',
+        valueTypes: ['TEXT', 'NUMBER'],
       });
       expect(registry.findOperator('STARTS_WITH')).toBe(declared);
     });
 
-    it('writes nothing when the row exists with the declared valueKind, but still fills the registry', async () => {
+    it('writes nothing when the row exists with the declared valueKind and valueTypes, but still fills the registry', async () => {
       findOperatorService.main.mockResolvedValue({
         id: 'o1',
         code: 'STARTS_WITH',
         label: 'Client label',
         valueKind: 'SINGLE',
+        valueTypes: ['TEXT', 'NUMBER'],
       });
       const declared = operator();
 
@@ -575,6 +578,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
         code: 'STARTS_WITH',
         label: 'Client label',
         valueKind: 'SINGLE',
+        valueTypes: ['TEXT', 'NUMBER'],
       });
 
       await adapter.registerOperator(
@@ -584,6 +588,51 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
       expect(updateOperatorService.main).toHaveBeenCalledTimes(1);
       expect(updateOperatorService.main.mock.calls[0][0]).toEqual({ id: 'o1', valueKind: 'LIST' });
       expect(createOperatorService.main).not.toHaveBeenCalled();
+    });
+
+    it('rewrites only the valueTypes of an existing operator whose declaration changed, never its label', async () => {
+      findOperatorService.main.mockResolvedValue({
+        id: 'o1',
+        code: 'STARTS_WITH',
+        label: 'Client label',
+        valueKind: 'SINGLE',
+        valueTypes: ['TEXT', 'NUMBER'],
+      });
+
+      await adapter.registerOperator(
+        operator({ label: 'Renamed in code', valueTypes: ['TEXT', 'NUMBER', 'BOOLEAN'] }),
+      );
+
+      expect(updateOperatorService.main).toHaveBeenCalledTimes(1);
+      expect(updateOperatorService.main.mock.calls[0][0]).toEqual({
+        id: 'o1',
+        valueTypes: ['TEXT', 'NUMBER', 'BOOLEAN'],
+      });
+      expect(createOperatorService.main).not.toHaveBeenCalled();
+    });
+
+    it('rewrites valueKind and valueTypes together when both differ', async () => {
+      findOperatorService.main.mockResolvedValue({
+        id: 'o1',
+        code: 'STARTS_WITH',
+        label: 'Client label',
+        valueKind: 'SINGLE',
+        valueTypes: ['TEXT', 'NUMBER'],
+      });
+
+      await adapter.registerOperator(
+        operator({
+          valueKind: AUTOMATION_RULES_ENGINE_VALUE_KIND.LIST,
+          valueTypes: ['OPTIONS'],
+        }),
+      );
+
+      expect(updateOperatorService.main).toHaveBeenCalledTimes(1);
+      expect(updateOperatorService.main.mock.calls[0][0]).toEqual({
+        id: 'o1',
+        valueKind: 'LIST',
+        valueTypes: ['OPTIONS'],
+      });
     });
 
     it('rejects an empty code and a second registration of the same code before any write', async () => {

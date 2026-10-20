@@ -220,16 +220,17 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     );
 
     const valueKind = declaration.valueKind as AutomationRulesEngineOperatorValueKindEnum;
+    const { valueTypes } = declaration;
 
     if (!existingOperator) {
       await this.createOperatorService.main(
-        { id: uuid(), code: declaration.code, label: declaration.label, valueKind },
+        { id: uuid(), code: declaration.code, label: declaration.label, valueKind, valueTypes },
         handlerMeta,
       );
     } else {
       // HR-PERSISTENCE-001: the label is deliberately absent, so it can never be overwritten.
       const delta = Obj.diffAtomic<Partial<AutomationRulesEngineOperator>>(
-        { valueKind },
+        { valueKind, valueTypes },
         existingOperator,
       );
 

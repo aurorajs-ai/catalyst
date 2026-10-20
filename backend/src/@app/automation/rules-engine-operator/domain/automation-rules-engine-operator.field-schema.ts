@@ -44,6 +44,12 @@ export const AutomationRulesEngineOperatorFieldSchema: FieldSchema[] = [
     readOnly: true,
   },
   {
+    name: 'valueTypes',
+    type: 'array',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

@@ -145,7 +145,8 @@
     "ValueType.NUMBER": "Número",
     "ValueType.OPTIONS": "Opciones",
     "ValueType.REFERENCE": "Referencia",
-    "IsLine": "Campo de línea"
+    "IsLine": "Campo de línea",
+    "ValueType.BOOLEAN": "Booleano"
   },
   "rules-engine-operator": {
     "RowId": "ID de fila",
@@ -160,7 +161,13 @@
     "ValueKind": "Tipo de valor",
     "ValueKind.NONE": "Sin valor",
     "ValueKind.SINGLE": "Un valor",
-    "ValueKind.LIST": "Lista de valores"
+    "ValueKind.LIST": "Lista de valores",
+    "ValueTypes": "Tipos de valor",
+    "ValueTypes.TEXT": "Texto",
+    "ValueTypes.NUMBER": "Número",
+    "ValueTypes.OPTIONS": "Opciones",
+    "ValueTypes.REFERENCE": "Referencia",
+    "ValueTypes.BOOLEAN": "Booleano"
   },
   "rules-engine-action-type": {
     "RowId": "ID de fila",

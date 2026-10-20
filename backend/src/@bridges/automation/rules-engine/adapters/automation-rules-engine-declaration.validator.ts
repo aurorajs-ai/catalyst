@@ -14,10 +14,15 @@ const VALUE_TYPES: readonly AutomationRulesEngineValueType[] = [
   'NUMBER',
   'OPTIONS',
   'REFERENCE',
+  'BOOLEAN',
 ];
 
+// Explicit, not `...VALUE_TYPES`: BOOLEAN is a field type only and must fail as a parameter type.
 const PARAMETER_TYPES: readonly AutomationRulesEngineParameterType[] = [
-  ...VALUE_TYPES,
+  'TEXT',
+  'NUMBER',
+  'OPTIONS',
+  'REFERENCE',
   'EMAIL_LIST',
 ];
 
@@ -126,6 +131,12 @@ export function assertValidAutomationRulesEngineEntityDeclaration(
   }
 }
 
+/**
+ * Validates an operator declaration before the registrar writes anything: a code, a known
+ * `valueKind` and a non-empty `valueTypes` list of known field value types.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-020
+ */
 export function assertValidAutomationRulesEngineOperatorDeclaration(
   declaration: AutomationRulesEngineOperatorDeclaration,
 ): void {
@@ -136,6 +147,18 @@ export function assertValidAutomationRulesEngineOperatorDeclaration(
   if (!VALUE_KINDS.includes(declaration.valueKind)) {
     throw new Error(
       `Invalid rules engine operator declaration: operator "${declaration.code}" has a missing or unknown valueKind "${declaration.valueKind}"`,
+    );
+  }
+
+  const { valueTypes } = declaration;
+
+  if (
+    !Array.isArray(valueTypes) ||
+    valueTypes.length === 0 ||
+    !valueTypes.every((type) => VALUE_TYPES.includes(type))
+  ) {
+    throw new Error(
+      `Invalid rules engine operator declaration: operator "${declaration.code}" has a missing, empty or unknown valueTypes ${JSON.stringify(valueTypes)}`,
     );
   }
 }
