@@ -21,6 +21,9 @@ export class IamCreateRoleHandler {
     private readonly getPermissionsService: IamGetPermissionsService,
   ) {}
 
+  /**
+   * @rule BR-IAM-ROLE-003
+   */
   @EmitEvent('iam.role.created')
   @ApplySchema({ schema: IamRoleFieldSchema, operation: 'create' })
   async main(
@@ -31,9 +34,9 @@ export class IamCreateRoleHandler {
     // #region privilege-escalation guard — on create every permissionIds entry is an addition
     // Also covers `accountIds`: the resulting permission set on create is exactly
     // `permissionIds`, so accountIds cannot grant anything beyond it — assuming `payload.id`
-    // carries no pivot rows left over from an earlier, deleted role. `iam_role_account` and
-    // `iam_permission_role` have no FK, so deleting a role never cleans them up, and this
-    // handler never checks for that leftover state.
+    // carries no pivot rows left over from an earlier, deleted role. `iam_permission_role`
+    // cascades on role delete, but `iam_role_account` has no FK, so deleting a role never
+    // cleans its account links, and this handler never checks for that leftover state.
     const permissionIds = [
       ...new Set((payload.permissionIds ?? []).filter((id): id is string => Boolean(id))),
     ];
@@ -44,10 +47,9 @@ export class IamCreateRoleHandler {
         where: { id: { in: permissionIds } },
       } satisfies QueryStatement);
 
-      // Fail closed: a requested id that resolves to nothing is still written to the pivot
-      // table (no FK on `iam_permission_role`) and becomes a real grant the moment that
-      // permission is seeded later — seed ids are deterministic uuidv5, so this is not a
-      // hypothetical.
+      // Fail closed with the domain 401: the FK on `iam_permission_role` would reject an
+      // unknown id, but the role repository inserts pivot rows in a try/catch that only logs,
+      // so without this guard the caller would get a role with no links and no error.
       if (grantedPermissions.length < permissionIds.length) {
         throw new ConflictException({
           statusCode: 401,

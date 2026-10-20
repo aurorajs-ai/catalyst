@@ -1,5 +1,6 @@
 /** Aurora YAML schema types — wire format for the Sheets sync. */
 
+import type { ReferentialAction } from '../../generator/domain/config.js';
 import type { ExcludedOperationEntry } from '../../generator/domain/excluded-operations.js';
 
 export interface AuroraRelationship {
@@ -8,6 +9,8 @@ export interface AuroraRelationship {
   field?: string;
   key?: string;
   modulePath: string;
+  onDelete?: ReferentialAction;
+  onUpdate?: ReferentialAction;
   pivot?: AuroraPivot;
   singularName?: string;
   traversableInTenantScope?: boolean;

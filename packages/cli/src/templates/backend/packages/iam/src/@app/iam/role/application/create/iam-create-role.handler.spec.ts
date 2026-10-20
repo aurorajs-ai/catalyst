@@ -105,9 +105,9 @@ describe('IamCreateRoleHandler', () => {
   // --- A1: fail closed on a dangling permission id --------------------------------------------
   it('rejects when a permission id does not resolve to any permission, even if the caller holds SUDO-adjacent names', async () => {
     // Only PERMISSION_ID_A resolves; PERMISSION_ID_DANGLING does not — the lookup returns fewer
-    // rows than the distinct requested ids. `iam_permission_role` has no FK on `permission_id`
-    // and seed ids are deterministic uuidv5, so a dangling id today becomes a real grant the
-    // moment that permission is seeded later.
+    // rows than the distinct requested ids. The FK on `iam_permission_role.permission_id` would
+    // reject the row, but the repository swallows that error, so the handler must answer with
+    // the domain 401 itself.
     getPermissionsService.main.mockResolvedValueOnce([{ id: PERMISSION_ID_A, name: 'p1' }]);
 
     const payload = buildPayload({

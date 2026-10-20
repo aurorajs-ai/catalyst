@@ -322,6 +322,30 @@ Reference: `cliter/business-partner-portal/partner-contact.aurora.yaml` declares
 
 ---
 
+## Relationship referential actions: `onDelete` / `onUpdate`
+
+Optional keys inside a property's `relationship` block, on the FK side (`type: id`).
+
+```yaml
+- name: roleId
+  type: id
+  relationship:
+    type: many-to-one
+    avoidConstraint: false
+    onDelete: cascade
+    onUpdate: cascade
+```
+
+- **Values.** `cascade`, `restrict`, `no-action`, `set-null`, `set-default`. The generator maps the
+  kebab-case spelling to Drizzle's (`no-action` becomes `no action`).
+- **Only with `avoidConstraint: false`.** On `avoidConstraint: true` nothing is emitted, since no
+  FK exists. Each key you omit emits nothing and the database default applies.
+- **Never inferred.** The generator does not derive an action from the relationship type, the
+  pivot shape or the target's flags. Declare it on every FK that needs it, identical in both YAML
+  copies of the entity.
+
+---
+
 ## `excludedOperations`: plain and layer-qualified entries
 
 Each item of a module's `excludedOperations` is one of two forms, and both may share a list. Official grammar: `aurora-2.0`.

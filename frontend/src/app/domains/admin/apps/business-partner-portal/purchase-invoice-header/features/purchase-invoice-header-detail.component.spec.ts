@@ -17,12 +17,13 @@ import {
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
 import {
   findByIdQuery,
   previewPurchaseInvoiceHeaderQuery,
   savePurchaseInvoiceHeaderMutation,
+  transitionPurchaseInvoiceHeaderMutation,
 } from '../data-access/purchase-invoice-header.graphql';
 import { PurchaseInvoiceDocumentPanel } from '../ui/purchase-invoice-document-panel.component';
 import PurchaseInvoiceHeaderDetailComponent from './purchase-invoice-header-detail.component';
@@ -423,6 +424,153 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
 
     expect(apollo.mutate).not.toHaveBeenCalled();
     expect(el(fixture, 'save-button')).not.toBeNull();
+  });
+
+  describe('Aprobar y reprocesar', () => {
+    const inReview = (overrides: Partial<BusinessPartnerPortalPurchaseInvoiceHeader> = {}) =>
+      invoice({
+        state: { code: 'IN_REVIEW', name: 'In review', category: { code: 'REVIEW' } },
+        stateHistories: [
+          {
+            id: 'sh-1',
+            isAutomatic: true,
+            createdAt: '2026-09-01T10:00:00.000Z',
+            fromState: null,
+            toState: { id: 's-received', code: 'RECEIVED', name: 'Received', color: 'gray' },
+          },
+          {
+            id: 'sh-2',
+            isAutomatic: true,
+            createdAt: '2026-09-01T10:01:00.000Z',
+            fromState: { id: 's-received', name: 'Received', color: 'gray' },
+            toState: { id: 's-extracted', code: 'EXTRACTED', name: 'Extracted', color: 'blue' },
+          },
+          {
+            id: 'sh-3',
+            isAutomatic: true,
+            createdAt: '2026-09-01T10:02:00.000Z',
+            fromState: { id: 's-extracted', name: 'Extracted', color: 'blue' },
+            toState: { id: 's-review', code: 'IN_REVIEW', name: 'In review', color: 'amber' },
+          },
+        ],
+        ...overrides,
+      } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+
+    const transitioned = (supplierInvoiceNumber: string) =>
+      invoice({
+        supplierInvoiceNumber,
+        state: { code: 'SENT_TO_SAP' },
+      } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+
+    it.each(['EXTRACTED', 'BLOCKED_WITHOUT_SUPPLIER', 'SENT_TO_SAP'])(
+      'is not offered for an invoice in %s',
+      async (code) => {
+        const { fixture } = setup(
+          inReview({ state: { code, category: { code: 'REVIEW' } } } as never),
+        );
+        await settle(fixture);
+
+        expect(el(fixture, 'approve-reprocess-button')).toBeNull();
+      },
+    );
+
+    it('is offered for an invoice in IN_REVIEW in read-only mode, and not while editing', async () => {
+      const { fixture } = setup(inReview());
+      await settle(fixture);
+
+      expect(el(fixture, 'approve-reprocess-button')).not.toBeNull();
+      expect(el(fixture, 'approve-reprocess-button')!.textContent).toContain(
+        'Approve and reprocess',
+      );
+
+      await click(fixture, 'modify-button');
+
+      expect(el(fixture, 'approve-reprocess-button')).toBeNull();
+    });
+
+    it('is not offered when the history holds no EXTRACTED state to go back to', async () => {
+      const { fixture } = setup(inReview({ stateHistories: [] }));
+      await settle(fixture);
+
+      expect(el(fixture, 'approve-reprocess-button')).toBeNull();
+    });
+
+    it('transitions to the EXTRACTED id of the history, disables the button while it runs, then shows the re-read invoice and toasts', async () => {
+      const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
+      const running = new Subject<unknown>();
+      const { fixture, apollo } = setup(
+        inReview(),
+        () => running.asObservable(),
+        transitioned('SI-AFTER-RUN'),
+      );
+      await settle(fixture);
+
+      el(fixture, 'approve-reprocess-button')!.click();
+      await settle(fixture);
+
+      expect(apollo.mutate).toHaveBeenCalledTimes(1);
+      const request = apollo.mutate.mock.calls[0][0] as unknown as {
+        mutation: unknown;
+        variables: { payload: unknown };
+      };
+      expect(request.mutation).toBe(transitionPurchaseInvoiceHeaderMutation);
+      expect(request.variables.payload).toEqual({ id: 'inv-1', toStateId: 's-extracted' });
+      expect((el(fixture, 'approve-reprocess-button') as HTMLButtonElement).disabled).toBe(true);
+      expect(success).not.toHaveBeenCalled();
+
+      running.next({
+        data: { businessPartnerPortalTransitionPurchaseInvoiceHeader: { id: 'inv-1' } },
+      });
+      running.complete();
+      await vi.waitFor(() =>
+        expect(apollo.query.mock.calls.map(([c]) => c)).toContainEqual(
+          expect.objectContaining({ query: findByIdQuery, fetchPolicy: 'network-only' }),
+        ),
+      );
+      await settle(fixture);
+
+      expect(fixture.nativeElement.textContent).toContain('SI-AFTER-RUN');
+      // Re-read invoice is no longer in review: the action is gone.
+      expect(el(fixture, 'approve-reprocess-button')).toBeNull();
+      expect(success).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the invoice the operation returned when the re-read finds nothing', async () => {
+      const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
+      const { fixture } = setup(
+        inReview(),
+        () =>
+          of({
+            data: {
+              businessPartnerPortalTransitionPurchaseInvoiceHeader: transitioned('SI-RETURNED'),
+            },
+          }),
+        null as never,
+      );
+      await settle(fixture);
+
+      await click(fixture, 'approve-reprocess-button');
+      await vi.waitFor(() => expect(success).toHaveBeenCalledTimes(1));
+      await settle(fixture);
+
+      expect(fixture.nativeElement.textContent).toContain('SI-RETURNED');
+    });
+
+    it('keeps the invoice, re-enables the button and does not toast when the transition fails', async () => {
+      const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
+      const { fixture, apollo } = setup(inReview(), () => throwError(() => new Error('403')));
+      await settle(fixture);
+
+      await click(fixture, 'approve-reprocess-button');
+
+      expect(apollo.mutate).toHaveBeenCalledTimes(1);
+      expect(fixture.nativeElement.textContent).toContain('SI-LOADED');
+      expect((el(fixture, 'approve-reprocess-button') as HTMLButtonElement).disabled).toBe(false);
+      expect(success).not.toHaveBeenCalled();
+      expect(
+        apollo.query.mock.calls.some(([c]) => (c as { query: unknown }).query === findByIdQuery),
+      ).toBe(false);
+    });
   });
 
   describe('signed url of the document', () => {
