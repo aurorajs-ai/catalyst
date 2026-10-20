@@ -17,13 +17,16 @@ import {
  */
 export type AutomationCreateRulesEngineFieldPayload = AutomationCreateRulesEngineFieldInput & {
   valueType?: AutomationRulesEngineFieldValueTypeEnum;
+  isLine?: boolean;
 };
 
 export type AutomationUpdateRulesEngineFieldByIdPayload =
   AutomationUpdateRulesEngineFieldByIdInput & {
     valueType?: AutomationRulesEngineFieldValueTypeEnum;
+    isLine?: boolean;
   };
 
 export type AutomationUpdateRulesEngineFieldsPayload = AutomationUpdateRulesEngineFieldsInput & {
   valueType?: AutomationRulesEngineFieldValueTypeEnum;
+  isLine?: boolean;
 };

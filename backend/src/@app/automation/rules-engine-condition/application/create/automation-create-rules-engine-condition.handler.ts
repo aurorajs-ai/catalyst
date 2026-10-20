@@ -43,6 +43,7 @@ export class AutomationCreateRulesEngineConditionHandler {
       this.operatorFindByIdService.main(payload.operatorId, {}, handlerMeta),
     ]);
 
+    // @rule BR-AUTOMATION-RULES-ENGINE-023
     assertAutomationRulesEngineCondition({
       ruleId: payload.ruleId,
       ruleEntityId: rule?.entityId,
@@ -50,6 +51,7 @@ export class AutomationCreateRulesEngineConditionHandler {
       fieldEntityId: field?.entityId,
       operator,
       value: payload.value,
+      values: payload.values,
     });
     /* #endregion AI customizations */
 

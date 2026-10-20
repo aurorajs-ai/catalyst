@@ -75,7 +75,13 @@ function delta<T extends Record<string, unknown>>(
   return Object.keys(changes).length > 0 ? { id, ...changes } : null;
 }
 
-/** Plans the writes that make the stored definition and its generated rules equal the payload. */
+/**
+ * Plans the writes that make the stored definition and its generated rules equal the payload. A
+ * cell carries `value` or, under a LIST operator, `values`; both sides of the cell delta read
+ * `values` as `null` when absent, and the condition a cell generates copies it.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-021
+ */
 export function automationRulesEngineBuildWritePlan(
   input: AutomationRulesEngineWritePlanInput,
 ): AutomationRulesEngineWritePlan {
@@ -227,7 +233,11 @@ export function automationRulesEngineBuildWritePlan(
 
     for (const cell of row.cells) {
       const storedCell = storedRow?.cells.find((candidate) => candidate.columnId === cell.columnId);
-      const next = { value: cell.value ?? null, parameters: cell.parameters ?? null };
+      const next = {
+        value: cell.value ?? null,
+        values: cell.values ?? null,
+        parameters: cell.parameters ?? null,
+      };
 
       if (!storedCell) {
         plan.createCells.push({
@@ -242,6 +252,7 @@ export function automationRulesEngineBuildWritePlan(
 
       const cellDelta = delta(storedCell.id, next, {
         value: storedCell.value,
+        values: storedCell.values ?? null,
         parameters: storedCell.parameters ?? null,
       });
 
@@ -298,6 +309,7 @@ export function automationRulesEngineBuildWritePlan(
           fieldId: column.fieldId!,
           operatorId: column.operatorId!,
           value: cell.value ?? null,
+          values: cell.values ?? null,
         });
       } else {
         plan.createActions.push({

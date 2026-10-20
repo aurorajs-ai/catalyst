@@ -48,6 +48,11 @@ export interface AutomationRulesEngineFieldDeclaration<TItem> {
   code: string;
   label: string;
   valueType: AutomationRulesEngineValueType;
+  /**
+   * The field resolves to the list of positions of a document (invoice lines, say) and a condition
+   * holds when ANY position satisfies it. `resolve` must then return an array.
+   */
+  isLine?: boolean;
   /** Required when `valueType` is `OPTIONS` or `REFERENCE`, forbidden otherwise. */
   options?: AutomationRulesEngineOptionsResolver;
   /**
@@ -97,9 +102,25 @@ export interface AutomationRulesEngineEntityDeclaration<
   stateMachine?: AutomationRulesEngineStateBindingDeclaration<TItem>;
 }
 
+/** How many operands an operator takes: none, one `value` or a list of `values`. */
+export const AUTOMATION_RULES_ENGINE_VALUE_KIND = {
+  NONE: 'NONE',
+  SINGLE: 'SINGLE',
+  LIST: 'LIST',
+} as const;
+
+export type AutomationRulesEngineValueKind =
+  (typeof AUTOMATION_RULES_ENGINE_VALUE_KIND)[keyof typeof AUTOMATION_RULES_ENGINE_VALUE_KIND];
+
+/** The operand columns of a condition row, as stored: the one its operator does not take is `null`. */
+export interface AutomationRulesEngineOperand {
+  value: string | null;
+  values: readonly string[] | null;
+}
+
 export interface AutomationRulesEngineOperatorDeclaration {
   code: string;
   label: string;
-  requiresValue: boolean;
-  evaluate(fact: unknown, value: string | null): boolean;
+  valueKind: AutomationRulesEngineValueKind;
+  evaluate(fact: unknown, operand: AutomationRulesEngineOperand): boolean;
 }

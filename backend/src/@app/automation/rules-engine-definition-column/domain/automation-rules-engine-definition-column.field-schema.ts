@@ -20,6 +20,12 @@ export const AutomationRulesEngineDefinitionColumnFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'definitionId',
     type: 'id',
     nullable: false,

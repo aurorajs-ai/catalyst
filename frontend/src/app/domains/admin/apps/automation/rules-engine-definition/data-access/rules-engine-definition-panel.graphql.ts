@@ -47,6 +47,7 @@ export const automationRulesEngineDefinitionPanelFields: TypedDocumentNode<
         id
         columnId
         value
+        values
         parameters
       }
     }

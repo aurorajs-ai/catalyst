@@ -77,7 +77,7 @@ aggregateProperties:
       key: id
       field: operator
     description: |
-      Foreign key to the operator a CONDITION column applies. Its requiresValue flag decides whether the cells of the column carry a value. NULL for an ACTION column.
+      Foreign key to the operator a CONDITION column applies. Its valueKind decides whether the cells of the column carry a value (SINGLE), a list of values (LIST) or neither (NONE). NULL for an ACTION column.
   - name: actionTypeId
     type: id
     nullable: true

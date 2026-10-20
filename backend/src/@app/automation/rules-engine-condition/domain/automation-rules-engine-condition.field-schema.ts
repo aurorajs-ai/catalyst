@@ -19,6 +19,12 @@ export const AutomationRulesEngineConditionFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'ruleId',
     type: 'id',
     nullable: false,
@@ -60,6 +66,11 @@ export const AutomationRulesEngineConditionFieldSchema: FieldSchema[] = [
     type: 'varchar',
     nullable: true,
     maxLength: 255,
+  },
+  {
+    name: 'values',
+    type: 'array',
+    nullable: true,
   },
   {
     name: 'createdAt',

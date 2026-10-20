@@ -26,7 +26,7 @@ export const automationRulesEngineOperatorFields: TypedDocumentNode<
     rowId
     code
     label
-    requiresValue
+    valueKind
     createdAt
     updatedAt
   }

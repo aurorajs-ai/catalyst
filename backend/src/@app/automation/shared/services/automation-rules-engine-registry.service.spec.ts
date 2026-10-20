@@ -14,8 +14,8 @@ const entity = (entityType = 'FixtureStatefulItem'): AutomationRulesEngineEntity
 const operator = (code = 'STARTS_WITH'): AutomationRulesEngineOperatorDeclaration => ({
   code,
   label: 'Starts with',
-  requiresValue: true,
-  evaluate: (fact, value) => (fact as string).startsWith(value as string),
+  valueKind: 'SINGLE',
+  evaluate: (fact, { value }) => (fact as string).startsWith(value as string),
 });
 
 describe('AutomationRulesEngineRegistryService', () => {

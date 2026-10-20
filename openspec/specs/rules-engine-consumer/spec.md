@@ -12,8 +12,10 @@ proven end to end by a `fixture` entity with no business logic.
 
 A consuming bounded context SHALL register, at application bootstrap and through the registration
 token exported by `BridgesModule` (per HR-BRIDGES-002), its `entityType`, a label, its comparable
-fields (each a code, a label, a value type and a resolver that reads the value from the item) and
-its actions (each a code, a label, its typed parameters and an asynchronous handler). For every field
+fields (each a code, a label, a value type, an optional `isLine` flag and a resolver that reads the
+value from the item) and its actions (each a code, a label, its typed parameters and an asynchronous
+handler). A field declared with `isLine` SHALL have a resolver that returns one value per position;
+a field without it is a scalar field and its resolver returns one value. For every field
 or parameter of type `OPTIONS` or `REFERENCE` the consumer SHALL provide the options resolver,
 which returns only `{ code, label }` pairs and is answered by the consumer's own code and data. The
 consumer SHALL NOT import `automation` application code. When its entity has a state machine, the
@@ -35,6 +37,13 @@ resolution.
 
 - **WHEN** the options of a `REFERENCE` parameter of a fixture action are requested
 - **THEN** they come from the fixture's resolver and no `automation` code knows their source
+
+#### Scenario: The consumer declares a line field
+
+- **WHEN** a consumer registers field `LOCATOR` with `isLine` true and a resolver returning the
+  locator of every line of the item
+- **THEN** a condition on `LOCATOR` is evaluated per position of that list, and the consumer's
+  scalar fields keep their single-value evaluation
 
 ### Requirement: The consumer calls the evaluation and logs the result
 

@@ -3,7 +3,15 @@
  * @source cliter/automation/rules-engine-field.aurora.yaml
  */
 import { automationRulesEngineEntityTable } from '@app/automation/rules-engine-entity/infrastructure/drizzle/automation-drizzle-rules-engine-entity.schema.js';
-import { bigint, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  pgTable,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 export const automationRulesEngineFieldTable = pgTable(
   'automation_rules_engine_field',
@@ -16,6 +24,7 @@ export const automationRulesEngineFieldTable = pgTable(
     code: varchar('code', { length: 64 }).notNull(),
     label: varchar('label', { length: 128 }).notNull(),
     valueType: varchar('value_type').notNull().default('TEXT'),
+    isLine: boolean('is_line').notNull().default(false),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

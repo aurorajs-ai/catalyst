@@ -32,8 +32,9 @@ describe('automationRulesEngineValidateDefinition', () => {
       ['f-foreign', { id: 'f-foreign', entityId: 'entity-2', code: 'CODE', valueType: 'TEXT' }],
     ]),
     operators: new Map([
-      ['op-equals', { id: 'op-equals', code: 'EQUALS', requiresValue: true }],
-      ['op-exists', { id: 'op-exists', code: 'EXISTS', requiresValue: false }],
+      ['op-equals', { id: 'op-equals', code: 'EQUALS', valueKind: 'SINGLE' }],
+      ['op-exists', { id: 'op-exists', code: 'EXISTS', valueKind: 'NONE' }],
+      ['op-in', { id: 'op-in', code: 'IN', valueKind: 'LIST' }],
     ]),
     actionTypes: new Map([
       [
@@ -264,6 +265,21 @@ describe('automationRulesEngineValidateDefinition', () => {
       await expectRejection(desired, 'rulesEngineDefinitionAllowedValuesInvalid');
     });
 
+    it('accepts allowed values on a column of a LIST operator: only NONE forbids them', async () => {
+      const desired = payload();
+      desired.columns.push({
+        id: 'c-in',
+        kind: CONDITION,
+        fieldId: 'f-code',
+        operatorId: 'op-in',
+        allowedValues: ['A-1', 'B-2'],
+      });
+
+      await expect(
+        automationRulesEngineValidateDefinition(desired, catalog()),
+      ).resolves.toBeUndefined();
+    });
+
     it('accepts allowed values on a TEXT or NUMBER field', async () => {
       const desired = payload();
       desired.columns[0]!.allowedValues = ['A-1', 'B-2'];
@@ -305,7 +321,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       await expectRejection(conditionWithParameters, 'rulesEngineDefinitionCellKindMismatch');
     });
 
-    describe('condition cells (BR-AUTOMATION-RULES-ENGINE-017 guard)', () => {
+    describe('condition cells (BR-AUTOMATION-RULES-ENGINE-023 guard)', () => {
       it('rejects a missing value when the operator requires one', async () => {
         const desired = payload();
         desired.rows[0]!.cells[0]!.value = null;
@@ -349,6 +365,154 @@ describe('automationRulesEngineValidateDefinition', () => {
         await expect(
           automationRulesEngineValidateDefinition(desired, catalog()),
         ).resolves.toBeUndefined();
+      });
+    });
+
+    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-022)', () => {
+      /** A definition whose only condition column is `<field> IN`, with one row filling it. */
+      const listPayload = (
+        values: string[] | null | undefined,
+        fieldId = 'f-code',
+        allowedValues?: string[],
+      ): AutomationSaveRulesEngineDefinitionInput => ({
+        id: 'def-1',
+        entityId: 'entity-1',
+        name: 'Routing',
+        columns: [
+          {
+            id: 'c-in',
+            kind: CONDITION,
+            fieldId,
+            operatorId: 'op-in',
+            ...(allowedValues ? { allowedValues } : {}),
+          },
+        ],
+        rows: [{ id: 'r-1', isActive: true, cells: [{ columnId: 'c-in', values }] }],
+      });
+
+      it('accepts a list of values for a LIST operator', async () => {
+        await expect(
+          automationRulesEngineValidateDefinition(listPayload(['A-1', 'B-2']), catalog()),
+        ).resolves.toBeUndefined();
+      });
+
+      it('rejects a value on a LIST operator', async () => {
+        const desired = listPayload(['A-1']);
+        desired.rows[0]!.cells[0]!.value = 'A-1';
+
+        await expectRejection(desired, 'rulesEngineConditionValueForbidden', {
+          operatorCode: 'IN',
+        });
+      });
+
+      it.each([[null], [undefined], [[]]])(
+        'rejects %j as the values of a LIST operator: a list needs one element',
+        async (values) => {
+          await expectRejection(listPayload(values), 'rulesEngineConditionValuesRequired', {
+            operatorCode: 'IN',
+          });
+        },
+      );
+
+      it('rejects values on a SINGLE and on a NONE operator', async () => {
+        const single = payload();
+        single.rows[0]!.cells[0]!.values = ['A-1'];
+        const none = payload();
+        none.rows[0]!.cells.push({ columnId: 'c-exists', values: ['A-1'] });
+
+        await expectRejection(single, 'rulesEngineConditionValuesForbidden', {
+          operatorCode: 'EQUALS',
+        });
+        await expectRejection(none, 'rulesEngineConditionValuesForbidden', {
+          operatorCode: 'EXISTS',
+        });
+      });
+
+      it('rejects values that are not a list: a REST client may send a string, which Postgres reads as an array', async () => {
+        // REST has no type pipe: a JSON string must not pass as "no list" nor be read char by char.
+        const notAList: string[] = JSON.parse('"{X}"');
+        const single = payload();
+        single.rows[0]!.cells[0]!.values = notAList;
+
+        await expectRejection(single, 'rulesEngineConditionValuesForbidden', {
+          operatorCode: 'EQUALS',
+        });
+        await expectRejection(listPayload(notAList), 'rulesEngineConditionValuesRequired', {
+          operatorCode: 'IN',
+        });
+      });
+
+      it('rejects an element longer than the stored column, naming column and element', async () => {
+        const element = 'x'.repeat(256);
+
+        await expectRejection(listPayload(['A-1', element]), 'rulesEngineDefinitionValueTooLong', {
+          columnId: 'c-in',
+        });
+      });
+
+      it.each([
+        ['TEXT', 'f-code', ['A-1', '']],
+        ['NUMBER', 'f-qty', ['10', '']],
+        ['OPTIONS', 'f-state', ['NEW', '']],
+      ])(
+        'rejects an empty element in the values of a %s field, naming the column',
+        async (_type, fieldId, values) => {
+          await expectRejection(listPayload(values, fieldId), 'rulesEngineDefinitionValueBlank', {
+            columnId: 'c-in',
+          });
+        },
+      );
+
+      it('rejects an element that is not a number for a NUMBER field, naming it', async () => {
+        await expectRejection(
+          listPayload(['10', 'abc'], 'f-qty'),
+          'rulesEngineDefinitionValueNotNumber',
+          { columnId: 'c-in', value: 'abc' },
+        );
+        await expect(
+          automationRulesEngineValidateDefinition(listPayload(['10', '-2.5'], 'f-qty'), catalog()),
+        ).resolves.toBeUndefined();
+      });
+
+      it('rejects an element outside the allowed values of the column, naming it', async () => {
+        await expectRejection(
+          listPayload(['1', '3'], 'f-code', ['1', '2']),
+          'rulesEngineDefinitionValueNotAllowed',
+          { columnId: 'c-in', value: '3' },
+        );
+        await expect(
+          automationRulesEngineValidateDefinition(
+            listPayload(['1', '2'], 'f-code', ['1', '2']),
+            catalog(),
+          ),
+        ).resolves.toBeUndefined();
+      });
+
+      it('checks every OPTIONS element against the resolver, one check each', async () => {
+        await expect(
+          automationRulesEngineValidateDefinition(
+            listPayload(['NEW', 'DONE'], 'f-state'),
+            catalog(),
+          ),
+        ).resolves.toBeUndefined();
+        expect(findOptionCodes.mock.calls).toEqual([
+          [{ type: 'field', fieldCode: 'STATE' }, ['NEW']],
+          [{ type: 'field', fieldCode: 'STATE' }, ['DONE']],
+        ]);
+
+        await expectRejection(
+          listPayload(['NEW', 'GONE'], 'f-state'),
+          'rulesEngineDefinitionValueUnknownOption',
+          { columnId: 'c-in', value: 'GONE' },
+        );
+      });
+
+      it('checks every REFERENCE element against the resolver', async () => {
+        await expectRejection(
+          listPayload(['A', 'B'], 'f-partner'),
+          'rulesEngineDefinitionValueUnknownOption',
+          { value: 'A' },
+        );
       });
     });
 
@@ -432,6 +596,15 @@ describe('automationRulesEngineValidateDefinition', () => {
     });
 
     describe('action cells', () => {
+      it('rejects values in an action cell', async () => {
+        const desired = payload();
+        desired.rows[0]!.cells[1]!.values = ['x'];
+
+        await expectRejection(desired, 'rulesEngineDefinitionCellKindMismatch', {
+          columnId: 'c-hold',
+        });
+      });
+
       const withParameters = (
         actionTypeId: string,
         parameters: unknown,

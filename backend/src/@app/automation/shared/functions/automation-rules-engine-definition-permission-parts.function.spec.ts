@@ -46,8 +46,14 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
         sort: 0,
         isActive: true,
         cells: [
-          { id: 'cell-1', columnId: 'col-code', value: 'A-1', parameters: null },
-          { id: 'cell-2', columnId: 'col-hold', value: null, parameters: { days: 7 } },
+          { id: 'cell-1', columnId: 'col-code', value: 'A-1', values: null, parameters: null },
+          {
+            id: 'cell-2',
+            columnId: 'col-hold',
+            value: null,
+            values: null,
+            parameters: { days: 7 },
+          },
         ],
       },
       { id: 'row-2', sort: 1, isActive: true, cells: [] },
@@ -82,8 +88,8 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
         id: 'row-1',
         isActive: true,
         cells: [
-          { columnId: 'col-code', value: 'A-1', parameters: null },
-          { columnId: 'col-hold', value: null, parameters: { days: 7 } },
+          { columnId: 'col-code', value: 'A-1', values: null, parameters: null },
+          { columnId: 'col-hold', value: null, values: null, parameters: { days: 7 } },
         ],
       },
       { id: 'row-2', isActive: true, cells: [] },
@@ -159,6 +165,68 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
     expect(automationRulesEngineDefinitionPermissionParts(persisted, payload)).toEqual({
       structure: false,
       rows: true,
+    });
+  });
+
+  describe('a cell holding a list of values', () => {
+    /** The stored state with the code cell of row-1 holding a list, and the payload that re-sends it. */
+    const withListCell = () => {
+      const stored: AutomationRulesEnginePersistedDefinition = {
+        ...persisted,
+        rows: persisted.rows.map((row) =>
+          row.id === 'row-1'
+            ? {
+                ...row,
+                cells: row.cells.map((cell) =>
+                  cell.id === 'cell-1' ? { ...cell, value: null, values: ['A-1', 'A-2'] } : cell,
+                ),
+              }
+            : row,
+        ),
+      };
+      const payload = unchangedPayload();
+      payload.rows[0]!.cells[0] = { columnId: 'col-code', values: ['A-1', 'A-2'] };
+
+      return { stored, payload };
+    };
+
+    it('needs no rows permission when the list is identical', () => {
+      const { stored, payload } = withListCell();
+
+      expect(automationRulesEngineDefinitionPermissionParts(stored, payload)).toEqual({
+        structure: false,
+        rows: false,
+      });
+    });
+
+    it('counts a save that only edits an element of the list as rows only', () => {
+      const { stored, payload } = withListCell();
+      payload.rows[0]!.cells[0]!.values = ['A-1', 'A-9'];
+
+      expect(automationRulesEngineDefinitionPermissionParts(stored, payload)).toEqual({
+        structure: false,
+        rows: true,
+      });
+    });
+
+    it('counts a save that only reorders the list as rows only', () => {
+      const { stored, payload } = withListCell();
+      payload.rows[0]!.cells[0]!.values = ['A-2', 'A-1'];
+
+      expect(automationRulesEngineDefinitionPermissionParts(stored, payload)).toEqual({
+        structure: false,
+        rows: true,
+      });
+    });
+
+    it('counts a list added to a cell that stored none as rows only', () => {
+      const payload = unchangedPayload();
+      payload.rows[0]!.cells[0] = { columnId: 'col-code', values: ['A-1'] };
+
+      expect(automationRulesEngineDefinitionPermissionParts(persisted, payload)).toEqual({
+        structure: false,
+        rows: true,
+      });
     });
   });
 

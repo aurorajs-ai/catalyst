@@ -88,6 +88,7 @@ export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEn
         fieldCode: condition!.field!.code,
         operatorCode: condition!.operator!.code,
         value: condition!.value ?? null,
+        values: condition!.values ?? null,
       })),
       actions: (rule.actions ?? []).map((action) => ({
         id: action!.id,
