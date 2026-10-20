@@ -24,13 +24,13 @@ const sidecarOf = (bc: string): string => join(getBaseTemplatesDir(), 'backend',
 describe('installPackageBusinessRules', () => {
   let tempDir: string;
   let originalCwd: string;
-  let regenerateCalls: Array<{ env: NodeJS.ProcessEnv; root: string; rulesPresent: boolean }>;
+  let regenerateCalls: Array<{ root: string; rulesPresent: boolean }>;
 
   const rulesDir = (bc: string) => join(tempDir, 'cliter', bc, 'business-rules');
 
   // Records whether the rules were already on disk when it ran: the order the spec requires.
-  const regenerate = (root: string, env: NodeJS.ProcessEnv): void => {
-    regenerateCalls.push({ env, root, rulesPresent: fs.existsSync(rulesDir('iam')) });
+  const regenerate = (root: string): void => {
+    regenerateCalls.push({ root, rulesPresent: fs.existsSync(rulesDir('iam')) });
   };
 
   beforeEach(() => {
@@ -65,7 +65,7 @@ describe('installPackageBusinessRules', () => {
     const message = await installPackageBusinessRules(find('identity'), {}, regenerate);
 
     expect(fs.readFileSync(edited, 'utf8')).to.equal('local edits\n');
-    expect(message).to.include('Skipped 1 existing file(s)');
+    expect(message).to.include('Skipped 1 existing business-rule file(s)');
   });
 
   it('overwrites an edited rule file with --force', async () => {
@@ -86,13 +86,12 @@ describe('installPackageBusinessRules', () => {
     expect(regenerateCalls).to.have.length(1);
   });
 
-  it('regenerates once, after the copy, with the monorepo root and the process environment', async () => {
+  it('regenerates once, after the copy, with the monorepo root', async () => {
     await installPackageBusinessRules(find('identity'), {}, regenerate);
 
     expect(regenerateCalls).to.have.length(1);
     expect(regenerateCalls[0].root).to.equal(tempDir);
     expect(regenerateCalls[0].rulesPresent, 'rules must be copied before the index is regenerated').to.be
       .true;
-    expect(regenerateCalls[0].env).to.equal(process.env);
   });
 });

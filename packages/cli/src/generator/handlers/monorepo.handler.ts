@@ -75,7 +75,7 @@ export async function newMonorepo(
 
   // 4. Generate the project's own business-rules index. It needs `tsx`, which the install provides,
   // and it lands in the working tree of `main`, outside the scaffold commit
-  regenerateBusinessRulesIndex(appName, cleanEnv);
+  regenerateBusinessRulesIndex(appName);
 
   // 5. Copy backend .env file
   const envSrc = join(templatesDir, 'backend', 'env', '.env');

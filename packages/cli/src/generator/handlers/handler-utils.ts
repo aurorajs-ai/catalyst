@@ -107,14 +107,16 @@ export function mergeNavigationI18n(fragmentDir: string, frontendDir: string): v
  * root, unlike every other handler step, which works inside `backend/` or `frontend/`: this is the
  * one place that decides its working directory.
  */
-export function regenerateBusinessRulesIndex(
-  monorepoRoot: string,
-  env: NodeJS.ProcessEnv,
-): void {
+export function regenerateBusinessRulesIndex(monorepoRoot: string): void {
+  // Without NODE_OPTIONS: in dev mode it carries the ts-node loader, which breaks the project's tsx.
+  const env = { ...process.env };
+  delete env.NODE_OPTIONS;
+
+  // Only errors reach the terminal: the script's progress output would interleave with the spinner.
   execFileSync('pnpm', ['br:generate'], {
     cwd: monorepoRoot,
     env,
-    stdio: 'inherit',
+    stdio: ['ignore', 'ignore', 'inherit'],
   });
 }
 
