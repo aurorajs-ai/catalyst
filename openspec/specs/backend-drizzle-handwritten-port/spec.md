@@ -51,7 +51,7 @@ Los consumidores de SQL crudo SHALL portarse del `@InjectConnection`/`sequelize.
 #### Scenario: El pool read-only del report-engine pasa a pg.Pool
 
 - **WHEN** se resuelve el `REPORT_DB_POOL`
-- **THEN** se construye un `pg.Pool` (no un `Sequelize`) con las mismas variables de entorno y el mismo fallo-cerrado en producción cuando falta `REPORTS_DB_USER`
+- **THEN** se construye un `pg.Pool` (no un `Sequelize`) con las mismas variables de entorno y el mismo fallo-cerrado en producción cuando falta `REPORTS_DATABASE_USER`
 
 #### Scenario: El report-engine preserva el scope por tenant y la whitelist
 

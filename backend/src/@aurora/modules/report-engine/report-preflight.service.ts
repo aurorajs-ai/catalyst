@@ -57,34 +57,34 @@ export class ReportPreflightService implements OnModuleInit {
       throw new InternalServerErrorException(
         `[ReportPreflightService] Read-only report pool failed connectivity check. ` +
           `Root cause: ${cause}. ` +
-          `Ensure REPORTS_DB_* env vars are set and the role exists in the database.`,
+          `Ensure REPORTS_DATABASE_* env vars are set and the role exists in the database.`,
       );
     }
 
     // Dev guard: only ENFORCE read-only when a dedicated reporting role is configured.
-    // Without REPORTS_DB_USER the pool falls back to the MAIN (write-capable) credentials
+    // Without REPORTS_DATABASE_USER the pool falls back to the MAIN (write-capable) credentials
     // (see report-db-pool.provider) so the app can still boot in local development. In that
     // case we do NOT abort boot — but we WARN loudly, because the engine is NOT running
-    // read-only. Production MUST set REPORTS_DB_USER (SOPS) so the fail-closed check below runs.
+    // read-only. Production MUST set REPORTS_DATABASE_USER (SOPS) so the fail-closed check below runs.
     //
     // Fail closed (D4): in production this dev fallback is REFUSED, not warned. Same
-    // NODE_ENV gate as reportDbPoolProvider — if REPORTS_DB_USER is missing in production,
+    // NODE_ENV gate as reportDbPoolProvider — if REPORTS_DATABASE_USER is missing in production,
     // boot MUST fail here even if the pool provider itself somehow did not already throw.
-    if (!process.env['REPORTS_DB_USER']) {
+    if (!process.env['REPORTS_DATABASE_USER']) {
       if (process.env['NODE_ENV'] === 'production') {
         throw new InternalServerErrorException(
-          `[ReportPreflightService] REPORTS_DB_USER is NOT set in production. The dev fallback ` +
+          `[ReportPreflightService] REPORTS_DATABASE_USER is NOT set in production. The dev fallback ` +
             `to the main (write-capable) database credentials is REFUSED in production (design D4: ` +
             `fail closed if it can write). Provision a dedicated read-only role and set ` +
-            `REPORTS_DB_USER / REPORTS_DB_PASSWORD via SOPS before booting.`,
+            `REPORTS_DATABASE_USER / REPORTS_DATABASE_PASSWORD via SOPS before booting.`,
         );
       }
 
       this.logger.warn(
-        '[ReportPreflightService] REPORTS_DB_USER is NOT set — the report pool is using the main ' +
+        '[ReportPreflightService] REPORTS_DATABASE_USER is NOT set — the report pool is using the main ' +
           '(write-capable) database credentials as a DEV FALLBACK. Read-only enforcement is SKIPPED. ' +
           'This is for local development ONLY. In production you MUST provision a dedicated read-only ' +
-          'role and set REPORTS_DB_USER / REPORTS_DB_PASSWORD via SOPS — otherwise report execution ' +
+          'role and set REPORTS_DATABASE_USER / REPORTS_DATABASE_PASSWORD via SOPS — otherwise report execution ' +
           'runs without the read-only safety net.',
       );
       return;
@@ -142,7 +142,7 @@ export class ReportPreflightService implements OnModuleInit {
     if (hasWrite) {
       throw new InternalServerErrorException(
         `[ReportPreflightService] Read-only pool preflight FAILED: ` +
-          `the database role "${process.env['REPORTS_DB_USER'] ?? 'unknown'}" has effective ` +
+          `the database role "${process.env['REPORTS_DATABASE_USER'] ?? 'unknown'}" has effective ` +
           `INSERT, UPDATE, or DELETE access on at least one user table (including via inherited roles). ` +
           `The report pool MUST connect with a role that has no effective write access on any table. ` +
           `Revoke INSERT/UPDATE/DELETE from the role and all roles it inherits, then restart.`,

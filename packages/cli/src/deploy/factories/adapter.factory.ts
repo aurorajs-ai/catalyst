@@ -25,9 +25,11 @@ import { GithubCiCdAdapter } from '../adapters/github-cicd.adapter.js';
 import { IonosDnsAdapter } from '../adapters/ionos-dns.adapter.js';
 import { OpenSshRemoteShellAdapter } from '../adapters/openssh-remote-shell.adapter.js';
 import { readDestinationSecrets } from '../domain/backup-secrets.js';
+import { POSTGRES_PORT } from '../domain/coolify-desired-state.js';
 import { deployIdentity } from '../domain/deploy-identity.js';
 import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.js';
 import { readOrGenerateOauthKeys } from '../domain/oauth-keys.js';
+import { readReportsRoleDeclaration, type ReportsRoleDeclaration } from '../domain/reports-role.js';
 import { cliOwnedKeys, parseRuntimeConfig } from '../domain/runtime-config.js';
 import { decryptToString, resolveAgeKeyFile } from '../domain/sops.js';
 
@@ -71,6 +73,8 @@ export type CoolifyAppSecrets = {
   /** `CATALYST_GHCR_TOKEN`. */
   ghcrToken?: string;
   oauth: Map<string, OauthKeys>;
+  /** Only the environments that declare the reporting role variables (and a `back.database` to run it in). */
+  reportsRole: Map<string, ReportsRoleDeclaration>;
   runtime: Map<string, Record<string, string>>;
 } & ({ dnsProvider: 'ionos'; ionosApiKey: string } | { dnsProvider?: undefined });
 
@@ -103,6 +107,7 @@ export function readCoolifyAppSecrets(
   io: CoolifyInputsIo = defaultCoolifyInputsIo(),
 ): CoolifyAppSecrets {
   const runtime = new Map<string, Record<string, string>>();
+  const reportsRole = new Map<string, ReportsRoleDeclaration>();
   const oauth = new Map<string, OauthKeys>();
   const deployKeys = new Map<string, DeployKeyPair>();
 
@@ -111,20 +116,32 @@ export function readCoolifyAppSecrets(
       const { back } = environment;
       const file = join(back.dir, back.dotEnvEnc);
 
-      runtime.set(
-        environment.name,
-        parseRuntimeConfig({
-          content: io.decrypt(file, io.resolveKeyFile(back.dir)),
-          file,
-          owned: cliOwnedKeys({ database: Boolean(back.database), redis: back.redis }),
-        }),
-      );
+      const variables = parseRuntimeConfig({
+        content: io.decrypt(file, io.resolveKeyFile(back.dir)),
+        file,
+        owned: cliOwnedKeys({ database: Boolean(back.database), redis: back.redis }),
+      });
+      runtime.set(environment.name, variables);
+
+      // An external database (no `back.database`) is the developer's: there is no resource to run SQL in.
+      const declaration = back.database
+        ? readReportsRoleDeclaration({
+            decrypted: variables,
+            file,
+            main: { port: POSTGRES_PORT, schema: back.database.name },
+            mainUser: back.database.user,
+          })
+        : undefined;
+      if (declaration) {
+        reportsRole.set(environment.name, declaration);
+      }
+
       oauth.set(environment.name, io.readOauth(back.dir));
       deployKeys.set(environment.name, io.generateDeployKey(deployIdentity(environment.project.name, environment.name)));
     }
   }
 
-  const common = { deployKeys, ghcrToken: io.env.CATALYST_GHCR_TOKEN || undefined, oauth, runtime };
+  const common = { deployKeys, ghcrToken: io.env.CATALYST_GHCR_TOKEN || undefined, oauth, reportsRole, runtime };
 
   // Case 1 only: a declared domain AND the provider. Without a domain no record is written.
   const declaresDomain = deployment.servers.some((server) =>
@@ -204,6 +221,7 @@ export async function createCoolifyRun(options: {
     ),
     ghcrToken: secrets.ghcrToken,
     oauth: secrets.oauth,
+    reportsRole: secrets.reportsRole,
     runtime: secrets.runtime,
     sudoPassword: options.platformSecrets.sudoPassword,
   };
