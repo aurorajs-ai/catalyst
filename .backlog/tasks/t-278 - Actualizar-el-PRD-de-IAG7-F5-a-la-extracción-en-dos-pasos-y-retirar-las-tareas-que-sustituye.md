@@ -3,10 +3,10 @@ id: T-278
 title: >-
   Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las
   tareas que sustituye
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-20 16:30'
+updated_date: '2026-10-20 16:40'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -59,4 +59,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-10-15 — El F5 del PRD de IAG7 ya recoge (PR #452) casos decididos por el propietario que la reescritura debe conservar: el localizador es optativo (si falta, la factura sigue); el código de agencia es obligatorio solo para ciertos proveedores y su ausencia lleva a revisión; ante un fallo definitivo del modelo hay dos salidas excluyentes, reprocesar o corregir y guardar; y el modelo nunca pisa un valor que corrigió una persona. Al archivar T-270, su diseño está en la rama task/T-270 (openspec/changes/add-portal-async-invoice-extension/proposal.md); la rama se puede borrar después.
+
+2026-10-20 — Vuelve a To Do por decisión del propietario: antes se hace T-169, que decide la regla del código de agencia (criterio #3). Ya hecho en el tablero: #2 (T-167 y T-270 ya estaban archivadas con nota que cita doc-12), #4 (T-272 depende de T-276, con comentario) y #5 (T-271 archivada con la nota de la rama task/T-271 y el commit 86f9803e1). El cambio del PRD (#1) se descartó con el worktree y hay que rehacerlo. Flujo medido en el código: OCR → Extraída → identificación y reglas de identificación → paso 2 (Extensión en curso; fallo → Extensión fallida, que avisa como revisión) → comprobación de obligatorios del perfil (→ En revisión) → reglas de negocio.
 <!-- SECTION:NOTES:END -->
