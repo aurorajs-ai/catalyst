@@ -67,6 +67,7 @@ function structureChanged(
  * Leaving `values` out would let a save that only edits a list skip the rows permission.
  *
  * @rule BR-AUTOMATION-RULES-ENGINE-016
+ * @rule BR-AUTOMATION-RULES-ENGINE-028 (a toggled stop flag is a rows change)
  */
 function rowChanged(
   persisted: AutomationRulesEnginePersistedRow,

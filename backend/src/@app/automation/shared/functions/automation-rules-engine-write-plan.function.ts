@@ -81,6 +81,7 @@ function delta<T extends Record<string, unknown>>(
  * `values` as `null` when absent, and the condition a cell generates copies it.
  *
  * @rule BR-AUTOMATION-RULES-ENGINE-021
+ * @rule BR-AUTOMATION-RULES-ENGINE-028 (the row's stop flag is copied to its rule, like `isActive`)
  */
 export function automationRulesEngineBuildWritePlan(
   input: AutomationRulesEngineWritePlanInput,

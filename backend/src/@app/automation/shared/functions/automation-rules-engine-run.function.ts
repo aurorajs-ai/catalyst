@@ -104,7 +104,7 @@ function createAlmanac(read: (fieldCode: string) => unknown) {
  * every condition applies the quantifier on its own, so two of them need not match on the same
  * position. A line field that does not resolve to a list is an error, never a guessed result.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-001 (cumulative collection, cut at the first matched rule flagged
+ * @rule BR-AUTOMATION-RULES-ENGINE-027 (cumulative collection, cut at the first matched rule flagged
  * to stop)
  * @rule BR-AUTOMATION-RULES-ENGINE-018 (line fields are evaluated per position)
  * @rule BR-AUTOMATION-RULES-ENGINE-002 (the quantifier lives inside one condition; a rule still
