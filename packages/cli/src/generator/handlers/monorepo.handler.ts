@@ -2,6 +2,7 @@ import { execFileSync, execSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 
+import { SCAFFOLD_BRANCH } from '../domain/config.js';
 import { getBaseTemplatesDir } from '../engine/template-engine.js';
 import { copyDirRecursive } from './handler-utils.js';
 
@@ -45,10 +46,10 @@ export function bootstrapScaffoldRepository(projectDir: string): void {
     execFileSync('git', args, { cwd: projectDir, stdio: ['ignore', 'ignore', 'inherit'] });
   };
 
-  git('init', '-b', 'aurora/scaffold');
+  git('init', '-q', '-b', SCAFFOLD_BRANCH);
   git('add', '-A');
-  git('commit', '-m', 'chore(scaffold): initial scaffold');
-  git('switch', '-c', 'main');
+  git('commit', '-q', '-m', 'chore(scaffold): initial scaffold');
+  git('switch', '-q', '-c', 'main');
 }
 
 export async function newMonorepo(
