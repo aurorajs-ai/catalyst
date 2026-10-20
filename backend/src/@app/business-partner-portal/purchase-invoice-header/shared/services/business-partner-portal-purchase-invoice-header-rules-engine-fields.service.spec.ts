@@ -71,6 +71,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService', (
 
     expect(codes).toEqual([
       'SUPPLIER_INVOICE_NUMBER',
+      'ORIGINAL_SUPPLIER_INVOICE_NUMBER',
       'SUPPLIER_TIN',
       'SUPPLIER_LEGAL_NAME',
       'SUPPLIER_COUNTRY_CODE',
@@ -93,6 +94,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService', (
     expect(field('TOTAL_AMOUNT').valueType).toBe('NUMBER');
     expect(field('SUBTOTAL').valueType).toBe('NUMBER');
     expect(field('SUPPLIER_TIN').valueType).toBe('TEXT');
+    expect(field('ORIGINAL_SUPPLIER_INVOICE_NUMBER').valueType).toBe('TEXT');
+    expect(field('ORIGINAL_SUPPLIER_INVOICE_NUMBER').options).toBeUndefined();
     expect(field('SUPPLIER_TIN').options).toBeUndefined();
     expect(field('SUPPLIER_EXISTS').valueType).toBe('TEXT');
   });
@@ -104,6 +107,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService', (
     expect(findInvoiceService.main).toHaveBeenCalledWith(INVOICE_ID, expect.anything(), {
       repositoryOptions: options,
     });
+  });
+
+  it('reads the original invoice number of a credit note from the persisted invoice, and null when it has none', async () => {
+    const original = field('ORIGINAL_SUPPLIER_INVOICE_NUMBER');
+
+    stored.originalSupplierInvoiceNumber = 'F-2026/0007';
+    expect(await original.resolve(staleItem(), options)).toBe('F-2026/0007');
+
+    stored.originalSupplierInvoiceNumber = null;
+    expect(await original.resolve(staleItem(), options)).toBeNull();
   });
 
   it('reads NUMBER fields as numbers whatever the stored representation', async () => {

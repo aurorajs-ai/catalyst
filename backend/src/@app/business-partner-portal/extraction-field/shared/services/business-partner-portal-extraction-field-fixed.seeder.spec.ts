@@ -67,7 +67,7 @@ describe('BusinessPartnerPortalExtractionFieldFixedSeeder', () => {
     expect(handlers.create.main).not.toHaveBeenCalled();
   });
 
-  it('writes the 20 rows in ONE createBatch inside ONE transaction', async () => {
+  it('writes the 21 rows in ONE createBatch inside ONE transaction', async () => {
     const handlers = createHandlers();
     handlers.get.main.mockResolvedValue([]);
     const { db, tx } = createDbConnection();
@@ -79,7 +79,7 @@ describe('BusinessPartnerPortalExtractionFieldFixedSeeder', () => {
 
     const [payload, handlerMeta] = handlers.create.main.mock.calls[0];
     expect(payload).toEqual(BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_FIXED_SEED);
-    expect(payload).toHaveLength(20);
+    expect(payload).toHaveLength(21);
     expect(handlerMeta?.repositoryOptions?.transaction).toBe(tx);
   });
 

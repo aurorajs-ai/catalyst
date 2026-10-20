@@ -123,6 +123,7 @@ function invoice(
       tenant: { name: 'Ionos Tenant' },
     },
     supplierInvoiceNumber: 'SI-1',
+    originalSupplierInvoiceNumber: 'ORIG-1',
     supplierLegalName: 'IONOS SE',
     supplierTin: 'B-COPY-111',
     supplierAddressLine1: 'Elgendorfer Str. 57',
@@ -311,11 +312,13 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       const text = fixture.nativeElement.textContent as string;
       expect(text).toContain('PINV-2026-0001');
       expect(text).toContain('SI-1');
+      expect(text).toContain('ORIG-1');
       expect(text).toContain('first note');
       expect(text).toContain('Acme SL');
       expect(text).toContain('Domestic purchase');
       expect(text).toContain('Bank transfer');
       expect(el(fixture, 'supplier-invoice-number-input')).toBeNull();
+      expect(el(fixture, 'original-supplier-invoice-number-input')).toBeNull();
       expect(el(fixture, 'notes-input')).toBeNull();
       expect(el(fixture, 'supplier-select')).toBeNull();
     });
@@ -488,6 +491,7 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       await settle(fixture);
 
       await typeInto(fixture, 'supplier-invoice-number-input', 'SI-CORRECTED');
+      await typeInto(fixture, 'original-supplier-invoice-number-input', 'ORIG-CORRECTED');
       await typeInto(fixture, 'notes-input', 'corrected by hand');
       await submit(fixture);
 
@@ -495,6 +499,7 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(saved[0]).toMatchObject({
         id: 'inv-1',
         supplierInvoiceNumber: 'SI-CORRECTED',
+        originalSupplierInvoiceNumber: 'ORIG-CORRECTED',
         notes: 'corrected by hand',
         invoiceDate: '2026-09-01T00:00:00.000Z',
         paymentMethodId: 'pm-1',
