@@ -107,7 +107,9 @@ aggregateProperties:
               aggregateName: IamTenant
               modulePath: iam/tenant
               field: tenant
-              avoidConstraint: true
+              avoidConstraint: false
+              onDelete: cascade
+              onUpdate: cascade
           - name: accountId
             description: |
               Reference to the account in this tenant-account association. Part of composite primary key ensuring unique account-tenant pairs.
@@ -119,7 +121,9 @@ aggregateProperties:
               aggregateName: IamAccount
               modulePath: iam/account
               field: account
-              avoidConstraint: true
+              avoidConstraint: false
+              onDelete: cascade
+              onUpdate: cascade
         excludedOperations:
           - count
           - create

@@ -42,9 +42,8 @@ export class IamCreatePermissionsRolesHandler {
         where: { id: { in: permissionIds } },
       } satisfies QueryStatement);
 
-      // Fail closed: an id that resolves to nothing is still written to the pivot table (no FK on
-      // `iam_permission_role`) and becomes a real grant the moment that permission is seeded
-      // later — seed ids are deterministic uuidv5, so this is not a hypothetical.
+      // Fail closed with the domain 401: the FK on `iam_permission_role.permission_id` would
+      // reject an id that resolves to nothing, but only as a database error, after this guard.
       if (
         permissions.length < permissionIds.length ||
         !Arr.contained(
