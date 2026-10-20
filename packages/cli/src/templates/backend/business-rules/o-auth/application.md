@@ -130,20 +130,6 @@ Seeder (reconcile-on-boot):
 | 10 | seeder segundo arranque (hash ya correcto) | `bcrypt.compare(plaintext, storedHash)` true | sin escritura; hash en DB sin cambios |
 | 11 | seeder reconcile (hash legacy o derive) | `bcrypt.compare(plaintext, storedHash)` false | exactamente una escritura via `OAuthUpdateApplicationByIdHandler`; el siguiente arranque es no-op |
 
-### Implementa
-
-- `cliter/o-auth/application.aurora.yaml` — campo `secret` declarado `type: password`; activa el type handler en toda la cadena
-- `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:34` — `{ name: 'secret', type: 'password', nullable: false, maxLength: 255 }` — field schema que hace efectivos `@ApplySchema` y `@Format`
-- `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:24` — `@ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'create' })` hashea el plaintext en create
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:25` — `@ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'update' })` hashea el plaintext en update
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:41` — `Obj.diffAtomic(payload, application)` excluye `secret: undefined` del delta → guarda contra masked-overwrite
-- `backend/src/@app/o-auth/application/application/find/o-auth-find-application.handler.ts:16` — `@Format(OAuthApplicationFieldSchema)` enmascara secret en find
-- `backend/src/@app/o-auth/application/application/get/o-auth-get-applications.handler.ts:16` — `@Format(OAuthApplicationFieldSchema)` enmascara secret en get
-- `backend/src/@app/o-auth/application/application/paginate/o-auth-paginate-applications.handler.ts:16` — `@Format(OAuthApplicationFieldSchema)` enmascara secret en paginate
-- `backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts:41` — `oAuthAuthenticateApplication()`: `bcrypt.compare(clientSecret, application.secret)` en camino real; `bcrypt.compare(clientSecret, DUMMY_BCRYPT_HASH)` en camino not-found para igualar timing
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts:107` — `bcrypt.compare(BOOTSTRAP_OAUTH_APP_SECRET, existing.secret)` para detectar deriva; escritura vía `OAuthUpdateApplicationByIdHandler` (lleva `@ApplySchema`)
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts:121` — create vía `OAuthCreateApplicationHandler` con plaintext; handler hashea
-
 ### Tests
 
 - `backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.spec.ts:'(a) returns the application when presented plaintext matches the stored bcrypt hash'`
@@ -203,24 +189,6 @@ La autenticación de un cliente en `POST /o-auth/token` y `POST /o-auth/revoke` 
 | 12 | Alta o edición de aplicación | `NONE` sin `secret` | Aceptada |
 | 13 | Edición de aplicación | Se evalúa el estado RESULTANTE (valor presentado si lo hay, si no el almacenado) | Cambiar una `NONE` sin secreto a `CLIENT_SECRET_BASIC` sin aportar secreto se rechaza; renombrar una confidencial que ya guarda secreto se acepta; pasar una confidencial a `NONE` sin secreto se acepta |
 | 14 | `/authorize` y `/logout` | Identifican al cliente por `client_id` sin secreto (canal público) | El método declarado no interviene; esta regla no los alcanza |
-
-### Implementa
-
-- `backend/src/@app/o-auth/shared/functions/o-auth-identify-client.function.ts:14` — `oAuthIdentifyClient`: mapeo puro de transporte; Basic si hay cabecera (`clientAuthMethod: 'basic'`), si no `client_id` del cuerpo sin secreto (`'none'`); nunca lee `client_secret`.
-- `backend/src/@app/o-auth/shared/functions/o-auth-parse-basic-auth.function.ts:10` — decodifica Basic; cabecera ausente, esquema distinto o sin `:` devuelve `clientId` vacío.
-- `backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts:49` — `oAuthAuthenticateApplication`: único punto de decisión; rama not-found (55-58), rama `NONE` (60-63), rama confidencial sin Basic (65-68), compare con secreto o hash ficticio (70-77).
-- `backend/src/@api/o-auth/flows/controllers/o-auth-create-token.controller.ts:59` — `oAuthIdentifyClient` en el token endpoint.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-revoke-token.controller.ts:55` — `oAuthIdentifyClient` en la revocación.
-- `backend/src/@app/o-auth/flows/application/create-token/o-auth-create-token.handler.ts:41` — `clientId` vacío es `invalid_client` en todo grant; solo se comprueba `clientId`, porque un cliente público no tiene secreto.
-- `backend/src/@app/o-auth/flows/application/revoke-token/o-auth-revoke-token.handler.ts:30` — misma comprobación de presencia en la revocación.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:53` — grant `refresh_token` autentica por método declarado.
-- `backend/src/@app/o-auth/shared/functions/o-auth-resolve-application-client.function.ts:89` — grant `authorization_code` autentica por método declarado (vía `oAuthResolveApplicationClient`, llamado desde `o-auth-create-token-authorization-code.service.ts:61`).
-- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts:41` — revocación autentica por método declarado.
-- `backend/src/@app/o-auth/application/shared/functions/o-auth-assert-confidential-application-has-secret.function.ts:13` — rechaza el estado resultante confidencial sin secreto.
-- `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:29` — aplica la aserción en el alta.
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:37` — aplica la aserción sobre el estado resultante en la edición.
-- `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:34` — `tokenEndpointAuthMethod` enum `NONE | CLIENT_SECRET_BASIC`, no nulo.
-- `cliter/o-auth/application.aurora.yaml` — declaración del campo y de `secret` nullable.
 
 ### Tests
 
@@ -310,19 +278,6 @@ Seeder (OnApplicationBootstrap):
 | 9  | Seeder con alguna aplicación existente | Segundo arranque, o instalación inicializada | No escribe nada y no llama a bcrypt: la decisión de un operador que editó o borró esas filas se respeta |
 | 10 | Seeder: fallo a mitad de la siembra | Cualquier error al crear cliente o pivote | La transacción deshace todo; la tabla sigue vacía y el siguiente arranque reintenta; el error se registra y no impide arrancar |
 | 11 | Bases de datos existentes | Anteriores a este cambio | Las lleva a esta forma la migración de datos `spa-public-client`, no el seeder |
-
-### Implementa
-
-- `cliter/o-auth/application.aurora.yaml` — `secret` declarado `type: password`, nullable.
-- `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:40` — `{ name: 'secret', type: 'password', nullable: true, maxLength: 255 }`: hace efectivos `@ApplySchema` y `@Format`.
-- `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:23` — `@ApplySchema(... operation: 'create')` hashea el plaintext.
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:23` — `@ApplySchema(... operation: 'update')`.
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:48` — `Obj.diffAtomic(payload, application)` excluye `secret: undefined`: guarda contra la sobreescritura enmascarada.
-- `backend/src/@app/o-auth/application/application/find/o-auth-find-application.handler.ts:15`, `.../find/o-auth-find-application-by-id.handler.ts:15`, `.../get/o-auth-get-applications.handler.ts:15`, `.../paginate/o-auth-paginate-applications.handler.ts:15`, `.../delete/o-auth-delete-application-by-id.handler.ts:22` — `@Format(OAuthApplicationFieldSchema)` enmascara `secret`.
-- `backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts:70` — única comparación: `bcrypt.compare(presentado, application.secret ?? DUMMY_BCRYPT_HASH)`.
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts:78` — puerta de tabla vacía.
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts:87` — siembra en una transacción.
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts:106` — alta de `aurora` como `NONE` sin secret.
 
 ### Tests
 

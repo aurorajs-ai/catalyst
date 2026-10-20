@@ -56,10 +56,6 @@ Una `custom_field_definition` pertenece a exactamente un `custom_field_group` (F
 | 2 | `color` (igual)          | `color`          | Update procede                                 |
 | 3 | `colour` (distinto)      | `color`          | `BadRequestException` — `key` es inmutable     |
 
-### Implementa
-
-- `backend/src/@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.handler.ts:52` — rechaza con `BadRequestException` si el payload de update trae un `key` distinto al persistido; la creación (`tools-create-custom-field-definition.handler.ts`) no ofrece vía para reescribirlo después.
-
 ### Tests
 
 - `backend/src/@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.handler.spec.ts:67` — `'rejects a payload that changes the immutable key'`
@@ -88,11 +84,6 @@ La asociación grupo↔entidad se resuelve por array-contains sobre `custom_fiel
 | 3 | `NULL`                   | NULL        | `contains 'IamTag'`   | No aflora (fail-closed)                |
 | 4 | `[]` (vacío)             | NULL        | `contains 'IamTag'`   | No aflora (fail-closed)                |
 | 5 | `['IamTag']`             | con fecha   | `contains 'IamTag'`   | No aflora (guard `deletedAt` explícito) |
-
-### Implementa
-
-- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.ts:210` — `assertAssociated`, que usan `resolveDefinition` y `resolveDefinitionByKey`: comprueba la asociación con `{ entityTypes: { contains: entityType } }`, sin rama `IS NULL OR`; guard `deletedAt` explícito en la línea 226.
-- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.ts:193` — `listAssociatedGroupIds`, que usan `listRequiredDefinitions` y `listDefinitions`: mismo `{ entityTypes: { contains: entityType } }`, filtro `deletedAt` explícito en la línea 203.
 
 ### Tests
 
@@ -123,10 +114,6 @@ El `code` de una `custom_field_option` es su identificador máquina dentro del c
 | 1 | ausente (`undefined`) | `red`             | Update procede; `code` intacto                 |
 | 2 | `red` (igual)         | `red`             | Update procede                                 |
 | 3 | `red-changed`         | `red`             | `BadRequestException` — `code` es inmutable    |
-
-### Implementa
-
-- `backend/src/@app/tools/custom-field-option/application/update/tools-update-custom-field-option-by-id.handler.ts:63` — guard hand-written (región `#region customizations`, el template del CLI no lo conoce): rechaza con `BadRequestException` traducida si el payload de update trae un `code` distinto al persistido; la creación no ofrece vía para reescribirlo después.
 
 ### Tests
 
@@ -173,14 +160,6 @@ registros, esos registros antiguos no se pueden actualizar hasta que alguien rel
 | 6 | update    | `null` o `[]`                          | existe     | 400; la fila no se borra |
 | 7 | update    | valor válido                           | existe o no | Procede con upsert por `(padre, definición)` |
 
-### Implementa
-
-- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-value-store.adapter.ts:144` — los valores persistidos solo se leen en modo `update`, dentro de la transacción.
-- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.ts:74,98,103` — el conjunto `resultingDefinitionIds`: parte de lo persistido, quita lo borrado con `null` y añade lo enviado.
-- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.ts:110-122` — `listRequiredDefinitions` y el rechazo 400 con las claves que faltan.
-- `packages/cli/src/templates/codegen/backend/@app/__module_name__/application/custom-field-value/__bounded_context_name__-__module_name__-custom-field-value.service.ts.eta` — la plantilla del servicio de cada módulo con `hasCustomFields`, que delega en `IToolsCustomFieldValueStore.saveByDefinitionId`.
-- `packages/cli/src/templates/codegen/backend/@app/__module_name__/application/{create,update}/…handler.ts.eta` — guardan los valores dentro de `db.transaction`, después de la fila padre, con el modo `create` o `update`.
-
 ### Tests
 
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:990` — `create: missing required value is rejected (400), nothing persisted`.
@@ -226,14 +205,6 @@ conserva, y desde el formulario no se puede borrar.
 | 5 | edición en el formulario, campo vacío o solo espacios | no se envía | Se conserva el valor guardado |
 | 6 | edición en el formulario, obligatorio con fila guardada | vacío | El obligatorio se da por cumplido; Guardar no se bloquea |
 
-### Implementa
-
-- `packages/cli/src/generator/domain/custom-field-value.ts:199` — la columna `valueEncrypted` de tipo `encrypted` en la tabla satélite de todo módulo con `hasCustomFields`.
-- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.ts:219-225` — el caso `ENCRYPTED` de `routeValue`: exige una cadena y la cifra una vez.
-- `backend/src/@app/fixture/custom-field-parent/domain/fixture-custom-field-parent.field-schema.ts:120-122` — el `FieldSchema` que enmascara la columna en lectura y la registra en el guard.
-- `frontend/src/@aurora/components/custom-field-capture-form/lib/build-custom-field-submission.ts:46-54` — un valor ENCRYPTED solo se envía si es una cadena no vacía.
-- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-entry-schema.ts:45` — el obligatorio ENCRYPTED se cumple con la fila guardada.
-
 ### Tests
 
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1769` — el valor guardado es texto cifrado que se descifra al original.
@@ -275,13 +246,6 @@ tipo anterior; de TEXT a ENCRYPTED, esos valores quedarían en claro y legibles.
 | 3 | update por REST | presente, distinto | 400; el tipo guardado no cambia |
 | 4 | update | ausente | Procede; `type` intacto |
 
-### Implementa
-
-- `cliter/tools/custom-field-definition.aurora.yaml:71` — `createOnly: true` en la propiedad `type`.
-- `backend/src/@app/tools/custom-field-definition/domain/tools-custom-field-definition.field-schema.ts:48` — la entrada `createOnly` que lee la canalización de escritura.
-- `packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:152-154` — rechaza la propiedad en una operación `update`.
-- `frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-form.component.ts:315,327-329` — el campo deshabilitado en edición y omitido del payload.
-
 ### Tests
 
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1880` — un update GraphQL con `type` se rechaza y el tipo guardado no cambia.
@@ -319,12 +283,6 @@ aplica el formulario al recibir el catálogo.
 | 2 | 5 | NULL | cualquiera | A antes que B |
 | 3 | NULL | NULL | A=3, B=7 | A antes que B |
 | 4 | 1 | 1 | A=2, B=9 | A antes que B |
-
-### Implementa
-
-- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.ts:14` — el comparador `sort` ascendente, nulos al final, empate por `rowId`.
-- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.ts:29` — `orderCustomFieldGroups` ordena los grupos y las definiciones de cada grupo sin mutar la entrada.
-- `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta:604` — el formulario generado ordena el catálogo con esa función.
 
 ### Tests
 
@@ -365,15 +323,6 @@ como sección, `isTab` incluido.
 | 3 | vista, con pestañas YAML | sí | Pestañas YAML y después las pestañas-grupo; grupos normales en la 1.ª pestaña YAML |
 | 4 | `dialog` o form-embed | sí | Sin pestañas; todos los grupos como secciones ordenadas |
 | 5 | cualquiera con pestañas | campo inválido y tocado en una pestaña-grupo | La pestaña muestra `!` |
-
-### Implementa
-
-- `packages/cli/src/generator/domain/custom-field-layout.ts:26` — `hasCustomFieldGroupTabs`: solo el formulario standalone en modo vista crea pestañas-grupo.
-- `packages/cli/src/templates/codegen/partials/form/form-body.eta:194,217` — el trigger (label e icono) y el panel de cada pestaña-grupo.
-- `packages/cli/src/templates/codegen/partials/form/form-body.eta:328` — pestañas-grupo después de las pestañas YAML.
-- `packages/cli/src/templates/codegen/partials/form/form-body.eta:332,358,369` — sin pestañas YAML: primera pestaña `main` con el nombre del módulo y pestañas-grupo detrás.
-- `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta:762,765` — reparto de los grupos entre secciones y pestañas por `isTab`.
-- `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta:932` — `findFirstTabWithErrors` recorre también las pestañas-grupo.
 
 ### Tests
 

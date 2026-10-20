@@ -90,20 +90,6 @@ recuperación desde un guard nunca apartan al usuario de la ruta que pidió.
 La bandera `hasHiddenVerticalNavigation` no participa en la resolución de la ruta; la gobierna
 **BR-IAM-ROLE-002**.
 
-### Implementa
-
-- `frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts:24-26` — la
-  precedencia, como función pura.
-- `frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts:17-20` — qué cuenta como
-  ruta interna: rechaza `http(s)://`, `//host` y la barra invertida, y exige el `/` inicial.
-- `frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts:84-153` — `apply()`
-  rearma la carga (`:95`), espera con un límite (`:107`) y navega una sola vez (`:153`).
-- `frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts:51-53,111-117`
-  — expone el primer valor no vacío entre los roles de la cuenta.
-- Puntos de materialización: `frontend/src/app/domains/auth/sign-in/login-form.ts:333` (login) y
-  `frontend/src/@aurora/modules/authentication/shared/adapters/authentication-aurora-adapter.service.ts:182`
-  (ambas transiciones de impersonación).
-
 ### Tests
 
 - `frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.spec.ts` — la precedencia
@@ -169,16 +155,6 @@ layout de administracion (carga diferida, dueño de la barra)
   v
 cookie sidebar_state (7 dias) <- solo la escribe el propio servicio de la barra
 ```
-
-### Implementa
-
-- `frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts:143-146` — emite
-  `collapse` o `restore`; `:93` limpia la intención al entrar en `apply()` para que una intención sin
-  consumir no se filtre a otra sesión; `:116-119` guarda la instantánea una sola vez.
-- `frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts:144-153` — el consumidor: guarda,
-  confirma y pliega, o restaura y confirma.
-- `frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts:55-56,119-122`
-  — la unión sobre los roles; `=== true` trata `null` como `false`.
 
 ### Tests
 
@@ -271,24 +247,6 @@ Qué concede cada vínculo:
   los vínculos pivote: los repositorios solo sobrescriben `createdAggregateHook` y
   `updatedByIdAggregateHook`. Por eso no llevan guarda. Si un lote empieza a persistirlos, necesita
   esta guarda.
-
-### Implementa
-
-- `backend/src/@app/iam/role/application/create/iam-create-role.handler.ts:31-69` — permisos
-  añadidos al crear un rol, con rechazo de ids desconocidos.
-- `backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts:84-130` — delta de
-  permisos al actualizar un rol, con rechazo de ids desconocidos.
-- `backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts:132-150` — cuentas
-  añadidas contra los permisos resultantes del rol.
-- `backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts:29-46` —
-  roles añadidos a un permiso nuevo.
-- `backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts:46-74`
-  — roles añadidos o cambio de nombre de un permiso.
-- `backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.ts:39-62`
-  — permisos añadidos a un rol por la mutación del pivote, con rechazo de ids desconocidos.
-- `backend/src/@api/iam/{role,permission,permission-role}/resolvers/` — pasan `@CurrentAccount()` a
-  los cinco manejadores; el REST de `iam/role` y `iam/permission` está retirado y `iam/permission-role`
-  no tiene REST, así que GraphQL es el único transporte.
 
 ### Tests
 
@@ -389,24 +347,6 @@ Qué concede cada vínculo:
   los vínculos pivote: los repositorios solo sobrescriben `createdAggregateHook` y
   `updatedByIdAggregateHook`. Por eso no llevan guarda. Si un lote empieza a persistirlos, necesita
   esta guarda.
-
-### Implementa
-
-- `backend/src/@app/iam/role/application/create/iam-create-role.handler.ts:34-71` — permisos
-  añadidos al crear un rol, con rechazo de ids desconocidos.
-- `backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts:106-134` — delta de
-  permisos al actualizar un rol, con rechazo de ids desconocidos.
-- `backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts:136-154` — cuentas
-  añadidas contra los permisos resultantes del rol.
-- `backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts:29-46` —
-  roles añadidos a un permiso nuevo.
-- `backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts:46-74`
-  — roles añadidos o cambio de nombre de un permiso.
-- `backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.ts:39-61`
-  — permisos añadidos a un rol por la mutación del pivote, con rechazo de ids desconocidos.
-- `backend/src/@api/iam/{role,permission,permission-role}/resolvers/` — pasan `@CurrentAccount()` a
-  los cinco manejadores; el REST de `iam/role` y `iam/permission` está retirado y `iam/permission-role`
-  no tiene REST, así que GraphQL es el único transporte.
 
 ### Tests
 

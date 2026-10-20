@@ -187,21 +187,6 @@ grant_type=password|authorization_code|refresh_token
 | 6 | Cuenta no encontrada                                                        | `true` o ausente     | N/A — account = null              | No               | `null`               | No (invalid_grant) |
 | 7 | Request normal (cache-miss del guard JWT, no issuance)                      | ausente / `false`    | No se compara                     | No               | Almacenado           | N/A           |
 
-### Implementa
-
-- `backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts` — contrato del puerto `IAccountLoader.loadById(accountId, options?: IAccountLoaderOptions)`; la interfaz que desacopla los grants de IAM.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:21` — `async loadById(accountId, options?)`: punto de entrada del adaptador.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:22` — `const refreshPermissions = options?.refreshPermissions === true` — lectura del flag.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:27-29` — `rolesInclude` condicional: deepens a `{ association: 'roles', include: [{ association: 'permissions' }] }` solo en el camino de refresh (D-include).
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:40-73` — bloque `if (refreshPermissions)`: recompute + detección simétrica de cambios + persist-if-changed + fail-soft catch.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:43` — `iamCreatePermissionsFromRoles(roles)` — función de cómputo de IAM, se ejecuta solo en IAM's slice.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:51-54` — detección simétrica: `Object.keys(recomputed).length !== Object.keys(stored).length || Object.keys(Obj.diff(recomputed, stored)).length > 0` — cubre claves huérfanas y revocación.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:56-63` — `updateAccountById.main({ id: accountId, dPermissions: recomputed }, ...)` + retorno del snapshot fresco.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:65-72` — catch fail-soft: log + fall-through a `mapToAuthenticatedAccount(account)` con snapshot almacenado.
-- `o-auth-create-token-password.service.ts:59` (eliminado por `2026-10-02-spa-public-client-pkce-login`) — `accountLoader.loadById(verified.accountId, { refreshPermissions: true })` — password grant.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:105` — `accountLoader.loadById(authCode.accountId, { refreshPermissions: true })` — authorization_code grant.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:80` — `accountLoader.loadById(accountId, { refreshPermissions: true })` — refresh_token grant.
-
 ### Tests
 
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'IamAccountLoaderAdapter > refreshPermissions: true — roles changed (stale snapshot) > recomputes via iamCreatePermissionsFromRoles and persists the new snapshot exactly once'`
@@ -272,13 +257,6 @@ pero solo el del handler es la regla.
 | 8  | Masiva; `type` difiere en ALGUNA fila del filtro             | update-accounts  | `ConflictException` antes de escribir                   | Lote entero abortado — no hay "todas menos esa"  |
 | 9  | El usuario detecta que el tipo es erróneo                    | —                | No hay conversión ni la habrá                           | Borrar la cuenta y crear otra                    |
 
-### Implementa
-
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:69` — región `#region type immutability`: compara `payload.type` con `existing.type` y lanza `ConflictException` con `translation: 'iam.error.typeImmutable'`. Se coloca después del `NotFoundException` y ANTES de la validación de unicidad, de `Obj.diffAtomic` y de `updateByIdService.main`, de modo que un rechazo no deja escritura parcial.
-- `iam-update-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — misma región en el camino masivo, partida en dos pasos porque hay DOS canales por los que el llamante puede inyectar paginación, no uno. DECIDE: `IamCountAccountService` (`$count`) sobre `{ where: <where del llamante AND type: { ne: payload.type } } }` — `$count` compila solo el `where`, así que no existe parámetro `limit`/`offset` que ningún canal pueda envenenar. Esto importa porque `constraint` no es puro alcance de servidor en este endpoint: el resolver/controller lo toma del llamante, y `mergeQueryConstraintStatement` lo fusiona SOBRE `queryStatement` (`merge({}, query, constraint)`, gana la última fuente) — así que `constraint: { offset: 999999 }`, o peor, `constraint: { limit: 0 }` (que pisa cualquier límite propio de la guarda), ciega igual de bien que paginar por `query`. DESCRIBE: solo si el conteo prueba que hay infractor, una segunda lectura acotada (`getService.main` con `limit: 1`) intenta nombrarlo para el mensaje — a esa lectura se le retira `limit`/`offset`/`order`/`aggregation` del `constraint` (nunca su `where`, que es alcance legítimo del llamante y la escritura lo respeta, así que la descripción también debe hacerlo). Si un `constraint` envenenado ciega igualmente esta segunda lectura, el mensaje omite el id en vez de inventarlo (clave `error.typeImmutableBulkUnidentified`, sin marcador) — el veredicto ya se decidió en el paso DECIDE y no depende de esta lectura.
-- `backend/src/i18n/es/iam.json` y `backend/src/i18n/en/iam.json` — clave `error.typeImmutable`, con el marcador `{type}`.
-- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts:610` — `disabled(path.type, { when: () => this.mode() === 'edit' })`. GOTCHA registrado: aquí NO sirve `readonly()`. `hlm-select` es un control no nativo, y Signal Forms solo entrega una bandera si alguna directiva del anfitrión declara una entrada con ese nombre exacto; `HlmSelect` reenvía `disabled` desde `BrnSelect`, pero `readonly` no existe como entrada en ninguno de los dos, así que se descarta en silencio y el `<button>` queda habilitado.
-
 ### Tests
 
 - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects an update that changes the account type'`
@@ -336,15 +314,6 @@ por un service sin el decorador de saneamiento, nunca por el contrato público.
 | 9  | Create, update-by-id o update masivo | Cliente incluye la columna en el input          | GraphQL    | Error de validación de documento (campo desconocido); la operación no se ejecuta |
 | 10 | Recompute server-side (cambio de `clientId`/`roleIds`/`tenantIds`, o refresco de `dPermissions` en emisión de token) | Handler o service, nunca el cliente | interno (sin transporte) | Se persiste en la misma escritura, sin error de campo de solo lectura |
 | 11 | Lectura por detalle, listado o valor de retorno de una escritura | —                          | REST/GraphQL | Las tres columnas se devuelven con su valor persistido, sin cambio          |
-
-### Implementa
-
-- `packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:86-87` — si `field.readonly === true`, empuja `buildReadonlyFieldRejectedMessage(fieldPath)` al `errorSink` ANTES de mirar el type handler del campo; `:135` lanza `BadRequestException(errorSink)` con todos los rechazos acumulados. Mecanismo genérico de `readonly-property-semantics`, reutilizado aquí sin cambios.
-- `backend/src/@app/iam/account/domain/iam-account.field-schema.ts:75-90` — las entradas `dApplicationCodes`, `dPermissions` y `dTenants` declaran `readonly: true`, generado desde `cliter/iam/account.aurora.yaml` por `packages/cli/src/generator/domain/property-mappers.ts:700`.
-- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:155-164` — construye `enrichedPayload: IamCreateAccountPayload` (tipo interno, no el input público) con `dApplicationCodes`, `dPermissions` y `dTenants` calculados server-side; el input público `IamCreateAccountInput` ya no declara las tres propiedades, así que un valor entrante nunca llega al cuerpo del handler.
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:188-198` — construye `enrichedPayload: IamUpdateAccountByIdPayload` y solo escribe cada columna derivada si detecta el cambio correspondiente (`clientId`, `roleIds` o `tenantIds`); si nada cambia, las tres quedan ausentes del payload que llega al service.
-- `iam-update-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — no computa ni escribe ninguna de las tres columnas; el rechazo de un valor entrante ocurre igualmente en el saneamiento del payload, antes de que el handler la vea.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts` — el recompute de `dPermissions` en cada emisión de token (BR-IAM-ACCOUNT-001) invoca al service de update-by-id directamente, sin pasar por `@ApplySchema`/saneamiento, por lo que esta regla no lo alcanza.
 
 ### Tests
 
@@ -453,24 +422,6 @@ pueden comprobar en vez de aplicarlo sin control.
 | 24 | Update masivo de tenants (`iam-update-tenants.handler.ts`) que incluye `parentId`, llamante no-SUDO | Rechazado — un SUDO sí puede re-parentar en bloque       |
 | 25 | Create masivo de tenants (`iam-create-tenants.handler.ts`) cuyo lote adopta huérfanos que el llamante no posee | Rechazado el lote entero — sin "todos menos ese"          |
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts` — `iamResolveAccountTenants(tenantIds, tenants, hasAddChildTenants)`: derivación única compartida; BFS con set de visitados sobre `parentId` (protegido contra ciclos/auto-parentesco).
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:114-171` — bloque `if (refreshTenants)`: lee la membresía directa (`account.tenants`), consulta la tabla de tenants solo si hace falta expandir, invoca la derivación compartida, compara conjuntos ORDENADOS (`Obj.diff` sobre copias `.sort()`), persiste solo si cambió, y captura el fallo con log + fallback (o rethrow en `'strict'`).
-- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:122-186` — región `#region expand child tenants` (deriva `resolvedTenantIds`) y `#region escalation checks` (compara contra el `dTenants` EXPANDIDO del llamante; guarda de `hasAddChildTenants`).
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:153-258` — mismas dos regiones en el camino de update; línea 226-241 cubre el caso 13 (`tenantIds: []` incluye la membresía directa actual en `requiredScope`).
-- `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts` — región `orphan-adoption integrity guard` (caso 16/17) y región `tenant-scope escalation guard` (caso 14/15).
-- `iam-create-tenants.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — misma guarda de adopción de huérfanos en el camino bulk (caso 25).
-- `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts` — región `tenant-scope escalation guard`: `resolveTenantSubtree()` memoizado, Regla 1 (asignar `accountIds`, caso 18) y Regla 2 (re-parentar, casos 19/20).
-- `iam-update-tenants.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — rechazo de `parentId` en bulk para no-SUDO (caso 24).
-- `iam-update-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — rechazo de `hasAddChildTenants` en bulk (caso 23).
-- `iam-create-tenant-account.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — región `tenant-scope escalation guard` (casos 21/22).
-- `cliter/iam/account.aurora.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
-- `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:33` — columna `has_add_child_tenants boolean not null default false`.
-- `backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/migration.sql` — migración de la columna.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:112`, `o-auth-create-token-refresh.service.ts:102` — los dos grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:58-61` — la impersonación pasa por la MISMA puerta con `refreshTenants: true`.
-
 ### Tests
 
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts` — `'returns dTenants containing the newly discovered descendant'`, `'does not include the descendant when hasAddChildTenants is false'`, `'does not call IamGetTenantsService and returns the stored snapshot'` (write-only-if-changed), `'returns the stored snapshot without rethrowing when IamGetTenantsService throws'` (fail-soft), `'a failing tenant refresh does not suppress a successful permission refresh'` / `'a failing permission refresh does not suppress a successful tenant refresh'` (independencia).
@@ -526,19 +477,6 @@ crear, desde `meta`; el cliente nunca lo envía (400). Los transportes REST y Gr
 | 6 | —                          | el cliente envía `managedBy`    | crear o actualizar | 400 |
 | 7 | —                          | declara `X`                     | crear | Se guarda `managedBy = X` |
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22` — `iamCallerManagedBy`: extrae `handlerMeta.meta.managedBy` sin confiar en un valor no-string.
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:33` — `iamAssertManagedRecordWritable`: lanza 409 si el registro pertenece a un módulo distinto del llamante (casos 2, 3, 4).
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:54` — `iamForeignManagedWhere`: construye el WHERE que detecta registros ajenos dentro de un filtro masivo (caso 5).
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:71` — `iamStripWindowingKeys`: despoja `limit/offset/order/aggregation` de la lectura de guarda para que la paginación del llamante no oculte un infractor.
-- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:204` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear (caso 7).
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:81` — invoca la guarda antes de cualquier otro chequeo al actualizar por id.
-- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts:45` — invoca la guarda antes de borrar por id.
-- `iam-update-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — compone el WHERE de detección de infractores en la actualización masiva.
-- `iam-delete-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — compone el WHERE de detección de infractores en el borrado masivo.
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:158` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM.
-
 ### Tests
 
 - `backend/src/@app/iam/shared/functions/iam-managed-by.function.spec.ts` — `'throws a 409 ConflictException (iam.error.managedRecordLocked) when the caller declares a DIFFERENT identity'`, `'throws when the record is managed and the caller declares NO identity at all'`, `'matches managed records NOT owned by the caller when the caller declares an identity'`.
@@ -583,15 +521,6 @@ Dos escrituras terminan todas las sesiones de una cuenta: pasar `isActive` de `t
 | 6 | `updateUserById` con `password` no vacío | Se revocan los tokens y sesiones de la cuenta del usuario |
 | 7 | `updateUsers` (masivo) con `password` no vacío | Se revocan los de las cuentas de los usuarios coincidentes |
 | 8 | El revocador lanza | La petición falla; la escritura de IAM ya está aplicada |
-
-### Implementa
-
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts`:307-331 — `isActive` y contraseña.
-- `iam-update-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — desactivación masiva.
-- `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts`:55-59 — cambio de contraseña.
-- `iam-update-users.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — cambio de contraseña masivo.
-- `backend/src/@bridges/providers/iam-account-session-revoker.bridge.ts` — enlace del puerto con el adaptador de o-auth.
-- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts`:19-45 — transacción de revocación.
 
 ### Tests
 
@@ -672,21 +601,6 @@ grant authorization_code | refresh_token
 | 10 | Impersonación (`impersonate-token`, fuera del título de la regla) | `'strict'` | Igual que arriba | Igual que arriba | Fresco | Un fallo del recálculo se relanza (fail-closed) y no se emite token |
 | 11 | `client_credentials` (fuera del título de la regla): `loadServiceAccountByClientId` delega la única cuenta `SERVICE` activa en `loadById` | `true` | Igual que arriba | Igual que arriba | Fresco | Sí; un fallo del recálculo no bloquea la emisión (fail-soft, como en el caso 6) |
 
-### Implementa
-
-- `backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts:74` — `refreshPermissions?: boolean | 'strict'` en `IAccountLoaderOptions`: contrato del puerto que desacopla los grants de IAM.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:36` — `loadById(accountId, options?)`; lectura de flags en `:40-42`.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:51` — consulta principal con roles sin permisos anidados (el producto cartesiano roles x tenants se evita cargando permisos aparte).
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:67-86` — bloque de refresco: carga de roles con permisos solo si hay roles y `iamCreatePermissionsFromRoles`.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:97-101` — detección simétrica de cambios.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:103-115` — `updateAccountById` + evicción de la caché de autenticación (esta escritura no emite `iam.account.updated`).
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:116-130` — catch: fail-soft por defecto; con `'strict'` relanza.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:110` — grant `authorization_code`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:100` — grant `refresh_token`.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:59` y `.../impersonate-token/o-auth-create-impersonate-token.handler.ts:95` — tercer camino (caso 10).
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:222` — `loadServiceAccountByClientId` delega la cuenta única en `loadById` con las mismas opciones (caso 11).
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-client-credentials.service.ts:82` — grant `client_credentials`, con `refreshPermissions: true` (caso 11).
-
 ### Tests
 
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'recomputes via iamCreatePermissionsFromRoles and persists the new snapshot exactly once'`
@@ -758,21 +672,6 @@ posible porque esas operaciones solo actúan sobre la cuenta del token (BR-IAM-A
 | 8 | `X`                        | ninguno; el llamante es el titular de la cuenta (token propio) | `iamUpdateMeAccount` o `iamChangePasswordMeAccount` | Se permite; `managedBy` no se toca |
 | 9 | `X`                        | ninguno; el llamante es el titular de la cuenta (token propio) | `iamUpdateAccountById` sobre su propia cuenta | 409 (`iam.error.managedRecordLocked`); no se escribe nada |
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22` — `iamCallerManagedBy`: extrae `handlerMeta.meta.managedBy` sin confiar en un valor no-string.
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:33` — `iamAssertManagedRecordWritable`: lanza 409 si el registro pertenece a un módulo distinto del llamante (casos 2, 3, 4, 9).
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:54` — `iamForeignManagedWhere`: construye el WHERE que detecta registros ajenos dentro de un filtro masivo (caso 5).
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:71` — `iamStripWindowingKeys`: despoja `limit/offset/order/aggregation` de la lectura de guarda para que la paginación del llamante no oculte un infractor.
-- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:204` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear (caso 7).
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:88` — invoca la guarda antes de cualquier otro chequeo al actualizar por id (casos 2, 3, 4, 9).
-- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts:48` — invoca la guarda antes de borrar por id.
-- `iam-update-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — compone el WHERE de detección de infractores en la actualización masiva (caso 5).
-- `iam-delete-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — compone el WHERE de detección de infractores en el borrado masivo (caso 5).
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:50-56` — el handler de autoservicio NO invoca la guarda, a propósito: la cuenta destino es la del token (caso 8).
-- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:52-56` — tampoco aplica la guarda; lee la cuenta del token y delega la escritura en `IamUpdateUserByIdHandler`, que no conoce `managedBy` (caso 8).
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:158` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM.
-
 ### Tests
 
 - `backend/src/@app/iam/shared/functions/iam-managed-by.function.spec.ts` — `'throws a 409 ConflictException (iam.error.managedRecordLocked) when the caller declares a DIFFERENT identity'`, `'throws when the record is managed and the caller declares NO identity at all'`, `'matches managed records NOT owned by the caller when the caller declares an identity'`.
@@ -836,26 +735,6 @@ una clave de más en un cuerpo REST se descarta sin error. La contraseña solo s
 | 9 | Cualquiera de las tres | cuenta autenticada sin ningún permiso `iam.account.*` | Se permite |
 | 10 | Cualquiera de las tres | sin token | 401; no se escribe nada |
 | 11 | `iamUpdateMeAccount` | la escritura se completa | Se emite `iam.account.updated` con el id de la cuenta, que expulsa el principal cacheado |
-
-### Implementa
-
-- `backend/src/@api/iam/account/resolvers/iam-update-me-account.resolver.ts:12` — `@Auth()` sin permiso; `:19` — la cuenta destino sale de `@CurrentAccount()`.
-- `backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts:12` — `@Auth()` sin permiso; `:20` — `@CurrentAccount()`.
-- `backend/src/@api/iam/account/resolvers/iam-me-avatar-account.resolver.ts:12` — `@Auth()` sin permiso; `:17` — `@CurrentAccount()`.
-- `backend/src/@api/iam/account/controllers/iam-update-me-account.controller.ts:15` — `@Auth()` sin permiso; `:26` — el cuerpo se tipa con el DTO estrecho.
-- `backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts:35-39` — solo se reenvían `currentPassword` y `newPassword`; cualquier otra clave del cuerpo se descarta.
-- `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:14` — `@Auth()` sin permiso.
-- `backend/src/@api/iam/account/dto/iam-update-me-account.dto.ts:8-42` — DTO REST estrecho: sin id, contraseña, roles, tenants, scopes ni estado.
-- `backend/src/@api/iam/account/graphql/iam-account.graphql:136-148` — `IamUpdateMeUserInput` e `IamUpdateMeAccountInput`, escritos a mano; `:210-212` — firmas de `iamUpdateMeAccount` e `iamChangePasswordMeAccount`; `:179` — `iamMeAvatarAccount`.
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:25-26` — listas cerradas de claves escribibles; `:28-38` — `pick`.
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:64-69` — se copian solo las claves de la lista (lo que mantiene fuera las claves extra de un cuerpo REST).
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:76-84` — la cuenta destino se lee por `currentAccount.id`.
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:86-118` — unicidad de `email` y `username` excluyendo la propia cuenta.
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:120-135` — delta con `Obj.diffAtomic`; el usuario se escribe por `IamUpdateUserByIdHandler` sin contraseña, así que no se revoca nada.
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:57-58` — `@EmitEvent('iam.account.updated')` y `@ApplySchema` (field schema de la cuenta).
-- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:51-56` — el `username` se toma de la cuenta almacenada del token.
-- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — la fila de usuario se selecciona solo por el `user.id` del principal.
-- `cliter/iam/account.aurora.yaml:276-282` — `additionalApis` `update-me`, `change-password-me` y `me-avatar`.
 
 ### Tests
 
@@ -951,19 +830,6 @@ iamChangePasswordMeAccount(currentPassword, newPassword)
 
 - **[ASUNCIÓN]**: el caso 4 (cuenta bloqueada) no tiene test propio en el flujo de cambio de contraseña. Se deriva del verificador, que reduce a `null` el bloqueo (BR-IAM-USER-003, caso 2) y cuyo test lo cubre; el handler solo ve `null`. Si se quiere un test directo, es una tarea aparte (YAGNI hasta que haya incidente).
 
-### Implementa
-
-- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:44-49` — rechazo de contraseñas vacías antes del verificador (casos 5 y 6).
-- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:52-60` — lee la cuenta del token y lanza `NotFoundException` si no existe (caso 7).
-- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:63-74` — verificación con el verificador del login y 400 `iam.error.wrongCurrentPassword` cuando devuelve `null` (casos 2, 3, 4).
-- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:77-83` — escribe el hash por `IamUpdateUserByIdHandler`; devuelve `true`. Sin `@ApplySchema` en este handler a propósito, para que el hash se aplique una sola vez.
-- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:62-75` — el verificador: reserva el intento (`:66`), una sola comparación bcrypt (`:70`) y `null` en todo fallo (`:75`).
-- `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts:28` — `@ApplySchema` del usuario: aquí se aplica el hash; `:58-59` — `revokeAllForAccounts([user.accountId])` tras la escritura, síncrono, sin pasar por evento.
-- `backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts:16-28` — mutación GraphQL; `backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts:14-40` — `POST iam/account/change-password-me`.
-- `backend/src/@api/iam/account/graphql/iam-account.graphql:212` — firma `iamChangePasswordMeAccount(currentPassword: String!, newPassword: String!): Boolean!`.
-- `backend/src/i18n/es/iam.json:28` y `backend/src/i18n/en/iam.json:28` — clave `wrongCurrentPassword`.
-- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:19-45` — transacción de revocación al otro lado del puerto (ver BR-IAM-ACCOUNT-006).
-
 ### Tests
 
 - `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > verification of the current password > hands the login verifier the STORED username of the JWT account and the current password'`
@@ -1042,17 +908,6 @@ iamResetTwoFactorAccount(id)         [@Auth('iam.account.resetTwoFactor')]
 | 10 | Restablecimiento concurrente con una verificación del mismo usuario | No se serializa con ella a propósito (sin test propio): gana la última escritura confirmada y ambos estados finales son válidos (restablecido o recién verificado) |
 | 11 | Formulario de cuenta (frontend) | El botón "Restablecer 2FA" solo aparece con el permiso, se habilita solo con el 2FA activo, pide confirmación en un diálogo, se ofrece también en cuentas gestionadas y no ensucia el formulario |
 
-### Implementa
-
-- `backend/src/@api/iam/account/resolvers/iam-reset-two-factor-account.resolver.ts:11-18` — mutación GraphQL con `@Auth('iam.account.resetTwoFactor')`.
-- `backend/src/@api/iam/account/controllers/iam-reset-two-factor-account.controller.ts:13-29` — `POST iam/account/reset-two-factor` con el mismo permiso.
-- `backend/src/@app/iam/account/application/reset-two-factor/iam-reset-two-factor-account.handler.ts:28-53` — validación del `id` (`:29`), 404 (`:34`), rechazo SERVICE (`:35-40`), usuario (`:42-48`) y reinicio; no inyecta revocador ni usa la guarda `managedBy`.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:217-220` — `reset`, independiente del interruptor de la capacidad.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:277-298` — `resetTwoFactor`: `UPDATE` incondicional que limpia las ocho columnas.
-- `backend/src/@app/iam/iam.seed.ts:110-118` — permiso `iam.account.resetTwoFactor` sembrado con `roleIds: []`.
-- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts:560-600` — botón y diálogo de confirmación; `:685-687` — `canResetTwoFactor`; `:965-980` — llamada a la mutación.
-- `frontend/src/app/domains/admin/apps/iam/account/data-access/account-two-factor.fetcher.ts` — `mutateResetTwoFactorAccount`.
-
 ### Tests
 
 - `backend/src/@app/iam/account/application/reset-two-factor/iam-reset-two-factor-account.handler.spec.ts:'IamResetTwoFactorAccountHandler > resets the user of the account named in the payload and answers true'`
@@ -1120,16 +975,6 @@ Sucesora de **BR-IAM-ACCOUNT-003**; el CRUD REST de `iam/account` y la mutación
 | 7  | Recompute server-side (cambio de `clientId`/`roleIds`/`tenantIds`, o refresco de `dPermissions` en emisión de token) | Handler o service, nunca el cliente | Se persiste en la misma escritura, sin error de campo de solo lectura |
 | 8  | Lectura por detalle, listado o valor de retorno de una escritura | —                          | Las tres columnas se devuelven con su valor persistido, sin cambio          |
 
-### Implementa
-
-- `packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:143-146` — si `field.readOnly === true`, empuja `buildReadonlyFieldRejectedMessage(fieldPath)` al `errorSink` ANTES de mirar el type handler del campo; `:201` lanza `BadRequestException(errorSink)` con todos los rechazos acumulados. Mecanismo genérico de `readonly-property-semantics`, reutilizado aquí sin cambios.
-- `backend/src/@app/iam/account/domain/iam-account.field-schema.ts:74-91` — las entradas `dApplicationCodes`, `dPermissions` y `dTenants` declaran `readOnly: true`, generado desde `cliter/iam/account.aurora.yaml` por `packages/cli/src/generator/domain/property-mappers.ts:740`.
-- `backend/src/@api/iam/account/graphql/iam-account.graphql:100-148` — `IamCreateAccountInput`, `IamUpdateAccountByIdInput` e `IamUpdateMeAccountInput` no declaran las tres columnas (caso 1, 2 y 6).
-- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:209-216` — construye `enrichedPayload: IamCreateAccountPayload` (tipo interno, no el input público) con `dApplicationCodes`, `dPermissions` y `dTenants` calculados server-side.
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:290-301` — construye `enrichedPayload: IamUpdateAccountByIdPayload` y solo escribe cada columna derivada si detecta el cambio correspondiente (`clientId`, `roleIds` o `tenantIds`); si nada cambia, las tres quedan ausentes del payload que llega al service.
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:55-57` — el handler de autoservicio solo recibe el input estrecho y aplica el esquema en modo `update` (caso 6).
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts` — el recompute de `dPermissions` en cada emisión de token (BR-IAM-ACCOUNT-007) invoca al service de update-by-id directamente, sin pasar por `@ApplySchema`/saneamiento, por lo que esta regla no lo alcanza.
-
 ### Tests
 
 - `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > rejects a client-supplied dApplicationCodes on create'`
@@ -1174,12 +1019,6 @@ Sucesora de **BR-IAM-ACCOUNT-002**; el invariante no cambia y se aplica a las es
 | 5  | Pantalla de edición del formulario de cuenta                 | UI               | El selector Tipo se renderiza `disabled`                | El caso 4 no se puede provocar desde la pantalla |
 | 6  | Edición de un registro gestionado por otro módulo con `type` distinto | update-by-id | La reserva de `managedBy` se evalúa ANTES que la inmutabilidad | 409 `iam.error.managedRecordLocked` (BR-IAM-ACCOUNT-014) |
 | 7  | El usuario detecta que el tipo es erróneo                    | —                | No hay conversión ni la habrá                           | Borrar la cuenta y crear otra                    |
-
-### Implementa
-
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:97-106` — región `#region type immutability`: compara `payload.type` con `existing.type` y lanza `ConflictException` con `statusCode`, `translation: 'iam.error.typeImmutable'` y el marcador `type`. Se coloca después del `NotFoundException` y de la reserva `managedBy`, y ANTES de la validación de unicidad, de `Obj.diffAtomic` y de `updateByIdService.main`, de modo que un rechazo no deja escritura parcial.
-- `backend/src/i18n/es/iam.json:20` y `backend/src/i18n/en/iam.json:20` — clave `typeImmutable`, con el marcador `{type}`.
-- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts:718` — `disabled(path.type, { when: () => this.mode() === 'edit' || this.locked() })`. GOTCHA registrado: aquí NO sirve `readonly()`. `hlm-select` es un control no nativo, y Signal Forms solo entrega una bandera si alguna directiva del anfitrión declara una entrada con ese nombre exacto; `HlmSelect` reenvía `disabled` desde `BrnSelect`, pero `readonly` no existe como entrada en ninguno de los dos, así que se descarta en silencio y el `<button>` queda habilitado.
 
 ### Tests
 
@@ -1227,18 +1066,6 @@ Sucesora de **BR-IAM-ACCOUNT-008**; el invariante no cambia, pero la actualizaci
 | 7 | `X`                        | ninguno; el llamante es el titular de la cuenta (token propio) | `iamUpdateMeAccount` o `iamChangePasswordMeAccount` | Se permite; `managedBy` no se toca |
 | 8 | `X`                        | ninguno; el llamante es el titular de la cuenta (token propio) | `iamUpdateAccountById` sobre su propia cuenta | 409 (`iam.error.managedRecordLocked`); no se escribe nada |
 | 9 | `X`                        | el `constraint` del llamante trae `limit`, `offset`, `order` o `aggregation` | borrar por id | La lectura de guarda los despoja y conserva el `where`: la paginación no oculta un registro gestionado |
-
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22` — `iamCallerManagedBy`: extrae `handlerMeta.meta.managedBy` sin confiar en un valor no-string.
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:33-49` — `iamAssertManagedRecordWritable`: lanza 409 con `statusCode` si el registro pertenece a un módulo distinto del llamante (casos 2, 3, 4, 8).
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:72` — `iamStripWindowingKeys`: despoja `limit/offset/order/aggregation` de la lectura de guarda (caso 9).
-- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:215` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear (caso 6).
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:94` — invoca la guarda antes de cualquier otro chequeo al actualizar por id (casos 2, 3, 4, 8).
-- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts:39` y `:48` — despoja las claves de ventana del `constraint` e invoca la guarda antes de borrar por id (casos 2, 3, 4, 9).
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:49-57` — el handler de autoservicio NO invoca la guarda, a propósito: la cuenta destino es la del token (caso 7).
-- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:52-56` — tampoco aplica la guarda; lee la cuenta del token y delega la escritura en `IamUpdateUserByIdHandler`, que no conoce `managedBy` (caso 7).
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:144` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM.
 
 ### Tests
 
@@ -1315,20 +1142,6 @@ Como `hasAddChildTenants` permite que una cuenta reciba tenants que nunca se le 
 | 19 | Update que re-parenta un tenant: llamante posee el tenant + su subárbol pero NO el nuevo `parentId`                | Rechazado                                                |
 | 20 | Update que re-parenta un tenant: llamante posee el subárbol y el nuevo padre             | Permitido                                                |
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts` — `iamResolveAccountTenants(tenantIds, tenants, hasAddChildTenants)`: derivación única compartida; BFS con set de visitados sobre `parentId` (protegido contra ciclos/auto-parentesco).
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:142-198` — bloque `if (refreshTenants)`: lee la membresía directa (`account.tenants`), consulta la tabla de tenants solo si hace falta expandir, invoca la derivación compartida, compara conjuntos ORDENADOS, persiste solo si cambió, y captura el fallo con log + fallback (o rethrow en `'strict'`).
-- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:134-199` — región `#region expand child tenants` (deriva `resolvedTenantIds`) y `#region escalation checks` (compara contra el `dTenants` EXPANDIDO del llamante; guarda de `hasAddChildTenants`).
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:175-281` — mismas dos regiones en el camino de update; las líneas 241-258 cubren el caso 13 (`tenantIds: []` incluye la membresía directa actual en `requiredScope`).
-- `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts:39-84` y `:86-107` — regiones `orphan-adoption integrity guard` (casos 16 y 17) y `tenant-scope escalation guard` (casos 14 y 15).
-- `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts:67-125` — región `tenant-scope escalation guard`: `resolveTenantSubtree()` memoizado (`:86`), Regla 1 (asignar `accountIds`, caso 18, `:94`) y Regla 2 (re-parentar, casos 19 y 20, `:109`).
-- `cliter/iam/account.aurora.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
-- `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:33` — columna `has_add_child_tenants boolean not null default false`.
-- `backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/migration.sql` — migración de la columna.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:112`, `o-auth-create-token-refresh.service.ts:106` y `o-auth-create-token-client-credentials.service.ts:84` — los tres grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:58-61` — la impersonación pasa por la MISMA puerta con `refreshTenants: true`.
-
 ### Tests
 
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts` — `'returns dTenants containing the newly discovered descendant'`, `'does not include the descendant when hasAddChildTenants is false'`, `'does not call IamGetTenantsService and returns the stored snapshot'` (write-only-if-changed), `'returns the stored snapshot without rethrowing when IamGetTenantsService throws'` (fail-soft), `'a failing tenant refresh does not suppress a successful permission refresh'` / `'a failing permission refresh does not suppress a successful tenant refresh'` (independencia).
@@ -1370,14 +1183,6 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 | 4 | `iamUpdateAccountById` con `user.password` vacío, nulo o ausente | La contraseña no se toca (se descarta del payload) y no se revoca por esta causa |
 | 5 | `IamUpdateUserByIdHandler` con `password` no vacío (la ruta de `iamChangePasswordMeAccount`) | Se revocan los tokens y sesiones de la cuenta del usuario |
 | 6 | El revocador lanza | La petición falla; la escritura de IAM ya está aplicada |
-
-### Implementa
-
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:317-341` — `isActive`, contraseña y llamada al revocador.
-- `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts:55-59` — cambio de contraseña y llamada al revocador.
-- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:75-76` — la única ruta de contraseña propia, que delega la escritura y la revocación en `IamUpdateUserByIdHandler`.
-- `backend/src/@bridges/providers/iam-account-session-revoker.bridge.ts` — enlace del puerto con el adaptador de o-auth.
-- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:19-39` — transacción de revocación.
 
 ### Tests
 

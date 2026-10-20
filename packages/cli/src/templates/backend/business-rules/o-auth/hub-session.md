@@ -75,13 +75,6 @@ El logout termina la sesión del hub borrando la cookie `hub_session` en el domi
 | 2 | logout sin `hub_session` (o inválido)                | borrado incondicional + 302 (idempotente, sin error)             |
 | 3 | navegar a `GET /authorize` tras el logout (sin otra sesión) | no autenticado: no hay re-auth por una cookie superviviente |
 
-### Implementa
-
-- `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts` — `GET /api/o-auth/logout`: borra la cookie incondicionalmente y redirige.
-- `backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.ts:72-80` — `clearSessionCookie`: `res.clearCookie` con los mismos atributos que `createSessionCookie`.
-- `backend/src/@api/authorization-code/controllers/auth.controller.ts` — `GET /auth/logout` (BFF-redirect al hub) + `POST /auth/logout` (revocación best-effort del refresh token en el hub).
-- `frontend/src/app/domains/auth/sign-out/sign-out.component.ts` — para `AUTHORIZATION_CODE`: revoca → limpia estado local → navega (top-level) a su propio `/auth/logout`.
-
 ### Tests
 
 - `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.spec.ts`
@@ -112,10 +105,6 @@ El destino post-logout (`post_logout_redirect_uri`) se valida por **mismo origen
 | 1 | mismo origen, distinto path (registrado `…/callback`, pedido `…/signed-out`) | aceptado → 302 (con `state` si se aporta) |
 | 2 | origen distinto al registrado                              | 400, no se redirige al destino  |
 | 3 | no absoluto (relativo o esquema no `http(s)`)              | 400 (sin `TypeError`/500)       |
-
-### Implementa
-
-- `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts` — guard de URL absoluta sobre el destino pedido y el `redirect` registrado, seguido de la comparación de `origin`. Resuelve el cliente con el helper compartido `oAuthResolveApplicationClientWithoutSecret` (la misma fuente de verdad que `/authorize`).
 
 ### Tests
 
@@ -154,13 +143,6 @@ Sucesora de **BR-OAUTH-HUBSESSION-001**. Cada sesión del hub tiene una fila `o_
 | 6 | `/authorize` con cookie de firma o `typ` inválidos (por ejemplo un access token) | No autenticado |
 | 7 | Desactivación de cuenta o cambio de contraseña | Todas las filas de sesión de la cuenta quedan revocadas (**BR-IAM-ACCOUNT-006**) |
 
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.ts`:151 `findLiveSession` y :174 `revokeSessionByCookie`.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts`:63-67 — revoca la fila y limpia la cookie.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-authorize.controller.ts`:58 — la cuenta autenticada sale de `findLiveSession`.
-- `backend/src/@app/o-auth/shared/services/token-retention.service.ts` — purga de sesiones caducadas (`OAUTH_SESSION_RETENTION_DAYS`, 7 por defecto).
-
 ### Tests
 
 - `backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.spec.ts`
@@ -198,11 +180,6 @@ Sucesora de **BR-OAUTH-HUBSESSION-001**. Cada sesión del hub tiene una fila `o_
 | 4 | Igual al origen del propio backend | No definida | Continúa con la validación del token |
 | 5 | Distinto del origen del propio backend | No definida | 403 `access_denied`; sin cookie |
 
-### Implementa
-
-- `o-auth-session.controller.ts`:55-69 (eliminado por `2026-10-02-spa-public-client-pkce-login`) — comprobación y 403.
-- `backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts` — función pura de decisión.
-
 ### Tests
 
 - `backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.spec.ts`
@@ -239,11 +216,6 @@ Una sesión del hub dura horas; un token de impersonación (con claim `act`) es 
 | 3 | Fila revocada, caducada o inexistente | 401 `invalid_token` |
 | 4 | Firma o `typ` inválidos | 401 `invalid_token` |
 | 5 | Ausente | 401 `missing_token` |
-
-### Implementa
-
-- `o-auth-session.controller.ts`:80-97 (eliminado por `2026-10-02-spa-public-client-pkce-login`) — `actorId !== null` o token no vivo lanzan 401.
-- `backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.ts`:103-132 — `verifyAccessToken`, `isAccessTokenLive` y `createSession`.
 
 ### Tests
 
@@ -286,14 +258,6 @@ El destino post-logout (`post_logout_redirect_uri`) se valida por **mismo origen
 | 6  | Registro `https` en loopback, o `http` en un host que no es loopback, con otro puerto | 400: el puerto nunca se relaja |
 | 7  | Registrado o pedido vacío | 400 |
 
-### Implementa
-
-- `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts:87` — registrado o pedido vacío: 400.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts:97` — el registrado debe ser absoluto `http(s)`; `:106` el pedido también.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts:121` — `oAuthRedirectOriginMatches(registeredRedirect, postLogoutRedirectUri)`; fallo es 400.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts:77` — resuelve el cliente con `oAuthResolveApplicationClientWithoutSecret`, la misma fuente de verdad que `/authorize`.
-- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts:61` — `oAuthRedirectOriginMatches`: mismo `origin`, o registro `http` loopback con mismo esquema y host.
-
 ### Tests
 
 - `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.spec.ts:'accepts another port on an http loopback registration (RFC 8252 §7.3, worktree SPAs)'`
@@ -335,13 +299,6 @@ El destino post-logout (`post_logout_redirect_uri`) se valida por **mismo origen
 | 4 | Igual al origen del propio backend | No definida o vacía | Continúa con la verificación |
 | 5 | Distinto del origen del propio backend | No definida o vacía | 403 `access_denied`; sin cookie |
 | 6 | Igual al origen del propio backend | Definida y sin esa entrada | 403 `access_denied`: con lista definida el origen propio no se admite por defecto |
-
-### Implementa
-
-- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts:39` — llama a `oAuthAssertAllowedOrigin` con `APP_CORS_ORIGIN` antes de llamar al handler; el 403 `access_denied` sale de esa función.
-- `backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts:8` — función pura de decisión: `Origin` ausente nunca se admite; lista no vacía exige coincidencia exacta; lista ausente o vacía exige el origen propio.
-- `backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts:9` — comprobación común a los cuatro controladores que pueden crear sesión: calcula el origen propio y lanza el 403 `access_denied`.
-- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:41` — solo se ejecuta tras superar el control de origen.
 
 ### Tests
 
@@ -412,16 +369,6 @@ POST /o-auth/sign-in { username, password }
 | 7  | La creación de la fila falla | El error se propaga: sin sesión no hay inicio de sesión (el controlador no llega a fijar la cookie) |
 | 8  | Más peticiones por IP que `THROTTLE_OAUTH_SIGN_IN_LIMIT` (por defecto 5) en `THROTTLE_OAUTH_SIGN_IN_TTL_MS` (por defecto 60000) | 429 antes de llegar al verificador |
 | 9  | Un access token (con o sin `act`) como prueba de sesión | No existe endpoint que lo acepte |
-
-### Implementa
-
-- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts:53` — llama al handler y, con el resultado, fija la cookie (`:64`) y responde 204 (`:65`); `Cache-Control: no-store` en `:61`.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts:31` — `ThrottlerGuard` con presupuesto propio.
-- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:33` — `invalid_request` ante campos vacíos; `:35` verificación por `CREDENTIAL_VERIFIER`; `:36` `invalid_grant` ante `null`.
-- `backend/src/@app/o-auth/flows/application/sign-in/services/o-auth-complete-sign-in.service.ts:20` — punto de convergencia; único llamador de producción de `createSession` (ningún test ni lint impide un segundo).
-- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:60` — la cuenta inactiva o bloqueada queda fuera: la comprobación de actividad vive en el verificador, no en el punto de convergencia.
-- `backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.ts:104` — `createSession`: inserta la fila con su caducidad, que es la fuente única de la duración.
-- `backend/src/@bridges/iam/user/adapters/iam-credential-verifier.adapter.ts:9` — adaptador IAM del puerto `CREDENTIAL_VERIFIER`.
 
 ### Tests
 
@@ -517,25 +464,6 @@ POST .../enrollment/confirmation { challenge, code }
 | 18 | Cualquiera que cree la sesión | La creación de la fila falla | El error se propaga: sin sesión no hay inicio de sesión |
 | 19 | — | Un access token (con o sin `act`) como prueba de sesión | Ningún endpoint lo acepta |
 | 20 | — | Callers de `createSession` | Uno solo: el punto de convergencia, para todos los factores |
-
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/sign-in/services/o-auth-complete-sign-in.service.ts:19-24` — punto de convergencia; único llamador de producción de `createSession`.
-- `backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.ts:104-117` — `createSession`: inserta la fila con su caducidad.
-- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:41-56` — contraseña (`:46-47`), `begin` (`:49`), rama de segundo factor sin sesión (`:50-52`) y convergencia (`:54`).
-- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in-two-factor.handler.ts:25-41` — exactamente una prueba (`:30`), `verify` (`:36`), error OAuth en cualquier rechazo (`:37`), convergencia solo tras aceptar (`:39`).
-- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-start-two-factor-enrollment.handler.ts:25-35` y `o-auth-confirm-two-factor-enrollment.handler.ts:27-43` — alta forzada.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts:31-64` — `ThrottlerGuard` (`:32-33`), Origin primero (`:39`), 200 con reto sin cookie (`:52-55`), cookie y 204 (`:57-63`).
-- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in-two-factor.controller.ts:30-53` — Origin (`:38`), handler (`:40`), cookie y 204 (`:51-52`).
-- `backend/src/@api/o-auth/flows/controllers/o-auth-start-two-factor-enrollment.controller.ts:26-43` y `o-auth-confirm-two-factor-enrollment.controller.ts:30-50` — Origin y throttling en ambos; la cookie solo en la confirmación.
-- `backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts:9-26` — control de `Origin` común a los cuatro controladores.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.throttle.ts:5-10` — presupuesto compartido por los cuatro endpoints.
-- `backend/src/@app/o-auth/flows/domain/errors/o-auth-second-factor-refusal.function.ts:7-18` — `invalid-code`, `locked` e `invalid-challenge` a `invalid_code`, `two_factor_locked` e `invalid_challenge` (400).
-- `backend/src/@bridges/o-auth/second-factor/ports/o-auth-second-factor.port.ts:31-45` — puerto `OAUTH_SECOND_FACTOR` en el vocabulario de o-auth (HR-BRIDGES-002).
-- `backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts:44-102` — adaptador de IAM: `begin`, `verify`, `startEnrollment`, `confirmEnrollment`.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:201-240` — la verificación del reto, el código y el bloqueo ocurre en una transacción con la fila bloqueada.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:88-95` y `:168-170` — reto vivo: cuenta activa, no caducado, verificador coincidente; primera comprobación de las operaciones de login.
-- `frontend/src/app/domains/auth/sign-in/login-form.ts:455-476` y `:482-495` — el formulario resuelve el resultado del login y envía el código (el reto vive solo en un signal).
 
 ### Tests
 

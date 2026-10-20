@@ -116,15 +116,6 @@ valor previo para calcular la suma.
   futuro se añaden nuevos `processId` con efecto de acumulación, esta regla
   habrá que extenderla (derogar + crear nueva, no editar la tabla).
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts`
-  — el método privado `buildAccumulatorDeltas` selecciona el campo según
-  `processId` mediante `WEIGHT_BUCKET_BY_PROCESS` (`shared/process.ts`).
-- `backend/src/@app/production-planning/shared/process.ts`
-  — definición de `INITIAL_WEIGHING_PROCESS_ID`,
-  `PRIMARY_CONDITIONING_PROCESS_ID` y `WEIGHT_BUCKET_BY_PROCESS`.
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.spec.ts`
@@ -184,14 +175,6 @@ acoplaría este endpoint al state-machine de cascadas.
 | 5 | ≥1 evento `DONE` + ≥1 evento `IN_PROGRESS`              | Catálogo completo                                       |
 | 6 | `productionOrderPositionId` inexistente (sin eventos)   | Solo restringido (la regla mira eventos, no la existencia del position; no se lanza 404) |
 
-### Implementa
-
-- Histórico (repo legacy): handler `get-processes` con consulta de eventos
-  previos `status IN (IN_PROGRESS, DONE)` + `limit: 1` y catálogo completo o
-  restringido según el resultado.
-- `backend/src/@app/production-planning/shared/process.ts`
-  — definición de la constante `PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS`.
-
 ### Tests
 
 - Histórico (repo legacy): 8 tests unitarios sobre el handler legacy.
@@ -244,12 +227,6 @@ sello del header: cada agregado se evalúa por separado.
 | 3 | NOT null                  | NOT null                | IN_PROGRESS (status) — `startDate` no se sobrescribe| sin cambio                            |
 | 4 | NOT null                  | null                    | IN_PROGRESS (status) — `startDate` no se sobrescribe| IN_PROGRESS + startDate = NOW() (BR-PROD-HEADER-001) |
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/create/production-planning-create-production-order-position-event.handler.ts`
-  — spread condicional `...(position.startDate ? {} : { startDate: new Date().toISOString() })`
-  dentro del update del position. Cita `@rule BR-PROD-POSITION-003` en su JSDoc.
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-position-event/application/create/production-planning-create-production-order-position-event.handler.spec.ts`
@@ -289,15 +266,6 @@ position hermano queda activo.
 | - | ------------------------------------- | -------------------------------------------------------------- | --------------------------------------- |
 | 1 | sí                                    | update position(status=PENDING, startDate=null)                | PENDING + startDate = null              |
 | 2 | no (quedan otros eventos vivos)       | el position NO se modifica (rama early-return en el handler)   | sin cambio                              |
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/delete/production-planning-delete-production-order-position-event-by-id.handler.ts`
-  — el update de la rama revert incluye `startDate: null` junto a
-  `status: PENDING` (en catalyst el update parcial admite `null` de forma
-  tipada, sin el cast `null as unknown as string` del legacy). Cita `@rule
-  BR-PROD-POSITION-004` en su JSDoc. Ver también la nota de migración del
-  filtro de hermanas en [BR-PROD-HEADER-002](./production-order-header.md).
 
 ### Tests
 
@@ -365,17 +333,6 @@ position.endDate = NOW()
 | 3 | PENDING                                              | 400 BadRequest, sin mutaciones                                  |
 | 4 | DONE (ya cerrado)                                    | 400 BadRequest, sin mutaciones (DONE es terminal en esta iteración) |
 | 5 | id no existente                                      | 404 NotFound                                                    |
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.ts`
-  — guard `status === ON_HOLD`, update del position con `status: DONE` y
-  `endDate: closedAt` (ISO string), y query de hermanos para evaluar la
-  cascada al header. Cita `@rule BR-PROD-POSITION-005` en su JSDoc.
-- `backend/src/@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller.ts`
-  — controller REST `POST /production-planning/production-order-position/close`.
-- `backend/src/@api/production-planning/production-order-position/resolvers/production-planning-close-production-order-position.resolver.ts`
-  — resolver GraphQL de la mutation `close`.
 
 ### Tests
 
@@ -456,20 +413,6 @@ WHERE
 
 `P ∪ E` se computa en TS y se pasa como `IN (...)`; la rama `isEquipmentRequired = false` cubre el conjunto `N` sin resolverlo a una lista de ids.
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position/application/get-processes/production-planning-get-processes-production-order-position.handler.ts`
-  — handler completo con las tres ramas: consulta de eventos previos con
-  `limit: 1`, rama "sin eventos" (solo P), y cálculo de `E` + query final
-  compuesta (`or: [{ id: { in: idUnion } }, { isEquipmentRequired: { eq:
-  false } }]`). Tipado del snapshot jsonb con interfaces locales de narrowing
-  (HR-ACL-001, sin doble cast). Cita `@rule BR-PROD-POSITION-006` en su JSDoc.
-- `backend/src/@app/production-planning/shared/process.ts`
-  — definición de la constante `P` (`PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS`).
-- `cliter/production-planning/production-order-position.aurora.yaml`
-  — `description` enriquecida del campo `equipments` con el shape TypeScript
-  del jsonb (`PositionEquipments`).
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-position/application/get-processes/production-planning-get-processes-production-order-position.handler.spec.ts`
@@ -517,17 +460,6 @@ dejan de ser ofertables, y quitar la última sala vacía toda la selección, MOB
 | 6 | Se quita la última sala                                     | Selección completa vacía, MOBILE incluida                                        |
 | 7 | Centro no resoluble (`null`)                                | Oferta vacía, aunque exista catálogo cargado de un centro anterior               |
 
-### Implementa
-
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:99` — `assignableEquipmentOptions`: composición de la oferta (STATIONARY de las salas ∪ MOBILE del centro, expansión por formato).
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:135` — `retainAssignableSelection`: invariante selección ⊆ oferta.
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:267` — `dialogOptionsFor`: oferta vacía sin centro resoluble (caso 7).
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/use-equipment-selection.ts:108` — effect de invalidación con guard de catálogo cargado (`equipmentOptions().length > 0`): la invalidación no se ejecuta antes de que la oferta exista, para no borrar selecciones persistidas por carrera.
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list.component.ts` — `loadDialogOptions`: carga de catálogos filtrada server-side por `productionCenterId`.
-
-La regla se aplica solo en el cliente: el backend acepta el jsonb tal cual llega. El
-formulario es hoy el único productor del campo.
-
 ### Tests
 
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.spec.ts` — describes `assignableEquipmentOptions` (casos 1-4 y no-oferta de STATIONARY de salas no seleccionadas), `retainAssignableSelection` (casos 5-6) y `dialogOptionsFor` (caso 7).
@@ -569,12 +501,6 @@ combinación (reasignación). Toda entrada — preservada incluida — se reescr
 | 4 | Editar y guardar una fila legacy con `__typename`              | Claves normalizadas al contrato; valores preservados                             |
 | 5 | Guardar sin combinaciones seleccionadas                        | `[]`                                                                             |
 | 6 | Combinación de un equipo sin formatos                          | `equipmentFormatId` y `equipmentFormatName` a `null`                             |
-
-### Implementa
-
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:195` — `buildPositionEquipments`: composición por proyección lista-blanca (cita `@rule BR-PROD-POSITION-006`), preservación de valores de entradas que permanecen.
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:236` — `initialEquipmentSelectionKeys`: hidratación de la selección en edición desde el snapshot persistido.
-- `cliter/production-planning/production-order-position.aurora.yaml` — campo `equipments`: nota de dominio y shape TypeScript del contrato (`PositionEquipments`).
 
 ### Tests
 
@@ -623,15 +549,6 @@ cuentas sin el role se acepta (límite conocido, declarado en el proposal del ch
 La caché del key-value (`ToolsKeyValueConfigService`) es cache-first con TTL infinito y la
 mutación del panel de administración no la invalida: cambiar la clave en runtime no surte
 efecto hasta reiniciar el proceso backend.
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position/application/get-operator-accounts/production-planning-get-operator-accounts-production-order-position.handler.ts:29-39` — lee la clave vía `TOOLS_KEY_VALUE_CONFIG` y delega en el puerto lector; `[]` si la clave falta o está inactiva.
-- `backend/src/@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts:28-31` — filtra cuentas con `where: { roles: { id: { eq: roleId } } }` y eager-load de `user` para las etiquetas.
-- `backend/src/@app/production-planning/production-planning.seed.ts:593` — siembra de la clave `productionPlanning.operatorAccount.roleId`.
-- `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:48-121` — hooks `createdAggregateHook`/`updatedByIdAggregateHook`: reconciliación del pivot por diferencia de conjuntos.
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:305` (`operatorAccountOptions`), `:318` (`initialAccountIds`), `:334` (`accountIdsPayloadPatch` — la guarda omit-when-hidden).
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list.component.ts:460` — `loadOperatorAccounts`: carga única memoizada con reset del flag en error.
 
 ### Tests
 
@@ -696,15 +613,6 @@ Pesos en gramos. Cubo A = `totalWeight` (`INITIAL_WEIGHING`); cubo B = `totalPro
 | 10 | cualquiera | mover el evento a otro lote (`productionOrderPositionId`) | rechazado: 400 `BAD_USER_INPUT`, nada cambia | rechazado |
 
 El caso 10 no es un traslado entre lotes: `productionOrderPositionId` es `createOnly` (ver BR-PROD-EVENT-003), de modo que la cascada solo toca el lote almacenado.
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:51` — `WEIGHT_BUCKET_BY_PROCESS`: mapeo proceso a cubo (mismas constantes de `shared/process.ts` que `finish-production`).
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:67` — `accumulatorDeltas`: retira el peso antiguo de su cubo, suma el nuevo al suyo y descarta ceros.
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:193` — calcula los deltas con pesos `?? 0` y proceso almacenado vs resultante.
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:213` — aplica el mismo mapa de deltas a lote (`:213`) y campaña (`:214`).
-- `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:133` y `backend/src/@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository.ts:57` — `incrementAccumulators` atómico con `COALESCE`.
-- `cliter/production-planning/production-order-position-event.aurora.yaml:35` — `productionOrderPositionId` declarado `createOnly`.
 
 ### Tests
 

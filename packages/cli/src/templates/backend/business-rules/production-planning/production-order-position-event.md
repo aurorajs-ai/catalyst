@@ -101,15 +101,6 @@ activa el campo de observaciones.
 | 5   | WORK_STOP         | cualquiera    | cualquiera         | aceptado, BR no aplica                                     | botón "Parada de trabajo"                     |
 | 6   | OTHER             | cualquiera    | cualquiera         | aceptado, BR no aplica (`OTHER` rama paralela del diálogo) | botón "Otro"                                  |
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts`
-  — invocación de la guard `assertIssueOrFreeFormCause(payload)` como primer
-  paso de `main()`, antes de cualquier mutación del flujo de cascadas; el
-  método privado comprueba `typeStop === ISSUE`, evalúa `issueTypeId != null`
-  y `observations.trim().length > 0`, y lanza `BadRequestException` cuando
-  ambas condiciones fallan. Cita `@rule BR-PROD-EVENT-001` en su JSDoc.
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.spec.ts`
@@ -182,23 +173,6 @@ effect() re-ejecuta refreshEvents()
   posiciones vivas del operador en el panel; no existe una vía REST alterna
   que pueda desincronizarse del WebSocket.
 
-### Implementa
-
-- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.derive.ts:13`
-  — `buildDashboardEventsConstraint`: constraint `productionOrderPositionId: { in: [...] }` sobre el array de ids vivos + ventana de 72h (`DASHBOARD_DONE_WINDOW_HOURS`), y declara la relación anidada `productionOrderPosition.productionOrderHeader.product` (Query DSL) para que cada card resuelva el producto de su propia posición — sin ella el campo viaja `null` aunque el GraphQL lo seleccione.
-- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.derive.ts:103`
-  — `formatEventPositionContext`: cada card usa la posición de SU PROPIO evento (`event.productionOrderPosition`), no la posición seleccionada en el panel.
-- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.service.ts:33`
-  — `getEventsForPositions`, sustituye al antiguo `getEventsForPosition` (una sola posición).
-- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/features/production-dashboard.component.ts:354-371`
-  — `liveIds`/`liveIdsKey` (computeds sobre `socket.positions()`) + `effect()` que re-ejecuta `refreshEvents()` (línea 453) solo cuando cambia la clave del CONJUNTO (lectura de `liveIds()` dentro de `refreshEvents()` envuelta en `untracked()`, para que un push de campos no re-dispare el efecto), y que cancela la petición anterior (`eventsSubscription`) antes de lanzar la siguiente para que una respuesta tardía de un conjunto obsoleto no sobreescriba la última.
-- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/features/production-dashboard.component.ts:384`
-  — `selectBatch` ya no dispara `refreshEvents()`: la selección solo abre el detalle del lote y fija el destino del nuevo evento.
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.graphql.ts`
-  — el fragment de evento añade `productionOrderPosition.productionOrderHeader.product` para que cada card resuelva el producto de su propia posición.
-- `backend/src/@api/production-planning/production-dashboard/gateways/production-planning-production-dashboard.gateway.ts:189`
-  — `getLivePositions`: única fuente del conjunto vivo (header en `PROVISIONED`/`IN_PROGRESS`/`ON_HOLD` + relación m2m `accounts`); no modificado por esta regla, solo consumido.
-
 ### Tests
 
 - `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.derive.spec.ts`
@@ -240,14 +214,6 @@ La edición de un evento valida el estado que dejaría tras aplicarse, no solo l
 | 9 | cualquiera | falla una validación (1 a 5) | no se escribe el evento ni los acumuladores, y no se emite el refresco |
 | 10 | formulario de administración, evento `IN_PROGRESS` o alta | `endAt` | deshabilitado y vacío: solo la acción de finalizar cierra un evento |
 | 11 | formulario de administración, evento `DONE` | `startAt` y `endAt` | editables y obligatorios |
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:87` — `assertConsistentDates`: casos 1 a 6, sobre el estado resultante.
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:160` — fusión de payload sobre el almacenado antes de validar; la validación se invoca en `:166`.
-- `cliter/production-planning/production-order-position-event.aurora.yaml:70` — `status` `readOnly`; `:180` — `totalDuration` `readOnly`; `:35` — `productionOrderPositionId` `createOnly`.
-- `backend/src/@app/production-planning/production-order-position-event/domain/production-planning-production-order-position-event.field-schema.ts:29` — `createOnly` del lote; `:54` y `:124` — `readOnly` de `status` y `totalDuration` (aplicados por `@ApplySchema`).
-- `frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-form.component.ts:403` — `endAt` deshabilitado salvo `DONE` (también en alta); `:404` y `:405` — `startAt` y `endAt` obligatorios en `DONE`; `:407` — `productionOrderPositionId` deshabilitado en edición.
 
 ### Tests
 
@@ -293,11 +259,6 @@ La edición de un evento valida el estado que dejaría tras aplicarse, no solo l
 - **[ASUNCIÓN]**: el número de filas afectadas en producción no se ha medido; el predicado se calibró sobre la base de desarrollo (6 de 6 eventos `DONE` desplazados, 4 filas de 7200 s y 2 de 7199 s). Conviene ejecutar un `SELECT count(*)` con el mismo predicado antes del despliegue.
 - **[ASUNCIÓN]**: la migración no tiene paso inverso (las migraciones de Drizzle no lo tienen); reejecutarla es inocua.
 - Severidad `blocking` porque romperla corrompe datos medibles (`end_at` desplazado) y, tras BR-PROD-HEADER-009, el desplazamiento se acumularía en lote y campaña en la primera edición del evento.
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts:124` — captura `endAt` una sola vez; `:137` — lo persiste con `endAt.toISOString()`.
-- `backend/src/database/migrations/drizzle/20261008065726_repair-production-event-end-at-offset/migration.sql:8` — `UPDATE` de reparación con el predicado de desfase de 3600 s o 7200 s (±1 s), aplicado al arrancar.
 
 ### Tests
 

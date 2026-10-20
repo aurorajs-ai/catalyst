@@ -131,15 +131,6 @@ header.startDate = NOW()        ← sólo si era null
   `DONE`? El handler no parece bloquearlo, pero operativamente puede no tener
   sentido.
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/create/production-planning-create-production-order-position-event.handler.ts`
-  — el handler ejecuta la cascada tras persistir el evento: position →
-  `IN_PROGRESS` con sello condicional de `startDate` (spread
-  `...(position.startDate ? {} : { startDate: ... })`), y a continuación
-  header → `IN_PROGRESS` con el mismo sello condicional. Cita `@rule
-  BR-PROD-HEADER-001` en su JSDoc.
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-position-event/application/create/production-planning-create-production-order-position-event.handler.spec.ts`
@@ -249,19 +240,6 @@ header.startDate = null
 - **`startDate = null` vía comando**: el update parcial de catalyst admite
   `startDate: null` para limpiar el campo (verificado).
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/delete/production-planning-delete-production-order-position-event-by-id.handler.ts`
-  — el handler ejecuta el flujo en tres pasos:
-  1. **Guard**: rechaza con `BadRequestException` si
-     `event.status !== IN_PROGRESS`.
-  2. Tras el soft-delete, consulta eventos vivos del position; si 0,
-     actualiza el position a `{ status: PENDING, startDate: null }`.
-  3. Si el position pasó a `PENDING`, consulta positions del header con
-     `status: { ne: PENDING }`; si 0, actualiza el header a
-     `{ status: PENDING, startDate: null }`.
-  Cita `@rule BR-PROD-HEADER-002` en su JSDoc.
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-position-event/application/delete/production-planning-delete-production-order-position-event-by-id.handler.spec.ts`
@@ -334,13 +312,6 @@ header.status = ON_HOLD
   `ON_HOLD` aunque le queden eventos abiertos. Confirmar con producto si es
   comportamiento intencional o un bug latente.
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts`
-  — handler que orquesta la transición (flujo de 7 pasos): evento → `DONE`
-  (paso 3), position → `ON_HOLD` (pasos 5-6), y query de positions con
-  `status: IN_PROGRESS`; si el array está vacío, header → `ON_HOLD` (paso 7).
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.spec.ts`
@@ -393,15 +364,6 @@ revierte junto. El handler no lee el total previo para calcular la suma.
   escribir un total leído antes. Un fallo a mitad del flujo no deja el evento en
   `DONE` con totales parciales: la transacción lo revierte todo y no se emite el
   aviso de actualización en vivo.
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts`
-  — cálculo de `durationSeconds` (server-side, `Math.round((endAt - startAt) /
-  1000)`) e incremento atómico (`incrementAccumulators`) sobre
-  `position.totalDuration` y `header.totalDuration`, dentro de una única
-  transacción (campos renombrados respecto al legacy: `duration` →
-  `totalDuration` a nivel position).
 
 ### Tests
 
@@ -467,14 +429,6 @@ header.endDate = NOW()  ← sobreescribe siempre
 | 4 | ≥1 hermano PENDING                                  | sin cambio                                    |
 | 5 | Todos los hermanos DONE                             | DONE + endDate = NOW() (cascada se dispara)   |
 | 6 | header.endDate ya tenía valor previo + caso 5 ó 1   | DONE + endDate = NOW() (valor previo sobrescrito) |
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.ts`
-  — query de hermanos con `id: { ne: id }` + `status: { in: [PENDING,
-  IN_PROGRESS, ON_HOLD] }`; si vacío, actualiza el header a `{ status: DONE,
-  endDate: closedAt }` (el mismo `closedAt` del position). Cita `@rule
-  BR-PROD-HEADER-005` en su JSDoc.
 
 ### Tests
 
@@ -550,13 +504,6 @@ update header:
 ### Idempotencia
 
 La cascada es idempotente: dos creaciones consecutivas sobre el mismo header `DONE` producen el mismo estado final (header `PENDING` con `endDate = null`). La primera creación dispara la cascada; la segunda ya encuentra el header en `PENDING` y NO la dispara (la rama del caso 5 solo se activa cuando `header.status === DONE`).
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position/application/create/production-planning-create-production-order-position.handler.ts`
-  — lectura del header, guard CANCELLED, creación del position con
-  `status: PENDING` forzado server-side, y cascada de re-apertura si el header
-  era `DONE`. Cita `@rule BR-PROD-HEADER-006` en su JSDoc.
 
 ### Tests
 
@@ -644,14 +591,6 @@ update header(...)
 
 El caso 4 (hermanas `{DONE, PENDING}`) resuelve a `ON_HOLD`, NO a `IN_PROGRESS`. Esto es coherente con [BR-PROD-HEADER-003](#br-prod-header-003--cascada-al-finalizar-evento-transición-a-done): `IN_PROGRESS` requiere al menos un position en `IN_PROGRESS`. Sin positions activos, el header refleja pausa aunque tenga trabajo previo (`DONE`) y trabajo pendiente (`PENDING`). Las dos rutas posibles para llegar a `{DONE, PENDING}` (finalizar último evento vía BR-003 o borrar último position no-DONE vía esta regla) convergen en el mismo `header.status = ON_HOLD`.
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position/application/delete/production-planning-delete-production-order-position-by-id.handler.ts`
-  — handler con guard CANCELLED + soft-delete + consulta de hermanas + update
-  del header; el método privado `computeHeaderCascade()` implementa el
-  algoritmo de precedencia sobre el Set de status. Cita `@rule
-  BR-PROD-HEADER-007` en su JSDoc.
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-position/application/delete/production-planning-delete-production-order-position-by-id.handler.spec.ts`
@@ -737,14 +676,6 @@ El escenario típico de uso del caso 2 es:
 
 Sin esta regla, el paso 3 degradaría una campaña que ya tenía trabajo histórico a `PROVISIONED`, lo que sería incorrecto operativamente.
 
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-header/application/provision/production-planning-provision-production-order-header.handler.ts`
-  — load del header (404 si no existe), consulta de positions `DONE` con
-  `limit: 1`, decisión de `targetStatus` y update parcial `{ id, status:
-  targetStatus }` (fechas y acumulados preservados por omisión). Cita `@rule
-  BR-PROD-HEADER-008` en su JSDoc.
-
 ### Tests
 
 - `backend/src/@app/production-planning/production-order-header/application/provision/production-planning-provision-production-order-header.handler.spec.ts`
@@ -822,19 +753,6 @@ emit productionPlanning.productionOrderPosition.updated (refresco del panel)
 
 - **[ASUNCIÓN]**: la edición no corrige acumulaciones erróneas previas; solo mantiene el invariante "acumulador = suma de los eventos `DONE`" a partir de su estado almacenado. La migración de reparación de BR-PROD-EVENT-004 existe para que un `end_at` desplazado no se cuele en el primer delta.
 - **[ASUNCIÓN]**: `finish-production` también incrementa en SQL dentro de una transacción (BR-PROD-HEADER-004). Una edición simultánea a un finish sobre el mismo lote no pierde ninguna de las dos sumas.
-
-### Implementa
-
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:140` — abre la transacción única y enhebra `tx` en `handlerMeta.repositoryOptions`.
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:147` — lectura bloqueada del evento (`findByIdForUpdate`).
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:59` — `durationSeconds`: `round((endAt - startAt) / 1000)`.
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:170` — recálculo de `newDuration` solo para eventos `DONE`.
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:67` — `accumulatorDeltas`: delta de duración y de peso, descartando ceros.
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:206` — aplica los deltas a lote (`:213`) y campaña (`:214`) dentro de `tx`.
-- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:227` — emite `productionPlanning.productionOrderPosition.updated` tras el commit.
-- `backend/src/@app/production-planning/production-order-position-event/infrastructure/drizzle/production-planning-drizzle-production-order-position-event.repository.ts:52` — `findByIdForUpdate` (`SELECT ... FOR UPDATE`).
-- `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:133` — `incrementAccumulators` del lote.
-- `backend/src/@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository.ts:57` — `incrementAccumulators` de la campaña.
 
 ### Tests
 

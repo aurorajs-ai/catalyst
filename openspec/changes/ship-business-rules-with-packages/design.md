@@ -84,8 +84,11 @@ depend on a frontend publisher to ship its rules.
 Builder: a new helper `scripts/packager/lib/business-rules-sidecar.mjs`, exported from
 `lib/index.mjs`, beside `navigation-i18n.mjs`:
 `writeBusinessRulesSidecar({ boundedContext, sourceRoot = 'cliter', outRoot = 'packages/cli/src/templates/backend/business-rules' })`.
-It removes `<outRoot>/<bc>/`, then, when `<sourceRoot>/<bc>/business-rules/` exists, copies its `*.md`
-files verbatim into `<outRoot>/<bc>/`. It writes nothing when the directory does not exist. Removing
+It removes `<outRoot>/<bc>/`, then, when `<sourceRoot>/<bc>/business-rules/` exists, writes its `*.md`
+files into `<outRoot>/<bc>/` through `stripImplementaSections`, which removes every `### Implementa`
+section (heading up to the next `## `/`### ` heading or end of file; the rest is byte-identical): its
+evidence paths resolve only in aurora-catalyst and would make `br:validate` warn in every consumer
+project. It writes nothing when the directory does not exist. Removing
 first is what makes a deleted rule leave the mirror: `copyToCLI` only cleans each package's own tree,
 and a stale `.md` left behind would be committed and invisible to the drift gate.
 
@@ -137,14 +140,14 @@ Every implementation task is preceded by its failing test.
 
 - Packager, `node --test` via `pnpm test:packager` (scoped: `node --test <file>`):
   - `scripts/packager/lib/business-rules-sidecar.test.mjs` runs the real helper on a tmp tree:
-    verbatim copy of the `*.md`, no folder for a bounded context without rules, a stale file removed on
+    copy of the `*.md` without `### Implementa` sections (`stripImplementaSections` has its own cases), no folder for a bounded context without rules, a stale file removed on
     re-publish.
   - `scripts/packager/monorepo-mirror-artifacts.test.mjs`: the business-rules normalization tests are
     replaced by "neither index file is emitted" and "the other four `docs/business-rules/` files
     are"; the harness normalization tests stay.
   - A mirror-level assertion over the committed `templates/backend/business-rules/`: exactly the
     folders `iam`, `o-auth`, `production-planning`, `reporting`, `tools`, each with the source file
-    names, byte-identical.
+    names, identical once `### Implementa` sections are removed.
   - `drift-check-paths.test.mjs` asserts the workflow lists `BUSINESS_RULES_SOURCE_GLOB`.
 - CLI, Mocha via `pnpm --dir packages/cli test` (scoped:
   `cd packages/cli && OCLIF_TEST_ROOT="$(pwd)" npx mocha --forbid-only <file>`):

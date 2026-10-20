@@ -108,20 +108,6 @@ por alias de salida), no por esta regla.
 | 11 | Caller con `get` usa `order: [{ field: 'token' }]`                                              | **Exposición residual**: aceptado, no rechazado — no cerrado por esta regla                    |
 | 12 | Escritura con `token` más largo que 2048 caracteres                                              | Rechazada por el `secret` type handler (`maxLength`), no truncada                              |
 
-### Implementa
-
-- `cliter/o-auth/access-token.aurora.yaml:50` — campo `token` declarado `type: secret`, `maxLength: 2048`.
-- `cliter/o-auth/refresh-token.aurora.yaml` — mismo cambio de tipo; además `front.displayField` pasa de `token` a `id`.
-- `backend/src/@app/o-auth/access-token/domain/o-auth-access-token.field-schema.ts:39-44` — `{ name: 'token', type: 'secret', nullable: false, maxLength: 2048, rules: { minLength: 1 } }`.
-- `backend/src/@app/o-auth/refresh-token/domain/o-auth-refresh-token.field-schema.ts:32` — mismo shape para `OAuthRefreshToken`.
-- `packages/core-back/src/modules/type-handlers/handlers/secret.type-handler.ts:33-36` — `format()` devuelve siempre `undefined`; ninguna transformación en `validate`/persistencia (verbatim).
-- `backend/src/@api/o-auth/access-token/graphql/o-auth-access-token.graphql:25` — `token: GraphQLString` (nullable; antes `GraphQLString!`).
-- `backend/src/@api/o-auth/refresh-token/graphql/o-auth-refresh-token.graphql:21` — mismo cambio.
-- `backend/src/@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.schema.ts:23` — `token: varchar('token', { length: 2048 }).notNull()`.
-- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.schema.ts:22` — mismo shape.
-- `cliter/o-auth/access-token.aurora.yaml:96-99` / `cliter/o-auth/refresh-token.aurora.yaml:75-78` — `excludedOperations` incluye `getRaw` en ambos módulos.
-- `backend/src/database/migrations/drizzle/20260902105452_mask-oauth-token-columns/migration.sql` — `ALTER TABLE … ALTER COLUMN "token" SET DATA TYPE varchar(2048)` en ambas tablas, sin tocar índices.
-
 ### Tests
 
 - `backend/test/acceptance/o-auth/token-masking.e2e-spec.ts` — boot real de `AppModule`, DB real, resolver GraphQL real; confirma `token` ausente en lectura propia y en la relación anidada, con anti-tautología verificada (revertir `type: 'secret'` a `type: 'text'` pone el test en rojo).
@@ -208,20 +194,6 @@ alias de `aggregation`, fila de `paginate` sin tipar, key `as` de REST, oráculo
 | 12  | Operación `getRaw` (si se habilitara en el futuro sobre alguno de los dos módulos)                               | El guard no la cubre: rechaza referencias de consulta, no enmascara valores devueltos — residual documentado arriba |
 | 13  | Un `composeStatement*Hook` sobrescrito sin delegar al default del framework                                       | El guard no se ejecuta para esa operación — ninguna sobreescritura existe hoy                                |
 
-### Implementa
-
-- `packages/core-back/src/modules/type-handlers/masked-properties/masked-property-registry.ts:15,42,56` — `MASKED_PROPERTY_TYPES`, `registerMaskedPropertySchemas()`, `getRegisteredSchema()`.
-- `packages/core-back/src/modules/type-handlers/masked-properties/masked-property-query.guard.ts:46` — `assertNoMaskedPropertyReferences()`: el recorrido de `where`/`order`/`aggregation`/`relations`.
-- `packages/core-back/src/modules/type-handlers/masked-properties/masked-property-exemption.ts:46` — `unsafeAllowMaskedPropertyQuery()`, la única fábrica que produce una exención.
-- `packages/core-back/src/modules/type-handlers/masked-properties/masked-property-query.error.ts:17` — `MaskedPropertyQueryError` (403, sin fragmento del valor ni SQL).
-- `packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle-base.repository.ts:110` — `assertQueryAvoidsMaskedProperties()`, llamada desde los 28 hooks (14 lectura+escritura × 2 clases repositorio).
-- `backend/src/@config/drizzle/aurora-field-schemas.ts` — registro de los 60 agregados de la aplicación, incluidos los padres que no declaran campo enmascarado propio (`OAuthCredential`, `IamAccount`, `OAuthClient`, `HubApp`, `OAuthApplicationClient`).
-- `backend/src/app.module.ts:43` — `maskedPropertySchemas: auroraFieldSchemas` en `CoreModule.forRoot()`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:149` — exención nominada para el refresh grant.
-- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts:43` — exención nominada para la revocación.
-- `frontend/public/i18n/en.json:25` / `frontend/public/i18n/es.json:25` — `Errors.MaskedPropertyNotQueryable`.
-- `scripts/contracts/masked-property-guard.test.ts` — cobertura del registro + allowlist de exenciones revisado.
-
 ### Tests
 
 - `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts` — vectores 1-5 (líneas 302-446), variante `IamUser` (línea 447), bypass por relación (línea 480), rutas de escritura guardadas (línea 620), estatuto malformado hacia el validador DSL (línea 715), cuerpo del error traducido (línea 754), los dos flujos exentos funcionando end-to-end (línea 829).
@@ -272,14 +244,6 @@ Un access token firmado solo es válido mientras lo sea su fila `o_auth_access_t
 | 8 | Falta el claim `sub` o `jti` | 401 `invalid_token` |
 | 9 | Scaffold sin lector de filas enlazado (adaptador nulo) | Falla cerrado: 401 `invalid_token` para todo token |
 
-### Implementa
-
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.ts` — `validate`: exige `typ`, `sub` y `jti`, delega la comprobación de vida y devuelve una copia de la cuenta.
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/access-token-liveness.service.ts` — `assertLive`: lectura de la fila en cada llamada y comprobaciones de revocación, caducidad, cuenta y actividad; compartida por HTTP y WebSocket.
-- `backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`:69 — cuerpo `invalid_token` y cabecera `WWW-Authenticate`.
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.ts` — lector nulo del scaffold (falla cerrado).
-- `backend/src/@bridges/providers/access-token-state-reader.bridge.ts` — enlaza el puerto `ACCESS_TOKEN_STATE_READER` con el adaptador de o-auth.
-
 ### Tests
 
 - `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.spec.ts`
@@ -318,13 +282,6 @@ Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no
 | 4 | Se presenta un refresh token al grant de refresco o a la revocación | Se calcula su SHA-256 y se busca por `tokenHash` exacto, sin exención de consulta |
 | 5 | Se presenta un valor sin fila con ese hash | `invalid_grant` (refresco) o respuesta idempotente (revocación) |
 
-### Implementa
-
-- `backend/src/@app/o-auth/shared/functions/o-auth-hash-refresh-token.function.ts`:9 — SHA-256 hexadecimal del valor.
-- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts`:64 — revocación por `tokenHash`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts` — búsqueda por digest y reemisión con el mismo `familyId`.
-- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository.ts` — repositorio con `revokeIfActive` y `revokeFamily`.
-
 ### Tests
 
 - `backend/src/@app/o-auth/shared/functions/o-auth-hash-refresh-token.function.spec.ts`
@@ -357,12 +314,6 @@ Los tres grants comprueban que la cuenta exista y esté activa **justo antes de 
 | 1 | `password` | Emite el par de tokens | `invalid_grant`; no se emite nada |
 | 2 | `refresh_token` | Emite el par de tokens y rota el refresh | `invalid_grant`; el refresh antiguo no se rota |
 | 3 | `authorization_code` (cuenta desactivada entre `/authorize` y el canje) | Emite el par de tokens | `invalid_grant`; el código ya está consumido |
-
-### Implementa
-
-- `o-auth-create-token-password.service.ts`:55-66 (eliminado por `2026-10-02-spa-public-client-pkce-login`) — verificación de credenciales y carga de la cuenta.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts`:102 — `!account.isActive` lanza `invalid_grant`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts`:114 — `!account.isActive` lanza `invalid_grant`.
 
 ### Tests
 
@@ -404,15 +355,6 @@ Los dos grants que quedan comprueban que la cuenta exista y esté activa **justo
 | 3 | `password` | Ya no existe: `grant_type=password` es `unsupported_grant_type` | No aplica |
 | 4 | Inicio de sesión con credenciales (`POST /o-auth/sign-in`, no es un grant) | Crea la sesión del hub | `invalid_grant` idéntico a una contraseña errónea; no se crea fila ni cookie. La invariante la aplica `IamFindUserByUsernamePasswordService` (vía el verificador de credenciales), que responde `null` para una cuenta inactiva |
 | 5 | `client_credentials` (fuera del título de la regla; la cuenta `SERVICE` también puede desactivarse entre la resolución y la emisión) | Emite el access token, sin refresh | `unauthorized_client`, como para un cliente sin cuenta `SERVICE` activa; no se firma ni se escribe ninguna fila. Ver **BR-OAUTH-ACCESSTOKEN-007** |
-
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:100` — carga la cuenta; `:104` `!account || !account.isActive` lanza `InvalidGrantError` antes de rotar (la rotación empieza en el paso 6).
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:110` — carga la cuenta; `:115` mismo rechazo, tras consumir el código (paso 6, `consumeCode`).
-- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:35` — `credentialVerifier.verify(...)` devuelve `null` y se responde `InvalidGrantError` (`:36`).
-- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:60` — `isActive` excluye la cuenta inactiva del candidato; todo fallo colapsa en `null` (`:75`).
-- `backend/src/@app/o-auth/flows/application/create-token/o-auth-create-token.handler.ts:79` — `grant_type=password` ya no se despacha: cae en `UnsupportedGrantTypeError`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-client-credentials.service.ts:96` — caso 5: rechaza la cuenta `SERVICE` inactiva con `UnauthorizedClientError`.
 
 ### Tests
 
@@ -462,11 +404,6 @@ El grant `client_credentials` emite el token en nombre de la única cuenta `IamA
 | 3 | Más de una cuenta `SERVICE` activa | HTTP 500 sin elegir; se registra la aplicación, el cliente y el recuento; no se emite nada |
 | 4 | Solo cuentas `USER` o cuentas `SERVICE` inactivas | No cuentan: equivale al caso 1, `unauthorized_client` |
 | 5 | La cuenta se desactiva entre la búsqueda y la emisión | `unauthorized_client`; el adaptador responde `none` si la fila desaparece y el grant rechaza `isActive: false` tras la carga |
-
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-client-credentials.service.ts:87` — `none` lanza `UnauthorizedClientError`; `:88` `ambiguous` registra el error y lanza `InternalServerErrorException`; `:96` rechaza la cuenta inactiva; `:107` firma con `sub: account.id`.
-- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:222` — `loadServiceAccountByClientId` filtra `type = SERVICE`, `clientId` e `isActive` con `limit: 2` y devuelve `none`, `ambiguous` o `found` (`:235-240`); no decide la política.
 
 ### Tests
 

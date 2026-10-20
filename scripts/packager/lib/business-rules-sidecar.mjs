@@ -10,8 +10,31 @@ const SIDECAR_ROOT = 'packages/cli/src/templates/backend/business-rules';
 export const BUSINESS_RULES_SOURCE_GLOB = 'cliter/*/business-rules/*.md';
 
 /**
+ * Remove every `### Implementa` section (from that heading up to the next `## ` or `### ` heading, or
+ * the end of the file). Its evidence paths (migrations, `cliter/` schemas, `packages/core-back/`)
+ * resolve only in aurora-catalyst, so in a consumer project `br:validate` would warn on each one; the
+ * code keeps its `@rule` citations. Everything else stays byte-identical.
+ */
+export function stripImplementaSections(content) {
+  const lines = content.split(/(?<=\n)/);
+  const kept = [];
+  let skipping = false;
+  for (const line of lines) {
+    if (line === '### Implementa\n' || line === '### Implementa') {
+      skipping = true;
+      continue;
+    }
+    if (skipping && /^#{2,3} /.test(line)) skipping = false;
+    if (!skipping) kept.push(line);
+  }
+  // A section that ran to the end of the file leaves the blank line that preceded it.
+  if (skipping) while (kept.length > 0 && kept[kept.length - 1].trim() === '') kept.pop();
+  return kept.join('');
+}
+
+/**
  * Write the business-rules sidecar of one bounded context: the `*.md` files of
- * `<sourceRoot>/<bc>/business-rules/`, verbatim, into `<outRoot>/<bc>/`. `catalyst add` copies them
+ * `<sourceRoot>/<bc>/business-rules/`, without their `### Implementa` sections, into `<outRoot>/<bc>/`. `catalyst add` copies them
  * into the project, which generates its own index from them.
  *
  * Selection is by directory, never by the frontmatter of a rule. The folder is removed first because
@@ -30,6 +53,10 @@ export function writeBusinessRulesSidecar({
   if (!fs.existsSync(sourceDir)) return;
 
   const rules = fs.readdirSync(sourceDir).filter((name) => name.endsWith('.md'));
-  for (const rule of rules) fse.copySync(`${sourceDir}/${rule}`, `${outDir}/${rule}`);
+  fse.ensureDirSync(outDir);
+  for (const rule of rules) {
+    const source = fs.readFileSync(`${sourceDir}/${rule}`, 'utf8');
+    fs.writeFileSync(`${outDir}/${rule}`, stripImplementaSections(source));
+  }
   console.log(`✓ Wrote business-rules sidecar — ${rules.length} files → ${outDir}`);
 }

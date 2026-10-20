@@ -60,16 +60,6 @@ El campo `color` de una `ReportCategory` DEBE ser un código hexadecimal RGB de 
 | 11 | `rgb(0,0,0)`     | notación RGB CSS       | `BadRequestException` antes de cualquier escritura a la DB          |
 | 12 | `''`             | cadena vacía           | `BadRequestException` antes de cualquier escritura a la DB          |
 
-### Implementa
-
-- `backend/src/@app/reporting/report-category/shared/functions/reporting-assert-valid-color.function.ts:13` — función `reportingAssertValidColor(color)`: valida con regex `^#[0-9A-Fa-f]{6}$`; lanza `BadRequestException` con `translation: 'reporting.error.invalidCategoryColor'` si falla.
-- `backend/src/@app/reporting/report-category/application/create/reporting-create-report-category.handler.ts:32` — llamada a `reportingAssertValidColor(payload.color)` en create single; el createService no se invoca si la validación falla.
-- `backend/src/@app/reporting/report-category/application/create/reporting-create-report-category.handler.ts:27-29` — bucle que llama `reportingAssertValidColor(item.color)` sobre cada ítem del bulk-create antes de persistir ninguno.
-- `backend/src/@app/reporting/report-category/application/update/reporting-update-report-category-by-id.handler.ts:32-34` — guard `if (payload.color != null)` + llamada en update-by-id (solo si el campo se está actualizando).
-- `backend/src/@app/reporting/report-category/application/update/reporting-update-report-categories.handler.ts:33-35` — guard + llamada en bulk-update.
-- `frontend/public/i18n/reporting/en.json:58` — clave `reporting.error.invalidCategoryColor`: `"The category colour must be a valid hex code (e.g. #f97316)."`.
-- `frontend/public/i18n/reporting/es.json:58` — clave `reporting.error.invalidCategoryColor`: `"El color de la categoría debe ser un hex válido (p. ej. #f97316)."`.
-
 ### Tests
 
 - `backend/src/@app/reporting/report-category/shared/functions/reporting-assert-valid-color.function.spec.ts:'accepts valid hex color: #f97316'` (y test.each de validColors)
@@ -105,12 +95,6 @@ El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_r
 | 4 | Actualizar una categoría conservando su propio `name` (sin cambio)     | Permitido; el índice no genera conflicto consigo mismo                          |
 | 5 | Seed de arranque con categoría ya existente (mismo `name`)             | Find devuelve la fila existente; create no se llama; idempotente                |
 | 6 | Seed de arranque con categoría nueva (`name` no existente)             | Find devuelve null; categoría creada; no hay duplicado                          |
-
-### Implementa
-
-- `cliter/reporting/report-category.aurora.yaml:37` — `index: unique` en el campo `name`; fuente de la declaración del índice único de la columna.
-- `backend/src/@app/reporting/report-category/infrastructure/drizzle/reporting-drizzle-report-category.schema.ts:22-25` — `indexes: [{ fields: ['name'], unique: true }]` en el decorator `@Table`; materialización del índice único en Sequelize.
-- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.ts:17-19` — `seedAll()`: inserta las categorías vía `repository.insert(categories, { insertOptions: { ignoreDuplicates: true } })`, apoyándose en el índice único de `name` para implementar idempotencia en el seed de arranque.
 
 ### Tests
 

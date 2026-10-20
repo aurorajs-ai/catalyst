@@ -138,20 +138,6 @@ Flujo interno (verificación TOTP / remember-me, cuando se implemente):
   servicio → repositorio (SIN @Format) → valor crudo → cálculo HMAC / compare
 ```
 
-### Implementa
-
-- `packages/core-back/src/modules/type-handlers/handlers/secret.type-handler.ts` — handler `secret`:
-  `validate` espejo de varchar (sin floor de longitud), sin `sanitize`, `format()` → `undefined`
-  incondicional; registrado en `shared/type-handler.mapper.ts` (18.º handler).
-- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:74-84` — los dos campos con
-  `type: 'secret'` (generado desde `cliter/iam/user.aurora.yaml`).
-- `@Format(IamUserFieldSchema)` en los cuatro read handlers de `iam/user`
-  (`find/iam-find-user.handler.ts`, `find/iam-find-user-by-id.handler.ts`,
-  `get/iam-get-users.handler.ts`, `paginate/iam-paginate-users.handler.ts`).
-- CLI `packages/cli/src/generator/domain/property-predicates.ts` — `isMaskedReadProperty`
-  aplicado en los gates de `__module_name__.graphql.ts.eta` (fragment propio + subselecciones de
-  relación) y `__module_name__.columns.ts.eta`.
-
 ### Tests
 
 - `backend/test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts` — e2e contra el pipeline
@@ -214,16 +200,6 @@ salvo exención nominada. **A diferencia del `token` OAuth, solo un flujo intern
 | 10  | La misma consulta sin exención, o con una exención de otra propiedad u otro agregado           | Rechazada 403 antes de escribir; la fila no cambia                                                                                  |
 | 11  | `where` / `order` por `rememberToken` desde la API de consulta (`/iam/users/paginate`) con la exención ya presente en el código | Rechazado 403: la exención vale para la llamada del restablecimiento, no abre la superficie de la API                               |
 
-### Implementa
-
-- `packages/core-back/src/modules/type-handlers/masked-properties/` — registro, guard, exención y error compartidos con `OAuthAccessToken`/`OAuthRefreshToken`; ver **BR-OAUTH-ACCESSTOKEN-002** → Implementa para las citas exactas de línea.
-- `backend/src/@config/drizzle/aurora-field-schemas.ts` — `IamUser` e `IamAccount` (el padre no declarante) registrados en el mapa de 60 agregados.
-- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:67-117` — las columnas de 2FA: el secreto TOTP (`type: 'encrypted'`) y los digests de recuperación y del reto (`type: 'secret'`); `rememberToken` (`secret`) y `password` (tipo `password`) resuelven por el mismo predicado `MASKED_PROPERTY_TYPES`.
-- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:33` — lectura verificada SIN exención: localiza por `username`, no filtra por `password`.
-- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:20-27` — `REMEMBER_TOKEN_LOOKUP_EXEMPTION`: la única exención nominada de `IamUser` (`aggregate: 'IamUser'`, `properties: ['rememberToken']`), como literal en el sitio de llamada para que el test de contrato la audite (casos 9-11).
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:144` — `assertQueryAvoidsMaskedProperties(statement, exemption)` en `consumePasswordResetToken`: sin exención válida lanza antes de escribir (casos 9, 10).
-- `scripts/contracts/masked-property-guard.test.ts:45-54` — `REVIEWED_EXEMPTION_ALLOWLIST`: fija el archivo, el agregado y la propiedad de la exención; añadir otra exige una entrada revisada aquí.
-
 ### Tests
 
 - `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts` — variante `IamUser` (línea 447: `iamGetUsers` con alias sobre `password`), bypass por relación vía `IamAccount` (líneas 561-618: `iamPaginateAccounts` agregando y filtrando `user.password`), rutas de escritura (`iamUpdateUserById` línea 626, `iamDeleteUserById` línea 655, `iamUpdateUsers` línea 686).
@@ -273,13 +249,6 @@ Cada intento de login de un usuario existente, de cuenta activa y no bloqueada *
 | 8 | Sin variables `OAUTH_LOGIN_*` | 5 intentos y 900 s |
 | 9 | Restablecimiento de contraseña correcto (BR-IAM-USER-008), con la cuenta bloqueada o con intentos acumulados | Contador a 0 y `lockedUntil` a `NULL` en la misma escritura que la contraseña nueva, sin necesitar un login correcto; es un segundo camino de desbloqueo |
 
-### Implementa
-
-- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts`:59-79 — flujo de verificación.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts`:52-74 — `reserveLoginAttempt` atómico; `resetFailedLogins` justo debajo.
-- `cliter/iam/user.aurora.yaml` — columnas `failedLoginAttempts` y `lockedUntil`.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts`:138-165 — `consumePasswordResetToken` pone `failedLoginAttempts: 0` y `lockedUntil: null` (líneas 153-154) junto con la contraseña nueva.
-
 ### Tests
 
 - `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.spec.ts`:describe 'lockout (design D6)'
@@ -317,10 +286,6 @@ Cada intento de login de un usuario existente, de cuenta activa y no bloqueada *
 | 4 | Usuario sin hash almacenado | `DUMMY_HASH` |
 | 5 | Cuenta activa y no bloqueada, contraseña errónea o correcta | El hash almacenado del usuario |
 | 6 | `DUMMY_HASH` frente a un hash almacenado | Mismo factor de coste |
-
-### Implementa
-
-- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts`:19 (`DUMMY_HASH`) y :68-76 — una comparación asíncrona siempre.
 
 ### Tests
 
@@ -377,23 +342,6 @@ del cambio, no un olvido.
 | 11 | `iamMeAvatarAccount` | Devuelve la foto del usuario de la cuenta del token, o `null` si no tiene foto o no tiene usuario |
 | 12 | Escritura de administración (`iamUpdateUserById`, `iamUpdateAccountById`) con `avatar` | Sin validación de la foto (no-objetivo declarado) |
 | 13 | Valor previo a la migración que no es un data URI PNG, JPEG o WebP | La migración lo convierte en `NULL` |
-
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:4` — `IAM_AVATAR_MAX_BYTES = 65_536`.
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:10-20` — tipos permitidos y firma de cada uno (casos 3 y 5).
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:40-47` — corte por longitud antes de decodificar (caso 8).
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:49-60` — patrón del data URI y lista de tipos (casos 3 y 4).
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:62-68` — base64 estricto con ida y vuelta (caso 4).
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:70-81` — tamaño decodificado y firma (casos 5, 6, 7).
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:71-74` — único punto que invoca la validación, antes de cualquier lectura o escritura (casos 1, 9, 12); `null` no se valida (caso 2).
-- `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts:9` — `iamOmitAvatarFromRows`: copia las filas sin la foto en la ruta indicada.
-- `iam-paginate-users.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) y `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:25` — aplican la omisión en los dos listados (caso 10).
-- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — lectura de la foto propia (caso 11).
-- `backend/src/@api/iam/account/graphql/iam-account.graphql:179` — `iamMeAvatarAccount: String`; `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:13-18` — `GET iam/account/me-avatar`.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.aurora.yaml:47-51` — declaración de la propiedad.
-- `backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/migration.sql` — pasa la columna a `text` y anula lo que no sea un data URI PNG, JPEG o WebP (caso 13).
-- `backend/src/i18n/es/iam.json:29-32` y `backend/src/i18n/en/iam.json:29-32` — claves `avatarMalformed`, `avatarInvalidType`, `avatarContentMismatch`, `avatarTooLarge`.
 
 ### Tests
 
@@ -470,18 +418,6 @@ lectura para los clientes.
 | 12 | `rememberTokenExpiresAt` enviado por un cliente en una creación o actualización                   | No se toma del payload (campo `readOnly`); solo lo escribe el backend                                                  |
 | 13 | `where` / `order` / `aggregation` sobre `rememberToken` desde la API de consulta                  | 403, como antes (BR-IAM-USER-002); el hash no se puede usar como oráculo de búsqueda                                   |
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts:8-10` — `iamHashPasswordResetToken`: SHA-256 hexadecimal sin sal; basta porque el token lleva 256 bits aleatorios y, a diferencia de bcrypt, permite búsqueda exacta (caso 1).
-- `backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.ts:41-50` — TTL desde `IAM_PASSWORD_RESET_TOKEN_TTL_MINUTES` (60 por defecto), token `randomBytes(32).toString('base64url')` y almacenamiento solo del hash (casos 1, 4).
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:100-123` — `storePasswordResetToken`: un solo `UPDATE` que escribe hash y `now() + make_interval(mins => ttl)` (reloj de la base de datos) y sobrescribe el par anterior (casos 2, 3).
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:138-165` — `consumePasswordResetToken`: comprobación (`rememberToken = digest` y `rememberTokenExpiresAt > now()`) y gasto del token en una sola sentencia; Postgres reevalúa el `WHERE` en la sentencia concurrente tras el commit de la primera, así que no hace falta transacción (casos 5-9).
-- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:47-48` — `@Sanitize` valida y hashea con bcrypt la contraseña antes de `main`, así que una contraseña corta se rechaza sin consumir el token (caso 10).
-- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:69-76` — token no consumible → 400 con `translation: 'iam.error.invalidPasswordResetToken'`, igual en los cuatro supuestos (casos 6-8).
-- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:84-89` y `cliter/iam/user.aurora.yaml:87-93` — `rememberTokenExpiresAt`: `dateTime`, anulable, `readOnly` (caso 12); `rememberToken` sigue `type: secret` (caso 11).
-- `backend/src/database/migrations/drizzle/20261004083305_add-iam-user-remember-token-expires-at/migration.sql` — columna `remember_token_expires_at` (`timestamp with time zone`).
-- `backend/src/i18n/es/iam.json` y `backend/src/i18n/en/iam.json` — clave `iam.error.invalidPasswordResetToken`.
-
 ### Tests
 
 - `backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.spec.ts:'iamHashPasswordResetToken > returns the lowercase hex SHA-256 of the token (NIST vector for "abc")'`
@@ -550,18 +486,6 @@ de lo que **BR-IAM-USER-003** garantiza en el login: el cliente no distingue los
 | 10 | Esquema GraphQL                                                                              | No existen `iamForgotPasswordUser` ni `iamResetPasswordUser`: el flujo es solo REST                                              |
 | 11 | Pantalla `/auth/forgot-password` con cualquier email bien formado                            | Muestra siempre la misma confirmación; un fallo de la petición muestra un error genérico, no una confirmación                    |
 
-### Implementa
-
-- `backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts:11-12` — límite y ventana desde `THROTTLE_IAM_PASSWORD_RESET_LIMIT` (5) y `THROTTLE_IAM_PASSWORD_RESET_TTL_MS` (60 000) (caso 9).
-- `backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts:20-27` — endpoint público (sin `@Auth`), `@HttpCode(200)`, `ThrottlerGuard` y `@Throttle`; sin `@Auditing` ni parámetro de constraint a propósito (casos 9, 10).
-- `backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts:35` — solo se reenvía la clave declarada `email`; el resto del cuerpo se descarta (caso 8).
-- `backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.ts:33-39` — 400 por `email` no cadena, vacío o en blanco (caso 7).
-- `backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.ts:44-50` — un token y una llamada de almacenamiento en todos los caminos (casos 1-3).
-- `backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.ts:52-64` — envío solo si volvió una fila, con `void` (sin esperar), y retorno `true` siempre (casos 1-3, 5).
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:100-123` — `storePasswordResetToken`: filtro `account.email eq email` y `account.isActive eq true`, una sola sentencia con `RETURNING` (casos 1-4).
-- `backend/src/@app/iam/user/application/forgot-password/iam-send-password-reset-email.service.ts:39-77` — `send` nunca rechaza; el enlace usa `OAUTH_SIGN_IN_FRONTEND_URL` (línea 66); el `catch` registra solo el id del usuario (casos 6, 8).
-- `frontend/src/app/domains/auth/forgot-password/forgot-password-form.ts` y `forgot-password.component.ts` — pantalla de solicitud con confirmación uniforme (caso 11).
-
 ### Tests
 
 - `backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.spec.ts:'IamForgotPasswordUserHandler > input check > refuses %s with a 400 and does no work'`
@@ -622,18 +546,6 @@ token. Token y contraseña nunca llegan al pipeline de auditoría ni a un log.
 | 10 | Restablecimiento correcto                                                                      | No se modifica `isActive` ni ningún campo del usuario distinto de los de la escritura del caso 1                                        |
 | 11 | Pantalla `/auth/reset-password/:token`                                                         | Envía solo `{ token, password }` y navega a `/auth/sign-in`; con menos de 8 caracteres o contraseñas distintas no envía nada            |
 | 12 | Sexta petición de un mismo cliente en la ventana (por defecto 5 por 60 s)                      | 429, igual que en la solicitud (`THROTTLE_IAM_PASSWORD_RESET_*`)                                                                        |
-
-### Implementa
-
-- `backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts:11-12,20-27` — endpoint público, `@HttpCode(200)`, `ThrottlerGuard` y `@Throttle` con `THROTTLE_IAM_PASSWORD_RESET_*`; sin `@Auditing` para que token y contraseña no tengan camino a la auditoría (casos 12, y la cláusula de auditoría).
-- `backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts:32` — reenvía solo `token` y `password` (caso 8).
-- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:47-48` — `@Sanitize` valida y hashea la contraseña antes de `main` (caso 6).
-- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:50-61` — 400 por `token` o `password` no cadena o vacíos (caso 7).
-- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:63-76` — consumo del token y rechazo uniforme (caso 5).
-- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:78` — `await this.sessionRevoker.revokeAllForAccounts([user.accountId])` después de la escritura; sin captura, así que el fallo se propaga (casos 3, 4).
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:138-165` — `consumePasswordResetToken`: la misma sentencia fija la contraseña y pone a cero token, caducidad, contador y bloqueo (líneas 150-154); sin filtro de `isActive` (casos 1, 2, 9, 10).
-- `backend/src/@bridges/providers/iam-account-session-revoker.bridge.ts` — enlace del puerto `IAM_ACCOUNT_SESSION_REVOKER` con el adaptador de o-auth (caso 3).
-- `frontend/src/app/domains/auth/reset-password/reset-password-form.ts` y `reset-password.component.ts` — pantalla de nueva contraseña (caso 11).
 
 ### Tests
 
@@ -707,21 +619,6 @@ tocar las columnas de 2FA (`readOnly`).
 
 - **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.aurora.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
 
-### Implementa
-
-- `cliter/iam/user.aurora.yaml:69-121` — declara las ocho columnas de 2FA: secreto `encrypted`, códigos de recuperación y digest del reto `secret`, todas `readOnly`.
-- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:67-117` — field schema generado con esos tipos; el tipo enmascarado lo reconoce `MASKED_PROPERTY_TYPES` (`secret`, `password`, `encrypted`).
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:269-273` — `newSecret`: genera el secreto y lo cifra con la clave pública.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:279-300` — `toDecisionState`: descifra el secreto y parsea los digests de la fila cruda, solo server-side.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:240-251` — los códigos de recuperación se generan en claro, se hashean con `iamHashRecoveryCode` y solo se devuelven al aceptar la decisión.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-challenge.function.ts:7-23` — `<userId>.<verificador>` y su digest SHA-256.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-recovery-code.function.ts:17-23` — normalización y SHA-256 del código de recuperación.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:248-256` — `storeTwoFactorChallenge`: persiste solo el digest y la caducidad con el reloj de la base de datos.
-- `backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/migration.sql` — columnas nuevas y `two_factor_authentication_secret` a `text`.
-- `backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/migration.sql:2` — normaliza las filas existentes a "2FA apagado".
-- `packages/core-back/src/modules/type-handlers/handlers/encrypted.type-handler.ts:42` — `format()` devuelve `undefined` incondicionalmente.
-- `frontend/src/app/domains/admin/apps/iam/user/data-access/user.graphql.ts:51-54` — el fragment selecciona los contadores y caducidades, y no el secreto, los códigos ni el digest del reto.
-
 ### Tests
 
 - `backend/test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts:'case 1 — persistence: ciphertext at rest for the TOTP secret, verbatim rememberToken, bcrypt-hashed password'`
@@ -788,17 +685,6 @@ mismo código no pueden aceptarse los dos.
 | 9 | El primer código que activa el 2FA (perfil o alta forzada) | También guarda su paso: regenerar los códigos de recuperación justo después exige un código de un paso posterior |
 | 10 | Desactivar o restablecer el 2FA | El último paso vuelve a `NULL`; un enrolamiento nuevo empieza sin historial |
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-totp.function.ts:79-97` — `iamTotpMatchStep`: formato de 6 dígitos (`:84`), tres candidatos ±1 siempre calculados y comparados en tiempo constante (`:91-94`); devuelve el paso, no un booleano.
-- `backend/src/@app/iam/shared/functions/iam-totp.function.ts:58-71` — `iamHotp`: HMAC-SHA1 con truncamiento dinámico a 6 dígitos.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:119-127` — `acceptableStep`: rechaza `step <= lastUsedStep` (`:124`).
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:130-156` — `checkProof`: en éxito escribe el paso (`:154`); el código de recuperación no lo toca (`:143-146`).
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:214-224` — `disable` pone `twoFactorAuthenticationLastUsedStep` a `null`.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:201-240` — `withLockedTwoFactorState`: transacción con `SELECT … FOR UPDATE` (`:213`), decisión sobre una foto consistente y escritura del parche antes del commit.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:284-298` — `resetTwoFactor` borra el paso.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:254-267` — `execute`: toda verificación pasa por esa transacción.
-
 ### Tests
 
 - `backend/src/@app/iam/shared/functions/iam-totp.function.spec.ts:'iamTotpMatchStep (RFC 6238 SHA-1, 6 digits, 30 s) > accepts the code of the previous step and reports THAT step'`
@@ -860,19 +746,6 @@ los sitios donde se comprueba un código.
 | 12 | Sin variables `IAM_TWO_FACTOR_*` | 5 intentos y 900 s |
 | 13 | Restablecimiento por un administrador | Contador y bloqueo a cero (BR-IAM-ACCOUNT-011) |
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:97-116` — `failure`: suma el fallo y, en el N-ésimo (`>=`, `:103`), devuelve `locked` con contador a 0 y `lockedUntil`.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:158-159` — `isLocked`.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:78-81` — `SUCCESS_RESET`: contador y bloqueo a cero en toda aceptación.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:181-234` — el bloqueo se comprueba antes de la prueba en `sign-in`, `confirm-enrollment`, `activate`, `disable` y `regenerate`; `start-enrollment` (`:173-179`) no cuenta.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:82-96` — límites leídos de `IAM_TWO_FACTOR_MAX_ATTEMPTS` y `IAM_TWO_FACTOR_LOCK_SECONDS`.
-- `backend/src/@app/iam/shared/iam-two-factor.constants.ts:7-8` — valores por defecto (5 y 900).
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:201-240` — el reloj de la decisión es `now()` de la base de datos (`:209`), el mismo que escribe el bloqueo.
-- `backend/src/@app/o-auth/flows/domain/errors/o-auth-second-factor-refusal.function.ts:7-18` — `locked` → `two_factor_locked`.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-error.function.ts:39-42` y `:73-77` — `iam.error.twoFactorLocked` en el perfil.
-- `backend/src/@app/iam/account/application/activate-two-factor-me/iam-activate-two-factor-me-account.handler.ts:25-27` y `.../disable-two-factor-me/iam-disable-two-factor-me-account.handler.ts:24-26` — rechazo sin contar de pruebas mal formadas.
-
 ### Tests
 
 - `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.spec.ts:'iamDecideTwoFactor — lock and counter > answers locked WITHOUT counting while the lock is in the future, even for a correct code'`
@@ -933,19 +806,6 @@ código TOTP (no uno de recuperación), lo que reemplaza todos los anteriores.
 | 9 | Estado tras gastar un código | `remainingRecoveryCodes` baja en uno |
 | 10 | Restablecimiento por un administrador o desactivación | El conjunto pasa a `NULL` |
 | 11 | Perfil | Los códigos se muestran una vez tras activar o regenerar; no hay forma de volver a verlos |
-
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-two-factor-recovery-code.function.ts:11-15` — `iamGenerateRecoveryCodes`: diez códigos de 10 bytes aleatorios en base32, en grupos de cuatro.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-recovery-code.function.ts:17-23` — normalización y SHA-256.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-recovery-code.function.ts:26-35` — `iamRecoveryDigestIndex`: compara todos los digests en tiempo constante.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:136-147` — `checkProof`: acepta un digest presente y escribe el conjunto restante sin él.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:226-234` — `regenerate`: solo `{ code }`; no admite código de recuperación.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:191-212` — `confirm-enrollment` y `activate` guardan los digests nuevos.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:240-251` — `executeWithCodes`: genera, hashea y devuelve los códigos solo si la decisión es `accepted`.
-- `backend/src/@app/iam/account/application/regenerate-two-factor-recovery-codes-me/iam-regenerate-two-factor-recovery-codes-me-account.handler.ts:20-33` — el payload solo ofrece `code`.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:324-334` — `remainingRecoveryCodes` se calcula contando los digests, sin devolverlos.
-- `frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts:285-323` — activar y regenerar; el perfil muestra los códigos una vez.
 
 ### Tests
 
@@ -1018,21 +878,6 @@ tokens ni sesiones.
 ### Asunciones a verificar
 
 - **[ASUNCIÓN]**: que activar, desactivar y enrolar no revocan sesiones se deduce de que sus handlers no inyectan el revocador (BR-IAM-ACCOUNT-006 no se amplía); solo el restablecimiento del administrador lo tiene cubierto por test (BR-IAM-ACCOUNT-011, caso 5). No hay un test que lo afirme para estas tres operaciones.
-
-### Implementa
-
-- `backend/src/@app/iam/account/application/enroll-two-factor-me/iam-enroll-two-factor-me-account.handler.ts:19-27` — rechaza con 409 si ya está activo y escribe el secreto pendiente.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:265-275` — `storePendingTwoFactorSecret`: el `UPDATE` es condicional a `isTwoFactorAuthenticationEnabled = false`.
-- `backend/src/@app/iam/account/application/activate-two-factor-me/iam-activate-two-factor-me-account.handler.ts:20-34` — activar con el código sobre el usuario del token.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:203-212` — `activate`: `already-enabled`, `not-enrolled`, `locked` y verificación del código; en éxito, flag, códigos y reinicio de contadores.
-- `backend/src/@app/iam/account/application/disable-two-factor-me/iam-disable-two-factor-me-account.handler.ts:22-38` — exactamente una prueba (`:25`), `not-enabled` (`:29`), política obligatoria antes de la prueba (`:31-32`).
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:214-224` — `disable`: limpia todo el 2FA en éxito.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:104-106` — `isPolicyRequired` (solo `true` cuenta).
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:117-129` — `requireOwner`: capacidad encendida y cuenta con usuario, antes de todo.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-error.function.ts:14-59` — errores traducidos (409 para `twoFactorAlreadyEnabled` y `twoFactorRequired`, 400 el resto).
-- `backend/src/@app/iam/account/application/me-two-factor/iam-me-two-factor-account.handler.ts:19-30` — estado en vivo (disponible, obligatoria, activo, códigos restantes).
-- `backend/src/@api/iam/account/controllers/iam-enroll-two-factor-me-account.controller.ts:15` — `@Auth()` sin permiso (idem activate y disable; resolvers `:12`).
-- `frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts:59` y `:128` — el bloque solo se pinta si está disponible y "Desactivar" solo si no es obligatoria.
 
 ### Tests
 
@@ -1128,21 +973,6 @@ POST /o-auth/sign-in/two-factor/enrollment/confirmation { challenge, code }
 | 14 | Capacidad apagada | La política no tiene efecto (BR-IAM-USER-015) |
 | 15 | Login (frontend) | Pasos `enroll` y `recovery-codes`; la navegación a `continue` solo ocurre tras confirmar que se han guardado los códigos |
 
-### Implementa
-
-- `backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts:44-59` — `begin`: capacidad, resumen del usuario, tipo `USER`, política y emisión del reto; `'none'` si no hace falta.
-- `backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts:75-102` — `startEnrollment` y `confirmEnrollment` en el vocabulario de o-auth.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:104-106` y `:132-141` — lectura de la política y emisión del reto.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:153-171` — `startEnrollmentWithChallenge`: comprueba el reto y guarda el secreto en la misma transacción.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:181-192` — `confirmEnrollment`.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:173-179` y `:191-201` — `start-enrollment` y `confirm-enrollment`: el reto `totp` no puede enrolar; el código activa, guarda los digests y consume el reto.
-- `backend/src/@app/iam/shared/iam-two-factor.constants.ts:2` — clave `iam.twoFactor.required`.
-- `backend/src/@app/iam/iam.seed.ts:324-337` — siembra de la clave (`BOOLEAN`, `value: 'false'`, id fijo).
-- `backend/src/@api/iam/iam.seeder.ts:15-22` — nunca actualiza `value` en conflicto.
-- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-start-two-factor-enrollment.handler.ts:25-35` y `o-auth-confirm-two-factor-enrollment.handler.ts:27-43` — handlers del alta forzada; la sesión se crea solo tras aceptar.
-- `backend/src/@api/o-auth/flows/controllers/o-auth-start-two-factor-enrollment.controller.ts:26-43` y `o-auth-confirm-two-factor-enrollment.controller.ts:30-50` — transporte (Origin primero, `no-store`, cookie solo en la confirmación).
-- `frontend/src/app/domains/auth/sign-in/login-form.ts:342-390` y `:503-534` — pasos `enroll` y `recovery-codes` del formulario de login.
-
 ### Tests
 
 - `backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.spec.ts:'IamSecondFactorAdapter > begin > answers enroll with a challenge for a USER without 2FA under the forced policy'`
@@ -1212,16 +1042,6 @@ el estado almacenado vuelve a regir al encenderla.
 
 - **[ASUNCIÓN]**: casos 7 y 8 se deducen del código (`begin` sale antes de leer o escribir, `adapter.verify` no consulta la variable) y no tienen test. El caso 8 es una ventana de a lo sumo 10 minutos tras apagar la variable y solo para quien ya probó su contraseña; no se considera un fallo, pero afina el alcance de "el login no pide código": no se *emite* ningún reto nuevo.
 
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts:6-8` — el único lector del interruptor: `config.get('IAM_TWO_FACTOR_ENABLED') === 'true'`.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:99-101` — `isAvailable`.
-- `backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts:44-46` — `begin` devuelve `none` sin leer nada si la capacidad está apagada.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:117-129` — `requireOwner`: `twoFactorUnavailable` antes de leer nada.
-- `backend/src/@app/iam/account/application/me-two-factor/iam-me-two-factor-account.handler.ts:19-30` — `isRequired` solo se lee con la capacidad encendida.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:217-220` — `reset` no depende del interruptor.
-- `frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts:59` — el bloque solo se pinta con `isAvailable`.
-
 ### Tests
 
 - `backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.spec.ts:'iamIsTwoFactorAvailable > is true only for the string "true"'`
@@ -1279,16 +1099,6 @@ Sucesora de **BR-IAM-USER-002**; el invariante no cambia, pero el API de `iam/us
 | 9   | `consumePasswordResetToken` — el restablecimiento filtra por `rememberToken` (hash del token) con la exención nominada `IamUser`/`rememberToken` | Permitido: es la única exención de `IamUser`; cubre solo esa propiedad de ese agregado (no `password`, ni otro agregado) |
 | 10  | La misma consulta sin exención, o con una exención de otra propiedad u otro agregado           | Rechazada 403 antes de escribir; la fila no cambia                                                                                  |
 | 11  | `where` / `order` por `user.rememberToken` desde `iamPaginateAccounts` con la exención ya presente en el código | Rechazado 403: la exención vale para la llamada del restablecimiento, no abre la superficie de la API |
-
-### Implementa
-
-- `packages/core-back/src/modules/type-handlers/masked-properties/` — registro, guard, exención y error compartidos con `OAuthAccessToken`/`OAuthRefreshToken`; ver **BR-OAUTH-ACCESSTOKEN-002** → Implementa para las citas exactas de línea.
-- `backend/src/@config/drizzle/aurora-field-schemas.ts:158` y `:167` — `IamAccount` (el padre no declarante) e `IamUser` registrados en el mapa de field schemas.
-- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:62-125` — `password` (tipo `password`), las columnas de 2FA (el secreto TOTP `encrypted` y los digests `secret`) y `rememberToken` (`secret`) resuelven por el mismo predicado `MASKED_PROPERTY_TYPES`.
-- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:54-58` — lectura verificada SIN exención: localiza por `account.username`, no filtra por `password`.
-- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:20-28` — `REMEMBER_TOKEN_LOOKUP_EXEMPTION`: la única exención nominada de `IamUser` (`aggregate: 'IamUser'`, `properties: ['rememberToken']`), como literal en el sitio de llamada para que el test de contrato la audite (casos 9-11).
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:166` — `assertQueryAvoidsMaskedProperties(statement, exemption)` en `consumePasswordResetToken`: sin exención válida lanza antes de escribir (casos 9, 10).
-- `scripts/contracts/masked-property-guard.test.ts:45-54` — `REVIEWED_EXEMPTION_ALLOWLIST`: fija el archivo, el agregado y la propiedad de la exención; añadir otra exige una entrada revisada aquí.
 
 ### Tests
 
@@ -1354,22 +1164,6 @@ Sucesora de **BR-IAM-USER-009**; el API de `iam/user` (lecturas, `iamUpdateUserB
 
 - **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.aurora.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
 
-### Implementa
-
-- `cliter/iam/user.aurora.yaml:69-121` — declara las ocho columnas de 2FA: secreto `encrypted`, códigos de recuperación y digest del reto `secret`, todas `readOnly`.
-- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:67-117` — field schema generado con esos tipos; el tipo enmascarado lo reconoce `MASKED_PROPERTY_TYPES` (`secret`, `password`, `encrypted`).
-- `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:16-17` y `backend/src/@app/iam/account/application/find/iam-find-account-by-id.handler.ts:15` — `@Format(IamAccountFieldSchema)` enmascara por recursión las filas con `user` (casos 1 y 2).
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:269-273` — `newSecret`: genera el secreto y lo cifra con la clave pública.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:279-300` — `toDecisionState`: descifra el secreto y parsea los digests de la fila cruda, solo server-side.
-- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:239-251` — los códigos de recuperación se generan en claro, se hashean con `iamHashRecoveryCode` y solo se devuelven al aceptar la decisión.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-challenge.function.ts:7-23` — `<userId>.<verificador>` y su digest SHA-256.
-- `backend/src/@app/iam/shared/functions/iam-two-factor-recovery-code.function.ts:17-23` — normalización y SHA-256 del código de recuperación.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:248-256` — `storeTwoFactorChallenge`: persiste solo el digest y la caducidad con el reloj de la base de datos.
-- `backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/migration.sql` — columnas nuevas y `two_factor_authentication_secret` a `text`.
-- `backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/migration.sql:2` — normaliza las filas existentes a "2FA apagado".
-- `packages/core-back/src/modules/type-handlers/handlers/encrypted.type-handler.ts:42` — `format()` devuelve `undefined` incondicionalmente.
-- `frontend/src/app/domains/admin/apps/iam/user/data-access/user.graphql.ts:32-37` — el fragment selecciona los contadores y caducidades, y no el secreto, los códigos ni el digest del reto.
-
 ### Tests
 
 - `backend/test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts:'case 1 — persistence: ciphertext at rest for the TOTP secret, verbatim rememberToken, bcrypt-hashed password'`
@@ -1430,25 +1224,6 @@ Sucesora de **BR-IAM-USER-005**; conserva su invariante y cambia solo el caso de
 | 11 | `iamMeAvatarAccount` | Devuelve la foto del usuario de la cuenta del token, o `null` si no tiene foto o no tiene usuario |
 | 12 | Escritura de administración (`iamUpdateAccountById` con `user.avatar`, o `iamCreateAccount`) | Sin validación de la foto (no-objetivo declarado); `iamUpdateUserById` ya no existe |
 | 13 | Valor previo a la migración que no es un data URI PNG, JPEG o WebP | La migración lo convierte en `NULL` |
-
-### Implementa
-
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:4` — `IAM_AVATAR_MAX_BYTES = 65_536`.
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:10-20` — tipos permitidos y firma de cada uno (casos 3 y 5).
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:41-47` — corte por longitud antes de decodificar (caso 8).
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:49-60` — patrón del data URI y lista de tipos (casos 3 y 4).
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:62-68` — base64 estricto con ida y vuelta (caso 4).
-- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:70-81` — tamaño decodificado y firma (casos 5, 6, 7).
-- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:71-74` — único punto que invoca la validación, antes de cualquier lectura o escritura (casos 1, 9, 12); `null` no se valida (caso 2).
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:320-336` — pasa `payload.user` (con `avatar`) al servicio de usuario sin validar la foto (caso 12).
-- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:240` — copia `payload.user.avatar` sin validarlo (caso 12).
-- `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts:9` — `iamOmitAvatarFromRows`: copia las filas sin la foto en la ruta indicada.
-- `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:25` — aplica la omisión en el listado de cuentas (caso 10).
-- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — lectura de la foto propia (caso 11).
-- `backend/src/@api/iam/account/graphql/iam-account.graphql:196` — `iamMeAvatarAccount: String`; `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:18-25` — `GET iam/account/me-avatar`.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.aurora.yaml:47-51` — declaración de la propiedad.
-- `backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/migration.sql` — pasa la columna a `text` y anula lo que no sea un data URI PNG, JPEG o WebP (caso 13).
-- `backend/src/i18n/es/iam.json:30-33` y `backend/src/i18n/en/iam.json:30-33` — claves `avatarMalformed`, `avatarInvalidType`, `avatarContentMismatch`, `avatarTooLarge`.
 
 ### Tests
 

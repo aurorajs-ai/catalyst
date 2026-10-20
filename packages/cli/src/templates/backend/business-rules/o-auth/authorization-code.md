@@ -59,11 +59,6 @@ Un código de autorización es de un solo uso. El canje lo invalida de forma **a
 | 2 | `is_used = true` (ya canjeado)      | 0 filas afectadas → `invalid_grant`, sin emitir tokens        |
 | 3 | dos canjes concurrentes del mismo código | solo uno gana la condición atómica; el otro recibe 0 filas → `invalid_grant` |
 
-### Implementa
-
-- `backend/src/@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.repository.ts:37-42` — `consumeCode(id)`: `UPDATE ... SET is_used = true WHERE id = ? AND is_used = false`; devuelve `affectedCount === 1`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:98-99` — `const consumed = await consumeCode(...); if (!consumed) throw new InvalidGrantError()`.
-
 ### Tests
 
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'throws InvalidGrantError when consumeCode returns false (code already used)'`
@@ -95,11 +90,6 @@ El código de autorización expira en una ventana corta (TTL por defecto 60 s, c
 | 2 | `expiresAt` en el pasado            | `invalid_grant`, sin emitir tokens |
 | 3 | `OAUTH_AUTHORIZATION_CODE_TTL` no numérico (emisión) | TTL = 60 s por defecto (guard) |
 
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:124-135` — fija `expiresAt = now + ttlSeconds`; `OAUTH_AUTHORIZATION_CODE_TTL` con default 60 s y guard `Number.isFinite`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:72-73` — `if (new Date(authCode.expiresAt) < new Date()) throw new InvalidGrantError()`.
-
 ### Tests
 
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'throws InvalidGrantError when the code expiresAt is in the past'`
@@ -126,10 +116,6 @@ El canje exige que el `clientId` (cliente autenticado vía Basic) y el `redirect
 | 1 | coincide                          | coincide exacto                          | continúa         |
 | 2 | no coincide                       | (indiferente)                            | `invalid_grant`  |
 | 3 | coincide                          | no coincide (distinto / variante)        | `invalid_grant`  |
-
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:76-77` — `if (authCode.clientId !== client.id) throw new InvalidGrantError(); if (authCode.redirectUri !== payload.redirectUri) throw new InvalidGrantError();`.
 
 ### Tests
 
@@ -163,11 +149,6 @@ El canje exige PKCE S256: `BASE64URL(SHA256(code_verifier))` debe igualar el `co
 | 3 | método `plain`                                           | `invalid_grant`  |
 | 4 | método ausente o desconocido / verifier vacío            | `invalid_grant`  |
 
-### Implementa
-
-- `backend/src/@app/o-auth/flows/shared/pkce/o-auth-verify-pkce-s256.ts` — helper S256: exige método `S256`, recomputa `BASE64URL(SHA256(verifier))` y compara; lanza `InvalidRequestError` ante `plain`/ausente/mismatch/vacío.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:84-95` — invoca el helper y re-lanza el `InvalidRequestError` como `InvalidGrantError` (RFC 6749 §5.2 en el endpoint de token).
-
 ### Tests
 
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'throws InvalidGrantError when code_verifier does not hash to code_challenge'`
@@ -200,13 +181,6 @@ En `GET /authorize`, antes de emitir un código: `response_type` debe ser `code`
 | 6 | `redirect_uri` no coincide con el registrado            | `BadRequestException` (400), **sin redirect** |
 | 7 | `redirect_uri` registrado relativo o con fragmento `#`  | `BadRequestException` (400), **sin redirect** |
 | 8 | petición válida pero sin sesión                         | 302 a `/auth/sign-in?continue=<authorizeUrl>` |
-
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:46-50` — `response_type` debe ser `code`.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:53-55` — `state` no vacío.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:58-63` — PKCE obligatorio (`code_challenge` presente + método `S256`).
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:71-96` — resuelve el cliente SIN secret y valida `redirect_uri` exacto, absoluto `http(s)` y sin fragmento; mismatch → `BadRequestException` sin redirect.
 
 ### Tests
 
@@ -256,20 +230,6 @@ En `GET /authorize`, antes de emitir un código: `response_type` debe ser `code`
 | 11 | Registro `https` en loopback, o `http` en un host que no es loopback, con otro puerto | `BadRequestException` (400): el puerto nunca se relaja |
 | 12 | Petición válida pero sin sesión | 302 a `{OAUTH_SIGN_IN_FRONTEND_URL}{OAUTH_SIGN_IN_PATH}?continue=<authorizeUrl>` (por defecto `http://localhost:4200/auth/sign-in`) |
 | 13 | Cliente público (`NONE`) | Se identifica solo por `client_id`: el `/authorize` no autentica secreto en ningún método |
-
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:46` — `response_type` debe ser `code`.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:51` — `state` no vacío.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:56` — PKCE obligatorio (`code_challenge` presente y método `S256`).
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:69` — resuelve el cliente SIN secreto.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:77` — registrado o presentado vacío; `:85` registrado debe ser absoluto `http(s)`.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:89` — `oAuthRedirectUriMatches(client.redirect, input.redirectUri)`; fallo es 400 sin redirect.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:97` — registrado con fragmento: 400.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:104` — sin sesión: redirección a la pantalla de login con `continue`.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:138` — el código guarda `input.redirectUri` (el presentado).
-- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts:16` — `sameLoopbackHost`: registro `http` loopback, mismo esquema y host, sin userinfo.
-- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts:43` — `oAuthRedirectUriMatches`: igualdad exacta, o loopback con ruta, query y hash iguales.
 
 ### Tests
 

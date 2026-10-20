@@ -101,16 +101,6 @@ Toda ejecución del motor de reportes añade un predicado de tenant derivado de 
 | 7 | `account.dTenants` vacío (`[]`)  | —                                            | `UnauthorizedException` (403) antes de construir SQL                  |
 | 8 | Cubo sin entrada `tenantColumns` para algún alias (primario o join) | — | `Error` en el registro del módulo (`validateCubeRegistration`), nombrando el alias faltante; el cubo queda no-ejecutable |
 
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:34` — `buildPredicates()`: itera `cube.tenantColumns` (una entrada por alias de tabla) y genera un predicado + bind por cada una.
-- `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:55` — `assertAuthenticated()`: lanza `UnauthorizedException` (401) si `account` es `null`/`undefined`.
-- `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:64` — mismo guard: lanza `UnauthorizedException` (403) si `account.dTenants` está vacío.
-- `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:78-99` — `buildPredicate()` rama escalar: `col = ANY($bindKey)`, envuelto en `(col IS NULL OR ...)` si `nullable`.
-- `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:101-114` — `buildPredicate()` rama array: `col && $bindKey`, envuelto en `(col IS NULL OR ...)` si `nullable`.
-- `backend/src/@aurora/modules/report-engine/report-cube.validator.ts:15` — `validateCubeRegistration()`: recorre tabla primaria + joins y lanza `Error` nombrando el primer alias sin `tenantColumns`.
-- `backend/src/@aurora/modules/report-engine/report-engine.module.ts:55` — invoca `validateCubeRegistration(cube)` por cada cubo registrado, en tiempo de construcción del módulo (antes de exponer el motor).
-
 ### Tests
 
 - `backend/src/@aurora/modules/report-engine/report-tenant.scoper.spec.ts:'returns a WHERE predicate using = ANY(:bind) for isArray=false columns'`
@@ -156,15 +146,6 @@ La `selection` de un reporte (`dimensions`, `measures`, `filters`, `sort`) solo 
 | 6 | `dimensions: []`, `measures: []` | selección vacía (reportes solo-COUNT)                 | No lanza; validación pasa (no hay ids que verificar)                          |
 | 7 | Todos los campos (`dimensions`, `measures`, `filters`, `sort`) | cada id presente en la whitelist del cubo | No lanza; la ejecución continúa hacia la construcción del SQL                |
 
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:13` — `validateReportSelection()`: construye `dimensionKeys`/`measureKeys`/`allColumnKeys` (unión) a partir del cubo.
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:18-22` — loop de `dimensions`: valida contra `dimensionKeys`.
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:24-28` — loop de `measures`: valida contra `measureKeys`.
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:30-36` — loop de `filters`: valida `filter.id` contra `allColumnKeys` (dimensiones ∪ medidas).
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:38-44` — loop de `sort`: valida `sortItem.id` contra `allColumnKeys`.
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:48-64` — clase `SelectionValidationError`: mensaje nombrando cubo, tipo de campo, id ofensor y lista de ids permitidos.
-
 ### Tests
 
 - `backend/src/@aurora/modules/report-engine/report-selection.validator.spec.ts:'throws naming the offending dimension field'`
@@ -204,15 +185,6 @@ En modo de resultado `client`, el motor ejecuta una única consulta con `LIMIT c
 | 3 | cualquiera                                                    | `pagination` presente en el input | Se ignora; se ejecuta una única query completa con `limit = cap + 1`, nunca `pageSize` |
 | 4 | —                                                              | —                      | Sin `cap` configurado explícitamente, se usa `parseInt(process.env['REPORT_CLIENT_ROW_CAP'] ?? '50000', 10)` |
 | 5 | —                                                              | —                      | Con `cap` configurado (constructor/test), se usa el valor inyectado en vez del default |
-
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/result-modes/client-mode.ts:50-53` — constructor: `this.cap = config?.cap ?? parseInt(process.env['REPORT_CLIENT_ROW_CAP'] ?? '50000', 10)`.
-- `backend/src/@aurora/modules/report-engine/result-modes/client-mode.ts:63` — `overflowLimit = this.cap + 1`, usado como límite real de la query.
-- `backend/src/@aurora/modules/report-engine/result-modes/client-mode.ts:65-69` — `builder.buildAndExecute(...)` recibe `limit: overflowLimit`; el comentario inline documenta que la paginación NO se reenvía.
-- `backend/src/@aurora/modules/report-engine/result-modes/client-mode.ts:71-73` — `if (builderResult.rows.length > this.cap) return this.tooLargeSentinel();`.
-- `backend/src/@aurora/modules/report-engine/result-modes/client-mode.ts:75-82` — rama normal: devuelve `columns`, `rows`, `meta: { total: null, mode: 'client' }`.
-- `backend/src/@aurora/modules/report-engine/result-modes/client-mode.ts:85-92` — `tooLargeSentinel()`: `columns: []`, `rows: []`, sin datos parciales.
 
 ### Tests
 
@@ -258,12 +230,6 @@ cubo**, nunca fabricadas en runtime.
 | 3   | ≥1 entrada válida                                              | Pasa; el loader siembra cada instancia (find-or-create por `{ definitionKey, name, isSystem }`) |
 | 4   | Entrada con selección fuera de whitelist o que viola cardinalidad | `throw` por BR-REPORT-002 (validación por instancia, previa a la siembra)                    |
 
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/report-cube.validator.ts:48-55` — `validateSystemReports` lanza si `systemReports` está ausente o vacío; el mensaje cita `BR-REPORT: system-report-required`.
-- `backend/src/@aurora/modules/report-engine/report-cube.types.ts:303` — `ReportCube.systemReports` es un campo **requerido** (no opcional): backstop en tiempo de compilación.
-- `backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts` — siembra las instancias declaradas y reconcilia huérfanos; ya no existe la rama de fallback mínimo.
-
 ### Tests
 
 - `backend/src/@aurora/modules/report-engine/report-cube.validator.spec.ts:192` — «throws naming the cube and citing BR-REPORT when systemReports is omitted».
@@ -293,13 +259,6 @@ El motor genera un predicado de scoping por tenant únicamente para los alias de
 | 3 | Cada alias (primario + cada join) con su propia entrada | Un predicado por alias, todos combinados con `AND` |
 | 4 | `account` ausente o `null`, cualquier `tenantColumns` (incluido `{}`) | `UnauthorizedException` (401) antes de construir SQL |
 | 5 | `account.dTenants` vacío (`[]`), cualquier `tenantColumns` (incluido `{}`) | `UnauthorizedException` (403) antes de construir SQL |
-
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:43-51` — `buildPredicates()`: itera `Object.entries(cube.tenantColumns)`, un predicado por entrada DECLARADA — un alias sin entrada no genera nada.
-- `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:58-75` — `assertAuthenticated()`: 401 si no hay cuenta, 403 si `dTenants` está vacío, siempre antes de construir el predicado.
-- `backend/src/@aurora/modules/report-engine/report-cube.validator.ts:22-27` — `validateCubeRegistration()` ya no incluye ningún chequeo por alias de `tenantColumns` (el bucle que lo exigía en BR-REPORT-001 fue eliminado; solo quedan unicidad de claves, medidas `ratio`, filtros declarados y `systemReports`).
-- `backend/src/@aurora/modules/report-engine/execute-report.service.ts:105-109` — Paso 5 del pipeline: llama a `tenantScoper.buildPredicates()` incondicionalmente, sea cual sea el tamaño de `tenantColumns`.
 
 ### Tests
 
@@ -347,14 +306,6 @@ La `selection` efectiva de un reporte (tras la fusión de valores almacenados y 
 | 10 | `sort[i].id` es una clave de medida | Válido, independientemente de `selection.dimensions` |
 | 11 | `dimensions: []`, `measures: []` (reportes solo-`COUNT`) | Válido; no hay ids que verificar |
 | 12 | Cada dimensión, medida, filtro y orden dentro de la whitelist, con operador y valor válidos | Válido; la ejecución continúa hacia la compilación SQL (BR-REPORT-008) |
-
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:24-58` — `validateReportSelection()`: valida dimensiones, medidas, filtros y orden contra la whitelist del cubo.
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:60-97` — `validateFilters()`: resuelve cada `filter.id` contra dimensión/medida/filtro declarado y delega en `REPORT_FILTER_OPERATORS[filter.operator].assertValue()`.
-- `backend/src/@aurora/modules/report-engine/report-selection.validator.ts:99-112` — `assertOperatorAllowed()`: rechaza un operador fuera de la lista permitida para el tipo de destino.
-- `backend/src/@aurora/modules/report-engine/report-filter-operators.ts:135-139` — `REPORT_FILTER_OPERATORS`: registro con una entrada por operador (`eq`, `gte`, `within`).
-- `backend/src/@aurora/modules/report-engine/report-filter-operators.ts:142-145` — `DIMENSION_FILTER_OPERATORS = ['eq']`, `MEASURE_FILTER_OPERATORS = ['gte']`.
 
 ### Tests
 
@@ -404,14 +355,6 @@ La `selection` efectiva de un reporte (tras la fusión de valores almacenados y 
 | 5 | La fila es visible (tenant correcto y, `isSystem` o propietaria) | Se ejecuta con el `definitionKey` y la `selection` propios de la fila, fusionados con los parámetros de ejecución |
 | 6 | Fila visible | El motor recibe `account.dPermissions.all` como su argumento `permissions` |
 
-### Implementa
-
-- `backend/src/@app/reporting/report/application/execute-report/reporting-execute-report-report.handler.ts:72-100` — `main()`: guarda de cuenta, carga por id, chequeo de visibilidad con el mismo mensaje de error.
-- `backend/src/@app/reporting/report/application/execute-report/reporting-execute-report-report.handler.ts:39-41` — `REPORT_NOT_FOUND_MESSAGE`: constante compartida entre "no existe" y "no visible".
-- `backend/src/@app/reporting/report/application/execute-report/reporting-execute-report-report.handler.ts:105-117` — delega en `ExecuteReportService.executeReport()` con `report.definitionKey` y `report.selection` propios de la fila.
-- `backend/src/@app/reporting/report/shared/functions/reporting-is-report-visible.function.ts:23-31` — `reportingIsReportVisible()`: `tenantOk && ownershipOk`, compartida por catálogo y ejecución.
-- `backend/src/@app/reporting/report/application/execute-report/reporting-execute-report.mapper.ts:51-69` — `toExecuteReportInput()`: mapea el input de transporte (`ReportingExecuteReportInput`) al `ExecuteReportInput` del handler, en una única función compartida por REST y GraphQL.
-
 ### Tests
 
 - `backend/src/@app/reporting/report/application/execute-report/reporting-execute-report-report.handler.spec.ts:'executes a visible report with its stored definitionKey + selection and the runtime params'`
@@ -453,14 +396,6 @@ Antes de validar y compilar, `mergeRuntimeIntoSelection` fusiona los filtros y e
 | 6 | Filtro sobre el `key` de un filtro declarado del cubo (`cube.filters`) | `WHERE` con el `target` propio del filtro declarado |
 | 7 | Filtro sobre el `id` de una medida | `HAVING` con la expresión compilada de la medida (`compileMeasureExpression`, la misma del `SELECT`) |
 | 8 | Mismos filtros y orden efectivos | El `where`/`having`/`binds` compilados son idénticos en modo `client` y en modo `server` |
-
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/report-selection.merge.ts:18-34` — `mergeRuntimeIntoSelection()`: sustitución de filtros por id, sustitución completa del orden si el de ejecución no está vacío.
-- `backend/src/@aurora/modules/report-engine/execute-report.service.ts:96-97` — Paso 2 del pipeline: invoca `mergeRuntimeIntoSelection` antes de validar.
-- `backend/src/@aurora/modules/report-engine/report-filter.compiler.ts:25-75` — `compileReportFilters()`: resuelve cada filtro (dimensión → `where`, filtro declarado → `where`, medida → `having` vía `compileMeasureExpression`).
-- `backend/src/@aurora/modules/report-engine/report-query.builder.ts:280-321` — `buildOrderBy()`: mismo camino de compilación de `ORDER BY` para ambos modos.
-- `backend/src/@aurora/modules/report-engine/execute-report.service.ts:111-146` — Pasos 6-7: `compiledFilters` y `orderBy` se calculan UNA sola vez y se pasan idénticos a `ClientMode` y `ServerMode`.
 
 ### Tests
 
@@ -527,12 +462,6 @@ deleteOrphanReports(convergedCubeKeys)  ← corre SIEMPRE, incluso con 0 cubos
 | 6 | Cualquiera | Ningún cubo está registrado en absoluto | Se salta la siembra; se borran TODAS las filas existentes |
 | 7 | Cualquiera | Fila contribuida por un cubo de OTRO bounded context (registro único vía discovery, BR-REPORT-010) | No se orfaniza — el registro ve la unión completa |
 | — | — | La limpieza en sí falla (excepción) | Se registra en el log y no se propaga |
-
-### Implementa
-
-- `backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts:101-130` — `load()`: siembra condicional (solo si hay cubos) y llamada incondicional a `deleteOrphanReports()`.
-- `backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts:263-320` — `deleteOrphanReports()`: branches (a)/(b), borrado de favoritos antes que la fila, log individual por borrado.
-- `backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts:147-161` — `seedCubeSystemReports()`: devuelve la señal de convergencia (`allSeeded`) que gatea el branch (b).
 
 ### Tests
 
@@ -604,16 +533,6 @@ Un cubo solo es descubierto por el motor si el bounded context que lo posee lo c
 | 7 | Módulo que solo importa `forFeature()` | No provee `ReportRegistry`, `ExecuteReportService` ni el pool de solo lectura — solo `forRoot()` los provee |
 | 8 | `ExecuteReportService` (resuelto desde `forRoot()`) ejecuta un cubo contribuido por un módulo `forFeature()` sin relación de import | Ejecuta correctamente |
 
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/report-registry.ts:37-57` — `onModuleInit()`: recorre `discovery.getProviders()`, agrupa por `instanceof ReportCubeContribution`, lanza en clave duplicada.
-- `backend/src/@aurora/modules/report-engine/report-registry.ts:62-71` — `findByKey()` / `listAll()`.
-- `backend/src/@aurora/modules/report-engine/report-cube-contribution.ts:15-17` — `ReportCubeContribution`: clase marcadora que hace posible el `instanceof` check de Discovery.
-- `backend/src/@aurora/modules/report-engine/report-engine.module.ts:69-95` — `forRoot()`: registra `ReportRegistry`/`ExecuteReportService`/pool, importa `DiscoveryModule`.
-- `backend/src/@aurora/modules/report-engine/report-engine.module.ts:104-114` — `forFeature()`: valida cada cubo con `validateCubeRegistration` y provee solo `ReportCubeContribution`.
-- `backend/src/@api/iam/iam.module.ts:58` — `ReportEngineModule.forFeature([accountsByRoleCube])`, contribución del BC `iam`.
-- `backend/src/@api/reporting/reporting.module.ts:58` — `ReportEngineModule.forRoot()`, importado una única vez.
-
 ### Tests
 
 - `backend/src/@aurora/modules/report-engine/report-registry.spec.ts:'finds a cube contributed via a ReportCubeContribution in an unrelated module'`
@@ -655,11 +574,6 @@ Tras una ejecución exitosa, la actualización en segundo plano de la caché de 
 | 3 | No nulo, la actualización falla | El error se registra en el log y se traga; nunca se propaga a quien llamó `executeReport` |
 | — | — | La actualización siempre identifica la fila por `id`, nunca por `definitionKey` |
 
-### Implementa
-
-- `backend/src/@app/reporting/report/application/execute-report/reporting-execute-report-report.handler.ts:119-135` — `if (report.tenantId != null)`: dispara el update en fire-and-forget solo para filas con tenant.
-- `backend/src/@app/reporting/report/application/update-execution-cache/reporting-update-report-execution-cache.handler.ts:37-54` — `main()`: actualiza `lastRunAt`/`lastRowCount` por `id`, nunca por `definitionKey`; atrapa y registra cualquier error sin relanzarlo.
-
 ### Tests
 
 - `backend/src/@app/reporting/report/application/execute-report/reporting-execute-report-report.handler.spec.ts:'dispatches the cache update with { reportId, rowCount } in the background (not awaited)'`
@@ -699,13 +613,6 @@ Una medida `kind: 'ratio'` compila `(numerador)::numeric / NULLIF((denominador):
 | 6 | `ORDER BY` sobre una `ratio` | Usa la MISMA expresión compilada que el `SELECT` |
 | 7 | El numerador de una `ratio` es un `SUM` inseguro por un join `many` | El guard de cardinalidad rechaza la EJECUCIÓN, nombrando la `ratio` (no la base) |
 | 8 | Ambas medidas base de una `ratio` son seguras | El guard no rechaza |
-
-### Implementa
-
-- `backend/src/@aurora/modules/report-engine/report-cube.validator.ts:59-87` — `validateRatioMeasures()`: exige que numerador y denominador existan y sean `kind: 'aggregate'` (nunca otra `ratio`).
-- `backend/src/@aurora/modules/report-engine/report-query.builder.ts:21-35` — `compileMeasureExpression()`: rama `ratio` → `(num)::numeric / NULLIF((den)::numeric, 0)`, la única función que renderiza una medida (usada en `SELECT`, `HAVING` y `ORDER BY`).
-- `backend/src/@aurora/modules/report-engine/report-cardinality.guard.ts:124-138` — `resolveBaseMeasures()`: resuelve una `ratio` a sus dos medidas `aggregate` base.
-- `backend/src/@aurora/modules/report-engine/report-cardinality.guard.ts:87-101` — `checkCardinality()`: al lanzar, nombra la clave de la medida REFERENCIADA por la selección (la `ratio`), nunca la de su base.
 
 ### Tests
 
@@ -798,19 +705,6 @@ validación ESTRUCTURAL (versión + forma) ── D7 fase 1
 | 9  | La acción "Reconfigurar" se pide desde el estado de fuera-de-fecha, pero el input `reconfigure` no está definido (p. ej. por debajo del ancho de escritorio) | No se renderiza ningún botón; el mensaje de fuera-de-fecha se muestra solo |
 | 10 | Renderizado inicial o refresco de un widget con configuración válida                                  | Solo dispara la ejecución del informe (y, con comparación, la desplazada); nunca una consulta al catálogo |
 
-### Implementa
-
-- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts:84-113` — `validateBaseShape()`: fase estructural (`version`, `reportId`, `filters`), corre siempre antes de cualquier `context`.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts:145-157` — `validateColumnsPresent()`: fase de columnas, solo cuando `context.resultColumns` está presente.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts:171-314` — `validateValueWidgetConfig` / `validateSeriesWidgetConfig` / `validateTableWidgetConfig`: aplican ambas fases y, para Series, el chequeo de rol (`dimension`/`measure`) por columna.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-runtime.ts:92-97` — `parseWidgetConfig()`: aplica la fase estructural sin contexto; `null` en cualquier fallo, que cada widget traduce en "configuración desactualizada" sin ejecutar.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-runtime.ts:59-68` — `classifyReportExecutionError()`: clasifica por `extensions.originalError.statusCode` (404/403); cualquier otro caso (incluida la validación de selección, que no lleva esa extensión) cae en `'error'`.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts:337-433` — `_run()`: fase estructural → ejecución → `isTooLargeResult` → fase de columnas → comparación opcional.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts:386-427` — segunda ejecución de comparación: un error o `tooLarge` en ELLA se traduce en `comparisonUnavailable: true` conservando la fila primaria (`findComparisonRow`, líneas 127-154, empareja por columnas de dimensión, nunca por posición).
-- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts:331-333` — `onReconfigure()`: invoca el input `reconfigure` solo si está definido.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/series-report-widget.component.ts:217-242` — mismo patrón (`_run`, `isTooLargeResult`, fase de columnas) para el widget Series.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/table-report-widget.component.ts:201-227` — mismo patrón para el widget Table.
-
 ### Tests
 
 - `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:271` — `'shows "out of date" and never executes when the config is structurally invalid'` (las tres widgets, harness compartido)
@@ -879,19 +773,6 @@ tiempo de ejecución, nunca se acepta desde el editor ni se guarda.
 | 11 | Un filtro se deja sin periodo en el editor                                                              | No se envía como filtro de ejecución; se aplica el valor por defecto almacenado del informe (BR-REPORT-008) |
 | 12 | Config persistida o recibida del editor con `offset` distinto de `0`/`-1`                                | La validación estructural la rechaza (BR-REPORT-013); solo `resolvePreviousPeriod` produce internamente un `offset` más negativo |
 
-### Implementa
-
-- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:174-186` — `resolveRelativePeriod()`: rama `rolling` vía `subtractCalendarUnits`, rama `calendar` vía `startOfUnit` + `shiftUnitStart`; función pura de `(period, now)`.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:45-74` — `subtractCalendarUnits()`: día/semana por resta directa de días; mes/trimestre vía `subtractMonthsClamped`; año clampa el día al último válido del mes destino.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:91-106` — `subtractMonthsClamped()`: clamp de día al mes destino (evita el desbordamiento de fin de mes).
-- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:112-118` — `startOfWeek()`: semana empieza en lunes (`(getDay() + 6) % 7`).
-- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:124-127` — `startOfQuarter()`: trimestres en enero/abril/julio/octubre.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:194-199` — `previousPeriod()`: `calendar` decrementa `offset`; `rolling` se devuelve sin cambios (su desplazamiento se expresa reanclando, no cambiando su forma).
-- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:213-219` — `resolvePreviousPeriod()`: `rolling` reancla el MISMO periodo en el `from` de la ventana primaria; `calendar` resuelve `previousPeriod` contra el mismo `now`.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-runtime.ts:100-117` — `resolvePrimaryFilters()` / `resolveComparisonFilters()`: envían cada filtro como `{ id, operator: 'within', value: { from, to } }`, recalculado en cada llamada.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts:61-72` — `isValidRelativePeriod()`: una config persistida solo acepta `offset: 0 | -1`.
-- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts:346,352,383` — cada ejecución (primaria y de comparación) construye `now = new Date()` de nuevo, tanto en el primer render como en `refresh()`.
-
 ### Tests
 
 - `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:17` — `'rolling last 7 days ends at now and starts 7 calendar days earlier'`
@@ -956,16 +837,6 @@ listados normales propagan el flag `numeric` que declare su definición de colum
 | 6 | no numérica | `'00123'`                         | `"00123"` — texto, conserva los ceros     |
 | 7 | no numérica | `null`                            | `""` — sin cambios                        |
 | 8 | cualquiera  | cabecera                          | etiqueta siempre entre comillas           |
-
-### Implementa
-
-- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts:38` — `numericExportFormatter`: `es-ES`, `maximumFractionDigits: 3`, `useGrouping: false`.
-- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts:55` — `formatExportCell`: celda numérica sin comillas, vacía para nulos, texto ante un valor no finito.
-- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts:74` — `generateExportCsv`: generador único que usan el atom `useTableExport` y el componente `TableExport`.
-- `frontend/src/@aurora/components/data-table/types.ts:128` / `:191` — flag opcional `numeric` en `DataTableColumnDef` y `LabeledColumn`.
-- `frontend/src/@aurora/components/data-table/lib/column-helpers.ts:74` — `getExportableColumns` propaga `numeric`.
-- `frontend/src/@aurora/modules/report-viewer/build-report-columns.ts:35` — `isNumericColumn`: única regla de celda numérica, usada por `buildCellFn` (`:86`) y por el flag de exportación (`:171`).
-- `frontend/src/app/domains/admin/apps/reporting/report-viewer/report-viewer.component.ts:391` — el visor exporta con `getExportableColumns(this.cols)`.
 
 ### Tests
 
