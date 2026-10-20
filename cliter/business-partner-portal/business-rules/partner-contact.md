@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/partner-contact
-last_updated: 2026-09-16
+last_updated: 2026-10-20
 keywords:
   - partner contact
   - contacto de proveedor
@@ -28,6 +28,9 @@ keywords:
   - tenant-scope-decorators
   - businessPartnerId reparent
   - re-parentar businessPartnerId
+  - iam.account.updated
+  - sincronización de perfil
+  - profile sync
 paths:
   - backend/src/@app/business-partner-portal/partner-contact/**
   - backend/src/@api/business-partner-portal/partner-contact/**
@@ -119,6 +122,8 @@ cliente) y solo deprovisiona cuentas cuyo `clientId === OAUTH_CLIENT_ID`; el
   tenant del `business-partner` destino. La tabla de casos de esta regla es muda sobre quién puede
   nombrar `businessPartnerId`; BR-BPP-005 cierra ese vacío sin contradecir ninguno de los casos
   aquí descritos.
+- **BR-BPP-006** — dirección inversa (cuenta → contacto) al editar el perfil; no vuelve a disparar
+  esta regla.
 
 ---
 
@@ -241,3 +246,56 @@ corre después de este chequeo y no se ve afectada por él).
 - **BR-BPP-004** — corre después de este chequeo; ninguna de las dos condiciona a la otra.
 - **BR-IAM-ACCOUNT-004** — mismo principio de contención de alcance ("el llamante no puede conceder lo que no posee"), aplicado del lado de IAM a la asignación/re-parentado de tenants y a la ampliación de `hasAddChildTenants`.
 
+
+---
+
+## BR-BPP-006 — El perfil de la cuenta sincroniza email, nombre y apellidos del contacto vinculado
+
+| Campo      | Valor                                                                         |
+| ---------- | ----------------------------------------------------------------------------- |
+| Estado     | `active`                                                                      |
+| Severidad  | `blocking`                                                                    |
+| Origen     | T-238 (vía directa)                                                           |
+| Trigger en | iam/account (`iam.account.updated`, típicamente desde la pantalla de perfil)  |
+| Efecto en  | business-partner-portal/partner-contact (`email`, `firstName`, `lastName`)    |
+
+### Enunciado
+
+Cuando IAM emite `iam.account.updated`, el contacto cuyo `accountId` coincide con
+la cuenta adopta `email ← account.email`, `firstName ← account.user.name` y
+`lastName ← account.user.surname`. Los valores salen solo del payload del
+evento; un valor ausente o en blanco deja intacto ese campo del contacto. Solo
+se escribe si el delta (`Obj.diffAtomic`) contra el contacto guardado no está
+vacío, y la escritura va por el servicio de actualización, que no sincroniza de
+vuelta con IAM ni emite eventos: así no hay bucle con BR-BPP-003, la dirección
+inversa (contacto → cuenta). Solo el perfil (`iamUpdateMeAccount`) emite la
+cuenta con su `user`; los demás emisores solo permiten sincronizar el email.
+
+### Casos exhaustivos
+
+| # | Situación                                                        | Resultado                                                     |
+| - | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1 | Cambio de email en la cuenta                                     | El contacto vinculado actualiza `email`                       |
+| 2 | Cambio de nombre o apellidos desde el perfil (payload con `user`) | El contacto vinculado actualiza `firstName`/`lastName`        |
+| 3 | Payload igual al contacto guardado                               | Sin escritura                                                 |
+| 4 | El evento lo causó BR-BPP-003 (dentro de su transacción abierta)  | Reescribe los valores que esa transacción va a escribir; sin bucle |
+| 5 | Ninguna cuenta vinculada a un contacto                           | Sin cambios en el portal                                      |
+| 6 | Payload sin `user`, o nombre/apellido `null` o en blanco         | Ese campo del contacto no se toca; el resto sí se sincroniza  |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-partner-contact-account-updated.listener.ts` — `BusinessPartnerPortalPartnerContactAccountUpdatedListener.main` (`@OnEvent('iam.account.updated')`): busca el contacto por `accountId`, construye el candidato desde el payload, `Obj.diffAtomic` y escribe con `BusinessPartnerPortalUpdatePartnerContactByIdService`.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-partner-contact-account-updated.listener.spec.ts:'writes the new email to the contact'` (caso 1)
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-partner-contact-account-updated.listener.spec.ts:'writes the new first name and last name to the contact'` (caso 2)
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-partner-contact-account-updated.listener.spec.ts:'does not write when the payload equals the stored contact'` (caso 3)
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-partner-contact-account-updated.listener.spec.ts:'does not write when no contact is linked to the account'` (caso 5)
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-partner-contact-account-updated.listener.spec.ts:'leaves names untouched when the payload has no user'` (caso 6)
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-partner-contact-account-updated.listener.spec.ts:'does not overwrite lastName with %j'` (caso 6)
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-partner-contact-account-updated.listener.spec.ts:'subscribes to the exact \`iam.account.updated\` event name'` (suscripción real al bus)
+
+### Reglas relacionadas
+
+- **BR-BPP-003** — dirección inversa (contacto → cuenta); esta regla no la dispara de vuelta.
