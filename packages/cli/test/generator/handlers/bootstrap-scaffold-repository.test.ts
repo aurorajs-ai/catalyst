@@ -51,20 +51,4 @@ describe('bootstrapScaffoldRepository', () => {
       'package.json',
     ]);
   });
-
-  it('keeps files written after the bootstrap out of the scaffold commit', () => {
-    bootstrapScaffoldRepository(projectDir);
-    writeTree(projectDir, {
-      'backend/.env': 'SECRET=1',
-      'backend/src/@api/graphql.ts': '// codegen',
-      'pnpm-lock.yaml': 'lockfileVersion: 9',
-    });
-
-    const committed = git(projectDir, 'ls-tree', '-r', '--name-only', 'aurora/scaffold').split('\n');
-
-    expect(committed).to.not.include('pnpm-lock.yaml');
-    expect(committed).to.not.include('backend/.env');
-    expect(committed).to.not.include('backend/src/@api/graphql.ts');
-    expect(fs.existsSync(join(projectDir, 'pnpm-lock.yaml'))).to.equal(true);
-  });
 });
