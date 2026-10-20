@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 19:51'
+updated_date: '2026-10-20 20:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -32,9 +32,9 @@ LISTAS — sin dependencias abiertas
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
-  T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
+  T-240 [In Progress] - Personalizar el logo y el título de la aplicación por instalación
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
-  T-250 [To Do] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
+  T-250 [In Progress] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
