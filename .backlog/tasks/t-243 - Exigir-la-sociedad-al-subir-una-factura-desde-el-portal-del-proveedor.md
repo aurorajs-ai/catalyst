@@ -1,9 +1,10 @@
 ---
 id: T-243
 title: Exigir la sociedad al subir una factura desde el portal del proveedor
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-06 09:42'
+updated_date: '2026-10-20 15:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
