@@ -2,7 +2,7 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-20T12:24:23.989Z`
+- Generado: `2026-10-20T14:10:29.982Z`
 - Reglas totales: **255**
   - Activas: 195
   - Derogadas: 60
@@ -48,10 +48,10 @@
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-004` | Unicidad del contacto principal (isPrincipal) por business-partner | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-005` | El tenant del business-partner destino se verifica contra el alcance del llamante antes de provisionar | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
-| `BR-BPP-EXTRACTION-FIELD-001` | El diccionario contiene los campos fijos sembrados y exactamente los campos personalizados activos de cabecera y línea | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-16 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
-| `BR-BPP-EXTRACTION-FIELD-002` | Un campo personalizado nuevo entra con el contexto vacío y uno que deja de estar activo sale del diccionario | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-16 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
-| `BR-BPP-EXTRACTION-FIELD-003` | Los campos fijos se siembran una sola vez, con el diccionario sin filas fijas | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-16 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
-| `BR-BPP-EXTRACTION-FIELD-004` | Al salir un campo personalizado del diccionario se borran antes, en la misma transacción, sus filas de la plantilla global, de las plantillas de sociedad y de los perfiles de proveedor | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-16 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
+| `BR-BPP-EXTRACTION-FIELD-001` | El diccionario contiene los campos fijos sembrados y exactamente los campos personalizados activos de cabecera y línea | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
+| `BR-BPP-EXTRACTION-FIELD-002` | Un campo personalizado nuevo entra con el contexto vacío y uno que deja de estar activo sale del diccionario | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
+| `BR-BPP-EXTRACTION-FIELD-003` | Los campos fijos se siembran una sola vez, con el diccionario sin filas fijas | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
+| `BR-BPP-EXTRACTION-FIELD-004` | Al salir un campo personalizado del diccionario se borran antes, en la misma transacción, sus filas de la plantilla global, de las plantillas de sociedad y de los perfiles de proveedor | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
 | `BR-BPP-LEGAL-ENTITY-001` | isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente | business-partner-portal | legal-entity | `derogated` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-LEGAL-ENTITY-002` | mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-LEGAL-ENTITY-003` | isConfigurationComplete exige cuatro piezas, lo calcula el backend y el job de ingesta lo pone a false cuando el buzón rechaza las credenciales | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |

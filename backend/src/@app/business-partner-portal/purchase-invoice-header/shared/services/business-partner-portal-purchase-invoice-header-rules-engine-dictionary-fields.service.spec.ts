@@ -94,7 +94,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
   });
 
   describe('the declared vocabulary', () => {
-    it('declares CF_<key>, LINE_CF_<key> and 22 discrepancy fields for 20 FIXED rows, one header and one line definition', () => {
+    it('declares CF_<key>, LINE_CF_<key> and 23 discrepancy fields for 21 FIXED rows, one header and one line definition', () => {
       const fields = fieldsOf(
         [definition({ id: 'h', key: 'agencyCode' })],
         [definition({ id: 'l', key: 'locator', type: 'SELECT' })],
@@ -105,10 +105,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
       expect(byCode.get('CF_agencyCode')).toMatchObject({ valueType: 'TEXT' });
       expect(byCode.get('CF_agencyCode')?.isLine).toBeFalsy();
       expect(byCode.get('LINE_CF_locator')).toMatchObject({ valueType: 'OPTIONS', isLine: true });
-      expect(discrepancies).toHaveLength(22);
+      expect(discrepancies).toHaveLength(23);
       expect(discrepancies.every((f) => f.valueType === 'OPTIONS')).toBe(true);
       expect(new Set(fields.map((f) => f.code)).size).toBe(fields.length);
       expect(byCode.has('DISCREPANCY_SUPPLIER_INVOICE_NUMBER')).toBe(true);
+      expect(byCode.has('DISCREPANCY_ORIGINAL_SUPPLIER_INVOICE_NUMBER')).toBe(true);
       expect(byCode.has('DISCREPANCY_CF_agencyCode')).toBe(true);
     });
 
@@ -163,10 +164,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
       );
     });
 
-    it('declares the 20 FIXED discrepancies and nothing else without definitions', () => {
+    it('declares the 21 FIXED discrepancies and nothing else without definitions', () => {
       const codes = fieldsOf().map((f) => f.code);
 
-      expect(codes).toHaveLength(20);
+      expect(codes).toHaveLength(21);
       expect(codes.every((code) => code.startsWith('DISCREPANCY_'))).toBe(true);
     });
 

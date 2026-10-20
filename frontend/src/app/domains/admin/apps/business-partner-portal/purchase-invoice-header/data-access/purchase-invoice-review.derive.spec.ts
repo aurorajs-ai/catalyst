@@ -52,6 +52,7 @@ function loadedInvoice(
     legalEntityId: 'le-1',
     businessPartnerId: 'bp-1',
     supplierInvoiceNumber: 'SI-1',
+    originalSupplierInvoiceNumber: 'ORIG-1',
     invoiceDate: '2026-09-01T00:00:00.000Z',
     registrationDate: null,
     dueDate: '2026-10-01T00:00:00.000Z',
@@ -127,6 +128,7 @@ describe('buildReviewModel', () => {
       legalEntityId: 'le-1',
       businessPartnerId: 'bp-1',
       supplierInvoiceNumber: 'SI-1',
+      originalSupplierInvoiceNumber: 'ORIG-1',
       paymentMethodId: 'pm-1',
       fiscalPositionId: 'fp-1',
       hasManualTaxAmounts: false,
@@ -269,11 +271,13 @@ describe('toSavePayload', () => {
     const model = {
       ...buildReviewModel(loadedInvoice(), DEFINITIONS),
       supplierInvoiceNumber: '  ',
+      originalSupplierInvoiceNumber: '',
       notes: '',
     };
 
     expect(toSavePayload(model, DEFINITIONS)).toMatchObject({
       supplierInvoiceNumber: null,
+      originalSupplierInvoiceNumber: null,
       notes: null,
     });
   });

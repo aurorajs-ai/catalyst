@@ -1,6 +1,6 @@
 /**
  * Fixed rows of the extraction field dictionary: the header and line fields the invoice mapping
- * READS FROM THE DOCUMENT (16 HEADER, 4 LINE). Values the pipeline computes or resolves
+ * READS FROM THE DOCUMENT (17 HEADER, 4 LINE). Values the pipeline computes or resolves
  * (`discountAmount`, `paidAmount`, `legalEntityId`, `positionNumber`, `discountPercent`, the line
  * `subtotal`) are left out on purpose: the document has nothing to read for them.
  *
@@ -115,6 +115,13 @@ export const BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_FIXED_SEED: readonly Busin
       id: '6a56ba7e-3def-5543-987a-dc4952d18daf',
       scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
       code: 'supplierInvoiceNumber',
+      origin: BusinessPartnerPortalExtractionFieldOriginEnum.FIXED,
+      context: null,
+    },
+    {
+      id: '21bb7af0-34b0-5de0-81f5-48e34aedb7a0',
+      scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
+      code: 'originalSupplierInvoiceNumber',
       origin: BusinessPartnerPortalExtractionFieldOriginEnum.FIXED,
       context: null,
     },
