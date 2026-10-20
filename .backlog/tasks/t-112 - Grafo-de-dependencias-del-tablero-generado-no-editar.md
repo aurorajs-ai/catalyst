@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 16:55'
+updated_date: '2026-10-20 17:25'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -31,14 +31,13 @@ LISTAS — sin dependencias abiertas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
-  T-238 [In Progress] - Sincronizar el contacto del portal con los cambios del perfil del usuario
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-250 [To Do] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
-  T-257 [In Progress] - Reenviar el PDF a los buzones asociados al código de reparto de IAG7
+  T-257 [In Progress] - Permitir asunto y cuerpo propios en el reenvío del PDF y repartir por código con una regla por código
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis

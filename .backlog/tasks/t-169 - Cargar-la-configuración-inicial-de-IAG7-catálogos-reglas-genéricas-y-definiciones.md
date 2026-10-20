@@ -46,7 +46,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 El catálogo inicial de países, impuestos y tipos de operación está acordado con IAG7 y cargado
 - [ ] #2 Las cuatro reglas genéricas del PRD están configuradas como datos, sin código nuevo en el motor
-- [ ] #3 Las definiciones del localizador y del código de reparto están creadas, y la tabla de códigos tiene al menos un código de ejemplo con sus buzones
+- [ ] #3 Las definiciones del localizador y del código de reparto están creadas, y el reparto por código está cargado como una regla FORWARD_PDF por código (CF_agencyCode EQUALS código → FORWARD_PDF con sus buzones), con al menos un código de ejemplo y sin tabla de códigos (decisión de T-257)
 - [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
 - [ ] #5 Los roles de back-office de IAG7 (al menos revisor y administrador) están creados con sus permisos, y las transiciones manuales de la máquina de estados los usan como rol autorizado
 - [ ] #6 Activa y ejecuta (run-scripts de tools) la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number: sin ellos falla todo insert de factura (decisión de T-147 del 2026-10-05)
