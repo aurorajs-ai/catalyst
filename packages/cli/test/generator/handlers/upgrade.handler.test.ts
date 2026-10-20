@@ -101,7 +101,7 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
       const refsBefore = git(project, 'for-each-ref');
 
       expect(() => commitScaffold(project, renderInto(join(tempDir, 'render')), '9.9.9')).to.throw(
-        /aurora\/scaffold/,
+        /aurora\/scaffold.*not found/,
       );
       expect(git(project, 'for-each-ref')).to.equal(refsBefore);
     });
@@ -193,6 +193,21 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
       const result = upgradeScaffold(project, templates, '9.9.9');
 
       expect(result).to.deep.equal({ conflicts: ['backend/src/@aurora/lib.ts'], status: 'conflicts' });
+    });
+
+    it('merges again after an aborted merge, without a second scaffold commit', () => {
+      createProject();
+      fs.writeFileSync(join(project, 'backend/src/@aurora/lib.ts'), '// lib project');
+      git(project, 'commit', '-am', 'feat: customize lib');
+      writeTree(templates, { 'backend/application/src/@aurora/lib.ts': '// lib v2' });
+      upgradeScaffold(project, templates, '9.9.9');
+      git(project, 'merge', '--abort');
+      const scaffoldCommits = git(project, 'rev-list', '--count', 'aurora/scaffold');
+
+      const result = upgradeScaffold(project, templates, '9.9.9');
+
+      expect(result).to.deep.equal({ conflicts: ['backend/src/@aurora/lib.ts'], status: 'conflicts' });
+      expect(git(project, 'rev-list', '--count', 'aurora/scaffold')).to.equal(scaffoldCommits);
     });
   });
 });
