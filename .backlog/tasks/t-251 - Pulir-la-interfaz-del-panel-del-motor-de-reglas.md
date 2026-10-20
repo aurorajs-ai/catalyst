@@ -4,7 +4,7 @@ title: Pulir la interfaz del panel del motor de reglas
 status: To Do
 assignee: []
 created_date: '2026-10-08 12:12'
-updated_date: '2026-10-19 10:35'
+updated_date: '2026-10-20 09:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -14,6 +14,8 @@ labels:
 milestone: m-17
 dependencies:
   - T-293
+  - T-298
+  - T-299
 references:
   - openspec/changes/add-rules-engine-decision-tables
 priority: medium
