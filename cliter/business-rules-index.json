@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-20T12:41:58.131Z",
+  "generatedAt": "2026-10-20T12:51:46.352Z",
   "totalFiles": 36,
-  "totalRules": 258,
+  "totalRules": 259,
   "activeRules": 196,
-  "derogatedRules": 62,
+  "derogatedRules": 63,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -11122,6 +11122,58 @@
         "impersonación",
         "impersonation"
       ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-18"
+    },
+    "BR-IAM-ROLE-004": {
+      "id": "BR-IAM-ROLE-004",
+      "title": "Nadie concede un permiso que no tiene al escribir roles o permisos (sucesora de BR-IAM-ROLE-003)",
+      "filePath": "cliter/iam/business-rules/role.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/role",
+        "iam/permission",
+        "iam/account"
+      ],
+      "paths": [
+        "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
+        "frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts",
+        "frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts",
+        "frontend/src/@aurora/modules/authentication/shared/current-account.service.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
+        "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
+        "frontend/src/app/domains/auth/sign-in/login-form.ts",
+        "cliter/iam/role.aurora.yaml",
+        "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+        "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+        "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+        "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts"
+      ],
+      "keywords": [
+        "escalada de privilegios",
+        "privilege escalation",
+        "iam.sudo",
+        "conceder permisos",
+        "grant permissions",
+        "defaultRedirection",
+        "redirección predeterminada",
+        "default redirection",
+        "landing route",
+        "ruta de aterrizaje",
+        "hasHiddenVerticalNavigation",
+        "navegación vertical oculta",
+        "vertical navigation",
+        "sidebar",
+        "barra lateral",
+        "materialización de sesión",
+        "session materialization",
+        "redirectURL",
+        "impersonación",
+        "impersonation"
+      ],
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-10-18"
@@ -17087,6 +17139,7 @@
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002",
       "BR-IAM-USER-001",
@@ -17767,7 +17820,8 @@
       "BR-IAM-ACCOUNT-016",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "o-auth/application": [
       "BR-HUB-APP-001",
@@ -17885,7 +17939,8 @@
       "BR-HUB-APP-017",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "iam/tenant": [
       "BR-IAM-ACCOUNT-001",
@@ -17928,7 +17983,8 @@
     "iam/role": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "iam/user": [
       "BR-IAM-USER-001",
@@ -24009,7 +24065,8 @@
       "BR-IAM-ACCOUNT-016",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "privilege escalation": [
       "BR-IAM-ACCOUNT-001",
@@ -24030,7 +24087,8 @@
       "BR-IAM-ACCOUNT-016",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "iamresolveaccounttenants": [
       "BR-IAM-ACCOUNT-001",
@@ -25057,87 +25115,104 @@
     "iam.sudo": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "conceder permisos": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "grant permissions": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "defaultredirection": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "redirección predeterminada": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "default redirection": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "landing route": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "ruta de aterrizaje": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "hashiddenverticalnavigation": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "navegación vertical oculta": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "vertical navigation": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "sidebar": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "barra lateral": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "materialización de sesión": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "session materialization": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "redirecturl": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-003"
+      "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004"
     ],
     "impersonación": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003",
@@ -25149,6 +25224,7 @@
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
+      "BR-IAM-ROLE-004",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003",
@@ -30649,7 +30725,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30657,7 +30734,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30665,7 +30743,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30673,7 +30752,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30681,7 +30761,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30689,7 +30770,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30697,7 +30779,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30705,7 +30788,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30713,7 +30797,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30721,7 +30806,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30729,7 +30815,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {
@@ -30737,7 +30824,8 @@
       "ruleIds": [
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
-        "BR-IAM-ROLE-003"
+        "BR-IAM-ROLE-003",
+        "BR-IAM-ROLE-004"
       ]
     },
     {

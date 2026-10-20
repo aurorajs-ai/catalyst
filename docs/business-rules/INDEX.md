@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-20T12:41:58.131Z`
-- Reglas totales: **258**
+- Generado: `2026-10-20T12:51:46.352Z`
+- Reglas totales: **259**
   - Activas: 196
-  - Derogadas: 62
+  - Derogadas: 63
   - Propuestas: 0
 - Archivos: 36
 
@@ -157,7 +157,8 @@
 | `BR-IAM-ACCOUNT-016` | Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ROLE-001` | Precedencia de la ruta de aterrizaje al materializar la sesión | iam | role, permission, account | `active` | `informational` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role, permission, account | `active` | `informational` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
-| `BR-IAM-ROLE-003` | Nadie concede un permiso que no tiene al escribir roles o permisos | iam | role, permission, account | `active` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
+| `BR-IAM-ROLE-003` | Nadie concede un permiso que no tiene al escribir roles o permisos | iam | role, permission, account | `derogated` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
+| `BR-IAM-ROLE-004` | Nadie concede un permiso que no tiene al escribir roles o permisos (sucesora de BR-IAM-ROLE-003) | iam | role, permission, account | `active` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-TENANT-001` | Un tenant con `managedBy` informado solo lo modifica o borra el módulo que lo gestiona | iam | tenant | `derogated` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/tenant.md) |
 | `BR-IAM-TENANT-002` | Un tenant con `managedBy` informado solo lo modifica o borra por id el módulo que lo gestiona | iam | tenant | `active` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/tenant.md) |
 | `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `derogated` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/user.md) |
