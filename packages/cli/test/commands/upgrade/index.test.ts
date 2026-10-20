@@ -80,5 +80,6 @@ describe('upgrade', () => {
 
     expect(error).to.not.equal(undefined);
     expect(error?.message).to.contain('aurora/scaffold');
+    expect(error?.message).to.contain('not found');
   });
 });

@@ -29,6 +29,15 @@ function scaffoldBranchExists(projectDir: string): boolean {
   return result.status === 0;
 }
 
+function scaffoldIsMerged(projectDir: string): boolean {
+  const result = spawnSync(
+    'git',
+    ['merge-base', '--is-ancestor', `refs/heads/${SCAFFOLD_BRANCH}`, 'HEAD'],
+    { cwd: projectDir },
+  );
+  return result.status === 0;
+}
+
 /**
  * Commits the rendering in `renderedDir` on `aurora/scaffold` as a child of its tip. Plumbing only
  * (a temporary index, `commit-tree`, `update-ref`), so the checked-out branch and its working tree
@@ -42,7 +51,7 @@ export function commitScaffold(
 ): 'committed' | 'up-to-date' {
   if (!scaffoldBranchExists(projectDir)) {
     throw new Error(
-      `Branch "${SCAFFOLD_BRANCH}" not found: this project was not created with a catalyst that records its scaffold.`,
+      `Branch "${SCAFFOLD_BRANCH}" not found: this project was not created with a catalyst that records its scaffold. A clone gets the branch with "git fetch origin ${SCAFFOLD_BRANCH}:${SCAFFOLD_BRANCH}".`,
     );
   }
 
@@ -105,7 +114,11 @@ export function upgradeScaffold(
   try {
     renderScaffold(templatesDir, renderedDir);
 
-    if (commitScaffold(projectDir, renderedDir, cliVersion) === 'up-to-date') {
+    // The tip advances before the merge, so an equal rendering only means up to date once HEAD holds it
+    if (
+      commitScaffold(projectDir, renderedDir, cliVersion) === 'up-to-date' &&
+      scaffoldIsMerged(projectDir)
+    ) {
       return { conflicts: [], status: 'up-to-date' };
     }
   } finally {
