@@ -135,7 +135,7 @@ export function assertValidAutomationRulesEngineEntityDeclaration(
  * Validates an operator declaration before the registrar writes anything: a code, a known
  * `valueKind` and a non-empty `valueTypes` list of known field value types.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-020
+ * @rule BR-AUTOMATION-RULES-ENGINE-024
  */
 export function assertValidAutomationRulesEngineOperatorDeclaration(
   declaration: AutomationRulesEngineOperatorDeclaration,

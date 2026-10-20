@@ -69,7 +69,7 @@ const translatedText = (labelI18n: Record<string, string> | null, fallback: stri
  * registration that calls this. Three families, in this order: `CF_<key>` (header custom value),
  * `LINE_CF_<key>` (line custom value, one per position) and one `DISCREPANCY_*` per dictionary field.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService {
@@ -98,7 +98,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
    * its own and compares as TEXT. MULTISELECT and ENCRYPTED have no comparable form and are not
    * registered.
    *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
    */
   private headerValueField(definition: ToolsCustomFieldDefinitionSnapshot): Field[] {
     const read = async (item: Item, options: RepositoryOptions) =>
