@@ -154,7 +154,7 @@ Two drizzle-kit migrations, in this order, following the precedent of
 3. `pnpm db:generate --name add-iam-pivot-foreign-keys`: drizzle-kit emits the four
    `ADD CONSTRAINT … FOREIGN KEY … ON DELETE cascade ON UPDATE cascade`. Must come out with zero
    hints. Check the four constraint names stay under 63 characters (the longest,
-   `iam_permission_role_permission_id_iam_permission_id_fk`, is 54).
+   `iam_permission_role_permission_id_iam_permission_id_fkey`, is 56).
 4. `pnpm db:check` exits 0.
 
 Both run in the one transaction `migrate()` opens for all pending migrations, purge first (folder
@@ -220,10 +220,19 @@ from T-296's merged version of the rule.
 ## Risks / Trade-offs
 
 - [A SUDO caller creating or updating a role with a permission id that resolves to nothing used to
-  get a dangling pivot row; now the FK rejects the batch insert, the role repository hook logs and
-  swallows it (`iam-drizzle-role.repository.ts:51-63`), and the role is saved with no permission
-  links.] → Accepted: no latent grant survives, and only `iam.sudo` skips the guard. The swallowed
-  error is pre-existing behaviour, out of scope.
+  get a dangling pivot row; now the FK rejects the batch insert and the role repository hook logs and
+  swallows it (`iam-drizzle-role.repository.ts:51-63`). On create, the role is saved with no
+  permission links. On update, the hook inserts the added ids BEFORE it deletes the removed ones
+  inside the same `try/catch` (`:91-112`), so the failed insert also skips the delete: the links the
+  caller meant to remove stay granted while the API answers success. The account repository
+  reconciles `iam_tenant_account` the same way. Inside a caller-supplied transaction (the
+  business-partner-portal provisioning passes one through `IamAccountProvisionerAdapter`), the
+  swallowed FK error leaves the transaction aborted: later statements fail with `25P02`, and if the
+  pivot insert is the last statement the COMMIT becomes a silent ROLLBACK of everything the caller
+  wrote. Reachable only by `iam.sudo`, or by a permission or tenant deleted between the caller's
+  lookup and the insert.] → Accepted: no measured incident, and a fix
+  belongs to the generator's pivot-reconcile hook for every many-to-many module (error propagation or
+  delete-before-insert), out of scope here. Found by the 8.3 security review.
 - [Booting this worktree applies both migrations to the shared development database before review
   (catalyst-schema-migrations, gotcha 2).] → Intended here: AC #5 is measured on that database. Run
   the e2e and the evidence queries after that boot, not before.
