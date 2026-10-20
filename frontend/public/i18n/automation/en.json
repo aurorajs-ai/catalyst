@@ -102,7 +102,7 @@
     "rulesEngineDefinitionColumnTargetUnknown": "The column \"{{columnId}}\" refers to a {{target}} that does not exist in the catalog of this entity.",
     "rulesEngineDefinitionColumnKindMismatch": "The column \"{{columnId}}\" carries references that do not belong to a {{kind}} column.",
     "rulesEngineDefinitionColumnKindChanged": "The kind of the column \"{{columnId}}\" is fixed at creation and is {{kind}}.",
-    "rulesEngineDefinitionAllowedValuesForbidden": "The column \"{{columnId}}\" cannot declare allowed values: its operator takes no value or its field offers options.",
+    "rulesEngineDefinitionAllowedValuesForbidden": "The column \"{{columnId}}\" cannot declare allowed values: its operator takes no value or its field takes no free value.",
     "rulesEngineDefinitionAllowedValuesInvalid": "The allowed values of the column \"{{columnId}}\" must be a non-empty list of distinct, non-blank texts.",
     "rulesEngineDefinitionOperatorTypeMismatch": "The operator \"{{operatorCode}}\" of the column \"{{columnId}}\" does not accept a {{valueType}} field.",
     "rulesEngineDefinitionCellColumnUnknown": "A cell of the row \"{{rowId}}\" refers to the column \"{{columnId}}\", which is not in this definition.",

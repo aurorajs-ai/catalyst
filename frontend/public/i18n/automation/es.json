@@ -102,7 +102,7 @@
     "rulesEngineDefinitionColumnTargetUnknown": "La columna \"{{columnId}}\" hace referencia a un {{target}} que no existe en el catálogo de esta entidad.",
     "rulesEngineDefinitionColumnKindMismatch": "La columna \"{{columnId}}\" lleva referencias que no corresponden a una columna {{kind}}.",
     "rulesEngineDefinitionColumnKindChanged": "El tipo de la columna \"{{columnId}}\" se fija al crearla y es {{kind}}.",
-    "rulesEngineDefinitionAllowedValuesForbidden": "La columna \"{{columnId}}\" no puede declarar valores permitidos: su operador no admite valor o su campo ofrece opciones.",
+    "rulesEngineDefinitionAllowedValuesForbidden": "La columna \"{{columnId}}\" no puede declarar valores permitidos: su operador no admite valor o su campo no admite un valor libre.",
     "rulesEngineDefinitionAllowedValuesInvalid": "Los valores permitidos de la columna \"{{columnId}}\" deben ser una lista no vacía de textos distintos y no en blanco.",
     "rulesEngineDefinitionOperatorTypeMismatch": "El operador \"{{operatorCode}}\" de la columna \"{{columnId}}\" no admite un campo de tipo {{valueType}}.",
     "rulesEngineDefinitionCellColumnUnknown": "Una celda de la fila \"{{rowId}}\" hace referencia a la columna \"{{columnId}}\", que no está en esta definición.",
