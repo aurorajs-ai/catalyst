@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrentAccountService, HealthService, LandingResolverService } from '@aurora';
@@ -5,6 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCommand } from '@ng-icons/lucide';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
+import { environment } from 'environments/environment';
 import { navigationData } from '../../navigation-data';
 import { filterNavItems } from './nav-filter';
 import { NavMain } from './nav-main';
@@ -14,7 +16,7 @@ import type { NavItem, NavSubItem } from './types';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [HlmSidebarImports, NgIcon, NavMain, NavUser, NavSecondary],
+  imports: [HlmSidebarImports, NgIcon, NgOptimizedImage, NavMain, NavUser, NavSecondary],
   providers: [provideIcons({ lucideCommand })],
   template: `
     <div hlmSidebarWrapper>
@@ -27,17 +29,31 @@ import type { NavItem, NavSubItem } from './types';
                 size="lg"
                 href="/"
               >
-                <div
-                  class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
-                >
-                  <ng-icon
-                    name="lucideCommand"
-                    class="text-base"
-                  />
-                </div>
+                @if (brand?.logo; as logo) {
+                  <div class="flex aspect-square size-8 items-center justify-center">
+                    <img
+                      alt=""
+                      class="size-full object-contain"
+                      [ngSrc]="logo"
+                      width="32"
+                      height="32"
+                    />
+                  </div>
+                } @else {
+                  <div
+                    class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
+                  >
+                    <ng-icon
+                      name="lucideCommand"
+                      class="text-base"
+                    />
+                  </div>
+                }
                 <div class="grid flex-1 text-left text-sm leading-tight">
-                  <span class="truncate font-medium">Aurora</span>
-                  <span class="truncate text-xs">Catalyst</span>
+                  <span class="truncate font-medium">{{ brand?.name }}</span>
+                  @if (brand?.subtitle; as subtitle) {
+                    <span class="truncate text-xs">{{ subtitle }}</span>
+                  }
                 </div>
               </a>
             </li>
@@ -86,6 +102,9 @@ export class AppSidebar {
   private readonly sidebarService = inject(HlmSidebarService);
 
   readonly data = navigationData();
+
+  // Build-time brand declared per installation in the environment.
+  readonly brand = environment.appearance?.brand;
 
   /** Application version string from the backend health endpoint, or null while pending/failed. */
   readonly version = this.healthService.version;

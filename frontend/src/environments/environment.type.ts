@@ -94,6 +94,21 @@ export interface Environment {
     applicationCode: string;
   };
   appearance?: {
+    /**
+     * The installation's brand, shown in the sidebar header and the browser tab.
+     * `logo` and `favicon` are URLs relative to the app root; place the files in
+     * `frontend/public/assets/brand/` (e.g. `assets/brand/logo.svg`).
+     */
+    brand: {
+      /** Product name: sidebar title and browser tab title. */
+      name: string;
+      /** Secondary line under the name in the sidebar; omitted when absent. */
+      subtitle?: string;
+      /** Sidebar logo image; without it the default icon box is shown. */
+      logo?: string;
+      /** Browser tab icon; without it `favicon.ico` stays. */
+      favicon?: string;
+    };
     /** Class id of the default theme palette (e.g. `'theme-neutral'`). */
     theme: string;
     layout: string;
