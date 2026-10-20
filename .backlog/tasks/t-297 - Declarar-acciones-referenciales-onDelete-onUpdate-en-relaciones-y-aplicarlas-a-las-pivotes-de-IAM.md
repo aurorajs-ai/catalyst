@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-20 07:33'
-updated_date: '2026-10-20 07:33'
+updated_date: '2026-10-20 10:45'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -53,13 +53,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una relationship many-to-one admite onDelete y onUpdate con los valores cascade, restrict, no-action, set-null y set-default, documentados en aurora-2.0.json
-- [ ] #2 Con avoidConstraint: false, el schema generado emite .references() con las acciones declaradas; sin declararlas, la salida no cambia
-- [ ] #3 Con avoidConstraint: true, onDelete/onUpdate no producen salida
-- [ ] #4 Las columnas de permission-role y tenant-account (ambas copias de cada pivote) declaran avoidConstraint: false, onDelete: cascade y onUpdate: cascade
-- [ ] #5 Una migración purga las filas huérfanas y crea las FK; tras aplicarla, la BD de desarrollo tiene cero huérfanas en ambas pivotes
-- [ ] #6 Borrar un permiso con roles elimina sus filas de iam_permission_role
-- [ ] #7 El espejo del packager está regenerado y el comentario obsoleto de iam-create-role.handler.ts corregido
+- [x] #1 Una relationship many-to-one admite onDelete y onUpdate con los valores cascade, restrict, no-action, set-null y set-default, documentados en aurora-2.0.json
+- [x] #2 Con avoidConstraint: false, el schema generado emite .references() con las acciones declaradas; sin declararlas, la salida no cambia
+- [x] #3 Con avoidConstraint: true, onDelete/onUpdate no producen salida
+- [x] #4 Las columnas de permission-role y tenant-account (ambas copias de cada pivote) declaran avoidConstraint: false, onDelete: cascade y onUpdate: cascade
+- [x] #5 Una migración purga las filas huérfanas y crea las FK; tras aplicarla, la BD de desarrollo tiene cero huérfanas en ambas pivotes
+- [x] #6 Borrar un permiso con roles elimina sus filas de iam_permission_role
+- [x] #7 El espejo del packager está regenerado y el comentario obsoleto de iam-create-role.handler.ts corregido
 <!-- AC:END -->
 
 ## Definition of Done

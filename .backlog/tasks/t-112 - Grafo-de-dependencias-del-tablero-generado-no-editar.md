@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 10:39'
+updated_date: '2026-10-20 10:50'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -48,6 +48,7 @@ LISTAS — sin dependencias abiertas
   T-295 [To Do] - Copiar e importar los permisos de un rol por el portapapeles
   T-297 [In Progress] - Declarar acciones referenciales (onDelete/onUpdate) en relaciones y aplicarlas a las pivotes de IAM
   T-298 [In Progress] - Añadir el tipo BOOLEAN al motor de reglas, con su control sí/no y los operadores limitados por tipo
+  T-300 [In Progress] - Actualizar el andamiaje de un proyecto instalado con catalyst upgrade
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse  espera a: T-281
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
