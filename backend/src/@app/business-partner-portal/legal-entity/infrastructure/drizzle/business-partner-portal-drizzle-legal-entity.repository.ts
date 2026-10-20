@@ -8,7 +8,7 @@ import {
   BusinessPartnerPortalUpdateLegalEntitiesInput,
   BusinessPartnerPortalUpdateLegalEntityByIdInput,
 } from '@api/graphql.js';
-import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
+import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-business-partner-legal-entity.schema.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.schema.js';
 import {
   AuditingRunner,
