@@ -132,6 +132,19 @@ describe('Queue registry — QueueManagerModule wiring', () => {
     expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
   });
 
+  it('includes the business-partner-portal purchase invoice send queue in the registry', () => {
+    expect(receiver.getNames()).toContain('business-partner-portal-purchase-invoice-send');
+  });
+
+  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the purchase invoice send queue', () => {
+    const retention =
+      moduleRef.get(QueueRetentionReceiver).retentionByQueue[
+        'business-partner-portal-purchase-invoice-send'
+      ];
+    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
+    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
+  });
+
   it('includes the SAP delta pull queue ("sap-pull") in the registry', () => {
     expect(receiver.getNames()).toContain('sap-pull');
   });

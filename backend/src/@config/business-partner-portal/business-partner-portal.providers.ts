@@ -4,6 +4,8 @@ import {
   BusinessPartnerPortalExtractionStepTwoService,
   BusinessPartnerPortalInvoiceOcrService,
 } from '@app/business-partner-portal/shared/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceSenderEmptyService } from '@app/business-partner-portal/shared/purchase-invoice-sending/index.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER } from '@bridges/business-partner-portal/purchase-invoice-sending/index.js';
 import { Provider } from '@nestjs/common';
 
 // Composition point: the ONLY file that binds the portal ports to a concrete provider. The
@@ -14,6 +16,11 @@ import { Provider } from '@nestjs/common';
 // - Extraction step 2: Anthropic is the wired provider, so its adapter fails closed at boot without
 //   `ANTHROPIC_API_KEY`. A project without step 2 binds `BusinessPartnerPortalExtractionStepTwoEmptyService`
 //   (from `@app/business-partner-portal/shared/extraction-step-two/index.js`) instead and needs no key.
+// - Purchase invoice sending: the product binds the empty adapter (a simulated send, no network, no
+//   variables). An installation that sends to IAG7's BTP app removes that entry and spreads
+//   `iag7BtpPurchaseInvoiceSenderBindings` (from `@bridges/iag7/purchase-invoice-sending/adapters/index.js`)
+//   into this array: it binds `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER` to the BTP adapter and
+//   fails the boot naming the missing `IAG7_BTP_*` variables. The product file never imports `iag7`.
 export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BusinessPartnerPortalInvoiceOcrService,
@@ -22,5 +29,9 @@ export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BusinessPartnerPortalExtractionStepTwoService,
     useClass: BusinessPartnerPortalAnthropicExtractionStepTwoService,
+  },
+  {
+    provide: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER,
+    useClass: BusinessPartnerPortalPurchaseInvoiceSenderEmptyService,
   },
 ];

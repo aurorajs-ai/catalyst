@@ -44,3 +44,15 @@ export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION = {
   count: 5000,
   age: 2592000,
 } as const;
+
+// One job per invoice that entered a READY_TO_SEND state: it sends the invoice through the send port.
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE =
+  'business-partner-portal-purchase-invoice-send';
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION = {
+  count: 1000,
+  age: 604800,
+} as const;
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION = {
+  count: 5000,
+  age: 2592000,
+} as const;

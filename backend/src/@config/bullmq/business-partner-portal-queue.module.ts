@@ -2,7 +2,8 @@
  * BusinessPartnerPortalQueueModule — registers BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE and
  * BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE and
  * BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE and
- * BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE against the global BullMQ connection, the same
+ * BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE and
+ * BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE against the global BullMQ connection, the same
  * way SapQueueModule does for SAP.
  *
  * The queue names and their retention are also declared in
@@ -24,6 +25,9 @@ import {
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
 } from './business-partner-portal-queue.constants.js';
 
 export function businessPartnerPortalDocumentExtractionQueueOptions(
@@ -92,6 +96,25 @@ export function businessPartnerPortalExtractionStepTwoQueueOptions(
   };
 }
 
+export function businessPartnerPortalPurchaseInvoiceSendQueueOptions(
+  configService: ConfigService,
+): RegisterQueueOptions {
+  return {
+    name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
+    defaultJobOptions: {
+      // Only a transport failure is retried (the job fails at once on a rejection); the exhausted
+      // attempts send the invoice to SEND_ERROR.
+      attempts: configService.get<number>('BPP_PURCHASE_INVOICE_SEND_MAX_ATTEMPTS', 5),
+      backoff: {
+        type: 'exponential',
+        delay: configService.get<number>('BPP_PURCHASE_INVOICE_SEND_BACKOFF_MS', 2000),
+      },
+      removeOnComplete: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
+      removeOnFail: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
+    },
+  };
+}
+
 @Module({
   imports: [
     BullModule.registerQueueAsync({
@@ -112,6 +135,12 @@ export function businessPartnerPortalExtractionStepTwoQueueOptions(
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: businessPartnerPortalExtractionStepTwoQueueOptions,
+    }),
+    BullModule.registerQueueAsync({
+      name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: businessPartnerPortalPurchaseInvoiceSendQueueOptions,
     }),
   ],
   exports: [BullModule],
