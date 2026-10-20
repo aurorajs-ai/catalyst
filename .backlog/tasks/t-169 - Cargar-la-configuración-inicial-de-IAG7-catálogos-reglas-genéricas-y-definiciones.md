@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-20 18:25'
+updated_date: '2026-10-20 19:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -69,4 +69,10 @@ Files to touch:
 2026-10-14 — Decisión del propietario (sesión de T-167): el código de agencia es obligatorio solo para ciertos proveedores; lo exige una regla del motor, sin tabla nueva (medido: el motor ya tiene los campos, el operador y la acción). Ver PRD F5.
 
 2026-10-20 — Decisiones del propietario al arrancar la tarea: (1) el catálogo de países, impuestos y tipos de operación aún no está acordado con IAG7; se carga con datos de ejemplo marcados como provisionales (criterio #1 reescrito). (2) El código de agencia obligatorio para ciertos proveedores se expresa como fila isRequired del perfil de extracción de cada proveedor obligado, no como regla del motor, porque T-276 ya pasa a revisión la factura con un obligatorio vacío (doc-12, decisión 6; criterio #7 reescrito). Cubre el criterio #3 de T-278.
+
+2026-10-20 — Se queda en To Do por decisión del propietario: aún no hay claridad sobre los datos de IAG7. Medido en el código (sesión del 2026-10-20):
+- Ya existe: países (common-geography.seeder.ts), catálogo fiscal genérico ES/PT/IT con externalId vacío (fiscal-catalog-seed.data.ts), máquina de estados de la factura sin roles en las transiciones manuales (fail-closed, state-machine.registration.ts), acciones FORWARD_PDF y HOLD del motor, y el paso 2 escribe sus valores en los campos personalizados (extraction-step-two-writer.service.ts), así que una regla sobre CF_agencyCode ve el valor.
+- Falta: definiciones de campo personalizado del localizador y del código de agencia; las cuatro reglas genéricas como datos (ningún seeder carga reglas hoy); roles de revisor y administrador y su asignación en state-machine-transition-role; filas isRequired de partner-extraction-field; activación de la migración 0005 y los dos procedimientos (isActive false por defecto, run-scripts no activa).
+- Criterio #4 bloqueado: el envío a SAP (T-159) y el archivado en SFTP (T-168) están en To Do y no son dependencias de esta tarea. Propuesta pendiente de decisión: limitar #4 hasta Lista para envío y dejar el flujo completo a T-170.
+- Ubicación pendiente de decisión: @app/iag7 no existe. Propuesta: módulo solo de datos (seeders idempotentes por registro, sin lógica), fuera del espejo del empaquetador (T-170 #2 y #3). Necesita consentimiento explícito (puerta de artefactos arquitectónicos). Los seeders genéricos usan la puerta de tabla vacía: un cargador de IAG7 no puede reutilizarla.
 <!-- SECTION:NOTES:END -->
