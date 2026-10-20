@@ -62,22 +62,6 @@ const asNumber = (value: unknown): number | null =>
 const translatedText = (labelI18n: Record<string, string> | null, fallback: string): string =>
   labelI18n?.en ?? Object.values(labelI18n ?? {})[0] ?? fallback;
 
-/** The two options of every discrepancy field; a rule reads `DISCREPANCY_<field> EQUALS true`. */
-const YES_NO_OPTIONS: AutomationRulesEngineOptionsResolver = async ({ codes, search, limit }) => {
-  const needle = search?.toLowerCase();
-
-  return [
-    { code: 'true', label: 'Yes' },
-    { code: 'false', label: 'No' },
-  ]
-    .filter((option) => !codes || codes.includes(option.code))
-    .filter(
-      (option) =>
-        !needle || option.code.includes(needle) || option.label.toLowerCase().includes(needle),
-    )
-    .slice(0, limit);
-};
-
 /**
  * The business table's vocabulary that follows the extraction field dictionary, built from the
  * dictionary's own sources instead of its table (the seed constant plus the active header and line
@@ -109,9 +93,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
 
   /**
    * The field of one header definition, read from PERSISTED state through the run's options.
-   * TEXT and NUMBER keep their type, SELECT is OPTIONS over the definition's active options; DATE
-   * and BOOLEAN have no engine type of their own and compare as TEXT. MULTISELECT and ENCRYPTED have
-   * no comparable form and are not registered.
+   * TEXT, NUMBER and BOOLEAN keep their type (a stored boolean is compared by its text form, `true`
+   * or `false`), SELECT is OPTIONS over the definition's active options; DATE has no engine type of
+   * its own and compares as TEXT. MULTISELECT and ENCRYPTED have no comparable form and are not
+   * registered.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
    */
   private headerValueField(definition: ToolsCustomFieldDefinitionSnapshot): Field[] {
     const read = async (item: Item, options: RepositoryOptions) =>
@@ -186,8 +173,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
     switch (definition.type) {
       case ToolsCustomFieldDefinitionTypeEnum.TEXT:
       case ToolsCustomFieldDefinitionTypeEnum.DATE:
-      case ToolsCustomFieldDefinitionTypeEnum.BOOLEAN:
         return [{ ...base, valueType: 'TEXT', resolve: read }];
+      case ToolsCustomFieldDefinitionTypeEnum.BOOLEAN:
+        return [{ ...base, valueType: 'BOOLEAN', resolve: read }];
       case ToolsCustomFieldDefinitionTypeEnum.NUMBER:
         return [
           {
@@ -252,8 +240,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
 
   /**
    * One discrepancy field per dictionary field: the seeded FIXED rows, then every active header
-   * and line definition whatever its type. Every field is OPTIONS Yes (`true`) / No (`false`). A
-   * HEADER field resolves to one boolean; a LINE field is `isLine` and resolves to one boolean per
+   * and line definition whatever its type. Every field is BOOLEAN, without options (a rule reads
+   * `DISCREPANCY_<field> EQUALS true`). A HEADER field resolves to one boolean; a LINE field is `isLine` and resolves to one boolean per
    * position of the invoice, `false` for all of them when the item carries no reads.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
@@ -283,8 +271,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
       const base = {
         code: fieldCode,
         label: scope === Scope.LINE ? `Discrepancy (line): ${label}` : `Discrepancy: ${label}`,
-        valueType: 'OPTIONS' as const,
-        options: YES_NO_OPTIONS,
+        valueType: 'BOOLEAN' as const,
       };
 
       if (scope === Scope.LINE) {
