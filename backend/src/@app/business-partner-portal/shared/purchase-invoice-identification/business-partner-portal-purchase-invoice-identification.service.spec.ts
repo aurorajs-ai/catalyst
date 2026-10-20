@@ -37,6 +37,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
     supplier,
     legalEntity: { status: 'KEPT', readTin: null },
   });
+  // What the step 2 job reconciled: `resume` is the only way it reaches the business evaluation.
+  const stepTwoFieldReads = [
+    { scope: 'HEADER', origin: 'FIXED', code: 'supplierInvoiceNumber', isDiscrepant: true },
+  ] as never;
   const stepTwoNeeded = {
     decision: {
       isNeeded: true,
@@ -281,7 +285,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
         recorded(false, outcomeOf({ status: 'KEPT', tinMismatch: null })),
       );
 
-      await service.resume('invoice-1');
+      await service.resume('invoice-1', stepTwoFieldReads);
 
       expect(getTracesService.main).toHaveBeenCalledWith(
         {
@@ -304,7 +308,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
         recorded(false, outcomeOf({ status: 'KEPT', tinMismatch: null })),
       );
 
-      await service.resume('invoice-1');
+      await service.resume('invoice-1', stepTwoFieldReads);
 
       expect(resolveService.main).not.toHaveBeenCalled();
       expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
@@ -334,7 +338,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
         sequence.push('taxes');
       });
 
-      await service.resume('invoice-1');
+      await service.resume('invoice-1', stepTwoFieldReads);
 
       expect(sequence).toEqual([
         'required check',
@@ -351,7 +355,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
         recorded(false, outcomeOf({ status: 'ASSIGNED_BY_TIN', tinMismatch: mismatch })),
       );
 
-      await service.resume('invoice-1');
+      await service.resume('invoice-1', stepTwoFieldReads);
 
       expect(verdictService.main).toHaveBeenCalledWith(
         outcomeOf({ status: 'ASSIGNED_BY_TIN', tinMismatch: mismatch }),
@@ -366,7 +370,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
         ),
       );
 
-      await service.resume('invoice-1');
+      await service.resume('invoice-1', stepTwoFieldReads);
 
       expect(verdictService.main).toHaveBeenCalledWith(
         outcomeOf({ status: 'ASSIGNED_BY_RULE', tinMismatch: null }),
@@ -376,7 +380,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
     it('fails visibly when the invoice has no REQUESTED trace, instead of resolving again', async () => {
       getTracesService.main.mockResolvedValue([]);
 
-      await expect(service.resume('invoice-1')).rejects.toThrow('EXTRACTION_STEP_TWO_REQUESTED');
+      await expect(service.resume('invoice-1', stepTwoFieldReads)).rejects.toThrow(
+        'EXTRACTION_STEP_TWO_REQUESTED',
+      );
 
       expect(resolveService.main).not.toHaveBeenCalled();
       expect(verdictService.main).not.toHaveBeenCalled();
@@ -391,7 +397,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
         },
       ]);
 
-      await expect(service.resume('invoice-1')).rejects.toThrow('recorded');
+      await expect(service.resume('invoice-1', stepTwoFieldReads)).rejects.toThrow('recorded');
       expect(verdictService.main).not.toHaveBeenCalled();
     });
 
@@ -401,8 +407,38 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
       );
       requiredFieldsService.main.mockResolvedValue({ isMissing: true });
 
-      expect(await service.resume('invoice-1')).toEqual({ isDeleted: false });
+      expect(await service.resume('invoice-1', stepTwoFieldReads)).toEqual({ isDeleted: false });
       expect(rulesEvaluationService.main).not.toHaveBeenCalled();
+      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
+    });
+
+    it('hands the business evaluation the step 2 reads of that run, and only them', async () => {
+      getTracesService.main.mockResolvedValue(
+        recorded(false, outcomeOf({ status: 'KEPT', tinMismatch: null })),
+      );
+
+      await service.resume('invoice-1', stepTwoFieldReads);
+
+      expect(rulesEvaluationService.main).toHaveBeenCalledTimes(1);
+      expect(rulesEvaluationService.main.mock.calls[0][0]).toStrictEqual({
+        invoiceId: 'invoice-1',
+        stepTwoFieldReads,
+      });
+    });
+
+    it('forwards the account together with the reads', async () => {
+      getTracesService.main.mockResolvedValue(
+        recorded(false, outcomeOf({ status: 'KEPT', tinMismatch: null })),
+      );
+      const account = { id: 'account-1', roles: [] };
+
+      await service.resume('invoice-1', stepTwoFieldReads, account as any);
+
+      expect(rulesEvaluationService.main.mock.calls[0][0]).toStrictEqual({
+        invoiceId: 'invoice-1',
+        handlerMeta: { currentAccount: account },
+        stepTwoFieldReads,
+      });
     });
 
     it('stops at a business DELETE and says so', async () => {
@@ -411,7 +447,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
       );
       rulesEvaluationService.main.mockResolvedValue(business(true));
 
-      expect(await service.resume('invoice-1')).toEqual({ isDeleted: true });
+      expect(await service.resume('invoice-1', stepTwoFieldReads)).toEqual({ isDeleted: true });
       expect(verdictService.main).not.toHaveBeenCalled();
     });
   });
@@ -480,6 +516,25 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
       expect(rulesEvaluationService.main.mock.calls[0][0]).toStrictEqual({
         invoiceId: 'invoice-1',
       });
+    });
+
+    it.each(['IDENTIFICATION', 'RE_IDENTIFICATION'] as const)(
+      'a %s pass hands the business evaluation no step 2 reads',
+      async (origin) => {
+        await service.main('invoice-1', origin);
+
+        expect(rulesEvaluationService.main.mock.calls[0][0]).not.toHaveProperty(
+          'stepTwoFieldReads',
+        );
+      },
+    );
+
+    it('a first pass that decides step 2 is not needed hands the business evaluation no reads', async () => {
+      decisionService.main.mockResolvedValue(stepTwoNotNeeded);
+
+      await service.main('invoice-1', 'IDENTIFICATION');
+
+      expect(rulesEvaluationService.main.mock.calls[0][0]).not.toHaveProperty('stepTwoFieldReads');
     });
 
     it('tells its caller whether a rule deleted the invoice', async () => {
