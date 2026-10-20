@@ -1879,6 +1879,24 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     });
   });
 
+  describe('stop flag at the GraphQL boundary', () => {
+    it('rejects a save whose row omits isStopsEvaluation and writes nothing', async () => {
+      const table = await buildTable(probeTable('flag-omitted', ['only']));
+      const rowWithoutFlag = (({ isStopsEvaluation: _flag, ...rest }) => rest)(
+        table.payload.rows[0],
+      );
+
+      const res = await saveAs(token, {
+        ...table.payload,
+        rows: [rowWithoutFlag],
+      } as unknown as SavePayload);
+
+      expect(res.body.data).toBeUndefined();
+      expect(res.body.errors?.[0]?.message).toContain('isStopsEvaluation');
+      expect(await footprint(table.payload.id)).toEqual(NOTHING);
+    });
+  });
+
   describe('priority and order', () => {
     it('derives priorities in two levels, in steps of 10, renumbering the whole entity', async () => {
       const first = await saveTable(probeTable('levels-1', ['a', 'b']));
@@ -2782,6 +2800,29 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         expect(matchedLabels(result)).toEqual(['second-definition']);
         expect(result.stoppedAtRuleId).toBeNull();
         expect(await stateCodeOf(item.id)).toBe('READY');
+      });
+
+      it('applies a flag saved between two evaluations to the second one', async () => {
+        const item = await newItem();
+        const matches = [{ field: 'CODE', operator: 'EQUALS', value: item.code }];
+        const first = await authorRule({ name: 'flag-later', priority: 10, conditions: matches });
+        await authorRule({ name: 'runs-unless-stopped', priority: 20, conditions: matches });
+
+        const before = await evaluate(item);
+
+        expect(orderOf(before)).toEqual(['flag-later', 'runs-unless-stopped']);
+        expect(matchedLabels(before)).toEqual(['flag-later', 'runs-unless-stopped']);
+        expect(before.stoppedAtRuleId).toBeNull();
+
+        await saveOk({
+          ...first.payload,
+          rows: first.payload.rows.map((row) => ({ ...row, isStopsEvaluation: true })),
+        });
+
+        const after = await evaluate(item);
+
+        expect(orderOf(after)).toEqual(['flag-later']);
+        expect(after.stoppedAtRuleId).toBe((await rulesOfDefinition(first.definitionId))[0].id);
       });
 
       it('matches a rule with no conditions and ignores an inactive one', async () => {

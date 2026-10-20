@@ -463,7 +463,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
               code: 'NOTIFY',
               label: 'Notify',
               execute: async (context) => {
-                notifyRuns.push(String(context.parameters.tag));
+                notifyRuns.push(context.parameters.tag as string);
               },
             },
           ],
