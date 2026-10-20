@@ -37,6 +37,11 @@ import { lastValueFrom } from 'rxjs';
 import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
 import { getRoleStandaloneColumns } from '../role.columns';
 import { RoleListActionsCell } from './role-list-actions-cell.component';
+import {
+  NoKnownPermissionsError,
+  parsePermissionIds,
+  RolePermissionsTransfer,
+} from './role-permissions-transfer.service';
 
 @Component({
   imports: [
@@ -139,6 +144,37 @@ import { RoleListActionsCell } from './role-list-actions-cell.component';
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- Import permissions confirmation dialog -->
+      <hlm-alert-dialog #importDialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>{{ t('iam.role.ImportPermissions') }}</h2>
+            <p hlmAlertDialogDescription>
+              {{
+                t('iam.role.ImportPermissionsConfirmation', {
+                  name: permissionsImport()?.role.name,
+                  count: permissionsImport()?.ids.length,
+                })
+              }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmImportPermissions(); ctx.close()"
+            >
+              {{ t('iam.role.ImportPermissions') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -147,15 +183,18 @@ export default class RoleListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+  private readonly permissionsTransfer = inject(RolePermissionsTransfer);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
+  private readonly importDialog = viewChild<HlmAlertDialog>('importDialog');
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
   readonly roleToDelete = signal<IamRole | null>(null);
+  readonly permissionsImport = signal<{ role: IamRole; ids: string[] } | null>(null);
 
   // columns
   // The list hides the many-to-many permissions and accounts columns; the role
@@ -180,6 +219,8 @@ export default class RoleListComponent {
           inputs: {
             onRequestEdit: (role: IamRole) => this.onEdit(role),
             onRequestDelete: (role: IamRole) => this.onDelete(role),
+            onRequestCopyPermissions: (role: IamRole) => this.onCopyPermissions(role),
+            onRequestImportPermissions: (role: IamRole) => this.onImportPermissions(role),
           },
         }),
     },
@@ -235,6 +276,56 @@ export default class RoleListComponent {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.roleToDelete.set(null);
+    }
+  }
+
+  async onCopyPermissions(role: IamRole) {
+    try {
+      const ids = await this.permissionsTransfer.readPermissionIds(role.id);
+      await navigator.clipboard.writeText(JSON.stringify(ids));
+      toast.success(this.transloco.translate('iam.role.PermissionsCopied', { count: ids.length }));
+    } catch {
+      // read errors are displayed by GRAPHQL_ERROR_HANDLER; a denied clipboard has no extra UI
+    }
+  }
+
+  async onImportPermissions(role: IamRole) {
+    let text = '';
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      // an unreadable clipboard is treated like an invalid one
+    }
+
+    const ids = parsePermissionIds(text);
+    if (!ids) {
+      toast.error(this.transloco.translate('iam.role.InvalidPermissionsClipboard'));
+      return;
+    }
+
+    this.permissionsImport.set({ role, ids });
+    this.importDialog()?.open();
+  }
+
+  async onConfirmImportPermissions() {
+    const pending = this.permissionsImport();
+    if (!pending) return;
+
+    try {
+      const { added, removed, missing } = await this.permissionsTransfer.importPermissions(
+        pending.role.id,
+        pending.ids,
+      );
+      const key =
+        missing > 0 ? 'iam.role.PermissionsImportedWithMissing' : 'iam.role.PermissionsImported';
+      toast.success(this.transloco.translate(key, { added, removed, missing }));
+    } catch (error) {
+      if (error instanceof NoKnownPermissionsError) {
+        toast.error(this.transloco.translate('iam.role.NoKnownPermissionsToImport'));
+      }
+      // other errors are displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.permissionsImport.set(null);
     }
   }
 }
