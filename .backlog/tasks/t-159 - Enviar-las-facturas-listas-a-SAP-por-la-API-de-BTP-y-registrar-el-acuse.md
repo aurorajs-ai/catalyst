@@ -4,7 +4,7 @@ title: Enviar las facturas listas a la app de BTP de ACME y registrar el acuse
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-20 20:25'
+updated_date: '2026-10-20 22:28'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -40,29 +40,61 @@ Test command: pnpm --filter aurora-back test business-partner-portal
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El envío corre en un job de cola que toma las facturas en estados de categoría listo_envío, una factura por llamada
-- [ ] #2 business-partner-portal declara el puerto «enviar factura» y un adaptador vacío; @config/business-partner-portal elige el adaptador; el adaptador BTP vive en el BC acme (@app/acme + @bridges/acme), según HR-BRIDGES-003
-- [ ] #3 El adaptador BTP pide un token XSUAA client credentials por llamada, con las URL y las credenciales leídas de la configuración, nunca del código
-- [ ] #4 El cuerpo es un InvoiceDTO según la tabla de mapeo de doc-13: internalId = purchase-invoice-header.id, fechas como instante UTC a medianoche y, con equivalencia de CIF, los datos del proveedor español asociado
-- [ ] #5 Los impuestos viajan por línea en invoicePositionTaxDTO con porcentaje, importe y neto, sin taxCode; un impuesto sin pareja en el catálogo no impide el envío; una factura con impuestos ambiguos nunca se envía
-- [ ] #6 Un abono viaja con las líneas en H, los importes en positivo y referenceInvoice con el número de la factura original de T-281
-- [ ] #7 El id de BTP de content[0] se guarda en purchase-invoice-header.externalId y en la traza
-- [ ] #8 Un fallo de transporte (red, tiempo agotado, token rechazado, 4xx o 5xx), una respuesta con un mensaje messageType E o una respuesta sin id en content mueve la factura a error de envío con el detalle, emite el aviso y admite reintento manual y automático encolado
-- [ ] #9 Una factura no se envía dos veces aunque el job se repita, con test de idempotencia
-- [ ] #10 La confirmación emite el evento de envío confirmado, que es el punto de extensión del archivado
-- [ ] #11 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
+- [x] #1 El envío corre en un job de cola que toma las facturas en estados de categoría listo_envío, una factura por llamada
+- [x] #2 business-partner-portal declara el puerto «enviar factura» y un adaptador vacío; @config/business-partner-portal elige el adaptador; el adaptador BTP vive en el BC acme (@app/acme + @bridges/acme), según HR-BRIDGES-003
+- [x] #3 El adaptador BTP pide un token XSUAA client credentials por llamada, con las URL y las credenciales leídas de la configuración, nunca del código
+- [x] #4 El cuerpo es un InvoiceDTO según la tabla de mapeo de doc-13: internalId = purchase-invoice-header.id, fechas como instante UTC a medianoche y, con equivalencia de CIF, los datos del proveedor español asociado
+- [x] #5 Los impuestos viajan por línea en invoicePositionTaxDTO con porcentaje, importe y neto, sin taxCode; un impuesto sin pareja en el catálogo no impide el envío; una factura con impuestos ambiguos nunca se envía
+- [x] #6 Un abono viaja con las líneas en H, los importes en positivo y referenceInvoice con el número de la factura original de T-281
+- [x] #7 El id de BTP de content[0] se guarda en purchase-invoice-header.externalId y en la traza
+- [x] #8 Un fallo de transporte (red, tiempo agotado, token rechazado, 4xx o 5xx), una respuesta con un mensaje messageType E o una respuesta sin id en content mueve la factura a error de envío con el detalle, emite el aviso y admite reintento manual y automático encolado
+- [x] #9 Una factura no se envía dos veces aunque el job se repita, con test de idempotencia
+- [x] #10 La confirmación emite el evento de envío confirmado, que es el punto de extensión del archivado
+- [x] #11 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-10-16 — Reformulada con el contrato de T-158 (doc-13). El destino no es S/4 sino la app de ACME en BTP. Retirado el antiguo criterio #8: tax.externalId y legalEntity.externalId no viajan, porque BTP asigna el taxCode al bajar la factura a SAP. Añadida la dependencia de T-281 por referenceInvoice en los abonos. El campo pax (nombre del pasajero) aún no está declarado en el perfil de ACME: hasta entonces viaja vacío.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; tarea Complex con decisiones de diseño abiertas (IRPF, duplicado forzado) que pedían al propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 8 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #504
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 22:27
+---
+Evidencia de los criterios (commit 40e1e64f0, cambio OpenSpec send-purchase-invoices-to-acme-btp):
+- #1 state-entered.service.ts encola al entrar en la categoría READY_TO_SEND; worker.ts llama al puerto una vez por factura. Tests: state-entered.service.spec.ts:97, worker.spec.ts:119.
+- #2 Puerto y token en @bridges/business-partner-portal/purchase-invoice-sending; adaptador vacío en @app/business-partner-portal/shared/purchase-invoice-sending; binding en @config/business-partner-portal/business-partner-portal.providers.ts; adaptador BTP en @bridges/acme + @app/acme/btp. Tests: providers.spec.ts (binding y no carga de acme).
+- #3 acme-btp.client.ts pide un token XSUAA por llamada; acme-resolve-btp-config.function.ts lee ACME_BTP_* del entorno, todo o nada. Tests: acme-btp.client.spec.ts:64,79; acme-resolve-btp-config.function.spec.ts.
+- #4 acme-purchase-invoice-sender.adapter.ts mapea InvoiceDTO según doc-13 (internalId, fechas a medianoche UTC, proveedor consolidado). Tests: adapter.spec.ts:91,323.
+- #5 Impuestos por línea sin taxCode; un impuesto sin pareja no bloquea; los ambiguos nunca llegan a READY_TO_SEND (BR-019). Tests: adapter.spec.ts:145,198; payload.service.spec.ts:315-385.
+- #6 Líneas H por signo de positionTotal, importes absolutos, referenceInvoice = originalSupplierInvoiceNumber. Tests: adapter.spec.ts:260,309.
+- #7 externalId y traza SENT_TO_ERP en la misma transacción del paso a SENT_TO_SAP. Tests: worker.spec.ts:165,176.
+- #8 Transporte con reintento en el job; E, sin id o 4xx a SEND_ERROR con traza SEND_FAILED y aviso SAP_SEND_ERROR; reintento manual SEND_ERROR → READY_TO_SEND. Tests: acme-btp.client.spec.ts:199,212,226; worker.spec.ts:292,320; state-entered.service.spec.ts:134.
+- #9 jobId send-<invoiceId> y guarda de categoría. Test: send.idempotency.spec.ts:123-159.
+- #10 Evento businessPartnerPortal.purchaseInvoiceHeader.sentToErp tras el commit. Tests: worker.spec.ts:208,259.
+- #11 Revisión de seguridad en contexto fresco: sin hallazgos HIGH ni MEDIUM; un LOW (URL http aceptada) sin incidente, sin código por la regla de oro 3.
+Verificación: pnpm --filter aurora-back test business-partner-portal 138/2029 OK; test acme 4/76 OK; sonda AppModule 1/1 OK; build OK; Prettier limpio en el diff. judgment-day con dos jueces: APROBADO (0 hallazgos graves; 3 tests tautológicos borrados y rejuicio limpio).
+---
+<!-- COMMENTS:END -->
