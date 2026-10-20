@@ -3,10 +3,10 @@ id: T-298
 title: >-
   Añadir el tipo BOOLEAN al motor de reglas, con su control sí/no y los
   operadores limitados por tipo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 09:43'
-updated_date: '2026-10-20 12:52'
+updated_date: '2026-10-20 13:21'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -65,6 +65,17 @@ Evidencia de los criterios (cambio OpenSpec add-rules-engine-boolean-type, verif
 - #3 Operadores por tipo y rechazo al guardar: valueTypes en built-in-operators.registration.ts; validateColumn rulesEngineDefinitionOperatorTypeMismatch; operatorsForField y OPERATOR_TYPE_MISMATCH en el panel; tests de validación, derive y editor (2.5, 3.1, 3.2, 4.2-4.5).
 - #4 Campos personalizados BOOLEAN (cabecera y línea) y discrepancias de T-277 como BOOLEAN, mismas reglas: rules-engine-dictionary-fields.service.ts; tests del servicio y discrepancy-rule.spec (5.4-5.6).
 Pruebas: back automation+bridges+purchase-invoice-header 993/993, front automation 242/242, e2e rules-engine-capability 120/120.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con SDD interactivo y decisiones de diseño abiertas (modelo de operadores por tipo, solape con T-277)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: corrección de triaje
+- **Fallos de entorno:** red
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #492
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -83,5 +94,10 @@ Alcance restaurado el 2026-10-20: T-277 ya está en main (PR #486), así que la 
 created: 2026-10-20 12:52
 ---
 PR #492 abierta contra main (https://github.com/avvale/aurora-catalyst/pull/492). Cambio OpenSpec archivado en openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type; reglas promovidas (024, 025, 026 y BPP-034).
+---
+
+created: 2026-10-20 13:21
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
