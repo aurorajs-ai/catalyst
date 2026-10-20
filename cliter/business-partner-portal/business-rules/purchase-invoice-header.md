@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-10-13
+last_updated: 2026-10-20
 keywords:
   - purchase invoice
   - factura de compra
@@ -54,6 +54,14 @@ keywords:
   - totals check
   - tolerancia de redondeo
   - rounding tolerance
+  - discrepancia
+  - discrepancy
+  - campo de línea
+  - line field
+  - campo personalizado de línea
+  - line custom field
+  - aprobar y reprocesar
+  - approve and reprocess
 paths:
   - backend/src/@app/business-partner-portal/purchase-invoice-header/**
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**
@@ -70,6 +78,8 @@ paths:
   - cliter/business-partner-portal/business-partner.aurora.yaml
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**
   - cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+  - backend/src/@app/business-partner-portal/shared/extraction-step-two/**
+  - frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**
 ---
 
 # Reglas de Purchase Invoice Header
@@ -339,8 +349,8 @@ outcome { proveedor, sociedad, divergencia }  ──►  veredicto (BR-...-014)
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.ts:222` — sociedad, caso 1: la asignada coincide
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.ts:235` — sociedad, caso 2: coincidencia única (las sociedades, tabla pequeña de configuración, se comparan en memoria)
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.ts:253` — sociedad, caso 3: se conserva la asignada y se informa del CIF leído
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.ts:28` — tipo del `outcome`, la única entrada del veredicto; la evaluación del motor de reglas (BR-BPP-PURCHASE-INVOICE-HEADER-025) puede sustituir su `supplier` por `ASSIGNED_BY_RULE` sin discrepancia
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:32` — `main()`: resolver, evaluación del motor de reglas (BR-BPP-PURCHASE-INVOICE-HEADER-025) y veredicto; el `outcome` pasa sin cambios salvo tras una asociación por regla
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.ts:28` — tipo del `outcome`, la única entrada del veredicto; la evaluación del motor de reglas (BR-BPP-PURCHASE-INVOICE-HEADER-032) puede sustituir su `supplier` por `ASSIGNED_BY_RULE` sin discrepancia
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:32` — `main()`: resolver, evaluación del motor de reglas (BR-BPP-PURCHASE-INVOICE-HEADER-032) y veredicto; el `outcome` pasa sin cambios salvo tras una asociación por regla
 
 ### Tests
 
@@ -375,7 +385,7 @@ outcome { proveedor, sociedad, divergencia }  ──►  veredicto (BR-...-014)
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — define qué se copia del maestro cuando este paso asigna.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-007** — las cuatro entradas desde las que corre este paso.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-008** — divergencia de CIF del proveedor del canal (caso 1 de esta regla).
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — las tablas de identificación y de negocio del motor de reglas se evalúan, por ese orden, entre este paso y el veredicto.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — las tablas de identificación y de negocio del motor de reglas se evalúan, por ese orden, entre este paso y el veredicto.
 - **BR-BPP-SUPPLIER-DOCUMENT-003** — el documento de origen aporta el canal y la sociedad por el vínculo 1:1 con la factura.
 
 ---
@@ -551,7 +561,7 @@ En la asignación manual (actualización por id), la copia solo corre cuando `bu
 - **BR-BPP-PURCHASE-INVOICE-HEADER-004** — paso «resolver»: decide cuándo se asigna y llama a esta copia.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-014** — el veredicto usa el CIF de cliente leído ANTES de que esta copia lo sobrescriba.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-007** — la liberación por maestro solo mueve facturas bloqueadas sin proveedor, por eso no rompe el congelado.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — la acción `ASSOCIATE_TO_SUPPLIER` de la tabla de identificación del motor de reglas también asigna proveedor y repite esta copia con origen `RULES_ENGINE`; ese caso lo cubre aquella regla (caso 1), no esta.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — la acción `ASSOCIATE_TO_SUPPLIER` de la tabla de identificación del motor de reglas también asigna proveedor y repite esta copia con origen `RULES_ENGINE`; ese caso lo cubre aquella regla (caso 1), no esta.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la dirección del proveedor que escribe la extracción es la que esta copia nunca toca.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — el guardado de la revisión es la operación que trae los selectores; la derivación de importes es independiente de esta copia.
 
@@ -592,7 +602,7 @@ La identificación (resolver, veredicto y control de duplicados de BR-BPP-PURCHA
 | 15 | Maestro | `tin` del socio `B/70000013` y factura bloqueada con CIF leído `ES-B70000013` | Coinciden con la normalización ampliada de BR-BPP-PURCHASE-INVOICE-HEADER-003: se libera |
 | 16 | Maestro | Falla una factura | Se registra en el log y continúa con la siguiente; el evento no espera, así que nunca falla la operación del maestro |
 | 17 | Maestro | El estado `BLOCKED_WITHOUT_SUPPLIER` no está configurado | El oyente falla visiblemente con un error que nombra el estado |
-| 18 | Actualización por id | Cualquier otro guardado de una factura editable, incluido el que cambia `businessPartnerId` o `legalEntityId` fuera de `BLOCKED_WITHOUT_SUPPLIER` (caso 9, que copia los datos del maestro) | Tras confirmar el guardado, y su copia si la hubo, se ejecutan SOLO las dos evaluaciones del motor de reglas, identificación y luego negocio (BR-BPP-PURCHASE-INVOICE-HEADER-025), con la cuenta del usuario; no se ejecuta la identificación |
+| 18 | Actualización por id | Cualquier otro guardado de una factura editable, incluido el que cambia `businessPartnerId` o `legalEntityId` fuera de `BLOCKED_WITHOUT_SUPPLIER` (caso 9, que copia los datos del maestro) | Tras confirmar el guardado, y su copia si la hubo, se ejecutan SOLO las dos evaluaciones del motor de reglas, identificación y luego negocio (BR-BPP-PURCHASE-INVOICE-HEADER-032), con la cuenta del usuario; no se ejecuta la identificación |
 | 19 | Actualización por id | Caso 8 (liberación de una factura bloqueada) | La identificación completa ya incluye la evaluación del motor: se ejecuta una sola vez, sin segunda evaluación |
 
 ### Diagrama de cascada
@@ -653,7 +663,7 @@ La identificación (resolver, veredicto y control de duplicados de BR-BPP-PURCHA
 - **BR-BPP-PURCHASE-INVOICE-HEADER-004** y **-014** — los dos pasos que ejecutan las cuatro entradas.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — la copia de la asignación manual (entrada 3) y su congelado.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-003** — comparación de CIF con la que la entrada 4 elige las facturas.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — las dos evaluaciones del motor de reglas que la identificación incluye y que cada guardado manual vuelve a ejecutar (casos 18 y 19).
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — las dos evaluaciones del motor de reglas que la identificación incluye y que cada guardado manual vuelve a ejecutar (casos 18 y 19).
 - **BR-BPP-PURCHASE-INVOICE-HEADER-031** — extiende esta regla: la primera pasada (origen `IDENTIFICATION`) puede pausarse en `EXTENSION_IN_PROGRESS` y se reanuda desde el resultado guardado; las demás entradas nunca llaman al modelo.
 - **BR-AUTOMATION-STATE-MACHINE-003** — la entrada 3 y la 4 usan la arista automática sembrada `BLOCKED_WITHOUT_SUPPLIER → EXTRACTED`; la transición manual sigue comprobando rol.
 - **BR-AUTOMATION-STATE-MACHINE-007** — todo movimiento pasa por el puerto de transición.
@@ -686,7 +696,7 @@ Cuando el proveedor del canal PORTAL se asigna (caso 1 del paso «resolver») y 
 | 6 | Asignado por CIF (`ASSIGNED_BY_TIN`) o mantenido (`KEPT`) | — | No: por construcción coinciden | No | — |
 | 7 | Canal PORTAL, reevaluado después de la primera identificación | La copia dejó en la factura el `tin` del maestro | No: el proveedor se mantiene (`KEPT`) | No se repite | — |
 | 8 | Contacto de sociedad | Se crea o actualiza con `SUPPLIER_TIN_MISMATCH` en `notificationTypes` | — | Se acepta; un valor fuera del catálogo se rechaza | — |
-| 9 | Canal PORTAL con divergencia, pero una acción `ASSOCIATE_TO_SUPPLIER` asigna el proveedor antes del veredicto (BR-BPP-PURCHASE-INVOICE-HEADER-025) | La regla explica la divergencia: el `outcome` pasa a `ASSIGNED_BY_RULE` sin discrepancia | No | No | Sin cambio por esta causa |
+| 9 | Canal PORTAL con divergencia, pero una acción `ASSOCIATE_TO_SUPPLIER` asigna el proveedor antes del veredicto (BR-BPP-PURCHASE-INVOICE-HEADER-032) | La regla explica la divergencia: el `outcome` pasa a `ASSIGNED_BY_RULE` sin discrepancia | No | No | Sin cambio por esta causa |
 
 ### Implementa
 
@@ -715,7 +725,7 @@ Cuando el proveedor del canal PORTAL se asigna (caso 1 del paso «resolver») y 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-004** — el resolver detecta la divergencia (caso 1, canal PORTAL).
 - **BR-BPP-PURCHASE-INVOICE-HEADER-014** — el veredicto la traza y la avisa; no la convierte en movimiento de estado.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — la copia sobrescribe `supplierTin` con el del maestro, por eso la reevaluación no repite el aviso.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — una asociación por regla anula la divergencia (caso 9).
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — una asociación por regla anula la divergencia (caso 9).
 
 ---
 
@@ -803,7 +813,7 @@ La operación «forzar duplicada» (`additionalApis` `force-duplicate`, mutació
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | PRD del portal F4 (Backlog T-148) |
 | Trigger en | business-partner-portal/purchase-invoice-header (cuarto paso de la identificación, tras la comprobación de duplicados, en cualquiera de las cuatro entradas de BR-BPP-PURCHASE-INVOICE-HEADER-007) |
@@ -967,7 +977,7 @@ La base de una fila de línea es el importe neto de su línea (`positionTotal`, 
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | PRD del portal F4 y F6 (Backlog T-148) |
 | Trigger en | business-partner-portal/purchase-invoice-header (paso de validación de impuestos de BR-BPP-PURCHASE-INVOICE-HEADER-010) |
@@ -1042,7 +1052,7 @@ Derogada el 2026-10-13 a partir del cambio archivado `openspec/changes/archive/2
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | PRD del portal F8 (Backlog T-135); derogada por BR-BPP-PURCHASE-INVOICE-HEADER-016   |
 | Trigger en | business-partner-portal/purchase-invoice-header (identificación entre «resolver» y «veredicto», en cualquiera de las entradas de BR-BPP-PURCHASE-INVOICE-HEADER-007; y cada actualización por id) |
@@ -1139,7 +1149,7 @@ Razón: el vocabulario de campos comparables incluye ahora un campo por cada def
 | Estado    | `active`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | PRD del portal F8 (Backlog T-135); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-005 |
-| Trigger en | business-partner-portal/purchase-invoice-header (resultado del paso «resolver», BR-BPP-PURCHASE-INVOICE-HEADER-004, tras la evaluación del motor de reglas, BR-BPP-PURCHASE-INVOICE-HEADER-025) |
+| Trigger en | business-partner-portal/purchase-invoice-header (resultado del paso «resolver», BR-BPP-PURCHASE-INVOICE-HEADER-004, tras la evaluación del motor de reglas, BR-BPP-PURCHASE-INVOICE-HEADER-032) |
 | Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`); business-partner-portal/purchase-invoice-trace (`CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY`, `SUPPLIER_TIN_MISMATCH`); avisos a los contactos de la sociedad (`BLOCKED_WITHOUT_SUPPLIER`, `SUPPLIER_TIN_MISMATCH`, `INVOICE_IN_REVIEW`) |
 
 ### Enunciado
@@ -1161,7 +1171,7 @@ Los movimientos y el aviso `BLOCKED_WITHOUT_SUPPLIER` solo ocurren mientras la f
 | 7 | `NOT_FOUND` | Sin sociedad en la factura | `BLOCKED_WITHOUT_SUPPLIER` | Según la sociedad (sí si `WITHOUT_LEGAL_ENTITY`) | Ninguno: sin sociedad no se avisa |
 | 8 | `NOT_FOUND` y el movimiento falla (p. ej. estado sin configurar) | cualquiera | La factura no se mueve y el error se propaga | Se conserva lo ya escrito | Ninguno: se avisa después del movimiento |
 | 9 | Proveedor del canal con divergencia de CIF | cualquiera | El que dicten las filas 1 a 6; la divergencia no mueve por sí misma | Según la sociedad | Ver BR-BPP-PURCHASE-INVOICE-HEADER-008 |
-| 10 | Asignado por una regla (`ASSIGNED_BY_RULE`, BR-BPP-PURCHASE-INVOICE-HEADER-025), sin discrepancia de CIF | Resuelta | Se queda en `EXTRACTED`: ni bloqueo ni revisión por el proveedor | No | Ninguno |
+| 10 | Asignado por una regla (`ASSIGNED_BY_RULE`, BR-BPP-PURCHASE-INVOICE-HEADER-032), sin discrepancia de CIF | Resuelta | Se queda en `EXTRACTED`: ni bloqueo ni revisión por el proveedor | No | Ninguno |
 | 11 | Cualquiera (p. ej. `NOT_FOUND`) | Cualquiera | La factura ya no está en `EXTRACTED` (una acción de las reglas la movió): no se mueve ni se avisa del bloqueo | Según la sociedad: se escribe igual | Ninguno de bloqueo; `SUPPLIER_TIN_MISMATCH` sí si hay divergencia y sociedad |
 
 Las filas 1 a 9 suponen la factura en `EXTRACTED`, que es lo habitual; la fila 11 cubre la que una acción de las reglas ya movió.
@@ -1169,7 +1179,7 @@ Las filas 1 a 9 suponen la factura en `EXTRACTED`, que es lo habitual; la fila 1
 ### Diagrama de cascada
 
 ```
-outcome del resolver (tras la evaluación del motor, BR-BPP-PURCHASE-INVOICE-HEADER-025)
+outcome del resolver (tras la evaluación del motor, BR-BPP-PURCHASE-INVOICE-HEADER-032)
   │
   ▼
 trazas de revisión (una transacción)  ── CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY, SUPPLIER_TIN_MISMATCH
@@ -1226,7 +1236,7 @@ Mover y avisar del bloqueo: solo si la factura sigue en `EXTRACTED`. Las trazas 
 - **BR-AUTOMATION-STATE-MACHINE-003** — los movimientos usan las aristas automáticas sembradas.
 - **BR-AUTOMATION-STATE-MACHINE-007** — todo cambio de estado pasa por el puerto de transición.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-005** — derogada por esta regla: el veredicto original, sin el límite de `EXTRACTED` ni `ASSIGNED_BY_RULE`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — la evaluación del motor de reglas precede a este paso y puede asociar el proveedor o mover la factura.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — la evaluación del motor de reglas precede a este paso y puede asociar el proveedor o mover la factura.
 
 ---
 
@@ -1242,7 +1252,7 @@ Mover y avisar del bloqueo: solo si la factura sigue en `EXTRACTED`. Las trazas 
 
 ### Enunciado
 
-Cuando la transacción de BR-BPP-SUPPLIER-DOCUMENT-013 se ha confirmado, el flujo hace tres cosas por este orden. Primero guarda, por `key` y a través del puerto de valores de campos personalizados (que abre su propia transacción), los valores extraídos cuyo nombre es la `key` de una definición ACTIVA de la cabecera de factura: salta el valor en blanco (un texto vacío en una definición numérica se guardaría como 0), se queda con la primera aparición si el OCR repite un nombre y no escribe nada si ningún nombre coincide. Los valores de las definiciones de LÍNEA no los guarda el núcleo: los completa un oyente de cliente (PRD F5). Segundo, emite `businessPartnerPortal.purchaseInvoiceHeader.extracted` e invoca a todos sus oyentes esperándolos con `Promise.allSettled` (no con `emitAsync`, que rechaza en el primer oyente que falla mientras los demás siguen ejecutándose, ni con `@EmitEvent`, que usa `emit` y no espera). La carga lleva el id de la factura (`purchaseInvoiceHeaderId`), los campos adicionales que el OCR encontró (`extraFields`: nombre, valor, confianza) y los nombres pedidos al OCR que no encontró (`missingExtraFieldNames`). Tercero, solo cuando los oyentes han terminado, la factura pasa de `RECEIVED` a `EXTRACTED` con una transición automática: es el punto de entrega a la identificación y a las reglas, que por tanto ven los valores ya guardados (BR-BPP-PURCHASE-INVOICE-HEADER-025). Si el documento era `DOUBTFUL`, la factura pasa después de `EXTRACTED` a `IN_REVIEW`.
+Cuando la transacción de BR-BPP-SUPPLIER-DOCUMENT-013 se ha confirmado, el flujo hace tres cosas por este orden. Primero guarda, por `key` y a través del puerto de valores de campos personalizados (que abre su propia transacción), los valores extraídos cuyo nombre es la `key` de una definición ACTIVA de la cabecera de factura: salta el valor en blanco (un texto vacío en una definición numérica se guardaría como 0), se queda con la primera aparición si el OCR repite un nombre y no escribe nada si ningún nombre coincide. Los valores de las definiciones de LÍNEA no los guarda el núcleo: los completa un oyente de cliente (PRD F5). Segundo, emite `businessPartnerPortal.purchaseInvoiceHeader.extracted` e invoca a todos sus oyentes esperándolos con `Promise.allSettled` (no con `emitAsync`, que rechaza en el primer oyente que falla mientras los demás siguen ejecutándose, ni con `@EmitEvent`, que usa `emit` y no espera). La carga lleva el id de la factura (`purchaseInvoiceHeaderId`), los campos adicionales que el OCR encontró (`extraFields`: nombre, valor, confianza) y los nombres pedidos al OCR que no encontró (`missingExtraFieldNames`). Tercero, solo cuando los oyentes han terminado, la factura pasa de `RECEIVED` a `EXTRACTED` con una transición automática: es el punto de entrega a la identificación y a las reglas, que por tanto ven los valores ya guardados (BR-BPP-PURCHASE-INVOICE-HEADER-032). Si el documento era `DOUBTFUL`, la factura pasa después de `EXTRACTED` a `IN_REVIEW`.
 
 Si el guardado de valores o un oyente falla, la factura no se pierde: cada error se escribe en su traza (una fila `EXTRACTION_HANDLER_ERROR` por fallo, sin cuenta, con el nombre del evento y el error; la del guardado lleva además `detail.step = CUSTOM_FIELD_VALUES`), pasa por `EXTRACTED` y acaba en `IN_REVIEW` sin identificación, y el job NO falla. Un fallo del guardado no impide que los oyentes se ejecuten. Los nombres de los campos adicionales salen solo de las definiciones activas de campos personalizados de la cabecera y de la línea (BR-BPP-SUPPLIER-DOCUMENT-014): el núcleo no nombra ningún campo de cliente ni crea definiciones. Las extensiones DEBEN registrarse con el decorador `BusinessPartnerPortalOnPurchaseInvoiceExtracted` (`@OnEvent(nombre, { suppressErrors: false })`): con un `@OnEvent` simple Nest traga y registra el error del oyente y el flujo no lo vería.
 
@@ -1296,7 +1306,7 @@ Si el guardado de valores o un oyente falla, la factura no se pierde: cada error
 - **BR-BPP-SUPPLIER-DOCUMENT-014** — de dónde salen los nombres de los campos adicionales que se piden al OCR.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-001** — número interno de la factura sobre la que corre este flujo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-007** — extiende: tras sus casos 1 y 5 (factura limpia en `EXTRACTED`) la hace seguir la identificación; los casos 2 a 4 y 10 (`DOUBTFUL`, oyente fallido o guardado rechazado, `IN_REVIEW`) no la ejecutan.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — el motor de reglas compara los valores que este flujo ha guardado.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — el motor de reglas compara los valores que este flujo ha guardado.
 
 ---
 
@@ -1304,7 +1314,7 @@ Si el guardado de valores o un oyente falla, la factura no se pierde: cada error
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | Backlog T-165 (campos personalizados en la cabecera y la línea de factura); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-013 |
 | Trigger en | business-partner-portal/purchase-invoice-header (identificación entre «resolver» y «veredicto», en cualquiera de las entradas de BR-BPP-PURCHASE-INVOICE-HEADER-007; y cada actualización por id) |
@@ -1824,7 +1834,7 @@ Desde el enlace, la factura es la dueña de su documento de proveedor (BR-BPP-SU
 - **BR-BPP-SUPPLIER-DOCUMENT-017** — la factura es dueña del documento enlazado; el borrado directo del documento `LINKED` sigue rechazado.
 - **BR-BPP-SUPPLIER-DOCUMENT-019** — borrado del fichero con registro y sin lanzar el fallo.
 - **BR-BPP-SUPPLIER-DOCUMENT-020** — lado del documento de este borrado en cascada.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — la acción `DELETE` del motor de reglas y los efectos externos tras confirmar.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — la acción `DELETE` del motor de reglas y los efectos externos tras confirmar.
 
 ---
 
@@ -1868,7 +1878,7 @@ Las tablas hijas de la factura (líneas, impuestos de línea, desglose de impues
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-021** — borra además el documento de proveedor enlazado y su fichero; comparte el servicio y la transacción.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — la acción `DELETE` del motor de reglas.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — la acción `DELETE` del motor de reglas.
 
 ---
 
@@ -1940,7 +1950,7 @@ Cada fila de `extractedData` —la cabecera, cada línea, cada impuesto de líne
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-10-18-split-purchase-invoice-rules-identification/proposal.md` (Backlog T-288); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-016 |
 | Trigger en | business-partner-portal/purchase-invoice-header (identificación entre «resolver» y «veredicto», en cualquiera de las entradas de BR-BPP-PURCHASE-INVOICE-HEADER-007; y cada actualización por id y cada guardado de revisión) |
@@ -2094,7 +2104,7 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | openspec/changes/archive/2026-10-19-add-portal-invoice-extraction-step-two/proposal.md (Backlog T-276); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-024 |
 | Trigger en | business-partner-portal/purchase-invoice-header (identificación entre «resolver» y «veredicto», en cualquiera de las entradas de BR-BPP-PURCHASE-INVOICE-HEADER-007; y cada actualización por id y cada guardado de revisión) |
@@ -2251,6 +2261,10 @@ guardado manual ──► identificación ─► negocio (sin paso 2, sin compro
 - **BR-AUTOMATION-RULES-ENGINE-017** — una regla solo usa tipos de acción de su propia entidad: `ASSOCIATE_TO_SUPPLIER` solo se puede crear en la tabla de identificación.
 - **BR-AUTOMATION-STATE-MACHINE-007** — todo cambio de estado de una acción de negocio pasa por el puerto de transición.
 
+### Derogación
+
+Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-publish-invoice-discrepancies-and-line-fields-to-rules-engine/`. Reemplazada por **BR-BPP-PURCHASE-INVOICE-HEADER-032**. Razón breve: el campo personalizado de cabecera pasa a llamarse `CF_<clave>` (caso 23), los campos personalizados de línea se publican como `LINE_CF_<clave>` (caso 25) y la tabla de negocio publica un campo de discrepancia por cada campo del diccionario. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
 ---
 
 ## BR-BPP-PURCHASE-INVOICE-HEADER-026 — El paso 2 corre solo en la primera pasada y al reprocesar, cuando el perfil efectivo tiene algún campo o un campo del diccionario con dato tiene una confianza bajo el umbral
@@ -2265,7 +2279,7 @@ guardado manual ──► identificación ─► negocio (sin paso 2, sin compro
 
 ### Enunciado
 
-El paso 2 de la extracción (una segunda lectura del documento por un modelo, BR-BPP-PURCHASE-INVOICE-HEADER-031) es opcional y se decide con datos persistidos: solo en una pasada con origen `IDENTIFICATION`, que es la primera, justo después de la tabla de identificación (BR-BPP-PURCHASE-INVOICE-HEADER-025). Hace falta cuando el perfil efectivo de extracción de la factura (BR-BPP-PARTNER-EXTRACTION-FIELD-001) tiene al menos un campo, sea obligatorio o no, o cuando un campo del diccionario que tiene valor tiene en el paso 1 una confianza inferior al umbral del key-value `businessPartnerPortal.extractionStepTwo.confidenceThreshold`; los campos que se piden son los del perfil más los de baja confianza, y uno de baja confianza que no está en el perfil se pide solo con el contexto del diccionario. Un umbral nulo apaga el disparador de baja confianza y deja funcionando el del perfil, y sin proveedor el perfil se calcula con los niveles global y de sociedad. El reprocesado manual desde `EXTENSION_FAILED` (BR-BPP-PURCHASE-INVOICE-HEADER-028) no vuelve a decidir: el trabajo recalcula en cada intento los campos a leer con la misma función y los datos de ese momento, sin mirar el origen.
+El paso 2 de la extracción (una segunda lectura del documento por un modelo, BR-BPP-PURCHASE-INVOICE-HEADER-031) es opcional y se decide con datos persistidos: solo en una pasada con origen `IDENTIFICATION`, que es la primera, justo después de la tabla de identificación (BR-BPP-PURCHASE-INVOICE-HEADER-032). Hace falta cuando el perfil efectivo de extracción de la factura (BR-BPP-PARTNER-EXTRACTION-FIELD-001) tiene al menos un campo, sea obligatorio o no, o cuando un campo del diccionario que tiene valor tiene en el paso 1 una confianza inferior al umbral del key-value `businessPartnerPortal.extractionStepTwo.confidenceThreshold`; los campos que se piden son los del perfil más los de baja confianza, y uno de baja confianza que no está en el perfil se pide solo con el contexto del diccionario. Un umbral nulo apaga el disparador de baja confianza y deja funcionando el del perfil, y sin proveedor el perfil se calcula con los niveles global y de sociedad. El reprocesado manual desde `EXTENSION_FAILED` (BR-BPP-PURCHASE-INVOICE-HEADER-028) no vuelve a decidir: el trabajo recalcula en cada intento los campos a leer con la misma función y los datos de ese momento, sin mirar el origen.
 
 ### Casos exhaustivos
 
@@ -2335,7 +2349,7 @@ El paso 2 de la extracción (una segunda lectura del documento por un modelo, BR
 
 - **BR-BPP-PARTNER-EXTRACTION-FIELD-001** — el perfil efectivo que activa el disparador del perfil y aporta el contexto, `isRequired` y los valores admitidos de cada campo.
 - **BR-BPP-EXTRACTION-FIELD-001** — el diccionario decide qué campos se pueden pedir y cuáles cuentan para la baja confianza.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — el orden de la identificación: la decisión va tras la tabla de identificación y antes de la comprobación de campos obligatorios.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — el orden de la identificación: la decisión va tras la tabla de identificación y antes de la comprobación de campos obligatorios.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-031** — la pausa y la reanudación cuando el paso 2 hace falta.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-028** — el reprocesado desde `EXTENSION_FAILED`, que repite solo el paso 2.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-030** — `extractedData.extraFields`, de donde sale la confianza de los campos personalizados de cabecera.
@@ -2579,7 +2593,7 @@ Un fallo de la llamada al modelo se reintenta con espera exponencial, con el nú
 
 ### Enunciado
 
-En cada pasada de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-025), después de la tabla de identificación y del paso 2 si corrió, y antes de la tabla de negocio, se leen los campos `isRequired` del perfil efectivo de extracción de la factura (BR-BPP-PARTNER-EXTRACTION-FIELD-001) y se comparan con los valores que la factura tiene ahora. Un valor falta cuando es nulo, un texto en blanco o una lista vacía; un campo de línea falta cuando alguna posición guardada no lo tiene, y una factura sin posiciones no puede carecer de un valor de línea. Si falta alguno, en una sola transacción se escribe una traza `REQUIRED_EXTRACTION_FIELDS_MISSING` con los campos que faltan (ámbito, origen, código y, para uno de línea, las posiciones que no lo tienen) y la factura pasa de `EXTRACTED` a `IN_REVIEW`; la pasada se detiene ahí, sin reglas de negocio, veredicto, control de duplicados ni validación fiscal. El guardado manual simple, que solo reevalúa las dos tablas de reglas, no ejecuta la comprobación: guardar nunca mueve la factura, y salir de revisión por la transición a `EXTRACTED` la comprueba de nuevo.
+En cada pasada de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-032), después de la tabla de identificación y del paso 2 si corrió, y antes de la tabla de negocio, se leen los campos `isRequired` del perfil efectivo de extracción de la factura (BR-BPP-PARTNER-EXTRACTION-FIELD-001) y se comparan con los valores que la factura tiene ahora. Un valor falta cuando es nulo, un texto en blanco o una lista vacía; un campo de línea falta cuando alguna posición guardada no lo tiene, y una factura sin posiciones no puede carecer de un valor de línea. Si falta alguno, en una sola transacción se escribe una traza `REQUIRED_EXTRACTION_FIELDS_MISSING` con los campos que faltan (ámbito, origen, código y, para uno de línea, las posiciones que no lo tienen) y la factura pasa de `EXTRACTED` a `IN_REVIEW`; la pasada se detiene ahí, sin reglas de negocio, veredicto, control de duplicados ni validación fiscal. El guardado manual simple, que solo reevalúa las dos tablas de reglas, no ejecuta la comprobación: guardar nunca mueve la factura, y salir de revisión por la transición a `EXTRACTED` la comprueba de nuevo.
 
 ### Casos exhaustivos
 
@@ -2635,7 +2649,7 @@ En cada pasada de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-025), despu
 ### Reglas relacionadas
 
 - **BR-BPP-PARTNER-EXTRACTION-FIELD-001** — el perfil efectivo cuyos campos `isRequired` se comprueban, calculado al leer.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — el orden de la identificación: esta comprobación va tras la tabla de identificación y el paso 2, y antes de la tabla de negocio.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — el orden de la identificación: esta comprobación va tras la tabla de identificación y el paso 2, y antes de la tabla de negocio.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-026** — el paso 2, que puede rellenar lo que falta antes de que se compruebe.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-031** — la reanudación tras el paso 2 empieza por esta comprobación.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-007** — las entradas de la identificación; el guardado manual, que no la comprueba, está fuera de ellas.
@@ -2836,7 +2850,8 @@ resolver ─► tabla de identificación ─► decisión del paso 2 (-026)
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-007** — extiende esa regla: la primera pasada (origen `IDENTIFICATION`) puede pausarse y se reanuda desde el resultado guardado; las demás entradas nunca llaman al modelo.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — el orden de la identificación en el que se inserta la pausa, y por qué la tabla de identificación se evalúa una sola vez.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — el orden de la identificación en el que se inserta la pausa, y por qué la tabla de identificación se evalúa una sola vez.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-033** — extiende esta regla: la reanudación lleva las lecturas del paso 2 de esa ejecución a la evaluación de negocio, la única que ve sus discrepancias.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-026** — decide si el paso 2 hace falta y qué campos se piden.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-027** — lo que el trabajo concilia y escribe al terminar.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-028** — fallos, reintentos, `EXTENSION_FAILED`, reprocesado y reanudación fallida.
@@ -2847,3 +2862,309 @@ resolver ─► tabla de identificación ─► decisión del paso 2 (-026)
 - **BR-BPP-PURCHASE-INVOICE-HEADER-022** — borrar una factura borra sus trazas, las del paso 2 incluidas; la reanudación depende de que la traza exista.
 - **BR-BPP-SUPPLIER-DOCUMENT-007** — la extracción del documento tiene sus propios reintentos; el paso 2 tiene su propia cola.
 - **BR-AUTOMATION-STATE-MACHINE-007** — el movimiento a `EXTENSION_IN_PROGRESS` y de vuelta pasan por el puerto de transición.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-032 — Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-025: la identificación evalúa la tabla de identificación, después el paso 2 (solo en la primera pasada) y la comprobación de campos obligatorios, y después la tabla de negocio, que publica un campo por cada campo personalizado de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`, «alguna línea…») y un campo de discrepancia Sí/No por cada campo del diccionario (una lista con un valor por línea para los campos de línea)
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | openspec/changes/archive/2026-10-20-publish-invoice-discrepancies-and-line-fields-to-rules-engine/proposal.md (Backlog T-277); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-025 |
+| Trigger en | business-partner-portal/purchase-invoice-header (identificación entre «resolver» y «veredicto», en cualquiera de las entradas de BR-BPP-PURCHASE-INVOICE-HEADER-007; y cada actualización por id y cada guardado de revisión); arranque de la aplicación (registro del vocabulario de la tabla de negocio) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `businessPartnerId`, campos copiados, borrado); business-partner-portal/purchase-invoice-trace (`RULE_ACTION`, `SUPPLIER_DATA_COPIED`); business-partner-portal/legal-entity-contact (aviso `INVOICE_IN_REVIEW` al entrar en revisión); automation/rules-engine (catálogo de la tabla de negocio: sin `ASSOCIATE_TO_SUPPLIER`; campos `CF_<clave>`, `LINE_CF_<clave>` y `DISCREPANCY_*`) |
+
+### Enunciado
+
+La identificación evalúa la factura en el motor de reglas del BC `automation` con un orden fijo que fija el portal y no la prioridad de las reglas (que es por entidad): resolver (BR-BPP-PURCHASE-INVOICE-HEADER-004), tabla de identificación de proveedor, decisión del paso 2 solo en la primera pasada (BR-BPP-PURCHASE-INVOICE-HEADER-026), comprobación de campos obligatorios (BR-BPP-PURCHASE-INVOICE-HEADER-029), tabla de negocio y veredicto (BR-BPP-PURCHASE-INVOICE-HEADER-014) con el control de duplicados y la validación fiscal. La tabla de identificación es una entidad propia del motor, sin máquina de estados (no ofrece `MOVE_TO_STATE`), con una única acción `ASSOCIATE_TO_SUPPLIER`, y solo ve campos de la factura, campos del maestro del proveedor y `SUPPLIER_EXISTS`, porque se evalúa antes del paso 2. La tabla de negocio conserva `DELETE`, `APPROVE`, `HOLD`, `FORWARD_PDF` y `MOVE_TO_STATE`, no ofrece `ASSOCIATE_TO_SUPPLIER` y, además de los campos compartidos, publica `STATE`, `SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY`, un campo `CF_<clave>` por cada definición activa de campo personalizado de la cabecera, un campo de línea `LINE_CF_<clave>` por cada definición activa de la línea (una lista con un valor por posición; la condición se cumple si alguna línea la cumple, BR-AUTOMATION-RULES-ENGINE-018) y un campo de discrepancia `OPTIONS` Sí (`true`) / No (`false`) por cada campo del diccionario de extracción (BR-BPP-EXTRACTION-FIELD-001): un booleano para un campo de cabecera y una lista con un booleano por línea para un campo de línea; cuándo vale `true` lo fija BR-BPP-PURCHASE-INVOICE-HEADER-033. La clave del campo personalizado entra tal cual en el código, sin cambiar mayúsculas, y el vocabulario se construye UNA vez al arrancar desde las mismas fuentes que el diccionario. Cada tabla se evalúa una sola vez por pasada y registra su traza (una fila `RULE_ACTION` por acción ejecutada) en UNA transacción propia: la identificación se confirma antes de que empiece lo siguiente, y el efecto de entrar en el estado final (el aviso de revisión) sale después de confirmar la de negocio, nunca dentro de la acción. Una asociación hecha por la tabla de identificación llega al veredicto como `ASSIGNED_BY_RULE` y sin discrepancia de CIF; un `DELETE` de la tabla de negocio, o una comprobación de campos obligatorios que manda la factura a `IN_REVIEW`, termina la pasada sin veredicto, duplicados ni validación fiscal, y los movimientos y el aviso de bloqueo del veredicto, el control de duplicados y la validación fiscal solo actúan sobre una factura en `EXTRACTED` (decisión de producto: quien configura las reglas responde de sus efectos). Cada actualización por id y cada guardado de revisión ejecutan SOLO las dos evaluaciones, identificación y luego negocio, tras confirmar el guardado y con la cuenta del usuario en la traza, sin paso 2 ni comprobación de campos obligatorios; si el guardado libera una factura `BLOCKED_WITHOUT_SUPPLIER`, corre la identificación completa, que ya incluye cada tabla una vez.
+
+### Casos exhaustivos
+
+| # | Situación | Qué ocurre |
+| - | --------- | ---------- |
+| 1 | Una regla de identificación con `ASSOCIATE_TO_SUPPLIER` casa antes del veredicto | `businessPartnerId` y datos fiscales copiados (origen `RULES_ENGINE`, BR-BPP-PURCHASE-INVOICE-HEADER-006); el veredicto ve `ASSIGNED_BY_RULE`, sin bloqueo ni aviso de discrepancia de CIF |
+| 2 | Ninguna regla de identificación asocia proveedor | El `outcome` del resolver llega al veredicto sin cambios; no hay filas de traza de la identificación |
+| 3 | Pasada que no se pausa (cualquier origen) | Orden: resolver, tabla de identificación, (solo con origen `IDENTIFICATION`) decisión del paso 2 sin necesidad, comprobación de campos obligatorios, tabla de negocio, veredicto, control de duplicados y validación fiscal |
+| 4 | Primera pasada en la que el paso 2 hace falta | Tras la tabla de identificación se decide y la factura se pausa en `EXTENSION_IN_PROGRESS` (BR-BPP-PURCHASE-INVOICE-HEADER-031): no corren ni la comprobación de campos obligatorios, ni la tabla de negocio, ni el veredicto; al reanudarse, la tabla de identificación no se vuelve a evaluar |
+| 5 | Pasada con origen distinto de `IDENTIFICATION` (transición manual, forzar duplicada, maestro, liberación por guardado) | No hay decisión del paso 2 ni llamada al modelo; la comprobación de campos obligatorios y las dos tablas corren igual |
+| 6 | Una regla de negocio lee `SUPPLIER_EXISTS` o un campo del proveedor tras una asociación | Ve el proveedor que la identificación acaba de guardar (la identificación se confirma antes de evaluar el negocio) |
+| 7 | Una regla de negocio compara un campo personalizado que el paso 2 acaba de escribir | Ve el valor que escribió el paso 2: la reanudación evalúa el negocio con la factura ya guardada |
+| 8 | La comprobación de campos obligatorios manda la factura a `IN_REVIEW` | No se evalúa la tabla de negocio ni se ejecuta el veredicto; la asociación ya confirmada por la identificación se conserva |
+| 9 | `ASSOCIATE_TO_SUPPLIER` sin socio o con varios con ese `externalId` | La acción falla (traza `RULE_ACTION` con estado fallido); la evaluación de negocio y lo demás siguen |
+| 10 | Una regla de negocio con `DELETE` casa | La factura se borra; la pasada termina antes del veredicto, duplicados y validación fiscal; las trazas se borran con ella (BR-BPP-PURCHASE-INVOICE-HEADER-022) y no se escribe ninguna fila `RULE_ACTION` para ella; el borrado solo queda en la auditoría de la cabecera si la llamada la lleva, y la identificación automática no la lleva |
+| 11 | Una regla de negocio con `APPROVE` o `MOVE_TO_STATE` casa | La factura cambia de estado y, tras confirmar, entra en su efecto (aviso de revisión si es un estado de revisión). El veredicto escribe igualmente sus trazas y envía el aviso `SUPPLIER_TIN_MISMATCH`, pero ni mueve la factura ni avisa del bloqueo; el control de duplicados y la validación fiscal no actúan sobre ella |
+| 12 | Una ejecución completa de la identificación (extracción, transición manual, forzar duplicada, maestro, liberación por guardado), incluida la primera pasada pausada y reanudada | Cada tabla se evalúa exactamente una vez, identificación y luego negocio, cada una en su transacción; lo mismo en la rama de liberación por guardado |
+| 13 | Guardado manual (actualización por id o guardado de revisión) de una factura editable que no estaba bloqueada | Se ejecutan solo las dos evaluaciones, identificación y luego negocio, con la cuenta del usuario, tras confirmar el guardado; no hay paso 2, ni comprobación de campos obligatorios, ni veredicto, ni movimiento, ni nueva identificación |
+| 14 | Guardado que asigna proveedor a una factura `BLOCKED_WITHOUT_SUPPLIER` | Se mueve a `EXTRACTED` y corre la identificación completa con la cuenta del usuario y origen `RE_IDENTIFICATION`; cada tabla se evalúa una sola vez y no hay evaluación aparte |
+| 15 | Guardado sobre una factura enviada o archivada | Se rechaza antes de actualizar; no se evalúa ninguna tabla |
+| 16 | Una regla de negocio borra la factura durante un guardado, una transición o «forzar duplicada» | La operación devuelve la factura sin releerla |
+| 17 | Falla la evaluación de identificación o la escritura de su traza | Su transacción se revierte y no se decide el paso 2, ni se comprueban los campos obligatorios, ni se evalúa la tabla de negocio, ni se ejecuta el veredicto |
+| 18 | Falla la evaluación de negocio o la escritura de su traza | Su transacción se revierte y no sale ningún aviso; la asociación ya confirmada por la identificación se conserva y la evaluación de negocio vuelve a correr en el siguiente guardado o reidentificación |
+| 19 | Las acciones de la identificación se registran en la traza | Cada acción ejecutada deja una fila `RULE_ACTION` (con `ruleId`, `ruleName`, `priority` y `actionTypeCode`), igual que las de negocio, con la cuenta de la ejecución; el orden de lectura de la traza es el de inserción, que es el de ejecución entre las dos tablas, y dos filas pueden mostrar la misma prioridad porque esta es por entidad |
+| 20 | Se configura una regla de negocio con `ASSOCIATE_TO_SUPPLIER` | No es posible: la tabla de negocio no declara la acción; solo se puede crear en la tabla de identificación (BR-AUTOMATION-RULES-ENGINE-017) |
+| 21 | Arranca la aplicación con una base que aún tiene `ASSOCIATE_TO_SUPPLIER` en el catálogo de la tabla de negocio | La migración borra el tipo de acción, sus celdas y columnas de tabla de decisión y sus acciones de regla, limitada a esa entidad; sin filas no borra nada y la fila de la tabla de identificación no se toca; sin ella, el tipo seguiría seleccionable y una regla que lo usara fallaría con `ACTION_TYPE_NOT_REGISTERED` (BR-AUTOMATION-RULES-ENGINE-005) |
+| 22 | Una regla de identificación usa `MOVE_TO_STATE` o compara `STATE`, la condición de proveedor y sociedad, un campo personalizado (de cabecera o de línea) o un campo de discrepancia | No es posible: la tabla de identificación no tiene máquina de estados y solo declara campos de la factura, del maestro del proveedor y `SUPPLIER_EXISTS` |
+| 23 | El cliente define un campo de cabecera `TEXT`, `NUMBER`, `DATE` o `BOOLEAN` de clave `agencyCode` | Hay un campo comparable `CF_agencyCode` con ese tipo (`DATE` y `BOOLEAN` como `TEXT`; `NUMBER` como número) en la tabla de negocio; ningún campo lleva el id de la definición en su código; la etiqueta es la de `labelI18n` en inglés, si no la primera disponible y si no la `key` |
+| 24 | El cliente define un campo de cabecera `SELECT` | Hay un campo comparable `OPTIONS` cuyas opciones son las activas de la definición; el valor guardado es el id de la opción y se compara por su `code` |
+| 25 | El cliente define un campo de línea `TEXT`, `NUMBER`, `DATE`, `BOOLEAN` o `SELECT` de clave `locator` | Hay un campo de línea `LINE_CF_locator`, con el mismo mapeo de tipos que la cabecera y la etiqueta con ` (line)` al final; su hecho es una lista con un valor por posición guardada, en orden de `positionNumber`, nulo para una posición sin valor (`SELECT`: el `code` de la opción activa); `LINE_CF_locator EQUALS B2` se cumple si alguna línea vale `B2` |
+| 26 | El cliente define un campo `MULTISELECT` o `ENCRYPTED`, de cabecera o de línea | No se registra campo de valor (`CF_` ni `LINE_CF_`); sí se registra su campo de discrepancia, porque está en el diccionario |
+| 27 | Dos definiciones activas con claves que solo difieren en mayúsculas (`Locator` y `locator`) | Son dos campos distintos (`LINE_CF_Locator` y `LINE_CF_locator`): la clave nunca se normaliza y el catálogo compara el código distinguiendo mayúsculas (BR-AUTOMATION-RULES-ENGINE-020) |
+| 28 | Arranque con los 20 campos FIXED sembrados, una definición activa de cabecera `agencyCode` y una de línea `locator` | Se declaran 22 campos de discrepancia `OPTIONS` Sí (`true`) / No (`false`), entre ellos `DISCREPANCY_SUPPLIER_INVOICE_NUMBER`, `DISCREPANCY_LINE_QUANTITY` (de línea), `DISCREPANCY_CF_agencyCode` y `DISCREPANCY_LINE_CF_locator` (de línea); etiqueta `Discrepancy: <campo>` o `Discrepancy (line): <campo>`, donde la de un campo FIXED es su código del diccionario |
+| 29 | Un campo personalizado tiene una clave igual a un código FIXED | Los prefijos los separan: `DISCREPANCY_CF_<clave>` junto a `DISCREPANCY_<CÓDIGO FIXED>`, y `CF_<clave>` no choca con ningún campo estático |
+| 30 | Una regla compara un campo personalizado de cabecera y la factura no tiene valor | El hecho es nulo: `EXISTS` y `NOT_EXISTS` significan lo que dicen; `SUPPLIER_EXISTS` vale `true` con proveedor y nulo sin él por la misma razón |
+| 31 | Un campo de discrepancia | Nunca es nulo: `true` o `false` en cabecera; una lista de booleanos, uno por línea, en un campo de línea (lista vacía sin posiciones); cuándo vale `true` lo fija BR-BPP-PURCHASE-INVOICE-HEADER-033 |
+| 32 | Ninguna regla usa el campo de discrepancia de un campo que el paso 2 marcó discrepante | No cambia nada: el estado se decide como sin la discrepancia, que solo queda en la traza `EXTRACTION_STEP_TWO_FIELDS_READ` |
+| 33 | Se crea una definición (o se añade un campo FIXED a la semilla) con la aplicación ya arrancada | No aparece en las reglas hasta reiniciar: el registrador lista las definiciones UNA vez, al arrancar, y es estático por proceso; tras reiniciar aparecen su campo de valor y su discrepancia sin cambiar código |
+| 34 | Arranca la aplicación con reglas guardadas sobre códigos antiguos `CF_<id de la definición>` | Las filas antiguas del catálogo siguen ahí (el registrador nunca borra, BR-AUTOMATION-RULES-ENGINE-020) y una regla que las use informa `FIELD_NOT_REGISTERED` (BR-AUTOMATION-RULES-ENGINE-005); hay que reescribirla sobre `CF_<clave>` |
+
+### Diagrama de cascada
+
+```
+arranque ──► definiciones activas de cabecera y de línea + semilla FIXED (una vez por proceso)
+   └─► tabla de negocio: compartidos + STATE + condición + CF_<clave> + LINE_CF_<clave> + DISCREPANCY_*
+
+resolver (-004)
+   │
+   ▼
+identificación ── una transacción: ASSOCIATE_TO_SUPPLIER + filas RULE_ACTION ── se confirma
+   │ (isSupplierAssociated)
+   ▼
+decisión del paso 2 (-026, solo origen IDENTIFICATION)
+   ├─ hace falta ──► pausa en EXTENSION_IN_PROGRESS (-031) ──► job ──► reanuda aquí con sus lecturas (-033) ┐
+   ▼ no hace falta                                                                                          │
+comprobación de campos obligatorios (-029) ◄────────────────────────────────────────────────────────────────┘
+   ├─ falta alguno ──► IN_REVIEW ──► fin (sin negocio ni veredicto)
+   ▼
+negocio ───────── una transacción: acciones + filas RULE_ACTION
+   │
+   ├─ DELETE ejecutado ──► fin (sin veredicto)
+   ▼ (tras confirmar) efecto del estado final (aviso de revisión)
+veredicto (-014): con asociación, supplier = ASSIGNED_BY_RULE sin discrepancia
+   ─► duplicados (-009) ─► validación fiscal (-010)
+   (movimientos, aviso de bloqueo, duplicados y validación fiscal: solo con la factura en EXTRACTED)
+
+guardado manual ──► identificación ─► negocio (sin paso 2, sin comprobación, sin veredicto); si libera BLOCKED_WITHOUT_SUPPLIER, pipeline completo
+```
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:78` — `main()`: resolver (`:84`), `identifySupplier()` (`:85`), decisión del paso 2 solo con origen `IDENTIFICATION` (`:90`) y segunda mitad (`:103`)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:159` — `runSecondHalf()`: comprobación de campos obligatorios (`:165`), `main()` de negocio (`:171`), fin con `DELETE` (`:176`) y veredicto con `ASSIGNED_BY_RULE` (`:178`), duplicados y validación fiscal
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts:91` — `identifySupplier()`: evalúa la tabla de identificación, sin efectos tras confirmar, y devuelve `isSupplierAssociated`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts:116` — `main()`: evalúa la tabla de negocio con la factura más `stepTwoFieldReads` (`:129`) y ejecuta tras confirmar el borrado de ficheros, el aviso de estado, la liberación de `HOLD` y el reenvío de PDF
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts:191` — `evaluateAndRecord()`: núcleo común, lectura de la factura y evaluación más traza en una transacción
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.ts:65` — registro de la entidad de identificación, sin `stateMachine`, y su acción `ASSOCIATE_TO_SUPPLIER` (`:76`)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:100` — `onApplicationBootstrap()`: lee una vez las definiciones activas de cabecera (`:103`) y de línea (`:106`) y registra la entidad una sola vez (`:111`)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:117` — `declaration()`: acciones `DELETE`, `APPROVE`, `HOLD`, `FORWARD_PDF` y `stateMachine` (`MOVE_TO_STATE`); `:239` `STATE` y la condición de proveedor y sociedad; `:247` los campos derivados del diccionario
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:100` — `fields()`: `CF_<clave>` (`headerValueField()` `:116`), `LINE_CF_<clave>` (`lineValueField()` `:136`, posiciones en orden de `positionNumber` en `readOrderedPositions()` `:166`, mapeo de tipos en `valueField()` `:177`) y una discrepancia Sí/No por campo del diccionario (`discrepancyFields()` `:262`, desde la semilla FIXED y las definiciones)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.ts:18` — `CF_<clave>` y `LINE_CF_<clave>` con la clave tal cual; `:31` código de discrepancia (`DISCREPANCY_<UPPER_SNAKE>`, `DISCREPANCY_LINE_<UPPER_SNAKE>`, `DISCREPANCY_CF_<clave>`, `DISCREPANCY_LINE_CF_<clave>`)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-fields.service.ts:138` — campos compartidos por las dos tablas (campos de la factura, `SUPPLIER_EXISTS` en `:151`, campos del maestro) y lectura del proveedor guardado (`persistedSupplier()` `:182`)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.ts:231` — `afterCommit()`: liberación por pipeline completo (`:250`), y en el resto de guardados identificación (`:257`) y luego negocio sin lecturas del paso 2 (`:258`)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.ts:74` — cada actualización por id ejecuta `afterCommit()`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.ts:165` — cada guardado de revisión ejecuta `afterCommit()`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:110` — transición manual: pipeline con la cuenta del usuario y factura movida si una regla la borró
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.ts:99` — «forzar duplicada»: igual que la transición
+- `backend/src/database/migrations/drizzle/20261018171544_remove-associate-to-supplier-from-invoice-business-rules/migration.sql` — retira de la tabla de negocio el tipo de acción `ASSOCIATE_TO_SUPPLIER` y sus referencias, hijos primero
+- `cliter/automation/rules-engine-field.aurora.yaml` — `code` admite 128 caracteres, para que quepa `DISCREPANCY_LINE_CF_` más una clave de 64
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'a pass that does not pause' > 'runs resolve, the identification rules, the required check, the business rules, the verdict with the outcome unchanged, the duplicate check and the tax validation, in that order'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'a pass that does not pause' > 'on the first pass with step 2 not needed decides, then runs the same steps'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'a pass that does not pause' > 'decides after the identification rules, so the model knows the supplier a rule assigned'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'a pass that does not pause' > 'never decides step 2 for the origin %s, and always runs the required check'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'the first pass pauses when step 2 is needed' > 'moves the invoice to EXTENSION_IN_PROGRESS and runs nothing after the decision'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'a required field is missing' > 'stops the pipeline before the business rules'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'resume' > 'calls neither resolve nor the identification rules, and does not decide again'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'rules-engine evaluation between resolve and verdict' > 'after a succeeded ASSOCIATE_TO_SUPPLIER the verdict gets the supplier as assigned by a rule and no TIN mismatch, the rest of the outcome untouched'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'rules-engine evaluation between resolve and verdict' > 'hands the resolve outcome to the verdict unchanged when no identification rule associated a supplier'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'rules-engine evaluation between resolve and verdict' > 'stops the pipeline when a business DELETE succeeded: no verdict, no duplicate check, no tax validation'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'rules-engine evaluation between resolve and verdict' > 'forwards the account of a user-triggered run to BOTH evaluations and nothing else of the caller context'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'rules-engine evaluation between resolve and verdict' > 'does not run the business rules nor the verdict when the identification evaluation fails'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'rules-engine evaluation between resolve and verdict' > 'does not run the verdict when the business evaluation fails'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration' > 'entity and vocabulary' > 'never shares the entity type of the invoice state machine'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration' > 'entity and vocabulary' > 'binds no state machine, so MOVE_TO_STATE is not offered'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration' > 'entity and vocabulary' > 'declares exactly ASSOCIATE_TO_SUPPLIER'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration' > 'entity and vocabulary' > 'offers exactly the shared field declarations, and neither STATE, the T-136 condition nor custom fields'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration' > 'ASSOCIATE_TO_SUPPLIER' > 'fails with a clear error when no supplier has that externalId, and writes nothing'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration' > 'ASSOCIATE_TO_SUPPLIER' > 'fails with a clear error when several suppliers share the externalId, and writes nothing'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration' > 'ordering inside the table' > 'every supplier-dependent condition sees, through the SAME stale item, the supplier an earlier ASSOCIATE_TO_SUPPLIER wrote'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration' > 'entity and vocabulary' > 'declares exactly DELETE, APPROVE, FORWARD_PDF and HOLD and opts in to MOVE_TO_STATE through stateMachine, without declaring it (criterion 2)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration' > 'dictionary-derived fields' > 'reads the active definitions of the HEADER and of the POSITION entity types once each at bootstrap'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration' > 'dictionary-derived fields' > 'registers the shared fields, STATE, the supplier/legal-entity condition and then the dictionary fields'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration' > 'dictionary-derived fields' > 'names no field after a definition id'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration' > 'dictionary-derived fields' > 'resolves a header custom field from the value store on the item id and the run options, and the line one per position'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'the declared vocabulary' > 'declares CF_<key>, LINE_CF_<key> and 22 discrepancy fields for 20 FIXED rows, one header and one line definition'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'the declared vocabulary' > 'declares a LINE discrepancy field as a line field and a HEADER one as a scalar'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'the declared vocabulary' > 'offers exactly Yes (true) and No (false) as the options of every discrepancy field'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'the declared vocabulary' > 'declares the 20 FIXED discrepancies and nothing else without definitions'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'the declared vocabulary' > 'never names a field after a definition id'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'the declared vocabulary' > 'keeps keys that differ only in case as distinct fields'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'labels' > 'labels a custom value by its English text, else the first available, else the key'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'labels' > 'labels a discrepancy "Discrepancy: <label>" for the header and "Discrepancy (line): <label>" for a line field'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'header custom value resolvers' > 'resolves the value by key through the value store, on the item id and the run options'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'header custom value resolvers' > 'SELECT' > 'resolves the stored option id to its code'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'line custom value resolvers' > 'reads the positions of the invoice ordered by positionNumber with the run options'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'line custom value resolvers' > 'resolves one value per position in order, null for a position without value'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'line custom value resolvers' > 'resolves a SELECT per position to the active option code, reading the options once'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.spec.ts:'businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode' > 'builds the four families'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.spec.ts:'businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode' > 'keeps a CUSTOM key equal to a FIXED code apart from it'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.spec.ts:'businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode' > 'turns every code of the FIXED seed into a distinct UPPER_SNAKE code'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.spec.ts:'businessPartnerPortalPurchaseInvoiceCustomValueFieldCode' > 'keeps the key verbatim, so keys that differ only in case are two codes'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-discrepancy-rule.spec.ts:'discrepancy rule end to end in the rules engine' > 'with a rule on ANOTHER field' > '(a) does not move the invoice when only a line read is discrepant'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'identifySupplier()' > 'evaluates the identification entity type and records the trace inside ONE transaction, with the same transaction options'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'identifySupplier()' > 'reports isSupplierAssociated only for a succeeded ASSOCIATE_TO_SUPPLIER'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'identifySupplier()' > 'hands the result to the recorder with the account of the handler meta, null when the system acted'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'identifySupplier()' > 'runs no post-commit effect, whatever the result holds: no state notice, hold release, PDF forward, file deletion nor second read'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'identifySupplier()' > 'commits nothing when recording the trace fails'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'does not report the association: only the identification evaluation does'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'evaluates and records the trace inside ONE transaction, with the same transaction options (criterion 7)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'after the commit, runs the state-entered effect for the state the invoice ended in when it changed (criterion 2 side effect, D5)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'runs no state-entered effect when recording the trace fails: the transaction rolled back'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService' > 'declares exactly the invoice fields, SUPPLIER_EXISTS and the supplier-master fields, with unique codes'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService' > 'SUPPLIER_EXISTS is null without a persisted supplier and true with one'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderEditionService' > 'afterCommit' > 'releases a BLOCKED_WITHOUT_SUPPLIER invoice that got a supplier: moves it and identifies it, no direct evaluation of either table'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderEditionService' > 'afterCommit' > 'evaluates the identification table and then the business table, each with the invoice id and the handler meta, on any other save'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderEditionService' > 'afterCommit' > 'does not evaluate the business table when the identification evaluation fails'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.spec.ts:'BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoing payment method' > 're-evaluation of the rules after a manual correction' > 'returns the saved invoice, read before the evaluation, when a rule deleted it'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.spec.ts:'BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoing payment method' > 're-evaluation of the rules after a manual correction' > 'does not evaluate an invoice whose edition the lock rejects'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler' > 'after the commit' > 'only evaluates the two rules tables, identification first: it neither moves the invoice nor identifies it again'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler' > 'identification on a manual entry into EXTRACTED' > 'returns the invoice as moved, without re-reading it, when a rule deleted it during the identification'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler' > 'returns the invoice as moved, without re-reading it, when a rule deleted it during the identification'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.spec.ts:'BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoing payment method' > 'custom field values' > 'saves them in the same transaction as the row, after it, and before the rules re-evaluation'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-025** — derogada por esta regla.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-033** — cuándo vale `true` un campo de discrepancia: solo en la primera evaluación de negocio tras un paso 2.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-027** — `isDiscrepant` de cada lectura del paso 2, el dato del que sale el hecho de discrepancia.
+- **BR-BPP-EXTRACTION-FIELD-001** — el diccionario es la semilla FIXED más las definiciones activas de cabecera y de línea; el vocabulario de discrepancias sale de esas mismas fuentes.
+- **BR-BPP-EXTRACTION-FIELD-003** — las filas FIXED se siembran una vez; el registro lee la constante de la semilla, no la tabla.
+- **BR-TOOLS-CUSTOM-FIELD-001** — la clave es inmutable, así que un código construido con ella es estable.
+- **BR-AUTOMATION-RULES-ENGINE-018** — una condición de línea se cumple si alguna posición la cumple; una lista vacía nunca.
+- **BR-AUTOMATION-RULES-ENGINE-020** — el registrador nunca borra: los códigos antiguos `CF_<id>` siguen en el catálogo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-026** — decide si el paso 2 hace falta, solo en la primera pasada.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-029** — la comprobación de campos obligatorios que precede a la tabla de negocio en cada pasada.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-031** — la pausa de la primera pasada y su reanudación sin repetir el resolver ni la tabla de identificación.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-015** — guarda los valores de cabecera que la tabla de negocio compara, antes de la identificación.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-004** — el resolver produce el `outcome` que las dos evaluaciones siguen y que la identificación puede modificar.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-014** — el veredicto consume el `outcome` y solo actúa con la factura en `EXTRACTED`; trata como resuelto el proveedor asignado por una regla de identificación.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-006** — la copia que `ASSOCIATE_TO_SUPPLIER` repite.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-007** — las entradas de la identificación y el guardado manual; sus casos 18 y 19 se leen como las dos evaluaciones, cada tabla una vez.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-008** — la discrepancia de CIF que una asociación por regla anula.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-009** — el control de duplicados solo actúa con la factura en `EXTRACTED`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-021** — el `DELETE` de la tabla de negocio y el borrado del fichero tras confirmar.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-022** — una factura borrada no escribe filas `RULE_ACTION`.
+- **BR-AUTOMATION-RULES-ENGINE-001** — la evaluación acumulativa es la razón de separar las tablas: una segunda pasada repetiría acciones.
+- **BR-AUTOMATION-RULES-ENGINE-005** — un tipo de acción o un campo huérfano falla con `ACTION_TYPE_NOT_REGISTERED` o `FIELD_NOT_REGISTERED`.
+- **BR-AUTOMATION-RULES-ENGINE-014** — las prioridades son por entidad; el orden entre las dos tablas lo fija el portal.
+- **BR-AUTOMATION-RULES-ENGINE-017** — una regla solo usa tipos de acción de su propia entidad: `ASSOCIATE_TO_SUPPLIER` solo se puede crear en la tabla de identificación.
+- **BR-AUTOMATION-STATE-MACHINE-007** — todo cambio de estado de una acción de negocio pasa por el puerto de transición.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-033 — La discrepancia de un campo solo cuenta en la primera evaluación de negocio tras un paso 2; las re-evaluaciones posteriores (guardado manual, transición manual a `EXTRACTED`) no la ven y un paso 2 nuevo la vuelve a levantar (extiende BR-BPP-PURCHASE-INVOICE-HEADER-031)
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | openspec/changes/archive/2026-10-20-publish-invoice-discrepancies-and-line-fields-to-rules-engine/proposal.md (Backlog T-277) |
+| Trigger en | business-partner-portal/purchase-invoice-header (reanudación de la pasada tras un paso 2, BR-BPP-PURCHASE-INVOICE-HEADER-031; y cualquier otra evaluación de la tabla de negocio) |
+| Efecto en  | automation/rules-engine (hechos `DISCREPANCY_*` de la tabla de negocio); business-partner-portal/purchase-invoice-header (`stateId` a través de las reglas que los usan) |
+
+### Enunciado
+
+Un campo de discrepancia de la tabla de negocio (BR-BPP-PURCHASE-INVOICE-HEADER-032) solo ve las lecturas del paso 2 en la evaluación de negocio que corre la reanudación tras ESE paso 2: el trabajo del paso 2 entrega a la reanudación las lecturas de su propia ejecución y ella se las pasa explícitamente a la evaluación de negocio; ninguna otra evaluación las recibe ni las deduce del histórico. En esa evaluación, un campo de cabecera vale `true` si su lectura (mismo ámbito, origen y código) está marcada discrepante (BR-BPP-PURCHASE-INVOICE-HEADER-027) y `false` si no; un campo de línea es una lista con un booleano por posición de la factura, en orden de `positionNumber`, `true` en la posición cuya lectura (casada por posición) es discrepante. En cualquier otra evaluación de negocio (guardado manual, transición manual `IN_REVIEW` → `EXTRACTED` «Aprobar y reprocesar» y cualquier otra entrada con origen `RE_IDENTIFICATION`, o una primera pasada que no necesitó paso 2) toda discrepancia de cabecera vale `false` y toda discrepancia de línea es una lista de `false`, una por posición, de modo que `EQUALS true` nunca se cumple: la transición manual cuenta como revisión de todas las discrepancias aunque el revisor no cambie nada. Un paso 2 nuevo (reprocesado desde `EXTENSION_FAILED`) vuelve a levantar las discrepancias de sus propias lecturas en la evaluación de su reanudación; si la comprobación de campos obligatorios manda la factura reanudada a `IN_REVIEW` (BR-BPP-PURCHASE-INVOICE-HEADER-029), no corre ninguna evaluación de negocio y las discrepancias de esa ejecución no se evalúan.
+
+### Diagrama de cascada
+
+```
+trabajo del paso 2 ──► concilia (-027): lecturas con isDiscrepant ──► mueve a EXTRACTED
+   │
+   ▼ resume(invoiceId, lecturas)                     (-031)
+comprobación de campos obligatorios (-029)
+   ├─ falta alguno ──► IN_REVIEW ──► fin: las lecturas no se evalúan
+   ▼
+evaluación de negocio con stepTwoFieldReads = lecturas ──► DISCREPANCY_* = true donde hay discrepancia
+   │
+   ▼ más tarde
+guardado manual / «Aprobar y reprocesar» (IN_REVIEW ─► EXTRACTED) / otra entrada
+   └─► evaluación de negocio con stepTwoFieldReads = null ──► todo DISCREPANCY_* = false
+
+reprocesado desde EXTENSION_FAILED ──► paso 2 nuevo ──► su reanudación vuelve a levantar sus discrepancias
+```
+
+### Casos exhaustivos
+
+| # | Evaluación de negocio | Lecturas del paso 2 | Resultado |
+| - | --------------------- | ------------------- | --------- |
+| 1 | La de la reanudación tras un paso 2 | `supplierInvoiceNumber` discrepante | `DISCREPANCY_SUPPLIER_INVOICE_NUMBER` = `true`; una regla `EQUALS true` → `MOVE_TO_STATE IN_REVIEW` mueve la factura a `IN_REVIEW` |
+| 2 | La de la reanudación tras un paso 2 | `locator` leído en las posiciones 1 y 2, discrepante solo en la 2 | `DISCREPANCY_LINE_CF_locator` = `[false, true]`; `EQUALS true` se cumple |
+| 3 | La de la reanudación tras un paso 2 | `locator` leído en las posiciones 1 y 2, discrepante en ninguna | `[false, false]`; `EQUALS true` no se cumple |
+| 4 | La de la reanudación tras un paso 2 | Tres posiciones, discrepante solo la 2 | `DISCREPANCY_LINE_CF_locator EQUALS false` se cumple: las líneas 1 y 3 no son discrepantes (semántica por línea, no «ninguna línea es discrepante») |
+| 5 | La de la reanudación tras un paso 2 | El paso 2 no leyó el campo, o la lectura no es discrepante | `false` (cabecera) o `false` en esa posición (línea) |
+| 6 | La de la reanudación tras un paso 2 | Lectura discrepante de un campo CUSTOM con el mismo código que un FIXED | Solo vale `true` la discrepancia del campo CUSTOM: ámbito, origen y código deben coincidir |
+| 7 | Guardado manual posterior | — (no se pasan) | Toda discrepancia de cabecera `false` y toda de línea una lista de `false`, una por posición |
+| 8 | Transición manual `IN_REVIEW` → `EXTRACTED` («Aprobar y reprocesar»), origen `RE_IDENTIFICATION` | — (no se pasan) | Toda discrepancia `false`: la regla de discrepancia no devuelve la factura a `IN_REVIEW`; la transición cuenta como revisión aunque no se cambie ningún campo |
+| 9 | Primera pasada en la que el paso 2 no hace falta, u otra entrada (forzar duplicada, maestro, liberación por guardado) | — (no hay paso 2 en esa pasada) | Toda discrepancia `false` |
+| 10 | Reanudación tras reprocesar un paso 2 fallido | El paso 2 nuevo vuelve a marcar el campo discrepante | La discrepancia vuelve a valer `true` en la evaluación de esa reanudación |
+| 11 | Reanudación en la que falta un campo obligatorio | Cualquiera | La factura va a `IN_REVIEW` antes de la tabla de negocio: no se evalúa ninguna discrepancia de esa ejecución, y la transición manual posterior evalúa sin ellas |
+| 12 | Cualquiera, con una factura sin posiciones | Cualquiera | Una discrepancia de línea es `[]` y `EQUALS` no se cumple sobre ella (BR-AUTOMATION-RULES-ENGINE-018) |
+| 13 | Cualquiera | — | Un campo de discrepancia nunca es nulo |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.ts:147` — el trabajo del paso 2 reanuda con `reconciliation.entries`, las lecturas de su propia ejecución
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:116` — `resume()`: recibe las lecturas y se las pasa a `runSecondHalf()` (`:121`)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:159` — `runSecondHalf()`: la comprobación de campos obligatorios (`:165`) puede terminar antes; la evaluación de negocio lleva las lecturas solo si las hay (`:171`); `main()` (`:103`) nunca pasa lecturas
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts:116` — `main()`: el ítem del motor es la factura más `stepTwoFieldReads`, `null` cuando no se pasan (`:129`)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.ts:258` — el guardado manual evalúa el negocio sin lecturas
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.ts:32` — hecho de cabecera: `true` con lectura discrepante del mismo ámbito, origen y código; `false` en otro caso y sin lecturas
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.ts:48` — hecho de línea: un booleano por posición, casado por `positionId`; todo `false` sin lecturas
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:262` — `discrepancyFields()`: los resolvers leen `item.stepTwoFieldReads` y, en los de línea, las posiciones de la factura en orden de `positionNumber`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.ts:349` — «Aprobar y reprocesar»: ejecuta la transición manual `IN_REVIEW` → `EXTRACTED` con el id de `EXTRACTED` tomado del historial de la factura
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'BusinessPartnerPortalExtractionStepTwoWorker' > 'a direct answer' > 'reconciles the answer, writes it, moves the invoice back to EXTRACTED and resumes the pipeline, in that order'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'resume' > 'hands the business evaluation the step 2 reads of that run, and only them'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'resume' > 'forwards the account together with the reads'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'rules-engine evaluation between resolve and verdict' > 'a %s pass hands the business evaluation no step 2 reads'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'rules-engine evaluation between resolve and verdict' > 'a first pass that decides step 2 is not needed hands the business evaluation no reads'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'a required field is missing' > 'stops the pipeline before the business rules'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'step 2 field reads' > 'main hands the evaluator the invoice plus the step 2 reads it was given'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'step 2 field reads' > 'main without reads hands the evaluator stepTwoFieldReads: null'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService' > 'step 2 field reads' > 'identifySupplier hands the evaluator the invoice unchanged, with no reads'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderEditionService' > 'afterCommit' > 'evaluates the identification table and then the business table, each with the invoice id and the handler meta, on any other save'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.spec.ts:'businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact' > 'is true when the read of the same scope, origin and code is discrepant'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.spec.ts:'businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact' > 'is false without reads'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.spec.ts:'businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact' > 'answers a CUSTOM field only from its CUSTOM read'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.spec.ts:'businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact' > 'gives one boolean per position, in the order of the positions'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.spec.ts:'businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact' > 'is all false without reads, still one entry per position'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.spec.ts:'businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact' > 'is an empty list for an invoice without positions'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'discrepancy resolvers' > 'resolves false for a scalar and one false per position for a line when the item carries no reads'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService' > 'discrepancy resolvers' > 'resolves a line discrepancy to one boolean per position, matched by position'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration' > 'dictionary-derived fields' > 'resolves a discrepancy from the step 2 reads on the item and false without them'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-discrepancy-rule.spec.ts:'discrepancy rule end to end in the rules engine' > 'with DISCREPANCY_LINE_CF_locator EQUALS true -> MOVE_TO_STATE IN_REVIEW' > '(b) moves the invoice to IN_REVIEW when line 2 of 3 is discrepant'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-discrepancy-rule.spec.ts:'discrepancy rule end to end in the rules engine' > 'with DISCREPANCY_LINE_CF_locator EQUALS true -> MOVE_TO_STATE IN_REVIEW' > '(c) does not move it when no line is discrepant'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-discrepancy-rule.spec.ts:'discrepancy rule end to end in the rules engine' > 'with DISCREPANCY_LINE_CF_locator EQUALS true -> MOVE_TO_STATE IN_REVIEW' > '(d) does not move it in a later evaluation without step 2 reads'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-discrepancy-rule.spec.ts:'discrepancy rule end to end in the rules engine' > 'with DISCREPANCY_SUPPLIER_INVOICE_NUMBER EQUALS true (FIXED header field)' > '(e) moves the invoice to IN_REVIEW when the header read is discrepant'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-discrepancy-rule.spec.ts:'discrepancy rule end to end in the rules engine' > 'with DISCREPANCY_SUPPLIER_INVOICE_NUMBER EQUALS true (FIXED header field)' > '(f) does not move it without step 2 reads, the fact being false'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-discrepancy-rule.spec.ts:'discrepancy rule end to end in the rules engine' > 'with DISCREPANCY_LINE_CF_locator EQUALS false' > '(g) holds with line 2 of 3 discrepant, because lines 1 and 3 are not (per-line semantics)'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.spec.ts:'PurchaseInvoiceHeaderDetailComponent' > 'Aprobar y reprocesar' > 'is offered for an invoice in IN_REVIEW in read-only mode, and not while editing'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.spec.ts:'PurchaseInvoiceHeaderDetailComponent' > 'Aprobar y reprocesar' > 'transitions to the EXTRACTED id of the history, disables the button while it runs, then shows the re-read invoice and toasts'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.spec.ts:'PurchaseInvoiceHeaderDetailComponent' > 'Aprobar y reprocesar' > 'keeps the invoice, re-enables the button and does not toast when the transition fails'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-031** — extiende esa regla: la reanudación tras el paso 2 lleva además las lecturas de esa ejecución a la evaluación de negocio.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-032** — publica los campos de discrepancia cuyo valor fija esta regla.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-027** — `isDiscrepant` de la traza es el dato, con su significado intacto (los dos valores existen y difieren).
+- **BR-BPP-PURCHASE-INVOICE-HEADER-029** — un campo obligatorio que falta termina la pasada en `IN_REVIEW` antes de la tabla de negocio, así que esa pasada no evalúa discrepancias.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-007** — la entrada manual en `EXTRACTED` repite los pasos con origen `RE_IDENTIFICATION`; «Aprobar y reprocesar» es esa transición.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-028** — reprocesar un paso 2 fallido ejecuta un paso 2 nuevo, cuya reanudación vuelve a levantar las discrepancias.
+- **BR-AUTOMATION-RULES-ENGINE-018** — una condición de línea se cumple si alguna posición la cumple; una lista vacía nunca.
+- **BR-AUTOMATION-RULES-ENGINE-009** — `MOVE_TO_STATE` al estado en el que ya está la factura no escribe nada.
+- **BR-AUTOMATION-STATE-MACHINE-003** — la arista manual `IN_REVIEW` → `EXTRACTED` solo la ejecuta una cuenta con uno de sus roles.

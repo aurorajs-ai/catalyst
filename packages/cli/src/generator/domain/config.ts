@@ -523,6 +523,17 @@ export const RELATIONSHIP_TYPE = {
   ONE_TO_ONE: 'one-to-one' as const,
 };
 
+/** YAML spelling (kebab-case, like every enumerated value of the grammar) to Drizzle's. */
+export const REFERENTIAL_ACTION = {
+  cascade: 'cascade' as const,
+  'no-action': 'no action' as const,
+  restrict: 'restrict' as const,
+  'set-default': 'set default' as const,
+  'set-null': 'set null' as const,
+};
+
+export type ReferentialAction = keyof typeof REFERENTIAL_ACTION;
+
 export const GENDER = {
   FEMININE: 'feminine' as const,
   MASCULINE: 'masculine' as const,

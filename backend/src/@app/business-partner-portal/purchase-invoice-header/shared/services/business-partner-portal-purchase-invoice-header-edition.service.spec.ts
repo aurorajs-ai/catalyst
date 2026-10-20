@@ -449,6 +449,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
         invoiceId: id,
         handlerMeta: accountMeta,
       });
+      // A save is never the first evaluation after step 2: a discrepancy must not survive it.
+      expect(rulesEvaluationService.main.mock.calls[0][0]).not.toHaveProperty('stepTwoFieldReads');
       expect(stateMover.moveTo).not.toHaveBeenCalled();
       expect(identificationService.main).not.toHaveBeenCalled();
     });

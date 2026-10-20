@@ -131,6 +131,30 @@ describe('diff-engine', () => {
       expect(hashProperty(fromYaml)).to.equal(hashProperty(fromSheet));
     });
 
+    it('ignores onDelete and onUpdate inside the relationship', () => {
+      const fromYaml: AuroraProperty = {
+        name: 'roleId',
+        relationship: {
+          aggregateName: 'Role',
+          modulePath: 'iam/role',
+          onDelete: 'cascade',
+          onUpdate: 'cascade',
+          type: 'many-to-one',
+        },
+        type: 'relationship',
+      };
+      const fromSheet: AuroraProperty = {
+        name: 'roleId',
+        relationship: {
+          aggregateName: 'Role',
+          modulePath: 'iam/role',
+          type: 'many-to-one',
+        },
+        type: 'relationship',
+      };
+      expect(hashProperty(fromYaml)).to.equal(hashProperty(fromSheet));
+    });
+
     // A pivot lives in its own sheet section, never inside the relationship cell,
     // so a sheet-derived relationship can never carry `pivot`.
     // The sheet has a column for the widget TYPE now, so a difference there is

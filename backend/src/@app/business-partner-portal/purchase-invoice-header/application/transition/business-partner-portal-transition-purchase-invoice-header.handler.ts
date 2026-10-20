@@ -38,7 +38,7 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
   // the aggregate) and `stateId` is readOnly, which the pipeline would reject.
   /**
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-032
    */
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.transitioned')
   async main(

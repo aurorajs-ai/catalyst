@@ -1,9 +1,9 @@
-import { automationRulesEngineEquals } from '@app/automation/shared/index.js';
 import { BusinessPartnerPortalGetBusinessPartnersLegalEntitiesService } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-partner-portal/business-partner/index.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
 import { BusinessPartnerPortalSupplierLegalEntityConditionService } from '@app/business-partner-portal/shared/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import {
@@ -20,6 +20,7 @@ import {
   TOOLS_CUSTOM_FIELD_VALUE_STORE,
 } from '@bridges/tools/custom-field/index.js';
 import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService } from './business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService } from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration } from './business-partner-portal-purchase-invoice-header-rules-engine.registration.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
@@ -29,6 +30,7 @@ type Item = {
   stateId: string;
   businessPartnerId?: string | null;
   legalEntityId?: string | null;
+  stepTwoFieldReads?: unknown[] | null;
 };
 
 describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', () => {
@@ -47,6 +49,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
   const stateReader = { findStateByCode: vi.fn() };
   const definitionReader = { listActiveDefinitions: vi.fn(), listActiveOptions: vi.fn() };
   const valueStore = { readByKey: vi.fn() };
+  const positionsService = { main: vi.fn() };
   let registration: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration;
   let fieldsService: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService;
 
@@ -96,6 +99,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
     definitionReader.listActiveDefinitions.mockResolvedValue([]);
     definitionReader.listActiveOptions.mockResolvedValue([]);
     valueStore.readByKey.mockResolvedValue({});
+    positionsService.main.mockResolvedValue([]);
     stored = {
       id: INVOICE_ID,
       stateId: 'state-extracted',
@@ -121,6 +125,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
         // The real shared fields: the registration composes its vocabulary from them.
         BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
+        // The real dictionary-derived fields: the registration appends them after its own.
+        BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService,
         // The real T-136 condition: its field must resolve from persisted state inside this declaration.
         BusinessPartnerPortalSupplierLegalEntityConditionService,
         { provide: AUTOMATION_RULES_ENGINE_REGISTRAR, useValue: registrar },
@@ -145,6 +151,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         { provide: AUTOMATION_STATE_MACHINE_READER, useValue: stateReader },
         { provide: TOOLS_CUSTOM_FIELD_DEFINITION_READER, useValue: definitionReader },
         { provide: TOOLS_CUSTOM_FIELD_VALUE_STORE, useValue: valueStore },
+        {
+          provide: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
+          useValue: positionsService,
+        },
       ],
     }).compile();
 
@@ -215,17 +225,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       ]);
       expect(declaration.stateMachine).toBeDefined();
     });
-
-    it('starts with the shared field declarations, followed by STATE and the T-136 condition', async () => {
-      const codes = (await declared()).fields.map((f) => f.code);
-      const shared = fieldsService.fields().map((f) => f.code);
-
-      expect(codes).toEqual([...shared, 'STATE', 'SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY']);
-    });
   });
 
-  describe('custom field definitions of the header', () => {
+  describe('dictionary-derived fields', () => {
     const HEADER = 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    const POSITION = 'BusinessPartnerPortalPurchaseInvoicePosition';
     const definition = (overrides: Record<string, unknown>) => ({
       id: 'def-1',
       key: 'locator',
@@ -237,182 +241,90 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       labelI18n: { en: 'Locator', es: 'Localizador' },
       ...overrides,
     });
-    const customFields = async () =>
-      (await declared()).fields.filter((f) => f.code.startsWith('CF_'));
+    const definitionsByEntityType = (header: unknown[], position: unknown[]) =>
+      definitionReader.listActiveDefinitions.mockImplementation(async (entityType: string) =>
+        entityType === HEADER ? header : position,
+      );
 
-    it('reads the active definitions of the HEADER entity type once at bootstrap, and none of the position', async () => {
+    it('reads the active definitions of the HEADER and of the POSITION entity types once each at bootstrap', async () => {
       await registration.onApplicationBootstrap();
 
-      expect(definitionReader.listActiveDefinitions).toHaveBeenCalledTimes(1);
+      expect(definitionReader.listActiveDefinitions).toHaveBeenCalledTimes(2);
       expect(definitionReader.listActiveDefinitions).toHaveBeenCalledWith(HEADER);
+      expect(definitionReader.listActiveDefinitions).toHaveBeenCalledWith(POSITION);
+      expect(registrar.registerEntity).toHaveBeenCalledTimes(1);
     });
 
-    it('declares no extra field when the client has no definition', async () => {
-      expect(await customFields()).toEqual([]);
-    });
-
-    it('adds one comparable field per definition, after the static ones, coded CF_ + the definition id, labelled from labelI18n', async () => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([
-        definition({ id: 'a', key: 'locator' }),
-        definition({ id: 'b', key: 'distribution-code', labelI18n: { es: 'Código de reparto' } }),
-        definition({ id: 'c', key: 'po number', labelI18n: null }),
-      ]);
-
-      const fields = await customFields();
-
-      expect(fields.map((f) => [f.code, f.label])).toEqual([
-        ['CF_a', 'Locator'],
-        ['CF_b', 'Código de reparto'],
-        ['CF_c', 'po number'],
-      ]);
-      const all = (await declared()).fields.map((f) => f.code);
-      expect(all.slice(-3)).toEqual(['CF_a', 'CF_b', 'CF_c']);
-    });
-
-    it('codes each field CF_ + the definition id, so keys differing only by case or punctuation stay distinct', async () => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([
-        definition({ id: 'id-upper', key: 'Locator' }),
-        definition({ id: 'id-lower', key: 'locator' }),
-        definition({ id: 'id-dash', key: 'po-number' }),
-        definition({ id: 'id-underscore', key: 'po_number' }),
-      ]);
-
-      expect((await customFields()).map((f) => f.code)).toEqual([
-        'CF_id-upper',
-        'CF_id-lower',
-        'CF_id-dash',
-        'CF_id-underscore',
-      ]);
-    });
-
-    it('never collides with a static code, even for a key equal to one', async () => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([
-        definition({ id: 'a', key: 'SUBTOTAL' }),
-        definition({ id: 'b', key: 'state' }),
-        definition({ id: 'c', key: 'supplier_tin' }),
-      ]);
+    it('registers the shared fields, STATE, the supplier/legal-entity condition and then the dictionary fields', async () => {
+      definitionsByEntityType(
+        [definition({ id: 'h', key: 'agencyCode' })],
+        [definition({ id: 'l', key: 'locator' })],
+      );
 
       const codes = (await declared()).fields.map((f) => f.code);
+      const shared = fieldsService.fields().map((f) => f.code);
 
+      expect(codes.slice(0, shared.length + 2)).toEqual([
+        ...shared,
+        'STATE',
+        'SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY',
+      ]);
+      expect(codes.slice(shared.length + 2)).toEqual(
+        expect.arrayContaining([
+          'CF_agencyCode',
+          'LINE_CF_locator',
+          'DISCREPANCY_SUPPLIER_INVOICE_NUMBER',
+          'DISCREPANCY_LINE_CF_locator',
+        ]),
+      );
+      expect(codes.filter((code) => code.startsWith('DISCREPANCY_'))).toHaveLength(22);
       expect(new Set(codes).size).toBe(codes.length);
     });
 
-    it.each([
-      ['TEXT', 'TEXT'],
-      ['NUMBER', 'NUMBER'],
-      ['DATE', 'TEXT'],
-      ['BOOLEAN', 'BOOLEAN'],
-      ['SELECT', 'OPTIONS'],
-    ])('maps a %s definition to a %s field', async (type, valueType) => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([definition({ type })]);
+    it('names no field after a definition id', async () => {
+      definitionsByEntityType(
+        [definition({ id: 'id-header', key: 'agencyCode' })],
+        [definition({ id: 'id-line', key: 'locator' })],
+      );
 
-      const [custom] = await customFields();
+      const codes = (await declared()).fields.map((f) => f.code);
 
-      expect(custom.valueType).toBe(valueType);
-      expect(typeof custom.options).toBe(valueType === 'OPTIONS' ? 'function' : 'undefined');
+      expect(codes.some((code) => code.includes('id-header') || code.includes('id-line'))).toBe(
+        false,
+      );
     });
 
-    it.each(['MULTISELECT', 'ENCRYPTED'])('does not register a %s definition', async (type) => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([definition({ type })]);
+    it('resolves a header custom field from the value store on the item id and the run options, and the line one per position', async () => {
+      definitionsByEntityType(
+        [definition({ id: 'h', key: 'agencyCode' })],
+        [definition({ id: 'l', key: 'locator' })],
+      );
+      positionsService.main.mockResolvedValue([{ id: 'p1' }, { id: 'p2' }]);
+      valueStore.readByKey.mockImplementation(async (entityType: string, id: string) =>
+        entityType === HEADER ? { agencyCode: 'AG-1' } : id === 'p2' ? { locator: 'B2' } : {},
+      );
 
-      expect(await customFields()).toEqual([]);
-    });
-
-    it('resolves the value by key through the value store, on the item id and the run options', async () => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([definition({ key: 'locator' })]);
-      valueStore.readByKey.mockResolvedValue({ locator: 'L-77', other: 'x' });
-
-      const resolved = await (await field('CF_def-1')).resolve(staleItem(), options);
-
-      expect(resolved).toBe('L-77');
+      expect(await (await field('CF_agencyCode')).resolve(staleItem(), options)).toBe('AG-1');
+      expect(await (await field('LINE_CF_locator')).resolve(staleItem(), options)).toEqual([
+        null,
+        'B2',
+      ]);
       expect(valueStore.readByKey).toHaveBeenCalledWith(HEADER, INVOICE_ID, options);
+      expect(valueStore.readByKey).toHaveBeenCalledWith(POSITION, 'p2', options);
     });
 
-    it('resolves null when the invoice has no value for the key', async () => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([definition({ key: 'locator' })]);
-
-      expect(await (await field('CF_def-1')).resolve(staleItem(), options)).toBeNull();
-    });
-
-    it('resolves a NUMBER as a number', async () => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([
-        definition({ key: 'weight', type: 'NUMBER' }),
-      ]);
-      valueStore.readByKey.mockResolvedValue({ weight: '12.50' });
-
-      expect(await (await field('CF_def-1')).resolve(staleItem(), options)).toBe(12.5);
-    });
-
-    it('resolves a stored BOOLEAN so a rule value of true matches, and a missing value matches neither true nor false', async () => {
-      definitionReader.listActiveDefinitions.mockResolvedValue([
-        definition({ key: 'urgent', type: 'BOOLEAN' }),
-      ]);
-      const urgent = await field('CF_def-1');
-
-      valueStore.readByKey.mockResolvedValue({ urgent: true });
-      const fact = await urgent.resolve(staleItem(), options);
-
-      expect(fact).toBe(true);
-      expect(automationRulesEngineEquals(fact, { value: 'true', values: null })).toBe(true);
-      expect(automationRulesEngineEquals(fact, { value: 'false', values: null })).toBe(false);
-
-      valueStore.readByKey.mockResolvedValue({});
-      const missing = await urgent.resolve(staleItem(), options);
-
-      expect(missing).toBeNull();
-      expect(automationRulesEngineEquals(missing, { value: 'true', values: null })).toBe(false);
-      expect(automationRulesEngineEquals(missing, { value: 'false', values: null })).toBe(false);
-    });
-
-    describe('SELECT', () => {
-      const optionRows = [
-        { id: 'o-1', code: 'NORTH', labelI18n: { en: 'North region' } },
-        { id: 'o-2', code: 'SOUTH', labelI18n: { en: 'South region' } },
-        { id: 'o-3', code: 'EAST', labelI18n: null },
+    it('resolves a discrepancy from the step 2 reads on the item and false without them', async () => {
+      const reads = [
+        { scope: 'HEADER', origin: 'FIXED', code: 'supplierInvoiceNumber', isDiscrepant: true },
       ];
+      const discrepancy = await field('DISCREPANCY_SUPPLIER_INVOICE_NUMBER');
 
-      beforeEach(() => {
-        definitionReader.listActiveDefinitions.mockResolvedValue([
-          definition({ id: 'def-zone', key: 'zone', type: 'SELECT' }),
-        ]);
-        definitionReader.listActiveOptions.mockResolvedValue(optionRows);
-      });
-
-      it('offers the active options of the definition as code and label, filtered by codes, search and limit', async () => {
-        const resolver = (await field('CF_def-zone')).options!;
-
-        expect(await resolver({ limit: 50 })).toEqual([
-          { code: 'NORTH', label: 'North region' },
-          { code: 'SOUTH', label: 'South region' },
-          { code: 'EAST', label: 'EAST' },
-        ]);
-        expect(definitionReader.listActiveOptions).toHaveBeenCalledWith('def-zone');
-        expect(await resolver({ codes: ['SOUTH'], limit: 50 })).toEqual([
-          { code: 'SOUTH', label: 'South region' },
-        ]);
-        expect(await resolver({ search: 'north', limit: 50 })).toEqual([
-          { code: 'NORTH', label: 'North region' },
-        ]);
-        expect(await resolver({ limit: 1 })).toHaveLength(1);
-      });
-
-      it('resolves the stored option id to its code, the value a rule compares', async () => {
-        valueStore.readByKey.mockResolvedValue({ zone: 'o-2' });
-
-        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBe('SOUTH');
-        expect(definitionReader.listActiveOptions).toHaveBeenCalledWith('def-zone', options);
-      });
-
-      it('resolves null when the stored option is no longer active', async () => {
-        valueStore.readByKey.mockResolvedValue({ zone: 'o-gone' });
-
-        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBeNull();
-      });
-
-      it('resolves null, without reading options, when there is no value', async () => {
-        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBeNull();
-        expect(definitionReader.listActiveOptions).not.toHaveBeenCalledWith('def-zone', options);
-      });
+      expect(
+        await discrepancy.resolve({ ...staleItem(), stepTwoFieldReads: reads as never }, options),
+      ).toBe(true);
+      expect(await discrepancy.resolve({ ...staleItem(), stepTwoFieldReads: null }, options)).toBe(
+        false,
+      );
     });
   });
 

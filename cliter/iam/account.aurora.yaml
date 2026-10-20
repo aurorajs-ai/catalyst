@@ -226,7 +226,9 @@ aggregateProperties:
               aggregateName: IamTenant
               modulePath: iam/tenant
               field: tenant
-              avoidConstraint: true
+              avoidConstraint: false
+              onDelete: cascade
+              onUpdate: cascade
             description: Reference to the tenant in this account-tenant association
           - name: accountId
             type: id
@@ -237,7 +239,9 @@ aggregateProperties:
               aggregateName: IamAccount
               modulePath: iam/account
               field: account
-              avoidConstraint: true
+              avoidConstraint: false
+              onDelete: cascade
+              onUpdate: cascade
             description: Reference to the account in this account-tenant association
         excludedOperations:
           - count

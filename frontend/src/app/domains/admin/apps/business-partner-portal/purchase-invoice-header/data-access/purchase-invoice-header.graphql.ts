@@ -270,6 +270,7 @@ export const findByIdQuery: TypedDocumentNode<
         }
         toState {
           id
+          code
           name
           color
         }

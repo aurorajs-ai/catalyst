@@ -1,0 +1,4 @@
+ALTER TABLE "iam_permission_role" ADD CONSTRAINT "iam_permission_role_permission_id_iam_permission_id_fkey" FOREIGN KEY ("permission_id") REFERENCES "iam_permission"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "iam_permission_role" ADD CONSTRAINT "iam_permission_role_role_id_iam_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "iam_role"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "iam_tenant_account" ADD CONSTRAINT "iam_tenant_account_tenant_id_iam_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "iam_tenant"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "iam_tenant_account" ADD CONSTRAINT "iam_tenant_account_account_id_iam_account_id_fkey" FOREIGN KEY ("account_id") REFERENCES "iam_account"("id") ON DELETE CASCADE ON UPDATE CASCADE;

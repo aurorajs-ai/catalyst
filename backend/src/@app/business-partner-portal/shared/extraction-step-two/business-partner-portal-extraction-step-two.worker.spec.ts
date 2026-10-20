@@ -183,7 +183,9 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         outcome: 'REPLACED',
         isDiscrepant: true,
       });
-      expect(identificationService.resume).toHaveBeenCalledWith('inv-1');
+      // The reads of THIS run travel with the resume: it is the only evaluation that sees them.
+      expect(reconciliation.entries.length).toBeGreaterThan(0);
+      expect(identificationService.resume).toHaveBeenCalledWith('inv-1', reconciliation.entries);
     });
 
     it('writes inside the transaction of the move to EXTRACTED, so the writes and the move commit or roll back together', async () => {

@@ -232,6 +232,8 @@
     "BreakdownTitle": "Tax breakdown and totals",
     "BreakdownDescription": "The amounts and the total are calculated from the lines and the tax amounts.",
     "CustomFieldsTitle": "Custom fields",
+    "ApproveAndReprocess": "Approve and reprocess",
+    "ApproveAndReprocessSuccess": "Invoice approved and sent to be reprocessed",
     "Modify": "Modify",
     "ReviewSubtitle": "Compare the document with what was read, and correct it if needed.",
     "UnidentifiedTax": "Unidentified tax",

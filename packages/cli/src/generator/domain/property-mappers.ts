@@ -14,6 +14,7 @@ import {
   GRAPHQL_TYPES,
   JAVASCRIPT_MODEL_TYPES,
   JAVASCRIPT_TYPES,
+  REFERENTIAL_ACTION,
   SWAGGER_TYPES,
 } from './config.js';
 import { buildI18nEmbeddedColumns } from './i18n-embedded.js';
@@ -86,6 +87,28 @@ export function getEnumUnionLiteralType(property: Property): string {
 /** Get the reference key for a relationship (defaults to 'id'). */
 export function getReferenceKey(property: Property): string {
   return property.relationship?.key ?? 'id';
+}
+
+/**
+ * Second argument of Drizzle's `.references()` for the declared `onDelete` / `onUpdate`, or `''`
+ * when neither is. Throws on an unknown value: a failed lookup would write `undefined` into the
+ * generated file.
+ */
+export function getReferenceActions(property: Property): string {
+  const entries = (['onDelete', 'onUpdate'] as const)
+    .filter((key) => property.relationship?.[key] !== undefined)
+    .map((key) => {
+      const action = property.relationship![key]!;
+      if (!Object.hasOwn(REFERENTIAL_ACTION, action)) {
+        throw new Error(
+          `Property '${property.name}': relationship.${key} '${action}' is not valid. Use one of: ${Object.keys(REFERENTIAL_ACTION).join(', ')}.`,
+        );
+      }
+
+      return `${key}: '${REFERENTIAL_ACTION[action]}'`;
+    });
+
+  return entries.length > 0 ? `, { ${entries.join(', ')} }` : '';
 }
 
 /** Get the default value for a property, formatted for code output. */
@@ -772,5 +795,6 @@ export const getPropertyJavascriptDeleteType = getJavascriptDeleteType;
 export const getPropertyJavascriptResponseType = getJavascriptResponseType;
 export const getPropertyJavascriptType = getJavascriptType;
 export const getPropertyJavascriptUpdateType = getJavascriptUpdateType;
+export const getReferenceActionsProperty = getReferenceActions;
 export const getReferenceKeyProperty = getReferenceKey;
 export const getSwaggerTypeProperty = getSwaggerType;
