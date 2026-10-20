@@ -5,6 +5,7 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@ap
 import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_STATE_MACHINE_READER,
@@ -82,6 +83,11 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
         // The real state-entered service enqueues step 2 jobs through it; no step 2 state is entered here.
         {
           provide: BusinessPartnerPortalExtractionStepTwoProducerService,
+          useValue: { enqueue: vi.fn() },
+        },
+        // Same for the send job: no READY_TO_SEND state is entered here.
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceSendProducerService,
           useValue: { enqueue: vi.fn() },
         },
         {

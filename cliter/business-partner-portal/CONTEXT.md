@@ -24,7 +24,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. La direccion de facturacion del partner es la direccion de tipo `BILLING`. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. `externalId` guarda el id de la direccion en SAP (NULL cuando se crea a mano). Se crean y editan desde el detalle de `business-partner` (relacion `addresses`, grid embebido como `partner-contact`). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
-| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo. `hasManualTaxAmounts` indica si las cuotas del desglose son manuales o automaticas (la extraccion lo pone a `true`). `extractedData` (jsonb, `readOnly`) es la instantanea estructurada de lo que extrajo el pipeline, `{ header, positions[], taxBreakdowns[], extraFields[] }`, donde `extraFields` lista los campos extra que devolvio el OCR (`name`, `value`, `confidence`; ausente en las instantaneas anteriores, que se leen como sin valor del paso 1 para ningun campo personalizado) y cada fila (cabecera, posicion, impuesto de posicion y desglose) lleva un objeto hermano `confidence` con la confianza del OCR (0 a 1) de cada valor copiado del OCR, o `null` si el OCR no dio ninguna o el valor se calculo, dedujo o fijo sin leerlo: solo la escribe la extraccion y cualquier paso intermedio del pipeline, nunca la revision humana; el OCR en bruto sigue en `supplier-document.ocrData`. La pantalla de revision se describe en *Purchase Invoice Review*.                                                                                                                     |
+| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve el adaptador de envio al confirmar el envio (para ACME, el id de la factura en la app de BTP; NULL hasta el envio; ver *Purchase Invoice Sending*). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo. `hasManualTaxAmounts` indica si las cuotas del desglose son manuales o automaticas (la extraccion lo pone a `true`). `extractedData` (jsonb, `readOnly`) es la instantanea estructurada de lo que extrajo el pipeline, `{ header, positions[], taxBreakdowns[], extraFields[] }`, donde `extraFields` lista los campos extra que devolvio el OCR (`name`, `value`, `confidence`; ausente en las instantaneas anteriores, que se leen como sin valor del paso 1 para ningun campo personalizado) y cada fila (cabecera, posicion, impuesto de posicion y desglose) lleva un objeto hermano `confidence` con la confianza del OCR (0 a 1) de cada valor copiado del OCR, o `null` si el OCR no dio ninguna o el valor se calculo, dedujo o fijo sin leerlo: solo la escribe la extraccion y cualquier paso intermedio del pipeline, nunca la revision humana; el OCR en bruto sigue en `supplier-document.ocrData`. La pantalla de revision se describe en *Purchase Invoice Review*.                                                                                                                     |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable, sus impuestos como registros hijos (`taxes`, `purchase-invoice-position-tax`) y `meta` (jsonb), almacen de reserva para atributos no estandar de cada cliente que el core nunca lee ni escribe. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
 | `purchase-invoice-position-tax` | BusinessPartnerPortalPurchaseInvoicePositionTax | Impuestos de una linea de factura de compra, tal como constan en la factura en papel (IVA, retencion, suplido...). La factura es un documento historico: cada registro conserva el texto (`label`), el porcentaje (`percentage`) y el importe (`amount`) impresos, aunque no coincidan con el catalogo. `taxId` es una FK nullable, sin restriccion (`avoidConstraint`), a `fiscal/tax`: NULL cuando el impuesto leido no coincide con el catalogo (todavia) y un revisor puede asignarlo despues sin tocar los datos leidos. Un suplido es un impuesto cuya entrada del catalogo tiene categoria `PASS_THROUGH`; la linea no tiene bandera propia. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
 | `purchase-invoice-tax-breakdown` | BusinessPartnerPortalPurchaseInvoiceTaxBreakdown | Desglose de impuestos de la factura: una fila por impuesto con base y cuota. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
@@ -146,10 +146,10 @@ transiciones son datos que el cliente edita sin despliegue. Categorias: `ENTRY`,
 | Bloqueada - sin proveedor (`BLOCKED_WITHOUT_SUPPLIER`) | `REVIEW` | Tiene su propio aviso (`BLOCKED_WITHOUT_SUPPLIER`)    |
 | Duplicada (`DUPLICATE`)                    | `REVIEW`        | Tiene su propio aviso (`DUPLICATE_INVOICE`)                   |
 | Retenida (`HELD`)                          | `WAITING`       | Sale por vencimiento (automatica) o liberacion manual         |
-| Lista para envio (`READY_TO_SEND`)         | `READY_TO_SEND` | Minimo no eliminable                                          |
+| Lista para envio (`READY_TO_SEND`)         | `READY_TO_SEND` | Minimo no eliminable; al entrar se encola el envio (ver *Purchase Invoice Sending*) |
 | Pendiente de aprobacion (`PENDING_APPROVAL`) | `WAITING`     | Reservado: ninguna transicion entra ni sale                   |
 | Enviada a SAP (`SENT_TO_SAP`)              | `SENT`          | Minimo no eliminable                                          |
-| Error de envio (`SEND_ERROR`)              | `ERROR`         | Minimo no eliminable; reintento manual o automatico           |
+| Error de envio (`SEND_ERROR`)              | `ERROR`         | Minimo no eliminable; emite el aviso `SAP_SEND_ERROR`; sale por reintento manual (ver *Purchase Invoice Sending*) |
 | Archivada (`ARCHIVED`)                     | `ARCHIVED`      | Minimo no eliminable; estado final                            |
 
 - El registro de arranque (`BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration`)
@@ -340,6 +340,55 @@ proveedor, se envia el aviso `SUPPLIER_TIN_MISMATCH` a los contactos de la socie
 una traza `SUPPLIER_TIN_MISMATCH` con ambos CIF; la factura no cambia de estado por ello. Un CIF de
 cliente sin sociedad escribe `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` con el CIF leido.
 
+#### Purchase Invoice Sending
+
+An invoice that enters a state of category `READY_TO_SEND` is sent to the ERP of the installation by a
+queue job, one invoice per call. The trigger is the **category**, not a state code, so a client-configured
+ready state sends too; every path that moves an invoice (pipeline, hold release, rules engine, manual
+transition) reaches it through the state-entered service, after the move commits. A client-configured
+ready state needs automatic edges to `SENT_TO_SAP` and `SEND_ERROR`, because the worker moves the invoice
+through them; without them the final move is rejected (the call already happened, and a repeat is
+idempotent in BTP).
+
+- **Port**: `IBusinessPartnerPortalPurchaseInvoiceSender` (token `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER`,
+  in `@bridges/business-partner-portal/purchase-invoice-sending`) receives a neutral, fully loaded snapshot
+  (header, supplier and legal entity references, lines with taxes and custom values, tax breakdown, and an
+  `isWithholding` flag per tax row that the portal resolves from the fiscal catalog) and returns an
+  acknowledgement. It fails with `BusinessPartnerPortalPurchaseInvoiceSendError`: `TRANSPORT` (a retry can
+  help) or `REJECTED` (it cannot).
+- **Adapters**: the composition point `@config/business-partner-portal` binds ONE adapter by code. The
+  product binds the empty adapter (a simulated send: no network, a unique synthetic id), so the whole flow
+  runs without an ERP. ACME binds the BTP adapter of the `acme` BC (`@app/acme` + `@bridges/acme`, not
+  mirrored by the packager), which needs `ACME_BTP_INVOICE_URL`, `ACME_BTP_TOKEN_URL`, `ACME_BTP_CLIENT_ID`
+  and `ACME_BTP_CLIENT_SECRET` and fails the boot naming the missing ones.
+- **The job** (queue `business-partner-portal-purchase-invoice-send`, job id `send-<invoiceId>`) acts only
+  while the stored state is still of category `READY_TO_SEND`. A repeated enqueue while a job is live is
+  absorbed by the deterministic job id; a finished job of an earlier entry is removed before adding, so the
+  manual retry is never swallowed. A job that runs again after the invoice left the ready category calls
+  nothing and writes nothing.
+- **Confirmed send**: in ONE transaction the worker writes the acknowledgement in `externalId`, writes a
+  `SENT_TO_ERP` trace row and moves the invoice to `SENT_TO_SAP` (category `SENT`: locked against edition).
+  After the commit it emits `businessPartnerPortal.purchaseInvoiceHeader.sentToErp` with
+  `{ invoiceId, legalEntityId, externalId }`, the extension point of archiving.
+- **Failures**: a transport failure (network, timeout, rejected token, HTTP 401 or 5xx) is retried inside the
+  job with exponential backoff (`BPP_PURCHASE_INVOICE_SEND_MAX_ATTEMPTS`, default 5, and
+  `BPP_PURCHASE_INVOICE_SEND_BACKOFF_MS`, default 2000). A rejection (a BTP `E` message, a 200 without an
+  id, any other 4xx, or an invoice without `supplierInvoiceNumber` or `invoiceDate`) is never retried.
+  A rejection or the last failed attempt writes a `SEND_FAILED` trace row (kind, HTTP status, BTP messages,
+  error name and message; never headers or credentials) and moves the invoice to `SEND_ERROR`, only while
+  it is still ready; entering `SEND_ERROR` sends the `SAP_SEND_ERROR` notice. A failed enqueue is traced
+  with kind `ENQUEUE` and also ends in `SEND_ERROR`.
+- **Retry**: only the manual transition `SEND_ERROR` to `READY_TO_SEND`, whose re-entry enqueues a new job.
+  There is no periodic sweep: the seeded automatic edge `SEND_ERROR` to `READY_TO_SEND` stays unused.
+- **`externalId` is the acknowledgement of the adapter**: for ACME it is the BTP id, which BTP keys on
+  `reference` + supplier + year. Two portal invoices with the same key (a duplicate forced with "forzar
+  duplicada") overwrite each other in BTP and may share one `externalId`.
+- **BTP mapping** (owned by the adapter): the date is a UTC instant at midnight; a line is `H` when its net
+  amount is negative and `S` otherwise, with every amount in absolute value and `referenceInvoice` the
+  original supplier invoice number; taxes travel per line without `taxCode`, and a withholding travels as
+  one more entry with negative percentage and amount; `assignment` is the line custom value `locator`
+  (empty until T-169 defines it) and `pax` is empty.
+
 ### Purchase Invoice Review
 
 La pantalla `purchase-invoice-header/edit/:id` es donde una persona corrige una factura mal leida
@@ -527,7 +576,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
   index: index
 
 # En purchase-invoice-header, externalId tiene otro sentido: el identificador de acuse
-# que devuelve SAP al recibir la factura por la API de BTP (NULL hasta el envio).
+# que devuelve el adaptador de envio al confirmar el envio (NULL hasta el envio).
 ```
 
 Hay un unico SAP para toda la holding, por lo que no existe un codigo de sistema origen.
