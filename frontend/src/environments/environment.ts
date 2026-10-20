@@ -20,6 +20,7 @@ export const environment: Environment = {
     applicationCode: 'aurora',
   },
   appearance: {
+    brand: { name: 'Aurora', subtitle: 'Catalyst' },
     theme: 'theme-neutral',
     layout: '',
     themeSelector: true,
