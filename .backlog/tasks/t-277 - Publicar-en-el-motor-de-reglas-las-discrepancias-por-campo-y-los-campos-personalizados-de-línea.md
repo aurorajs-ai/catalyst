@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-20 11:51'
+updated_date: '2026-10-20 12:10'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -18,7 +18,6 @@ dependencies:
   - T-276
   - T-288
   - T-293
-  - T-298
 documentation:
   - >-
     .backlog/docs/doc-12 -
@@ -56,7 +55,6 @@ Files to touch:
 - [x] #5 La discrepancia de un campo solo cuenta en la primera evaluación después del paso 2; en las re-evaluaciones posteriores (guardado manual, transición manual IN_REVIEW → EXTRACTED) vale false (en línea, false en cada línea), y un reproceso con un paso 2 nuevo la vuelve a levantar, con tests
 - [x] #6 El detalle de una factura en IN_REVIEW muestra el botón «Aprobar y reprocesar», que ejecuta la transición manual IN_REVIEW → EXTRACTED; esa acción cuenta como revisión de todas las discrepancias
 - [x] #7 El código de un campo del motor (rules-engine-field.code) admite 128 caracteres, con su migración, y los códigos de los campos personalizados usan la clave tal cual (CF_<clave>, LINE_CF_<clave>, DISCREPANCY_CF_<clave>, DISCREPANCY_LINE_CF_<clave>), sin normalizarla
-- [ ] #8 Cuando T-298 esté en main, las discrepancias (cabecera y línea) y los campos personalizados BOOLEAN de cabecera y de línea se publican como BOOLEAN y desaparece YES_NO_OPTIONS; las reglas DISCREPANCY_<campo> EQUALS true dan el mismo resultado, con tests
 <!-- AC:END -->
 
 ## Definition of Done
@@ -127,5 +125,15 @@ Criterios #4 y #5 reescritos con el propietario el 2026-10-20: la discrepancia p
 created: 2026-10-20 11:50
 ---
 Alcance ampliado con el propietario el 2026-10-20: esta tarea depende ahora de T-298 (tipo BOOLEAN del motor) y hace su propia conversión a BOOLEAN (criterio #8). Antes de seguir, actualizar la rama desde main con T-298. Dos efectos del rebase: (1) T-298 deroga BR-BPP-PURCHASE-INVOICE-HEADER-025 (caso 23: BOOLEAN ya no se compara como TEXT), así que esta tarea deroga la sucesora que crea T-298, no la 025; (2) conflicto esperado en el registro de la cabecera (business-partner-portal-purchase-invoice-header-rules-engine.registration.ts y su spec), donde T-298 mapea BOOLEAN a BOOLEAN en customField.
+---
+
+created: 2026-10-20 12:09
+---
+Corrección del 2026-10-20: T-277 se fusionó (PR #486) antes de que llegara T-298, así que la conversión a BOOLEAN de las discrepancias y de los campos personalizados de línea vuelve a T-298. Se quita el criterio #8 y la dependencia de T-298 que se añadieron hoy.
+---
+
+created: 2026-10-20 12:10
+---
+2026-10-20: quitada la dependencia de T-298, que estaba invertida. T-298 (criterio #4) migra al tipo BOOLEAN las discrepancias que publica esta tarea, así que es T-298 quien necesita a T-277, no al revés. T-277 ya está fusionada (PR #486).
 ---
 <!-- COMMENTS:END -->
