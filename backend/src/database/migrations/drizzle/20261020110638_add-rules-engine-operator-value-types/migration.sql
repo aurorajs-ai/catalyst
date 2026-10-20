@@ -1,0 +1,1 @@
+ALTER TABLE "automation_rules_engine_operator" ADD COLUMN "value_types" varchar[] DEFAULT '{TEXT,NUMBER,OPTIONS,REFERENCE}'::varchar[] NOT NULL;

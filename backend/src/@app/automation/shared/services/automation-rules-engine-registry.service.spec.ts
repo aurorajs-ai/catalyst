@@ -15,6 +15,7 @@ const operator = (code = 'STARTS_WITH'): AutomationRulesEngineOperatorDeclaratio
   code,
   label: 'Starts with',
   valueKind: 'SINGLE',
+  valueTypes: ['TEXT'],
   evaluate: (fact, { value }) => (fact as string).startsWith(value as string),
 });
 

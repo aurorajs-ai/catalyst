@@ -27,6 +27,7 @@ export const automationRulesEngineOperatorFields: TypedDocumentNode<
     code
     label
     valueKind
+    valueTypes
     createdAt
     updatedAt
   }

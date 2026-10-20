@@ -34,7 +34,12 @@ export interface AutomationRulesEngineValidationCatalog {
   >;
   operators: ReadonlyMap<
     string,
-    { id: string; code: string; valueKind: AutomationRulesEngineValueKind }
+    {
+      id: string;
+      code: string;
+      valueKind: AutomationRulesEngineValueKind;
+      valueTypes: readonly AutomationRulesEngineValueType[];
+    }
   >;
   actionTypes: ReadonlyMap<
     string,
@@ -66,6 +71,7 @@ interface PendingOptionCheck {
 
 const isPresent = (value: unknown): boolean => value !== undefined && value !== null;
 
+/** @rule BR-AUTOMATION-RULES-ENGINE-022 */
 function validateColumn(
   column: DesiredColumn,
   catalog: AutomationRulesEngineValidationCatalog,
@@ -125,6 +131,15 @@ function validateColumn(
     throw unknownTarget('operator');
   }
 
+  // The column alone is the configuration error, so it is rejected whether or not a cell is filled.
+  if (!operator.valueTypes.includes(field.valueType)) {
+    throw automationStateMachineBadRequest(
+      'rulesEngineDefinitionOperatorTypeMismatch',
+      `The operator ${operator.code} of column ${column.id} does not accept a ${field.valueType} field`,
+      { columnId: column.id, operatorCode: operator.code, valueType: field.valueType },
+    );
+  }
+
   if (isPresent(column.actionTypeId)) {
     throw kindMismatch();
   }
@@ -139,7 +154,7 @@ function validateColumn(
   if (operator.valueKind === AUTOMATION_RULES_ENGINE_VALUE_KIND.NONE || !takesFreeValue) {
     throw automationStateMachineBadRequest(
       'rulesEngineDefinitionAllowedValuesForbidden',
-      `Column ${column.id} cannot declare allowed values: its operator takes no value or its field offers options`,
+      `Column ${column.id} cannot declare allowed values: its operator takes no value or its field takes no free value`,
       { columnId: column.id },
     );
   }
@@ -211,6 +226,7 @@ function validateConditionCell(
   }
 }
 
+/** @rule BR-AUTOMATION-RULES-ENGINE-022 */
 function validateConditionValue(
   value: string,
   column: DesiredColumn,
@@ -229,6 +245,15 @@ function validateConditionValue(
     throw automationStateMachineBadRequest(
       'rulesEngineDefinitionValueNotNumber',
       `The value "${value}" of column ${column.id} is not a number`,
+      { columnId: column.id, value },
+    );
+  }
+
+  // Exactly what `String(true)` produces: the evaluator compares the text form of the fact.
+  if (field.valueType === 'BOOLEAN' && value !== 'true' && value !== 'false') {
+    throw automationStateMachineBadRequest(
+      'rulesEngineDefinitionValueNotBoolean',
+      `The value "${value}" of column ${column.id} is not true or false`,
       { columnId: column.id, value },
     );
   }

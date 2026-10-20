@@ -17,13 +17,22 @@ export enum AutomationRulesEngineFieldValueTypeEnum {
     TEXT = "TEXT",
     NUMBER = "NUMBER",
     OPTIONS = "OPTIONS",
-    REFERENCE = "REFERENCE"
+    REFERENCE = "REFERENCE",
+    BOOLEAN = "BOOLEAN"
 }
 
 export enum AutomationRulesEngineOperatorValueKindEnum {
     NONE = "NONE",
     SINGLE = "SINGLE",
     LIST = "LIST"
+}
+
+export enum AutomationRulesEngineOperatorValueTypesEnum {
+    TEXT = "TEXT",
+    NUMBER = "NUMBER",
+    OPTIONS = "OPTIONS",
+    REFERENCE = "REFERENCE",
+    BOOLEAN = "BOOLEAN"
 }
 
 export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
@@ -4556,6 +4565,7 @@ export interface AutomationRulesEngineOperator {
     code: GraphQLString;
     label: GraphQLString;
     valueKind: AutomationRulesEngineOperatorValueKindEnum;
+    valueTypes: GraphQLString[];
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
