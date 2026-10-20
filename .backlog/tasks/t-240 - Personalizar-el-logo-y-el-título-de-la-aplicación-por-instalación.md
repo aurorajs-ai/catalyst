@@ -4,7 +4,7 @@ title: Personalizar el logo y el título de la aplicación por instalación
 status: In Progress
 assignee: []
 created_date: '2026-10-03 17:59'
-updated_date: '2026-10-20 20:11'
+updated_date: '2026-10-20 20:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -33,17 +33,41 @@ Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/la
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El environment declara appearance.brand con nombre, subtítulo opcional y logo opcional
-- [ ] #2 La cabecera de la barra lateral muestra el logo y los textos de appearance.brand; sin logo se mantiene el icono actual
-- [ ] #3 El título de la pestaña del navegador usa el nombre de appearance.brand
-- [ ] #4 El selector de paleta sigue controlado por appearance.themeSelector
-- [ ] #5 La pestaña del navegador usa el favicon de appearance.brand.favicon; sin favicon se mantiene favicon.ico
+- [x] #1 El environment declara appearance.brand con nombre, subtítulo opcional y logo opcional
+- [x] #2 La cabecera de la barra lateral muestra el logo y los textos de appearance.brand; sin logo se mantiene el icono actual
+- [x] #3 El título de la pestaña del navegador usa el nombre de appearance.brand
+- [x] #4 El selector de paleta sigue controlado por appearance.themeSelector
+- [x] #5 La pestaña del navegador usa el favicon de appearance.brand.favicon; sin favicon se mantiene favicon.ico
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 20:22
+---
+Evidencia de los criterios (rama task/T-240, commit 1e06a9a38):
+
+- #1: `frontend/src/environments/environment.type.ts:102-111` declara `appearance.brand { name; subtitle?; logo?; favicon? }`, obligatorio dentro de `appearance`; los cinco `environment*.ts` declaran `{ name: 'Aurora', subtitle: 'Catalyst' }`.
+- #2: `app-sidebar.ts:31-56`: logo con `NgOptimizedImage` y `alt=""` (axe `image-redundant-alt`); sin logo, la caja `lucideCommand` de antes; subtítulo solo si se declara. Tests en `app-sidebar.spec.ts` (bloque «brand header»).
+- #3: `app/apply-brand.ts` pone `Title.setTitle(brand.name)`; registrado con `provideAppInitializer` en `app.config.ts`. `index.html` pasa de «Frontend» a «Aurora» como valor previo al arranque.
+- #4: `site-header.ts:275` sin cambios (`appearance.themeSelector`).
+- #5: `apply-brand.ts` cambia el `href` de `link[rel=icon]` solo si hay `brand.favicon`; sin él queda `favicon.ico`. Tests en `apply-brand.spec.ts`.
+
+DoD: tests acotados 53/53 en verde; `tsc -p tsconfig.app.json` limpio; Prettier aplicado. `pnpm hr:lint-barrels` sale con 2 por violaciones HR-BARRELS-005 previas en `backend/` (business-partner-portal), ninguna en los ficheros de este cambio.
+
+Verificación: judgment-day (un juez) + `/code-review medium`; dos hallazgos verificados (alt redundante, `NgOptimizedImage`) corregidos y re-juzgados: APPROVED.
+---
+
+created: 2026-10-20 20:27
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/503 (rama task/T-240).
+---
+<!-- COMMENTS:END -->
