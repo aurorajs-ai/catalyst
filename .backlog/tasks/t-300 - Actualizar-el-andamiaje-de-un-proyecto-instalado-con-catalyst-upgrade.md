@@ -1,10 +1,10 @@
 ---
 id: T-300
 title: Actualizar el andamiaje de un proyecto instalado con catalyst upgrade
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 10:36'
-updated_date: '2026-10-20 12:04'
+updated_date: '2026-10-20 12:25'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -75,3 +75,12 @@ Verificación: conformidad con la spec, judgment-day (2 jueces + re-juicio, APPR
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #488
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-20 12:25
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
