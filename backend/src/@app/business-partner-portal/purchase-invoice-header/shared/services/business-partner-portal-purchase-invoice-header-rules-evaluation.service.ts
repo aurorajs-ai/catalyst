@@ -174,8 +174,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
       }
 
       // Last on purpose: a hanging or crashing mail must not skip the notice or the hold release.
-      for (const recipients of this.forwardedRecipients(result)) {
-        await this.pdfForwarder.main({ invoiceId, recipients, accountId });
+      for (const forward of this.forwardedPdfs(result)) {
+        await this.pdfForwarder.main({ invoiceId, ...forward, accountId });
       }
     }
 
@@ -246,14 +246,31 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
       .filter((deleted): deleted is BusinessPartnerPortalDeletedSupplierDocumentFile => !!deleted);
   }
 
-  /** The mailboxes of every `FORWARD_PDF` that succeeded, one list per action, in execution order. */
-  private forwardedRecipients(result: AutomationRulesEngineEvaluationResult): string[][] {
+  /**
+   * The mailboxes and the optional subject and body of every `FORWARD_PDF` that succeeded, one
+   * entry per action, in execution order.
+   */
+  private forwardedPdfs(
+    result: AutomationRulesEngineEvaluationResult,
+  ): { recipients: string[]; subject: string | null; body: string | null }[] {
+    // The output is untyped jsonb: anything that is not a string becomes null.
+    const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);
+
     return result.rules
       .flatMap((rule) => rule.actions)
       .filter(
         (action) => action.actionTypeCode === ACTION.FORWARD_PDF && action.status === 'succeeded',
       )
-      .map((action) => action.output?.recipients)
-      .filter((recipients): recipients is string[] => Array.isArray(recipients));
+      .flatMap((action) =>
+        Array.isArray(action.output?.recipients)
+          ? [
+              {
+                recipients: action.output.recipients as string[],
+                subject: text(action.output.subject),
+                body: text(action.output.body),
+              },
+            ]
+          : [],
+      );
   }
 }

@@ -404,8 +404,36 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       expect(pdfForwarder.main).toHaveBeenCalledWith({
         invoiceId: INVOICE_ID,
         recipients: ['a@x.test', 'b@x.test'],
+        subject: null,
+        body: null,
         accountId: null,
       });
+    });
+
+    it('passes the subject and body of each action to the forwarder, per action', async () => {
+      evaluatesTo(
+        {
+          ...forwardAction(['a@x.test']),
+          output: { recipients: ['a@x.test'], subject: 'S1', body: 'B1' },
+        },
+        {
+          ...forwardAction(['b@x.test']),
+          output: { recipients: ['b@x.test'], subject: null, body: null },
+        },
+      );
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(
+        pdfForwarder.main.mock.calls.map(([input]) => [
+          input.recipients,
+          input.subject,
+          input.body,
+        ]),
+      ).toEqual([
+        [['a@x.test'], 'S1', 'B1'],
+        [['b@x.test'], null, null],
+      ]);
     });
 
     it('passes the account of the handler meta to the forwarder, null when the system acted', async () => {
