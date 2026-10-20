@@ -17,7 +17,7 @@
 
 - [x] 4.1 In `/Users/carlos/Projects/aurora/aurora-json-schema`, branch `task/T-297` from `main`: add the negative fixture (`negative_test/aurora-2.0/`, `onDelete: delete`) and a positive fixture (`test/aurora-2.0/`, both keys) with the schema pragma line. Verify: the negative fixture is currently rejected for the wrong reason (unknown key), the positive one fails.
 - [x] 4.2 Add `onDelete` and `onUpdate` to `relationshipDefinition` in `aurora-2.0.json` beside `avoidConstraint` (string enum of the five values, description per the `backend-module-generator` delta). Do not run Prettier over the file. Verify: `npm test` in that repo exits 0, the positive fixture validates and the negative one fails on the enum.
-- [ ] 4.3 Open the PR to `main` of `aurora-json-schema` (Spanish title and body, conventional commit, references T-297). Verify: `GITHUB_TOKEN= gh pr view` in that repo shows it open.
+- [x] 4.3 Open the PR to `main` of `aurora-json-schema` (Spanish title and body, conventional commit, references T-297). Verify: `GITHUB_TOKEN= gh pr view` in that repo shows it open.
 
 ## 5. Backend e2e first (D9)
 
@@ -50,6 +50,6 @@
 
 - [x] 9.1 Prettier and barrels lint on the diff (Backlog DoD #2): Prettier check on the touched files of `backend/` and `packages/cli/` only (`cliter/` and `scripts/` are outside the Prettier workspaces), `pnpm hr:lint-barrels`, `pnpm back:lint`. Verify: all exit 0, or any failure is shown to fail identically on `main`.
 - [x] 9.2 Tick each T-297 acceptance criterion with its evidence BEFORE the PR (`backlog task edit T-297 --check-ac <n>`): #1 (2.2, 4.2), #2 (2.1, 2.2), #3 (2.1), #4 (6.2), #5 (6.1, 6.4, 6.5), #6 (5.1, 6.6), #7 (7.1, 7.4). Verify: `backlog task view T-297 --plain` shows every criterion checked.
-- [ ] 9.3 Open the PR to `main` from `task/T-297`: Spanish title and body, conventional commits, no AI attribution, referencing T-297, this change and the `aurora-json-schema` PR of 4.3. Verify: `GITHUB_TOKEN= gh pr view` shows it open against `main`.
-- [ ] 9.4 `/opsx:archive` the change. Verify: the change directory moves to `openspec/changes/archive/` and the main specs are synced.
-- [ ] 9.5 `/business-rules:promote` for the archived change: derogate BR-IAM-ROLE-003 and write its successor from the merged (post-T-296) text — same cases, the unknown-id rejection justified as returning the domain error before the FK, the leftover-rows assumption narrowed to `iam_role_account` — then replace every `@rule BR-IAM-ROLE-003` citation with the successor id. Verify: `pnpm br:generate` and `pnpm br:validate` exit 0 and `grep -rn "@rule BR-IAM-ROLE-003" backend/src` returns nothing.
+- [x] 9.3 Open the PR to `main` from `task/T-297`: Spanish title and body, conventional commits, no AI attribution, referencing T-297, this change and the `aurora-json-schema` PR of 4.3. Verify: `GITHUB_TOKEN= gh pr view` shows it open against `main`.
+- [x] 9.4 `/opsx:archive` the change. Verify: the change directory moves to `openspec/changes/archive/` and the main specs are synced.
+- [x] 9.5 `/business-rules:promote` for the archived change: derogate BR-IAM-ROLE-003 and write its successor from the merged (post-T-296) text — same cases, the unknown-id rejection justified as returning the domain error before the FK, the leftover-rows assumption narrowed to `iam_role_account` — then replace every `@rule BR-IAM-ROLE-003` citation with the successor id. Verify: `pnpm br:generate` and `pnpm br:validate` exit 0 and `grep -rn "@rule BR-IAM-ROLE-003" backend/src` returns nothing.

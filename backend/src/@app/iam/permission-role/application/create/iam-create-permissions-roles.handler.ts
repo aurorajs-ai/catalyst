@@ -20,7 +20,7 @@ export class IamCreatePermissionsRolesHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ROLE-003 — every row inserted here grants its permission to the role, so a
+   * @rule BR-IAM-ROLE-004 — every row inserted here grants its permission to the role, so a
    * caller without `iam.sudo` may only grant permissions it holds itself.
    */
   @EmitEvent('iam.permissionRole.created', { returnInputPayload: true })

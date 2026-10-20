@@ -22,7 +22,7 @@ export class IamCreateRoleHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ROLE-003
+   * @rule BR-IAM-ROLE-004
    */
   @EmitEvent('iam.role.created')
   @ApplySchema({ schema: IamRoleFieldSchema, operation: 'create' })
