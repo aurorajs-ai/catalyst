@@ -13,10 +13,10 @@ TDD is active: every red task runs its spec and sees it fail before the green ta
 
 ## 2. Codes and discrepancy facts (pure functions)
 
-- [ ] 2.1 RED: write `PIH/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.spec.ts` covering the six code families of design D2, `UPPER_SNAKE` over every code of `BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_FIXED_SEED` (`supplierInvoiceNumber` → `DISCREPANCY_SUPPLIER_INVOICE_NUMBER`, `quantity` → `DISCREPANCY_LINE_QUANTITY`, `supplierAddressLine1` → `DISCREPANCY_SUPPLIER_ADDRESS_LINE1`) and keys kept verbatim (`Locator` and `locator` give two codes); run it and see it fail.
-- [ ] 2.2 GREEN: implement `PIH/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.ts` and export it from `PIH/functions/index.ts`; verify 2.1 passes.
-- [ ] 2.3 RED: write `PIH/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.spec.ts`: scalar `true` only for a discrepant read of the same scope, origin and code, `null` otherwise and for `null` reads; line list ordered by `positionNumber` with `true`/`null` per position, `[]` for `null` reads and for a field step 2 did not read; a CUSTOM read never answers for the FIXED field of the same code; see it fail.
-- [ ] 2.4 GREEN: implement `PIH/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.ts` (cite `@rule BR-BPP-PURCHASE-INVOICE-HEADER-027`), export it from the barrel; verify 2.3 passes.
+- [x] 2.1 RED: write `PIH/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.spec.ts` covering the six code families of design D2, `UPPER_SNAKE` over every code of `BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_FIXED_SEED` (`supplierInvoiceNumber` → `DISCREPANCY_SUPPLIER_INVOICE_NUMBER`, `quantity` → `DISCREPANCY_LINE_QUANTITY`, `supplierAddressLine1` → `DISCREPANCY_SUPPLIER_ADDRESS_LINE1`) and keys kept verbatim (`Locator` and `locator` give two codes); run it and see it fail.
+- [x] 2.2 GREEN: implement `PIH/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.ts` and export it from `PIH/functions/index.ts`; verify 2.1 passes.
+- [x] 2.3 RED: write `PIH/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.spec.ts`: scalar `true` only for a discrepant read of the same scope, origin and code, `null` otherwise and for `null` reads; line list ordered by `positionNumber` with `true`/`null` per position, `[]` for `null` reads and for a field step 2 did not read; a CUSTOM read never answers for the FIXED field of the same code; see it fail.
+- [x] 2.4 GREEN: implement `PIH/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.ts` (cite `@rule BR-BPP-PURCHASE-INVOICE-HEADER-027`), export it from the barrel; verify 2.3 passes.
 
 ## 3. Dictionary-derived fields of the business table
 
