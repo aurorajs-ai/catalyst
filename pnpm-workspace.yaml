@@ -43,6 +43,7 @@ allowBuilds:
   "@parcel/watcher": true
   "@scarf/scarf": false
   bcrypt: true
+  cpu-features: false
   esbuild: true
   highlight.js: true
   less: true
@@ -50,6 +51,7 @@ allowBuilds:
   msgpackr-extract: true
   nx: true
   sharp: true
+  ssh2: false
   unrs-resolver: true
   yarn: true
 minimumReleaseAgeExclude:
