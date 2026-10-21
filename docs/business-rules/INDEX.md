@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-21T08:51:08.750Z`
-- Reglas totales: **267**
-  - Activas: 202
+- Generado: `2026-10-21T10:00:43.200Z`
+- Reglas totales: **268**
+  - Activas: 203
   - Derogadas: 65
   - Propuestas: 0
 - Archivos: 36
@@ -163,6 +163,7 @@
 | `BR-IAM-ACCOUNT-015` | `dTenants` se recalcula desde la membresía directa y la jerarquía viva, y su ampliación está acotada al alcance EXPANDIDO del llamante | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-21 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ACCOUNT-016` | Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-21 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ACCOUNT-017` | Al actualizar una cuenta, el llamante solo necesita los permisos de los roles que AÑADE | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-21 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-018` | Una cuenta con `SUDO` solo la modifica o borra por id un llamante con `SUDO` | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-21 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ROLE-001` | Precedencia de la ruta de aterrizaje al materializar la sesión | iam | role, permission, account | `active` | `informational` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role, permission, account | `active` | `informational` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-003` | Nadie concede un permiso que no tiene al escribir roles o permisos | iam | role, permission, account | `derogated` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
