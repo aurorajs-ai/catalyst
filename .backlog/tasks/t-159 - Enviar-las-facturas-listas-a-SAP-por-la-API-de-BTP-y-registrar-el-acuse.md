@@ -1,10 +1,10 @@
 ---
 id: T-159
 title: Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-20 23:26'
+updated_date: '2026-10-21 07:00'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -106,5 +106,10 @@ PR mergeado: tarea completada.
 created: 2026-10-20 23:26
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-159 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+---
+
+created: 2026-10-21 07:00
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
