@@ -4,7 +4,7 @@ title: Archivar en el SFTP de cada sociedad las facturas enviadas a SAP
 status: In Progress
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-21 08:00'
+updated_date: '2026-10-21 08:40'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -30,18 +30,30 @@ ordinal: 46001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el PRD IAG7 (F15) archiva cada factura en el SFTP de su sociedad tras la confirmación del envío a SAP, con la estructura año, mes, proveedor, sociedad y un nivel opcional por forma de pago. Es código de cliente, sin puerto de archivado (YAGNI). La frase del PRD sobre liberar la base de datos operativa queda fuera de alcance: el archivado copia, no borra.
+Problema: el PRD IAG7 (F15) archiva cada factura en el SFTP de su sociedad tras la confirmación del envío a SAP, con la estructura año, mes, proveedor, sociedad y un nivel opcional por forma de pago. La frase del PRD sobre liberar la base de datos operativa queda fuera de alcance: el archivado copia, no borra.
 Evidencia: PRD IAG7 F15; ningún cliente SFTP existe en el repositorio.
 Decisión del propietario (2026-09-21): la configuración SFTP de cada sociedad (host, puerto, ruta base, usuario y contraseña) son campos personalizados de legal-entity, no secretos key-value ni columnas de legal_entity. Así aparecen en la ficha estándar sin editar pantallas. La contraseña usa el tipo ENCRYPTED de T-179.
-Hecho cuando: un manejador de @app/iag7 escucha envío confirmado, sube el fichero a su ruta y mueve la factura al estado de categoría archivado.
+Decisión del propietario (2026-10-21): el archivado es un flujo del portal con un puerto de archivado, igual que el envío de T-159 (revierte la decisión anterior «sin puerto de archivado»). Medido: el flujo de envío vive en @app/business-partner-portal, y un manejador en @app/iag7 necesitaba unos cuatro puertos hacia el portal y una pantalla propia para la prueba de conexión. El portal escucha su evento de envío confirmado, encola un job de BullMQ, lee el fichero del supplier-document, llama al puerto BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER, mueve la factura a ARCHIVED, traza y avisa. El adaptador vacío del producto declara el archivado desactivado: no encola nada, la factura se queda en SENT_TO_SAP y la ficha de la sociedad no muestra la prueba de conexión. El adaptador SFTP vive en @bridges/iag7, calcula la ruta y lee los campos personalizados.
+Decisión del propietario (2026-10-21): la ruta usa códigos de SAP: proveedor = externalId del business partner, sociedad = externalId de la sociedad, forma de pago = code de la forma de pago (sin nivel si falta).
+Decisión del propietario (2026-10-21): iag7 siembra el grupo y las definiciones con un puerto nuevo TOOLS_CUSTOM_FIELD_SEEDER, hermano de TOOLS_KEY_VALUE_SEEDER, con ids literales y puerta por grupo: si el grupo existe, no escribe nada.
+Hecho cuando: con el adaptador SFTP enlazado, una factura con envío confirmado se sube a su ruta en el SFTP de su sociedad y pasa al estado de categoría archivado; con el adaptador vacío, nada cambia.
 
-Va supervisada: añade una dependencia de SFTP a backend/package.json.
+Va supervisada: añade una dependencia de SFTP (ssh2-sftp-client) a backend/package.json.
 
 Test command: pnpm --filter aurora-back test iag7
 
 Files to touch:
 - backend/src/@app/iag7/
+- backend/src/@bridges/iag7/
+- backend/src/@app/business-partner-portal/
+- backend/src/@bridges/business-partner-portal/
+- backend/src/@api/business-partner-portal/
+- backend/src/@app/tools/
+- backend/src/@bridges/tools/
+- backend/src/@config/
 - cliter/business-partner-portal/legal-entity.aurora.yaml
+- cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+- frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -63,3 +75,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-21 08:39
+---
+2026-10-21 — Decisiones del propietario al arrancar la tarea: (1) puerto de archivado del portal con adaptador vacío que desactiva el archivado, en lugar de un manejador en @app/iag7; (2) ruta con códigos de SAP; (3) puerto TOOLS_CUSTOM_FIELD_SEEDER para sembrar el grupo SFTP. Descripción y ficheros a tocar actualizados.
+---
+<!-- COMMENTS:END -->

@@ -3,9 +3,10 @@ id: T-304
 title: >-
   La actualización de una cuenta solo exige los permisos de los roles que se
   añaden
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-21 08:07'
+updated_date: '2026-10-21 08:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
