@@ -25,7 +25,12 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLandmark, lucideMailCheck, lucideTriangleAlert } from '@ng-icons/lucide';
+import {
+  lucideArchive,
+  lucideLandmark,
+  lucideMailCheck,
+  lucideTriangleAlert,
+} from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -51,10 +56,23 @@ import {
   insertMutation as businessPartnerLegalEntityInsertMutation,
 } from '../../business-partner-legal-entity/data-access';
 import { LegalEntityExtractionFieldListComponent } from '../../legal-entity-extraction-field/features';
-import { mutateTestMailboxConnectionLegalEntity } from '../data-access/legal-entity-actions.fetcher';
+import {
+  mutateTestArchiveConnectionLegalEntity,
+  mutateTestMailboxConnectionLegalEntity,
+  queryArchivingStatusLegalEntity,
+} from '../data-access/legal-entity-actions.fetcher';
 import { LEGAL_ENTITY_DETAIL_CONFIG } from '../data-access/legal-entity.detail-config';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../data-access/legal-entity.list-config';
 import { LegalEntityFormComponent } from './legal-entity-form.component';
+
+// Error codes of the archive connection test that have a translated reason.
+const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
+  'ARCHIVING_DISABLED',
+  'CONFIGURATION_INCOMPLETE',
+  'INVALID_CREDENTIALS',
+  'CONNECTION_FAILED',
+  'UPLOAD_FAILED',
+];
 
 @Component({
   imports: [
@@ -74,6 +92,7 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
     provideIcons({
       lucideLandmark,
       /* #region customizations */
+      lucideArchive,
       lucideMailCheck,
       lucideTriangleAlert,
       /* #endregion customizations */
@@ -119,6 +138,27 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
               }
               {{ t('business-partner-portal.legal-entity.TestMailboxConnection') }}
             </button>
+            <!-- Hidden when the installation binds the empty archive adapter. -->
+            @if (archivingEnabled()) {
+              <button
+                type="button"
+                [disabled]="form.signalForm().dirty() || testingArchiveConnection()"
+                hlmBtn
+                variant="outline"
+                size="sm"
+                (click)="onTestArchiveConnection()"
+              >
+                @if (testingArchiveConnection()) {
+                  <hlm-spinner class="text-sm" />
+                } @else {
+                  <ng-icon
+                    name="lucideArchive"
+                    class="text-[1em]"
+                  />
+                }
+                {{ t('business-partner-portal.legal-entity.TestArchiveConnection') }}
+              </button>
+            }
           }
           <!-- #endregion customizations -->
           <button
@@ -379,6 +419,8 @@ export default class LegalEntityDetailComponent {
     () => this.mode() === 'edit' && this.shell.initial()?.isConfigurationComplete === false,
   );
   protected readonly testingMailboxConnection = signal(false);
+  protected readonly testingArchiveConnection = signal(false);
+  protected readonly archivingEnabled = signal(false);
   /* #endregion customizations */
 
   // breadcrumb
@@ -406,6 +448,9 @@ export default class LegalEntityDetailComponent {
     this.administrativeAreaLevel2Options.set(data?.administrativeAreaLevel2Options ?? []);
     this.administrativeAreaLevel3Options.set(data?.administrativeAreaLevel3Options ?? []);
     void this.businessPartnerPivot.init();
+    /* #region customizations */
+    this.loadArchivingStatus();
+    /* #endregion customizations */
   }
 
   async onSave(value: BusinessPartnerPortalLegalEntity): Promise<void> {
@@ -465,6 +510,55 @@ export default class LegalEntityDetailComponent {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.testingMailboxConnection.set(false);
+    }
+  }
+
+  // Reads once whether the installation archives invoices; a failed read hides the archive button.
+  private loadArchivingStatus(): void {
+    if (this.mode() !== 'edit') return;
+    runInInjectionContext(this.injector, () => queryArchivingStatusLegalEntity()).subscribe({
+      next: (status) => this.archivingEnabled.set(status?.isEnabled === true),
+      error: () => this.archivingEnabled.set(false),
+    });
+  }
+
+  // Tests the saved archive configuration. There is no completeness flag to refresh afterwards.
+  protected async onTestArchiveConnection(): Promise<void> {
+    const id = this.parentId();
+    if (!id) return;
+
+    this.testingArchiveConnection.set(true);
+    try {
+      const result = await lastValueFrom(
+        runInInjectionContext(this.injector, () => mutateTestArchiveConnectionLegalEntity(id)),
+      );
+
+      if (result?.success) {
+        toast.success(
+          this.transloco.translate(
+            'business-partner-portal.legal-entity.TestArchiveConnectionSuccess',
+          ),
+        );
+      } else if (result) {
+        const reasonKey = `business-partner-portal.legal-entity.ArchiveConnectionError.${result.errorCode}`;
+        const known = ARCHIVE_CONNECTION_ERROR_CODES.includes(result.errorCode ?? '');
+        toast.error(
+          this.transloco.translate(
+            'business-partner-portal.legal-entity.TestArchiveConnectionFailed',
+            {
+              reason: this.transloco.translate(
+                known
+                  ? reasonKey
+                  : 'business-partner-portal.legal-entity.ArchiveConnectionError.UNKNOWN',
+              ),
+            },
+          ),
+        );
+      }
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.testingArchiveConnection.set(false);
     }
   }
   /* #endregion customizations */
