@@ -4,7 +4,7 @@ title: El selector de tenants del formulario de cuentas busca en el servidor
 status: To Do
 assignee: []
 created_date: '2026-10-21 09:49'
-updated_date: '2026-10-21 09:49'
+updated_date: '2026-10-21 16:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -51,3 +51,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-21 (decisión del propietario en la sesión de T-306): el selector asíncrono de tenants pagina de 10 en 10 al llegar al final del scroll. Es el valor por defecto de useAsyncSearchList (DEFAULT_PAGE_SIZE = 10); no pasar pageSize.
+<!-- SECTION:NOTES:END -->
