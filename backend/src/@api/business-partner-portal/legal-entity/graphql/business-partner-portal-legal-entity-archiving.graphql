@@ -12,7 +12,7 @@ type BusinessPartnerPortalTestArchiveConnectionResult {
   """
   success: GraphQLBoolean!
   """
-  Why the test failed. One of the archive port error codes (CONFIGURATION_INCOMPLETE, INVALID_CREDENTIALS, CONNECTION_FAILED, UPLOAD_FAILED), or ARCHIVING_DISABLED when the installation archives nothing. NULL on success.
+  Why the test failed. One of the archive port error codes (CONFIGURATION_INCOMPLETE, INVALID_CREDENTIALS, HOST_KEY_MISMATCH, CONNECTION_FAILED, UPLOAD_FAILED), or ARCHIVING_DISABLED when the installation archives nothing. NULL on success.
   """
   errorCode: GraphQLString
 }

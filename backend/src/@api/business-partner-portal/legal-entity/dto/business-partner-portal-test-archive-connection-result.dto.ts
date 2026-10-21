@@ -16,7 +16,7 @@ export class BusinessPartnerPortalTestArchiveConnectionResultDto {
     required: false,
     nullable: true,
     description:
-      'Why the test failed: an archive port error code (CONFIGURATION_INCOMPLETE, INVALID_CREDENTIALS, CONNECTION_FAILED, UPLOAD_FAILED) or ARCHIVING_DISABLED. Absent on success.',
+      'Why the test failed: an archive port error code (CONFIGURATION_INCOMPLETE, INVALID_CREDENTIALS, HOST_KEY_MISMATCH, CONNECTION_FAILED, UPLOAD_FAILED) or ARCHIVING_DISABLED. Absent on success.',
   })
   errorCode?: string;
 }

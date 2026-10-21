@@ -1,6 +1,8 @@
 export const IAG7_SFTP_CLIENT_ERROR_KIND = {
   /** The server refused the stored credentials: a retry repeats the answer. */
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  /** The server presented a key that does not match the configured fingerprint: a retry repeats the answer. */
+  HOST_KEY_MISMATCH: 'HOST_KEY_MISMATCH',
   /** The server could not be reached or the handshake failed: the same call may succeed later. */
   CONNECTION_FAILED: 'CONNECTION_FAILED',
   /** The connection worked but the folder or the file could not be written: may succeed later. */
@@ -25,6 +27,9 @@ export class Iag7SftpClientError extends Error {
   }
 
   get isRetryable(): boolean {
-    return this.kind !== IAG7_SFTP_CLIENT_ERROR_KIND.INVALID_CREDENTIALS;
+    return (
+      this.kind !== IAG7_SFTP_CLIENT_ERROR_KIND.INVALID_CREDENTIALS &&
+      this.kind !== IAG7_SFTP_CLIENT_ERROR_KIND.HOST_KEY_MISMATCH
+    );
   }
 }

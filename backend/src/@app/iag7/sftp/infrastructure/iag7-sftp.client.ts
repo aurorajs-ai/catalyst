@@ -1,7 +1,8 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import SftpClient from 'ssh2-sftp-client';
+import { iag7NormalizeArchiveBasePath } from '../shared/functions/index.js';
 import type { Iag7SftpConfig } from '../shared/types/index.js';
 import { IAG7_SFTP_CLIENT_ERROR_KIND, Iag7SftpClientError } from './iag7-sftp-client.error.js';
 
@@ -12,12 +13,18 @@ const CONNECTION_TIMEOUT_MS = 20_000;
 // rewraps the error and keeps only the message.
 const AUTHENTICATION_FAILURE = /authentication (methods )?failed|authentication failure/i;
 
+// A silent connection that the network drops (a firewall idle timeout) fails the attempt after about
+// `interval * count` ms instead of hanging the job.
+const KEEPALIVE_INTERVAL_MS = 10_000;
+const KEEPALIVE_COUNT_MAX = 3;
+
+const PROBE_FILE_PREFIX = '.aurora-archive-probe-';
+
 const MESSAGE = {
   INVALID_CREDENTIALS: 'The SFTP server refused the stored credentials',
   CONNECTION_FAILED: 'The SFTP server could not be reached',
   UPLOAD_FAILED: 'The SFTP server did not accept the file',
   HOST_KEY_MISMATCH: 'The host key of the SFTP server does not match the configured fingerprint',
-  BASE_FOLDER: 'The base folder of the SFTP archive does not exist or is not a folder',
 } as const;
 
 /**
@@ -30,7 +37,7 @@ const MESSAGE = {
  * connecting is `CONNECTION_FAILED` and while writing `UPLOAD_FAILED` (a later attempt can succeed).
  *
  * The server key is always verified against the configured fingerprint, before the login sends the
- * password. A key that does not match is reported as `INVALID_CREDENTIALS` (a configuration error:
+ * password. A key that does not match is reported as `HOST_KEY_MISMATCH` (a configuration error:
  * a retry would meet the same key), never as a network failure.
  */
 @Injectable()
@@ -60,19 +67,32 @@ export class Iag7SftpClient {
     });
   }
 
-  /** Connects, authenticates and checks that the base folder (the home of the user when empty) is a folder. */
+  /**
+   * Connects, authenticates and proves that the archive can be written: it creates the same normalized
+   * base folder the upload uses (the home of the user when empty), stores a tiny probe file in it and
+   * deletes the probe. Only the probe is ever deleted; an invoice never is.
+   */
   async testConnection(config: Iag7SftpConfig): Promise<void> {
     await this.withConnection(config, async (sftp) => {
-      const kind = await sftp
-        .exists(config.basePath === '' ? '.' : config.basePath)
-        .catch(() => false);
+      const base = iag7NormalizeArchiveBasePath(config.basePath);
+      const probe = `${PROBE_FILE_PREFIX}${randomBytes(8).toString('hex')}`;
+      const probePath = base === '' ? probe : `${base.endsWith('/') ? base : `${base}/`}${probe}`;
 
-      if (kind !== 'd') {
+      try {
+        if (base !== '') {
+          await sftp.mkdir(base, true);
+        }
+
+        await sftp.put(Buffer.from('aurora archive connection test'), probePath);
+      } catch {
         throw new Iag7SftpClientError(
-          MESSAGE.BASE_FOLDER,
+          MESSAGE.UPLOAD_FAILED,
           IAG7_SFTP_CLIENT_ERROR_KIND.UPLOAD_FAILED,
         );
       }
+
+      // The probe is stored: a probe that cannot be deleted does not make the archive unusable.
+      await sftp.delete(probePath).catch(() => undefined);
     });
   }
 
@@ -91,6 +111,8 @@ export class Iag7SftpClient {
           username,
           password,
           readyTimeout: CONNECTION_TIMEOUT_MS,
+          keepaliveInterval: KEEPALIVE_INTERVAL_MS,
+          keepaliveCountMax: KEEPALIVE_COUNT_MAX,
           // Without `hostHash`, ssh2 hands over the raw key. Returning false aborts the handshake
           // before authentication, so the password never reaches an unverified server.
           hostVerifier: (hostKey: Buffer): boolean => {
@@ -104,7 +126,7 @@ export class Iag7SftpClient {
         throw hostKeyRejected
           ? new Iag7SftpClientError(
               MESSAGE.HOST_KEY_MISMATCH,
-              IAG7_SFTP_CLIENT_ERROR_KIND.INVALID_CREDENTIALS,
+              IAG7_SFTP_CLIENT_ERROR_KIND.HOST_KEY_MISMATCH,
             )
           : this.connectionFailure(error);
       }

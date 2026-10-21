@@ -202,6 +202,7 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
     describe('a failure of the SFTP client', () => {
       it.each([
         [IAG7_SFTP_CLIENT_ERROR_KIND.INVALID_CREDENTIALS, CODE.INVALID_CREDENTIALS, true],
+        [IAG7_SFTP_CLIENT_ERROR_KIND.HOST_KEY_MISMATCH, CODE.HOST_KEY_MISMATCH, true],
         [IAG7_SFTP_CLIENT_ERROR_KIND.CONNECTION_FAILED, CODE.CONNECTION_FAILED, false],
         [IAG7_SFTP_CLIENT_ERROR_KIND.UPLOAD_FAILED, CODE.UPLOAD_FAILED, false],
       ])('%s becomes %s (configuration error: %s)', async (kind, code, isConfigurationError) => {
@@ -270,6 +271,7 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
 
     it.each([
       [IAG7_SFTP_CLIENT_ERROR_KIND.INVALID_CREDENTIALS, 'INVALID_CREDENTIALS'],
+      [IAG7_SFTP_CLIENT_ERROR_KIND.HOST_KEY_MISMATCH, 'HOST_KEY_MISMATCH'],
       [IAG7_SFTP_CLIENT_ERROR_KIND.CONNECTION_FAILED, 'CONNECTION_FAILED'],
       [IAG7_SFTP_CLIENT_ERROR_KIND.UPLOAD_FAILED, 'UPLOAD_FAILED'],
     ])(

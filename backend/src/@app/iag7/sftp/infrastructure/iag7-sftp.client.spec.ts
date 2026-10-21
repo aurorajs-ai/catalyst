@@ -8,6 +8,7 @@ const sftp = vi.hoisted(() => ({
   mkdir: vi.fn(),
   put: vi.fn(),
   exists: vi.fn(),
+  delete: vi.fn(),
   end: vi.fn(),
 }));
 
@@ -47,6 +48,9 @@ describe('Iag7SftpClient', () => {
       calls.push('put');
     });
     sftp.exists.mockResolvedValue('d');
+    sftp.delete.mockImplementation(async () => {
+      calls.push('delete');
+    });
     sftp.end.mockImplementation(async () => {
       calls.push('end');
     });
@@ -70,6 +74,8 @@ describe('Iag7SftpClient', () => {
         username: 'archiver',
         password: 'sftp-secret-plaintext',
         readyTimeout: 20_000,
+        keepaliveInterval: 10_000,
+        keepaliveCountMax: 3,
         hostVerifier: expect.any(Function),
       });
     });
@@ -218,7 +224,7 @@ describe('Iag7SftpClient', () => {
       ['upload', () => client.upload(config, '/a/f.pdf', content)],
       ['testConnection', () => client.testConnection(config)],
     ])(
-      '%s maps a rejected host key to INVALID_CREDENTIALS, whatever message ssh2 gives',
+      '%s maps a rejected host key to HOST_KEY_MISMATCH, whatever message ssh2 gives',
       async (_name, action) => {
         sftp.connect.mockImplementation(
           async (options: { hostVerifier: (key: Buffer) => boolean }) => {
@@ -229,7 +235,7 @@ describe('Iag7SftpClient', () => {
 
         const failure = await failureOf(action);
 
-        expect(failure.kind).toBe('INVALID_CREDENTIALS');
+        expect(failure.kind).toBe('HOST_KEY_MISMATCH');
         expect(failure.isRetryable).toBe(false);
         expect(sftp.mkdir).not.toHaveBeenCalled();
         expect(sftp.put).not.toHaveBeenCalled();
@@ -251,36 +257,71 @@ describe('Iag7SftpClient', () => {
   });
 
   describe('testConnection', () => {
-    it('connects, checks the base folder and closes', async () => {
+    const PROBE = /^\/archive\/\.aurora-archive-probe-[0-9a-f]+$/;
+
+    it('connects, creates the base folder, stores a probe file, deletes it and closes, in that order', async () => {
       await client.testConnection(config);
 
-      expect(sftp.exists).toHaveBeenCalledWith('/archive');
-      expect(calls).toEqual(['connect', 'end']);
-      expect(sftp.put).not.toHaveBeenCalled();
-      expect(sftp.mkdir).not.toHaveBeenCalled();
+      expect(sftp.mkdir).toHaveBeenCalledWith('/archive', true);
+      expect(sftp.put).toHaveBeenCalledTimes(1);
+      expect(sftp.put.mock.calls[0]![1]).toMatch(PROBE);
+      expect(sftp.delete).toHaveBeenCalledWith(sftp.put.mock.calls[0]![1]);
+      expect(calls).toEqual(['connect', 'mkdir', 'put', 'delete', 'end']);
     });
 
-    it('checks the home of the user when no base path is configured', async () => {
+    it('uses the same normalized base path as the upload', async () => {
+      await client.testConnection({ ...config, basePath: ' /data//archive/../archive/ ' });
+
+      expect(sftp.mkdir).toHaveBeenCalledWith('/data/archive/archive', true);
+      expect(sftp.put.mock.calls[0]![1]).toMatch(
+        /^\/data\/archive\/archive\/\.aurora-archive-probe-/,
+      );
+    });
+
+    it('probes relative to the home of the user when no base path is configured', async () => {
       await client.testConnection({ ...config, basePath: '' });
 
-      expect(sftp.exists).toHaveBeenCalledWith('.');
+      expect(sftp.mkdir).not.toHaveBeenCalled();
+      expect(sftp.put.mock.calls[0]![1]).toMatch(/^\.aurora-archive-probe-[0-9a-f]+$/);
     });
 
-    it('fails with UPLOAD_FAILED when the base folder does not exist', async () => {
-      sftp.exists.mockResolvedValue(false);
+    it('probes the root folder of an absolute root base path', async () => {
+      await client.testConnection({ ...config, basePath: '/' });
+
+      expect(sftp.put.mock.calls[0]![1]).toMatch(/^\/\.aurora-archive-probe-/);
+    });
+
+    it('writes a different probe name on every test', async () => {
+      await client.testConnection(config);
+      await client.testConnection(config);
+
+      expect(sftp.put.mock.calls[0]![1]).not.toBe(sftp.put.mock.calls[1]![1]);
+    });
+
+    it('fails with UPLOAD_FAILED, and closes, when the base folder cannot be created', async () => {
+      sftp.mkdir.mockRejectedValue(new Error('mkdir: permission denied'));
 
       const failure = await failureOf(() => client.testConnection(config));
 
       expect(failure.kind).toBe('UPLOAD_FAILED');
+      expect(sftp.put).not.toHaveBeenCalled();
       expect(sftp.end).toHaveBeenCalledTimes(1);
     });
 
-    it('fails with UPLOAD_FAILED when the base path is a file', async () => {
-      sftp.exists.mockResolvedValue('-');
+    it('fails with UPLOAD_FAILED when the probe file cannot be written', async () => {
+      sftp.put.mockRejectedValue(new Error('put: permission denied'));
 
       const failure = await failureOf(() => client.testConnection(config));
 
       expect(failure.kind).toBe('UPLOAD_FAILED');
+      expect(sftp.delete).not.toHaveBeenCalled();
+      expect(sftp.end).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not fail a test whose probe was stored but could not be deleted', async () => {
+      sftp.delete.mockRejectedValue(new Error('delete: permission denied'));
+
+      await expect(client.testConnection(config)).resolves.toBeUndefined();
     });
 
     it('maps an authentication failure to INVALID_CREDENTIALS', async () => {

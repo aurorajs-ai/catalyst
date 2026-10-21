@@ -8,6 +8,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveError', () => {
   it.each([
     [CODE.CONFIGURATION_INCOMPLETE, true, false],
     [CODE.INVALID_CREDENTIALS, true, false],
+    [CODE.HOST_KEY_MISMATCH, true, false],
     [CODE.CONNECTION_FAILED, false, true],
     [CODE.UPLOAD_FAILED, false, true],
   ] satisfies [BusinessPartnerPortalPurchaseInvoiceArchiveErrorCode, boolean, boolean][])(

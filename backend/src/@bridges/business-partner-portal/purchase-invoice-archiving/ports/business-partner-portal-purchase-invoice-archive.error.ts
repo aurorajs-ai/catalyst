@@ -1,8 +1,10 @@
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_ERROR_CODE = {
   /** The legal entity lacks (part of) its archive configuration. */
   CONFIGURATION_INCOMPLETE: 'CONFIGURATION_INCOMPLETE',
-  /** The archive refused the stored credentials or presented an untrusted key, or this server cannot decrypt them. */
+  /** The archive refused the stored credentials, or this server cannot decrypt them. */
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  /** The archive presented a key that does not match the saved fingerprint. */
+  HOST_KEY_MISMATCH: 'HOST_KEY_MISMATCH',
   /** The archive could not be reached; a later attempt can succeed. */
   CONNECTION_FAILED: 'CONNECTION_FAILED',
   /** The archive was reached but the file was not stored; a later attempt can succeed. */
@@ -36,7 +38,9 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveError extends Error {
     return (
       this.code ===
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_ERROR_CODE.CONFIGURATION_INCOMPLETE ||
-      this.code === BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_ERROR_CODE.INVALID_CREDENTIALS
+      this.code ===
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_ERROR_CODE.INVALID_CREDENTIALS ||
+      this.code === BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_ERROR_CODE.HOST_KEY_MISMATCH
     );
   }
 

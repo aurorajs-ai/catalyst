@@ -42,7 +42,7 @@ function sanitizeSegment(value: string): string {
  * (a base can never climb out of itself) and the rest is sanitized. It stays absolute when it starts
  * with `/`; an empty base yields no prefix at all.
  */
-function normalizeBasePath(basePath: string): string {
+export function iag7NormalizeArchiveBasePath(basePath: string): string {
   const trimmed = basePath.trim();
   const levels = trimmed
     .split('/')
@@ -86,7 +86,7 @@ export function iag7BuildArchiveRemotePath({
     ...(paymentMethod ? [sanitizeSegment(paymentMethod)] : []),
     sanitizeSegment(filename),
   ];
-  const base = normalizeBasePath(basePath);
+  const base = iag7NormalizeArchiveBasePath(basePath);
 
   if (base === '') return levels.join('/');
 
