@@ -1,4 +1,9 @@
-import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql.js';
+import {
+  IamAccount,
+  IamAccountTypeEnum,
+  IamRole,
+  IamUpdateAccountByIdInput,
+} from '@api/graphql.js';
 import {
   IamFindAccountByIdService,
   IamGetAccountsService,
@@ -20,6 +25,8 @@ const ACCOUNT_ID = 'a1111111-a111-4111-8111-111111111111';
 const CLIENT_OLD = 'c0000000-c000-4000-8000-000000000001';
 const CLIENT_NEW = 'c1111111-c111-4111-8111-111111111111';
 const ROLE_NEW = 'b1111111-b111-4111-8111-111111111111';
+const ROLE_KEPT = 'b2222222-b222-4222-8222-222222222222';
+const ROLE_GONE = 'b3333333-b333-4333-8333-333333333333';
 const USER_ID = 'e1111111-e111-4111-8111-111111111111';
 const COLLIDER_ID = 'f0000000-f000-4000-8000-000000000000';
 const CALLER_ID = 'd0000000-0000-4000-8000-000000000000';
@@ -44,6 +51,8 @@ const readonlyRejection = (field: string) => ({
     ]),
   },
 });
+
+const roleRef = (id: string): IamRole => ({ id }) as IamRole;
 
 const buildExisting = (overrides: Partial<IamAccount> = {}): IamAccount =>
   ({
@@ -140,7 +149,7 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(findByIdService.main).toHaveBeenCalledTimes(2); // fetch existing + final re-fetch
     const [, constraintArg] = findByIdService.main.mock.calls[0];
     expect(constraintArg).not.toHaveProperty('include');
-    expect(constraintArg.relations).toEqual({ user: true, tenants: true });
+    expect(constraintArg.relations).toEqual({ user: true, tenants: true, roles: true });
   });
 
   it('queries roles via the Aurora Query DSL — relations.permissions (not Sequelize include)', async () => {
@@ -301,6 +310,87 @@ describe('IamUpdateAccountByIdHandler', () => {
       response: { translation: 'iam.error.insufficientPermissions' },
     });
     expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  describe('role escalation guard judges only the roles being added', () => {
+    const nonSudoCaller = () => buildCaller({ dPermissions: { all: ['p1'] } });
+
+    it('allows a caller without SUDO to resend the current roles even if they hold none of their permissions', async () => {
+      findByIdService.main.mockResolvedValueOnce(buildExisting({ roles: [roleRef(ROLE_KEPT)] }));
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
+      ]);
+
+      await handler.main(
+        buildPayload({ email: 'renamed@example.com', roleIds: [ROLE_KEPT] }),
+        nonSudoCaller(),
+      );
+
+      const persisted = updateByIdService.main.mock.calls[0][0];
+      expect(persisted.dPermissions).toEqual({ all: ['forbidden'], [ROLE_KEPT]: ['forbidden'] });
+    });
+
+    it('allows a caller without SUDO to remove a role without holding the permissions of the kept or removed roles', async () => {
+      findByIdService.main.mockResolvedValueOnce(
+        buildExisting({ roles: [roleRef(ROLE_KEPT), roleRef(ROLE_GONE)] }),
+      );
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
+      ]);
+
+      await handler.main(buildPayload({ roleIds: [ROLE_KEPT] }), nonSudoCaller());
+
+      const persisted = updateByIdService.main.mock.calls[0][0];
+      expect(persisted.dPermissions).toEqual({ all: ['forbidden'], [ROLE_KEPT]: ['forbidden'] });
+    });
+
+    it('allows a caller without SUDO to add a role whose permissions they hold next to a kept role they do not', async () => {
+      findByIdService.main.mockResolvedValueOnce(buildExisting({ roles: [roleRef(ROLE_KEPT)] }));
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
+        { id: ROLE_NEW, permissions: [{ name: 'p1' }] },
+      ]);
+
+      await handler.main(buildPayload({ roleIds: [ROLE_KEPT, ROLE_NEW] }), nonSudoCaller());
+
+      const persisted = updateByIdService.main.mock.calls[0][0];
+      expect(persisted.dPermissions).toEqual({
+        all: ['forbidden', 'p1'],
+        [ROLE_KEPT]: ['forbidden'],
+        [ROLE_NEW]: ['p1'],
+      });
+    });
+
+    it('rejects a caller without SUDO adding a role with a permission they do not hold, even next to kept roles', async () => {
+      findByIdService.main.mockResolvedValueOnce(buildExisting({ roles: [roleRef(ROLE_KEPT)] }));
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_KEPT, permissions: [{ name: 'p1' }] },
+        { id: ROLE_NEW, permissions: [{ name: 'p1' }, { name: 'forbidden' }] },
+      ]);
+
+      await expect(
+        handler.main(buildPayload({ roleIds: [ROLE_KEPT, ROLE_NEW] }), nonSudoCaller()),
+      ).rejects.toMatchObject({
+        response: { translation: 'iam.error.insufficientPermissions' },
+      });
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('allows a SUDO caller to add a role with permissions they do not hold', async () => {
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_NEW, permissions: [{ name: 'forbidden' }] },
+      ]);
+
+      await handler.main(
+        buildPayload({ roleIds: [ROLE_NEW] }),
+        buildCaller({ dPermissions: { all: [IamPermissions.SUDO] } }),
+      );
+
+      expect(updateByIdService.main.mock.calls[0][0].dPermissions).toEqual({
+        all: ['forbidden'],
+        [ROLE_NEW]: ['forbidden'],
+      });
+    });
   });
 
   it('rejects when caller without SUDO assigns a tenant outside their dTenants', async () => {
