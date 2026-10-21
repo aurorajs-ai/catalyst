@@ -3,10 +3,10 @@ id: T-308
 title: >-
   Los campos de contexto del diccionario y de los perfiles de extracción
   explican qué escribir en cada uno
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-21 16:19'
-updated_date: '2026-10-21 18:17'
+updated_date: '2026-10-21 20:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,4 +67,24 @@ Evidencia de los criterios (commit 05c4fb6e6):
 - #3: en.json lleva los cuatro ContextHint con el texto del YAML.
 - #4: widget.hint en los 4 YAML; los formularios salen de catalyst generate front module --force; los form-embed se conciliaron a mano conservando la región AI customizations (efecto de precarga).
 - tsc -p tsconfig.app.json sin errores; pnpm --filter aurora-front test (extraction): 2 ficheros, 13 tests en verde.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #513
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-21 20:41
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
