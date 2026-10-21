@@ -3,10 +3,10 @@ id: T-250
 title: >-
   Declarar en el YAML una ayuda por campo y pintarla como tooltip en el
   formulario generado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 09:01'
-updated_date: '2026-10-20 23:08'
+updated_date: '2026-10-20 23:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -87,5 +87,10 @@ Evidencia de los criterios (cambio OpenSpec `add-field-hint-tooltip`, rama `task
 - **#4** 20 `widget.hint` en `cliter/sap-integration/sap-pull-source.aurora.yaml`; el formulario regenerado es salida pura del generador (sin `.origin`, hash del lock igual) con 20 tooltips. Las claves compartidas `WatermarkHint`/`CreationWatermarkHint` pasan a una por campo, con la traducción al español copiada.
 
 Puertas: conformidad con la spec 4/4; judgment-day con dos jueces APPROVED (2 hallazgos reales corregidos); `/code-review high` (2 aplicados, 6 descartados). Suite del CLI: 4873 tests pasan; packager 363/0.
+---
+
+created: 2026-10-20 23:26
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
