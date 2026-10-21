@@ -4,7 +4,7 @@ title: Archivar en el SFTP de cada sociedad las facturas enviadas a SAP
 status: In Progress
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-21 08:40'
+updated_date: '2026-10-21 09:49'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -75,6 +75,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-21 — Decisiones del propietario tras el juicio (ronda 1): (1) una prueba de conexión correcta vuelve a encolar las facturas de la sociedad en SENT_TO_SAP, y el backoff por defecto del archivado pasa a 60 s; (2) el aviso de configuración incompleta se envía una vez por sociedad y día (clave con caducidad en Redis, borrada por una prueba correcta); (3) la huella de la clave del servidor es obligatoria (sexto campo sftpHostKeyFingerprint). Aprobadas las 8 correcciones verificadas del juicio.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
