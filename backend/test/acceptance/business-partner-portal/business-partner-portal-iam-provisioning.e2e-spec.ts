@@ -1411,7 +1411,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('the IAM delete-account mutation refuses the managed account with 409, unchanged', async () => {
       const rejection = await deleteAccountByIdResolver
-        .main(contactResult.accountId as string, undefined, undefined, undefined)
+        .main(contactResult.accountId as string, iamAdminAccount, undefined, undefined, undefined)
         .catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ConflictException);
@@ -1481,6 +1481,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       const rejection = await deleteAccountByIdResolver
         .main(
           contactResult.accountId as string,
+          iamAdminAccount,
           AGGREGATION_BYPASS_CONSTRAINT,
           undefined,
           undefined,
