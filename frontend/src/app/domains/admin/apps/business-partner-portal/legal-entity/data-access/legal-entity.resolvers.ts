@@ -46,6 +46,7 @@ export const legalEntityListResolver: ResolveFn<{
         order: buildSortOrder([]),
         relations,
       },
+      constraint: { relations: { customFieldValues: true } },
     },
   );
   const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
@@ -119,9 +120,9 @@ export const legalEntityDetailResolver: ResolveFn<
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey } = LEGAL_ENTITY_DETAIL_CONFIG;
-  const item$ = queryFindById(queryObject, objectKey, id).pipe(
-    map((item) => (item ?? null) as BusinessPartnerPortalLegalEntity | null),
-  );
+  const item$ = queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: { customFieldValues: true } },
+  }).pipe(map((item) => (item ?? null) as BusinessPartnerPortalLegalEntity | null));
   const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
     query: { order: buildSortOrder([]) },
   }).pipe(map((rows) => rows as CommonCountry[]));
