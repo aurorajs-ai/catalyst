@@ -42,22 +42,13 @@ describe('the SFTP custom fields of the legal entity', () => {
   it('store the password ENCRYPTED, so it is ciphertext at rest and never returned by the API', () => {
     expect(byKey(IAG7_SFTP_CUSTOM_FIELD_KEY.PASSWORD)).toMatchObject({
       type: ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED,
-      required: true,
     });
   });
 
-  it('require host, user and password, and leave port and base path optional', () => {
-    const required = IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS.filter(({ required }) => required).map(
-      ({ key }) => key,
-    );
+  it('leave every setting optional, so a legal entity without an archive SFTP can still be saved', () => {
+    const required = IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS.filter(({ required }) => required);
 
-    expect(required.sort((a, b) => a.localeCompare(b))).toEqual(
-      [
-        IAG7_SFTP_CUSTOM_FIELD_KEY.HOST,
-        IAG7_SFTP_CUSTOM_FIELD_KEY.USER,
-        IAG7_SFTP_CUSTOM_FIELD_KEY.PASSWORD,
-      ].sort((a, b) => a.localeCompare(b)),
-    );
+    expect(required).toEqual([]);
   });
 
   it('declare the port as a whole number', () => {

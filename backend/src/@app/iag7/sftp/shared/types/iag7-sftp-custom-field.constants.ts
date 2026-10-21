@@ -45,8 +45,9 @@ const definition = (
 });
 
 /**
- * The five SFTP settings of a legal entity. Host, user and password are required: without them the
- * archive cannot connect. The port defaults to 22 and the base folder to the home of the user, so
+ * The five SFTP settings of a legal entity. All of them are optional: a legal entity
+ * without an archive SFTP must still save, and the archive reports an incomplete configuration
+ * (host, user or password missing) instead. The port defaults to 22 and the base folder to the home of the user, so
  * both may stay empty. The password is ENCRYPTED: stored as ciphertext and never returned by the API.
  */
 export const IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS: ToolsCreateCustomFieldDefinitionInput[] = [
@@ -55,7 +56,6 @@ export const IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS: ToolsCreateCustomFieldDefinitio
     key: IAG7_SFTP_CUSTOM_FIELD_KEY.HOST,
     type: ToolsCustomFieldDefinitionTypeEnum.TEXT,
     labelI18n: { en: 'Host', es: 'Servidor' },
-    required: true,
     sort: 10,
   }),
   definition({
@@ -78,7 +78,6 @@ export const IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS: ToolsCreateCustomFieldDefinitio
     key: IAG7_SFTP_CUSTOM_FIELD_KEY.USER,
     type: ToolsCustomFieldDefinitionTypeEnum.TEXT,
     labelI18n: { en: 'User', es: 'Usuario' },
-    required: true,
     sort: 40,
   }),
   definition({
@@ -86,7 +85,6 @@ export const IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS: ToolsCreateCustomFieldDefinitio
     key: IAG7_SFTP_CUSTOM_FIELD_KEY.PASSWORD,
     type: ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED,
     labelI18n: { en: 'Password', es: 'Contraseña' },
-    required: true,
     sort: 50,
   }),
 ];
