@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-21 08:44'
+updated_date: '2026-10-21 09:04'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -44,5 +44,6 @@ LISTAS — sin dependencias abiertas
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
+  T-305 [To Do] - Un llamante sin SUDO no puede modificar ni borrar una cuenta con SUDO  espera a: T-304
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
