@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-21 09:41'
+updated_date: '2026-10-21 09:59'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,8 +41,10 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-305 [In Progress] - Un llamante sin SUDO no puede modificar ni borrar una cuenta con SUDO
+  T-306 [To Do] - Los selectores múltiples no pierden lo seleccionado cuando cambian las opciones
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
+  T-307 [To Do] - El selector de tenants del formulario de cuentas busca en el servidor  espera a: T-306
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
