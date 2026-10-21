@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/data-access/index.ts"
     },
     {
-      "integrity": "sha1:8a47d5b3346c78d603a19f7e0b3e5f56b121d3a1",
+      "integrity": "sha1:88bee17c3601f81cbc248cb2f2133f9e517f08c2",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:d7954a3a48fdfd82edc6cfcb860b5166df686f70",
+      "integrity": "sha1:4524ae40066551f0acc0bed0f80348930ba33bfb",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-form.component.ts"
     },
     {
