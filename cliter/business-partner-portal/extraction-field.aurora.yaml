@@ -62,6 +62,9 @@ aggregateProperties:
   - name: context
     type: text
     nullable: true
+    widget:
+      hint:
+        text: "Definition of the content of the field."
     description: |
       Administrator-written text that tells a model what the field is and where it usually appears in the document. NULL means no context has been written yet. The only column editable after creation.
   - name: createdAt

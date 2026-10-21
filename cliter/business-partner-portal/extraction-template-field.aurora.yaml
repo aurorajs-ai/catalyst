@@ -53,6 +53,9 @@ aggregateProperties:
   - name: context
     type: text
     nullable: true
+    widget:
+      hint:
+        text: "Additional instructions to help in the extraction."
     description: |
       Context written for the global level only, kept apart from the dictionary context so a model knows what is specific to this configuration. NULL means this row adds no context of its own. When this row wins the merge, a NULL or empty context does not fall back to a less specific row.
   - name: admittedValues
