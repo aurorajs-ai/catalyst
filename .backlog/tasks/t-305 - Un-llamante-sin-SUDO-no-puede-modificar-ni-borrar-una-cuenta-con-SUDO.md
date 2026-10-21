@@ -1,10 +1,10 @@
 ---
 id: T-305
 title: Un llamante sin SUDO no puede modificar ni borrar una cuenta con SUDO
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-21 08:50'
-updated_date: '2026-10-21 10:01'
+updated_date: '2026-10-21 11:05'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,6 +55,21 @@ Files to touch:
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #511
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -76,5 +91,10 @@ Puertas: /security-review sin hallazgos; judgment-day con dos jueces, APPROVED e
 created: 2026-10-21 10:01
 ---
 PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/511
+---
+
+created: 2026-10-21 11:05
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
