@@ -16,9 +16,11 @@ import type {
 
 export interface IToolsCustomFieldSeeder {
   /**
-   * Group gate: when a group with `group.id` already exists NOTHING is written (what an admin
-   * deleted is not resurrected, what an admin edited is not overwritten). Otherwise the group and
-   * all its definitions are created in ONE transaction, so a failure leaves neither behind.
+   * Group gate: it only checks the group id. When a group with `group.id` already exists NOTHING is
+   * written: what an admin edited is not overwritten and a single definition an admin deleted is not
+   * restored. Deleting the WHOLE group makes the next boot recreate it with all its definitions.
+   * Otherwise the group and all its definitions are created in ONE transaction, so a failure leaves
+   * neither behind.
    *
    * @returns whether it wrote.
    */

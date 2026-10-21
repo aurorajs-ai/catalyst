@@ -3,6 +3,7 @@ import {
   IAG7_SFTP_CUSTOM_FIELD_GROUP,
 } from '@app/iag7/sftp/index.js';
 import { TOOLS_CUSTOM_FIELD_SEEDER } from '@bridges/tools/custom-field/index.js';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Iag7SftpCustomFieldSeeder } from './iag7-sftp-custom-field.seeder.js';
 
@@ -45,10 +46,15 @@ describe('Iag7SftpCustomFieldSeeder', () => {
     await expect(seedOnBoot.onApplicationBootstrap()).resolves.toBeUndefined();
   });
 
-  it('lets a failure of the seeding abort the boot: an archive without its fields cannot work', async () => {
+  it('logs a failure of the seeding instead of aborting the boot: the rest of the application keeps working', async () => {
+    const logError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     seeder.seedGroup.mockRejectedValue(new Error('database down'));
     const seedOnBoot = await build();
 
-    await expect(seedOnBoot.onApplicationBootstrap()).rejects.toThrow('database down');
+    await expect(seedOnBoot.onApplicationBootstrap()).resolves.toBeUndefined();
+
+    expect(logError).toHaveBeenCalledTimes(1);
+    expect(String(logError.mock.calls[0]![0])).toContain('database down');
+    logError.mockRestore();
   });
 });
