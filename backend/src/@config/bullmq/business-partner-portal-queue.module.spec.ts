@@ -12,6 +12,9 @@ import {
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
@@ -21,6 +24,7 @@ import {
   businessPartnerPortalExtractionStepTwoQueueOptions,
   businessPartnerPortalInvoiceHoldReleaseQueueOptions,
   businessPartnerPortalMailboxIngestionQueueOptions,
+  businessPartnerPortalPurchaseInvoiceArchiveQueueOptions,
   businessPartnerPortalPurchaseInvoiceSendQueueOptions,
 } from './business-partner-portal-queue.module.js';
 
@@ -222,6 +226,54 @@ describe('businessPartnerPortalPurchaseInvoiceSendQueueOptions', () => {
     );
     expect(defaultJobOptions?.removeOnFail).toEqual(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
+    );
+  });
+});
+
+describe('businessPartnerPortalPurchaseInvoiceArchiveQueueOptions', () => {
+  it('registers the purchase invoice archive queue under its own name', () => {
+    expect(businessPartnerPortalPurchaseInvoiceArchiveQueueOptions(configWith({})).name).toBe(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
+    );
+    expect(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE).toBe(
+      'business-partner-portal-purchase-invoice-archive',
+    );
+  });
+
+  it('reads attempts and the exponential backoff delay from its own variables', () => {
+    const { defaultJobOptions } = businessPartnerPortalPurchaseInvoiceArchiveQueueOptions(
+      configWith({
+        BPP_PURCHASE_INVOICE_ARCHIVE_MAX_ATTEMPTS: 7,
+        BPP_PURCHASE_INVOICE_ARCHIVE_BACKOFF_MS: 1234,
+        // The send variables must not leak into the archive queue.
+        BPP_PURCHASE_INVOICE_SEND_MAX_ATTEMPTS: 99,
+        BPP_PURCHASE_INVOICE_SEND_BACKOFF_MS: 99,
+      }),
+    );
+
+    expect(defaultJobOptions?.attempts).toBe(7);
+    expect(defaultJobOptions?.backoff).toEqual({ type: 'exponential', delay: 1234 });
+  });
+
+  it('falls back to 5 attempts and a 2000 ms delay when the variables are absent', () => {
+    const { defaultJobOptions } = businessPartnerPortalPurchaseInvoiceArchiveQueueOptions(
+      configWith({}),
+    );
+
+    expect(defaultJobOptions?.attempts).toBe(5);
+    expect(defaultJobOptions?.backoff).toEqual({ type: 'exponential', delay: 2000 });
+  });
+
+  it('applies the retention declared for the queue registry', () => {
+    const { defaultJobOptions } = businessPartnerPortalPurchaseInvoiceArchiveQueueOptions(
+      configWith({}),
+    );
+
+    expect(defaultJobOptions?.removeOnComplete).toEqual(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
+    );
+    expect(defaultJobOptions?.removeOnFail).toEqual(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
     );
   });
 });

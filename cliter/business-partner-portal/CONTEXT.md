@@ -369,7 +369,7 @@ idempotent in BTP).
 - **Confirmed send**: in ONE transaction the worker writes the acknowledgement in `externalId`, writes a
   `SENT_TO_ERP` trace row and moves the invoice to `SENT_TO_SAP` (category `SENT`: locked against edition).
   After the commit it emits `businessPartnerPortal.purchaseInvoiceHeader.sentToErp` with
-  `{ invoiceId, legalEntityId, externalId }`, the extension point of archiving.
+  `{ invoiceId, legalEntityId, externalId }`, which the archiving listener consumes.
 - **Failures**: a transport failure (network, timeout, rejected token, HTTP 401 or 5xx) is retried inside the
   job with exponential backoff (`BPP_PURCHASE_INVOICE_SEND_MAX_ATTEMPTS`, default 5, and
   `BPP_PURCHASE_INVOICE_SEND_BACKOFF_MS`, default 2000). A rejection (a BTP `E` message, a 200 without an
@@ -388,6 +388,38 @@ idempotent in BTP).
   original supplier invoice number; taxes travel per line without `taxCode`, and a withholding travels as
   one more entry with negative percentage and amount; `assignment` is the line custom value `locator`
   (empty until T-169 defines it) and `pax` is empty.
+
+#### Purchase Invoice Archiving
+
+An invoice the ERP confirmed (category `SENT`) is copied to the archive of its legal entity by a queue
+job. The archive copies, never deletes: the stored file and the invoice rows stay where they are.
+
+- **Port**: `IBusinessPartnerPortalPurchaseInvoiceArchiver` (token `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER`,
+  in `@bridges/business-partner-portal/purchase-invoice-archiving`) has `isEnabled`, `archive(payload)` and
+  `testConnection(legalEntityId)`. The payload is neutral: invoice id and date, supplier invoice number,
+  the SAP codes (`externalId`) of the supplier and the legal entity, the code of the payment method (null
+  when the invoice has none) and the bytes of the original document. `archive` returns the `remotePath`
+  or fails with `BusinessPartnerPortalPurchaseInvoiceArchiveError`: `CONFIGURATION_INCOMPLETE` and
+  `INVALID_CREDENTIALS` are configuration errors (never retried), `CONNECTION_FAILED` and `UPLOAD_FAILED`
+  are retried. `testConnection` answers `{ success, errorCode? }` and never throws for an expected failure.
+- **Adapters**: the composition point `@config/business-partner-portal` binds ONE adapter by code. The
+  product binds the empty adapter: `isEnabled` is false, so nothing is enqueued, the invoice stays in
+  `SENT_TO_SAP` and the legal entity screen offers no connection test (`getArchivingStatus` returns
+  `isEnabled: false`). IAG7 binds the SFTP adapter of the `iag7` BC (`iag7SftpPurchaseInvoiceArchiverBindings`),
+  which also seeds the SFTP custom field group of the legal entity.
+- **Trigger**: a listener of `businessPartnerPortal.purchaseInvoiceHeader.sentToErp` enqueues the job
+  (queue `business-partner-portal-purchase-invoice-archive`, job id `archive-<invoiceId>`) only while the
+  adapter is enabled. A failed enqueue writes an `ARCHIVE_FAILED` trace of kind `ENQUEUE`.
+- **The job** acts only while the stored state is still of category `SENT`. It reads the supplier document
+  file through the file-manager port, calls the port once and, on confirmation, writes an `ARCHIVED` trace
+  row (`remotePath`) and moves the invoice to `ARCHIVED` in ONE transaction.
+- **Failures**: a connection or upload failure is retried inside the job with exponential backoff
+  (`BPP_PURCHASE_INVOICE_ARCHIVE_MAX_ATTEMPTS`, default 5, and `BPP_PURCHASE_INVOICE_ARCHIVE_BACKOFF_MS`,
+  default 2000). A configuration failure sends the `INCOMPLETE_LEGAL_ENTITY_CONFIGURATION` notice with the
+  invoice and fails the job at once. An invoice without invoice date, supplier or legal entity external id
+  or stored document file fails at once too. A configuration or data failure, or the last failed attempt,
+  writes an `ARCHIVE_FAILED` trace row (kind, port code, error name and message; never credentials), only
+  while the invoice is still in `SENT`. The invoice stays in `SENT_TO_SAP` and the file is never lost.
 
 ### Purchase Invoice Review
 

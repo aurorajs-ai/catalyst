@@ -3,7 +3,8 @@
  * BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE and
  * BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE and
  * BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE and
- * BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE against the global BullMQ connection, the same
+ * BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE and
+ * BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE against the global BullMQ connection, the same
  * way SapQueueModule does for SAP.
  *
  * The queue names and their retention are also declared in
@@ -25,6 +26,9 @@ import {
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
@@ -115,6 +119,25 @@ export function businessPartnerPortalPurchaseInvoiceSendQueueOptions(
   };
 }
 
+export function businessPartnerPortalPurchaseInvoiceArchiveQueueOptions(
+  configService: ConfigService,
+): RegisterQueueOptions {
+  return {
+    name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
+    defaultJobOptions: {
+      // A connection or upload failure is retried with growing waits; a configuration failure fails
+      // the job at once. The exhausted attempts leave the invoice in the sent state with a trace.
+      attempts: configService.get<number>('BPP_PURCHASE_INVOICE_ARCHIVE_MAX_ATTEMPTS', 5),
+      backoff: {
+        type: 'exponential',
+        delay: configService.get<number>('BPP_PURCHASE_INVOICE_ARCHIVE_BACKOFF_MS', 2000),
+      },
+      removeOnComplete: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
+      removeOnFail: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
+    },
+  };
+}
+
 @Module({
   imports: [
     BullModule.registerQueueAsync({
@@ -141,6 +164,12 @@ export function businessPartnerPortalPurchaseInvoiceSendQueueOptions(
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: businessPartnerPortalPurchaseInvoiceSendQueueOptions,
+    }),
+    BullModule.registerQueueAsync({
+      name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: businessPartnerPortalPurchaseInvoiceArchiveQueueOptions,
     }),
   ],
   exports: [BullModule],
