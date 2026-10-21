@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-21 08:07'
-updated_date: '2026-10-21 08:39'
+updated_date: '2026-10-21 08:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -38,18 +38,43 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Actualizar una cuenta sin cambiar sus roles (roleIds igual al conjunto actual) no exige al llamante ningún permiso de esos roles
-- [ ] #2 Quitar roles de una cuenta no exige al llamante los permisos de los roles que quedan ni de los que se quitan
-- [ ] #3 Añadir un rol exige que el llamante tenga todos los permisos de los roles añadidos; si le falta uno, se rechaza con iam.error.insufficientPermissions
-- [ ] #4 Un llamante con SUDO sigue pudiendo asignar cualquier rol
-- [ ] #5 dPermissions de la cuenta se sigue recalculando desde el conjunto final de roles
-- [ ] #6 Una regla de negocio nueva en cliter/iam/business-rules/account.md describe la comprobación por ampliación, y el handler la cita con @rule
+- [x] #1 Actualizar una cuenta sin cambiar sus roles (roleIds igual al conjunto actual) no exige al llamante ningún permiso de esos roles
+- [x] #2 Quitar roles de una cuenta no exige al llamante los permisos de los roles que quedan ni de los que se quitan
+- [x] #3 Añadir un rol exige que el llamante tenga todos los permisos de los roles añadidos; si le falta uno, se rechaza con iam.error.insufficientPermissions
+- [x] #4 Un llamante con SUDO sigue pudiendo asignar cualquier rol
+- [x] #5 dPermissions de la cuenta se sigue recalculando desde el conjunto final de roles
+- [x] #6 Una regla de negocio nueva en cliter/iam/business-rules/account.md describe la comprobación por ampliación, y el handler la cita con @rule
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-304):
+- #1: handler.ts:179-186 (roles añadidos = roles pedidos que no están en existing.roles) y :243; test «allows a caller without SUDO to resend the current roles even if they hold none of their permissions».
+- #2: handler.ts:184-186; test «allows a caller without SUDO to remove a role without holding the permissions of the kept or removed roles».
+- #3: handler.ts:240-250; tests «rejects a caller without SUDO adding a role with a permission they do not hold, even next to kept roles» y «rejects when caller without SUDO updates roles to permissions they do not hold».
+- #4: handler.ts:242; test «allows a SUDO caller to add a role with permissions they do not hold».
+- #5: handler.ts:177 y :312-314; los tests nuevos comprueban dPermissions del conjunto final.
+- #6: BR-IAM-ACCOUNT-017 en cliter/iam/business-rules/account.md; @rule en handler.ts:70.
+- DoD: 63/63 tests con el comando declarado; Prettier y hr:lint-barrels sin violaciones bloqueantes en los ficheros staged (el aviso HR-BARRELS-005 de la línea 17 del spec es anterior); br:validate 0 errores; test:packager 363/363.
+- Revisión: /security-review sin hallazgos ≥ 8; judgment-day con dos jueces, criterios 1-6 presentes; /code-review medium. Corregido el texto de la regla (no es simétrica con la de tenants). El hueco previo «un llamante sin SUDO edita una cuenta SUDO» va a T-305 por decisión del dueño.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión interactiva con /task T-304
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #509
+<!-- SECTION:NOTES:END -->
