@@ -399,9 +399,10 @@ job. The archive copies, never deletes: the stored file and the invoice rows sta
   `testConnection(legalEntityId)`. The payload is neutral: invoice id and date, supplier invoice number,
   the SAP codes (`externalId`) of the supplier and the legal entity, the code of the payment method (null
   when the invoice has none) and the bytes of the original document. `archive` returns the `remotePath`
-  or fails with `BusinessPartnerPortalPurchaseInvoiceArchiveError`: `CONFIGURATION_INCOMPLETE` and
-  `INVALID_CREDENTIALS` are configuration errors (never retried), `CONNECTION_FAILED` and `UPLOAD_FAILED`
-  are retried. `testConnection` answers `{ success, errorCode? }` and never throws for an expected failure.
+  or fails with `BusinessPartnerPortalPurchaseInvoiceArchiveError`: `CONFIGURATION_INCOMPLETE`,
+  `INVALID_CREDENTIALS` and `HOST_KEY_MISMATCH` (the server key does not match the saved fingerprint) are
+  configuration errors (never retried), `CONNECTION_FAILED` and `UPLOAD_FAILED` are retried.
+  `testConnection` answers `{ success, errorCode? }` and never throws for an expected failure.
 - **Adapters**: the composition point `@config/business-partner-portal` binds ONE adapter by code. The
   product binds the empty adapter: `isEnabled` is false, so nothing is enqueued, the invoice stays in
   `SENT_TO_SAP` and the legal entity screen offers no connection test (`getArchivingStatus` returns
@@ -415,11 +416,15 @@ job. The archive copies, never deletes: the stored file and the invoice rows sta
   row (`remotePath`) and moves the invoice to `ARCHIVED` in ONE transaction.
 - **Failures**: a connection or upload failure is retried inside the job with exponential backoff
   (`BPP_PURCHASE_INVOICE_ARCHIVE_MAX_ATTEMPTS`, default 5, and `BPP_PURCHASE_INVOICE_ARCHIVE_BACKOFF_MS`,
-  default 2000). A configuration failure sends the `INCOMPLETE_LEGAL_ENTITY_CONFIGURATION` notice with the
-  invoice and fails the job at once. An invoice without invoice date, supplier or legal entity external id
+  default 60000). A configuration failure sends the `INCOMPLETE_LEGAL_ENTITY_CONFIGURATION` notice with the
+  invoice, at most once per legal entity and day (Redis key `bpp:archive-config-notice:<legalEntityId>`
+  with a 24 h expiry; if Redis fails the notice is sent), and fails the job at once. An invoice without invoice date, supplier or legal entity external id
   or stored document file fails at once too. A configuration or data failure, or the last failed attempt,
   writes an `ARCHIVE_FAILED` trace row (kind, port code, error name and message; never credentials), only
   while the invoice is still in `SENT`. The invoice stays in `SENT_TO_SAP` and the file is never lost.
+  A successful connection test of a legal entity releases its notice key and enqueues again every invoice
+  of that entity still in the `SENT` category, so the invoices whose job failed are archived once the
+  configuration is fixed.
 
 ### Purchase Invoice Review
 

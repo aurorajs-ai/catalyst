@@ -125,12 +125,14 @@ export function businessPartnerPortalPurchaseInvoiceArchiveQueueOptions(
   return {
     name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
     defaultJobOptions: {
-      // A connection or upload failure is retried with growing waits; a configuration failure fails
-      // the job at once. The exhausted attempts leave the invoice in the sent state with a trace.
+      // A connection or upload failure is retried with growing waits (60 s, 2 min, 4 min, ...: the
+      // archive server of a legal entity is often down for minutes, not seconds); a configuration
+      // failure fails the job at once. The exhausted attempts leave the invoice in the sent state with
+      // a trace, and a successful connection test of the legal entity enqueues it again.
       attempts: configService.get<number>('BPP_PURCHASE_INVOICE_ARCHIVE_MAX_ATTEMPTS', 5),
       backoff: {
         type: 'exponential',
-        delay: configService.get<number>('BPP_PURCHASE_INVOICE_ARCHIVE_BACKOFF_MS', 2000),
+        delay: configService.get<number>('BPP_PURCHASE_INVOICE_ARCHIVE_BACKOFF_MS', 60_000),
       },
       removeOnComplete: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
       removeOnFail: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,

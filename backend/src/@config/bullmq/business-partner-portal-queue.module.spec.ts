@@ -255,13 +255,13 @@ describe('businessPartnerPortalPurchaseInvoiceArchiveQueueOptions', () => {
     expect(defaultJobOptions?.backoff).toEqual({ type: 'exponential', delay: 1234 });
   });
 
-  it('falls back to 5 attempts and a 2000 ms delay when the variables are absent', () => {
+  it('falls back to 5 attempts and a 60000 ms delay when the variables are absent', () => {
     const { defaultJobOptions } = businessPartnerPortalPurchaseInvoiceArchiveQueueOptions(
       configWith({}),
     );
 
     expect(defaultJobOptions?.attempts).toBe(5);
-    expect(defaultJobOptions?.backoff).toEqual({ type: 'exponential', delay: 2000 });
+    expect(defaultJobOptions?.backoff).toEqual({ type: 'exponential', delay: 60_000 });
   });
 
   it('applies the retention declared for the queue registry', () => {
