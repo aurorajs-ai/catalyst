@@ -13,8 +13,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { BusinessPartnerPortalCreateLegalEntityService } from '@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.service.js';
+import { BusinessPartnerPortalLegalEntityCustomFieldValueService } from '@app/business-partner-portal/legal-entity/application/custom-field-value/business-partner-portal-legal-entity-custom-field-value.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
-import { Crypt } from '@aurorajs.dev/core-back';
+import { Crypt, DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -22,6 +23,12 @@ import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalCreateLegalEntityHandler } from './business-partner-portal-create-legal-entity.handler.js';
 
 const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const TX = { marker: 'LEGAL_ENTITY_TX' };
+// The create service runs inside the transaction the handler opens, so it receives the handler
+// meta with that transaction handle merged into its repository options.
+const txMeta = expect.objectContaining({
+  repositoryOptions: expect.objectContaining({ auditing: null, transaction: TX }),
+});
 
 const buildPayload = (overrides: Record<string, unknown> = {}) => ({
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
@@ -75,9 +82,14 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
   const eventEmitter = { emit: vi.fn() };
   const createService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };
+  const customFieldValueService = { save: vi.fn() };
+  const db = { transaction: vi.fn() };
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    db.transaction.mockImplementation(async (callback: (tx: unknown) => Promise<void>) =>
+      callback(TX),
+    );
     findByIdService.main.mockResolvedValue({ id: 'legal-entity-uuid-1111' });
 
     const moduleRef = await Test.createTestingModule({
@@ -86,6 +98,11 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: BusinessPartnerPortalCreateLegalEntityService, useValue: createService },
         { provide: BusinessPartnerPortalFindLegalEntityByIdService, useValue: findByIdService },
+        {
+          provide: BusinessPartnerPortalLegalEntityCustomFieldValueService,
+          useValue: customFieldValueService,
+        },
+        { provide: DRIZZLE_CONNECTION, useValue: db },
       ],
     }).compile();
 
@@ -105,7 +122,7 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
 
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({ isConfigurationComplete: true }),
-      handlerMeta,
+      txMeta,
     );
   });
 
@@ -121,7 +138,7 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
 
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({ isConfigurationComplete: false }),
-      handlerMeta,
+      txMeta,
     );
   });
 
@@ -137,7 +154,7 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
 
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({ isConfigurationComplete: false }),
-      handlerMeta,
+      txMeta,
     );
   });
 
@@ -146,7 +163,7 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
 
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({ isConfigurationComplete: false }),
-      handlerMeta,
+      txMeta,
     );
   });
 
@@ -179,5 +196,50 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
       BadRequestException,
     );
     expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  describe('custom field values', () => {
+    const customFieldValues = [
+      { definitionId: '8f0f6c3e-7d0a-4a43-9a43-0c0d4f1d2b11', value: 'sftp.acme.example' },
+    ];
+
+    it('saves the custom field values in the SAME transaction as the legal entity, in create mode', async () => {
+      const sequence: string[] = [];
+      createService.main.mockImplementation(async () => {
+        sequence.push('create');
+      });
+      customFieldValueService.save.mockImplementation(async () => {
+        sequence.push('values');
+      });
+      db.transaction.mockImplementation(async (callback: (tx: unknown) => Promise<void>) => {
+        sequence.push('begin');
+        await callback(TX);
+        sequence.push('commit');
+      });
+
+      await handler.main(buildPayload({ customFieldValues }), handlerMeta as any);
+
+      expect(sequence).toEqual(['begin', 'create', 'values', 'commit']);
+      expect(customFieldValueService.save).toHaveBeenCalledWith(
+        'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+        customFieldValues,
+        'create',
+        { transaction: TX },
+      );
+    });
+
+    it('never hands customFieldValues to the legal entity create service', async () => {
+      await handler.main(buildPayload({ customFieldValues }), handlerMeta as any);
+
+      expect(createService.main.mock.calls[0][0]).not.toHaveProperty('customFieldValues');
+    });
+
+    it('rolls the transaction back when the values are rejected', async () => {
+      customFieldValueService.save.mockRejectedValue(new Error('required value missing'));
+
+      await expect(
+        handler.main(buildPayload({ customFieldValues }), handlerMeta as any),
+      ).rejects.toThrow('required value missing');
+    });
   });
 });

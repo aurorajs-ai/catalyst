@@ -4,7 +4,9 @@ import {
   BusinessPartnerPortalExtractionStepTwoService,
   BusinessPartnerPortalInvoiceOcrService,
 } from '@app/business-partner-portal/shared/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceArchiverEmptyService } from '@app/business-partner-portal/shared/purchase-invoice-archiving/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceSenderEmptyService } from '@app/business-partner-portal/shared/purchase-invoice-sending/index.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER } from '@bridges/business-partner-portal/purchase-invoice-archiving/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER } from '@bridges/business-partner-portal/purchase-invoice-sending/index.js';
 import { Provider } from '@nestjs/common';
 
@@ -21,6 +23,13 @@ import { Provider } from '@nestjs/common';
 //   `iag7BtpPurchaseInvoiceSenderBindings` (from `@bridges/iag7/purchase-invoice-sending/adapters/index.js`)
 //   into this array: it binds `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER` to the BTP adapter and
 //   fails the boot naming the missing `IAG7_BTP_*` variables. The product file never imports `iag7`.
+// - Purchase invoice archiving: the product binds the empty adapter, which declares the archive
+//   disabled (no job is enqueued, the invoice stays in the sent state, the legal entity screen offers
+//   no connection test). An installation that archives to the SFTP of each legal entity removes that
+//   entry and spreads `iag7SftpPurchaseInvoiceArchiverBindings` (from
+//   `@bridges/iag7/purchase-invoice-archiving/adapters/index.js`) into this array: it binds
+//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the SFTP adapter and seeds the SFTP custom
+//   field group of the legal entity. The product file never imports `iag7`.
 export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BusinessPartnerPortalInvoiceOcrService,
@@ -33,5 +42,9 @@ export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER,
     useClass: BusinessPartnerPortalPurchaseInvoiceSenderEmptyService,
+  },
+  {
+    provide: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER,
+    useClass: BusinessPartnerPortalPurchaseInvoiceArchiverEmptyService,
   },
 ];

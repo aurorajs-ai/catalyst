@@ -76,6 +76,7 @@ describe('addBackPackage / Identity meta-package', () => {
       'tools-key-value-seeder.bridge.ts',
       'tools-custom-field-definition-reader.bridge.ts',
       'tools-custom-field-entity-registrar.bridge.ts',
+      'tools-custom-field-seeder.bridge.ts',
     ]) {
       expect(fs.existsSync(join(providers, file)), `${file} should be copied`).to.be.true;
     }

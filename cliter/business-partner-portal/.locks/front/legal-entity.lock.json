@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.detail-config.ts"
     },
     {
-      "integrity": "sha1:1aef59bcf2591596c2e48e3215d0fb0ea27dbc91",
+      "integrity": "sha1:d1a72cd5a4c3c2315c9a9b27ce13f2b0fa08db49",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.graphql.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.list-config.ts"
     },
     {
-      "integrity": "sha1:007dca6f6a3b45ca4a8e6c473d4a3ef74e76d276",
+      "integrity": "sha1:1dd86f72511cddb8e67e4b6a05a1eb2786905dbe",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.resolvers.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/index.ts"
     },
     {
-      "integrity": "sha1:400fca74f59f6b11c3dc6556f9b452c01c13843c",
+      "integrity": "sha1:0c2e92b68d85c811890114119d53a6805565d3a8",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-detail.component.ts"
     },
     {
-      "integrity": "sha1:e5e6bf11163e7a070ae01cc8662d44eb59140307",
+      "integrity": "sha1:558a67a99ab1aac5d821afb4e9a7b89f10eb0cc3",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-form.component.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:84a8f9476e4a98c2ca6964da807dde43d22936a5",
+      "integrity": "sha1:16a0cdbadb41f09ae1100ed0d506a906f3dd12f0",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-list.component.ts"
     },
     {
