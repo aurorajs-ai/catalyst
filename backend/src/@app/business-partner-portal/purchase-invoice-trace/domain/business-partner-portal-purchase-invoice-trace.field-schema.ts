@@ -52,6 +52,8 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
       'REQUIRED_EXTRACTION_FIELDS_MISSING',
       'SENT_TO_ERP',
       'SEND_FAILED',
+      'ARCHIVED',
+      'ARCHIVE_FAILED',
     ],
   },
   {

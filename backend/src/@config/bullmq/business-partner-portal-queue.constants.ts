@@ -56,3 +56,16 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION = {
   count: 5000,
   age: 2592000,
 } as const;
+
+// One job per invoice the ERP confirmed (category SENT): it copies the invoice file to the archive of
+// its legal entity through the archive port. Never enqueued while the archive adapter is disabled.
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE =
+  'business-partner-portal-purchase-invoice-archive';
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION = {
+  count: 1000,
+  age: 604800,
+} as const;
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION = {
+  count: 5000,
+  age: 2592000,
+} as const;

@@ -29,6 +29,7 @@ import {
   BusinessPartnerPortalLegalEntityExtractionFieldServices,
 } from './legal-entity-extraction-field/index.js';
 import {
+  BusinessPartnerPortalDrizzleLegalEntityCustomFieldValueRepository,
   BusinessPartnerPortalDrizzleLegalEntityRepository,
   BusinessPartnerPortalLegalEntityHandlers,
   BusinessPartnerPortalLegalEntityServices,
@@ -156,4 +157,5 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleExtractionTemplateFieldRepository,
   BusinessPartnerPortalDrizzleLegalEntityExtractionFieldRepository,
   BusinessPartnerPortalDrizzlePartnerExtractionFieldRepository,
+  BusinessPartnerPortalDrizzleLegalEntityCustomFieldValueRepository,
 ];

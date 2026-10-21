@@ -30,6 +30,7 @@ async function copyTools() {
     fse.copy('backend/src/@bridges/providers/tools-key-value-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-key-value-seeder.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/tools-custom-field-entity-registrar.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-entity-registrar.bridge.ts`),
+    fse.copy('backend/src/@bridges/providers/tools-custom-field-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-seeder.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/tools-custom-field-value-store.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-value-store.bridge.ts`),
     // Optional artifacts — not every BC ships acceptance tests / postman collections.
     copyIfExists('backend/test/acceptance/tools', `${PUBLISH}/test/acceptance/tools`),
