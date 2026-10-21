@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-20T23:24:51.626Z",
+  "generatedAt": "2026-10-21T08:51:08.750Z",
   "totalFiles": 36,
-  "totalRules": 266,
-  "activeRules": 201,
+  "totalRules": 267,
+  "activeRules": 202,
   "derogatedRules": 65,
   "proposedRules": 0,
   "byId": {
@@ -9564,7 +9564,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-002": {
       "id": "BR-IAM-ACCOUNT-002",
@@ -9689,7 +9689,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-003": {
       "id": "BR-IAM-ACCOUNT-003",
@@ -9814,7 +9814,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-004": {
       "id": "BR-IAM-ACCOUNT-004",
@@ -9939,7 +9939,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-005": {
       "id": "BR-IAM-ACCOUNT-005",
@@ -10064,7 +10064,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-006": {
       "id": "BR-IAM-ACCOUNT-006",
@@ -10189,7 +10189,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-007": {
       "id": "BR-IAM-ACCOUNT-007",
@@ -10314,7 +10314,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-008": {
       "id": "BR-IAM-ACCOUNT-008",
@@ -10439,7 +10439,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-009": {
       "id": "BR-IAM-ACCOUNT-009",
@@ -10564,7 +10564,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-010": {
       "id": "BR-IAM-ACCOUNT-010",
@@ -10689,7 +10689,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-011": {
       "id": "BR-IAM-ACCOUNT-011",
@@ -10814,7 +10814,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-012": {
       "id": "BR-IAM-ACCOUNT-012",
@@ -10939,7 +10939,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-013": {
       "id": "BR-IAM-ACCOUNT-013",
@@ -11064,7 +11064,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-014": {
       "id": "BR-IAM-ACCOUNT-014",
@@ -11189,7 +11189,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-015": {
       "id": "BR-IAM-ACCOUNT-015",
@@ -11314,7 +11314,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ACCOUNT-016": {
       "id": "BR-IAM-ACCOUNT-016",
@@ -11439,7 +11439,132 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-18"
+      "last_updated": "2026-10-21"
+    },
+    "BR-IAM-ACCOUNT-017": {
+      "id": "BR-IAM-ACCOUNT-017",
+      "title": "Al actualizar una cuenta, el llamante solo necesita los permisos de los roles que AÑADE",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "iam/tenant",
+        "iam/tenant-account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml",
+        "backend/src/@app/iam/account/application/create/iam-create-account.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/domain/iam-account.field-schema.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts",
+        "backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts",
+        "backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts",
+        "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
+        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts",
+        "backend/src/@app/iam/account/application/update-me/**",
+        "backend/src/@app/iam/account/application/change-password-me/**",
+        "backend/src/@app/iam/account/application/me-avatar/**",
+        "backend/src/@api/iam/account/resolvers/iam-update-me-account.resolver.ts",
+        "backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts",
+        "backend/src/@api/iam/account/resolvers/iam-me-avatar-account.resolver.ts",
+        "backend/src/@api/iam/account/controllers/iam-update-me-account.controller.ts",
+        "backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts",
+        "backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts",
+        "backend/src/@api/iam/account/dto/iam-update-me-account.dto.ts",
+        "backend/src/@api/iam/account/dto/iam-change-password-me-account.dto.ts",
+        "backend/src/@api/iam/account/graphql/iam-account.graphql",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
+      ],
+      "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
+        "dTenants",
+        "hasAddChildTenants",
+        "alcance de tenants",
+        "tenant scope",
+        "subárbol",
+        "subtree",
+        "escalada de privilegios",
+        "privilege escalation",
+        "iamResolveAccountTenants",
+        "adopción de huérfanos",
+        "orphan adoption",
+        "re-parentar",
+        "re-parenting",
+        "refreshTenants",
+        "membresía directa",
+        "direct membership",
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana",
+        "tipo de cuenta inmutable",
+        "immutable account type",
+        "USER vs SERVICE",
+        "cuenta de servicio",
+        "service account",
+        "fila de usuario huérfana",
+        "orphan user row",
+        "columnas derivadas",
+        "derived columns",
+        "solo lectura",
+        "readonly",
+        "dApplicationCodes",
+        "readonly-property-semantics",
+        "sanitizeRecord",
+        "contrato público de escritura",
+        "public write contract",
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy",
+        "autoservicio",
+        "self-service profile",
+        "avatar",
+        "data URI",
+        "iamUpdateMeAccount",
+        "iamChangePasswordMeAccount",
+        "iamMeAvatarAccount",
+        "wrongCurrentPassword"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-21"
     },
     "BR-IAM-ROLE-001": {
       "id": "BR-IAM-ROLE-001",
@@ -17614,6 +17739,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
@@ -17673,6 +17799,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
@@ -18333,6 +18460,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
@@ -18372,6 +18500,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-APPLICATION-002",
       "BR-OAUTH-APPLICATION-003"
@@ -18474,6 +18603,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002"
     ],
@@ -18493,7 +18623,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "iam/role": [
       "BR-IAM-ROLE-001",
@@ -19692,7 +19823,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "alcance de tenant": [
       "BR-BPP-003",
@@ -24458,7 +24590,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "migración idempotente": [
       "BR-HUB-APP-001",
@@ -24553,6 +24686,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
@@ -24598,6 +24732,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
@@ -24643,6 +24778,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
@@ -24687,7 +24823,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "reset two-factor": [
       "BR-IAM-ACCOUNT-001",
@@ -24705,7 +24842,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "dtenants": [
       "BR-IAM-ACCOUNT-001",
@@ -24724,6 +24862,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-REPORT-001",
       "BR-REPORT-002",
       "BR-REPORT-003",
@@ -24756,7 +24895,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "alcance de tenants": [
       "BR-IAM-ACCOUNT-001",
@@ -24774,7 +24914,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "subárbol": [
       "BR-IAM-ACCOUNT-001",
@@ -24792,7 +24933,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "subtree": [
       "BR-IAM-ACCOUNT-001",
@@ -24810,7 +24952,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "escalada de privilegios": [
       "BR-IAM-ACCOUNT-001",
@@ -24829,6 +24972,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
@@ -24851,6 +24995,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
@@ -24872,7 +25017,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "adopción de huérfanos": [
       "BR-IAM-ACCOUNT-001",
@@ -24890,7 +25036,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "orphan adoption": [
       "BR-IAM-ACCOUNT-001",
@@ -24908,7 +25055,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "re-parentar": [
       "BR-IAM-ACCOUNT-001",
@@ -24926,7 +25074,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "re-parenting": [
       "BR-IAM-ACCOUNT-001",
@@ -24944,7 +25093,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "refreshtenants": [
       "BR-IAM-ACCOUNT-001",
@@ -24962,7 +25112,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "membresía directa": [
       "BR-IAM-ACCOUNT-001",
@@ -24980,7 +25131,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "direct membership": [
       "BR-IAM-ACCOUNT-001",
@@ -24998,7 +25150,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "permisos denormalizados": [
       "BR-IAM-ACCOUNT-001",
@@ -25016,7 +25169,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "denormalized permissions": [
       "BR-IAM-ACCOUNT-001",
@@ -25034,7 +25188,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "emisión de token": [
       "BR-IAM-ACCOUNT-001",
@@ -25052,7 +25207,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "token issuance": [
       "BR-IAM-ACCOUNT-001",
@@ -25070,7 +25226,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "recompute": [
       "BR-IAM-ACCOUNT-001",
@@ -25088,7 +25245,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "recálculo de permisos": [
       "BR-IAM-ACCOUNT-001",
@@ -25106,7 +25264,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "permission refresh": [
       "BR-IAM-ACCOUNT-001",
@@ -25124,7 +25283,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "write-only-if-changed": [
       "BR-IAM-ACCOUNT-001",
@@ -25142,7 +25302,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "fail-soft": [
       "BR-IAM-ACCOUNT-001",
@@ -25160,7 +25321,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "snapshot": [
       "BR-IAM-ACCOUNT-001",
@@ -25178,7 +25340,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "iamcreatepermissionsfromroles": [
       "BR-IAM-ACCOUNT-001",
@@ -25196,7 +25359,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "iaccountloader": [
       "BR-IAM-ACCOUNT-001",
@@ -25214,7 +25378,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "iamaccountloaderadapter": [
       "BR-IAM-ACCOUNT-001",
@@ -25232,7 +25397,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "orphan key": [
       "BR-IAM-ACCOUNT-001",
@@ -25250,7 +25416,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001",
@@ -25268,7 +25435,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "tipo de cuenta inmutable": [
       "BR-IAM-ACCOUNT-001",
@@ -25286,7 +25454,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "immutable account type": [
       "BR-IAM-ACCOUNT-001",
@@ -25304,7 +25473,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "user vs service": [
       "BR-IAM-ACCOUNT-001",
@@ -25322,7 +25492,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "cuenta de servicio": [
       "BR-IAM-ACCOUNT-001",
@@ -25340,7 +25511,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "service account": [
       "BR-IAM-ACCOUNT-001",
@@ -25358,7 +25530,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "fila de usuario huérfana": [
       "BR-IAM-ACCOUNT-001",
@@ -25376,7 +25549,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "orphan user row": [
       "BR-IAM-ACCOUNT-001",
@@ -25394,7 +25568,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "columnas derivadas": [
       "BR-IAM-ACCOUNT-001",
@@ -25412,7 +25587,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "derived columns": [
       "BR-IAM-ACCOUNT-001",
@@ -25430,7 +25606,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "solo lectura": [
       "BR-IAM-ACCOUNT-001",
@@ -25448,7 +25625,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "readonly": [
       "BR-IAM-ACCOUNT-001",
@@ -25466,7 +25644,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "dapplicationcodes": [
       "BR-IAM-ACCOUNT-001",
@@ -25484,7 +25663,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "readonly-property-semantics": [
       "BR-IAM-ACCOUNT-001",
@@ -25502,7 +25682,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "sanitizerecord": [
       "BR-IAM-ACCOUNT-001",
@@ -25520,7 +25701,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "contrato público de escritura": [
       "BR-IAM-ACCOUNT-001",
@@ -25538,7 +25720,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "public write contract": [
       "BR-IAM-ACCOUNT-001",
@@ -25556,7 +25739,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "managedby": [
       "BR-IAM-ACCOUNT-001",
@@ -25575,6 +25759,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002"
     ],
@@ -25595,6 +25780,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002"
     ],
@@ -25615,6 +25801,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002"
     ],
@@ -25635,6 +25822,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002"
     ],
@@ -25655,6 +25843,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002"
     ],
@@ -25675,6 +25864,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002"
     ],
@@ -25695,6 +25885,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-TENANT-001",
       "BR-IAM-TENANT-002"
     ],
@@ -25714,7 +25905,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "self-service profile": [
       "BR-IAM-ACCOUNT-001",
@@ -25732,7 +25924,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "avatar": [
       "BR-IAM-ACCOUNT-001",
@@ -25751,6 +25944,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
@@ -25787,6 +25981,7 @@
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
       "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
@@ -25822,7 +26017,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "iamchangepasswordmeaccount": [
       "BR-IAM-ACCOUNT-001",
@@ -25840,7 +26036,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "iammeavataraccount": [
       "BR-IAM-ACCOUNT-001",
@@ -25858,7 +26055,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "wrongcurrentpassword": [
       "BR-IAM-ACCOUNT-001",
@@ -25876,7 +26074,8 @@
       "BR-IAM-ACCOUNT-013",
       "BR-IAM-ACCOUNT-014",
       "BR-IAM-ACCOUNT-015",
-      "BR-IAM-ACCOUNT-016"
+      "BR-IAM-ACCOUNT-016",
+      "BR-IAM-ACCOUNT-017"
     ],
     "iam.sudo": [
       "BR-IAM-ROLE-001",
@@ -30789,7 +30988,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -30810,7 +31010,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -30831,7 +31032,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -30852,7 +31054,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -30873,7 +31076,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -30894,7 +31098,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -30916,6 +31121,7 @@
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
         "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017",
         "BR-OAUTH-AUTHCODE-001",
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
@@ -30942,7 +31148,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -30963,7 +31170,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -30984,7 +31192,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31005,7 +31214,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31026,7 +31236,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31047,7 +31258,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31068,7 +31280,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31090,6 +31303,7 @@
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
         "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017",
         "BR-IAM-TENANT-001",
         "BR-IAM-TENANT-002"
       ]
@@ -31113,6 +31327,7 @@
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
         "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017",
         "BR-IAM-TENANT-001",
         "BR-IAM-TENANT-002"
       ]
@@ -31135,7 +31350,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31156,7 +31372,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31178,6 +31395,7 @@
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
         "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017",
         "BR-IAM-TENANT-001",
         "BR-IAM-TENANT-002"
       ]
@@ -31200,7 +31418,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31222,6 +31441,7 @@
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
         "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017",
         "BR-IAM-TENANT-001",
         "BR-IAM-TENANT-002"
       ]
@@ -31244,7 +31464,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31265,7 +31486,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31286,7 +31508,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31307,7 +31530,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31328,7 +31552,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31349,7 +31574,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31370,7 +31596,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31391,7 +31618,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31412,7 +31640,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31433,7 +31662,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31454,7 +31684,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31475,7 +31706,8 @@
         "BR-IAM-ACCOUNT-013",
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
-        "BR-IAM-ACCOUNT-016"
+        "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017"
       ]
     },
     {
@@ -31497,6 +31729,7 @@
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
         "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017",
         "BR-IAM-USER-001",
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
@@ -31536,6 +31769,7 @@
         "BR-IAM-ACCOUNT-014",
         "BR-IAM-ACCOUNT-015",
         "BR-IAM-ACCOUNT-016",
+        "BR-IAM-ACCOUNT-017",
         "BR-IAM-USER-001",
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
