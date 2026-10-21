@@ -315,8 +315,13 @@ describe('IamUpdateAccountByIdHandler', () => {
   describe('role escalation guard judges only the roles being added', () => {
     const nonSudoCaller = () => buildCaller({ dPermissions: { all: ['p1'] } });
 
+    // The first `getRolesService` call is the SUDO-target guard reading the target's current roles;
+    // the second one is the `roleIds` payload lookup.
     it('allows a caller without SUDO to resend the current roles even if they hold none of their permissions', async () => {
       findByIdService.main.mockResolvedValueOnce(buildExisting({ roles: [roleRef(ROLE_KEPT)] }));
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
+      ]);
       getRolesService.main.mockResolvedValueOnce([
         { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
       ]);
@@ -336,6 +341,10 @@ describe('IamUpdateAccountByIdHandler', () => {
       );
       getRolesService.main.mockResolvedValueOnce([
         { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
+        { id: ROLE_GONE, permissions: [{ name: 'forbidden' }] },
+      ]);
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
       ]);
 
       await handler.main(buildPayload({ roleIds: [ROLE_KEPT] }), nonSudoCaller());
@@ -346,6 +355,9 @@ describe('IamUpdateAccountByIdHandler', () => {
 
     it('allows a caller without SUDO to add a role whose permissions they hold next to a kept role they do not', async () => {
       findByIdService.main.mockResolvedValueOnce(buildExisting({ roles: [roleRef(ROLE_KEPT)] }));
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
+      ]);
       getRolesService.main.mockResolvedValueOnce([
         { id: ROLE_KEPT, permissions: [{ name: 'forbidden' }] },
         { id: ROLE_NEW, permissions: [{ name: 'p1' }] },
@@ -363,6 +375,9 @@ describe('IamUpdateAccountByIdHandler', () => {
 
     it('rejects a caller without SUDO adding a role with a permission they do not hold, even next to kept roles', async () => {
       findByIdService.main.mockResolvedValueOnce(buildExisting({ roles: [roleRef(ROLE_KEPT)] }));
+      getRolesService.main.mockResolvedValueOnce([
+        { id: ROLE_KEPT, permissions: [{ name: 'p1' }] },
+      ]);
       getRolesService.main.mockResolvedValueOnce([
         { id: ROLE_KEPT, permissions: [{ name: 'p1' }] },
         { id: ROLE_NEW, permissions: [{ name: 'p1' }, { name: 'forbidden' }] },
@@ -808,6 +823,104 @@ describe('IamUpdateAccountByIdHandler', () => {
     );
 
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  describe('SUDO target protection (T-305)', () => {
+    const ROLE_SUDO = 'r5555555-r555-4555-8555-555555555555';
+    const sudoRole = () => ({ id: ROLE_SUDO, permissions: [{ name: IamPermissions.SUDO }] });
+    // The guard reads the target's LIVE roles. The stored `dPermissions` snapshot is deliberately
+    // left WITHOUT SUDO: it lags role edits, so it must not decide the guard.
+    const sudoTarget = () =>
+      buildExisting({ roles: [roleRef(ROLE_SUDO)], dPermissions: { all: ['p_old'] } });
+    const nonSudoCaller = () => buildCaller({ dPermissions: { all: ['iam.account.update'] } });
+
+    const expectNothingPersisted = () => {
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+      expect(userUpdateByIdService.main).not.toHaveBeenCalled();
+      expect(sessionRevoker.revokeAllForAccounts).not.toHaveBeenCalled();
+    };
+
+    const txHandlerMeta = { timezone: 'UTC', repositoryOptions: { transaction: {} } } as never;
+
+    it('rejects a non-SUDO caller updating an account whose roles grant SUDO and persists nothing', async () => {
+      findByIdService.main.mockResolvedValue(sudoTarget());
+      getRolesService.main.mockResolvedValue([sudoRole()]);
+
+      await expect(
+        handler.main(
+          buildPayload({ isActive: false, user: { password: 'new-secret' } as never }),
+          nonSudoCaller(),
+          undefined,
+          txHandlerMeta,
+        ),
+      ).rejects.toMatchObject({
+        response: { statusCode: 401, translation: 'iam.error.insufficientPermissions' },
+      });
+      // The read joins the caller's transaction: outside it, it would ask the pool for a 2nd connection.
+      expect(getRolesService.main).toHaveBeenCalledWith(
+        { where: { id: { in: [ROLE_SUDO] } }, relations: { permissions: true } },
+        undefined,
+        txHandlerMeta,
+      );
+      expectNothingPersisted();
+    });
+
+    it('rejects a non-SUDO caller updating a SUDO-role account even when roleIds is sent', async () => {
+      findByIdService.main.mockResolvedValue(sudoTarget());
+      getRolesService.main.mockResolvedValue([sudoRole()]);
+
+      await expect(
+        handler.main(buildPayload({ roleIds: [] }), nonSudoCaller()),
+      ).rejects.toMatchObject({
+        response: { translation: 'iam.error.insufficientPermissions' },
+      });
+      expectNothingPersisted();
+    });
+
+    it('allows a non-SUDO caller when the stored dPermissions still says SUDO but the roles no longer grant it', async () => {
+      findByIdService.main.mockResolvedValue(
+        buildExisting({
+          roles: [roleRef(ROLE_KEPT)],
+          dPermissions: { all: [IamPermissions.SUDO] },
+        }),
+      );
+      getRolesService.main.mockResolvedValue([
+        { id: ROLE_KEPT, permissions: [{ name: 'p_plain' }] },
+      ]);
+
+      await handler.main(buildPayload({ email: 'new@example.com' }), nonSudoCaller());
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not query roles for the guard when the target has none', async () => {
+      await handler.main(buildPayload({ email: 'new@example.com' }), nonSudoCaller());
+
+      expect(getRolesService.main).not.toHaveBeenCalled();
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('allows a SUDO caller to update a SUDO-role account', async () => {
+      findByIdService.main.mockResolvedValue(sudoTarget());
+      getRolesService.main.mockResolvedValue([sudoRole()]);
+
+      await handler.main(buildPayload({ email: 'new@example.com' }), buildCaller());
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('allows a non-SUDO caller to edit a non-SUDO account holding roles the caller lacks (BR-IAM-ACCOUNT-017)', async () => {
+      findByIdService.main.mockResolvedValue(
+        buildExisting({ roles: [roleRef(ROLE_KEPT)] } as Partial<IamAccount>),
+      );
+      getRolesService.main.mockResolvedValue([
+        { id: ROLE_KEPT, permissions: [{ name: 'p_not_held' }] },
+      ]);
+
+      await handler.main(buildPayload({ roleIds: [ROLE_KEPT] }), nonSudoCaller());
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('managed record guard (T-201 design D3)', () => {

@@ -1244,3 +1244,51 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 - **BR-IAM-ACCOUNT-015** — la comprobación de tenants del mismo handler; a diferencia de esta, también juzga los tenants directos que se quitan.
 - **BR-IAM-ROLE-004** — el mismo principio («nadie concede un permiso que no tiene») al escribir roles y permisos.
 - **BR-IAM-ACCOUNT-007** — `dPermissions` se vuelve a recalcular en cada emisión de token desde los roles de la cuenta.
+
+---
+
+## BR-IAM-ACCOUNT-018 — Una cuenta con `SUDO` solo la modifica o borra por id un llamante con `SUDO`
+
+| Campo      | Valor                                                                       |
+| ---------- | --------------------------------------------------------------------------- |
+| Estado     | `active`                                                                    |
+| Severidad  | `blocking`                                                                  |
+| Origen     | Backlog T-305 (vía directa)                                                 |
+| Trigger en | iam/account (update por id, delete por id)                                  |
+| Efecto en  | iam/account — cualquier campo de una cuenta cuyos roles actuales conceden `SUDO` |
+
+### Enunciado
+
+`iamUpdateAccountById` e `iamDeleteAccountById` rechazan al llamante sin `SUDO` si la cuenta DESTINO tiene `SUDO` entre los permisos de sus roles actuales. Sin esta regla, quien solo tiene `iam.account.update` podría cambiar la contraseña, el email, `isActive` o los roles de una cuenta con `SUDO` y entrar con ella: una escalada de privilegios completa. La comprobación lee los roles vivos del destino (la relación `roles` y los permisos de cada rol), no el snapshot `dPermissions`, porque ese snapshot no se recalcula al editar un rol y la cuenta solo lo refresca en su siguiente emisión de token. Mira el destino, no el payload, así que vale para cualquier campo, con o sin `roleIds`. Se ejecuta justo después de la regla de registro gestionado (BR-IAM-ACCOUNT-014) y antes de cualquier otra comprobación o escritura. Un llamante con `SUDO` conserva el acceso; el llamante se sigue juzgando por su `dPermissions`. Editar una cuenta SIN `SUDO` no cambia: sigue rigiendo BR-IAM-ACCOUNT-017.
+
+### Casos exhaustivos
+
+| # | Escenario                                                              | Resultado                                                                   |
+| - | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1 | Llamante sin `SUDO` actualiza una cuenta cuyos roles conceden `SUDO` (cualquier campo) | `ConflictException 401 iam.error.insufficientPermissions`; nada persistido, ninguna sesión revocada |
+| 2 | Llamante sin `SUDO` borra una cuenta cuyos roles conceden `SUDO`       | `ConflictException 401 iam.error.insufficientPermissions`; la cuenta sigue existiendo |
+| 3 | Llamante con `SUDO` actualiza o borra una cuenta cuyos roles conceden `SUDO` | Permitido                                                             |
+| 4 | Llamante sin `SUDO` actualiza una cuenta sin `SUDO`                    | Se aplica BR-IAM-ACCOUNT-017 como hasta ahora                               |
+| 5 | El `dPermissions` guardado del destino NO tiene `SUDO` pero sus roles actuales sí (rol editado o cuenta recién añadida a un rol `SUDO`) | Rechazado igual que en los casos 1 y 2 |
+| 6 | El `dPermissions` guardado del destino conserva `SUDO` pero sus roles actuales ya no lo conceden | Permitido: manda el rol vivo, no el snapshot |
+| 7 | El destino no tiene roles                                              | No se consulta ningún rol; se trata como sin `SUDO`                         |
+
+### Tests
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > rejects a non-SUDO caller updating an account whose roles grant SUDO and persists nothing'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > rejects a non-SUDO caller updating a SUDO-role account even when roleIds is sent'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller when the stored dPermissions still says SUDO but the roles no longer grant it'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > does not query roles for the guard when the target has none'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a SUDO caller to update a SUDO-role account'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller to edit a non-SUDO account holding roles the caller lacks (BR-IAM-ACCOUNT-017)'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > rejects a non-SUDO caller deleting an account whose roles grant SUDO and deletes nothing'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > rejects an undefined caller deleting a SUDO-role account (fail-closed)'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a SUDO caller to delete a SUDO-role account'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller to delete an account whose roles do not grant SUDO'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller when the stored dPermissions still says SUDO but the roles no longer grant it'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > does not query roles when the target has none'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-017** — la comprobación de roles añadidos; sigue rigiendo para cuentas sin `SUDO`.
+- **BR-IAM-ACCOUNT-014** — la comprobación de registro gestionado, que corre antes que esta.
