@@ -5,6 +5,7 @@
 import {
   IamAccount,
   IamAccountTypeEnum,
+  IamRole,
   IamTenant,
   IamUpdateAccountByIdInput,
   IamUpdateUserByIdInput,
@@ -66,6 +67,7 @@ export class IamUpdateAccountByIdHandler {
   /**
    * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
    * @rule BR-IAM-ACCOUNT-014 — a record managed by another module refuses this write with a 409.
+   * @rule BR-IAM-ACCOUNT-017 — the caller must hold the permissions of the roles being ADDED only.
    */
   @EmitEvent('iam.account.updated')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
@@ -75,13 +77,15 @@ export class IamUpdateAccountByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
-    // #region fetch existing account with user + tenants relations
+    // #region fetch existing account with user + tenants + roles relations
     // `tenants` (the pivot's direct membership, not the denormalized `dTenants` snapshot) is
     // needed by the tenant-scope guard below when the caller flips `hasAddChildTenants` without
     // resending `tenantIds` — the guard then has no other way to know the account's direct set.
+    // `roles` (the pivot, not the `dPermissions` snapshot) tells the role guard which roles a
+    // `roleIds` payload actually ADDS.
     const existing = await this.findByIdService.main(
       payload.id,
-      { relations: { user: true, tenants: true } } satisfies QueryStatement,
+      { relations: { user: true, tenants: true, roles: true } } satisfies QueryStatement,
       handlerMeta,
     );
 
@@ -159,6 +163,8 @@ export class IamUpdateAccountByIdHandler {
     }
 
     let computedPermissions: AccountPermissions | undefined;
+    // Permissions of the roles the payload ADDS — the only ones the escalation guard judges.
+    let addedRolesPermissions: string[] = [];
     if (Array.isArray(payload.roleIds)) {
       const roleIds = payload.roleIds.filter((id): id is string => Boolean(id));
       const roles =
@@ -169,6 +175,15 @@ export class IamUpdateAccountByIdHandler {
             } satisfies QueryStatement)
           : [];
       computedPermissions = iamCreatePermissionsFromRoles(roles);
+
+      const existingRoleIds = new Set(
+        (existing.roles ?? [])
+          .filter((role): role is IamRole => role !== null && role !== undefined)
+          .map((role) => role.id),
+      );
+      addedRolesPermissions = iamCreatePermissionsFromRoles(
+        roles.filter((role) => !existingRoleIds.has(role.id)),
+      ).all;
     }
     // #endregion
 
@@ -219,10 +234,13 @@ export class IamUpdateAccountByIdHandler {
     // #region escalation checks (role + tenant scope)
     const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
 
+    // Judges only the roles being added: keeping or removing a role grants nothing, and the
+    // account form always resends `roleIds`, so judging the final set would block every edit of
+    // an account holding a role the caller cannot grant.
     if (computedPermissions) {
       if (
         !callerPermissions.includes(IamPermissions.SUDO) &&
-        !Arr.contained(computedPermissions.all, callerPermissions)
+        !Arr.contained(addedRolesPermissions, callerPermissions)
       ) {
         throw new ConflictException({
           statusCode: 401,
