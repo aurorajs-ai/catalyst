@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e11f6ea75b6c6c570a68de457d67524d7e0440af",
+      "integrity": "sha1:e25520fc95a5d386b64c2e19f2518121511a5168",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/features/extraction-template-field-form.component.ts"
     },
     {
