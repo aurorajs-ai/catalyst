@@ -8,8 +8,10 @@ import {
   BusinessPartnerPortalPurchaseInvoiceArchiveError,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_ERROR_CODE as CODE,
 } from '@bridges/business-partner-portal/purchase-invoice-archiving/index.js';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { UnrecoverableError } from 'bullmq';
+import { BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService } from './business-partner-portal-purchase-invoice-archive-notice-guard.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceArchivePayloadService } from './business-partner-portal-purchase-invoice-archive-payload.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceArchiveWorker } from './business-partner-portal-purchase-invoice-archive.worker.js';
 
@@ -20,6 +22,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
   const stateMover = { moveTo: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const noticeService = { notify: vi.fn() };
+  const noticeGuard = { tryAcquire: vi.fn(), release: vi.fn() };
   const txMeta = { repositoryOptions: { transaction: { marker: 'MOVE_TX' } } };
   const payload = { invoiceId: 'inv-1', supplierInvoiceNumber: 'F-1' };
   let sequence: string[];
@@ -60,6 +63,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
       sequence.push('trace');
     });
     noticeService.notify.mockResolvedValue(undefined);
+    noticeGuard.tryAcquire.mockResolvedValue(true);
+    noticeGuard.release.mockResolvedValue(undefined);
     stateMover.moveTo.mockImplementation(
       async (
         _id: string,
@@ -93,6 +98,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
           useValue: createTraceService,
         },
         { provide: BusinessPartnerPortalNoticeNotificationService, useValue: noticeService },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService,
+          useValue: noticeGuard,
+        },
       ],
     }).compile();
 
@@ -184,7 +193,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
       expect(archiver.archive).not.toHaveBeenCalled();
     });
 
-    it.each([CODE.CONFIGURATION_INCOMPLETE, CODE.INVALID_CREDENTIALS])(
+    it.each([CODE.CONFIGURATION_INCOMPLETE, CODE.INVALID_CREDENTIALS, CODE.HOST_KEY_MISMATCH])(
       'a %s failure sends the incomplete-configuration notice with the invoice and fails the job at once',
       async (code) => {
         const failure = archiveError(code);
@@ -209,6 +218,62 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
         });
       },
     );
+
+    it.each([CODE.CONFIGURATION_INCOMPLETE, CODE.INVALID_CREDENTIALS, CODE.HOST_KEY_MISMATCH])(
+      'a %s failure reserves the notice of the legal entity before sending it',
+      async (code) => {
+        archiver.archive.mockRejectedValue(archiveError(code));
+
+        await worker.process(job() as never).catch(() => undefined);
+
+        expect(noticeGuard.tryAcquire).toHaveBeenCalledWith('le-1');
+      },
+    );
+
+    it('sends no second notice while the notice of the legal entity was already sent today, but still fails the job at once', async () => {
+      noticeGuard.tryAcquire.mockResolvedValue(false);
+      archiver.archive.mockRejectedValue(archiveError(CODE.CONFIGURATION_INCOMPLETE));
+
+      await expect(worker.process(job() as never)).rejects.toBeInstanceOf(UnrecoverableError);
+      expect(noticeService.notify).not.toHaveBeenCalled();
+    });
+
+    it('still writes the ARCHIVE_FAILED trace of an invoice whose notice was suppressed', async () => {
+      noticeGuard.tryAcquire.mockResolvedValue(false);
+      archiver.archive.mockRejectedValue(archiveError(CODE.CONFIGURATION_INCOMPLETE));
+      const thrown = (await worker
+        .process(job() as never)
+        .catch((error: unknown) => error)) as Error;
+
+      await worker.onWorkerFailed(job() as never, thrown);
+
+      expect(createTraceService.main).toHaveBeenCalledTimes(1);
+      expect(noticeService.notify).not.toHaveBeenCalled();
+    });
+
+    it('releases the reservation when the notice cannot be sent, so the next failure tries again', async () => {
+      vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      archiver.archive.mockRejectedValue(archiveError(CODE.INVALID_CREDENTIALS));
+      noticeService.notify.mockRejectedValue(new Error('smtp down'));
+
+      await worker.process(job() as never).catch(() => undefined);
+
+      expect(noticeGuard.release).toHaveBeenCalledWith('le-1');
+    });
+
+    it('sends no notice, and reserves nothing, for an invoice without legal entity', async () => {
+      findInvoiceService.main.mockResolvedValue({
+        id: 'inv-1',
+        legalEntityId: null,
+        state: { code: 'X', category: { code: 'SENT' } },
+      });
+      archiver.archive.mockRejectedValue(archiveError(CODE.CONFIGURATION_INCOMPLETE));
+
+      await worker.process(job() as never).catch(() => undefined);
+
+      expect(noticeGuard.tryAcquire).not.toHaveBeenCalled();
+      expect(noticeService.notify).not.toHaveBeenCalled();
+    });
 
     it.each([CODE.CONNECTION_FAILED, CODE.UPLOAD_FAILED])(
       'a %s failure is rethrown as it is, so BullMQ retries it, and sends no notice',

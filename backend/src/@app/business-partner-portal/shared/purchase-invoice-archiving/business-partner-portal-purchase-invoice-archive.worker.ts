@@ -20,6 +20,7 @@ import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Job, UnrecoverableError } from 'bullmq';
 import type { BusinessPartnerPortalPurchaseInvoiceArchiveJobPayload } from './business-partner-portal-purchase-invoice-archive-job.types.js';
+import { BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService } from './business-partner-portal-purchase-invoice-archive-notice-guard.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceArchivePayloadService } from './business-partner-portal-purchase-invoice-archive-payload.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceArchiveUnrecoverableError } from './business-partner-portal-purchase-invoice-archive-unrecoverable.error.js';
 
@@ -37,8 +38,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *
  * - An attempt acts only while the invoice is still in the `SENT` category: a repeated job, or a
  *   person who moved the invoice meanwhile, archives nothing.
- * - A configuration failure of the port (incomplete configuration, rejected credentials) sends the
- *   incomplete-legal-entity-configuration notice and fails the job at once (`UnrecoverableError`); a
+ * - A configuration failure of the port (incomplete configuration, rejected credentials, host key
+ *   that does not match) sends the incomplete-legal-entity-configuration notice, at most once per
+ *   legal entity and day, and fails the job at once (`UnrecoverableError`); a
  *   connection or upload failure, or any unexpected error such as a database failure after a
  *   confirmed upload, is rethrown as it is and BullMQ retries it with exponential backoff. A retry
  *   after a confirmed upload is safe: the path is deterministic, so the same file overwrites itself.
@@ -61,6 +63,7 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
     private readonly noticeService: BusinessPartnerPortalNoticeNotificationService,
+    private readonly noticeGuard: BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService,
   ) {
     super();
   }
@@ -183,6 +186,9 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
   ): Promise<void> {
     if (!invoice.legalEntityId) return;
 
+    // Every invoice of the legal entity fails the same way: one notice per entity and day is enough.
+    if (!(await this.noticeGuard.tryAcquire(invoice.legalEntityId))) return;
+
     try {
       await this.noticeService.notify({
         legalEntityId: invoice.legalEntityId,
@@ -197,6 +203,8 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
         },
       });
     } catch (error) {
+      // The notice did not go out: give the day back so the next failure tries again.
+      await this.noticeGuard.release(invoice.legalEntityId);
       // A notice that cannot be sent must not hide the configuration failure that raised it.
       this.logger.error(
         `The incomplete-configuration notice of purchase invoice ${invoice.id} could not be sent: ${errorOf(error).message}`,
