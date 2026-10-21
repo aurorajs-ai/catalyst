@@ -128,6 +128,16 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
     meta
     createdAt
     updatedAt
+    customFieldValues {
+      id
+      definitionId
+      valueText
+      valueNumber
+      valueDate
+      valueBoolean
+      valueOptionId
+      valueOptionIds
+    }
   }
 `;
 
