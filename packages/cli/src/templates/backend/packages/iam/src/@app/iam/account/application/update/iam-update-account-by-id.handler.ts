@@ -68,6 +68,7 @@ export class IamUpdateAccountByIdHandler {
    * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
    * @rule BR-IAM-ACCOUNT-014 — a record managed by another module refuses this write with a 409.
    * @rule BR-IAM-ACCOUNT-017 — the caller must hold the permissions of the roles being ADDED only.
+   * @rule BR-IAM-ACCOUNT-018 — an account holding SUDO can only be updated by a caller holding SUDO.
    */
   @EmitEvent('iam.account.updated')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
@@ -96,6 +97,36 @@ export class IamUpdateAccountByIdHandler {
     // A record managed by another module (T-201) refuses this write with a 409 — checked
     // before every other guard, so a managed record never reaches them.
     iamAssertManagedRecordWritable(existing, handlerMeta);
+
+    // Only a SUDO caller may touch a SUDO account: otherwise anyone holding `iam.account.update`
+    // could reset its password or email and log in with it (T-305). SUDO is read from the target's
+    // LIVE roles, not its `dPermissions` snapshot: editing a role never recomputes the snapshot of
+    // its accounts, and the roles are what the target's next token grants.
+    const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
+    const targetRoleIds = (existing.roles ?? [])
+      .filter((role): role is IamRole => role !== null && role !== undefined)
+      .map((role) => role.id);
+    const targetRoles =
+      targetRoleIds.length > 0
+        ? await this.getRolesService.main(
+            {
+              where: { id: { in: targetRoleIds } },
+              relations: { permissions: true },
+            } satisfies QueryStatement,
+            undefined,
+            handlerMeta,
+          )
+        : [];
+    const targetIsSudo = iamCreatePermissionsFromRoles(targetRoles).all.includes(
+      IamPermissions.SUDO,
+    );
+    if (targetIsSudo && !callerPermissions.includes(IamPermissions.SUDO)) {
+      throw new ConflictException({
+        statusCode: 401,
+        message: 'Insufficient permissions to update an account that holds SUDO',
+        translation: 'iam.error.insufficientPermissions',
+      });
+    }
     // #endregion
 
     // #region type immutability (product decision: no conversion path — delete + recreate instead)
@@ -232,8 +263,6 @@ export class IamUpdateAccountByIdHandler {
     // #endregion
 
     // #region escalation checks (role + tenant scope)
-    const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
-
     // Judges only the roles being added: keeping or removing a role grants nothing, and the
     // account form always resends `roleIds`, so judging the final set would block every edit of
     // an account holding a role the caller cannot grant.
