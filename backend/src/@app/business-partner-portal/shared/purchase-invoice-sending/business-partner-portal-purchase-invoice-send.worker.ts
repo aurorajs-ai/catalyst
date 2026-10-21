@@ -52,7 +52,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *
  * `process()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-035
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-036
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-037
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE)
