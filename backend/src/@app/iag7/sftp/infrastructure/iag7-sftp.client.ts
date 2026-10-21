@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
 import SftpClient from 'ssh2-sftp-client';
 import type { Iag7SftpConfig } from '../shared/types/index.js';
@@ -14,6 +16,7 @@ const MESSAGE = {
   INVALID_CREDENTIALS: 'The SFTP server refused the stored credentials',
   CONNECTION_FAILED: 'The SFTP server could not be reached',
   UPLOAD_FAILED: 'The SFTP server did not accept the file',
+  HOST_KEY_MISMATCH: 'The host key of the SFTP server does not match the configured fingerprint',
   BASE_FOLDER: 'The base folder of the SFTP archive does not exist or is not a folder',
 } as const;
 
@@ -26,7 +29,9 @@ const MESSAGE = {
  * `INVALID_CREDENTIALS` (a retry repeats the answer); everything else that goes wrong while
  * connecting is `CONNECTION_FAILED` and while writing `UPLOAD_FAILED` (a later attempt can succeed).
  *
- * The server key is not verified: the settings of a legal entity carry no fingerprint.
+ * The server key is always verified against the configured fingerprint, before the login sends the
+ * password. A key that does not match is reported as `INVALID_CREDENTIALS` (a configuration error:
+ * a retry would meet the same key), never as a network failure.
  */
 @Injectable()
 export class Iag7SftpClient {
@@ -72,16 +77,36 @@ export class Iag7SftpClient {
   }
 
   private async withConnection(
-    { host, port, username, password }: Iag7SftpConfig,
+    { host, port, username, password, hostKeyFingerprint }: Iag7SftpConfig,
     operation: (sftp: SftpClient) => Promise<void>,
   ): Promise<void> {
     const sftp = new SftpClient();
+    let hostKeyRejected = false;
 
     try {
       try {
-        await sftp.connect({ host, port, username, password, readyTimeout: CONNECTION_TIMEOUT_MS });
+        await sftp.connect({
+          host,
+          port,
+          username,
+          password,
+          readyTimeout: CONNECTION_TIMEOUT_MS,
+          // Without `hostHash`, ssh2 hands over the raw key. Returning false aborts the handshake
+          // before authentication, so the password never reaches an unverified server.
+          hostVerifier: (hostKey: Buffer): boolean => {
+            const isTrusted = this.matchesFingerprint(hostKey, hostKeyFingerprint);
+            hostKeyRejected = !isTrusted;
+
+            return isTrusted;
+          },
+        });
       } catch (error) {
-        throw this.connectionFailure(error);
+        throw hostKeyRejected
+          ? new Iag7SftpClientError(
+              MESSAGE.HOST_KEY_MISMATCH,
+              IAG7_SFTP_CLIENT_ERROR_KIND.INVALID_CREDENTIALS,
+            )
+          : this.connectionFailure(error);
       }
 
       await operation(sftp);
@@ -89,6 +114,16 @@ export class Iag7SftpClient {
       // A failure to close must not hide the result of the operation.
       await sftp.end().catch(() => undefined);
     }
+  }
+
+  /** Constant-time comparison of the SHA-256 of the presented key with the configured fingerprint. */
+  private matchesFingerprint(hostKey: Buffer, fingerprint: string): boolean {
+    const presented = Buffer.from(
+      `SHA256:${createHash('sha256').update(hostKey).digest('base64').replace(/=+$/, '')}`,
+    );
+    const configured = Buffer.from(fingerprint);
+
+    return presented.length === configured.length && timingSafeEqual(presented, configured);
   }
 
   private connectionFailure(error: unknown): Iag7SftpClientError {

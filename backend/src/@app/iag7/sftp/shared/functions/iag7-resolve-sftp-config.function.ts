@@ -17,6 +17,9 @@ export type Iag7SftpConfigResult =
 
 const DEFAULT_PORT = 22;
 
+// What `ssh-keyscan host | ssh-keygen -lf -` prints: sha256 is 32 bytes, 43 base64 characters unpadded.
+const HOST_KEY_FINGERPRINT = /^SHA256:[A-Za-z0-9+/]{43}$/;
+
 const nonBlankText = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 
@@ -25,13 +28,17 @@ const nonBlankText = (value: unknown): string | null =>
  * password is stored as ciphertext (ENCRYPTED) and is decrypted here, server-side, right before the
  * connection: the decrypted secret goes straight into the config, so never log, persist or return it.
  *
- * Host, user and password are required; the port defaults to 22 and the base path to the home of the
+ * Host, user, password and host key fingerprint are required to archive; the port defaults to 22 and the base path to the home of the
  * user. A stored port that is not an integer from 1 to 65535 is an incomplete configuration, not a
  * value to guess around.
  */
 export function iag7ResolveSftpConfig(values: Record<string, unknown>): Iag7SftpConfigResult {
   const host = nonBlankText(values[IAG7_SFTP_CUSTOM_FIELD_KEY.HOST]);
   const username = nonBlankText(values[IAG7_SFTP_CUSTOM_FIELD_KEY.USER]);
+  const fingerprint =
+    typeof values[IAG7_SFTP_CUSTOM_FIELD_KEY.HOST_KEY_FINGERPRINT] === 'string'
+      ? (values[IAG7_SFTP_CUSTOM_FIELD_KEY.HOST_KEY_FINGERPRINT] as string).trim()
+      : '';
   const encryptedPassword = values[IAG7_SFTP_CUSTOM_FIELD_KEY.PASSWORD];
   const storedPort = values[IAG7_SFTP_CUSTOM_FIELD_KEY.PORT];
   const port = storedPort === undefined || storedPort === null ? DEFAULT_PORT : storedPort;
@@ -39,6 +46,7 @@ export function iag7ResolveSftpConfig(values: Record<string, unknown>): Iag7Sftp
   if (
     !host ||
     !username ||
+    !HOST_KEY_FINGERPRINT.test(fingerprint) ||
     typeof encryptedPassword !== 'string' ||
     encryptedPassword === '' ||
     typeof port !== 'number' ||
@@ -64,6 +72,6 @@ export function iag7ResolveSftpConfig(values: Record<string, unknown>): Iag7Sftp
 
   return {
     status: IAG7_SFTP_CONFIG_STATUS.READY,
-    config: { host, port, basePath, username, password },
+    config: { host, port, basePath, username, password, hostKeyFingerprint: fingerprint },
   };
 }

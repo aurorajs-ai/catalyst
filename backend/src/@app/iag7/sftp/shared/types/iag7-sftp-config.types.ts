@@ -6,4 +6,6 @@ export interface Iag7SftpConfig {
   basePath: string;
   username: string;
   password: string;
+  /** OpenSSH `SHA256:<base64 without padding>` fingerprint the server host key must match. */
+  hostKeyFingerprint: string;
 }

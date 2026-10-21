@@ -18,6 +18,7 @@ export const IAG7_SFTP_CUSTOM_FIELD_KEY = {
   BASE_PATH: 'sftpBasePath',
   USER: 'sftpUser',
   PASSWORD: 'sftpPassword',
+  HOST_KEY_FINGERPRINT: 'sftpHostKeyFingerprint',
 } as const;
 
 // Literal ids, chosen once: the seeding gate recognises its own group by id on every boot.
@@ -86,5 +87,14 @@ export const IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS: ToolsCreateCustomFieldDefinitio
     type: ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED,
     labelI18n: { en: 'Password', es: 'Contraseña' },
     sort: 50,
+  }),
+  // Optional at the form level like the others, but the archive refuses to connect without it: the
+  // server key is always verified. Format: OpenSSH `SHA256:<base64 without padding>`.
+  definition({
+    id: '4e5de282-7790-4465-8436-a7e1484a6f78',
+    key: IAG7_SFTP_CUSTOM_FIELD_KEY.HOST_KEY_FINGERPRINT,
+    type: ToolsCustomFieldDefinitionTypeEnum.TEXT,
+    labelI18n: { en: 'Host key fingerprint', es: 'Huella de la clave del servidor' },
+    sort: 60,
   }),
 ];

@@ -25,7 +25,7 @@ describe('Iag7SftpCustomFieldSeeder', () => {
     return moduleRef.get(Iag7SftpCustomFieldSeeder);
   };
 
-  it('seeds the SFTP group and its five definitions through the seeder port when the application boots', async () => {
+  it('seeds the SFTP group and its six definitions through the seeder port when the application boots', async () => {
     const seedOnBoot = await build();
 
     await seedOnBoot.onApplicationBootstrap();
@@ -35,7 +35,7 @@ describe('Iag7SftpCustomFieldSeeder', () => {
       IAG7_SFTP_CUSTOM_FIELD_GROUP,
       IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS,
     );
-    expect(IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS).toHaveLength(5);
+    expect(IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS).toHaveLength(6);
   });
 
   it('is fine when the group already exists: the port wrote nothing and says so', async () => {

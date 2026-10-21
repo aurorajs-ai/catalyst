@@ -55,12 +55,14 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
   let adapter: Iag7PurchaseInvoiceArchiverAdapter;
 
   const PASSWORD = 'sftp-secret-plaintext';
+  const FINGERPRINT = 'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s';
   const storedValues = (overrides: Record<string, unknown> = {}) => ({
     sftpHost: 'sftp.iag7.example',
     sftpPort: 2222,
     sftpBasePath: '/archive',
     sftpUser: 'archiver',
     sftpPassword: Crypt.encryptWithAuroraPublicKey(PASSWORD),
+    sftpHostKeyFingerprint: FINGERPRINT,
     ...overrides,
   });
 
@@ -132,6 +134,7 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
           basePath: '/archive',
           username: 'archiver',
           password: PASSWORD,
+          hostKeyFingerprint: FINGERPRINT,
         },
         '/archive/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
         content,
@@ -164,7 +167,7 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
     });
 
     describe('a legal entity that cannot be archived to', () => {
-      it.each(['sftpHost', 'sftpUser', 'sftpPassword'])(
+      it.each(['sftpHost', 'sftpUser', 'sftpPassword', 'sftpHostKeyFingerprint'])(
         'fails with CONFIGURATION_INCOMPLETE, before connecting, when %s is missing',
         async (key) => {
           valueStore.readByKey.mockResolvedValue(storedValues({ [key]: undefined }));
@@ -241,6 +244,7 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
         basePath: '/archive',
         username: 'archiver',
         password: PASSWORD,
+        hostKeyFingerprint: FINGERPRINT,
       });
     });
 

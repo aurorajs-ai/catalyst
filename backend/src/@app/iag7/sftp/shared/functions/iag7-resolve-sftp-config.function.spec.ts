@@ -42,12 +42,14 @@ describe('iag7ResolveSftpConfig', () => {
   });
 
   const PLAINTEXT_PASSWORD = 'sftp-secret-plaintext';
+  const FINGERPRINT = 'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s';
   const values = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
     sftpHost: 'sftp.iag7.example',
     sftpPort: 2222,
     sftpBasePath: '/archive',
     sftpUser: 'archiver',
     sftpPassword: Crypt.encryptWithAuroraPublicKey(PLAINTEXT_PASSWORD),
+    sftpHostKeyFingerprint: FINGERPRINT,
     ...overrides,
   });
 
@@ -60,9 +62,40 @@ describe('iag7ResolveSftpConfig', () => {
         basePath: '/archive',
         username: 'archiver',
         password: PLAINTEXT_PASSWORD,
+        hostKeyFingerprint: FINGERPRINT,
       },
     });
   });
+
+  it('trims the whitespace around the fingerprint', () => {
+    expect(
+      iag7ResolveSftpConfig(values({ sftpHostKeyFingerprint: `  ${FINGERPRINT}\n` })),
+    ).toMatchObject({
+      status: IAG7_SFTP_CONFIG_STATUS.READY,
+      config: { hostKeyFingerprint: FINGERPRINT },
+    });
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['blank', '   '],
+    ['an MD5 fingerprint', 'MD5:16:27:ac:a5:76:28:2d:36:63:1b:56:4d:eb:df:a6:48'],
+    ['a SHA256 fingerprint without the prefix', 'uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s'],
+    ['a SHA256 fingerprint with padding', 'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s='],
+    ['a SHA256 fingerprint that is too short', 'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2'],
+    [
+      'a SHA256 fingerprint with a foreign character',
+      'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2!',
+    ],
+    ['not a string', 42],
+  ])(
+    'is INCOMPLETE when the fingerprint is %s: the archive must verify the server',
+    (_name, value) => {
+      expect(iag7ResolveSftpConfig(values({ sftpHostKeyFingerprint: value }))).toEqual({
+        status: IAG7_SFTP_CONFIG_STATUS.INCOMPLETE,
+      });
+    },
+  );
 
   it('defaults the port to 22 and the base path to the home of the user', () => {
     const result = iag7ResolveSftpConfig(values({ sftpPort: undefined, sftpBasePath: undefined }));

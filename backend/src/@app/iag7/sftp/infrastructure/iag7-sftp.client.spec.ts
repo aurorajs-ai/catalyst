@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { Iag7SftpClientError } from './iag7-sftp-client.error.js';
 import { Iag7SftpClient } from './iag7-sftp.client.js';
 
@@ -15,12 +17,16 @@ vi.mock('ssh2-sftp-client', () => ({
   }),
 }));
 
+const fingerprintOf = (key: Buffer): string =>
+  `SHA256:${createHash('sha256').update(key).digest('base64').replace(/=+$/, '')}`;
+const HOST_KEY = Buffer.from('presented-host-key');
 const config = {
   host: 'sftp.iag7.example',
   port: 2222,
   basePath: '/archive',
   username: 'archiver',
   password: 'sftp-secret-plaintext',
+  hostKeyFingerprint: fingerprintOf(HOST_KEY),
 };
 const content = Buffer.from('%PDF-1.7');
 
@@ -64,6 +70,7 @@ describe('Iag7SftpClient', () => {
         username: 'archiver',
         password: 'sftp-secret-plaintext',
         readyTimeout: 20_000,
+        hostVerifier: expect.any(Function),
       });
     });
 
@@ -172,6 +179,74 @@ describe('Iag7SftpClient', () => {
         expect(failure.message).not.toContain('archiver');
         expect(failure.message).not.toContain('sftp.iag7.example');
       }
+    });
+  });
+
+  describe('host key verification', () => {
+    const connectOptions = () =>
+      sftp.connect.mock.calls[0]![0] as { hostVerifier: (key: Buffer) => boolean };
+
+    it('always passes a host verifier to ssh2 (without hostHash, so it receives the raw key)', async () => {
+      await client.upload(config, '/a/f.pdf', content);
+      await client.testConnection(config);
+
+      for (const [options] of sftp.connect.mock.calls) {
+        expect(options.hostVerifier).toBeTypeOf('function');
+        expect(options).not.toHaveProperty('hostHash');
+      }
+    });
+
+    it('accepts the key whose SHA-256 matches the configured fingerprint', async () => {
+      await client.upload(config, '/a/f.pdf', content);
+
+      expect(connectOptions().hostVerifier(HOST_KEY)).toBe(true);
+    });
+
+    it('rejects any other key', async () => {
+      await client.upload(config, '/a/f.pdf', content);
+
+      expect(connectOptions().hostVerifier(Buffer.from('another-host-key'))).toBe(false);
+    });
+
+    it('rejects a key against a configured fingerprint of another length, without throwing', async () => {
+      await client.upload({ ...config, hostKeyFingerprint: 'SHA256:short' }, '/a/f.pdf', content);
+
+      expect(connectOptions().hostVerifier(HOST_KEY)).toBe(false);
+    });
+
+    it.each([
+      ['upload', () => client.upload(config, '/a/f.pdf', content)],
+      ['testConnection', () => client.testConnection(config)],
+    ])(
+      '%s maps a rejected host key to INVALID_CREDENTIALS, whatever message ssh2 gives',
+      async (_name, action) => {
+        sftp.connect.mockImplementation(
+          async (options: { hostVerifier: (key: Buffer) => boolean }) => {
+            options.hostVerifier(Buffer.from('another-host-key'));
+            throw new Error('getConnection: Handshake failed: no matching host key format');
+          },
+        );
+
+        const failure = await failureOf(action);
+
+        expect(failure.kind).toBe('INVALID_CREDENTIALS');
+        expect(failure.isRetryable).toBe(false);
+        expect(sftp.mkdir).not.toHaveBeenCalled();
+        expect(sftp.put).not.toHaveBeenCalled();
+      },
+    );
+
+    it('does not mistake a network failure after an accepted key for a host key problem', async () => {
+      sftp.connect.mockImplementation(
+        async (options: { hostVerifier: (key: Buffer) => boolean }) => {
+          options.hostVerifier(HOST_KEY);
+          throw new Error('getConnection: read ECONNRESET');
+        },
+      );
+
+      const failure = await failureOf(() => client.upload(config, '/a/f.pdf', content));
+
+      expect(failure.kind).toBe('CONNECTION_FAILED');
     });
   });
 

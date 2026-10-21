@@ -17,7 +17,7 @@ describe('the SFTP custom fields of the legal entity', () => {
     expect(IAG7_SFTP_CUSTOM_FIELD_GROUP.entityTypes).toEqual(['BusinessPartnerPortalLegalEntity']);
   });
 
-  it('declare exactly the five keys the adapter reads', () => {
+  it('declare exactly the six keys the adapter reads', () => {
     expect(
       IAG7_SFTP_CUSTOM_FIELD_DEFINITIONS.map(({ key }) => key).sort((a, b) => a.localeCompare(b)),
     ).toEqual(Object.values(IAG7_SFTP_CUSTOM_FIELD_KEY).sort((a, b) => a.localeCompare(b)));
