@@ -16892,6 +16892,32 @@ export type BusinessPartnerPortalTestMailboxConnectionLegalEntityMutation = {
   };
 };
 
+export type BusinessPartnerPortalTestArchiveConnectionLegalEntityMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateLegalEntityByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalTestArchiveConnectionLegalEntityMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalTestArchiveConnectionLegalEntity: {
+    __typename?: 'BusinessPartnerPortalTestArchiveConnectionResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
+export type BusinessPartnerPortalGetArchivingStatusLegalEntityQueryVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type BusinessPartnerPortalGetArchivingStatusLegalEntityQuery = {
+  __typename?: 'Query';
+  businessPartnerPortalGetArchivingStatusLegalEntity: {
+    __typename?: 'BusinessPartnerPortalArchivingStatus';
+    isEnabled: boolean;
+  };
+};
+
 export type BusinessPartnerPortalPartnerAddressFieldsFragment = {
   __typename?: 'BusinessPartnerPortalPartnerAddress';
   rowId: number;
