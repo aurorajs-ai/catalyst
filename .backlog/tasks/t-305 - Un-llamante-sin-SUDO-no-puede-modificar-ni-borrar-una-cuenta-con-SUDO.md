@@ -1,10 +1,10 @@
 ---
 id: T-305
 title: Un llamante sin SUDO no puede modificar ni borrar una cuenta con SUDO
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-21 08:50'
-updated_date: '2026-10-21 08:51'
+updated_date: '2026-10-21 09:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
