@@ -23,6 +23,7 @@ export const getAccountStandaloneColumns = (properties?: {
       label: () => translator?.translate('iam.account.Tenants') ?? 'Tenants',
       enableSorting: false,
       filterable: true,
+      relation: { association: 'tenants' },
       cell: (info) =>
         flexRenderComponent(HlmBadgeIconCell, {
           inputs: {
