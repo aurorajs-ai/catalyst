@@ -1,5 +1,6 @@
 /**
- * Emitted after the transaction of a confirmed send committed: the extension point of archiving.
+ * Emitted after the transaction of a confirmed send committed: the archive listener starts the
+ * archive of the invoice with it (`purchase-invoice-archiving`).
  * Never emitted for a failed send, for a job that skips, or when the transaction rolls back. It is
  * not `@EmitEvent` because its emitter is the send worker, not a handler with a formatted result.
  */

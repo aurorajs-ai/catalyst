@@ -107,6 +107,12 @@ import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/busi
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
 import { BusinessPartnerPortalRequiredExtractionFieldsService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-required-extraction-fields.service.js';
+// Purchase invoice archiving (T-168): the listener of the sent event, the producer, the payload
+// builder and the worker. Leaf imports: the folder barrel exports only the empty adapter.
+import { BusinessPartnerPortalPurchaseInvoiceArchivePayloadService } from '@app/business-partner-portal/shared/purchase-invoice-archiving/business-partner-portal-purchase-invoice-archive-payload.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceArchiveProducerService } from '@app/business-partner-portal/shared/purchase-invoice-archiving/business-partner-portal-purchase-invoice-archive-producer.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceArchiveListener } from '@app/business-partner-portal/shared/purchase-invoice-archiving/business-partner-portal-purchase-invoice-archive.listener.js';
+import { BusinessPartnerPortalPurchaseInvoiceArchiveWorker } from '@app/business-partner-portal/shared/purchase-invoice-archiving/business-partner-portal-purchase-invoice-archive.worker.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendPayloadService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendWorker } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.js';
@@ -274,6 +280,12 @@ import {
     BusinessPartnerPortalPurchaseInvoiceSendPayloadService,
     BusinessPartnerPortalPurchaseInvoiceSendProducerService,
     BusinessPartnerPortalPurchaseInvoiceSendWorker,
+    // Purchase invoice archiving: started by the listener of the sent event while the archive adapter
+    // bound in the composition point is enabled, run by the worker through the archive port.
+    BusinessPartnerPortalPurchaseInvoiceArchiveListener,
+    BusinessPartnerPortalPurchaseInvoiceArchivePayloadService,
+    BusinessPartnerPortalPurchaseInvoiceArchiveProducerService,
+    BusinessPartnerPortalPurchaseInvoiceArchiveWorker,
     BusinessPartnerPortalBusinessPartnerReleasedListener,
     // SAP supplier projection: one service, reached by the event projector and the delta pull.
     BusinessPartnerPortalSapSupplierProjectionService,

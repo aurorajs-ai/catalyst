@@ -14,8 +14,10 @@ export {
   BusinessPartnerPortalDeleteLegalEntityByIdController,
   BusinessPartnerPortalFindLegalEntityByIdController,
   BusinessPartnerPortalFindLegalEntityController,
+  BusinessPartnerPortalGetArchivingStatusLegalEntityController,
   BusinessPartnerPortalGetLegalEntitiesController,
   BusinessPartnerPortalPaginateLegalEntitiesController,
+  BusinessPartnerPortalTestArchiveConnectionLegalEntityController,
   BusinessPartnerPortalTestMailboxConnectionLegalEntityController,
   BusinessPartnerPortalUpdateLegalEntityByIdController,
 };
@@ -26,8 +28,10 @@ export {
   BusinessPartnerPortalDeleteLegalEntityByIdResolver,
   BusinessPartnerPortalFindLegalEntityByIdResolver,
   BusinessPartnerPortalFindLegalEntityResolver,
+  BusinessPartnerPortalGetArchivingStatusLegalEntityResolver,
   BusinessPartnerPortalGetLegalEntitiesResolver,
   BusinessPartnerPortalPaginateLegalEntitiesResolver,
+  BusinessPartnerPortalTestArchiveConnectionLegalEntityResolver,
   BusinessPartnerPortalTestMailboxConnectionLegalEntityResolver,
   BusinessPartnerPortalUpdateLegalEntityByIdResolver,
 };
@@ -37,8 +41,10 @@ import { BusinessPartnerPortalCreateLegalEntityController } from './controllers/
 import { BusinessPartnerPortalDeleteLegalEntityByIdController } from './controllers/business-partner-portal-delete-legal-entity-by-id.controller.js';
 import { BusinessPartnerPortalFindLegalEntityByIdController } from './controllers/business-partner-portal-find-legal-entity-by-id.controller.js';
 import { BusinessPartnerPortalFindLegalEntityController } from './controllers/business-partner-portal-find-legal-entity.controller.js';
+import { BusinessPartnerPortalGetArchivingStatusLegalEntityController } from './controllers/business-partner-portal-get-archiving-status-legal-entity.controller.js';
 import { BusinessPartnerPortalGetLegalEntitiesController } from './controllers/business-partner-portal-get-legal-entities.controller.js';
 import { BusinessPartnerPortalPaginateLegalEntitiesController } from './controllers/business-partner-portal-paginate-legal-entities.controller.js';
+import { BusinessPartnerPortalTestArchiveConnectionLegalEntityController } from './controllers/business-partner-portal-test-archive-connection-legal-entity.controller.js';
 import { BusinessPartnerPortalTestMailboxConnectionLegalEntityController } from './controllers/business-partner-portal-test-mailbox-connection-legal-entity.controller.js';
 import { BusinessPartnerPortalUpdateLegalEntityByIdController } from './controllers/business-partner-portal-update-legal-entity-by-id.controller.js';
 
@@ -47,8 +53,10 @@ import { BusinessPartnerPortalCreateLegalEntityResolver } from './resolvers/busi
 import { BusinessPartnerPortalDeleteLegalEntityByIdResolver } from './resolvers/business-partner-portal-delete-legal-entity-by-id.resolver.js';
 import { BusinessPartnerPortalFindLegalEntityByIdResolver } from './resolvers/business-partner-portal-find-legal-entity-by-id.resolver.js';
 import { BusinessPartnerPortalFindLegalEntityResolver } from './resolvers/business-partner-portal-find-legal-entity.resolver.js';
+import { BusinessPartnerPortalGetArchivingStatusLegalEntityResolver } from './resolvers/business-partner-portal-get-archiving-status-legal-entity.resolver.js';
 import { BusinessPartnerPortalGetLegalEntitiesResolver } from './resolvers/business-partner-portal-get-legal-entities.resolver.js';
 import { BusinessPartnerPortalPaginateLegalEntitiesResolver } from './resolvers/business-partner-portal-paginate-legal-entities.resolver.js';
+import { BusinessPartnerPortalTestArchiveConnectionLegalEntityResolver } from './resolvers/business-partner-portal-test-archive-connection-legal-entity.resolver.js';
 import { BusinessPartnerPortalTestMailboxConnectionLegalEntityResolver } from './resolvers/business-partner-portal-test-mailbox-connection-legal-entity.resolver.js';
 import { BusinessPartnerPortalUpdateLegalEntityByIdResolver } from './resolvers/business-partner-portal-update-legal-entity-by-id.resolver.js';
 
@@ -61,6 +69,8 @@ export const BusinessPartnerPortalLegalEntityApiControllers = [
   BusinessPartnerPortalUpdateLegalEntityByIdController,
   BusinessPartnerPortalDeleteLegalEntityByIdController,
   BusinessPartnerPortalTestMailboxConnectionLegalEntityController,
+  BusinessPartnerPortalTestArchiveConnectionLegalEntityController,
+  BusinessPartnerPortalGetArchivingStatusLegalEntityController,
 ];
 
 export const BusinessPartnerPortalLegalEntityApiResolvers = [
@@ -72,4 +82,6 @@ export const BusinessPartnerPortalLegalEntityApiResolvers = [
   BusinessPartnerPortalUpdateLegalEntityByIdResolver,
   BusinessPartnerPortalDeleteLegalEntityByIdResolver,
   BusinessPartnerPortalTestMailboxConnectionLegalEntityResolver,
+  BusinessPartnerPortalTestArchiveConnectionLegalEntityResolver,
+  BusinessPartnerPortalGetArchivingStatusLegalEntityResolver,
 ];

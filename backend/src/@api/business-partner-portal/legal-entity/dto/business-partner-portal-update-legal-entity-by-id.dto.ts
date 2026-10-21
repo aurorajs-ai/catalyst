@@ -4,6 +4,7 @@
  */
 import { BusinessPartnerPortalLegalEntityMailboxProviderEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
+import { BusinessPartnerPortalLegalEntityCustomFieldValueInputDto } from './business-partner-portal-legal-entity-custom-field-value.dto.js';
 
 export class BusinessPartnerPortalUpdateLegalEntityByIdDto {
   @ApiProperty({
@@ -177,4 +178,12 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdDto {
       'Free-form extension attributes for customer-specific or ERP-specific data that does notwarrant a dedicated column (e.g., fiscal year variant, chart of accounts code). Not queryablethrough indexed filters; promote a key to a real column when it becomes load-bearing.',
   })
   meta?: any;
+
+  @ApiProperty({
+    type: [BusinessPartnerPortalLegalEntityCustomFieldValueInputDto],
+    description:
+      'Custom field values to upsert by definitionId — a null value deletes the persisted row, an omitted definition is left untouched',
+    required: false,
+  })
+  customFieldValues?: BusinessPartnerPortalLegalEntityCustomFieldValueInputDto[];
 }

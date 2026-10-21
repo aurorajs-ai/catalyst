@@ -52,7 +52,10 @@ import { BusinessPartnerPortalExtractionFieldFieldSchema } from '@app/business-p
 import { BusinessPartnerPortalExtractionTemplateFieldFieldSchema } from '@app/business-partner-portal/extraction-template-field/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { BusinessPartnerPortalLegalEntityExtractionFieldFieldSchema } from '@app/business-partner-portal/legal-entity-extraction-field/domain/index.js';
-import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import {
+  BusinessPartnerPortalLegalEntityCustomFieldValueFieldSchema,
+  BusinessPartnerPortalLegalEntityFieldSchema,
+} from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPartnerAddressFieldSchema } from '@app/business-partner-portal/partner-address/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPartnerExtractionFieldFieldSchema } from '@app/business-partner-portal/partner-extraction-field/domain/index.js';
@@ -255,4 +258,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
     BusinessPartnerPortalLegalEntityExtractionFieldFieldSchema,
   BusinessPartnerPortalPartnerExtractionField:
     BusinessPartnerPortalPartnerExtractionFieldFieldSchema,
+  BusinessPartnerPortalLegalEntityCustomFieldValue:
+    BusinessPartnerPortalLegalEntityCustomFieldValueFieldSchema,
 };
