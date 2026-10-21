@@ -215,7 +215,7 @@ export default class AccountListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
-    relations: () => ({ ...this.relations, tenants: true }),
+    relations: () => this.relations,
   });
 
   constructor() {
