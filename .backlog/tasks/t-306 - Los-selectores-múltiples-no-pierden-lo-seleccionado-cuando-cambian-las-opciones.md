@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-21 09:48'
-updated_date: '2026-10-21 10:16'
+updated_date: '2026-10-21 12:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,7 +40,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un valor seleccionado sigue pintado como chip aunque no esté en las opciones actuales (async y sync)
+- [ ] #1 Un valor seleccionado sigue visible en el grupo «Opciones seleccionadas» y en el disparador aunque no esté en las opciones actuales (async y sync)
 - [ ] #2 Añadir o quitar una opción conserva en el valor todos los ids ya seleccionados que no están en las opciones actuales
 - [ ] #3 Las etiquetas de los valores iniciales llegan al componente por el mecanismo decidido en /opsx:explore
 - [ ] #4 Las plantillas .eta de los dos selectores emiten ese mecanismo, con consentimiento explícito del cambio de contrato
@@ -54,3 +54,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-21 12:06
+---
+2026-10-21: CA #1 reformulado con el propietario en /opsx:explore. El diseño aprobado sigue al legacy (disparador con etiquetas separadas por comas y grupo «Opciones seleccionadas»), sin chips de Spartan. Change OpenSpec: multi-select-keeps-selected-options.
+---
+<!-- COMMENTS:END -->
