@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-10-18
+last_updated: 2026-10-21
 keywords:
   - segundo factor
   - two-factor
@@ -1397,3 +1397,51 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 - **BR-IAM-ACCOUNT-014** — una cuenta gestionada se desactiva a través de su dueño; la revocación sigue a esa escritura.
 - **BR-OAUTH-ACCESSTOKEN-003** — las filas revocadas hacen que el token falle en la petición siguiente.
 - **BR-OAUTH-ACCESSTOKEN-005** — ningún grant emite tokens para una cuenta inactiva.
+
+---
+
+## BR-IAM-ACCOUNT-017 — Al actualizar una cuenta, el llamante solo necesita los permisos de los roles que AÑADE
+
+| Campo      | Valor                                                                       |
+| ---------- | --------------------------------------------------------------------------- |
+| Estado     | `active`                                                                    |
+| Severidad  | `blocking`                                                                  |
+| Origen     | Backlog T-304 (vía directa)                                                 |
+| Trigger en | iam/account (update por id con `roleIds`)                                   |
+| Efecto en  | iam/account — membresía de roles y campo `dPermissions`                     |
+
+### Enunciado
+
+`iamUpdateAccountById` con `roleIds` compara el conjunto pedido con los roles que la cuenta YA tiene (la relación `roles`, no el snapshot `dPermissions`). Solo los roles AÑADIDOS conceden algo nuevo, así que el llamante debe tener todos los permisos de esos roles y de ninguno más: mantener o quitar un rol no exige nada. El formulario de cuenta reenvía siempre `roleIds`, y juzgar el conjunto final impediría a un llamante editar cualquier campo de una cuenta con un rol que él no puede conceder. `SUDO` está exento. `dPermissions` se sigue recalculando desde el conjunto FINAL de roles, no desde los añadidos. Es la misma comprobación por ampliación que BR-IAM-ACCOUNT-015 aplica a los tenants.
+
+### Casos exhaustivos
+
+| # | Escenario                                                                                   | Resultado                                                                   |
+| - | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1 | Sin `roleIds` en el payload                                                                  | No se comprueba nada de roles; `dPermissions` no se toca                    |
+| 2 | `roleIds` igual al conjunto actual; el llamante no tiene permisos de esos roles              | Permitido; `dPermissions` se recalcula desde el conjunto final              |
+| 3 | `roleIds` quita un rol; el llamante no tiene los permisos del rol que queda ni del que sale | Permitido; `dPermissions` se recalcula sin el rol quitado                   |
+| 4 | `roleIds` añade un rol cuyos permisos tiene el llamante, junto a un rol actual que no podría conceder | Permitido                                                         |
+| 5 | `roleIds` añade un rol con un permiso que el llamante no tiene                               | `ConflictException 401 iam.error.insufficientPermissions`; nada persistido |
+| 6 | Llamante con `SUDO` añade cualquier rol                                                      | Permitido                                                                   |
+
+### Implementa
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:88` — la lectura de la cuenta existente carga la relación `roles`.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:165-190` — calcula `computedPermissions` desde el conjunto final y `addedRolesPermissions` desde los roles que no estaban en la cuenta.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:234-250` — región `#region escalation checks`: `Arr.contained(addedRolesPermissions, callerPermissions)` salvo `SUDO`.
+
+### Tests
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'role escalation guard judges only the roles being added > allows a caller without SUDO to resend the current roles even if they hold none of their permissions'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'role escalation guard judges only the roles being added > allows a caller without SUDO to remove a role without holding the permissions of the kept or removed roles'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'role escalation guard judges only the roles being added > allows a caller without SUDO to add a role whose permissions they hold next to a kept role they do not'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'role escalation guard judges only the roles being added > rejects a caller without SUDO adding a role with a permission they do not hold, even next to kept roles'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'role escalation guard judges only the roles being added > allows a SUDO caller to add a role with permissions they do not hold'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'rejects when caller without SUDO updates roles to permissions they do not hold'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-015** — la comprobación de tenants del mismo handler también juzga solo la ampliación del alcance.
+- **BR-IAM-ROLE-004** — el mismo principio («nadie concede un permiso que no tiene») al escribir roles y permisos.
+- **BR-IAM-ACCOUNT-007** — `dPermissions` se vuelve a recalcular en cada emisión de token desde los roles de la cuenta.
