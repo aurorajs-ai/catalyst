@@ -1,10 +1,10 @@
 ---
 id: T-168
 title: Archivar en el SFTP de cada sociedad las facturas enviadas a SAP
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-21 10:26'
+updated_date: '2026-10-21 11:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -114,5 +114,10 @@ created: 2026-10-21 10:24
 #8 legal-entity.aurora.yaml declara hasCustomFields: true (tabla satélite + migración 20261021085426); la ficha regenerada captura los campos; acme siembra el grupo y 6 definiciones (contraseña ENCRYPTED, huella obligatoria para archivar) con TOOLS_CUSTOM_FIELD_SEEDER, que el paquete tools ya lleva.
 DoD: pnpm --filter aurora-back test acme … 36 ficheros / 436 tests verdes; pnpm cli:test 4921 verdes; pnpm test:packager 363 verdes; ng build y tsc limpios; Prettier limpio en el diff; hr:lint-barrels sin violaciones nuevas bloqueantes (las líneas [generado] HR-BARRELS-005 del módulo siguen el patrón ya existente en main).
 Juicio: dos jueces ciegos + /code-review medium; 2 rondas de corrección; JUDGMENT: APPROVED.
+---
+
+created: 2026-10-21 11:45
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
