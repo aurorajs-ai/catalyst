@@ -63,6 +63,7 @@ import {
   storageAccountSignedUrlBridge,
   toolsCustomFieldDefinitionReaderBridge,
   toolsCustomFieldEntityRegistrarBridge,
+  toolsCustomFieldSeederBridge,
   toolsCustomFieldValueStoreBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
@@ -72,6 +73,7 @@ import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/
 import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity/index.js';
 import {
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
+  TOOLS_CUSTOM_FIELD_SEEDER,
   TOOLS_CUSTOM_FIELD_VALUE_STORE,
 } from '@bridges/tools/custom-field/index.js';
 import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value/index.js';
@@ -135,6 +137,7 @@ import { Global, Module } from '@nestjs/common';
     toolsKeyValueSeederBridge,
     toolsCustomFieldDefinitionReaderBridge,
     toolsCustomFieldEntityRegistrarBridge,
+    toolsCustomFieldSeederBridge,
     toolsCustomFieldValueStoreBridge,
     automationStateMachineRegistrarBridge,
     automationStateMachineTransitionerBridge,
@@ -165,6 +168,7 @@ import { Global, Module } from '@nestjs/common';
     TOOLS_KEY_VALUE_CONFIG,
     TOOLS_KEY_VALUE_SEEDER,
     TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR,
+    TOOLS_CUSTOM_FIELD_SEEDER,
     TOOLS_CUSTOM_FIELD_VALUE_STORE,
     AUTOMATION_STATE_MACHINE_REGISTRAR,
     AUTOMATION_STATE_MACHINE_TRANSITIONER,
