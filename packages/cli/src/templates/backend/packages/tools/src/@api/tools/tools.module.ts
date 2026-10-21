@@ -23,6 +23,7 @@ import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/index.js';
 import {
   ToolsCustomFieldDefinitionReaderAdapter,
+  ToolsCustomFieldSeederAdapter,
   ToolsCustomFieldValueStoreAdapter,
 } from '@bridges/tools/custom-field/adapters/index.js';
 import {
@@ -104,6 +105,9 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ToolsCustomFieldValueValidatorService,
     ToolsCustomFieldValueRepositoryRegistryService,
     ToolsCustomFieldValueStoreAdapter,
+    // ToolsCustomFieldSeederAdapter wraps the group and definitions create handlers (provided via
+    // ...ToolsHandlers above) for boot-time seeding of a custom-field group by consumer BCs.
+    ToolsCustomFieldSeederAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
@@ -117,6 +121,7 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ToolsCustomFieldDefinitionReaderAdapter,
     ToolsCustomFieldEntityRegistrarAdapter,
     ToolsCustomFieldValueStoreAdapter,
+    ToolsCustomFieldSeederAdapter,
   ],
 })
 export class ToolsModule {}
