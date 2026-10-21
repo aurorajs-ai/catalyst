@@ -31,7 +31,7 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 102 registry entries. Additions over time (not exhaustive, so no running total is kept here):
+    // 103 registry entries. Additions over time (not exhaustive, so no running total is kept here):
     // BusinessPartnerPortalLegalEntity (T-129) +
     // the 3 T-180 administrative-area aggregates + the 2 T-163 fixture aggregates
     // (FixtureCustomFieldParent and FixtureCustomFieldChild) + the 2 T-163
@@ -56,11 +56,12 @@ describe('auroraFieldSchemas', () => {
     // BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue) + the 4 extraction
     // aggregates (BusinessPartnerPortalExtractionField, BusinessPartnerPortalExtractionTemplateField,
     // BusinessPartnerPortalLegalEntityExtractionField, BusinessPartnerPortalPartnerExtractionField —
-    // T-274/T-275, the extraction field catalog).
+    // T-274/T-275, the extraction field catalog) + the T-168 `hasCustomFields` satellite of the legal
+    // entity (BusinessPartnerPortalLegalEntityCustomFieldValue, the SFTP archive settings).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(102);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(103);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
@@ -113,7 +114,7 @@ describe('auroraFieldSchemas', () => {
     ]);
   });
 
-  it('exactly seven aggregates declare a masked property of their own', () => {
+  it('exactly eight aggregates declare a masked property of their own', () => {
     const declaring = Object.entries(auroraFieldSchemas)
       .filter(([, schema]) => maskedNames(schema).length > 0)
       .map(([name]) => name)
@@ -121,6 +122,7 @@ describe('auroraFieldSchemas', () => {
 
     expect(declaring).toEqual([
       'BusinessPartnerPortalLegalEntity',
+      'BusinessPartnerPortalLegalEntityCustomFieldValue',
       'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue',
       'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue',
       // `hasCustomFields` satellites: `valueEncrypted` holds the value of an encrypted custom field.
