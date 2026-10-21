@@ -1412,7 +1412,7 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 
 ### Enunciado
 
-`iamUpdateAccountById` con `roleIds` compara el conjunto pedido con los roles que la cuenta YA tiene (la relación `roles`, no el snapshot `dPermissions`). Solo los roles AÑADIDOS conceden algo nuevo, así que el llamante debe tener todos los permisos de esos roles y de ninguno más: mantener o quitar un rol no exige nada. El formulario de cuenta reenvía siempre `roleIds`, y juzgar el conjunto final impediría a un llamante editar cualquier campo de una cuenta con un rol que él no puede conceder. `SUDO` está exento. `dPermissions` se sigue recalculando desde el conjunto FINAL de roles, no desde los añadidos. Es la misma comprobación por ampliación que BR-IAM-ACCOUNT-015 aplica a los tenants.
+`iamUpdateAccountById` con `roleIds` compara el conjunto pedido con los roles que la cuenta YA tiene (la relación `roles`, no el snapshot `dPermissions`). Solo los roles AÑADIDOS conceden algo nuevo, así que el llamante debe tener todos los permisos de esos roles y de ninguno más: mantener o quitar un rol no exige nada. El formulario de cuenta reenvía siempre `roleIds`, y juzgar el conjunto final impediría a un llamante editar cualquier campo de una cuenta con un rol que él no puede conceder. `SUDO` está exento. `dPermissions` se sigue recalculando desde el conjunto FINAL de roles, no desde los añadidos. No es simétrica con la comprobación de tenants (BR-IAM-ACCOUNT-015): esa también exige los tenants directos que un `tenantIds` quitaría; la de roles no juzga las bajas.
 
 ### Casos exhaustivos
 
@@ -1428,7 +1428,7 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 ### Implementa
 
 - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:88` — la lectura de la cuenta existente carga la relación `roles`.
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:165-190` — calcula `computedPermissions` desde el conjunto final y `addedRolesPermissions` desde los roles que no estaban en la cuenta.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:165-187` — calcula `computedPermissions` desde el conjunto final y `addedRolesPermissions` desde los roles que no estaban en la cuenta.
 - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:234-250` — región `#region escalation checks`: `Arr.contained(addedRolesPermissions, callerPermissions)` salvo `SUDO`.
 
 ### Tests
@@ -1442,6 +1442,6 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 
 ### Reglas relacionadas
 
-- **BR-IAM-ACCOUNT-015** — la comprobación de tenants del mismo handler también juzga solo la ampliación del alcance.
+- **BR-IAM-ACCOUNT-015** — la comprobación de tenants del mismo handler; a diferencia de esta, también juzga los tenants directos que se quitan.
 - **BR-IAM-ROLE-004** — el mismo principio («nadie concede un permiso que no tiene») al escribir roles y permisos.
 - **BR-IAM-ACCOUNT-007** — `dPermissions` se vuelve a recalcular en cada emisión de token desde los roles de la cuenta.
