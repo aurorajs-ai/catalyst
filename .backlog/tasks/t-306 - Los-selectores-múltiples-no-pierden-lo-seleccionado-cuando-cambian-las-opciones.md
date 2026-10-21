@@ -3,9 +3,10 @@ id: T-306
 title: >-
   Los selectores múltiples no pierden lo seleccionado cuando cambian las
   opciones
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-21 09:48'
+updated_date: '2026-10-21 10:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
