@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-20 23:20'
+updated_date: '2026-10-21 00:20'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,13 +27,12 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
+  T-159 [In Progress] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
-  T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
-  T-250 [In Progress] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
@@ -43,6 +42,7 @@ LISTAS — sin dependencias abiertas
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
+  T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-168, T-169, T-256
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-159, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
