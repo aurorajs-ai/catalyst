@@ -209,28 +209,18 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
         }
         <!-- #endregion customizations -->
 
-        <!-- Form card -->
-        <section hlmCard>
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>{{ t('business-partner-portal.legal-entity.LegalEntityDetails') }}</h3>
-            <p hlmCardDescription>
-              {{ t('business-partner-portal.legal-entity.LegalEntityDetailsDescription') }}
-            </p>
-          </div>
-          <div hlmCardContent>
-            <au-legal-entity-form
-              #form
-              [initial]="shell.initial()"
-              [mode]="mode()"
-              [countryOptions]="countryOptions()"
-              [administrativeAreaLevel1Options]="administrativeAreaLevel1Options()"
-              [administrativeAreaLevel2Options]="administrativeAreaLevel2Options()"
-              [administrativeAreaLevel3Options]="administrativeAreaLevel3Options()"
-              (save)="onSave($event)"
-              (cancel)="onCancel()"
-            />
-          </div>
-        </section>
+        <!-- The form owns its card (and the tabs of the custom-field groups) -->
+        <au-legal-entity-form
+          #form
+          [initial]="shell.initial()"
+          [mode]="mode()"
+          [countryOptions]="countryOptions()"
+          [administrativeAreaLevel1Options]="administrativeAreaLevel1Options()"
+          [administrativeAreaLevel2Options]="administrativeAreaLevel2Options()"
+          [administrativeAreaLevel3Options]="administrativeAreaLevel3Options()"
+          (save)="onSave($event)"
+          (cancel)="onCancel()"
+        />
 
         @if (mode() === 'edit') {
           <section
@@ -493,8 +483,11 @@ export default class LegalEntityDetailComponent {
         );
         // BR-BPP-LEGAL-ENTITY-003: a successful test recomputes isConfigurationComplete in the
         // backend; reload the record so the "configuration incomplete" alert follows it. The
-        // button is disabled while the form is dirty, so no unsaved edit is overwritten.
-        await this.shell.fetchForEdit(id);
+        // button is disabled while the form is dirty, so no unsaved edit is overwritten. The custom
+        // field values load with it, as on the first load, or the form reseeds them empty.
+        await this.shell.fetchForEdit(id, {
+          constraint: { relations: { customFieldValues: true } },
+        });
       } else if (result) {
         toast.error(
           this.transloco.translate(
