@@ -1,10 +1,10 @@
 ---
 id: T-168
 title: Archivar en el SFTP de cada sociedad las facturas enviadas a SAP
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-15 11:18'
+updated_date: '2026-10-21 08:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
