@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { CurrentAccountService, MultipleSearchSelect } from '@aurora';
+import { AsyncMultipleSearchSelect, CurrentAccountService, MultipleSearchSelect } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 // TestBed.tick() flushes Angular's zoneless scheduler (effects, computed); no zone required.
@@ -29,6 +29,8 @@ class NoopResizeObserver {
   disconnect = vi.fn();
 }
 globalThis.ResizeObserver = NoopResizeObserver as unknown as typeof ResizeObserver;
+// `au-async-multiple-search-select` watches its load-more sentinel with an IntersectionObserver.
+globalThis.IntersectionObserver = NoopResizeObserver as unknown as typeof IntersectionObserver;
 Element.prototype.scrollIntoView ??= () => undefined;
 
 // ---------------------------------------------------------------------------
@@ -318,7 +320,7 @@ describe('AccountFormComponent (Signal Forms)', () => {
   describe('Tenant auto-select', () => {
     it('pre-selects the only tenant when there is exactly one option in new mode', () => {
       fixture.componentRef.setInput('mode', 'new');
-      fixture.componentRef.setInput('tenantOptions', [
+      fixture.componentRef.setInput('tenantSeed', [
         { id: 'tenant-only', name: 'Main Tenant' } as IamTenant,
       ]);
 
@@ -386,7 +388,7 @@ describe('AccountFormComponent (Signal Forms)', () => {
 
   describe('Tenant validation', () => {
     it('requires at least one tenant when multiple options exist', () => {
-      fixture.componentRef.setInput('tenantOptions', [
+      fixture.componentRef.setInput('tenantSeed', [
         { id: 't1', name: 'T1' } as IamTenant,
         { id: 't2', name: 'T2' } as IamTenant,
       ]);
@@ -1188,10 +1190,12 @@ describe('AccountFormComponent (Signal Forms)', () => {
         },
       } as unknown as IamAccount);
       // Only 1 of the 17 tenants (and 1 of the 3 roles) is in the catalog, plus an extra one.
-      fixture.componentRef.setInput('tenantOptions', [
+      const firstPage = [
         { id: 'tenant-1', name: 'Tenant 1' } as IamTenant,
         { id: 'tenant-99', name: 'Tenant 99' } as IamTenant,
-      ]);
+      ];
+      fixture.componentRef.setInput('tenantSeed', firstPage);
+      fixture.componentRef.setInput('tenantOptions', firstPage);
       fixture.componentRef.setInput('roleOptions', [
         { id: 'role-1', name: 'Role 1' } as IamRole,
         { id: 'role-9', name: 'Role 9' } as IamRole,
@@ -1239,6 +1243,89 @@ describe('AccountFormComponent (Signal Forms)', () => {
     });
   });
 
+  // ─── Async tenant selector (T-307) ──────────────────────────────────────
+  //
+  // 4156 tenants cannot be preloaded: the selector searches the server and pages on scroll.
+  // `tenantOptions` is the LIVE list (replaced by every search); `tenantSeed` is the resolver's
+  // first page and alone decides visibility and auto-select, so a search that narrows the live
+  // list to 0 or 1 rows neither hides the field nor overwrites the selection.
+  describe('Async tenant selector (T-307)', () => {
+    const seed = [{ id: 't1', name: 'T1' } as IamTenant, { id: 't2', name: 'T2' } as IamTenant];
+
+    async function render(): Promise<void> {
+      fixture.componentRef.setInput('tenantSeed', seed);
+      fixture.componentRef.setInput('tenantOptions', seed);
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    const asyncSelect = () =>
+      fixture.debugElement.query(By.directive(AsyncMultipleSearchSelect))?.componentInstance as
+        AsyncMultipleSearchSelect | undefined;
+
+    it('renders tenantIds with the async selector (not the sync one)', async () => {
+      await render();
+
+      const host = (fixture.nativeElement as HTMLElement).querySelector(
+        'au-async-multiple-search-select',
+      );
+      expect(host?.querySelector('#tenantIds')).not.toBeNull();
+      const syncHosts = fixture.debugElement
+        .queryAll(By.directive(MultipleSearchSelect))
+        .filter((el) => (el.nativeElement as HTMLElement).querySelector('#tenantIds'));
+      expect(syncHosts).toHaveLength(0);
+    });
+
+    it('forwards the selector search text and load-more to the tenantSearch/tenantLoadMore outputs', async () => {
+      await render();
+      const searches: string[] = [];
+      let loadMores = 0;
+      component.tenantSearch.subscribe((q) => searches.push(q));
+      component.tenantLoadMore.subscribe(() => loadMores++);
+
+      asyncSelect()?.searchChange.emit('acme');
+      asyncSelect()?.loadMore.emit();
+
+      expect(searches).toEqual(['acme']);
+      expect(loadMores).toBe(1);
+    });
+
+    it('passes the live options and the loading flag to the selector', async () => {
+      await render();
+      fixture.componentRef.setInput('tenantLoading', true);
+      fixture.componentRef.setInput('tenantOptions', [{ id: 't7', name: 'Seven' } as IamTenant]);
+      fixture.detectChanges();
+
+      expect(asyncSelect()?.loading()).toBe(true);
+      expect(asyncSelect()?.options()).toEqual([{ value: 't7', label: 'Seven' }]);
+    });
+
+    it('keeps the field visible and the selection intact when a search leaves 0 or 1 rows', async () => {
+      fixture.componentRef.setInput('mode', 'new');
+      await render();
+      setField(() => component.signalForm.tenantIds, ['t1', 't2']);
+
+      fixture.componentRef.setInput('tenantOptions', [{ id: 't9', name: 'Nine' } as IamTenant]);
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(asyncSelect()).toBeDefined();
+      expect(component.signalForm.tenantIds().value()).toEqual(['t1', 't2']);
+
+      fixture.componentRef.setInput('tenantOptions', []);
+      fixture.detectChanges();
+      expect(asyncSelect()).toBeDefined();
+    });
+
+    it('hides the field when the seed holds a single tenant', async () => {
+      fixture.componentRef.setInput('tenantSeed', [seed[0]]);
+      fixture.componentRef.setInput('tenantOptions', [seed[0]]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(asyncSelect()).toBeUndefined();
+    });
+  });
+
   // ─── Managed record lock (T-201) ────────────────────────────────────────
   //
   // Renders the form (not just the schema) because several controls are non-native
@@ -1271,10 +1358,12 @@ describe('AccountFormComponent (Signal Forms)', () => {
           isTwoFactorAuthenticationEnabled: false,
         },
       } as unknown as IamAccount);
-      fixture.componentRef.setInput('tenantOptions', [
+      const lockedTenants = [
         { id: 'tenant-1', name: 'Tenant 1' } as IamTenant,
         { id: 'tenant-2', name: 'Tenant 2' } as IamTenant,
-      ]);
+      ];
+      fixture.componentRef.setInput('tenantSeed', lockedTenants);
+      fixture.componentRef.setInput('tenantOptions', lockedTenants);
       fixture.componentRef.setInput('roleOptions', [{ id: 'role-1', name: 'Role 1' } as IamRole]);
       fixture.componentRef.setInput('tagOptions', [{ name: 'tag-a' } as IamTag]);
       fixture.componentRef.setInput('langOptions', [{ id: 'lang-1', name: 'English' } as CoreLang]);
@@ -1306,6 +1395,12 @@ describe('AccountFormComponent (Signal Forms)', () => {
         .map((debugEl) => debugEl.componentInstance as MultipleSearchSelect);
     }
 
+    function asyncMultiSelectInstances(): AsyncMultipleSearchSelect[] {
+      return fixture.debugElement
+        .queryAll(By.directive(AsyncMultipleSearchSelect))
+        .map((debugEl) => debugEl.componentInstance as AsyncMultipleSearchSelect);
+    }
+
     function passwordStrength(): Element | null {
       return (fixture.nativeElement as HTMLElement).querySelector('au-hlm-password-strength');
     }
@@ -1328,6 +1423,9 @@ describe('AccountFormComponent (Signal Forms)', () => {
       const multiSelects = multiSelectInstances();
       expect(multiSelects.length).toBeGreaterThan(0);
       multiSelects.forEach((instance) => expect(instance.disabled()).toBe(true));
+      const asyncSelects = asyncMultiSelectInstances();
+      expect(asyncSelects.length).toBeGreaterThan(0);
+      asyncSelects.forEach((instance) => expect(instance.disabled()).toBe(true));
     });
 
     it('locked = false leaves fields enabled (today behavior)', async () => {
@@ -1342,6 +1440,7 @@ describe('AccountFormComponent (Signal Forms)', () => {
 
       switchButtons().forEach((btn) => expect(btn.disabled).toBe(false));
       multiSelectInstances().forEach((instance) => expect(instance.disabled()).toBe(false));
+      asyncMultiSelectInstances().forEach((instance) => expect(instance.disabled()).toBe(false));
     });
 
     // ─── Password block hidden when read-only (T-201 follow-up) ────────────

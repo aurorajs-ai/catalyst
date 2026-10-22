@@ -36,13 +36,22 @@ export function useAsyncSearchList<T>(config: UseAsyncSearchListConfig<T>) {
   const pageSize = config.pageSize ?? DEFAULT_PAGE_SIZE;
   const initial = config.initial ?? [];
 
-  const paginate = useGraphqlPaginate<T>(config.listConfig.queryPagination, config.listConfig.paginationKey);
+  const paginate = useGraphqlPaginate<T>(
+    config.listConfig.queryPagination,
+    config.listConfig.paginationKey,
+  );
 
   const options = signal<T[]>(initial);
   const query = signal<string>('');
   const offset = signal<number>(0);
   // Heuristic: if the initial seed already filled a page, more may exist.
   const hasMore = signal<boolean>(initial.length >= pageSize);
+
+  // WHY: responses can arrive out of order and `paginate.loading` is one flag shared by every
+  // request. `generation` (bumped by each search) makes the latest search win and lets a stale
+  // load-more be discarded; `loading` tracks only the CURRENT generation's request.
+  let generation = 0;
+  const loading = signal(false);
 
   async function fetchPage(off: number): Promise<T[]> {
     const where = query() ? buildSearchWhere(query(), config.searchColumns) : undefined;
@@ -55,27 +64,41 @@ export function useAsyncSearchList<T>(config: UseAsyncSearchListConfig<T>) {
   }
 
   async function onSearch(q: string): Promise<void> {
+    const current = ++generation;
     query.set(q);
     offset.set(0);
     hasMore.set(true);
-    const rows = await fetchPage(0);
-    options.set(rows);
-    hasMore.set(rows.length >= pageSize);
+    loading.set(true);
+    try {
+      const rows = await fetchPage(0);
+      if (current !== generation) return;
+      options.set(rows);
+      hasMore.set(rows.length >= pageSize);
+    } finally {
+      if (current === generation) loading.set(false);
+    }
   }
 
   async function onLoadMore(): Promise<void> {
     if (!hasMore()) return;
-    if (paginate.loading()) return;
+    if (loading()) return;
+    const current = generation;
     const newOffset = offset() + pageSize;
-    const rows = await fetchPage(newOffset);
-    offset.set(newOffset);
-    options.update((curr) => [...curr, ...rows]);
-    hasMore.set(rows.length >= pageSize);
+    loading.set(true);
+    try {
+      const rows = await fetchPage(newOffset);
+      if (current !== generation) return;
+      offset.set(newOffset);
+      options.update((curr) => [...curr, ...rows]);
+      hasMore.set(rows.length >= pageSize);
+    } finally {
+      if (current === generation) loading.set(false);
+    }
   }
 
   return {
     options: options.asReadonly(),
-    loading: paginate.loading,
+    loading: loading.asReadonly(),
     hasMore: hasMore.asReadonly(),
     onSearch,
     onLoadMore,
