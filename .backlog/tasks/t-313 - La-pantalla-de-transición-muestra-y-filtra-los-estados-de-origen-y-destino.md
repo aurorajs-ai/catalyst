@@ -1,10 +1,10 @@
 ---
 id: T-313
 title: La pantalla de transición muestra y filtra los estados de origen y destino
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-22 21:01'
-updated_date: '2026-10-22 21:08'
+updated_date: '2026-10-22 21:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -65,3 +65,12 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #522
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-22 21:54
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
