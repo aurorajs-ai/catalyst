@@ -16,7 +16,11 @@ import { DEFAULT_PAGE_SIZE, LangService } from '@aurora';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, isObservable, of } from 'rxjs';
 import { TENANT_LIST_CONFIG } from '../../tenant';
-import { accountDetailResolver, accountNewResolver } from './account.resolvers';
+import {
+  accountDetailResolver,
+  accountListResolver,
+  accountNewResolver,
+} from './account.resolvers';
 
 function routeWithId(id: string | null): ActivatedRouteSnapshot {
   return { paramMap: { get: () => id } } as unknown as ActivatedRouteSnapshot;
@@ -95,6 +99,16 @@ describe('accountDetailResolver', () => {
       if (isObservable(result)) await firstValueFrom(result);
 
       expect(tenantLimits()).toEqual([DEFAULT_PAGE_SIZE]);
+    });
+
+    it('list resolver does not request tenants', async () => {
+      const result = TestBed.runInInjectionContext(() =>
+        accountListResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      );
+      if (isObservable(result)) await firstValueFrom(result);
+
+      expect(query).toHaveBeenCalled();
+      expect(tenantLimits()).toEqual([]);
     });
   });
 });
