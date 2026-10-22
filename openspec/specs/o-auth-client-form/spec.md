@@ -21,15 +21,15 @@ los códigos ni envolverlos en otro shape.
 #### Scenario: Form en modo `new` renderiza el campo vacío
 
 - **WHEN** el usuario abre el diálogo en modo `new`
-- **THEN** el `<au-multiple-search-select>` para `scopeOptions` renderiza con cero chips
-  seleccionados
+- **THEN** el disparador del `<au-multiple-search-select>` para `scopeOptions` muestra el
+  placeholder y no hay ningún scope seleccionado
 - **AND** el `FormControl` `scopeOptions` tiene valor `[]`
 
 #### Scenario: Form en modo `edit` rehidrata los scopes guardados
 
 - **WHEN** el host pasa `initial = { ..., scopeOptions: ['READ', 'WRITE'] }` en modo `edit`
-- **THEN** el `<au-multiple-search-select>` muestra dos chips seleccionados con valores
-  `READ` y `WRITE`
+- **THEN** el disparador del `<au-multiple-search-select>` muestra las etiquetas de `READ` y
+  `WRITE` (tomadas de las opciones), y el grupo "Selected options" del panel las lista
 
 #### Scenario: Form en modo `edit` con `scopeOptions = null` normaliza a array vacío
 
