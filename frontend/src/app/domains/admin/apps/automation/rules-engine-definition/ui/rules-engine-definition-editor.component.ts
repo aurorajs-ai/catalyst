@@ -611,7 +611,7 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                           <ng-icon name="lucideChevronDown" />
                         </button>
                         <button
-                          class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 size-5 rounded-full text-xs transition-colors"
+                          class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 ml-2 size-5 rounded-full text-xs transition-colors"
                           type="button"
                           [attr.aria-label]="
                             t('automation.rules-engine-definition.EditorRemoveRow', {
