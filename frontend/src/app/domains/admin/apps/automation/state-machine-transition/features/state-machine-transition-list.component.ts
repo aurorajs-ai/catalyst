@@ -32,7 +32,11 @@ import { lucideArrowRightLeft, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type AutomationStateMachineTransition } from '@src/src/app/aurora.types';
+import {
+  type AutomationStateMachineMachine,
+  type AutomationStateMachineState,
+  type AutomationStateMachineTransition,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { STATE_MACHINE_TRANSITION_LIST_CONFIG } from '../data-access/state-machine-transition.list-config';
@@ -164,6 +168,14 @@ export default class StateMachineTransitionListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<AutomationStateMachineTransition>;
+        machineOptions: AutomationStateMachineMachine[];
+        fromStateOptions: AutomationStateMachineState[];
+        toStateOptions: AutomationStateMachineState[];
+      }
+    | undefined;
   readonly stateMachineTransitionToDelete = signal<AutomationStateMachineTransition | null>(null);
 
   // columns
@@ -221,9 +233,9 @@ export default class StateMachineTransitionListComponent {
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<AutomationStateMachineTransition> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

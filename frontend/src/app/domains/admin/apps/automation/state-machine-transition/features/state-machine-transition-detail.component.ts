@@ -24,6 +24,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
+  type AutomationStateMachineMachine,
+  type AutomationStateMachineState,
   type AutomationStateMachineTransition,
   type AutomationStateMachineTransitionRole,
   type IamRole,
@@ -111,6 +113,9 @@ import { StateMachineTransitionFormComponent } from './state-machine-transition-
               #form
               [initial]="shell.initial()"
               [mode]="mode()"
+              [machineOptions]="machineOptions()"
+              [fromStateOptions]="fromStateOptions()"
+              [toStateOptions]="toStateOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
             />
@@ -264,6 +269,10 @@ export default class StateMachineTransitionDetailComponent {
     },
   };
 
+  readonly machineOptions = signal<AutomationStateMachineMachine[]>([]);
+  readonly fromStateOptions = signal<AutomationStateMachineState[]>([]);
+  readonly toStateOptions = signal<AutomationStateMachineState[]>([]);
+
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     {
@@ -274,11 +283,21 @@ export default class StateMachineTransitionDetailComponent {
   ]);
 
   constructor() {
-    const item = this.route.snapshot.data['item'] as
-      AutomationStateMachineTransition | null | undefined;
-    if (item) {
-      this.shell.setInitial(item);
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
+      | {
+          item?: AutomationStateMachineTransition | null;
+          machineOptions?: AutomationStateMachineMachine[];
+          fromStateOptions?: AutomationStateMachineState[];
+          toStateOptions?: AutomationStateMachineState[];
+        }
+      | null
+      | undefined;
+    if (data?.item) {
+      this.shell.setInitial(data.item);
     }
+    this.machineOptions.set(data?.machineOptions ?? []);
+    this.fromStateOptions.set(data?.fromStateOptions ?? []);
+    this.toStateOptions.set(data?.toStateOptions ?? []);
     void this.rolePivot.init();
   }
 
