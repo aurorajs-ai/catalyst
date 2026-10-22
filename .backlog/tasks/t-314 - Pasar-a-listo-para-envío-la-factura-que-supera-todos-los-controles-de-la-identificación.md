@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-22 22:46'
+updated_date: '2026-10-22 23:01'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -25,26 +25,28 @@ ordinal: 189001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: ninguna factura llega a SAP de forma segura. Una factura que supera todos los controles se queda en EXTRACTED, porque solo la acción APPROVE del motor la mueve a READY_TO_SEND. Y una regla APPROVE actúa antes del veredicto, del control de duplicados y de la validación de impuestos, que solo se aplican a una factura que sigue en EXTRACTED: la factura se envía sin esos tres controles.
-Evidencia: orden de runSecondHalf en backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:165-184 (campos obligatorios, reglas, veredicto, duplicados, impuestos); guarda EXTRACTED en ...duplicate.service.ts:82 y en el servicio de validación de impuestos; APPROVE es el único paso automático a READY_TO_SEND (...header-rules-engine.registration.ts:13). Base de desarrollo, 2026-10-23: ninguna factura ha llegado nunca a READY_TO_SEND.
-El orden reglas -> duplicados es correcto y se mantiene: ASSOCIATE_TO_SUPPLIER sobrescribe supplierTin con el CIF del proveedor de SAP (...master-data-copy.service.ts:96), y el duplicado se busca por supplierTin + número. El PRD (línea 199) pone los duplicados antes del motor y debe corregirse en esta tarea.
-Hecho cuando: una factura que sigue en EXTRACTED tras todos los controles pasa sola a READY_TO_SEND, y ninguna factura llega a READY_TO_SEND sin haber pasado el veredicto, los duplicados y los impuestos.
+Problema: ninguna factura llega a SAP de forma segura. La tabla de negocio del motor (APPROVE, HOLD, MOVE_TO_STATE) se evalúa antes del veredicto, del control de duplicados y de la validación de impuestos, que solo actúan sobre una factura que sigue en EXTRACTED. Una regla APPROVE envía la factura sin esos controles; una regla HOLD la retiene antes de ellos y, al liberarse, pasa directa a READY_TO_SEND sin haberlos pasado nunca. Sin regla APPROVE, una factura correcta se queda en EXTRACTED.
+Evidencia: orden de runSecondHalf en backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:165-184; guarda EXTRACTED en ...duplicate.service.ts:82; APPROVE mueve desde cualquier estado con transición automática (...header-rules-engine.registration.ts:146-173), y HELD -> READY_TO_SEND lo es; la liberación va directa a READY_TO_SEND (...hold-releaser.service.ts:82-97). ASSOCIATE_TO_SUPPLIER solo está en la tabla de identificación desde T-288, que se evalúa antes de la segunda mitad: los duplicados ya se buscan después de cualquier cambio de proveedor.
+Diseño decidido con el propietario (2026-10-23): la tabla de negocio pasa al final de la segunda mitad (campos obligatorios -> veredicto -> duplicados -> impuestos -> tabla de negocio), y solo se evalúa si la factura sigue en EXTRACTED (guarda 1); APPROVE solo aprueba desde EXTRACTED y falla de forma visible desde otro estado (guarda 2); la aprobación de una factura correcta es una regla final APPROVE sin condiciones, configurada como dato, y la fila de retención lleva parar la evaluación.
+Hecho cuando: una factura correcta llega a READY_TO_SEND con la regla final, y ninguna factura llega a READY_TO_SEND ni a HELD sin haber pasado el veredicto, los duplicados y los impuestos.
 
-Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/shared/purchase-invoice-identification/
+Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/
 - cliter/business-partner-portal/business-rules/purchase-invoice-header.md
+- cliter/iag7/CONTEXT.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una factura que sigue en EXTRACTED después del veredicto, el control de duplicados y la validación de impuestos pasa a READY_TO_SEND sin necesidad de ninguna regla
-- [ ] #2 Ninguna factura llega a READY_TO_SEND sin haber pasado el veredicto, el control de duplicados y la validación de impuestos; la acción APPROVE del motor no puede saltárselos (se decide en /opsx:explore si se retira, se aplaza al final o se mantiene con otra semántica)
-- [ ] #3 El control de duplicados sigue ejecutándose después del motor de reglas, porque ASSOCIATE_TO_SUPPLIER cambia el supplierTin con el que se busca el duplicado
-- [ ] #4 El PRD de IAG7 (línea 199) y las reglas de negocio de purchase-invoice-header describen el orden real: identificación, motor de reglas, veredicto, duplicados, impuestos y paso a listo para envío
-- [ ] #5 Hay un test que demuestra que una factura con un duplicado no llega a READY_TO_SEND aunque una regla la apruebe
+- [ ] #1 La tabla de negocio se evalúa después del veredicto, del control de duplicados y de la validación de impuestos, y solo si la factura sigue en EXTRACTED; la tabla de identificación mantiene su sitio, antes de la segunda mitad
+- [ ] #2 APPROVE solo mueve a READY_TO_SEND una factura en EXTRACTED; desde cualquier otro estado falla, y el fallo queda en la traza de la factura
+- [ ] #3 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a READY_TO_SEND ni a HELD aunque una regla la apruebe o la retenga
+- [ ] #4 Hay un test que demuestra que APPROVE no deshace una retención de la misma evaluación
+- [ ] #5 cliter/iag7/CONTEXT.md añade la regla final APPROVE sin condiciones, la última de la tabla de negocio, y la retención con parar la evaluación
+- [ ] #6 El PRD de IAG7 (doc-8) y las reglas de negocio de purchase-invoice-header (BR-034, BR-014) describen el orden nuevo y cómo llega una factura correcta a lista para envío
 <!-- AC:END -->
 
 ## Definition of Done
@@ -61,5 +63,10 @@ Files to touch:
 created: 2026-10-22 22:45
 ---
 2026-10-23: el PRD de IAG7 (doc-8) ya está corregido por decisión del propietario: F7 y la sección 3 describen el orden identificación -> campos obligatorios -> motor de reglas -> veredicto -> duplicados -> impuestos -> lista para envío, y por qué los duplicados van después del motor. Del criterio #4 queda solo la parte de las reglas de negocio de purchase-invoice-header.
+---
+
+created: 2026-10-22 23:01
+---
+2026-10-23, criterios y descripción reescritos tras /opsx:explore con el propietario (tarea editada pasando por To Do). Corrección: el criterio anterior #3 (duplicados después del motor) partía de un dato falso mío: ASSOCIATE_TO_SUPPLIER ya no está en la tabla de negocio desde T-288 (commit a9ccc2fec, migración 20261018171544_remove-associate-to-supplier-from-invoice-business-rules). Diseño elegido: tabla de negocio al final + regla final APPROVE sin condiciones + dos guardas en código. Descartadas: aplazar las acciones de estado (cambia la semántica del motor de automation) y solo añadir un paso final a READY_TO_SEND (no corrige HOLD ni APPROVE).
 ---
 <!-- COMMENTS:END -->
