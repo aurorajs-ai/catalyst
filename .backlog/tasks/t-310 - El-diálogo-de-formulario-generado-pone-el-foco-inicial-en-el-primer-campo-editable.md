@@ -3,10 +3,10 @@ id: T-310
 title: >-
   El diálogo de formulario generado pone el foco inicial en el primer campo
   editable
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-22 11:01'
-updated_date: '2026-10-22 11:34'
+updated_date: '2026-10-22 11:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -60,4 +60,24 @@ Evidencia (commit 4e21e0b17):
 - #4: medido en /iam/tag, alta: el selector devuelve input#name, el mismo campo que enfoca hoy first-tabbable.
 - #5: field-hint.eta no cambia: el disparador conserva tabindex 0 y el tooltip se abre con foco de teclado.
 - Sin coincidencia en el formulario, el selector cae en los botones del pie (Cancelar primero): CDK _focusByCssSelector no tiene vuelta al contenedor.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #516
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-22 11:52
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
