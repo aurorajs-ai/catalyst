@@ -579,6 +579,7 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                       }
                       <td hlmTd>
                         <button
+                          class="border-muted-foreground/40 hover:border-muted-foreground size-5 rounded-full border text-xs transition-colors hover:bg-transparent"
                           type="button"
                           [attr.aria-label]="
                             t('automation.rules-engine-definition.EditorMoveRowEarlier', {
@@ -594,6 +595,7 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                           <ng-icon name="lucideChevronUp" />
                         </button>
                         <button
+                          class="border-muted-foreground/40 hover:border-muted-foreground size-5 rounded-full border text-xs transition-colors hover:bg-transparent"
                           type="button"
                           [attr.aria-label]="
                             t('automation.rules-engine-definition.EditorMoveRowLater', {
