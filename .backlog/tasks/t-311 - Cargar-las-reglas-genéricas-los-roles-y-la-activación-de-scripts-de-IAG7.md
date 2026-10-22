@@ -1,10 +1,10 @@
 ---
 id: T-311
 title: 'Cargar las reglas genéricas, los roles y la activación de scripts de IAG7'
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-10-22 11:45'
-updated_date: '2026-10-22 20:40'
+updated_date: '2026-10-22 20:41'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -84,5 +84,10 @@ created: 2026-10-22 20:31
 - T-311.3: reglas genéricas y reparto por código (antiguos #2 y #3).
 - T-311.4: catálogo provisional y perfil de extracción, a la espera de los datos de IAG7 (antiguos #1 y #7). El #1 nombraba los tipos de operación, cuya tabla ya no existe (migración 20260928153045_add-fiscal-bounded-context, línea 47).
 La padre conserva solo el recorrido de punta a punta (antiguo #4), que necesita las cuatro subtareas en Done.
+---
+
+created: 2026-10-22 20:41
+---
+2026-10-22: T-311.1 archivada sin código. La activación de los scripts del número de factura pasa a T-170 como paso manual del banner del instalador del portal, igual que production-planning. Para la factura de prueba del criterio #1, el operador activa y ejecuta esos scripts a mano con run-scripts.
 ---
 <!-- COMMENTS:END -->
