@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-22 21:19'
+updated_date: '2026-10-22 21:59'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -40,7 +40,6 @@ LISTAS — sin dependencias abiertas
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-311.3 [In Progress] - Especificar las cuatro tablas de reglas genéricas de IAG7 para su configuración desde el panel
   T-311.4 [To Do] - Cargar el catálogo provisional y los proveedores obligados al código de agencia con los datos de IAG7
-  T-313 [In Progress] - La pantalla de transición muestra y filtra los estados de origen y destino
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
