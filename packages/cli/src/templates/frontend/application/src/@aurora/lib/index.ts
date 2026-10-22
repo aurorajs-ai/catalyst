@@ -9,6 +9,7 @@ export * from './format-utc-date';
 export * from './item-label-of';
 export * from './list-container-class';
 export * from './local-time';
+export * from './multi-select-selection';
 export * from './pick-model';
 export * from './resolve-enum-label';
 export * from './resolve-i18n-value';

@@ -289,6 +289,7 @@ interface AccountFormModel {
               [inputId]="'tenantIds'"
               [formField]="signalForm.tenantIds"
               [options]="tenantOptions() | toOptions: '{name}'"
+              [selected]="initial()?.tenants | toOptions: '{name}'"
               [placeholder]="t('Select')"
               [emptyMessage]="t('NoResults')"
             />
@@ -353,6 +354,7 @@ interface AccountFormModel {
               [inputId]="'roleIds'"
               [formField]="signalForm.roleIds"
               [options]="roleOptions() | toOptions: '{name}'"
+              [selected]="initial()?.roles | toOptions: '{name}'"
               [placeholder]="t('Select')"
               [emptyMessage]="t('NoResults')"
             />

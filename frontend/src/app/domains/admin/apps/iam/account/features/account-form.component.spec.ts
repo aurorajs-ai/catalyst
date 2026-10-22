@@ -19,17 +19,17 @@ import { of, throwError } from 'rxjs';
 import { resetTwoFactorAccountMutation } from '../data-access/account.graphql';
 import { AccountFormComponent } from './account-form.component';
 
-// JSDOM has no ResizeObserver; `au-multiple-search-select`'s underlying `hlm-combobox-multiple`
-// needs one to position its popover. Only the "Managed record lock" suite below renders it (it
-// needs tenantIds/tags/roleIds visible to assert their `disabled()` forwarding) — every other
-// suite in this file keeps those inputs empty, so this stub was never needed before. Same pattern
-// as `series-report-widget.component.spec.ts`.
+// JSDOM has no ResizeObserver; `au-multiple-search-select`'s popover needs one to position
+// itself, and its command list calls `scrollIntoView` when the panel opens. Only the "Managed
+// record lock" and "Edit mode shows and keeps" suites render it — every other suite keeps those
+// inputs empty. Same pattern as `series-report-widget.component.spec.ts`.
 class NoopResizeObserver {
   observe = vi.fn();
   unobserve = vi.fn();
   disconnect = vi.fn();
 }
 globalThis.ResizeObserver = NoopResizeObserver as unknown as typeof ResizeObserver;
+Element.prototype.scrollIntoView ??= () => undefined;
 
 // ---------------------------------------------------------------------------
 // Apollo mocks
@@ -1152,6 +1152,90 @@ describe('AccountFormComponent (Signal Forms)', () => {
 
       const probe = component as unknown as ScopeProbe;
       expect(probe.scopeOptions()).toEqual(['scope-a']);
+    });
+  });
+
+  // ─── Edit mode keeps every direct tenant and role ───────────────────────
+  //
+  // The option catalog can hold fewer tenants/roles than the account has (a resolver
+  // limit). The selectors must still show and keep the account's own relation objects.
+  describe('Edit mode shows and keeps every direct tenant and role', () => {
+    const tenants = Array.from({ length: 17 }, (_, i) => ({
+      id: `tenant-${i + 1}`,
+      name: `Tenant ${i + 1}`,
+    }));
+    const roles = [
+      { id: 'role-1', name: 'Role 1' },
+      { id: 'role-2', name: 'Role 2' },
+      { id: 'role-3', name: 'Role 3' },
+    ];
+
+    async function renderTruncated(): Promise<void> {
+      fixture.componentRef.setInput('mode', 'edit');
+      fixture.componentRef.setInput('initial', {
+        id: 'acc-1',
+        type: IamAccountTypeEnum.USER,
+        email: 'j@example.com',
+        username: 'jdoe',
+        isActive: true,
+        tenants,
+        roles,
+        user: {
+          id: 'user-1',
+          name: 'John',
+          surname: 'Doe',
+          isTwoFactorAuthenticationEnabled: false,
+        },
+      } as unknown as IamAccount);
+      // Only 1 of the 17 tenants (and 1 of the 3 roles) is in the catalog, plus an extra one.
+      fixture.componentRef.setInput('tenantOptions', [
+        { id: 'tenant-1', name: 'Tenant 1' } as IamTenant,
+        { id: 'tenant-99', name: 'Tenant 99' } as IamTenant,
+      ]);
+      fixture.componentRef.setInput('roleOptions', [
+        { id: 'role-1', name: 'Role 1' } as IamRole,
+        { id: 'role-9', name: 'Role 9' } as IamRole,
+      ]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    const triggerText = (id: string): string | undefined =>
+      (fixture.nativeElement as HTMLElement).querySelector(`#${id}`)?.textContent?.trim();
+
+    it('shows the 17 tenant names and keeps the 17 ids when the options hold only one of them', async () => {
+      await renderTruncated();
+
+      expect(triggerText('tenantIds')).toBe(tenants.map((t) => t.name).join(', '));
+      expect(component.signalForm.tenantIds().value()).toHaveLength(17);
+    });
+
+    it('submits the 17 original tenant ids plus the one added from the options', async () => {
+      await renderTruncated();
+      const emitted: IamAccount[] = [];
+      component.save.subscribe((v) => emitted.push(v));
+
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#tenantIds')?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      Array.from(document.body.querySelectorAll<HTMLElement>('[role="option"]'))
+        .find((row) => row.textContent?.trim() === 'Tenant 99')
+        ?.click();
+      await settleAsyncValidators();
+      component.submit();
+      await settleAsyncValidators();
+
+      expect(emitted).toHaveLength(1);
+      const submitted = (emitted[0] as IamAccount & { tenantIds?: string[] }).tenantIds ?? [];
+      expect(submitted).toHaveLength(18);
+      expect(submitted).toEqual(expect.arrayContaining([...tenants.map((t) => t.id), 'tenant-99']));
+    });
+
+    it('shows every role name of the account when roleOptions lacks some of them', async () => {
+      await renderTruncated();
+
+      expect(triggerText('roleIds')).toBe('Role 1, Role 2, Role 3');
+      expect(component.signalForm.roleIds().value()).toEqual(['role-1', 'role-2', 'role-3']);
     });
   });
 
