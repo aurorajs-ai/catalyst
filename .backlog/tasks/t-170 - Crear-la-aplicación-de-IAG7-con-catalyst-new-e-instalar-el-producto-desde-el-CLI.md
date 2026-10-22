@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:31'
-updated_date: '2026-10-22 20:41'
+updated_date: '2026-10-22 20:51'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,6 +55,7 @@ Test command: pnpm cli:test
 - [ ] #6 Las consideraciones del ENS aplicadas al despliegue en la VM de Azure de IAG7 están escritas en un documento del proyecto de IAG7
 - [ ] #7 El portal corre en la VM de Azure de IAG7 desplegado con la pieza de T-160, sin pasos de despliegue propios del portal
 - [ ] #8 El banner de siguientes pasos del instalador del portal indica, como el de production-planning, que el operador activa y ejecuta con run-scripts de tools la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number tras crear las tablas; sin ellos falla todo insert de factura
+- [ ] #9 La lista de pasos de instalación de IAG7 incluye la configuración de los roles de back-office desde las pantallas, sin código: crear los roles en el panel de IAM con sus permisos y asignarlos en la tarjeta Roles de cada una de las siete transiciones manuales de la factura (sin roles, ninguna se puede ejecutar)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -91,5 +92,10 @@ created: 2026-10-22 11:45
 created: 2026-10-22 20:41
 ---
 2026-10-22, desde T-311.1 (archivada): la activación de la secuencia y el trigger del número de factura es una necesidad del producto, no de IAG7. Se resuelve como en production-planning: paso manual del operador en el banner del instalador (packages/cli/src/generator/packages/installers/production-planning.ts:96 decide no activar scripts automáticamente, porque dependen de las tablas que crea db:generate). Decisión del propietario en sesión interactiva; criterio añadido a esta tarea.
+---
+
+created: 2026-10-22 20:51
+---
+2026-10-22, desde T-311.2 (archivada): los roles de back-office y su asignación a las transiciones manuales son configuración del cliente y ya tienen pantalla. Permisos a roles: a mano desde el panel de IAM (los seeds usan roleIds: [] a propósito). Roles de transición: tarjeta Roles del detalle de transición (state-machine-transition-detail.component.ts:126); el registrador solo los siembra al crear la máquina y respeta las ediciones del cliente (cliter/automation/CONTEXT.md:39-44). Los nombres y permisos de cada rol los acuerda IAG7 en la UAT. Criterio añadido a esta tarea por decisión del propietario.
 ---
 <!-- COMMENTS:END -->

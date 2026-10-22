@@ -1,10 +1,10 @@
 ---
 id: T-311
 title: 'Cargar las reglas genéricas, los roles y la activación de scripts de IAG7'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-22 11:45'
-updated_date: '2026-10-22 20:41'
+updated_date: '2026-10-22 20:54'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -89,5 +89,10 @@ La padre conserva solo el recorrido de punta a punta (antiguo #4), que necesita 
 created: 2026-10-22 20:41
 ---
 2026-10-22: T-311.1 archivada sin código. La activación de los scripts del número de factura pasa a T-170 como paso manual del banner del instalador del portal, igual que production-planning. Para la factura de prueba del criterio #1, el operador activa y ejecuta esos scripts a mano con run-scripts.
+---
+
+created: 2026-10-22 20:51
+---
+2026-10-22: T-311.2 archivada sin código. Los roles de back-office y su asignación a las transiciones manuales se configuran desde las pantallas de IAM y automation; el paso pasa a T-170. Para la factura de prueba del criterio #1, la transición manual que haga falta necesita un rol asignado a mano.
 ---
 <!-- COMMENTS:END -->
