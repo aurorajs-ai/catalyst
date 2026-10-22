@@ -1,7 +1,11 @@
 # iam-account-form Specification
 
 ## Purpose
-TBD - created by archiving change migrate-account-form-to-signal-forms. Update Purpose after archive.
+
+Defines the administration form that creates and edits an IAM account (`USER` or `SERVICE`): which
+fields it shows for each account type, how it validates them (required fields, password rules,
+asynchronous email and username uniqueness), how it handles tenant, role, client and language
+selection, and how it assembles the submitted payload.
 
 ## Requirements
 
