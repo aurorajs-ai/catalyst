@@ -29,11 +29,17 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBuilding2, lucidePlus, lucideTag, lucideTarget, lucideUserCog2 } from '@ng-icons/lucide';
+import {
+  lucideBuilding2,
+  lucidePlus,
+  lucideTag,
+  lucideTarget,
+  lucideUserCog2,
+} from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type IamAccount, type IamTenant } from '@src/src/app/aurora.types';
+import { type IamAccount } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAccountStandaloneColumns } from '../account.columns';
@@ -164,11 +170,7 @@ export default class AccountListComponent {
 
   // state
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
-    | {
-        pagination: DataTableData<IamAccount>;
-        tenantOptions: IamTenant[];
-      }
-    | undefined;
+    { pagination: DataTableData<IamAccount> } | undefined;
   readonly accountToDelete = signal<IamAccount | null>(null);
 
   // columns

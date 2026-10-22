@@ -71,7 +71,6 @@ const langOptions$ = () => {
 
 export const accountListResolver: ResolveFn<{
   pagination: DataTableData<IamAccount>;
-  tenantOptions: IamTenant[];
 }> = () => {
   const { queryPagination, paginationKey } = ACCOUNT_LIST_CONFIG;
   const relations = getRelationsNode(getAccountStandaloneColumns());
@@ -83,10 +82,7 @@ export const accountListResolver: ResolveFn<{
       relations,
     },
   });
-  return forkJoin({
-    pagination: pagination$,
-    tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
-  });
+  return forkJoin({ pagination: pagination$ });
 };
 
 export const accountNewResolver: ResolveFn<AccountResolverData> = () =>
