@@ -1,10 +1,10 @@
 ---
 id: T-311
 title: 'Cargar las reglas genéricas, los roles y la activación de scripts de IAG7'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-22 11:45'
-updated_date: '2026-10-22 21:11'
+updated_date: '2026-10-22 21:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
