@@ -67,4 +67,15 @@ describe('frontend codegen — relational widget on a property WITHOUT relations
       expect(out).to.not.include('toOptions');
     });
   }
+
+  for (const widget of ['multiple-search-select', 'async-multiple-search-select'] as const) {
+    it(`${widget}.eta emits no [selected] for a scalar array`, () => {
+      const out = render(
+        `partials/relationships/${widget}.eta`,
+        fieldCtx(scalarArrayWithWidget(widget)),
+      );
+
+      expect(out).to.not.include('[selected]');
+    });
+  }
 });

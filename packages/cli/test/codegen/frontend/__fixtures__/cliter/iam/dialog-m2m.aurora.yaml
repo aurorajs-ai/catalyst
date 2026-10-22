@@ -21,6 +21,19 @@ aggregateProperties:
     type: varchar
     nullable: false
     length: 120
+  # The form-embed needs a many-to-one parent FK (it injects it at submit time),
+  # so this fixture also renders through that template.
+  - name: tenantId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamTenant
+      avoidConstraint: false
+      field: tenant
+      modulePath: iam/tenant
+    widget:
+      type: search-select
   - name: tags
     type: relationship
     nullable: false
@@ -88,6 +101,45 @@ aggregateProperties:
               aggregateName: IamPermission
               modulePath: iam/permission
               field: permission
+              avoidConstraint: true
+          - name: dialogM2mId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamDialogM2m
+              modulePath: iam/dialog-m2m
+              field: dialogM2m
+              avoidConstraint: true
+  - name: roles
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-search-select
+    relationship:
+      type: many-to-many
+      singularName: role
+      aggregateName: IamRole
+      modulePath: iam/role
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: role-dialog-m2m
+        moduleNames: roles-dialog-m2ms
+        aggregateName: IamRoleDialogM2m
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: roleId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRole
+              modulePath: iam/role
+              field: role
               avoidConstraint: true
           - name: dialogM2mId
             type: id

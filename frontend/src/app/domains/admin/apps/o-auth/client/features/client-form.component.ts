@@ -85,6 +85,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
             [inputId]="'applicationIds'"
             [formField]="signalForm.applicationIds"
             [options]="applicationOptions() | toOptions: '{name}'"
+            [selected]="initial()?.applications | toOptions: '{name}'"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
           />
