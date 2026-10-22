@@ -3,10 +3,10 @@ id: T-306
 title: >-
   Los selectores múltiples no pierden lo seleccionado cuando cambian las
   opciones
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-21 09:48'
-updated_date: '2026-10-22 10:54'
+updated_date: '2026-10-22 14:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -98,5 +98,10 @@ PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/514 (rama task
 created: 2026-10-22 10:54
 ---
 Scaffold build check de la PR #514 falla por una causa externa al diff: @types/mjml@4.18.0 pide @types/mjml-core ~4.18, que no existe. Lo arregla T-309; después basta con relanzar el job.
+---
+
+created: 2026-10-22 14:12
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

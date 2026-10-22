@@ -1,10 +1,10 @@
 ---
 id: T-307
 title: El selector de tenants del formulario de cuentas busca en el servidor
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-21 09:49'
-updated_date: '2026-10-21 16:03'
+updated_date: '2026-10-22 14:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

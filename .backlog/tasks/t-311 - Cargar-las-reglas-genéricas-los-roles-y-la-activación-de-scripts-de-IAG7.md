@@ -4,7 +4,7 @@ title: 'Cargar las reglas genéricas, los roles y la activación de scripts de I
 status: To Do
 assignee: []
 created_date: '2026-10-22 11:45'
-updated_date: '2026-10-22 11:45'
+updated_date: '2026-10-22 14:14'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -70,5 +70,10 @@ Medido el 2026-10-22 al separarla de T-169 (exploración de solo lectura, rutas 
 - Criterio del perfil de extracción: los proveedores llegan con la sincronización de SAP y la lista de obligados no está en el repo.
 - Catálogo: el genérico ya se siembra en todas las instalaciones (puerta de tabla vacía) y no lleva marca de provisional.
 - Plantilla de equivalencia de CIF: ASSOCIATE_TO_SUPPLIER solo admite proveedores con externalId existente.
+---
+
+created: 2026-10-22 14:14
+---
+2026-10-22, revisión de T-169: la misma carrera del primer arranque afecta al diccionario de extracción. El seeder de campos personalizados emite sus eventos antes del commit de su transacción y el reconciliador de extraction-field corre en la misma ola de onApplicationBootstrap, así que en una base vacía las filas CUSTOM de agencyCode y locator pueden faltar hasta el segundo arranque. Afecta al criterio del perfil de extracción (isRequired del código de agencia) igual que la regla FORWARD_PDF depende de CF_agencyCode en el motor.
 ---
 <!-- COMMENTS:END -->
