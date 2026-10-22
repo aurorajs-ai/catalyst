@@ -1,12 +1,12 @@
 ---
 id: T-169
 title: >-
-  Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y
-  definiciones
+  Crear las definiciones de campo personalizado de IAG7: código de agencia y
+  localizador
 status: In Progress
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-22 11:14'
+updated_date: '2026-10-22 11:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -32,25 +32,24 @@ ordinal: 47001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el PRD IAG7 (sección 1.2) entrega el portal con la configuración inicial hecha: catálogo de países, impuestos y tipos de operación, las reglas genéricas (validación proveedor-sociedad y las plantillas de equivalencia de CIF, reparto por código y retención), y las definiciones de los dos campos personalizados. Las reglas concretas por proveedor las configura IAG7 tras la formación.
-Evidencia: PRD IAG7 sección 1.2, configuración de reglas; sección 8, acordar el catálogo inicial.
-Hecho cuando: una instalación nueva de IAG7 arranca con esos datos cargados y una factura de prueba recorre el flujo completo.
+Problema: el adaptador BTP lee el localizador de cada línea con la clave locator y lo envía en assignment, y el reparto por código necesita el campo CF_agencyCode en el motor de reglas. Ninguna instalación tiene esas dos definiciones, así que assignment viaja vacío y el motor no ve el código de agencia.
+Evidencia: @bridges/iag7/purchase-invoice-sending/adapters/iag7-purchase-invoice-sender.adapter.ts:97 lee la clave; ningún cargador crea las claves agencyCode ni locator (medido el 2026-10-22).
+Hecho cuando: una instalación de IAG7 arranca con las dos definiciones creadas, sin pisar lo que edite un administrador.
 
-Test command: pnpm --filter aurora-back test iag7
+Test command: pnpm --filter aurora-back test src/@bridges/iag7/
 
 Files to touch:
 - backend/src/@app/iag7/
+- backend/src/@bridges/iag7/
+- backend/src/@config/business-partner-portal/business-partner-portal.providers.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El catálogo inicial de países, impuestos y tipos de operación está cargado con datos de ejemplo marcados como provisionales, hasta que IAG7 acuerde el catálogo real (PRD sección 8)
-- [ ] #2 Las cuatro reglas genéricas del PRD están configuradas como datos, sin código nuevo en el motor
-- [ ] #3 Las definiciones del localizador y del código de reparto están creadas, y el reparto por código está cargado como una regla FORWARD_PDF por código (CF_agencyCode EQUALS código → FORWARD_PDF con sus buzones), con al menos un código de ejemplo y sin tabla de códigos (decisión de T-257)
-- [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
-- [ ] #5 Los roles de back-office de IAG7 (al menos revisor y administrador) están creados con sus permisos, y las transiciones manuales de la máquina de estados los usan como rol autorizado
-- [ ] #6 Activa y ejecuta (run-scripts de tools) la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number: sin ellos falla todo insert de factura (decisión de T-147 del 2026-10-05)
-- [ ] #7 El código de agencia es obligatorio solo para los proveedores que lo exigen: cada proveedor obligado tiene en su perfil de extracción (partner-extraction-field) una fila del código de agencia con isRequired true, y no hay regla del motor que repita esa comprobación (doc-12, decisión 6; T-276 pasa la factura a revisión)
+- [ ] #1 Al arrancar, una instalación de IAG7 tiene la definición TEXT de clave agencyCode en un grupo cuya entidad es la cabecera de factura (BusinessPartnerPortalPurchaseInvoiceHeader)
+- [ ] #2 Al arrancar, una instalación de IAG7 tiene la definición TEXT de clave locator (IAG7_LOCATOR_CUSTOM_FIELD_KEY) en un grupo cuya entidad es la línea de factura (BusinessPartnerPortalPurchaseInvoicePosition)
+- [ ] #3 El cargador usa el puerto TOOLS_CUSTOM_FIELD_SEEDER con ids literales: un reinicio no duplica nada ni pisa lo que editó un administrador, y un fallo se registra sin abortar el arranque
+- [ ] #4 La conexión sigue el patrón de bindings de @bridges/iag7, y el comentario de business-partner-portal.providers.ts nombra el array que una instalación de IAG7 debe esparcir
 <!-- AC:END -->
 
 ## Definition of Done
@@ -83,5 +82,10 @@ Files to touch:
 created: 2026-10-20 21:01
 ---
 Decidido en T-159 (2026-10-20): el adaptador BTP de @app/iag7 lee el localizador de cada línea con la clave fija de campo personalizado locator y lo envía en InvoicePositionDTO.assignment. Crea la definición del localizador (criterio #3) con esa clave exacta; hasta entonces assignment viaja vacío.
+---
+
+created: 2026-10-22 11:45
+---
+2026-10-22, decisión del propietario: T-169 se queda solo con las dos definiciones de campo personalizado (código de agencia y localizador), que se crean con el puerto existente TOOLS_CUSTOM_FIELD_SEEDER, sin artefactos nuevos. Las reglas genéricas, el catálogo provisional, los roles, la activación de scripts, la factura de prueba y el perfil de extracción pasan a T-311 (Complex, SDD), porque necesitan puertos nuevos entre contextos. Las notas del 2026-10-20 sobre esos puntos aplican a T-311.
 ---
 <!-- COMMENTS:END -->

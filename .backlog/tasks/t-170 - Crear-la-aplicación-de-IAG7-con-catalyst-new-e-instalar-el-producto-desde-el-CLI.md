@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:31'
-updated_date: '2026-10-12 09:26'
+updated_date: '2026-10-22 11:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -27,6 +27,7 @@ dependencies:
   - T-225
   - T-256
   - T-160
+  - T-311
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
@@ -79,5 +80,10 @@ Se divide el 2026-09-30: la instancia limpia con catalyst new (criterios de crea
 created: 2026-10-12 09:26
 ---
 2026-10-12: T-160 pasa a ser la pieza de despliegue agnóstica. Esta tarea recibe el criterio del ENS y el despliegue en la VM de IAG7, y depende de T-160.
+---
+
+created: 2026-10-22 11:45
+---
+2026-10-22: T-169 se divide; las reglas genéricas, los roles y la activación de scripts pasan a T-311. Se añade T-311 a las dependencias porque el criterio 4 (flujo completo con reglas) la necesita.
 ---
 <!-- COMMENTS:END -->
