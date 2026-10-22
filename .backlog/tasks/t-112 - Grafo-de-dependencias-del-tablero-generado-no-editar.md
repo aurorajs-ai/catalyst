@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-22 11:12'
+updated_date: '2026-10-22 11:20'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
-  T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones
+  T-169 [In Progress] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
@@ -40,7 +40,6 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-306 [In Progress] - Los selectores múltiples no pierden lo seleccionado cuando cambian las opciones
-  T-309 [In Progress] - El andamiaje instala una versión de @types/mjml que existe
   T-310 [In Progress] - El diálogo de formulario generado pone el foco inicial en el primer campo editable
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161

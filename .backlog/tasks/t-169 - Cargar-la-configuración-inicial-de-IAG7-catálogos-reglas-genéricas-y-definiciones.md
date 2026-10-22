@@ -3,10 +3,10 @@ id: T-169
 title: >-
   Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y
   definiciones
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-20 21:01'
+updated_date: '2026-10-22 11:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

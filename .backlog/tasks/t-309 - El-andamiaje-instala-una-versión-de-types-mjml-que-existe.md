@@ -1,10 +1,10 @@
 ---
 id: T-309
 title: El andamiaje instala una versión de @types/mjml que existe
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-22 10:54'
-updated_date: '2026-10-22 11:02'
+updated_date: '2026-10-22 11:15'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -38,15 +38,46 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 pnpm-workspace.yaml fija @types/mjml a 4.7.4 en overrides, con una línea que explica el porqué
-- [ ] #2 El espejo del packager (packages/cli/src/templates/monorepo/pnpm-workspace.yaml) lleva la misma fijación, regenerado con node scripts/packager/publish.mjs
-- [ ] #3 El job Scaffold build check pasa en la PR (catalyst new + pnpm install sin ERR_PNPM_NO_MATCHING_VERSION)
+- [x] #1 pnpm-workspace.yaml fija @types/mjml a 4.7.4 en overrides, con una línea que explica el porqué
+- [x] #2 El espejo del packager (packages/cli/src/templates/monorepo/pnpm-workspace.yaml) lleva la misma fijación, regenerado con node scripts/packager/publish.mjs
+- [x] #3 El job Scaffold build check pasa en la PR (catalyst new + pnpm install sin ERR_PNPM_NO_MATCHING_VERSION)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia: override en pnpm-workspace.yaml (95a273b49); espejo regenerado con publish.mjs; lockfile solo con la línea del override (frozen-lockfile OK); repro local sin lockfile: sin pin ERR_PNPM_NO_MATCHING_VERSION, con pin @types/mjml@4.7.4; pnpm test:packager 363/363; Scaffold build check verde en PR #515 (run 39768039574). DoD #2: Prettier ya marcaba pnpm-workspace.yaml en main; no se reformatea el fichero entero.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #515
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-22 11:15
+---
+PR mergeado: tarea completada.
+---
+
+created: 2026-10-22 11:15
+---
+rama task/T-309 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+---
+<!-- COMMENTS:END -->
