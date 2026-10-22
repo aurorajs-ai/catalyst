@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:31'
-updated_date: '2026-10-22 20:51'
+updated_date: '2026-10-22 22:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,6 +56,7 @@ Test command: pnpm cli:test
 - [ ] #7 El portal corre en la VM de Azure de IAG7 desplegado con la pieza de T-160, sin pasos de despliegue propios del portal
 - [ ] #8 El banner de siguientes pasos del instalador del portal indica, como el de production-planning, que el operador activa y ejecuta con run-scripts de tools la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number tras crear las tablas; sin ellos falla todo insert de factura
 - [ ] #9 La lista de pasos de instalación de IAG7 incluye la configuración de los roles de back-office desde las pantallas, sin código: crear los roles en el panel de IAM con sus permisos y asignarlos en la tarjeta Roles de cada una de las siete transiciones manuales de la factura (sin roles, ninguna se puede ejecutar)
+- [ ] #10 La lista de pasos de instalación de IAG7 incluye, sin código y con los datos que entregue IAG7: ajustar desde las pantallas del BC fiscal el catálogo de países e impuestos acordado (PRD sección 8), y marcar en el perfil de extracción de cada proveedor obligado (detalle del proveedor, partner-extraction-field) la fila del código de agencia con isRequired true, sin regla del motor que repita esa comprobación
 <!-- AC:END -->
 
 ## Definition of Done
@@ -97,5 +98,10 @@ created: 2026-10-22 20:41
 created: 2026-10-22 20:51
 ---
 2026-10-22, desde T-311.2 (archivada): los roles de back-office y su asignación a las transiciones manuales son configuración del cliente y ya tienen pantalla. Permisos a roles: a mano desde el panel de IAM (los seeds usan roleIds: [] a propósito). Roles de transición: tarjeta Roles del detalle de transición (state-machine-transition-detail.component.ts:126); el registrador solo los siembra al crear la máquina y respeta las ediciones del cliente (cliter/automation/CONTEXT.md:39-44). Los nombres y permisos de cada rol los acuerda IAG7 en la UAT. Criterio añadido a esta tarea por decisión del propietario.
+---
+
+created: 2026-10-22 22:11
+---
+2026-10-23, desde T-311.4 (archivada): el catálogo acordado y los proveedores obligados al código de agencia son datos de IAG7 que ya tienen pantalla. El catálogo genérico (países e impuestos de ES, PT e IT) ya se siembra con datos reales; marcarlo como provisional exigiría un campo nuevo sin incidente que lo pida. El perfil de extracción se edita desde el detalle del proveedor. Criterio añadido a esta tarea por decisión del propietario.
 ---
 <!-- COMMENTS:END -->
