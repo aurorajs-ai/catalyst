@@ -4,7 +4,7 @@ title: 'Cargar las reglas genéricas, los roles y la activación de scripts de I
 status: To Do
 assignee: []
 created_date: '2026-10-22 11:45'
-updated_date: '2026-10-22 14:14'
+updated_date: '2026-10-22 15:32'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -75,5 +75,10 @@ Medido el 2026-10-22 al separarla de T-169 (exploración de solo lectura, rutas 
 created: 2026-10-22 14:14
 ---
 2026-10-22, revisión de T-169: la misma carrera del primer arranque afecta al diccionario de extracción. El seeder de campos personalizados emite sus eventos antes del commit de su transacción y el reconciliador de extraction-field corre en la misma ola de onApplicationBootstrap, así que en una base vacía las filas CUSTOM de agencyCode y locator pueden faltar hasta el segundo arranque. Afecta al criterio del perfil de extracción (isRequired del código de agencia) igual que la regla FORWARD_PDF depende de CF_agencyCode en el motor.
+---
+
+created: 2026-10-22 15:32
+---
+2026-10-22, medido arrancando el backend con iag7PurchaseInvoiceCustomFieldBindings contra la base compartida (sin grupos iag7 antes): en el PRIMER arranque se crearon a la vez (17:32:19) los dos grupos, las filas CUSTOM del diccionario (HEADER agencyCode, LINE locator) y los campos del motor CF_agencyCode y LINE_CF_locator. La carrera del primer arranque anotada arriba no se reprodujo en esta medición; una sola medición no prueba que no pueda ocurrir, así que no diseñar un remedio sin reproducirla antes.
 ---
 <!-- COMMENTS:END -->

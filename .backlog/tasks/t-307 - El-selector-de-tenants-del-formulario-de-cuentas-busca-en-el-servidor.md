@@ -1,10 +1,10 @@
 ---
 id: T-307
 title: El selector de tenants del formulario de cuentas busca en el servidor
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-21 09:49'
-updated_date: '2026-10-22 14:36'
+updated_date: '2026-10-22 15:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,5 +80,10 @@ Evidencia (2026-10-22). CA1: tenantIds usa au-async-multiple-search-select con b
 created: 2026-10-22 14:36
 ---
 PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/519 (rama task/T-307, commit 9e45a32c4).
+---
+
+created: 2026-10-22 15:33
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
