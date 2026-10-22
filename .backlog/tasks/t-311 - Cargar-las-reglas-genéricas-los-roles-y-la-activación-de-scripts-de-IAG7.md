@@ -1,10 +1,10 @@
 ---
 id: T-311
 title: 'Cargar las reglas genéricas, los roles y la activación de scripts de IAG7'
-status: Queued
+status: Done
 assignee: []
 created_date: '2026-10-22 11:45'
-updated_date: '2026-10-22 22:19'
+updated_date: '2026-10-22 22:24'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
 type: chore
-ordinal: 182001
+ordinal: 1000
 ---
 
 ## Description
@@ -55,6 +55,17 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 PR #526 abierta de task/T-311 a main: https://github.com/avvale/aurora-catalyst/pull/526. Diff: solo cliter/iag7/CONTEXT.md. El criterio #1 se cumple con su merge.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #526
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -110,5 +121,15 @@ created: 2026-10-22 22:11
 created: 2026-10-22 22:18
 ---
 2026-10-23, por decisión del propietario: el criterio de la factura de prueba de punta a punta sale de esta tarea porque es el mismo que T-170 #4, que depende de T-311. El único entregable de T-311 es cliter/iag7/CONTEXT.md (T-311.3, PR #523 en task/T-311); el nuevo criterio es que llegue a main con la PR de task/T-311.
+---
+
+created: 2026-10-22 22:20
+---
+Bloqueado: la tarea está declarada mode:supervised — necesita una persona en sesión, nunca se despacha a un worker headless. Dos salidas: trabájala en una sesión interactiva, o quítale la etiqueta y ponle la otra en el MISMO edit — backlog task edit <id> --remove-label mode:supervised --add-label mode:headless — y vuelve a encolarla (--add-label por sí solo AÑADE, no sustituye, y dejaría las dos etiquetas mode: puestas a la vez).
+---
+
+created: 2026-10-22 22:24
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
