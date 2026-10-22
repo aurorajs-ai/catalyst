@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-21 09:48'
-updated_date: '2026-10-22 09:02'
+updated_date: '2026-10-22 10:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,6 +55,21 @@ Files to touch:
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; cambio del contrato de generación con consentimiento del propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 7 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 5 — tipo: otra
+- **Fallos de entorno:** red — @types/mjml roto en el registro npm rompe Scaffold build check (T-309)
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #514
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -78,5 +93,10 @@ DoD: 317 tests de componentes, helper e IAM account; 728 con los consumidores; p
 created: 2026-10-22 09:02
 ---
 PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/514 (rama task/T-306, commit e85657936).
+---
+
+created: 2026-10-22 10:54
+---
+Scaffold build check de la PR #514 falla por una causa externa al diff: @types/mjml@4.18.0 pide @types/mjml-core ~4.18, que no existe. Lo arregla T-309; después basta con relanzar el job.
 ---
 <!-- COMMENTS:END -->
