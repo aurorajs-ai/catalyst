@@ -164,6 +164,7 @@ settings:
 
 overrides:
   rxjs: 7.8.2
+  '@types/mjml': 4.7.4
 
 patchedDependencies:
   '@spartan-ng/brain@1.5.0': a1188fae69bffe32a52f94f44df5185d339bea4c2cf4a2f3f0802b82dde66b0d
