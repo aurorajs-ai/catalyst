@@ -2,17 +2,29 @@
  * @aurora-catalyst-generated
  * @source cliter/automation/state-machine-transition.aurora.yaml
  */
-import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
-import { disabled, form, FormField, submit } from '@angular/forms/signals';
-import {} from '@aurora';
+import { Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
+import { disabled, form, FormField, required, submit } from '@angular/forms/signals';
+import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { type AutomationStateMachineTransition } from '@src/src/app/aurora.types';
+import {
+  type AutomationStateMachineMachine,
+  type AutomationStateMachineState,
+  type AutomationStateMachineTransition,
+} from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-state-machine-transition-form',
-  imports: [FormField, TranslocoDirective, HlmFieldImports, HlmSwitchImports],
+  imports: [
+    FormField,
+    TranslocoDirective,
+    ValidationMessagePipe,
+    HlmFieldImports,
+    HlmSwitchImports,
+    SearchSelect,
+    ToOptionsPipe,
+  ],
   providers: [provideTranslocoScope('automation')],
   template: `
     <ng-container *transloco="let t; scope: 'automation'">
@@ -22,6 +34,82 @@ import { type AutomationStateMachineTransition } from '@src/src/app/aurora.types
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('automation.state-machine-transition.MachineId') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <au-search-select
+            aria-required="true"
+            [inputId]="'machineId'"
+            [formField]="signalForm.machineId"
+            [options]="machineOptions() | toOptions: '{label}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+            (selected)="keepStatesOfMachine($event)"
+          />
+          @for (error of signalForm.machineId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('automation.state-machine-transition.FromStateId') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <au-search-select
+            aria-required="true"
+            [inputId]="'fromStateId'"
+            [formField]="signalForm.fromStateId"
+            [options]="fromStateOptionsOfMachine() | toOptions: '{name}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+          />
+          @for (error of signalForm.fromStateId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('automation.state-machine-transition.ToStateId') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <au-search-select
+            aria-required="true"
+            [inputId]="'toStateId'"
+            [formField]="signalForm.toStateId"
+            [options]="toStateOptionsOfMachine() | toOptions: '{name}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+          />
+          @for (error of signalForm.toStateId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
         <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
@@ -67,6 +155,9 @@ export class StateMachineTransitionFormComponent {
   // outputs
   readonly save = output<AutomationStateMachineTransition>();
   readonly cancel = output<void>();
+  readonly machineOptions = input<AutomationStateMachineMachine[]>([]);
+  readonly fromStateOptions = input<AutomationStateMachineState[]>([]);
+  readonly toStateOptions = input<AutomationStateMachineState[]>([]);
 
   // form
   protected readonly model = linkedSignal<{
@@ -95,8 +186,44 @@ export class StateMachineTransitionFormComponent {
   });
 
   readonly signalForm = form(this.model, (path) => {
+    required(path.machineId);
+    required(path.fromStateId);
+    required(path.toStateId);
     disabled(path.machineId, { when: () => this.createOnlyEditTransport() });
   });
+
+  /* #region AI customizations */
+  // Both ends of a transition must belong to its machine: the create and update-by-id
+  // handlers reject a state of another machine.
+  protected readonly fromStateOptionsOfMachine = computed(() =>
+    this.statesOfMachine(this.fromStateOptions(), this.model().machineId),
+  );
+  protected readonly toStateOptionsOfMachine = computed(() =>
+    this.statesOfMachine(this.toStateOptions(), this.model().machineId),
+  );
+
+  protected keepStatesOfMachine(machineId: string | null): void {
+    const fromStateIds = new Set(
+      this.statesOfMachine(this.fromStateOptions(), machineId).map((state) => state.id),
+    );
+    const toStateIds = new Set(
+      this.statesOfMachine(this.toStateOptions(), machineId).map((state) => state.id),
+    );
+    this.model.update((model) => ({
+      ...model,
+      fromStateId:
+        model.fromStateId && fromStateIds.has(model.fromStateId) ? model.fromStateId : null,
+      toStateId: model.toStateId && toStateIds.has(model.toStateId) ? model.toStateId : null,
+    }));
+  }
+
+  private statesOfMachine(
+    states: AutomationStateMachineState[],
+    machineId: string | null,
+  ): AutomationStateMachineState[] {
+    return machineId ? states.filter((state) => state.machineId === machineId) : [];
+  }
+  /* #endregion AI customizations */
 
   submit(): void {
     submit(this.signalForm, async () => {
