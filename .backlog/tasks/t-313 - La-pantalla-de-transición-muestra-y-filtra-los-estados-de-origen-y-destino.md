@@ -4,7 +4,7 @@ title: La pantalla de transición muestra y filtra los estados de origen y desti
 status: In Progress
 assignee: []
 created_date: '2026-10-22 21:01'
-updated_date: '2026-10-22 21:01'
+updated_date: '2026-10-22 21:08'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,10 +37,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El YAML declara widget search-select en machineId, fromStateId y toStateId, y el módulo está regenerado
-- [ ] #2 En edit, el formulario muestra la máquina (bloqueada) y los estados de origen y destino
-- [ ] #3 Los selectores de origen y destino solo ofrecen los estados de la máquina elegida
-- [ ] #4 En new, al cambiar la máquina se vacían el origen y el destino
+- [x] #1 El YAML declara widget search-select en machineId, fromStateId y toStateId, y el módulo está regenerado
+- [x] #2 En edit, el formulario muestra la máquina (bloqueada) y los estados de origen y destino
+- [x] #3 Los selectores de origen y destino solo ofrecen los estados de la máquina elegida
+- [x] #4 En new, al cambiar la máquina se vacían el origen y el destino
 <!-- AC:END -->
 
 ## Definition of Done
@@ -50,3 +50,18 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión interactiva con el usuario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #522
+<!-- SECTION:NOTES:END -->
