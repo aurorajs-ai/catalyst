@@ -3,10 +3,10 @@ id: T-312
 title: >-
   El listado de cuentas no carga tenants sin usarlos y el spec iam-account-form
   tiene Purpose
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-22 15:57'
-updated_date: '2026-10-22 20:31'
+updated_date: '2026-10-22 20:49'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -51,7 +51,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -62,4 +62,24 @@ Evidencia (commit 00a91751f):
 - AC2: account.resolvers.spec.ts — 'list resolver does not request tenants' falló en rojo (expected [1000] to deeply equal []) y pasa tras el cambio.
 - AC3: openspec validate iam-account-form --type spec --strict → "Specification 'iam-account-form' is valid".
 - DoD: test acotado 234/234 en verde; Prettier limpio en los .ts (el spec.md de main ya no pasaba Prettier y no se reformatea); hr:lint-barrels del hook pre-commit sin violaciones en los ficheros staged.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el usuario la trabajó en sesión con /task en lugar de despacharla
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #521
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-22 20:49
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
