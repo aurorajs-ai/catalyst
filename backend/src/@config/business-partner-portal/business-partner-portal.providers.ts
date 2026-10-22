@@ -30,6 +30,10 @@ import { Provider } from '@nestjs/common';
 //   `@bridges/acme/purchase-invoice-archiving/adapters/index.js`) into this array: it binds
 //   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the SFTP adapter and seeds the SFTP custom
 //   field group of the legal entity. The product file never imports `acme`.
+// - Purchase invoice custom fields: an ACME installation spreads `acmePurchaseInvoiceCustomFieldBindings`
+//   (from `@bridges/acme/purchase-invoice-custom-fields/adapters/index.js`) into this array to get the
+//   agency code (header) and locator (line) definitions seeded at boot. The product file never imports
+//   `acme`.
 export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BusinessPartnerPortalInvoiceOcrService,
