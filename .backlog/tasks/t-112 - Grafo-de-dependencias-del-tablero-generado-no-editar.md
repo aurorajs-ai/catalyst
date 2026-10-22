@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-22 11:02'
+updated_date: '2026-10-22 11:12'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -40,7 +40,8 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
   T-306 [In Progress] - Los selectores múltiples no pierden lo seleccionado cuando cambian las opciones
-  T-309 [To Do] - El andamiaje instala una versión de @types/mjml que existe
+  T-309 [In Progress] - El andamiaje instala una versión de @types/mjml que existe
+  T-310 [In Progress] - El diálogo de formulario generado pone el foco inicial en el primer campo editable
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
