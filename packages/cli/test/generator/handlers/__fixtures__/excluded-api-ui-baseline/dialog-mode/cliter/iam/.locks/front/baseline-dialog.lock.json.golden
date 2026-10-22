@@ -53,7 +53,7 @@
       "path": "src/app/domains/admin/apps/iam/baseline-dialog/features/baseline-dialog-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:b0eb8e8418c36d0d5d415ae37b3b7670f7eaa575",
+      "integrity": "sha1:d718c361681cdd9f3f966e163d9ad42ebe63aa87",
       "path": "src/app/domains/admin/apps/iam/baseline-dialog/features/baseline-dialog-list.component.ts"
     },
     {
