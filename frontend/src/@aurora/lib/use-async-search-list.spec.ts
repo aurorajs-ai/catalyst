@@ -12,7 +12,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { gql } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { useAsyncSearchList } from './use-async-search-list';
 
 const PAGINATION_QUERY = gql`
@@ -129,5 +129,87 @@ describe('useAsyncSearchList — DSL query shapes', () => {
 
     await list.onLoadMore();
     expect(captured).toHaveLength(1); // no second fetch fired
+  });
+});
+
+/** Apollo mock whose every request stays pending until the test resolves it. */
+function setupDeferred(initial: Option[] = [], pageSize = 3) {
+  const requests: { variables: { query: { offset: number } }; response: Subject<unknown> }[] = [];
+  const apolloMock = {
+    query: (options: { variables: { query: { offset: number } } }) => {
+      const response = new Subject<unknown>();
+      requests.push({ variables: options.variables, response });
+      return response;
+    },
+  };
+  TestBed.configureTestingModule({ providers: [{ provide: Apollo, useValue: apolloMock }] });
+  const list = TestBed.runInInjectionContext(() =>
+    useAsyncSearchList<Option>({
+      listConfig: { queryPagination: PAGINATION_QUERY, paginationKey: 'iamPaginateTenants' },
+      searchColumns: ['name'],
+      initial,
+      pageSize,
+    }),
+  );
+  const answer = (index: number, rows: Option[]) => {
+    requests[index].response.next({
+      data: { iamPaginateTenants: { total: 100, count: rows.length, rows } },
+    });
+    requests[index].response.complete();
+  };
+  return { list, requests, answer };
+}
+
+describe('useAsyncSearchList — overlapping requests (latest wins)', () => {
+  it('keeps the rows of the LAST search when responses arrive out of order', async () => {
+    const { list, answer } = setupDeferred();
+
+    const first = list.onSearch('acme');
+    const second = list.onSearch('');
+    answer(1, makeRows(3, 100));
+    answer(0, makeRows(3, 200));
+    await Promise.all([first, second]);
+
+    expect(list.options().map((o) => o.id)).toEqual(['id-100', 'id-101', 'id-102']);
+  });
+
+  it('discards a load-more that resolves after a new search and keeps the offset at 0', async () => {
+    const { list, requests, answer } = setupDeferred(makeRows(3), 3);
+
+    const more = list.onLoadMore();
+    const search = list.onSearch('xyz');
+    answer(1, makeRows(3, 100));
+    answer(0, makeRows(3, 300));
+    await Promise.all([more, search]);
+
+    expect(list.options().map((o) => o.id)).toEqual(['id-100', 'id-101', 'id-102']);
+    // the next load-more continues from the search's first page, not from the stale offset
+    const next = list.onLoadMore();
+    expect(requests[2].variables.query.offset).toBe(3);
+    answer(2, []);
+    await next;
+  });
+
+  it('stays loading while the current request is pending even if an older one finished', async () => {
+    const { list, answer } = setupDeferred();
+
+    const first = list.onSearch('a');
+    const second = list.onSearch('ab');
+    answer(0, makeRows(3));
+    await first;
+
+    expect(list.loading()).toBe(true);
+    answer(1, makeRows(3, 10));
+    await second;
+    expect(list.loading()).toBe(false);
+  });
+
+  it('does not start a load-more while the current request is pending', async () => {
+    const { list, requests } = setupDeferred(makeRows(3), 3);
+
+    void list.onSearch('a');
+    await list.onLoadMore();
+
+    expect(requests).toHaveLength(1);
   });
 });
