@@ -4,7 +4,7 @@ title: El selector de tenants del formulario de cuentas busca en el servidor
 status: In Progress
 assignee: []
 created_date: '2026-10-21 09:49'
-updated_date: '2026-10-22 14:11'
+updated_date: '2026-10-22 14:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -38,22 +38,47 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El campo tenantIds del formulario usa el selector asíncrono con búsqueda en el servidor
-- [ ] #2 Al abrir una cuenta se pintan todos sus tenants directos, aunque haya más tenants que el tamaño de página de la búsqueda
-- [ ] #3 Guardar después de añadir o quitar un tenant conserva todos los demás tenants directos de la cuenta
-- [ ] #4 El resolver del formulario ya no carga todos los tenants como opciones con limit 1000
+- [x] #1 El campo tenantIds del formulario usa el selector asíncrono con búsqueda en el servidor
+- [x] #2 Al abrir una cuenta se pintan todos sus tenants directos, aunque haya más tenants que el tamaño de página de la búsqueda
+- [x] #3 Guardar después de añadir o quitar un tenant conserva todos los demás tenants directos de la cuenta
+- [x] #4 El resolver del formulario ya no carga todos los tenants como opciones con limit 1000
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-10-21 (decisión del propietario en la sesión de T-306): el selector asíncrono de tenants pagina de 10 en 10 al llegar al final del scroll. Es el valor por defecto de useAsyncSearchList (DEFAULT_PAGE_SIZE = 10); no pasar pageSize.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:headless, pero el propietario la pidió y la trabajó en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #519
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-22 14:36
+---
+Evidencia (2026-10-22). CA1: tenantIds usa au-async-multiple-search-select con búsqueda en el servidor (useAsyncSearchList, páginas de 10); por decisión del propietario busca solo por name y code. CA2: los tenants directos llegan por la entrada selected; test de 17 tenants con una página de 2 filas. CA3: guardar envía todos los ids; test de 17 más 1 igual a 18. CA4: los resolvers de alta y edición piden tenants con limit DEFAULT_PAGE_SIZE; test que falla con 1000. Desviación aceptada: entrada tenantSeed para mostrar el campo y autoseleccionar. Extra: useAsyncSearchList aplica solo la última búsqueda y tiene su propio loading. Puertas: juez con conformidad, seguridad sin hallazgos, code-review medium corregido, re-juicio aprobado. DoD: 241 tests, tsc limpio, test:packager 363, Prettier.
+---
+
+created: 2026-10-22 14:36
+---
+PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/519 (rama task/T-307, commit 9e45a32c4).
+---
+<!-- COMMENTS:END -->
