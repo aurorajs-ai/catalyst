@@ -142,6 +142,8 @@
   "Taxes": "Impuestos",
   "Fiscal": "Fiscal",
   "Automation": "Automatización",
+  "StateMachine": "Motor de estados",
+  "RulesEngine": "Motor de reglas",
   "StateMachineMachines": "Máquinas de estados",
   "StateMachineCategories": "Categorías de estados",
   "StateMachineStates": "Estados",

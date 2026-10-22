@@ -142,6 +142,8 @@
   "Taxes": "Taxes",
   "Fiscal": "Fiscal",
   "Automation": "Automation",
+  "StateMachine": "State machine",
+  "RulesEngine": "Rules engine",
   "StateMachineMachines": "StateMachineMachines",
   "StateMachineCategories": "StateMachineCategories",
   "StateMachineStates": "StateMachineStates",
