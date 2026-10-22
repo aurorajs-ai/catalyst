@@ -37,6 +37,9 @@ aggregateProperties:
       modulePath: automation/state-machine-machine
       key: id
       field: machine
+    widget:
+      type: search-select
+      span: 12
     description: |
       Foreign key to the state machine this transition belongs to. Fixed at creation (createOnly). Both the from and the to state must belong to this machine.
   - name: fromStateId
@@ -54,6 +57,9 @@ aggregateProperties:
       modulePath: automation/state-machine-state
       key: id
       field: fromState
+    widget:
+      type: search-select
+      span: 12
     description: |
       Foreign key to the state the edge leaves. Combined with toStateId and isAutomatic, forms the unique constraint that keeps each edge a single row per mode. A state referenced by a transition cannot be deleted until the transition is removed.
   - name: toStateId
@@ -65,6 +71,9 @@ aggregateProperties:
       modulePath: automation/state-machine-state
       key: id
       field: toState
+    widget:
+      type: search-select
+      span: 12
     description: |
       Foreign key to the state the edge enters. A non-initial state with no row targeting it is unreachable by construction.
   - name: isAutomatic
