@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-22 11:45'
+updated_date: '2026-10-22 14:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -46,18 +46,18 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Al arrancar, una instalación de IAG7 tiene la definición TEXT de clave agencyCode en un grupo cuya entidad es la cabecera de factura (BusinessPartnerPortalPurchaseInvoiceHeader)
-- [ ] #2 Al arrancar, una instalación de IAG7 tiene la definición TEXT de clave locator (IAG7_LOCATOR_CUSTOM_FIELD_KEY) en un grupo cuya entidad es la línea de factura (BusinessPartnerPortalPurchaseInvoicePosition)
-- [ ] #3 El cargador usa el puerto TOOLS_CUSTOM_FIELD_SEEDER con ids literales: un reinicio no duplica nada ni pisa lo que editó un administrador, y un fallo se registra sin abortar el arranque
-- [ ] #4 La conexión sigue el patrón de bindings de @bridges/iag7, y el comentario de business-partner-portal.providers.ts nombra el array que una instalación de IAG7 debe esparcir
+- [x] #1 Al arrancar, una instalación de IAG7 tiene la definición TEXT de clave agencyCode en un grupo cuya entidad es la cabecera de factura (BusinessPartnerPortalPurchaseInvoiceHeader)
+- [x] #2 Al arrancar, una instalación de IAG7 tiene la definición TEXT de clave locator (IAG7_LOCATOR_CUSTOM_FIELD_KEY) en un grupo cuya entidad es la línea de factura (BusinessPartnerPortalPurchaseInvoicePosition)
+- [x] #3 El cargador usa el puerto TOOLS_CUSTOM_FIELD_SEEDER con ids literales: un reinicio no duplica nada ni pisa lo que editó un administrador, y un fallo se registra sin abortar el arranque
+- [x] #4 La conexión sigue el patrón de bindings de @bridges/iag7, y el comentario de business-partner-portal.providers.ts nombra el array que una instalación de IAG7 debe esparcir
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -87,5 +87,20 @@ Decidido en T-159 (2026-10-20): el adaptador BTP de @app/iag7 lee el localizador
 created: 2026-10-22 11:45
 ---
 2026-10-22, decisión del propietario: T-169 se queda solo con las dos definiciones de campo personalizado (código de agencia y localizador), que se crean con el puerto existente TOOLS_CUSTOM_FIELD_SEEDER, sin artefactos nuevos. Las reglas genéricas, el catálogo provisional, los roles, la activación de scripts, la factura de prueba y el perfil de extracción pasan a T-311 (Complex, SDD), porque necesitan puertos nuevos entre contextos. Las notas del 2026-10-20 sobre esos puntos aplican a T-311.
+---
+
+created: 2026-10-22 14:17
+---
+Evidencia de los criterios (2026-10-22, rama task/T-169):
+1. agencyCode TEXT en el grupo de la cabecera: backend/src/@app/iag7/purchase-invoice/shared/types/iag7-purchase-invoice-custom-field.constants.ts (grupo con entityTypes BusinessPartnerPortalPurchaseInvoiceHeader y su definición).
+2. locator TEXT (IAG7_LOCATOR_CUSTOM_FIELD_KEY) en el grupo de la línea: mismo fichero, grupo con entityTypes BusinessPartnerPortalPurchaseInvoicePosition.
+3. Iag7PurchaseInvoiceCustomFieldSeeder usa TOOLS_CUSTOM_FIELD_SEEDER con ids literales; la puerta por id de grupo no duplica ni pisa; cada grupo registra su fallo sin abortar el arranque ni parar al otro (seeder.spec.ts).
+4. iag7PurchaseInvoiceCustomFieldBindings en @bridges/iag7/purchase-invoice-custom-fields/adapters, nombrado en el comentario de business-partner-portal.providers.ts.
+Pruebas: pnpm --filter aurora-back test src/@bridges/iag7/ = 66/66; Prettier y barrels limpios; espejo sin cambios y test:packager 363/363. Revisión: juez ciego (4/4 criterios presentes, sin defectos graves), /code-review medium y re-juicio de las tres correcciones: aprobado.
+---
+
+created: 2026-10-22 14:17
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/518
 ---
 <!-- COMMENTS:END -->
