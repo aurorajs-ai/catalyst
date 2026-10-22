@@ -1,9 +1,10 @@
 ---
 id: T-309
 title: El andamiaje instala una versión de @types/mjml que existe
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-22 10:54'
+updated_date: '2026-10-22 11:02'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
