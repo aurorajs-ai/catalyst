@@ -3,10 +3,10 @@ id: T-169
 title: >-
   Crear las definiciones de campo personalizado de IAG7: código de agencia y
   localizador
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-22 14:17'
+updated_date: '2026-10-22 14:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -74,6 +74,17 @@ Files to touch:
 - Falta: definiciones de campo personalizado del localizador y del código de agencia; las cuatro reglas genéricas como datos (ningún seeder carga reglas hoy); roles de revisor y administrador y su asignación en state-machine-transition-role; filas isRequired de partner-extraction-field; activación de la migración 0005 y los dos procedimientos (isActive false por defecto, run-scripts no activa).
 - Criterio #4 bloqueado: el envío a SAP (T-159) y el archivado en SFTP (T-168) están en To Do y no son dependencias de esta tarea. Propuesta pendiente de decisión: limitar #4 hasta Lista para envío y dejar el flujo completo a T-170.
 - Ubicación pendiente de decisión: @app/iag7 no existe. Propuesta: módulo solo de datos (seeders idempotentes por registro, sin lógica), fuera del espejo del empaquetador (T-170 #2 y #3). Necesita consentimiento explícito (puerta de artefactos arquitectónicos). Los seeders genéricos usan la puerta de tabla vacía: un cargador de IAG7 no puede reutilizarla.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — mode:supervised; la tarea necesitó una decisión de alcance del propietario (división en T-311)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: corrección de triaje, otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #518
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -102,5 +113,10 @@ Pruebas: pnpm --filter aurora-back test src/@bridges/iag7/ = 66/66; Prettier y b
 created: 2026-10-22 14:17
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/518
+---
+
+created: 2026-10-22 14:52
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
