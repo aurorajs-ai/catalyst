@@ -8,7 +8,7 @@
  */
 import { Component, computed, inject, signal, type Signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { type Breadcrumb, useAggregateShell, useBreadcrumbs } from '@aurora';
+import { type Breadcrumb, useAggregateShell, useAsyncSearchList, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLock, lucideUserCog2 } from '@ng-icons/lucide';
@@ -25,6 +25,7 @@ import {
   type IamTenant,
   type OAuthClient,
 } from '@src/src/app/aurora.types';
+import { TENANT_LIST_CONFIG } from '../../tenant';
 import { ACCOUNT_DETAIL_CONFIG } from '../data-access/account.detail-config';
 import { ACCOUNT_LIST_CONFIG } from '../data-access/account.list-config';
 import { type AccountResolverData } from '../data-access/account.resolvers';
@@ -115,13 +116,17 @@ import { AccountFormComponent } from './account-form.component';
               [initial]="shell.initial()"
               [mode]="mode()"
               [locked]="isManaged()"
-              [tenantOptions]="tenantOptions()"
+              [tenantSeed]="tenantSeed"
+              [tenantOptions]="tenant.options()"
+              [tenantLoading]="tenant.loading()"
               [roleOptions]="roleOptions()"
               [tagOptions]="tagOptions()"
               [clientOptions]="clientOptions()"
               [langOptions]="langOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
+              (tenantSearch)="tenant.onSearch($event)"
+              (tenantLoadMore)="tenant.onLoadMore()"
             />
           </div>
         </section>
@@ -143,7 +148,18 @@ export default class AccountDetailComponent {
     detailConfig: ACCOUNT_DETAIL_CONFIG,
   });
 
-  readonly tenantOptions = signal<IamTenant[]>([]);
+  private readonly resolved = (this.route.snapshot.data['item'] ??
+    this.route.snapshot.data['init']) as AccountResolverData | null | undefined;
+
+  // Server-side search + paging for the tenant selector (4000+ tenants cannot be preloaded).
+  protected readonly tenant = useAsyncSearchList<IamTenant>({
+    listConfig: TENANT_LIST_CONFIG,
+    // The picker matches a tenant by its own name/code; the list screen's searchable columns
+    // also match the parent and the accounts.
+    searchColumns: ['name', 'code'],
+    initial: this.resolved?.tenantOptions ?? [],
+  });
+  readonly tenantSeed: IamTenant[] = this.resolved?.tenantOptions ?? [];
   readonly roleOptions = signal<IamRole[]>([]);
   readonly tagOptions = signal<IamTag[]>([]);
   readonly clientOptions = signal<OAuthClient[]>([]);
@@ -162,12 +178,10 @@ export default class AccountDetailComponent {
     // Routes resolve different keys: `new` → `init`, `edit/:id` → `item`
     // (both carry the option lists; only edit carries `item`). Read whichever
     // the active route populated. Shape: AccountResolverData (see resolvers).
-    const resolved = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
-      AccountResolverData | null | undefined;
+    const resolved = this.resolved;
     if (resolved?.item) {
       this.shell.setInitial(resolved.item);
     }
-    this.tenantOptions.set(resolved?.tenantOptions ?? []);
     this.roleOptions.set(resolved?.roleOptions ?? []);
     this.tagOptions.set(resolved?.tagOptions ?? []);
     this.clientOptions.set(resolved?.clientOptions ?? []);

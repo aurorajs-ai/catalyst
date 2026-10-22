@@ -8,7 +8,8 @@
  * D2: nested `user` kept always-present in the model; nulled only at submit.
  * D3: edit-mode type lock via disabled().
  * D4: custom validate() callbacks for passwordRule + matchOther.
- * D5: au-multiple-search-select for tenantIds/roleIds/tags/scopes.
+ * D5: au-async-multiple-search-select (server search) for tenantIds;
+ *     au-multiple-search-select for roleIds/tags/scopes.
  */
 import {
   Component,
@@ -38,6 +39,7 @@ import {
   validateAsync,
 } from '@angular/forms/signals';
 import {
+  AsyncMultipleSearchSelect,
   AuroraPasswordInput,
   CurrentAccountService,
   HlmPasswordStrength,
@@ -125,6 +127,7 @@ interface AccountFormModel {
     HlmSwitchImports,
     HlmPasswordStrength,
     MultipleSearchSelect,
+    AsyncMultipleSearchSelect,
     ToOptionsPipe,
     HlmAlertDialogImports,
     HlmButtonImports,
@@ -285,13 +288,16 @@ interface AccountFormModel {
                 *
               </span>
             </label>
-            <au-multiple-search-select
+            <au-async-multiple-search-select
               [inputId]="'tenantIds'"
               [formField]="signalForm.tenantIds"
               [options]="tenantOptions() | toOptions: '{name}'"
               [selected]="initial()?.tenants | toOptions: '{name}'"
+              [loading]="tenantLoading()"
               [placeholder]="t('Select')"
               [emptyMessage]="t('NoResults')"
+              (searchChange)="tenantSearch.emit($event)"
+              (loadMore)="tenantLoadMore.emit()"
             />
             @for (error of signalForm.tenantIds().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
@@ -621,7 +627,12 @@ export class AccountFormComponent {
   // input would throw NG0950 there. Defaulting to 'new' keeps that early read safe;
   // the real value ('new'|'edit') is always provided by the host before render.
   readonly mode = input<'new' | 'edit'>('new');
+  // Live options of the async tenant selector: the host replaces them on every search.
   readonly tenantOptions = input<IamTenant[]>([]);
+  readonly tenantLoading = input(false);
+  // First page from the resolver, unaffected by searches: it alone decides whether the field is
+  // shown (more than one tenant) and the new-mode auto-select (exactly one).
+  readonly tenantSeed = input<IamTenant[]>([]);
   readonly roleOptions = input<IamRole[]>([]);
   readonly tagOptions = input<IamTag[]>([]);
   readonly clientOptions = input<OAuthClient[]>([]);
@@ -634,6 +645,8 @@ export class AccountFormComponent {
   // outputs
   readonly save = output<IamAccount>();
   readonly cancel = output<void>();
+  readonly tenantSearch = output<string>();
+  readonly tenantLoadMore = output<void>();
 
   // constants
   protected readonly passwordRules = PASSWORD_RULES;
@@ -876,7 +889,7 @@ export class AccountFormComponent {
     return this.filteredClients().length > 1;
   });
 
-  readonly showTenantsInput = computed(() => this.tenantOptions().length > 1);
+  readonly showTenantsInput = computed(() => this.tenantSeed().length > 1);
 
   protected readonly clientItemToString = itemLabelOf(this.clientOptions);
   protected readonly langItemToString = itemLabelOf(this.langOptions);
@@ -910,7 +923,7 @@ export class AccountFormComponent {
   constructor() {
     // Auto-select single tenant in new mode
     effect(() => {
-      const tenants = this.tenantOptions();
+      const tenants = this.tenantSeed();
       if (tenants.length === 1 && this.mode() === 'new') {
         this.model.update((m) => ({ ...m, tenantIds: [tenants[0].id] }));
       }

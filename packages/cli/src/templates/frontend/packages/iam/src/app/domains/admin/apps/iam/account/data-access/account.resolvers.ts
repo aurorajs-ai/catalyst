@@ -48,9 +48,12 @@ export interface AccountResolverData {
   langOptions: CoreLang[];
 }
 
-const optionList$ = <T>(config: { queryPagination: unknown; paginationKey: string }) =>
+const optionList$ = <T>(
+  config: { queryPagination: unknown; paginationKey: string },
+  limit = 1000,
+) =>
   queryPaginate<T>(config.queryPagination as never, config.paginationKey, {
-    query: { offset: 0, limit: 1000, order: buildSortOrder([]) },
+    query: { offset: 0, limit, order: buildSortOrder([]) },
   }).pipe(map((data) => data.rows));
 
 /**
@@ -88,7 +91,7 @@ export const accountListResolver: ResolveFn<{
 
 export const accountNewResolver: ResolveFn<AccountResolverData> = () =>
   forkJoin({
-    tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
+    tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG, DEFAULT_PAGE_SIZE),
     roleOptions: optionList$<IamRole>(ROLE_LIST_CONFIG),
     tagOptions: optionList$<IamTag>(TAG_LIST_CONFIG),
     clientOptions: optionList$<OAuthClient>(CLIENT_LIST_CONFIG),
@@ -107,7 +110,7 @@ export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (rou
   }).pipe(map((item) => (item ?? null) as IamAccount | null));
   return forkJoin({
     item: item$,
-    tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
+    tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG, DEFAULT_PAGE_SIZE),
     roleOptions: optionList$<IamRole>(ROLE_LIST_CONFIG),
     tagOptions: optionList$<IamTag>(TAG_LIST_CONFIG),
     clientOptions: optionList$<OAuthClient>(CLIENT_LIST_CONFIG),

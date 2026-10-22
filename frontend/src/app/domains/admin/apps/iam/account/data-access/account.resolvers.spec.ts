@@ -12,10 +12,11 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { RedirectCommand, Router, UrlTree } from '@angular/router';
-import { LangService } from '@aurora';
+import { DEFAULT_PAGE_SIZE, LangService } from '@aurora';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, isObservable, of } from 'rxjs';
-import { accountDetailResolver } from './account.resolvers';
+import { TENANT_LIST_CONFIG } from '../../tenant';
+import { accountDetailResolver, accountNewResolver } from './account.resolvers';
 
 function routeWithId(id: string | null): ActivatedRouteSnapshot {
   return { paramMap: { get: () => id } } as unknown as ActivatedRouteSnapshot;
@@ -68,5 +69,32 @@ describe('accountDetailResolver', () => {
 
     expect(result).not.toBeInstanceOf(RedirectCommand);
     expect(result).toMatchObject({ item: { id: '1', username: 'jdoe' } });
+  });
+
+  // T-307: tenants are searched on the server by the async selector, so the resolver only
+  // seeds the first page instead of loading every tenant (limit 1000).
+  describe('tenant options seed', () => {
+    const tenantLimits = () =>
+      query.mock.calls
+        .map(
+          ([options]) => options as { query: unknown; variables?: { query?: { limit?: number } } },
+        )
+        .filter((options) => options.query === TENANT_LIST_CONFIG.queryPagination)
+        .map((options) => options.variables?.query?.limit);
+
+    it('detail resolver requests only the first page of tenants', async () => {
+      await runResolver('1');
+
+      expect(tenantLimits()).toEqual([DEFAULT_PAGE_SIZE]);
+    });
+
+    it('new resolver requests only the first page of tenants', async () => {
+      const result = TestBed.runInInjectionContext(() =>
+        accountNewResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      );
+      if (isObservable(result)) await firstValueFrom(result);
+
+      expect(tenantLimits()).toEqual([DEFAULT_PAGE_SIZE]);
+    });
   });
 });
