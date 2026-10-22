@@ -30,6 +30,10 @@ import { Provider } from '@nestjs/common';
 //   `@bridges/iag7/purchase-invoice-archiving/adapters/index.js`) into this array: it binds
 //   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the SFTP adapter and seeds the SFTP custom
 //   field group of the legal entity. The product file never imports `iag7`.
+// - Purchase invoice custom fields: an IAG7 installation spreads `iag7PurchaseInvoiceCustomFieldBindings`
+//   (from `@bridges/iag7/purchase-invoice-custom-fields/adapters/index.js`) into this array to get the
+//   agency code (header) and locator (line) definitions seeded at boot. The product file never imports
+//   `iag7`.
 export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BusinessPartnerPortalInvoiceOcrService,
