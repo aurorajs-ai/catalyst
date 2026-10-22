@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:31'
-updated_date: '2026-10-22 22:11'
+updated_date: '2026-10-22 22:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -28,6 +28,7 @@ dependencies:
   - T-256
   - T-160
   - T-311
+  - T-314
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
@@ -103,5 +104,10 @@ created: 2026-10-22 20:51
 created: 2026-10-22 22:11
 ---
 2026-10-23, desde T-311.4 (archivada): el catálogo acordado y los proveedores obligados al código de agencia son datos de IAG7 que ya tienen pantalla. El catálogo genérico (países e impuestos de ES, PT e IT) ya se siembra con datos reales; marcarlo como provisional exigiría un campo nuevo sin incidente que lo pida. El perfil de extracción se edita desde el detalle del proveedor. Criterio añadido a esta tarea por decisión del propietario.
+---
+
+created: 2026-10-22 22:43
+---
+2026-10-23: se añade la dependencia de T-314. Sin ella ninguna factura llega a READY_TO_SEND de forma segura, así que el criterio #4 (factura de prueba de punta a punta) no se puede cumplir.
 ---
 <!-- COMMENTS:END -->
