@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-22 11:20'
+updated_date: '2026-10-22 11:57'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
-  T-169 [In Progress] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones
+  T-169 [In Progress] - Crear las definiciones de campo personalizado de ACME: código de agencia y localizador
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
@@ -40,10 +40,10 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
   T-306 [In Progress] - Los selectores múltiples no pierden lo seleccionado cuando cambian las opciones
-  T-310 [In Progress] - El diálogo de formulario generado pone el foco inicial en el primer campo editable
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-307 [To Do] - El selector de tenants del formulario de cuentas busca en el servidor  espera a: T-306
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-169, T-256
+  T-311 [To Do] - Cargar las reglas genéricas, los roles y la activación de scripts de ACME  espera a: T-169
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-169, T-256, T-311
 <!-- SECTION:DESCRIPTION:END -->
