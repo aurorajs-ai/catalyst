@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-21 09:48'
-updated_date: '2026-10-21 12:06'
+updated_date: '2026-10-22 09:02'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,19 +40,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un valor seleccionado sigue visible en el grupo «Opciones seleccionadas» y en el disparador aunque no esté en las opciones actuales (async y sync)
-- [ ] #2 Añadir o quitar una opción conserva en el valor todos los ids ya seleccionados que no están en las opciones actuales
-- [ ] #3 Las etiquetas de los valores iniciales llegan al componente por el mecanismo decidido en /opsx:explore
-- [ ] #4 Las plantillas .eta de los dos selectores emiten ese mecanismo, con consentimiento explícito del cambio de contrato
-- [ ] #5 Los tests del componente reproducen la medición del 2026-10-21 (búsqueda sin el valor elegido) y pasan
+- [x] #1 Un valor seleccionado sigue visible en el grupo «Opciones seleccionadas» y en el disparador aunque no esté en las opciones actuales (async y sync)
+- [x] #2 Añadir o quitar una opción conserva en el valor todos los ids ya seleccionados que no están en las opciones actuales
+- [x] #3 Las etiquetas de los valores iniciales llegan al componente por el mecanismo decidido en /opsx:explore
+- [x] #4 Las plantillas .eta de los dos selectores emiten ese mecanismo, con consentimiento explícito del cambio de contrato
+- [x] #5 Los tests del componente reproducen la medición del 2026-10-21 (búsqueda sin el valor elegido) y pasan
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Comments
@@ -61,5 +61,22 @@ Files to touch:
 created: 2026-10-21 12:06
 ---
 2026-10-21: CA #1 reformulado con el propietario en /opsx:explore. El diseño aprobado sigue al legacy (disparador con etiquetas separadas por comas y grupo «Opciones seleccionadas»), sin chips de Spartan. Change OpenSpec: multi-select-keeps-selected-options.
+---
+
+created: 2026-10-22 09:01
+---
+Evidencia de los criterios (2026-10-22, change OpenSpec multi-select-keeps-selected-options).
+CA1: el grupo «Opciones seleccionadas» y el disparador muestran los valores fuera de las opciones (tests 'keeps a selected id outside the options' y 'shows values that are not in the first page'); medido en Chrome con la cuenta de 17 tenants (17 en disparador y grupo).
+CA2: añadir o quitar conserva los ids fuera de las opciones (helper toggleSelectedId; tests de reproducción ['a','c']; account-form: 17 + 1 = 18 ids; en Chrome guardar y recargar conserva 18).
+CA3: entrada selected: Option[] con los objetos de la relación del detalle (initial()?.<rel> | toOptions) en cuentas (tenants, roles) y clientes OAuth (applications).
+CA4: las dos .eta emiten [selected] solo en many-to-many (tests dialog-m2m-widgets y relational-widget-without-relationship); consentimiento del cambio de contrato dado por el propietario en /opsx:explore.
+CA5: tests 'reproduces the 2026-10-21 measurement' en los dos componentes, en verde.
+Puertas: SPEC CONFORMITY sin ausencias; revisión de seguridad sin hallazgos; judgment-day con dos jueces, APROBADO tras 5 rondas (teclado, scroll, aria y búsqueda al cerrar corregidos); revisión acotada del pulido (botón de borrar, márgenes) corregida.
+DoD: 317 tests de componentes, helper e IAM account; 728 con los consumidores; pnpm cli:test 4929; test:packager 363; Prettier limpio; hr:lint-barrels sin fallos en el diff (7 previos en main).
+---
+
+created: 2026-10-22 09:02
+---
+PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/514 (rama task/T-306, commit e85657936).
 ---
 <!-- COMMENTS:END -->
