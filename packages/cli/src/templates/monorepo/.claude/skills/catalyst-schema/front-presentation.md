@@ -64,7 +64,9 @@ Honored in both the form (`__module_name__-form.component.ts`) and the embedded-
   from `@aurora/lib`, given the SAME resolved template — both render identical text for the same
   target.
 - **`search-select` / `multiple-search-select` / `async-search-select` / `async-multiple-search-select`**
-  — `ToOptionsPipe`, bound at `[options]`, given the same resolved template.
+  — `ToOptionsPipe`, bound at `[options]`, given the same resolved template. The two multi variants
+  also bind it at `[selected]` (`initial()?.<relation> | toOptions:'<template>'`, many-to-many only),
+  so the labels of ids already in the record show even when the options do not contain them.
 
 Both `templateToAngularInterpolation` (`packages/cli/src/generator/domain/display-field.ts`, generator
 side) and `expandDisplayFieldTemplate` (`@aurora/lib`, runtime side, shared by `ToOptionsPipe` and

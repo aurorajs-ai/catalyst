@@ -20,6 +20,7 @@
 import { expect } from 'chai';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
@@ -53,6 +54,16 @@ const TEMPLATE_FORM =
   'frontend/module/__module_name__/features/__module_name__-form.component.ts.eta';
 const TEMPLATE_LIST =
   'frontend/module/__module_name__/features/__module_name__-list.component.ts.eta';
+
+function syntaxErrors(source: string): ts.Diagnostic[] {
+  return (
+    ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+      fileName: 'form.component.ts',
+      reportDiagnostics: true,
+    }).diagnostics ?? []
+  );
+}
 
 function withFixturesCwd<T>(fn: () => T): T {
   const previous = process.cwd();
@@ -151,5 +162,48 @@ describe('frontend codegen — m2m form widgets render in dialog mode (D1.1 conf
         expect(out).to.include('(permissionLoadMore)="permission.onLoadMore()"');
       });
     });
+  });
+
+  describe('[selected] carries the labels of the edit-mode relation objects', () => {
+    const TEMPLATE_FORM_EMBED =
+      'frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta';
+
+    for (const [name, template] of [
+      ['form', TEMPLATE_FORM],
+      ['form-embed', TEMPLATE_FORM_EMBED],
+    ] as const) {
+      describe(name, () => {
+        it('async-multiple-search-select binds [selected] next to [options], with the target template', () => {
+          withFixturesCwd(() => {
+            const out = render(template, buildTemplateData(loadSchema('iam', 'dialog-m2m')));
+
+            expect(out).to.include(
+              `[selected]="initial()?.permissions | toOptions:'{code} - {name}'"`,
+            );
+            expect(out).to.include(
+              `[options]="permissionOptions() | toOptions:'{code} - {name}'"`,
+            );
+            // adjacent lines: the partial leaves no stray blank line around [selected]
+            expect(out).to.match(/\[options\][^\n]*\n\s*\[selected\][^\n]*\n\s*\[loading\]/);
+          });
+        });
+
+        it('multiple-search-select binds [selected] with the target template', () => {
+          withFixturesCwd(() => {
+            const out = render(template, buildTemplateData(loadSchema('iam', 'dialog-m2m')));
+
+            expect(out).to.include(`[selected]="initial()?.roles | toOptions:'{name}'"`);
+          });
+        });
+
+        it('renders a component that transpiles with no syntax diagnostics', () => {
+          withFixturesCwd(() => {
+            const out = render(template, buildTemplateData(loadSchema('iam', 'dialog-m2m')));
+
+            expect(syntaxErrors(out)).to.deep.equal([]);
+          });
+        });
+      });
+    }
   });
 });

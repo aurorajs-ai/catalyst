@@ -7,7 +7,9 @@
   //
   // The component takes Option[]; the T -> Option adaptation lives at the
   // binding site via the centralized ToOptionsPipe in @aurora, parameterized
-  // with the target aggregate front.displayField.
+  // with the target aggregate front.displayField. On many-to-many it also binds
+  // [selected] to the edit-mode relation objects, so the labels of ids outside
+  // the options stay visible.
   //
   // Wrapped in <hlm-field> with the centralized label partial. The
   // [inputId] sets the id of the internal Spartan <hlm-combobox-input>; its
@@ -21,6 +23,12 @@
     ? it.crossSchema.getTargetDisplayFieldTemplate(it.property.relationship.modulePath)
     : null;
   const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
+  /* [selected] gives the component the labels of the ids already in the record
+     (edit mode), which may be absent from the options. Many-to-many only: a scalar
+     array has no relation objects, its labels come from its own options. */
+  const selectedSource = it.property.relationship?.type === 'many-to-many' && displayFieldTemplate
+    ? 'initial()?.' + it.fmt.toCamelCase(it.property.name)
+    : null;
 _%>
 <hlm-field class="<%= it.colSpan %>">
   <%~ include('/partials/form/field-label', it) %>
@@ -28,6 +36,9 @@ _%>
     [inputId]="'<%= it.propCamel %>'"
     [formField]="signalForm.<%= it.propCamel %>"
     [options]="<%= optionsName %>()<% if (displayFieldTemplate) { %> | toOptions:'<%= displayFieldTemplate %>'<% } %>"
+<% if (selectedSource) { -%>
+    [selected]="<%= selectedSource %> | toOptions:'<%= displayFieldTemplate %>'"
+<% } -%>
     [loading]="<%= relSingular %>Loading()"
     [placeholder]="t('Select')"
     [emptyMessage]="t('NoResults')"
