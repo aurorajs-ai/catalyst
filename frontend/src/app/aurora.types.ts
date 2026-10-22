@@ -16192,6 +16192,17 @@ export type BusinessPartnerPortalLegalEntityFieldsFragment = {
     phoneSanitized?: string | null;
     meta?: any | null;
   } | null> | null;
+  customFieldValues?: Array<{
+    __typename?: 'BusinessPartnerPortalLegalEntityCustomFieldValue';
+    id: string;
+    definitionId: string;
+    valueText?: string | null;
+    valueNumber?: number | null;
+    valueDate?: string | null;
+    valueBoolean?: boolean | null;
+    valueOptionId?: string | null;
+    valueOptionIds?: Array<string> | null;
+  } | null> | null;
 };
 
 export type BusinessPartnerPortalPaginateLegalEntitiesQueryVariables = Exact<{
@@ -16314,6 +16325,17 @@ export type BusinessPartnerPortalGetLegalEntitiesQuery = {
       phoneSanitized?: string | null;
       meta?: any | null;
     } | null> | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalLegalEntityCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null>;
 };
 
@@ -16426,6 +16448,17 @@ export type BusinessPartnerPortalFindLegalEntityByIdQuery = {
       phoneCountryPrefix?: string | null;
       phoneSanitized?: string | null;
       meta?: any | null;
+    } | null> | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalLegalEntityCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
     } | null> | null;
   } | null;
 };
@@ -16540,6 +16573,17 @@ export type BusinessPartnerPortalFindLegalEntityQuery = {
       phoneSanitized?: string | null;
       meta?: any | null;
     } | null> | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalLegalEntityCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -16650,6 +16694,17 @@ export type BusinessPartnerPortalCreateLegalEntityMutation = {
       phoneCountryPrefix?: string | null;
       phoneSanitized?: string | null;
       meta?: any | null;
+    } | null> | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalLegalEntityCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
     } | null> | null;
   } | null;
 };
@@ -16763,6 +16818,17 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdMutation = {
       phoneSanitized?: string | null;
       meta?: any | null;
     } | null> | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalLegalEntityCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -16874,6 +16940,17 @@ export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = {
       phoneCountryPrefix?: string | null;
       phoneSanitized?: string | null;
       meta?: any | null;
+    } | null> | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalLegalEntityCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
     } | null> | null;
   } | null;
 };
