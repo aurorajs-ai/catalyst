@@ -202,7 +202,7 @@ describe('backend installers — tools and identity', () => {
   });
 
   describe('identity', () => {
-    it('wires the seven identity bridges and the five tools bridges, with no seeder bridge', async () => {
+    it('wires the seven identity bridges and the six tools bridges, with no seeder bridge', async () => {
       await installIdentity(buildContext());
 
       const text = read('@bridges', 'bridges.module.ts');
@@ -232,19 +232,20 @@ describe('backend installers — tools and identity', () => {
       expect(text).to.not.match(/IAM_(BOUNDED_CONTEXT|PERMISSION)_SEEDER|iam(BoundedContext|Permission)SeederBridge/);
     });
 
-    it('registers the seven identity bridge files and the five tools ones in the providers barrel', async () => {
+    it('registers the seven identity bridge files and the six tools ones in the providers barrel', async () => {
       await installIdentity(buildContext());
 
       const lines = read('@bridges', 'providers', 'index.ts')
         .split('\n')
         .filter((l) => l.startsWith('export'));
-      expect(lines).to.have.length(12);
+      expect(lines).to.have.length(13);
       expect(lines).to.include("export * from './iam-client-reader.bridge.js';");
       expect(lines).to.include("export * from './account-cache-invalidator.bridge.js';");
       expect(lines).to.include("export * from './iam-account-session-revoker.bridge.js';");
       expect(lines).to.include("export * from './access-token-state-reader.bridge.js';");
       expect(lines).to.include("export * from './o-auth-second-factor.bridge.js';");
       expect(lines).to.include("export * from './tools-key-value-seeder.bridge.js';");
+      expect(lines).to.include("export * from './tools-custom-field-seeder.bridge.js';");
       expect(lines).to.include("export * from './tools-custom-field-value-store.bridge.js';");
     });
 

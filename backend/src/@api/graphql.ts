@@ -136,7 +136,9 @@ export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
     EXTRACTION_STEP_TWO_FIELDS_READ = "EXTRACTION_STEP_TWO_FIELDS_READ",
     REQUIRED_EXTRACTION_FIELDS_MISSING = "REQUIRED_EXTRACTION_FIELDS_MISSING",
     SENT_TO_ERP = "SENT_TO_ERP",
-    SEND_FAILED = "SEND_FAILED"
+    SEND_FAILED = "SEND_FAILED",
+    ARCHIVED = "ARCHIVED",
+    ARCHIVE_FAILED = "ARCHIVE_FAILED"
 }
 
 export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
@@ -949,6 +951,11 @@ export interface BusinessPartnerPortalUpdateLegalEntityExtractionFieldsInput {
     admittedValues?: Nullable<GraphQLString[]>;
 }
 
+export interface BusinessPartnerPortalLegalEntityCustomFieldValueInput {
+    definitionId: string;
+    value?: Nullable<JSON>;
+}
+
 export interface BusinessPartnerPortalCreateLegalEntityInput {
     id: string;
     code: GraphQLString;
@@ -974,6 +981,7 @@ export interface BusinessPartnerPortalCreateLegalEntityInput {
     isActive: GraphQLBoolean;
     businessPartnerIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
+    customFieldValues?: Nullable<BusinessPartnerPortalLegalEntityCustomFieldValueInput[]>;
 }
 
 export interface BusinessPartnerPortalUpdateLegalEntityByIdInput {
@@ -1001,6 +1009,7 @@ export interface BusinessPartnerPortalUpdateLegalEntityByIdInput {
     isActive?: Nullable<GraphQLBoolean>;
     businessPartnerIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
+    customFieldValues?: Nullable<BusinessPartnerPortalLegalEntityCustomFieldValueInput[]>;
 }
 
 export interface BusinessPartnerPortalUpdateLegalEntitiesInput {
@@ -3825,6 +3834,7 @@ export interface IQuery {
     businessPartnerPortalFindLegalEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalGetLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity>[] | Promise<Nullable<BusinessPartnerPortalLegalEntity>[]>;
     businessPartnerPortalPaginateLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalGetArchivingStatusLegalEntity(): BusinessPartnerPortalArchivingStatus | Promise<BusinessPartnerPortalArchivingStatus>;
     businessPartnerPortalFindPartnerAddress(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
     businessPartnerPortalFindPartnerAddressById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
     businessPartnerPortalGetPartnerAddresses(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress>[] | Promise<Nullable<BusinessPartnerPortalPartnerAddress>[]>;
@@ -4156,6 +4166,7 @@ export interface IMutation {
     businessPartnerPortalUpdateLegalEntityById(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalDeleteLegalEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalTestMailboxConnectionLegalEntity(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): BusinessPartnerPortalTestMailboxConnectionResult | Promise<BusinessPartnerPortalTestMailboxConnectionResult>;
+    businessPartnerPortalTestArchiveConnectionLegalEntity(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): BusinessPartnerPortalTestArchiveConnectionResult | Promise<BusinessPartnerPortalTestArchiveConnectionResult>;
     businessPartnerPortalCreatePartnerAddress(payload: BusinessPartnerPortalCreatePartnerAddressInput): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
     businessPartnerPortalUpdatePartnerAddressById(payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
     businessPartnerPortalDeletePartnerAddressById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
@@ -4778,6 +4789,15 @@ export interface BusinessPartnerPortalLegalEntityExtractionField {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface BusinessPartnerPortalTestArchiveConnectionResult {
+    success: GraphQLBoolean;
+    errorCode?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalArchivingStatus {
+    isEnabled: GraphQLBoolean;
+}
+
 export interface BusinessPartnerPortalTestMailboxConnectionResult {
     success: GraphQLBoolean;
     errorCode?: Nullable<GraphQLString>;
@@ -4819,6 +4839,23 @@ export interface BusinessPartnerPortalLegalEntity {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    customFieldValues?: Nullable<Nullable<BusinessPartnerPortalLegalEntityCustomFieldValue>[]>;
+}
+
+export interface BusinessPartnerPortalLegalEntityCustomFieldValue {
+    id: string;
+    rowId: GraphQLInt;
+    legalEntityId: string;
+    definitionId: string;
+    valueText?: Nullable<GraphQLString>;
+    valueNumber?: Nullable<GraphQLFloat>;
+    valueDate?: Nullable<GraphQLISODateTime>;
+    valueBoolean?: Nullable<GraphQLBoolean>;
+    valueOptionId?: Nullable<string>;
+    valueOptionIds?: Nullable<string[]>;
+    valueEncrypted?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface BusinessPartnerPortalPartnerAddress {

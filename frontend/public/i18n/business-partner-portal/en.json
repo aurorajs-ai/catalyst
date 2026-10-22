@@ -401,6 +401,16 @@
     "MailboxConnectionError.FOLDER_NOT_FOUND": "a folder of the ingestion does not exist in the mailbox; create the folder Inbox/Processed.",
     "MailboxConnectionError.PROVIDER_UNAVAILABLE": "the mail provider is not available; try again later.",
     "MailboxConnectionError.UNEXPECTED_RESPONSE": "the mail provider returned an unexpected response.",
+    "TestArchiveConnection": "Test archive connection",
+    "TestArchiveConnectionSuccess": "The archive connection works.",
+    "TestArchiveConnectionFailed": "The archive connection failed: {{reason}}",
+    "ArchiveConnectionError.ARCHIVING_DISABLED": "archiving is not enabled in this installation.",
+    "ArchiveConnectionError.CONFIGURATION_INCOMPLETE": "the SFTP host, a valid port, the user, the password or the host key fingerprint are not saved yet.",
+    "ArchiveConnectionError.INVALID_CREDENTIALS": "the SFTP server rejected the credentials.",
+    "ArchiveConnectionError.HOST_KEY_MISMATCH": "the key presented by the SFTP server does not match the saved fingerprint; paste the SHA256: fingerprint of the key the server presents (for example its ed25519 key: ssh-keyscan <host> | ssh-keygen -lf -).",
+    "ArchiveConnectionError.CONNECTION_FAILED": "the SFTP server could not be reached.",
+    "ArchiveConnectionError.UPLOAD_FAILED": "the test file could not be stored in the archive.",
+    "ArchiveConnectionError.UNKNOWN": "the archive returned an unrecognized error.",
     "Contacts": "Contacts",
     "ExtractionFields": "Extraction fields"
   },
@@ -544,7 +554,8 @@
     "ExtractionField": "Extraction field",
     "ExtractionFieldDetails": "Extraction field details",
     "ExtractionFieldDetailsDescription": "Edit the context that guides the extraction of this field.",
-    "NoExtractionFieldsFound": "No extraction fields found."
+    "NoExtractionFieldsFound": "No extraction fields found.",
+    "ContextHint": "Definition of the content of the field."
   },
   "extraction-template-field": {
     "RowId": "Row ID",
@@ -557,7 +568,8 @@
     "ExtractionTemplateField": "Extraction template field",
     "ExtractionTemplateFieldDetails": "Extraction template field details",
     "ExtractionTemplateFieldDetailsDescription": "Set the default profile of this extraction field: whether it is required, its context and its admitted values.",
-    "NoExtractionTemplateFieldsFound": "No extraction template fields found."
+    "NoExtractionTemplateFieldsFound": "No extraction template fields found.",
+    "ContextHint": "Additional instructions to help in the extraction."
   },
   "legal-entity-extraction-field": {
     "RowId": "Row ID",
@@ -572,7 +584,8 @@
     "LegalEntityExtractionField": "Legal entity extraction field",
     "LegalEntityExtractionFieldDetails": "Legal entity extraction field details",
     "LegalEntityExtractionFieldDetailsDescription": "Configure this extraction field for the legal entity; it overrides the extraction template.",
-    "NoLegalEntityExtractionFieldsFound": "No legal entity extraction fields found."
+    "NoLegalEntityExtractionFieldsFound": "No legal entity extraction fields found.",
+    "ContextHint": "Additional instructions to help in the extraction."
   },
   "partner-extraction-field": {
     "RowId": "Row ID",
@@ -587,6 +600,7 @@
     "PartnerExtractionField": "Partner extraction field",
     "PartnerExtractionFieldDetails": "Partner extraction field details",
     "PartnerExtractionFieldDetailsDescription": "Configure this extraction field for the partner; it overrides its legal entities and the extraction template.",
-    "NoPartnerExtractionFieldsFound": "No partner extraction fields found."
+    "NoPartnerExtractionFieldsFound": "No partner extraction fields found.",
+    "ContextHint": "Additional instructions to help in the extraction."
   }
 }

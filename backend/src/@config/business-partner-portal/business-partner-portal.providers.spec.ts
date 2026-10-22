@@ -4,7 +4,9 @@ import {
   BusinessPartnerPortalExtractionStepTwoService,
   BusinessPartnerPortalInvoiceOcrService,
 } from '@app/business-partner-portal/shared/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceArchiverEmptyService } from '@app/business-partner-portal/shared/purchase-invoice-archiving/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceSenderEmptyService } from '@app/business-partner-portal/shared/purchase-invoice-sending/index.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER } from '@bridges/business-partner-portal/purchase-invoice-archiving/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER } from '@bridges/business-partner-portal/purchase-invoice-sending/index.js';
 import { ClassProvider, Provider } from '@nestjs/common';
 
@@ -126,6 +128,16 @@ describe('businessPartnerPortalProviderBindings', () => {
     );
 
     expect(binding.useClass).toBe(BusinessPartnerPortalPurchaseInvoiceSenderEmptyService);
+  });
+
+  it('binds the archive port by class to the empty adapter, which declares the archive disabled', () => {
+    const binding = findClassBinding(
+      businessPartnerPortalProviderBindings,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER,
+    );
+
+    expect(binding.useClass).toBe(BusinessPartnerPortalPurchaseInvoiceArchiverEmptyService);
+    expect(new binding.useClass().isEnabled).toBe(false);
   });
 
   it('does not load any acme module by importing the composition point', () => {

@@ -12,11 +12,15 @@ import {
   type BusinessPartnerPortalFindLegalEntityByIdQueryVariables,
   type BusinessPartnerPortalFindLegalEntityQuery,
   type BusinessPartnerPortalFindLegalEntityQueryVariables,
+  type BusinessPartnerPortalGetArchivingStatusLegalEntityQuery,
+  type BusinessPartnerPortalGetArchivingStatusLegalEntityQueryVariables,
   type BusinessPartnerPortalGetLegalEntitiesQuery,
   type BusinessPartnerPortalGetLegalEntitiesQueryVariables,
   type BusinessPartnerPortalLegalEntityFieldsFragment,
   type BusinessPartnerPortalPaginateLegalEntitiesQuery,
   type BusinessPartnerPortalPaginateLegalEntitiesQueryVariables,
+  type BusinessPartnerPortalTestArchiveConnectionLegalEntityMutation,
+  type BusinessPartnerPortalTestArchiveConnectionLegalEntityMutationVariables,
   type BusinessPartnerPortalTestMailboxConnectionLegalEntityMutation,
   type BusinessPartnerPortalTestMailboxConnectionLegalEntityMutationVariables,
   type BusinessPartnerPortalUpdateLegalEntityByIdMutation,
@@ -124,6 +128,16 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
     meta
     createdAt
     updatedAt
+    customFieldValues {
+      id
+      definitionId
+      valueText
+      valueNumber
+      valueDate
+      valueBoolean
+      valueOptionId
+      valueOptionIds
+    }
   }
 `;
 
@@ -247,6 +261,39 @@ export const testMailboxConnectionLegalEntityMutation: TypedDocumentNode<
     ) {
       success
       errorCode
+    }
+  }
+`;
+
+// Selection refined by hand, like the mailbox test: the backend returns a result object
+// ({ success, errorCode }). The archive test reads the PERSISTED configuration; only `payload.id`
+// is read by the handler.
+export const testArchiveConnectionLegalEntityMutation: TypedDocumentNode<
+  BusinessPartnerPortalTestArchiveConnectionLegalEntityMutation,
+  BusinessPartnerPortalTestArchiveConnectionLegalEntityMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalTestArchiveConnectionLegalEntity(
+    $payload: BusinessPartnerPortalUpdateLegalEntityByIdInput!
+    $constraint: QueryStatementInput
+  ) {
+    businessPartnerPortalTestArchiveConnectionLegalEntity(
+      payload: $payload
+      constraint: $constraint
+    ) {
+      success
+      errorCode
+    }
+  }
+`;
+
+// Whether the installation archives invoices (false when the empty archive adapter is bound).
+export const getArchivingStatusLegalEntityQuery: TypedDocumentNode<
+  BusinessPartnerPortalGetArchivingStatusLegalEntityQuery,
+  BusinessPartnerPortalGetArchivingStatusLegalEntityQueryVariables
+> = gql`
+  query BusinessPartnerPortalGetArchivingStatusLegalEntity {
+    businessPartnerPortalGetArchivingStatusLegalEntity {
+      isEnabled
     }
   }
 `;

@@ -70,6 +70,9 @@ aggregateProperties:
   - name: context
     type: text
     nullable: true
+    widget:
+      hint:
+        text: "Additional instructions to help in the extraction."
     description: |
       Context written for this supplier only, kept apart from the dictionary context so a model knows what is specific here. NULL means this row adds no context of its own. When this row wins the merge, a NULL or empty context does not fall back to the legal-entity or global row.
   - name: admittedValues

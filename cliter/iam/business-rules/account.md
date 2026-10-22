@@ -1234,8 +1234,8 @@ Sucesora de **BR-IAM-ACCOUNT-008**; el invariante no cambia, pero la actualizaci
 - `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:33-49` — `iamAssertManagedRecordWritable`: lanza 409 con `statusCode` si el registro pertenece a un módulo distinto del llamante (casos 2, 3, 4, 8).
 - `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:72` — `iamStripWindowingKeys`: despoja `limit/offset/order/aggregation` de la lectura de guarda (caso 9).
 - `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:215` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear (caso 6).
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:94` — invoca la guarda antes de cualquier otro chequeo al actualizar por id (casos 2, 3, 4, 8).
-- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts:39` y `:48` — despoja las claves de ventana del `constraint` e invoca la guarda antes de borrar por id (casos 2, 3, 4, 9).
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:99` — invoca la guarda antes de cualquier otro chequeo al actualizar por id (casos 2, 3, 4, 8).
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts:41-51` y `:58` — despoja las claves de ventana del `constraint` e invoca la guarda antes de borrar por id (casos 2, 3, 4, 9).
 - `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:49-57` — el handler de autoservicio NO invoca la guarda, a propósito: la cuenta destino es la del token (caso 7).
 - `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:52-56` — tampoco aplica la guarda; lee la cuenta del token y delega la escritura en `IamUpdateUserByIdHandler`, que no conoce `managedBy` (caso 7).
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:144` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM.
@@ -1320,7 +1320,7 @@ Como `hasAddChildTenants` permite que una cuenta reciba tenants que nunca se le 
 - `backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts` — `iamResolveAccountTenants(tenantIds, tenants, hasAddChildTenants)`: derivación única compartida; BFS con set de visitados sobre `parentId` (protegido contra ciclos/auto-parentesco).
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:142-198` — bloque `if (refreshTenants)`: lee la membresía directa (`account.tenants`), consulta la tabla de tenants solo si hace falta expandir, invoca la derivación compartida, compara conjuntos ORDENADOS, persiste solo si cambió, y captura el fallo con log + fallback (o rethrow en `'strict'`).
 - `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:134-199` — región `#region expand child tenants` (deriva `resolvedTenantIds`) y `#region escalation checks` (compara contra el `dTenants` EXPANDIDO del llamante; guarda de `hasAddChildTenants`).
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:175-281` — mismas dos regiones en el camino de update; las líneas 241-258 cubren el caso 13 (`tenantIds: []` incluye la membresía directa actual en `requiredScope`).
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:221-328` — mismas dos regiones en el camino de update; las líneas 282-311 cubren el caso 13 (`tenantIds: []` incluye la membresía directa actual en `requiredScope`).
 - `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts:39-84` y `:86-107` — regiones `orphan-adoption integrity guard` (casos 16 y 17) y `tenant-scope escalation guard` (casos 14 y 15).
 - `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts:67-125` — región `tenant-scope escalation guard`: `resolveTenantSubtree()` memoizado (`:86`), Regla 1 (asignar `accountIds`, caso 18, `:94`) y Regla 2 (re-parentar, casos 19 y 20, `:109`).
 - `cliter/iam/account.aurora.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
@@ -1373,7 +1373,7 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 
 ### Implementa
 
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:317-341` — `isActive`, contraseña y llamada al revocador.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:360-389` — `isActive`, contraseña y llamada al revocador.
 - `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts:55-59` — cambio de contraseña y llamada al revocador.
 - `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:75-76` — la única ruta de contraseña propia, que delega la escritura y la revocación en `IamUpdateUserByIdHandler`.
 - `backend/src/@bridges/providers/iam-account-session-revoker.bridge.ts` — enlace del puerto con el adaptador de o-auth.
@@ -1427,9 +1427,9 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 
 ### Implementa
 
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:88` — la lectura de la cuenta existente carga la relación `roles`.
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:165-187` — calcula `computedPermissions` desde el conjunto final y `addedRolesPermissions` desde los roles que no estaban en la cuenta.
-- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:234-250` — región `#region escalation checks`: `Arr.contained(addedRolesPermissions, callerPermissions)` salvo `SUDO`.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:89` — la lectura de la cuenta existente carga la relación `roles`.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:197-218` — calcula `computedPermissions` desde el conjunto final y `addedRolesPermissions` desde los roles que no estaban en la cuenta.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:265-280` — región `#region escalation checks`: `Arr.contained(addedRolesPermissions, callerPermissions)` salvo `SUDO`.
 
 ### Tests
 
@@ -1445,3 +1445,57 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 - **BR-IAM-ACCOUNT-015** — la comprobación de tenants del mismo handler; a diferencia de esta, también juzga los tenants directos que se quitan.
 - **BR-IAM-ROLE-004** — el mismo principio («nadie concede un permiso que no tiene») al escribir roles y permisos.
 - **BR-IAM-ACCOUNT-007** — `dPermissions` se vuelve a recalcular en cada emisión de token desde los roles de la cuenta.
+
+---
+
+## BR-IAM-ACCOUNT-018 — Una cuenta con `SUDO` solo la modifica o borra por id un llamante con `SUDO`
+
+| Campo      | Valor                                                                       |
+| ---------- | --------------------------------------------------------------------------- |
+| Estado     | `active`                                                                    |
+| Severidad  | `blocking`                                                                  |
+| Origen     | Backlog T-305 (vía directa)                                                 |
+| Trigger en | iam/account (update por id, delete por id)                                  |
+| Efecto en  | iam/account — cualquier campo de una cuenta cuyos roles actuales conceden `SUDO` |
+
+### Enunciado
+
+`iamUpdateAccountById` e `iamDeleteAccountById` rechazan al llamante sin `SUDO` si la cuenta DESTINO tiene `SUDO` entre los permisos de sus roles actuales. Sin esta regla, quien solo tiene `iam.account.update` podría cambiar la contraseña, el email, `isActive` o los roles de una cuenta con `SUDO` y entrar con ella: una escalada de privilegios completa. La comprobación lee los roles vivos del destino (la relación `roles` y los permisos de cada rol), no el snapshot `dPermissions`, porque ese snapshot no se recalcula al editar un rol y la cuenta solo lo refresca en su siguiente emisión de token. Mira el destino, no el payload, así que vale para cualquier campo, con o sin `roleIds`. Se ejecuta justo después de la regla de registro gestionado (BR-IAM-ACCOUNT-014) y antes de cualquier otra comprobación o escritura. Un llamante con `SUDO` conserva el acceso; el llamante se sigue juzgando por su `dPermissions`. Editar una cuenta SIN `SUDO` no cambia: sigue rigiendo BR-IAM-ACCOUNT-017.
+
+### Casos exhaustivos
+
+| # | Escenario                                                              | Resultado                                                                   |
+| - | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1 | Llamante sin `SUDO` actualiza una cuenta cuyos roles conceden `SUDO` (cualquier campo) | `ConflictException 401 iam.error.insufficientPermissions`; nada persistido, ninguna sesión revocada |
+| 2 | Llamante sin `SUDO` borra una cuenta cuyos roles conceden `SUDO`       | `ConflictException 401 iam.error.insufficientPermissions`; la cuenta sigue existiendo |
+| 3 | Llamante con `SUDO` actualiza o borra una cuenta cuyos roles conceden `SUDO` | Permitido                                                             |
+| 4 | Llamante sin `SUDO` actualiza una cuenta sin `SUDO`                    | Se aplica BR-IAM-ACCOUNT-017 como hasta ahora                               |
+| 5 | El `dPermissions` guardado del destino NO tiene `SUDO` pero sus roles actuales sí (rol editado o cuenta recién añadida a un rol `SUDO`) | Rechazado igual que en los casos 1 y 2 |
+| 6 | El `dPermissions` guardado del destino conserva `SUDO` pero sus roles actuales ya no lo conceden | Permitido: manda el rol vivo, no el snapshot |
+| 7 | El destino no tiene roles                                              | No se consulta ningún rol; se trata como sin `SUDO`                         |
+
+### Implementa
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts` — guarda tras `iamAssertManagedRecordWritable` (`:101-129`), antes de cualquier otra comprobación; carga los roles del destino con `IamGetRolesService` (relación `permissions`) y decide `SUDO` con `iamCreatePermissionsFromRoles`.
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts` — misma guarda tras `iamAssertManagedRecordWritable` (`:60-89`), antes de borrar; la lectura de guarda añade `relations: { roles: true }` (`:41-51`) y los roles se cargan con `IamGetRolesService`; un llamante `undefined` (código de sistema) cuenta como sin `SUDO`.
+- `backend/src/@api/iam/account/resolvers/iam-delete-account-by-id.resolver.ts` — inyecta `@CurrentAccount()` y lo pasa al handler.
+
+### Tests
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > rejects a non-SUDO caller updating an account whose roles grant SUDO and persists nothing'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > rejects a non-SUDO caller updating a SUDO-role account even when roleIds is sent'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller when the stored dPermissions still says SUDO but the roles no longer grant it'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > does not query roles for the guard when the target has none'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a SUDO caller to update a SUDO-role account'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller to edit a non-SUDO account holding roles the caller lacks (BR-IAM-ACCOUNT-017)'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > rejects a non-SUDO caller deleting an account whose roles grant SUDO and deletes nothing'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > rejects an undefined caller deleting a SUDO-role account (fail-closed)'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a SUDO caller to delete a SUDO-role account'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller to delete an account whose roles do not grant SUDO'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller when the stored dPermissions still says SUDO but the roles no longer grant it'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > does not query roles when the target has none'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-017** — la comprobación de roles añadidos; sigue rigiendo para cuentas sin `SUDO`.
+- **BR-IAM-ACCOUNT-014** — la comprobación de registro gestionado, que corre antes que esta.

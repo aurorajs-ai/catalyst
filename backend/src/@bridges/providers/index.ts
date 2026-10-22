@@ -24,6 +24,7 @@ export * from './storage-account-file-manager.bridge.js';
 export * from './storage-account-signed-url.bridge.js';
 export * from './tools-custom-field-definition-reader.bridge.js';
 export * from './tools-custom-field-entity-registrar.bridge.js';
+export * from './tools-custom-field-seeder.bridge.js';
 export * from './tools-custom-field-value-store.bridge.js';
 export * from './tools-key-value-config.bridge.js';
 export * from './tools-key-value-seeder.bridge.js';

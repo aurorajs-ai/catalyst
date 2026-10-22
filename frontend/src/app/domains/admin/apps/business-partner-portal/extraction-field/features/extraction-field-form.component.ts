@@ -6,10 +6,13 @@ import { Component, effect, input, linkedSignal, output, signal } from '@angular
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideInfo } from '@ng-icons/lucide';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type BusinessPartnerPortalExtractionField } from '@src/src/app/aurora.types';
 
 @Component({
@@ -22,8 +25,10 @@ import { type BusinessPartnerPortalExtractionField } from '@src/src/app/aurora.t
     HlmInputImports,
     HlmTextareaImports,
     HlmSelectImports,
+    HlmTooltipImports,
+    NgIcon,
   ],
-  providers: [provideTranslocoScope('business-partner-portal')],
+  providers: [provideTranslocoScope('business-partner-portal'), provideIcons({ lucideInfo })],
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
       <form
@@ -135,9 +140,26 @@ import { type BusinessPartnerPortalExtractionField } from '@src/src/app/aurora.t
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('business-partner-portal.extraction-field.Context') }}
-          </label>
+          <div class="flex items-center gap-1">
+            <label hlmFieldLabel>
+              {{ t('business-partner-portal.extraction-field.Context') }}
+            </label>
+            <ng-template #contextHelp>
+              {{ t('business-partner-portal.extraction-field.ContextHint') }}
+            </ng-template>
+            <span
+              tabindex="0"
+              role="button"
+              class="text-muted-foreground inline-flex cursor-help"
+              [attr.aria-label]="t('business-partner-portal.extraction-field.ContextHint')"
+              [hlmTooltip]="contextHelp"
+            >
+              <ng-icon
+                name="lucideInfo"
+                class="text-[length:--spacing(3.5)]"
+              />
+            </span>
+          </div>
           <textarea
             id="context"
             [formField]="signalForm.context"

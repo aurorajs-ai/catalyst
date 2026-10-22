@@ -12,6 +12,10 @@ packages:
   # openspec/changes/consolidate-cli-into-monorepo/design.md D8.
 overrides:
   rxjs: "7.8.2"
+  # @types/mjml 4.18.0 and 5.4.0 ask for @types/mjml-core versions that were never published, so a
+  # lockfile-less install (catalyst new) fails with ERR_PNPM_NO_MATCHING_VERSION. Pinned to the
+  # version the monorepo lockfile already resolves.
+  "@types/mjml": "4.7.4"
   # --- Peer singleton: nothing pinned here on purpose (scripts/check-peer-singleton.ts) --------
   # Both peer forks the consolidation found were closed WITHOUT an override. `pg` was closed at the
   # source, by raising backend/package.json's declared range to the ^8.22.0 core-back already asks
@@ -43,6 +47,7 @@ allowBuilds:
   "@parcel/watcher": true
   "@scarf/scarf": false
   bcrypt: true
+  cpu-features: false
   esbuild: true
   highlight.js: true
   less: true
@@ -50,6 +55,7 @@ allowBuilds:
   msgpackr-extract: true
   nx: true
   sharp: true
+  ssh2: false
   unrs-resolver: true
   yarn: true
 minimumReleaseAgeExclude:

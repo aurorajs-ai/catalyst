@@ -8,7 +8,10 @@ import { businessPartnerPortalExtractionFieldTable } from '@app/business-partner
 import { businessPartnerPortalExtractionTemplateFieldTable } from '@app/business-partner-portal/extraction-template-field/index.js';
 import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
 import { businessPartnerPortalLegalEntityExtractionFieldTable } from '@app/business-partner-portal/legal-entity-extraction-field/index.js';
-import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
+import {
+  businessPartnerPortalLegalEntityCustomFieldValueTable,
+  businessPartnerPortalLegalEntityTable,
+} from '@app/business-partner-portal/legal-entity/index.js';
 import { businessPartnerPortalPartnerAddressTable } from '@app/business-partner-portal/partner-address/index.js';
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
 import { businessPartnerPortalPartnerExtractionFieldTable } from '@app/business-partner-portal/partner-extraction-field/index.js';
@@ -55,6 +58,8 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalLegalEntityExtractionField:
     businessPartnerPortalLegalEntityExtractionFieldTable,
   businessPartnerPortalPartnerExtractionField: businessPartnerPortalPartnerExtractionFieldTable,
+  businessPartnerPortalLegalEntityCustomFieldValue:
+    businessPartnerPortalLegalEntityCustomFieldValueTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -166,6 +171,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       from: r.businessPartnerPortalLegalEntity.id,
       to: r.businessPartnerPortalLegalEntityExtractionField.legalEntityId,
     }),
+    customFieldValues: r.many.businessPartnerPortalLegalEntityCustomFieldValue({
+      from: r.businessPartnerPortalLegalEntity.id,
+      to: r.businessPartnerPortalLegalEntityCustomFieldValue.legalEntityId,
+    }),
   },
   businessPartnerPortalLegalEntityContact: {
     legalEntity: r.one.businessPartnerPortalLegalEntity({
@@ -250,5 +259,8 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       from: r.businessPartnerPortalPartnerExtractionField.extractionFieldId,
       to: r.businessPartnerPortalExtractionField.id,
     }),
+  },
+  businessPartnerPortalLegalEntityCustomFieldValue: {
+    legalEntity: r.one.businessPartnerPortalLegalEntity(),
   },
 }));

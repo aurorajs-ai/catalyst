@@ -10,9 +10,18 @@ import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-p
 import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { businessPartnerPortalComputeLegalEntityConfigurationComplete } from '@app/business-partner-portal/legal-entity/shared/index.js';
-import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ApplySchema,
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  QueryStatement,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { BusinessPartnerPortalLegalEntityCustomFieldValueService } from '../custom-field-value/business-partner-portal-legal-entity-custom-field-value.service.js';
 
 @Injectable()
 export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
@@ -20,6 +29,9 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: BusinessPartnerPortalUpdateLegalEntityByIdService,
     private readonly findByIdService: BusinessPartnerPortalFindLegalEntityByIdService,
+    private readonly customFieldValueService: BusinessPartnerPortalLegalEntityCustomFieldValueService,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: DrizzleDatabaseLike,
   ) {}
 
   @EmitEvent('businessPartnerPortal.legalEntity.updated')
@@ -29,6 +41,7 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalLegalEntity> {
+    const { customFieldValues, ...basePayload } = payload;
     const legalEntity = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
     if (!legalEntity) {
@@ -66,17 +79,30 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
     // isConfigurationComplete into the payload BEFORE the diff is what makes
     // it a candidate at all — it then reaches dataToUpdate only when its
     // computed value actually differs from the persisted one.
+    // basePayload (customFieldValues already stripped): the relation is never a column the
+    // parent's own diff/update path should see.
     const dataToUpdate = Obj.diffAtomic<
-      BusinessPartnerPortalUpdateLegalEntityByIdInput & { isConfigurationComplete: boolean }
-    >({ ...payload, isConfigurationComplete }, legalEntity);
-    await this.updateByIdService.main(
-      {
-        ...dataToUpdate,
-        id: payload.id,
-      },
-      constraint,
-      handlerMeta,
-    );
+      Omit<BusinessPartnerPortalUpdateLegalEntityByIdInput, 'customFieldValues'> & {
+        isConfigurationComplete: boolean;
+      }
+    >({ ...basePayload, isConfigurationComplete }, legalEntity);
+    await this.db.transaction!(async (tx) => {
+      const txHandlerMeta: HandlerMeta = {
+        ...handlerMeta,
+        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
+      };
+      await this.updateByIdService.main(
+        {
+          ...dataToUpdate,
+          id: payload.id,
+        },
+        constraint,
+        txHandlerMeta,
+      );
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'update', {
+        transaction: tx,
+      });
+    });
 
     return await this.findByIdService.main(payload.id, constraint, handlerMeta);
   }

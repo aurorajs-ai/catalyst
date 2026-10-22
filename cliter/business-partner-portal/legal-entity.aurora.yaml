@@ -6,6 +6,7 @@ aggregateName: BusinessPartnerPortalLegalEntity
 hasOAuth: true
 hasTenant: false
 hasAuditing: true
+hasCustomFields: true
 front:
   gender: feminine
   outlineIcon: lucideLandmark
@@ -368,3 +369,9 @@ additionalApis:
   - path: business-partner-portal/legal-entity/test-mailbox-connection
     resolverType: mutation
     httpMethod: post
+  - path: business-partner-portal/legal-entity/test-archive-connection
+    resolverType: mutation
+    httpMethod: post
+  - path: business-partner-portal/legal-entity/get-archiving-status
+    resolverType: query
+    httpMethod: get
