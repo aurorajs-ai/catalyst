@@ -222,6 +222,7 @@ function isEmpty(value: unknown): boolean {
       @if (cell() && !isToggleOnly()) {
         <button
           data-testid="clear"
+          class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 mt-0.5 size-5 rounded-full text-xs transition-colors"
           type="button"
           [attr.aria-label]="
             t('automation.rules-engine-definition.CellClear', { label: ariaLabel() })
