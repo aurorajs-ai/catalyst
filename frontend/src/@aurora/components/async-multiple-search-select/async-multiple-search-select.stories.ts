@@ -22,6 +22,11 @@ const meta: Meta<AsyncMultipleSearchSelect> = {
   argTypes: {
     value: { control: 'object' },
     options: { control: 'object' },
+    selected: {
+      control: 'object',
+      description:
+        'Labels of ids already in `value` (edit mode: the relation objects through `toOptions`). They may be absent from `options`. An id with no known label renders as the raw id.',
+    },
     loading: { control: 'boolean' },
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
@@ -33,6 +38,7 @@ const meta: Meta<AsyncMultipleSearchSelect> = {
   args: {
     value: [],
     options: fewOptions,
+    selected: [],
     loading: false,
     placeholder: 'Select tags...',
     disabled: false,
@@ -86,5 +92,24 @@ export const Disabled: Story = {
     disabled: true,
     value: ['t1'],
     options: fewOptions,
+  },
+};
+
+export const SelectedOutsideOptions: Story = {
+  args: {
+    value: ['p1', 'p2'],
+    selected: [
+      { value: 'p1', label: 'Read' },
+      { value: 'p2', label: 'Write' },
+    ],
+    options: longOptions.slice(0, 10),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Demonstrates that values selected outside the current options (edit mode, truncated or searched lists) stay listed in the Selected options group and in the trigger; choosing another row keeps them. The options hold a first page of other rows, and a server search that drops the selected ids does not remove them. A future `play` interaction would open the panel, choose "Option 001" and assert that the emitted value is `["p1", "p2", "o1"]`.',
+      },
+    },
   },
 };
