@@ -3,10 +3,10 @@ id: T-304
 title: >-
   La actualización de una cuenta solo exige los permisos de los roles que se
   añaden
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-21 08:07'
-updated_date: '2026-10-21 08:52'
+updated_date: '2026-10-21 09:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -78,3 +78,12 @@ Evidencia de los criterios (rama task/T-304):
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #509
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-21 09:30
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

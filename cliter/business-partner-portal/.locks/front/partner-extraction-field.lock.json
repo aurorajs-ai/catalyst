@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/data-access/index.ts"
     },
     {
-      "integrity": "sha1:67339ec3cb7fc442ca5db417c894b322c9ac35b5",
+      "integrity": "sha1:6432a9894d71c19d9f8e332ab443baf1f905bffb",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/partner-extraction-field-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:369b917787af1c584cbf1b56f659f966c8013642",
+      "integrity": "sha1:eb81aa54cc2ab65d7a2cc3b98333a9d244a57a8e",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/partner-extraction-field-form.component.ts"
     },
     {

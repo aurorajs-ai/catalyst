@@ -401,6 +401,16 @@
     "MailboxConnectionError.FOLDER_NOT_FOUND": "falta una carpeta de la ingesta en el buzón; crea la carpeta Inbox/Processed.",
     "MailboxConnectionError.PROVIDER_UNAVAILABLE": "el proveedor de correo no está disponible; inténtalo más tarde.",
     "MailboxConnectionError.UNEXPECTED_RESPONSE": "el proveedor de correo ha devuelto una respuesta inesperada.",
+    "TestArchiveConnection": "Probar conexión del archivo",
+    "TestArchiveConnectionSuccess": "La conexión con el archivo funciona.",
+    "TestArchiveConnectionFailed": "La conexión con el archivo ha fallado: {{reason}}",
+    "ArchiveConnectionError.ARCHIVING_DISABLED": "el archivado no está habilitado en esta instalación.",
+    "ArchiveConnectionError.CONFIGURATION_INCOMPLETE": "todavía no están guardados el host SFTP, un puerto válido, el usuario, la contraseña o la huella de la clave del servidor.",
+    "ArchiveConnectionError.INVALID_CREDENTIALS": "el servidor SFTP ha rechazado las credenciales.",
+    "ArchiveConnectionError.HOST_KEY_MISMATCH": "la clave que presenta el servidor SFTP no coincide con la huella guardada; pega la huella SHA256: de la clave que presenta el servidor (por ejemplo, su clave ed25519: ssh-keyscan <host> | ssh-keygen -lf -).",
+    "ArchiveConnectionError.CONNECTION_FAILED": "no se ha podido alcanzar el servidor SFTP.",
+    "ArchiveConnectionError.UPLOAD_FAILED": "no se ha podido guardar el fichero de prueba en el archivo.",
+    "ArchiveConnectionError.UNKNOWN": "el archivo ha devuelto un error no reconocido.",
     "Contacts": "Contacts",
     "ExtractionFields": "Campos de extracción"
   },
@@ -544,7 +554,8 @@
     "ExtractionField": "Campo de extracción",
     "ExtractionFieldDetails": "Detalle del campo de extracción",
     "ExtractionFieldDetailsDescription": "Edita el contexto que guía la extracción de este campo.",
-    "NoExtractionFieldsFound": "No se encontraron campos de extracción."
+    "NoExtractionFieldsFound": "No se encontraron campos de extracción.",
+    "ContextHint": "Definición del contenido del campo."
   },
   "extraction-template-field": {
     "RowId": "ID de fila",
@@ -557,7 +568,8 @@
     "ExtractionTemplateField": "Campo de la plantilla de extracción",
     "ExtractionTemplateFieldDetails": "Detalle del campo de la plantilla de extracción",
     "ExtractionTemplateFieldDetailsDescription": "Define el perfil por defecto de este campo de extracción: si es obligatorio, su contexto y sus valores admitidos.",
-    "NoExtractionTemplateFieldsFound": "No se encontraron campos de la plantilla de extracción."
+    "NoExtractionTemplateFieldsFound": "No se encontraron campos de la plantilla de extracción.",
+    "ContextHint": "Instrucciones adicionales para ayudar en la extracción."
   },
   "legal-entity-extraction-field": {
     "RowId": "ID de fila",
@@ -572,7 +584,8 @@
     "LegalEntityExtractionField": "Campo de extracción de la sociedad",
     "LegalEntityExtractionFieldDetails": "Detalle del campo de extracción de la sociedad",
     "LegalEntityExtractionFieldDetailsDescription": "Configura este campo de extracción para la sociedad; prevalece sobre la plantilla de extracción.",
-    "NoLegalEntityExtractionFieldsFound": "No se encontraron campos de extracción de la sociedad."
+    "NoLegalEntityExtractionFieldsFound": "No se encontraron campos de extracción de la sociedad.",
+    "ContextHint": "Instrucciones adicionales para ayudar en la extracción."
   },
   "partner-extraction-field": {
     "RowId": "ID de fila",
@@ -587,6 +600,7 @@
     "PartnerExtractionField": "Campo de extracción del partner",
     "PartnerExtractionFieldDetails": "Detalle del campo de extracción del partner",
     "PartnerExtractionFieldDetailsDescription": "Configura este campo de extracción para el partner; prevalece sobre sus sociedades y la plantilla de extracción.",
-    "NoPartnerExtractionFieldsFound": "No se encontraron campos de extracción del partner."
+    "NoPartnerExtractionFieldsFound": "No se encontraron campos de extracción del partner.",
+    "ContextHint": "Instrucciones adicionales para ayudar en la extracción."
   }
 }
