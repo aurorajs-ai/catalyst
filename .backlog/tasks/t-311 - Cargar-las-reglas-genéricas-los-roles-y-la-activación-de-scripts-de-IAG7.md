@@ -1,10 +1,10 @@
 ---
 id: T-311
 title: 'Cargar las reglas genéricas, los roles y la activación de scripts de IAG7'
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-10-22 11:45'
-updated_date: '2026-10-22 15:58'
+updated_date: '2026-10-22 20:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -40,13 +40,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El catálogo inicial de países, impuestos y tipos de operación está cargado con datos de ejemplo marcados como provisionales, hasta que IAG7 acuerde el catálogo real (PRD sección 8)
-- [ ] #2 Las cuatro reglas genéricas del PRD están configuradas como datos, sin código nuevo en el motor
-- [ ] #3 El reparto por código está cargado como una regla FORWARD_PDF por código (CF_agencyCode EQUALS código → FORWARD_PDF con sus buzones), con al menos un código de ejemplo y sin tabla de códigos (decisión de T-257)
-- [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
-- [ ] #5 Los roles de back-office de IAG7 (al menos revisor y administrador) están creados con sus permisos, y las transiciones manuales de la máquina de estados los usan como rol autorizado
-- [ ] #6 Activa y ejecuta (run-scripts de tools) la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number: sin ellos falla todo insert de factura (decisión de T-147 del 2026-10-05)
-- [ ] #7 El código de agencia es obligatorio solo para los proveedores que lo exigen: cada proveedor obligado tiene en su perfil de extracción (partner-extraction-field) una fila del código de agencia con isRequired true, y no hay regla del motor que repita esa comprobación (doc-12, decisión 6; T-276 pasa la factura a revisión)
+- [ ] #1 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
 <!-- AC:END -->
 
 ## Definition of Done
@@ -80,5 +74,15 @@ created: 2026-10-22 14:14
 created: 2026-10-22 15:32
 ---
 2026-10-22, medido arrancando el backend con iag7PurchaseInvoiceCustomFieldBindings contra la base compartida (sin grupos iag7 antes): en el PRIMER arranque se crearon a la vez (17:32:19) los dos grupos, las filas CUSTOM del diccionario (HEADER agencyCode, LINE locator) y los campos del motor CF_agencyCode y LINE_CF_locator. La carrera del primer arranque anotada arriba no se reprodujo en esta medición; una sola medición no prueba que no pueda ocurrir, así que no diseñar un remedio sin reproducirla antes.
+---
+
+created: 2026-10-22 20:31
+---
+2026-10-22, dividida en subtareas en sesión interactiva, aprobado por el propietario: cada pieza de infraestructura es independiente y dos criterios dependen de datos de IAG7.
+- T-311.1: scripts de tools (antiguo criterio #6).
+- T-311.2: roles de back-office y roles en las transiciones manuales (antiguo #5).
+- T-311.3: reglas genéricas y reparto por código (antiguos #2 y #3).
+- T-311.4: catálogo provisional y perfil de extracción, a la espera de los datos de IAG7 (antiguos #1 y #7). El #1 nombraba los tipos de operación, cuya tabla ya no existe (migración 20260928153045_add-fiscal-bounded-context, línea 47).
+La padre conserva solo el recorrido de punta a punta (antiguo #4), que necesita las cuatro subtareas en Done.
 ---
 <!-- COMMENTS:END -->

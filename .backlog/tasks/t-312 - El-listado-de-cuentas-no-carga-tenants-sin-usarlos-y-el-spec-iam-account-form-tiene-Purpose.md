@@ -3,9 +3,10 @@ id: T-312
 title: >-
   El listado de cuentas no carga tenants sin usarlos y el spec iam-account-form
   tiene Purpose
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-22 15:57'
+updated_date: '2026-10-22 20:31'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -40,15 +41,25 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 accountListResolver ya no pide tenantOptions, y account-list.component.ts no declara ese dato en el tipo de la ruta
-- [ ] #2 El test del resolver del listado comprueba que no se pide la consulta de tenants
-- [ ] #3 openspec/specs/iam-account-form/spec.md tiene un Purpose real en lugar del marcador TBD, y openspec validate iam-account-form --type spec --strict pasa sin el aviso de Purpose
+- [x] #1 accountListResolver ya no pide tenantOptions, y account-list.component.ts no declara ese dato en el tipo de la ruta
+- [x] #2 El test del resolver del listado comprueba que no se pide la consulta de tenants
+- [x] #3 openspec/specs/iam-account-form/spec.md tiene un Purpose real en lugar del marcador TBD, y openspec validate iam-account-form --type spec --strict pasa sin el aviso de Purpose
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (commit 00a91751f):
+- AC1: account.resolvers.ts — accountListResolver devuelve forkJoin({ pagination }) sin optionList$ de tenants; account-list.component.ts declara solo { pagination } e IamTenant ya no se importa.
+- AC2: account.resolvers.spec.ts — 'list resolver does not request tenants' falló en rojo (expected [1000] to deeply equal []) y pasa tras el cambio.
+- AC3: openspec validate iam-account-form --type spec --strict → "Specification 'iam-account-form' is valid".
+- DoD: test acotado 234/234 en verde; Prettier limpio en los .ts (el spec.md de main ya no pasaba Prettier y no se reformatea); hr:lint-barrels del hook pre-commit sin violaciones en los ficheros staged.
+<!-- SECTION:NOTES:END -->
