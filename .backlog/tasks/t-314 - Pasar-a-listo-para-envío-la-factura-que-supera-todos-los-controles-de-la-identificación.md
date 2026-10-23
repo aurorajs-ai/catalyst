@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 19:00'
+updated_date: '2026-10-23 20:20'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -56,7 +56,7 @@ Files to touch:
 - [ ] #12 Un cron horario con advisory lock de PostgreSQL pasa a ERROR con TIMEOUT toda factura en RECEIVED, EXTENDING o PROCESSING más tiempo que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las que esperan en EXTRACTED; no vigila SENT
 - [ ] #13 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR. ERROR tiene una sola salida manual, a EXTRACTED, que quita TIMEOUT y SEND_ERP_ERROR y reprocesa la factura entera. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
 - [ ] #14 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
-- [ ] #15 La ficha muestra los issues y ofrece: Reprocesar (IN_REVIEW o ERROR), separado de Guardar, Repetir paso 2 (IN_REVIEW con EXTENDING_FAILED), Forzar duplicada (IN_REVIEW con DUPLICATED) y Liberar retención (BLOCKED); el backend protege cada acción con su rol, y la pantalla busca el estado EXTRACTED por código, no en el historial
+- [ ] #15 La ficha muestra los issues y ofrece, además de Guardar: Reprocesar (IN_REVIEW o ERROR; una operación del backend que pasa a EXTENDING con EXTENDING_FAILED y a EXTRACTED en otro caso), Aceptar duplicada (IN_REVIEW con DUPLICATED) y Liberar retención (BLOCKED); el backend protege cada acción con su rol y la transición genérica ya no rechaza DUPLICATED
 - [ ] #16 cliter/acme/CONTEXT.md, el PRD de ACME (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
 - [ ] #17 Las transiciones nuevas se aplican a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
 <!-- AC:END -->
@@ -123,7 +123,7 @@ Decisiones del propietario (2026-10-23):
 - La discrepancia del paso 2 es un dato de la factura, no un issue: el paso 2 guarda en una columna nueva la lista de campos discrepantes ({scope, origin, code, positionId}; los valores quedan en la traza EXTRACTION_STEP_TWO_FIELDS_READ). Los campos DISCREPANCY_* de la tabla de negocio leen esa columna y el cliente decide con sus reglas (REVIEW, HOLD o nada); sin regla, la discrepancia se ignora. La transición manual de vuelta al flujo vacía la columna (la persona revisó) y un paso 2 nuevo escribe la suya. Motivo del propietario: si el OCR falla mucho y el modelo acierta, las discrepancias se disparan; con reglas campo a campo se pueden ignorar (el paso 2 ya escribe el valor del modelo, BR-027), con un issue no habría plan B. Para ACME, las reglas de discrepancia de los campos críticos se documentan en cliter/acme/CONTEXT.md.
 - ERROR tiene una sola salida manual, a EXTRACTED; esa transición quita TIMEOUT y SEND_ERP_ERROR, porque la persona que la ejecuta los atiende. Un reintento del envío repite los controles (no llaman al OCR ni al modelo) y vuelve a APPROVED. Se descarta una segunda salida ERROR -> APPROVED condicionada al issue: los issues sí pueden decidir el flujo (son datos de la factura, a diferencia de la traza; precedente en el manejador de transiciones), pero esa salida no aporta nada medible y repetir los controles es más seguro. Si un caso real lo pide, se añade usando el issue.
 - Una factura con EXTENDING_FAILED (en IN_REVIEW) se puede reintentar con la transición manual IN_REVIEW -> EXTENDING, permitida solo si tiene ese issue: repite el paso 2 y quita el issue. Motivo: un fallo pasajero del modelo no debe obligar a rellenar a mano los campos que iba a leer. El issue decide aquí la transición porque sí aporta: sin la condición, se podría relanzar el modelo sobre cualquier factura en revisión.
-- Botones de la ficha (decisión del propietario): Reprocesar en IN_REVIEW y ERROR, separado de Guardar (no hay botón combinado); Repetir paso 2 en IN_REVIEW con EXTENDING_FAILED; Forzar duplicada en IN_REVIEW con DUPLICATED; Liberar retención en BLOCKED. Cada uno llama a una transición o acción que el backend ya protege con su rol; la pantalla no repite esa comprobación.
+- Botones de la ficha (decisión del propietario): Guardar; Reprocesar en IN_REVIEW y ERROR, una sola operación del backend que mira los issues (EXTENDING_FAILED -> EXTENDING; en otro caso -> EXTRACTED), así el usuario no necesita conocer el flujo; Aceptar duplicada en IN_REVIEW con DUPLICATED (la operación forzar duplicada de hoy: isDuplicateForced = true); Liberar retención en BLOCKED. Con DUPLICATED la persona elige: Reprocesar si corrigió el número o el proveedor (el control se repite con los datos actuales) o Aceptar duplicada si es correcta así. La transición genérica deja de rechazar DUPLICATED con 409. Motivo: SAP actualiza una factura duplicada en lugar de rechazarla, así que forzar sin querer es grave; dos botones muestran el error y las opciones de forma honesta, sin columnas nuevas. Se descartó guardar la clave detectada (duplicateKey): demasiado mecanismo. Cada botón llama a una operación que el backend protege con su rol.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -219,5 +219,10 @@ created: 2026-10-23 18:59
 created: 2026-10-23 19:00
 ---
 2026-10-23, corrección del propietario (tarea editada pasando por To Do): no hay botón «Guardar y reprocesar»; Reprocesar y Guardar son dos botones separados. Criterio #15 ajustado.
+---
+
+created: 2026-10-23 20:20
+---
+2026-10-23, decisión del propietario (tarea editada pasando por To Do): botones de la ficha Guardar, Reprocesar (una operación del backend que elige EXTENDING o EXTRACTED según los issues), Aceptar duplicada y Liberar retención. Con DUPLICATED la persona elige entre Reprocesar (corrigió los datos) y Aceptar duplicada. Motivo: SAP actualiza una factura duplicada, forzar sin querer es grave. Criterio #15 ajustado.
 ---
 <!-- COMMENTS:END -->
