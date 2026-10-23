@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 15:26'
+updated_date: '2026-10-23 15:35'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -27,7 +27,7 @@ ordinal: 189001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: ninguna factura llega a SAP de forma segura y una factura atascada no tiene salida. La tabla de negocio del motor (APPROVE, HOLD, MOVE_TO_STATE) se evalúa antes del veredicto, del control de duplicados y de la validación de impuestos, así que una regla APPROVE o HOLD se los salta. Los estados mezclan dónde está la factura con por qué está ahí: IN_REVIEW recibe al menos 8 motivos distintos y la factura no guarda ninguno; el resultado de la identificación y las discrepancias del paso 2 solo llegan al paso siguiente leyendo la traza o en memoria. La identificación da por cierto un dato que puede ser un error: asigna el proveedor del canal aunque el CIF leído no coincida y sobrescribe el CIF leído con el del maestro. Guardar una factura evalúa las reglas y puede moverla, borrarla o reenviarla.
 Evidencia: orden de runSecondHalf en backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:159-187; readRecordedRequest lee la traza para decidir (misma fichero, l.197); asignación por canal y sobrescritura del CIF en ...identification-resolve.service.ts:144-163 y 253-266 (BR-BPP-PURCHASE-INVOICE-HEADER-004 casos 1 y 10); estados actuales en ...header-state-machine.registration.ts:38-50; el guardado evalúa las dos tablas (...edition.service.ts:245-259).
-Diseño decidido con el propietario (2026-10-23): dos columnas en la factura. El estado (motor de estados) dice dónde está la factura; los issues (lista propia del portal) dicen qué le pasa. 10 estados: RECEIVED, EXTENDING, EXTRACTED, PROCESSING, IN_REVIEW, BLOCKED, APPROVED, SENT, ARCHIVED, ERROR. 17 issues repartidos entre IN_REVIEW, BLOCKED, SENT y ERROR (tabla en las notas). La traza solo registra; ningún paso la lee para decidir. Un dato leído que discrepa del maestro nunca se sobrescribe: va a revisión.
+Diseño decidido con el propietario (2026-10-23): dos columnas en la factura. El estado (motor de estados) dice dónde está la factura; los issues (lista propia del portal) dicen qué le pasa. 10 estados: RECEIVED, EXTENDING, EXTRACTED, PROCESSING, IN_REVIEW, BLOCKED, APPROVED, SENT, ARCHIVED, ERROR. 16 issues repartidos entre IN_REVIEW, BLOCKED, SENT y ERROR (tabla en las notas). La traza solo registra; ningún paso la lee para decidir. Un dato leído que discrepa del maestro nunca se sobrescribe: va a revisión.
 Hecho cuando: una factura correcta llega a APPROVED por la regla final; ninguna llega a APPROVED ni a BLOCKED por HELD sin pasar todos los controles; cada factura en IN_REVIEW, BLOCKED o ERROR tiene al menos un issue que dice por qué; toda factura atascada acaba en ERROR con TIMEOUT y se puede reprocesar; guardar nunca ejecuta el flujo.
 
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
@@ -43,18 +43,18 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 La máquina de la factura tiene 10 estados: RECEIVED, EXTENDING, EXTRACTED y PROCESSING (entrada), IN_REVIEW (revisión), BLOCKED (espera), APPROVED (listo para envío), SENT (enviado), ARCHIVED (archivado) y ERROR (error); la configuración inicial declara sus transiciones y se retiran los 13 estados anteriores
-- [ ] #2 La factura tiene una columna issues, declarada en su YAML, con los 17 códigos de la tabla de las notas, validados en la aplicación; cada issue pertenece a uno de los estados IN_REVIEW, BLOCKED, SENT o ERROR
+- [ ] #2 La factura tiene una columna issues, declarada en su YAML, con los 16 códigos de la tabla de las notas, validados en la aplicación; cada issue pertenece a uno de los estados IN_REVIEW, BLOCKED (solo HELD), SENT o ERROR
 - [ ] #3 La identificación no asigna el proveedor del canal si el CIF leído no coincide (SUPPLIER_TIN_MISMATCH) y nunca sobrescribe un CIF leído de proveedor o de cliente que discrepa del maestro; repetida sobre los mismos datos, da el mismo resultado y no escribe nada
 - [ ] #4 El final de la extracción, en RECEIVED: documento dudoso o fallo de guardado o de manejador pasa a IN_REVIEW con DOUBTFUL_DOCUMENT o EXTRACTION_FAILED; si no, identifica solo para el perfil del paso 2 y pasa a EXTENDING o a EXTRACTED; nunca mueve la factura por el resultado de la identificación
 - [ ] #5 El paso 2, en EXTENDING, termina en EXTRACTED y pone DISCREPANCY si algún campo leído difiere del OCR; si falla, pasa a IN_REVIEW con EXTENDING_FAILED; ningún paso lee la traza para decidir y se retiran readRecordedRequest y resume
 - [ ] #6 Entrar en EXTRACTED encola el trabajo de proceso; el trabajo lee la factura con SELECT ... FOR UPDATE en una transacción y solo la pasa a PROCESSING si sigue en EXTRACTED; un test con dos tomas simultáneas demuestra que solo una la procesa
-- [ ] #7 PROCESSING ejecuta identificación, campos obligatorios, veredicto, duplicados e impuestos con los datos actuales, y cada control pone o quita su issue; con algún issue de BLOCKED la factura pasa a BLOCKED, si no con alguno de IN_REVIEW pasa a IN_REVIEW, y la tabla de negocio no se evalúa
+- [ ] #7 PROCESSING ejecuta identificación, campos obligatorios, veredicto, duplicados e impuestos con los datos actuales, y cada control pone o quita su issue; si la factura tiene algún issue, pasa a IN_REVIEW y la tabla de negocio no se evalúa
 - [ ] #8 Sin issues, PROCESSING evalúa la tabla de negocio: una regla de revisión pone RULE_REVIEW y pasa a IN_REVIEW; HOLD pone HELD y pasa a BLOCKED; APPROVE solo mueve desde PROCESSING a APPROVED y desde otro estado falla y queda en la traza
 - [ ] #9 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a APPROVED ni a BLOCKED por HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
 - [ ] #10 DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED y DISCREPANCY solo los quita una persona al devolver la factura al flujo con la transición manual a EXTRACTED; los demás issues los pone y los quita su propio paso
 - [ ] #11 Un cron horario con advisory lock de PostgreSQL pasa a ERROR con TIMEOUT toda factura en RECEIVED, EXTENDING o PROCESSING más tiempo que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las que esperan en EXTRACTED; no vigila SENT
 - [ ] #12 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR y el reintento vuelve a APPROVED. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
-- [ ] #13 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
+- [ ] #13 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
 - [ ] #14 La ficha de la factura muestra sus issues; reprocesar es siempre una transición manual con rol a EXTRACTED, y la pantalla busca el estado EXTRACTED por código, no en el historial
 - [ ] #15 cliter/iag7/CONTEXT.md, el PRD de IAG7 (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
 - [ ] #16 Las transiciones nuevas se aplican a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
@@ -90,9 +90,9 @@ Tabla de estados e issues acordada con el propietario (2026-10-23). Hoja de trab
 | | EXTENDING_FAILED | Falló el paso del modelo de IA: el modelo, la cola o los valores personalizados rechazados. |
 | | DISCREPANCY | El modelo de IA leyó en algún campo un valor distinto del que leyó el OCR. |
 | | RULE_REVIEW | Una regla de la tabla de negocio mandó la factura a revisión. |
-| BLOCKED | | La factura espera un cambio externo. Los issues dicen cuál. |
 | | WITHOUT_SUPPLIER | No hay ningún proveedor con el CIF leído. |
 | | DUPLICATED | Ya existe una factura del mismo proveedor con el mismo número. |
+| BLOCKED | | El sistema retiene la factura hasta que pase un plazo. No se puede editar. |
 | | HELD | Una regla de negocio retiene la factura N días. |
 | APPROVED | | La factura superó todos los controles. Espera el envío al ERP. |
 | SENT | | Enviada al ERP. Espera la subida al FTP. |
@@ -104,14 +104,14 @@ Tabla de estados e issues acordada con el propietario (2026-10-23). Hoja de trab
 
 Reglas que acompañan a la tabla:
 1. Cada control es dueño de sus issues. En cada proceso, el control pone su issue si encuentra el problema y lo quita si ya no lo encuentra. Así, un reprocesado limpia lo que una persona ya corrigió.
-2. Si hay issues de dos estados a la vez, gana BLOCKED. La factura guarda todos los issues, así que la persona ve todos los motivos.
-3. Los issues que pone un hecho puntual los quita una persona: DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED y DISCREPANCY. El sistema no puede volver a comprobarlos.
+2. Los issues que pone un hecho puntual los quita una persona: DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED y DISCREPANCY. El sistema no puede volver a comprobarlos.
 
 Decisiones del propietario (2026-10-23):
 - La traza de la factura es solo de lectura y nunca decide el flujo. Se retiran readRecordedRequest y la reanudación del paso 2 (resume).
 - Un dato leído que discrepa del maestro va a revisión: la identificación no asigna el proveedor del canal si el CIF leído no coincide y nunca sobrescribe un CIF leído que discrepa. Cambia BR-BPP-PURCHASE-INVOICE-HEADER-004 (casos 1 y 10) y BR-BPP-PURCHASE-INVOICE-HEADER-005.
 - La identificación se ejecuta en RECEIVED (solo para que el paso 2 use el perfil del proveedor) y otra vez en PROCESSING. Con la regla anterior, la segunda vez da el mismo resultado y no cambia nada. Se retira la decisión anterior de identificar una sola vez por recorrido.
 - Solo PROCESSING mueve la factura por el resultado de los controles. Prevalecen la simplicidad y la consistencia del flujo sobre el coste de una llamada al modelo que después no se usa.
+- WITHOUT_SUPPLIER y DUPLICATED van en IN_REVIEW: los resuelve una persona. BLOCKED solo contiene HELD, así que IN_REVIEW significa «una persona actúa, editable» y BLOCKED «el sistema espera un plazo, no editable», y el bloqueo de edición depende solo del estado. El listener de alta de proveedor en SAP reprocesa las facturas en IN_REVIEW con WITHOUT_SUPPLIER. Nunca hay issues de dos estados a la vez, porque HELD solo aparece sin issues.
 - Las fases del sistema son estados, nunca issues. Un issue es siempre un motivo.
 - EXTRACTION_FAILED no es un fallo del OCR: el OCR termina antes de que exista la factura, y su fallo queda en el documento del proveedor (status ERROR, OCR_FAILED).
 - ARCHIVE_FAILED va en SENT y no en ERROR: desde ERROR, la salida dependería del issue, y un reprocesado podría enviar otra vez al ERP una factura que ya está en él. El cron de atascos no vigila SENT.
@@ -172,5 +172,15 @@ Change sin commit en el worktree `.claude/worktrees/T-314`: `openspec/changes/ru
 created: 2026-10-23 15:26
 ---
 2026-10-23, rediseño por decisión del propietario (tarea editada pasando por To Do): la factura separa estado e issues. Descripción, criterios y notas reescritos con la tabla acordada de 10 estados y 17 issues y sus tres reglas. Motivo: el diseño anterior usaba la traza para decidir el flujo y daba por cierto un CIF que podía ser un error. El change openspec/changes/run-invoice-business-rules-after-checks/ (sin commit) se reescribe desde cero sobre la máquina nueva. Pendiente de decidir en el diseño: si una factura en BLOCKED con HELD se puede guardar (hoy la liberación va directa al envío sin repetir los controles).
+---
+
+created: 2026-10-23 15:32
+---
+2026-10-23, decisión del propietario (tarea editada pasando por To Do): WITHOUT_SUPPLIER y DUPLICATED pasan a IN_REVIEW, porque los resuelve una persona. BLOCKED solo contiene HELD: el sistema espera un plazo y la factura no se edita. Se retira la regla «gana BLOCKED» y se resuelve la duda de guardar en BLOCKED: el bloqueo de edición depende solo del estado. Criterios #2, #7 y #13 ajustados.
+---
+
+created: 2026-10-23 15:35
+---
+2026-10-23: corregido el número de issues de la tabla, 16 y no 17 (descripción y criterio #2; tarea editada pasando por To Do). Hoja de trabajo actualizada con la tabla acordada: https://claude.ai/artifact/Waevbr7LYfgUP1d1bkHrvM
 ---
 <!-- COMMENTS:END -->
