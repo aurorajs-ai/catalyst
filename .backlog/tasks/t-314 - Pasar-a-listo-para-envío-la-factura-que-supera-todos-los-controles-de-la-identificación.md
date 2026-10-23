@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 09:33'
+updated_date: '2026-10-23 10:41'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -42,8 +42,8 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La fase de extracción, con la factura en RECEIVED, hace OCR, comprueba documento dudoso o manejador fallido (si lo es, pasa directa a IN_REVIEW con la transición automática nueva RECEIVED -> IN_REVIEW), identifica al proveedor (CIF + tabla de identificación) y decide el paso 2; solo un documento verificado como factura entra en EXTRACTED; si la reanudación del paso 2 falla, pasa directa a IN_REVIEW (EXTENSION_IN_PROGRESS -> IN_REVIEW)
-- [ ] #2 PROCESSING ejecuta siempre, en este orden, identificación de proveedor, campos obligatorios, veredicto, duplicados, impuestos y tabla de negocio; cada paso tras la identificación solo actúa si la factura sigue en PROCESSING; PROCESSING nunca decide el paso 2; repetir la identificación no duplica trazas
+- [ ] #1 La fase de extracción, con la factura en RECEIVED, hace OCR, comprueba documento dudoso o manejador fallido (si lo es, pasa directa a IN_REVIEW con la transición automática nueva RECEIVED -> IN_REVIEW), identifica al proveedor (CIF + tabla de identificación), anota el resultado en la traza y decide el paso 2; solo un documento verificado como factura entra en EXTRACTED; si la reanudación del paso 2 falla, pasa directa a IN_REVIEW (EXTENSION_IN_PROGRESS -> IN_REVIEW)
+- [ ] #2 PROCESSING ejecuta, en este orden, identificación de proveedor, campos obligatorios, veredicto, duplicados, impuestos y tabla de negocio; si hay un resultado de identificación anotado y sin usar (primer recorrido), no identifica: usa lo anotado, con las lecturas del paso 2 si las hubo, y lo marca como usado; si no lo hay (reprocesado), identifica con los datos actuales; cada paso tras la identificación solo actúa si la factura sigue en PROCESSING; PROCESSING nunca decide el paso 2
 - [ ] #3 APPROVE solo mueve a READY_TO_SEND una factura en PROCESSING; desde cualquier otro estado falla, y el fallo queda en la traza de la factura
 - [ ] #4 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a READY_TO_SEND ni a HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
 - [ ] #5 PROCESSING (categoría entrada) y PROCESSING_TIMEOUT (categoría error) son estados mínimos; la configuración inicial declara las transiciones nuevas (EXTRACTED -> PROCESSING, salidas desde PROCESSING, PROCESSING -> PROCESSING_TIMEOUT, PROCESSING_TIMEOUT -> EXTRACTED manual, HELD -> IN_REVIEW manual, RECEIVED -> IN_REVIEW, EXTENSION_IN_PROGRESS -> IN_REVIEW), y el manejador de transiciones permite HELD -> IN_REVIEW
@@ -78,6 +78,8 @@ Decisión (c) del propietario, 2026-10-23: la toma de una factura por el job de 
 Decisión (d) del propietario, 2026-10-23: la factura no se puede editar en las categorías entrada (RECEIVED, EXTENSION_IN_PROGRESS, EXTRACTED, PROCESSING) y listo para envío (READY_TO_SEND), además de enviado y archivado, que ya estaban bloqueadas. Backend: guardar devuelve 409 (se añaden las dos categorías a LOCKED_CATEGORIES de business-partner-portal-assert-purchase-invoice-header-is-editable.function.ts, con un mensaje propio para «se está procesando»). Pantalla: campos en solo lectura y botón de guardar desactivado (LOCKED_STATE_CATEGORIES de purchase-invoice-review.derive.ts:509-515, canModify). Motivo: en esas categorías trabaja el sistema; un guardado escribiría a la vez que la extracción o el proceso, podría aprobar una factura en PROCESSING antes de sus controles, o cambiar una factura ya encolada para el envío. Revisión, espera y error siguen editables.
 
 Decisión (e) del propietario, 2026-10-23: también se bloquea la categoría espera (HELD y el reservado PENDING_APPROVAL), porque la liberación lleva la factura directa a READY_TO_SEND sin repetir los controles. Para poder corregir una factura retenida se añade la transición manual HELD -> IN_REVIEW, con rol, en la configuración inicial, y el manejador de transiciones la permite (hoy solo deja salir de HELD por release-hold). El trabajo de liberación pendiente no se cancela: si la factura ya no está en HELD, el worker no hace nada (hold-releaser.service.ts:70-71). Efecto aceptado: al devolverla al flujo y reprocesarla, la regla de retención vuelve a cumplirse y la retiene otros N días desde cero; lo decide la configuración de la regla, no el código.
+
+Decisión (g) del propietario, 2026-10-23, que corrige la (a): una sola identificación de proveedor por recorrido. En el primer recorrido, la fase de extracción identifica una vez y anota en la traza el resultado (y, si hubo paso 2, sus lecturas), como ya hace hoy la pausa del paso 2 (readRecordedRequest; identification.service.ts:107-110: «no second resolve [...] would lose the mismatch the first resolve saw»). PROCESSING comprueba si hay un resultado anotado sin usar: si lo hay, no identifica, usa lo anotado y lo marca como usado; si no lo hay (reprocesado), identifica con los datos actuales. Resuelve las dos escaladas del diseño: E1 (la discrepancia de canal de sociedad y SUPPLIER_TIN_MISMATCH no se pierden) y E2 (las lecturas del paso 2 llegan a los campos DISCREPANCY_*). En un reprocesado, la identificación valida lo que corrigió una persona o resuelve lo que cambió (equivalencia nueva, proveedor traído por SAP). Corrección mía: había justificado la doble identificación con que el paso 2 puede leer un CIF nuevo; el código no re-identifica tras el paso 2 a propósito, y ese CIF se usa al reprocesar.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -106,5 +108,10 @@ created: 2026-10-23 08:05
 created: 2026-10-23 09:33
 ---
 2026-10-23, criterios reescritos con las decisiones (a)-(f) del propietario (tarea editada pasando por To Do). Decisión (f): guardar solo guarda los datos y no evalúa ninguna tabla de reglas; el flujo solo se ejecuta al reprocesar. Corrección mía: al acordar «guardar nunca cambia el estado» mantuve por error la evaluación de reglas en el guardado, que podía mover, borrar o reenviar la factura. Con (f), la regla final APPROVE no necesita condición. Ya no quedan decisiones abiertas.
+---
+
+created: 2026-10-23 10:41
+---
+2026-10-23: criterios #1 y #2 ajustados a la decisión (g), una sola identificación por recorrido con el resultado anotado de la extracción (tarea editada pasando por To Do).
 ---
 <!-- COMMENTS:END -->
