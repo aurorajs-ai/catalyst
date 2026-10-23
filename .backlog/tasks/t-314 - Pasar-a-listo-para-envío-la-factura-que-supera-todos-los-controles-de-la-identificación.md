@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-22 23:01'
+updated_date: '2026-10-23 07:11'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -47,6 +47,7 @@ Files to touch:
 - [ ] #4 Hay un test que demuestra que APPROVE no deshace una retención de la misma evaluación
 - [ ] #5 cliter/iag7/CONTEXT.md añade la regla final APPROVE sin condiciones, la última de la tabla de negocio, y la retención con parar la evaluación
 - [ ] #6 El PRD de IAG7 (doc-8) y las reglas de negocio de purchase-invoice-header (BR-034, BR-014) describen el orden nuevo y cómo llega una factura correcta a lista para envío
+- [ ] #7 Guardar una factura nunca cambia su estado ni la reprocesa: se retira la excepción que pasaba a EXTRACTED y reprocesaba una factura BLOCKED_WITHOUT_SUPPLIER al asignarle proveedor (edition.service.ts:245-254). Para reprocesarla, la persona usa la transición manual BLOCKED_WITHOUT_SUPPLIER -> EXTRACTED, que exige un rol autorizado; BR-007 se actualiza. La liberación automática por sincronización de SAP no cambia
 <!-- AC:END -->
 
 ## Definition of Done
@@ -68,5 +69,10 @@ created: 2026-10-22 22:45
 created: 2026-10-22 23:01
 ---
 2026-10-23, criterios y descripción reescritos tras /opsx:explore con el propietario (tarea editada pasando por To Do). Corrección: el criterio anterior #3 (duplicados después del motor) partía de un dato falso mío: ASSOCIATE_TO_SUPPLIER ya no está en la tabla de negocio desde T-288 (commit a9ccc2fec, migración 20261018171544_remove-associate-to-supplier-from-invoice-business-rules). Diseño elegido: tabla de negocio al final + regla final APPROVE sin condiciones + dos guardas en código. Descartadas: aplazar las acciones de estado (cambia la semántica del motor de automation) y solo añadir un paso final a READY_TO_SEND (no corrige HOLD ni APPROVE).
+---
+
+created: 2026-10-23 07:11
+---
+2026-10-23, decisión del propietario (tarea editada pasando por To Do): se retira la excepción del guardado de una factura bloqueada con proveedor asignado. Norma única: guardar nunca cambia el estado; reprocesar es siempre una acción explícita (transición manual con rol). Revierte la decisión anterior que se saltaba la comprobación de rol (comentario de edition.service.ts:225-227). Consecuencia para T-170 #9: la transición BLOCKED_WITHOUT_SUPPLIER -> EXTRACTED necesita un rol asignado.
 ---
 <!-- COMMENTS:END -->
