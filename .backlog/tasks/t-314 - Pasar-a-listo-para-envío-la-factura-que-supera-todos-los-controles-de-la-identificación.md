@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 09:03'
+updated_date: '2026-10-23 09:14'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -67,6 +67,10 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Decisión (a) del propietario, 2026-10-23: la identificación de proveedor (identificación por CIF + tabla de identificación) y la decisión del paso 2 se ejecutan en la fase de extracción, antes de EXTRACTED. EXTRACTED significa «extracción terminada del todo» (con o sin paso 2) y PROCESSING ejecuta siempre lo mismo: identificación de proveedor otra vez, campos obligatorios, veredicto, duplicados, impuestos y tabla de negocio. PROCESSING nunca decide el paso 2, así que no necesita distinguir primer recorrido de reprocesado. La identificación de proveedor se ejecuta dos veces en el primer recorrido; el diseño debe comprobar que la segunda no duplica trazas (copia de datos fiscales y ASSOCIATE_TO_SUPPLIER). Límite aceptado (igual que hoy): si el proveedor solo aparece tras el paso 2, la IA leyó los campos del perfil global.
+
+Decisión (b) del propietario, 2026-10-23: una factura dudosa, o con un manejador del evento «factura extraída» fallido, se decide antes de moverla y pasa directa a IN_REVIEW con transiciones automáticas nuevas RECEIVED -> IN_REVIEW y EXTENSION_IN_PROGRESS -> IN_REVIEW (fallo de la reanudación del paso 2). Nunca entra en EXTRACTED, así que el job de proceso no puede tomarla. Definición del propietario: EXTRACTED es la extracción terminada de un documento verificado como factura. EXTRACTED tiene una sola salida, PROCESSING. Al devolverla al flujo desde IN_REVIEW entra en el proceso sin paso 2.
+
+Decisión (c) del propietario, 2026-10-23: la toma de una factura por el job de proceso es atómica. Dentro de una transacción, el job lee la factura con SELECT ... FOR UPDATE, comprueba que sigue en EXTRACTED y la pasa a PROCESSING; un segundo job espera, lee PROCESSING y no hace nada. Motivo medido: la transición valida el estado de origen con un valor leído antes y no bloquea la fila (automation-state-machine-transitioner.adapter.ts:75-95). Solo en el BC del portal; la máquina de automation no cambia. Test: dos tomas simultáneas, solo una pasa a PROCESSING.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
