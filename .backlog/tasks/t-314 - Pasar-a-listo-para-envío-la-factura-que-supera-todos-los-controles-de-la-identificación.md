@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 08:05'
+updated_date: '2026-10-23 09:03'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -62,6 +62,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión (a) del propietario, 2026-10-23: la identificación de proveedor (identificación por CIF + tabla de identificación) y la decisión del paso 2 se ejecutan en la fase de extracción, antes de EXTRACTED. EXTRACTED significa «extracción terminada del todo» (con o sin paso 2) y PROCESSING ejecuta siempre lo mismo: identificación de proveedor otra vez, campos obligatorios, veredicto, duplicados, impuestos y tabla de negocio. PROCESSING nunca decide el paso 2, así que no necesita distinguir primer recorrido de reprocesado. La identificación de proveedor se ejecuta dos veces en el primer recorrido; el diseño debe comprobar que la segunda no duplica trazas (copia de datos fiscales y ASSOCIATE_TO_SUPPLIER). Límite aceptado (igual que hoy): si el proveedor solo aparece tras el paso 2, la IA leyó los campos del perfil global.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
