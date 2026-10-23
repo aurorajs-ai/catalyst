@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 09:24'
+updated_date: '2026-10-23 09:33'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -25,34 +25,37 @@ ordinal: 189001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: ninguna factura llega a SAP de forma segura y una factura atascada no tiene salida. La tabla de negocio del motor (APPROVE, HOLD, MOVE_TO_STATE) se evalúa antes del veredicto, del control de duplicados y de la validación de impuestos, así que una regla APPROVE o HOLD se los salta. Además EXTRACTED mezcla tres situaciones (en espera, procesándose, atascada) y no hay forma segura de reprocesar una factura atascada sin riesgo de pisar un proceso en curso.
-Evidencia: orden de runSecondHalf en backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:165-184; APPROVE mueve desde cualquier estado con transición automática (...header-rules-engine.registration.ts:146-173); la liberación de una retención va directa a READY_TO_SEND (...hold-releaser.service.ts:82-97); desde EXTRACTED no sale ninguna transición manual; entrar en EXTRACTED no dispara nada (...state-entered.service.ts), cada punto de entrada llama a la identificación por su cuenta.
-Diseño decidido con el propietario (2026-10-23): EXTRACTED pasa a ser «en espera» y PROCESSING «en curso». Al entrar en EXTRACTED se encola un job que mueve la factura a PROCESSING y ejecuta el proceso; el orden de la segunda mitad pasa a ser campos obligatorios -> veredicto -> duplicados -> impuestos -> tabla de negocio, que solo se evalúa si la factura sigue en PROCESSING; APPROVE solo aprueba desde PROCESSING; la aprobación es una regla final configurada como dato. Un cron horario pasa a PROCESSING_TIMEOUT las facturas que llevan más de N minutos en PROCESSING (clave de tools key-value, 60 por defecto) y desde ahí se reprocesan con una transición manual. Guardar nunca cambia el estado.
-Hecho cuando: una factura correcta llega a READY_TO_SEND con la regla final, ninguna llega a READY_TO_SEND ni a HELD sin los tres controles, y toda factura atascada acaba en PROCESSING_TIMEOUT y se puede reprocesar.
+Problema: ninguna factura llega a SAP de forma segura y una factura atascada no tiene salida. La tabla de negocio del motor (APPROVE, HOLD, MOVE_TO_STATE) se evalúa antes del veredicto, del control de duplicados y de la validación de impuestos, así que una regla APPROVE o HOLD se los salta. EXTRACTED mezcla tres situaciones (en espera, procesándose, atascada) y no hay forma segura de reprocesar una factura atascada. Guardar una factura evalúa las reglas y puede moverla, borrarla o reenviarla.
+Evidencia: orden de runSecondHalf en backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:165-184; APPROVE mueve desde cualquier estado con transición automática (...header-rules-engine.registration.ts:146-173); la liberación de una retención va directa a READY_TO_SEND (...hold-releaser.service.ts:82-97); la transición no bloquea la fila (...transitioner.adapter.ts:75-95); el guardado evalúa las dos tablas (...edition.service.ts:256-258).
+Diseño decidido con el propietario (2026-10-23, decisiones a-f en las notas): la fase de extracción (en RECEIVED) identifica al proveedor y decide el paso 2; EXTRACTED es la extracción terminada de un documento verificado como factura y espera al job; el job toma la factura de forma atómica y la pasa a PROCESSING, que ejecuta siempre identificación, campos obligatorios, veredicto, duplicados, impuestos y tabla de negocio; la aprobación es una regla final APPROVE configurada como dato; un cron horario pasa a PROCESSING_TIMEOUT lo atascado; guardar solo guarda los datos y reprocesar es siempre una acción explícita.
+Hecho cuando: una factura correcta llega a READY_TO_SEND con la regla final, ninguna llega a READY_TO_SEND ni a HELD sin los tres controles, toda factura atascada acaba en PROCESSING_TIMEOUT y se puede reprocesar, y guardar nunca ejecuta el flujo.
 
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
 
 Files to touch:
 - backend/src/@app/business-partner-portal/
 - backend/src/@api/business-partner-portal/
+- frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/
 - cliter/business-partner-portal/
 - cliter/iag7/CONTEXT.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La segunda mitad ejecuta campos obligatorios -> veredicto -> duplicados -> impuestos -> tabla de negocio; cada control y la tabla de negocio solo actúan si la factura sigue en PROCESSING; la tabla de identificación mantiene su sitio
-- [ ] #2 APPROVE solo mueve a READY_TO_SEND una factura en PROCESSING; desde cualquier otro estado falla, y el fallo queda en la traza de la factura
-- [ ] #3 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a READY_TO_SEND ni a HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
-- [ ] #4 PROCESSING (categoría entrada) y PROCESSING_TIMEOUT (categoría error) son estados mínimos de la máquina de la factura, y la configuración inicial declara sus transiciones; las salidas automáticas que partían de EXTRACTED parten de PROCESSING
-- [ ] #5 Entrar en EXTRACTED encola el job de proceso; el job mueve la factura de EXTRACTED a PROCESSING y ejecuta la identificación; si la factura ya no está en EXTRACTED, el job no hace nada, de modo que dos procesos nunca trabajan a la vez sobre la misma factura
-- [ ] #6 Ningún punto de entrada (fin del OCR, fin del paso 2, transiciones manuales, forzar duplicado, liberación por SAP) llama a la identificación por su cuenta salvo lo que el diseño justifique; una factura dudosa o con un manejador fallido no llega a PROCESSING
-- [ ] #7 Un cron horario, coordinado con advisory lock de PostgreSQL, pasa a PROCESSING_TIMEOUT toda factura cuya última entrada en PROCESSING es más antigua que la clave businessPartnerPortal.processing.timeoutMinutes (60 por defecto, leída en cada pasada) y vuelve a encolar las facturas que esperan en EXTRACTED más de ese tiempo
-- [ ] #8 La transición manual PROCESSING_TIMEOUT -> EXTRACTED reprocesa la factura entera y exige un rol autorizado
-- [ ] #9 Guardar una factura nunca cambia su estado ni la reprocesa: se retira la excepción de la factura BLOCKED_WITHOUT_SUPPLIER con proveedor asignado (edition.service.ts:245-254); la liberación por sincronización de SAP no cambia
-- [ ] #10 cliter/iag7/CONTEXT.md añade la regla final APPROVE, la última de la tabla de negocio, la retención con parar la evaluación, y cómo reprocesar una factura en PROCESSING_TIMEOUT
-- [ ] #11 El PRD de IAG7 (doc-8) y las reglas de negocio afectadas de purchase-invoice-header describen los estados y el orden nuevos
-- [ ] #12 Las transiciones nuevas se añaden a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
+- [ ] #1 La fase de extracción, con la factura en RECEIVED, hace OCR, comprueba documento dudoso o manejador fallido (si lo es, pasa directa a IN_REVIEW con la transición automática nueva RECEIVED -> IN_REVIEW), identifica al proveedor (CIF + tabla de identificación) y decide el paso 2; solo un documento verificado como factura entra en EXTRACTED; si la reanudación del paso 2 falla, pasa directa a IN_REVIEW (EXTENSION_IN_PROGRESS -> IN_REVIEW)
+- [ ] #2 PROCESSING ejecuta siempre, en este orden, identificación de proveedor, campos obligatorios, veredicto, duplicados, impuestos y tabla de negocio; cada paso tras la identificación solo actúa si la factura sigue en PROCESSING; PROCESSING nunca decide el paso 2; repetir la identificación no duplica trazas
+- [ ] #3 APPROVE solo mueve a READY_TO_SEND una factura en PROCESSING; desde cualquier otro estado falla, y el fallo queda en la traza de la factura
+- [ ] #4 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a READY_TO_SEND ni a HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
+- [ ] #5 PROCESSING (categoría entrada) y PROCESSING_TIMEOUT (categoría error) son estados mínimos; la configuración inicial declara las transiciones nuevas (EXTRACTED -> PROCESSING, salidas desde PROCESSING, PROCESSING -> PROCESSING_TIMEOUT, PROCESSING_TIMEOUT -> EXTRACTED manual, HELD -> IN_REVIEW manual, RECEIVED -> IN_REVIEW, EXTENSION_IN_PROGRESS -> IN_REVIEW), y el manejador de transiciones permite HELD -> IN_REVIEW
+- [ ] #6 Entrar en EXTRACTED encola el job de proceso; el job lee la factura con SELECT ... FOR UPDATE dentro de una transacción y solo la pasa a PROCESSING si sigue en EXTRACTED; un test con dos tomas simultáneas demuestra que solo una procesa la factura
+- [ ] #7 Ningún punto de entrada (fin de la extracción, fin del paso 2, transiciones manuales, forzar duplicado, liberación por SAP) ejecuta el proceso por su cuenta: solo mueve la factura a EXTRACTED
+- [ ] #8 Un cron horario, con advisory lock de PostgreSQL, pasa a PROCESSING_TIMEOUT toda factura cuya última entrada en PROCESSING es más antigua que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las facturas que esperan en EXTRACTED más de ese tiempo
+- [ ] #9 La transición manual PROCESSING_TIMEOUT -> EXTRACTED reprocesa la factura entera y exige un rol autorizado
+- [ ] #10 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; se retira la excepción de la factura BLOCKED_WITHOUT_SUPPLIER con proveedor asignado; el flujo solo se ejecuta al reprocesar (transición manual a EXTRACTED)
+- [ ] #11 Una factura en las categorías entrada, espera, listo para envío, enviado o archivado no se puede guardar: el backend responde 409 y la pantalla muestra los campos en solo lectura con el botón de guardar desactivado
+- [ ] #12 cliter/iag7/CONTEXT.md añade la regla final APPROVE sin condiciones, la última de la tabla de negocio, la retención con parar la evaluación, y cómo reprocesar una factura atascada o en revisión
+- [ ] #13 El PRD de IAG7 (doc-8) y las reglas de negocio afectadas de purchase-invoice-header describen los estados, el orden y la norma de guardado nuevos
+- [ ] #14 Las transiciones nuevas se añaden a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
 <!-- AC:END -->
 
 ## Definition of Done
@@ -98,5 +101,10 @@ created: 2026-10-23 07:11
 created: 2026-10-23 08:05
 ---
 2026-10-23, alcance ampliado por decisión del propietario (tarea editada pasando por To Do): estado PROCESSING, job de proceso al entrar en EXTRACTED, cron horario de time-out a PROCESSING_TIMEOUT (clave key-value, 60 min por defecto, leída en cada pasada) y reprocesado manual. Decisiones: PROCESSING en categoría entrada y PROCESSING_TIMEOUT en categoría error, ambos mínimos, sin avisos por correo; disparo por evento (como el paso 2) y no por sondeo; cron con advisory lock y no job diferido, porque el time-out no debe depender de Redis, que es una causa probable del atasco; la base de desarrollo se ajusta a mano tras el merge (sin migración: producción no tiene datos e IAG7 es instalación nueva). Los casos 1-3 (configuración del motor o de la máquina) no llevan red de seguridad: el time-out los hace visibles y reprocesables.
+---
+
+created: 2026-10-23 09:33
+---
+2026-10-23, criterios reescritos con las decisiones (a)-(f) del propietario (tarea editada pasando por To Do). Decisión (f): guardar solo guarda los datos y no evalúa ninguna tabla de reglas; el flujo solo se ejecuta al reprocesar. Corrección mía: al acordar «guardar nunca cambia el estado» mantuve por error la evaluación de reglas en el guardado, que podía mover, borrar o reenviar la factura. Con (f), la regla final APPROVE no necesita condición. Ya no quedan decisiones abiertas.
 ---
 <!-- COMMENTS:END -->
