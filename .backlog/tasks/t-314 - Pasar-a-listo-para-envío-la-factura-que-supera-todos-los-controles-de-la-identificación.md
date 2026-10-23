@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 17:41'
+updated_date: '2026-10-23 18:07'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -54,7 +54,7 @@ Files to touch:
 - [ ] #10 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a APPROVED ni a BLOCKED por HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
 - [ ] #11 DOUBTFUL_DOCUMENT, EXTRACTION_FAILED y EXTENDING_FAILED solo los quita una persona al devolver la factura al flujo con la transición manual a EXTRACTED, que también vacía la lista de campos discrepantes; los demás issues los pone y los quita su propio paso
 - [ ] #12 Un cron horario con advisory lock de PostgreSQL pasa a ERROR con TIMEOUT toda factura en RECEIVED, EXTENDING o PROCESSING más tiempo que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las que esperan en EXTRACTED; no vigila SENT
-- [ ] #13 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR y el reintento vuelve a APPROVED. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
+- [ ] #13 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR. ERROR tiene una sola salida manual, a EXTRACTED, que quita TIMEOUT y SEND_ERP_ERROR y reprocesa la factura entera. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
 - [ ] #14 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
 - [ ] #15 La ficha de la factura muestra sus issues; reprocesar es siempre una transición manual con rol a EXTRACTED, y la pantalla busca el estado EXTRACTED por código, no en el historial
 - [ ] #16 cliter/iag7/CONTEXT.md, el PRD de IAG7 (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
@@ -121,6 +121,7 @@ Decisiones del propietario (2026-10-23):
 - Columna issues: array de enum con los 16 códigos, nullable: false, readOnly: true, defaultValue: [], índice GIN. Solo la escribe el código del portal con constantes tipadas; sin validación en tiempo de ejecución (no hay entrada externa). Se filtra con { issues: { contains: [...] } }.
 - Los tipos de aviso (BLOCKED_WITHOUT_SUPPLIER, DUPLICATE_INVOICE…) no cambian: nombran avisos, no estados.
 - La discrepancia del paso 2 es un dato de la factura, no un issue: el paso 2 guarda en una columna nueva la lista de campos discrepantes ({scope, origin, code, positionId}; los valores quedan en la traza EXTRACTION_STEP_TWO_FIELDS_READ). Los campos DISCREPANCY_* de la tabla de negocio leen esa columna y el cliente decide con sus reglas (REVIEW, HOLD o nada); sin regla, la discrepancia se ignora. La transición manual de vuelta al flujo vacía la columna (la persona revisó) y un paso 2 nuevo escribe la suya. Motivo del propietario: si el OCR falla mucho y el modelo acierta, las discrepancias se disparan; con reglas campo a campo se pueden ignorar (el paso 2 ya escribe el valor del modelo, BR-027), con un issue no habría plan B. Para IAG7, las reglas de discrepancia de los campos críticos se documentan en cliter/iag7/CONTEXT.md.
+- ERROR tiene una sola salida manual, a EXTRACTED; esa transición quita TIMEOUT y SEND_ERP_ERROR, porque la persona que la ejecuta los atiende. Un reintento del envío repite los controles (no llaman al OCR ni al modelo) y vuelve a APPROVED. Se descarta una segunda salida ERROR -> APPROVED condicionada al issue: los issues sí pueden decidir el flujo (son datos de la factura, a diferencia de la traza; precedente en el manejador de transiciones), pero esa salida no aporta nada medible y repetir los controles es más seguro. Si un caso real lo pide, se añade usando el issue.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -196,5 +197,10 @@ created: 2026-10-23 16:34
 created: 2026-10-23 17:41
 ---
 2026-10-23, decisión del propietario (tarea editada pasando por To Do): la discrepancia del paso 2 deja de ser issue y pasa a ser un dato de la factura que leen los campos DISCREPANCY_* de la tabla de negocio. Motivo: un plan B si el OCR falla mucho y las discrepancias se disparan; con reglas campo a campo se pueden ignorar. Quedan 15 issues; criterios #5 y #11 ajustados.
+---
+
+created: 2026-10-23 18:07
+---
+2026-10-23, decisión del propietario (tarea editada pasando por To Do): ERROR tiene una sola salida manual, a EXTRACTED, que quita TIMEOUT y SEND_ERP_ERROR. Corrección mía: había presentado «un issue nunca decide una transición» como regla; no lo es, los issues son datos de la factura y pueden decidir el flujo. Se elige una sola salida porque la segunda no aporta nada medible. Criterio #13 ajustado.
 ---
 <!-- COMMENTS:END -->
