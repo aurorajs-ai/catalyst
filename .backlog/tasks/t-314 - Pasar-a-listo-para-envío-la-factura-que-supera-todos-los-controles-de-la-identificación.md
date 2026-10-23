@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 10:41'
+updated_date: '2026-10-23 11:05'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -113,5 +113,22 @@ created: 2026-10-23 09:33
 created: 2026-10-23 10:41
 ---
 2026-10-23: criterios #1 y #2 ajustados a la decisión (g), una sola identificación por recorrido con el resultado anotado de la extracción (tarea editada pasando por To Do).
+---
+
+created: 2026-10-23 11:05
+---
+Revisión del diseño (2026-10-23), pendiente antes de `/opsx:apply`.
+
+**Error detectado por el dueño:** D1b, D1c (E3) y la reanudación del paso 2 deciden el flujo leyendo la traza (`IDENTIFICATION_OUTCOME_RECORDED` / `…_USED`, comparación de `rowId`). La traza solo registra; nunca tiene valor transaccional ni se lee para decidir. El código actual ya tiene este defecto en `resume`: `readRecordedRequest` (`backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:197`) lee `EXTRACTION_STEP_TWO_REQUESTED` para recuperar la identificación. El diseño lo copió y lo amplió.
+
+**Se mantiene (no usa la traza):** orden de PROCESSING, toma atómica con `FOR UPDATE`, estados PROCESSING y PROCESSING_TIMEOUT, cron con advisory lock y clave `businessPartnerPortal.processing.timeoutMinutes`, «guardar solo guarda», categorías no editables, APPROVE solo desde PROCESSING, HOLD con «para aquí».
+
+**Se rehace:** D1b, D1c y la reanudación del paso 2, sin leer la traza. Retirar también `readRecordedRequest`.
+
+**Primera medida:** qué necesita la decisión del paso 2 (en RECEIVED) del resultado de la identificación, y qué discrepancias (`SUPPLIER_TIN_MISMATCH`, CIF de cliente sin sociedad) solo existen en la primera lectura. Si no necesita nada, PROCESSING identifica siempre con los datos actuales. Si necesita algo, ese dato va en la factura como columna, nunca en la traza.
+
+**Pendiente también:** botones «Guardar y reprocesar» en la ficha (confirmar con el dueño: un botón además de «Guardar» en cada estado con salida manual; buscar el estado EXTRACTED por código, no con `extractedStateIdOf` del historial, `purchase-invoice-review.derive.ts:528`). Actualizar la página https://claude.ai/artifact/HUyXzsQPGiyWFxGtetXi4R al final.
+
+Change sin commit en el worktree `.claude/worktrees/T-314`: `openspec/changes/run-invoice-business-rules-after-checks/`.
 ---
 <!-- COMMENTS:END -->
