@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 09:14'
+updated_date: '2026-10-23 09:24'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -71,6 +71,10 @@ Decisión (a) del propietario, 2026-10-23: la identificación de proveedor (iden
 Decisión (b) del propietario, 2026-10-23: una factura dudosa, o con un manejador del evento «factura extraída» fallido, se decide antes de moverla y pasa directa a IN_REVIEW con transiciones automáticas nuevas RECEIVED -> IN_REVIEW y EXTENSION_IN_PROGRESS -> IN_REVIEW (fallo de la reanudación del paso 2). Nunca entra en EXTRACTED, así que el job de proceso no puede tomarla. Definición del propietario: EXTRACTED es la extracción terminada de un documento verificado como factura. EXTRACTED tiene una sola salida, PROCESSING. Al devolverla al flujo desde IN_REVIEW entra en el proceso sin paso 2.
 
 Decisión (c) del propietario, 2026-10-23: la toma de una factura por el job de proceso es atómica. Dentro de una transacción, el job lee la factura con SELECT ... FOR UPDATE, comprueba que sigue en EXTRACTED y la pasa a PROCESSING; un segundo job espera, lee PROCESSING y no hace nada. Motivo medido: la transición valida el estado de origen con un valor leído antes y no bloquea la fila (automation-state-machine-transitioner.adapter.ts:75-95). Solo en el BC del portal; la máquina de automation no cambia. Test: dos tomas simultáneas, solo una pasa a PROCESSING.
+
+Decisión (d) del propietario, 2026-10-23: la factura no se puede editar en las categorías entrada (RECEIVED, EXTENSION_IN_PROGRESS, EXTRACTED, PROCESSING) y listo para envío (READY_TO_SEND), además de enviado y archivado, que ya estaban bloqueadas. Backend: guardar devuelve 409 (se añaden las dos categorías a LOCKED_CATEGORIES de business-partner-portal-assert-purchase-invoice-header-is-editable.function.ts, con un mensaje propio para «se está procesando»). Pantalla: campos en solo lectura y botón de guardar desactivado (LOCKED_STATE_CATEGORIES de purchase-invoice-review.derive.ts:509-515, canModify). Motivo: en esas categorías trabaja el sistema; un guardado escribiría a la vez que la extracción o el proceso, podría aprobar una factura en PROCESSING antes de sus controles, o cambiar una factura ya encolada para el envío. Revisión, espera y error siguen editables.
+
+Decisión (e) del propietario, 2026-10-23: también se bloquea la categoría espera (HELD y el reservado PENDING_APPROVAL), porque la liberación lleva la factura directa a READY_TO_SEND sin repetir los controles. Para poder corregir una factura retenida se añade la transición manual HELD -> IN_REVIEW, con rol, en la configuración inicial, y el manejador de transiciones la permite (hoy solo deja salir de HELD por release-hold). El trabajo de liberación pendiente no se cancela: si la factura ya no está en HELD, el worker no hace nada (hold-releaser.service.ts:70-71). Efecto aceptado: al devolverla al flujo y reprocesarla, la regla de retención vuelve a cumplirse y la retiene otros N días desde cero; lo decide la configuración de la regla, no el código.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
