@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 15:35'
+updated_date: '2026-10-23 16:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -49,15 +49,16 @@ Files to touch:
 - [ ] #5 El paso 2, en EXTENDING, termina en EXTRACTED y pone DISCREPANCY si algún campo leído difiere del OCR; si falla, pasa a IN_REVIEW con EXTENDING_FAILED; ningún paso lee la traza para decidir y se retiran readRecordedRequest y resume
 - [ ] #6 Entrar en EXTRACTED encola el trabajo de proceso; el trabajo lee la factura con SELECT ... FOR UPDATE en una transacción y solo la pasa a PROCESSING si sigue en EXTRACTED; un test con dos tomas simultáneas demuestra que solo una la procesa
 - [ ] #7 PROCESSING ejecuta identificación, campos obligatorios, veredicto, duplicados e impuestos con los datos actuales, y cada control pone o quita su issue; si la factura tiene algún issue, pasa a IN_REVIEW y la tabla de negocio no se evalúa
-- [ ] #8 Sin issues, PROCESSING evalúa la tabla de negocio: una regla de revisión pone RULE_REVIEW y pasa a IN_REVIEW; HOLD pone HELD y pasa a BLOCKED; APPROVE solo mueve desde PROCESSING a APPROVED y desde otro estado falla y queda en la traza
-- [ ] #9 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a APPROVED ni a BLOCKED por HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
-- [ ] #10 DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED y DISCREPANCY solo los quita una persona al devolver la factura al flujo con la transición manual a EXTRACTED; los demás issues los pone y los quita su propio paso
-- [ ] #11 Un cron horario con advisory lock de PostgreSQL pasa a ERROR con TIMEOUT toda factura en RECEIVED, EXTENDING o PROCESSING más tiempo que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las que esperan en EXTRACTED; no vigila SENT
-- [ ] #12 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR y el reintento vuelve a APPROVED. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
-- [ ] #13 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
-- [ ] #14 La ficha de la factura muestra sus issues; reprocesar es siempre una transición manual con rol a EXTRACTED, y la pantalla busca el estado EXTRACTED por código, no en el historial
-- [ ] #15 cliter/acme/CONTEXT.md, el PRD de ACME (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
-- [ ] #16 Las transiciones nuevas se aplican a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
+- [ ] #8 Sin issues, PROCESSING evalúa la tabla de negocio: la acción REVIEW del portal pone RULE_REVIEW y pasa a IN_REVIEW; HOLD pone HELD y pasa a BLOCKED; APPROVE solo mueve desde PROCESSING a APPROVED y desde otro estado falla y queda en la traza
+- [ ] #9 La tabla de negocio de la factura no ofrece MOVE_TO_STATE (el registro no declara la máquina de estados) ni el campo de condición STATE; una migración purga los dos de la tabla de negocio, como se hizo con ASSOCIATE_TO_SUPPLIER
+- [ ] #10 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a APPROVED ni a BLOCKED por HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
+- [ ] #11 DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED y DISCREPANCY solo los quita una persona al devolver la factura al flujo con la transición manual a EXTRACTED; los demás issues los pone y los quita su propio paso
+- [ ] #12 Un cron horario con advisory lock de PostgreSQL pasa a ERROR con TIMEOUT toda factura en RECEIVED, EXTENDING o PROCESSING más tiempo que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las que esperan en EXTRACTED; no vigila SENT
+- [ ] #13 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR y el reintento vuelve a APPROVED. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
+- [ ] #14 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
+- [ ] #15 La ficha de la factura muestra sus issues; reprocesar es siempre una transición manual con rol a EXTRACTED, y la pantalla busca el estado EXTRACTED por código, no en el historial
+- [ ] #16 cliter/acme/CONTEXT.md, el PRD de ACME (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
+- [ ] #17 Las transiciones nuevas se aplican a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
 <!-- AC:END -->
 
 ## Definition of Done
@@ -117,6 +118,9 @@ Decisiones del propietario (2026-10-23):
 - ARCHIVE_FAILED va en SENT y no en ERROR: desde ERROR, la salida dependería del issue, y un reprocesado podría enviar otra vez al ERP una factura que ya está en él. El cron de atascos no vigila SENT.
 - Se mantienen de las decisiones anteriores: toma atómica de PROCESSING con SELECT ... FOR UPDATE; cron horario con advisory lock y clave businessPartnerPortal.processing.timeoutMinutes (60 por defecto, leída en cada pasada); guardar solo guarda; APPROVE solo desde PROCESSING; HOLD para la evaluación; la regla final APPROVE sin condiciones es configuración; sin migración de datos (producción sin datos, ACME instalación nueva).
 - Un solo change con tres etapas: modelo (estados, columna de issues, transiciones), flujo (extracción, paso 2, PROCESSING, controles, aprobación, retención, cron) y guardado y pantalla.
+- Una regla manda a revisión con la acción propia del portal REVIEW, que pone RULE_REVIEW y mueve a IN_REVIEW en la transacción de la evaluación. El registro de la tabla de negocio deja de declarar la máquina de estados, así que el motor no ofrece MOVE_TO_STATE para la factura: con MOVE_TO_STATE una regla podía llevar la factura a cualquier estado y saltarse el flujo. Se retira también el campo de condición STATE, porque la tabla de negocio solo se evalúa en PROCESSING. Una migración purga los dos (como 20261018171544_remove-associate-to-supplier-from-invoice-business-rules) y la regla de ACME de cliter/acme/CONTEXT.md pasa a usar REVIEW.
+- Columna issues: array de enum con los 16 códigos, nullable: false, readOnly: true, defaultValue: [], índice GIN. Solo la escribe el código del portal con constantes tipadas; sin validación en tiempo de ejecución (no hay entrada externa). Se filtra con { issues: { contains: [...] } }.
+- Los tipos de aviso (BLOCKED_WITHOUT_SUPPLIER, DUPLICATE_INVOICE…) no cambian: nombran avisos, no estados.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -182,5 +186,10 @@ created: 2026-10-23 15:32
 created: 2026-10-23 15:35
 ---
 2026-10-23: corregido el número de issues de la tabla, 16 y no 17 (descripción y criterio #2; tarea editada pasando por To Do). Hoja de trabajo actualizada con la tabla acordada: https://claude.ai/artifact/Waevbr7LYfgUP1d1bkHrvM
+---
+
+created: 2026-10-23 16:34
+---
+2026-10-23, decisiones del propietario tras medir el diseño (tarea editada pasando por To Do): acción propia REVIEW y retirada de MOVE_TO_STATE y del campo STATE de la tabla de negocio de la factura (criterios #8 y #9 nuevo); tipo de la columna issues; los tipos de aviso no cambian. Detalle en las notas.
 ---
 <!-- COMMENTS:END -->
