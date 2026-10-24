@@ -33,7 +33,7 @@ export const BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION = {
   age: 2592000,
 } as const;
 
-// One job per invoice waiting in EXTENSION_IN_PROGRESS: it reads the step 2 fields with a model.
+// One job per invoice waiting in EXTENDING: it reads the step 2 fields with a model.
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE =
   'business-partner-portal-extraction-step-two';
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION = {
@@ -45,7 +45,7 @@ export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION = {
   age: 2592000,
 } as const;
 
-// One job per invoice that entered a READY_TO_SEND state: it sends the invoice through the send port.
+// One job per invoice that entered a READY_TO_SEND category state (APPROVED): it sends the invoice through the send port.
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE =
   'business-partner-portal-purchase-invoice-send';
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION = {
@@ -66,6 +66,19 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTIO
   age: 604800,
 } as const;
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION = {
+  count: 5000,
+  age: 2592000,
+} as const;
+
+// One job per invoice that entered EXTRACTED: it claims the invoice, runs the checks and, with no issue,
+// evaluates the business table.
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE =
+  'business-partner-portal-purchase-invoice-processing';
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION = {
+  count: 1000,
+  age: 604800,
+} as const;
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION = {
   count: 5000,
   age: 2592000,
 } as const;

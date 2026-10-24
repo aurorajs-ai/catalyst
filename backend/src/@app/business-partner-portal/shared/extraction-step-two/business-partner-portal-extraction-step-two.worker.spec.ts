@@ -9,7 +9,6 @@ import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/bus
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DelayedError, UnrecoverableError } from 'bullmq';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import { BusinessPartnerPortalExtractionStepTwoEmptyService } from './business-partner-portal-extraction-step-two-empty.service.js';
@@ -25,7 +24,6 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
   const writer = { main: vi.fn() };
   const stateMover = { moveTo: vi.fn() };
   const txMeta = { repositoryOptions: { transaction: { marker: 'MOVE_TX' } } };
-  const identificationService = { resume: vi.fn() };
   const createTraceService = { main: vi.fn() };
   let sequence: string[];
   let worker: BusinessPartnerPortalExtractionStepTwoWorker;
@@ -70,13 +68,16 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     }),
   });
 
+  /** The `extra` argument (5th) of the move to EXTRACTED / IN_REVIEW. */
+  const movedWith = () => stateMover.moveTo.mock.calls.at(-1)![4];
+
   const inState = (code: string) =>
     findInvoiceService.main.mockResolvedValue({ id: 'inv-1', state: { code } });
 
   beforeEach(async () => {
     vi.clearAllMocks();
     sequence = [];
-    inState('EXTENSION_IN_PROGRESS');
+    inState('EXTENDING');
     contextService.main.mockResolvedValue(context());
     stepTwo.submit.mockResolvedValue({
       status: 'completed',
@@ -100,10 +101,6 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         sequence.push(`move:${code}`);
       },
     );
-    identificationService.resume.mockImplementation(async () => {
-      sequence.push('resume');
-      return { isDeleted: false };
-    });
     createTraceService.main.mockImplementation(async () => {
       sequence.push('trace');
     });
@@ -123,10 +120,6 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           useValue: stateMover,
         },
         {
-          provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
-          useValue: identificationService,
-        },
-        {
           provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
           useValue: createTraceService,
         },
@@ -137,7 +130,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
   });
 
   describe('while the invoice is not waiting for step 2', () => {
-    it.each(['EXTRACTED', 'IN_REVIEW', 'EXTENSION_FAILED'])(
+    it.each(['EXTRACTED', 'IN_REVIEW', 'ERROR', 'PROCESSING'])(
       'does nothing when the invoice is in %s: a person may have moved it meanwhile',
       async (code) => {
         inState(code);
@@ -147,7 +140,6 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         expect(contextService.main).not.toHaveBeenCalled();
         expect(stepTwo.submit).not.toHaveBeenCalled();
         expect(writer.main).not.toHaveBeenCalled();
-        expect(identificationService.resume).not.toHaveBeenCalled();
       },
     );
 
@@ -171,10 +163,10 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(stepTwo.submit).toHaveBeenCalledWith(built.request);
     });
 
-    it('reconciles the answer, writes it, moves the invoice back to EXTRACTED and resumes the pipeline, in that order', async () => {
+    it('reconciles the answer, writes it and moves the invoice from EXTENDING to EXTRACTED, in that order', async () => {
       await worker.process(job() as never, 'token');
 
-      expect(sequence).toEqual(['write', 'move:EXTRACTED', 'resume']);
+      expect(sequence).toEqual(['write', 'move:EXTRACTED']);
       const [invoiceId, reconciliation] = writer.main.mock.calls[0]!;
       expect(invoiceId).toBe('inv-1');
       expect(reconciliation.writes.header.fixed).toEqual({ invoiceDate: '2026-10-02' });
@@ -183,9 +175,6 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         outcome: 'REPLACED',
         isDiscrepant: true,
       });
-      // The reads of THIS run travel with the resume: it is the only evaluation that sees them.
-      expect(reconciliation.entries.length).toBeGreaterThan(0);
-      expect(identificationService.resume).toHaveBeenCalledWith('inv-1', reconciliation.entries);
     });
 
     it('writes inside the transaction of the move to EXTRACTED, so the writes and the move commit or roll back together', async () => {
@@ -196,12 +185,13 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         'EXTRACTED',
         undefined,
         expect.any(Function),
+        expect.anything(),
       );
       expect(writer.main).toHaveBeenCalledTimes(1);
       expect(writer.main.mock.calls[0]![2]).toBe(txMeta);
     });
 
-    it('with the empty adapter traces every field NOT_FOUND, writes no value and resumes', async () => {
+    it('with the empty adapter traces every field NOT_FOUND, writes no value and stores an empty discrepancy list', async () => {
       const empty = new BusinessPartnerPortalExtractionStepTwoEmptyService();
       stepTwo.submit.mockImplementation(() => empty.submit());
 
@@ -212,16 +202,68 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         'NOT_FOUND',
       ]);
       expect(reconciliation.writes.header).toEqual({ fixed: {}, custom: {} });
-      expect(identificationService.resume).toHaveBeenCalledTimes(1);
+      expect(movedWith()).toEqual({ invoiceChanges: { stepTwoDiscrepancies: [] } });
     });
 
-    it('does not call the model when there is nothing to read, and still resumes the pipeline', async () => {
+    it('stores in the move, replacing the previous list, only the discrepant entries as { scope, origin, code, positionId } with no value, and sets no issue', async () => {
+      await worker.process(job() as never, 'token');
+
+      expect(movedWith()).toEqual({
+        invoiceChanges: {
+          stepTwoDiscrepancies: [
+            { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', positionId: null },
+          ],
+        },
+      });
+      expect(movedWith().issueChanges).toBeUndefined();
+    });
+
+    it('stores the position id of a discrepant line field', async () => {
+      contextService.main.mockResolvedValue(
+        context({
+          requestedFields: [{ ...headerField('description'), scope: Scope.LINE }],
+          current: {
+            header: { fixed: {}, custom: {} },
+            positions: [
+              { id: 'p1', positionNumber: 1, fixed: { description: 'Flight' }, custom: {} },
+            ],
+          },
+          snapshot: {
+            header: { confidence: {} },
+            positions: [
+              {
+                position: { positionNumber: 1, description: 'Flight' },
+                confidence: { description: 0.5 },
+              },
+            ],
+            extraFields: [],
+          },
+        }),
+      );
+      stepTwo.submit.mockResolvedValue({
+        status: 'completed',
+        answer: {
+          header: [],
+          lines: [
+            { positionNumber: 1, fields: [{ code: 'description', value: 'Flight MAD-BCN' }] },
+          ],
+        },
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toEqual([
+        { scope: Scope.LINE, origin: Origin.FIXED, code: 'description', positionId: 'p1' },
+      ]);
+    });
+
+    it('does not call the model when there is nothing to read, and still moves to EXTRACTED', async () => {
       contextService.main.mockResolvedValue(context({ requestedFields: [] }));
 
       await worker.process(job() as never, 'token');
 
       expect(stepTwo.submit).not.toHaveBeenCalled();
-      expect(sequence).toEqual(['write', 'move:EXTRACTED', 'resume']);
+      expect(sequence).toEqual(['write', 'move:EXTRACTED']);
     });
   });
 
@@ -285,7 +327,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
       expect(stepTwo.collect).toHaveBeenCalledWith('msgbatch_1');
       expect(stepTwo.submit).not.toHaveBeenCalled();
-      expect(sequence).toEqual(['write', 'move:EXTRACTED', 'resume']);
+      expect(sequence).toEqual(['write', 'move:EXTRACTED']);
     });
 
     it('defers again while the batch is still processing', async () => {
@@ -319,13 +361,12 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       );
     });
 
-    it('lets a failure of the write through: the move never committed, so the retry finds the invoice in EXTENSION_IN_PROGRESS', async () => {
+    it('lets a failure of the write through: the move never committed, so the retry finds the invoice in EXTENDING', async () => {
       writer.main.mockRejectedValue(new Error('connection reset'));
 
       await expect(worker.process(job() as never, 'token')).rejects.toThrow('connection reset');
 
       expect(sequence).not.toContain('move:EXTRACTED');
-      expect(identificationService.resume).not.toHaveBeenCalled();
     });
 
     it('lets a failed move through even though the write ran: both share the transaction, so the retry starts from the untouched data', async () => {
@@ -333,50 +374,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
       await expect(worker.process(job() as never, 'token')).rejects.toThrow('edge rejected');
 
-      expect(identificationService.resume).not.toHaveBeenCalled();
       expect(createTraceService.main).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('the pipeline resume fails after the step 2 data was committed', () => {
-    beforeEach(() => {
-      identificationService.resume.mockRejectedValue(new Error('rules engine down'));
-    });
-
-    it('does not rethrow: a retry would skip an invoice that is no longer in EXTENSION_IN_PROGRESS', async () => {
-      await expect(worker.process(job() as never, 'token')).resolves.toBeUndefined();
-    });
-
-    it('records an EXTRACTION_HANDLER_ERROR of the resume step with the reason', async () => {
-      await worker.process(job() as never, 'token');
-
-      expect(createTraceService.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          purchaseInvoiceHeaderId: 'inv-1',
-          eventType:
-            BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_HANDLER_ERROR,
-          accountId: null,
-          detail: {
-            step: 'EXTRACTION_STEP_TWO_RESUME',
-            error: { name: 'Error', message: 'rules engine down' },
-          },
-        }),
-        txMeta,
-      );
-    });
-
-    it('moves the invoice to IN_REVIEW, with the trace on the same transaction, after the resume', async () => {
-      await worker.process(job() as never, 'token');
-
-      expect(sequence).toEqual(['write', 'move:EXTRACTED', 'trace', 'move:IN_REVIEW']);
-    });
-
-    it('logs instead of throwing when the review move itself fails', async () => {
-      stateMover.moveTo.mockImplementation(async (_id: string, code: string) => {
-        if (code === 'IN_REVIEW') throw new Error('edge rejected');
-      });
-
-      await expect(worker.process(job() as never, 'token')).resolves.toBeUndefined();
     });
   });
 
@@ -387,14 +385,26 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       });
 
     beforeEach(() => {
+      // The writer runs inside the first move and its rejection rolls that move back.
       writer.main.mockRejectedValue(rejected());
+      stateMover.moveTo.mockImplementation(
+        async (
+          _id: string,
+          code: string,
+          _meta?: unknown,
+          inTransaction?: (meta: unknown) => Promise<void>,
+        ) => {
+          await inTransaction?.(txMeta);
+          sequence.push(`move:${code}`);
+        },
+      );
     });
 
     it('does not retry: the job completes, with no error for BullMQ to retry', async () => {
       await expect(worker.process(job() as never, 'token')).resolves.toBeUndefined();
     });
 
-    it('records an EXTRACTION_HANDLER_ERROR naming the stage and the reason', async () => {
+    it('records an EXTRACTION_HANDLER_ERROR naming the stage and the reason, inside the transaction of the move', async () => {
       await worker.process(job() as never, 'token');
 
       expect(createTraceService.main).toHaveBeenCalledWith(
@@ -415,27 +425,14 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       );
     });
 
-    it('sends the invoice to review, through EXTRACTED because EXTENSION_IN_PROGRESS has no edge to IN_REVIEW', async () => {
+    it('moves the invoice from EXTENDING straight to IN_REVIEW adding EXTENDING_FAILED in one move, without passing through EXTRACTED', async () => {
       await worker.process(job() as never, 'token');
 
-      expect(sequence).toEqual(['trace', 'move:EXTRACTED', 'move:IN_REVIEW']);
+      expect(sequence).toEqual(['trace', 'move:IN_REVIEW']);
+      expect(movedWith()).toEqual({ issueChanges: { add: ['EXTENDING_FAILED'] } });
     });
 
-    it('writes the trace inside the transaction of the first move, so a failed move leaves no trace behind', async () => {
-      await worker.process(job() as never, 'token');
-
-      expect(stateMover.moveTo).toHaveBeenNthCalledWith(
-        2,
-        'inv-1',
-        'EXTRACTED',
-        undefined,
-        expect.any(Function),
-      );
-      expect(createTraceService.main.mock.calls[0]![1]).toBe(txMeta);
-    });
-
-    it('lets the error surface when the first move fails: the invoice is still in EXTENSION_IN_PROGRESS, so the retry handles it', async () => {
-      // The first move runs the writer, which rejects; the second is the one that carries the trace.
+    it('lets the error surface when the move fails: the invoice is still in EXTENDING, so the retry handles it', async () => {
       stateMover.moveTo
         .mockImplementationOnce(async (_id, _code, _meta, inTransaction) => {
           await inTransaction?.(txMeta);
@@ -443,26 +440,6 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         .mockRejectedValueOnce(new Error('database down'));
 
       await expect(worker.process(job() as never, 'token')).rejects.toThrow('database down');
-    });
-
-    it('does not throw when only the second move fails: EXTRACTED is not a state a retry handles, so the error is logged', async () => {
-      stateMover.moveTo.mockImplementation(async (_id: string, code: string) => {
-        if (code === 'IN_REVIEW') throw new Error('edge rejected');
-      });
-
-      await expect(worker.process(job() as never, 'token')).resolves.toBeUndefined();
-    });
-
-    it('stops the pipeline: no resume, so no required check, no business rules and no verdict', async () => {
-      await worker.process(job() as never, 'token');
-
-      expect(identificationService.resume).not.toHaveBeenCalled();
-    });
-
-    it('does not send the invoice to EXTENSION_FAILED', async () => {
-      await worker.process(job() as never, 'token');
-
-      expect(stateMover.moveTo).not.toHaveBeenCalledWith('inv-1', 'EXTENSION_FAILED');
     });
   });
 
@@ -480,7 +457,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       expect(stateMover.moveTo).not.toHaveBeenCalled();
     });
 
-    it('traces the failure and moves the invoice to EXTENSION_FAILED when the attempts are exhausted', async () => {
+    it('traces the failure and moves the invoice to IN_REVIEW with EXTENDING_FAILED when the attempts are exhausted', async () => {
       await worker.onWorkerFailed(failed(5) as never, new Error('overloaded'));
 
       expect(createTraceService.main).toHaveBeenCalledWith(
@@ -491,10 +468,16 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
           accountId: null,
           detail: { step: 'EXTRACTION_STEP_TWO', error: { name: 'Error', message: 'overloaded' } },
         }),
-        undefined,
+        txMeta,
       );
-      expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'EXTENSION_FAILED');
-      expect(sequence).toEqual(['trace', 'move:EXTENSION_FAILED']);
+      expect(stateMover.moveTo).toHaveBeenCalledWith(
+        'inv-1',
+        'IN_REVIEW',
+        undefined,
+        expect.any(Function),
+        { issueChanges: { add: ['EXTENDING_FAILED'] } },
+      );
+      expect(sequence).toEqual(['trace', 'move:IN_REVIEW']);
     });
 
     it('fails at once on an unrecoverable error, whatever the attempts made', async () => {
@@ -503,7 +486,13 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         new BusinessPartnerPortalExtractionStepTwoUnrecoverableError('refused'),
       );
 
-      expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'EXTENSION_FAILED');
+      expect(stateMover.moveTo).toHaveBeenCalledWith(
+        'inv-1',
+        'IN_REVIEW',
+        undefined,
+        expect.any(Function),
+        { issueChanges: { add: ['EXTENDING_FAILED'] } },
+      );
     });
 
     it('leaves an invoice a person moved meanwhile where it is', async () => {

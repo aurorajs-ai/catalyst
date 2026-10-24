@@ -20,6 +20,7 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil, lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
@@ -30,18 +31,29 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
-import { firstValueFrom, take } from 'rxjs';
 import {
-  canApproveAndReprocess,
-  extractedStateIdOf,
+  catchError,
+  finalize,
+  firstValueFrom,
+  map,
+  of,
+  switchMap,
+  take,
+  type Observable,
+} from 'rxjs';
+import {
+  flowActionsOf,
   isInvoiceEditable,
+  type ReviewFlowAction,
   type ReviewSavePayload,
 } from '../data-access/purchase-invoice-review.derive';
 import {
+  forceDuplicatePurchaseInvoice,
   readPurchaseInvoiceForReview,
   readSupplierDocumentFileUrl,
+  releaseHoldPurchaseInvoice,
+  reprocessPurchaseInvoice,
   savePurchaseInvoiceReview,
-  transitionPurchaseInvoice,
 } from '../data-access/purchase-invoice-review.fetcher';
 import { PurchaseInvoiceDocumentPanel } from '../ui/purchase-invoice-document-panel.component';
 import { PurchaseInvoiceHeaderFormComponent } from './purchase-invoice-header-form.component';
@@ -54,6 +66,41 @@ import { buildPurchaseInvoiceTimeline } from './purchase-invoice-header-timeline
 /** The signed url lives 10 minutes (BR-BPP-SUPPLIER-DOCUMENT-004): renew it a minute before. */
 const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
 
+const KEY = 'business-partner-portal.purchase-invoice-header';
+
+/**
+ * What each flow action shows and runs. The operations take only the invoice id: the backend, not
+ * the screen, decides the target state and who may run them.
+ */
+const FLOW_ACTION_VIEW: Record<
+  ReviewFlowAction,
+  {
+    testId: string;
+    labelKey: string;
+    successKey: string;
+    run: (id: string) => Observable<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  }
+> = {
+  REPROCESS: {
+    testId: 'reprocess-button',
+    labelKey: `${KEY}.Reprocess`,
+    successKey: `${KEY}.ReprocessSuccess`,
+    run: reprocessPurchaseInvoice,
+  },
+  ACCEPT_DUPLICATE: {
+    testId: 'accept-duplicate-button',
+    labelKey: `${KEY}.AcceptDuplicate`,
+    successKey: `${KEY}.AcceptDuplicateSuccess`,
+    run: forceDuplicatePurchaseInvoice,
+  },
+  RELEASE_HOLD: {
+    testId: 'release-hold-button',
+    labelKey: `${KEY}.ReleaseHold`,
+    successKey: `${KEY}.ReleaseHoldSuccess`,
+    run: releaseHoldPurchaseInvoice,
+  },
+};
+
 /**
  * The review screen of a purchase invoice. It always opens read-only, with the linked document on
  * one side and the invoice as tables on the other; Modificar switches the whole invoice to edit
@@ -63,6 +110,7 @@ const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
   imports: [
     TranslocoDirective,
     NgIcon,
+    HlmBadgeImports,
     HlmButtonImports,
     HlmCardImports,
     HlmResizableImports,
@@ -125,20 +173,20 @@ const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
               </button>
             } @else {
               <!-- #region customizations -->
-              @if (showApproveAndReprocess()) {
+              @for (flowAction of flowActions(); track flowAction.action) {
                 <button
-                  data-testid="approve-reprocess-button"
+                  [attr.data-testid]="flowAction.testId"
                   type="button"
-                  [disabled]="transitioning()"
+                  [disabled]="runningAction() !== null"
                   variant="outline"
                   size="sm"
                   hlmBtn
-                  (click)="onApproveAndReprocess()"
+                  (click)="onFlowAction(flowAction.action)"
                 >
-                  @if (transitioning()) {
+                  @if (runningAction() === flowAction.action) {
                     <hlm-spinner class="text-sm" />
                   }
-                  {{ t('business-partner-portal.purchase-invoice-header.ApproveAndReprocess') }}
+                  {{ t(flowAction.labelKey) }}
                 </button>
               }
               <!-- #endregion -->
@@ -146,6 +194,7 @@ const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
                 <button
                   data-testid="modify-button"
                   type="button"
+                  [disabled]="runningAction() !== null"
                   size="sm"
                   hlmBtn
                   (click)="onModify()"
@@ -166,6 +215,28 @@ const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
               minSize="30"
             >
               <div class="flex h-full flex-col gap-4 overflow-auto p-4">
+                <!-- #region customizations -->
+                @if (issues().length) {
+                  <section
+                    data-testid="issues"
+                    class="flex flex-wrap items-center gap-2"
+                  >
+                    <h3 class="text-muted-foreground text-sm font-medium">
+                      {{ t('business-partner-portal.purchase-invoice-header.Issues') }}
+                    </h3>
+                    @for (issue of issues(); track issue) {
+                      <span
+                        data-testid="issue"
+                        hlmBadge
+                        variant="secondary"
+                      >
+                        {{ t('business-partner-portal.purchase-invoice-header.Issues.' + issue) }}
+                      </span>
+                    }
+                  </section>
+                }
+                <!-- #endregion -->
+
                 <au-purchase-invoice-header-form
                   #form
                   [fiscalPositionOptions]="fiscalPositionOptions()"
@@ -237,11 +308,12 @@ export default class PurchaseInvoiceHeaderDetailComponent {
 
   // #region customizations
   protected readonly canModify = computed(() => isInvoiceEditable(this.invoice()));
-  protected readonly transitioning = signal(false);
-  private readonly extractedStateId = computed(() => extractedStateIdOf(this.invoice()));
-  protected readonly showApproveAndReprocess = computed(
-    () => canApproveAndReprocess(this.invoice()) && this.extractedStateId() !== null,
+  /** The flow action in flight: while one runs, every action button is disabled. */
+  protected readonly runningAction = signal<ReviewFlowAction | null>(null);
+  protected readonly flowActions = computed(() =>
+    flowActionsOf(this.invoice()).map((action) => ({ action, ...FLOW_ACTION_VIEW[action] })),
   );
+  protected readonly issues = computed(() => this.invoice()?.issues ?? []);
   protected readonly supplierDocumentView = computed(() =>
     resolveSupplierDocumentView(this.invoice()),
   );
@@ -343,37 +415,37 @@ export default class PurchaseInvoiceHeaderDetailComponent {
   }
 
   /**
-   * Sends the invoice back to EXTRACTED so the identification runs again; that run counts as the
-   * review of the discrepancies. The invoice is read again to show the state the run left it in.
+   * Runs one flow action and reads the invoice again, so the screen shows the state and issues the
+   * backend left it with. A refusal is shown by GRAPHQL_ERROR_HANDLER and the invoice stays as it
+   * was.
    */
-  async onApproveAndReprocess(): Promise<void> {
+  protected onFlowAction(action: ReviewFlowAction): void {
     const invoice = this.invoice();
-    const toStateId = this.extractedStateId();
-    if (!invoice || !toStateId) return;
+    if (!invoice || this.runningAction() !== null) return;
 
-    this.transitioning.set(true);
-    try {
-      const transitioned = await firstValueFrom(
-        runInInjectionContext(this.injector, () =>
-          transitionPurchaseInvoice(invoice.id, toStateId),
+    const view = FLOW_ACTION_VIEW[action];
+    this.runningAction.set(action);
+    runInInjectionContext(this.injector, () => view.run(invoice.id))
+      .pipe(
+        // The action is done: a failed or empty re-read falls back to the operation's answer
+        // instead of undoing the success.
+        switchMap((performed) =>
+          runInInjectionContext(this.injector, () => readPurchaseInvoiceForReview(invoice.id)).pipe(
+            catchError(() => of(null)),
+            take(1),
+            map((stored) => stored ?? performed),
+          ),
         ),
-      );
-      // The transition is done: a failed or empty re-read (a rule may have deleted the invoice)
-      // falls back to the operation's answer instead of undoing the success.
-      const stored = await firstValueFrom(
-        runInInjectionContext(this.injector, () => readPurchaseInvoiceForReview(invoice.id)),
-      ).catch(() => null);
-      this.invoice.set(stored ?? transitioned);
-      toast.success(
-        this.transloco.translate(
-          'business-partner-portal.purchase-invoice-header.ApproveAndReprocessSuccess',
-        ),
-      );
-    } catch {
-      // error displayed by GRAPHQL_ERROR_HANDLER; the screen keeps the invoice as it was
-    } finally {
-      this.transitioning.set(false);
-    }
+        finalize(() => this.runningAction.set(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (current) => {
+          this.invoice.set(current);
+          toast.success(this.transloco.translate(view.successKey));
+        },
+        error: () => undefined, // shown by GRAPHQL_ERROR_HANDLER; the screen keeps the invoice
+      });
   }
   // #endregion
 }

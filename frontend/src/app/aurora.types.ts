@@ -1836,6 +1836,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   invoiceNumber: Scalars['GraphQLString']['output'];
   /** True once a user forced the invoice out of the DUPLICATE state through the force-duplicate operation, confirming that the supplier tax id plus supplier invoice number it shares with another invoice is not a real duplicate. While it is true the duplicate check of the identification pipeline skips the invoice, otherwise forcing it back to EXTRACTED would send it to DUPLICATE again. readOnly: no generic create or update can write it, only the force-duplicate operation sets it. Defaults to false. */
   isDuplicateForced: Scalars['GraphQLBoolean']['output'];
+  /** Reasons why the invoice is in its current state, one code per reason; the state (stateId) says where the invoice is, the issues say why. Each code belongs to one state: IN_REVIEW (SUPPLIER_TIN_MISMATCH, CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY, SEVERAL_SUPPLIERS, REQUIRED_FIELDS_MISSING, TAX_ERROR, DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED, RULE_REVIEW, WITHOUT_SUPPLIER, DUPLICATED), BLOCKED (HELD), SENT (ARCHIVE_FAILED) and ERROR (TIMEOUT, SEND_ERP_ERROR). Each check of the flow sets and clears its own codes; DOUBTFUL_DOCUMENT, EXTRACTION_FAILED and EXTENDING_FAILED are cleared only by a person with the manual transition to EXTRACTED (which also clears TIMEOUT and SEND_ERP_ERROR when it leaves ERROR) or, for EXTENDING_FAILED, with the manual repeat IN_REVIEW -> EXTENDING. readOnly: only the portal code writes it, with typed constants. Filter with { issues: { contains: [...] } }. Empty list by default. */
+  issues: Array<Scalars['GraphQLString']['output']>;
   legalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   /** Foreign key to the legal entity (receiving company, "sociedad") the invoice is addressed to. NULL when the receiving company is not identified yet. It starts as the legal entity of the receiving channel; the identification step keeps it when the customer tax id read matches it, or replaces it with the unique legal entity whose tax id matches. The copy of its fiscal data lives in legalEntityLegalName and legalEntityTin, frozen when the legal entity is assigned; this field stays as the reference to the master record. */
   legalEntityId?: Maybe<Scalars['ID']['output']>;
@@ -1871,6 +1873,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   stateHistories?: Maybe<Array<Maybe<AutomationStateMachineHistory>>>;
   /** Current lifecycle state of the invoice, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). The state belongs to a category (entry, review, waiting, ready to send, sent, error, archived) that the code reasons on. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. An invoice in the sent or archived category cannot be edited. */
   stateId: Scalars['ID']['output'];
+  /** Fields the second extraction step read with a value different from the one step 1 read, as a list of { scope, origin, code, positionId } (positionId null for a header field), with no values: the values stay in the EXTRACTION_STEP_TWO_FIELDS_READ trace. Deliberate snapshot of the last step 2 run (category 2 of the jsonb rule): each run replaces the list, it is never synchronized with later edits, and the manual transition to EXTRACTED empties it because a person reviewed the invoice. The DISCREPANCY_* fields of the business rules table read it. readOnly: only the portal code writes it. Empty list by default and when step 2 did not run. */
+  stepTwoDiscrepancies: Scalars['JSON']['output'];
   /** Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received. */
   subtotal: Scalars['GraphQLFloat']['output'];
   /** First address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
@@ -1926,6 +1930,24 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput = {
   definitionId: Scalars['ID']['input'];
   value?: InputMaybe<Scalars['JSON']['input']>;
 };
+
+export enum BusinessPartnerPortalPurchaseInvoiceHeaderIssuesEnum {
+  ARCHIVE_FAILED = 'ARCHIVE_FAILED',
+  CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = 'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+  DOUBTFUL_DOCUMENT = 'DOUBTFUL_DOCUMENT',
+  DUPLICATED = 'DUPLICATED',
+  EXTENDING_FAILED = 'EXTENDING_FAILED',
+  EXTRACTION_FAILED = 'EXTRACTION_FAILED',
+  HELD = 'HELD',
+  REQUIRED_FIELDS_MISSING = 'REQUIRED_FIELDS_MISSING',
+  RULE_REVIEW = 'RULE_REVIEW',
+  SEND_ERP_ERROR = 'SEND_ERP_ERROR',
+  SEVERAL_SUPPLIERS = 'SEVERAL_SUPPLIERS',
+  SUPPLIER_TIN_MISMATCH = 'SUPPLIER_TIN_MISMATCH',
+  TAX_ERROR = 'TAX_ERROR',
+  TIMEOUT = 'TIMEOUT',
+  WITHOUT_SUPPLIER = 'WITHOUT_SUPPLIER',
+}
 
 /**
  * Result of the preview operation: every amount the screen shows, derived on the server. subtotal is
@@ -2190,7 +2212,7 @@ export type BusinessPartnerPortalPurchaseInvoiceTrace = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). For SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED it holds the origin of the copy (IDENTIFICATION, MANUAL_ASSIGNMENT or RE_IDENTIFICATION), the id of the master (businessPartnerId or legalEntityId) and the written fields (fields: name, previous value, new value). For SUPPLIER_TIN_MISMATCH it holds readTin (the tax id read from the document) and supplierTin (the tax id of the assigned supplier, null when the master has none). For CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY it holds readTin (the customer tax id read, null when none was read). For TAX_UNMATCHED, TAX_AMBIGUOUS and TAX_AMOUNT_MISMATCH it holds rowKind (POSITION_TAX or TAX_BREAKDOWN), rowId (id of the tax row) and percentage (as read); TAX_UNMATCHED adds sent (true when the legal entity sends invoices with unmatched taxes, so the invoice did not go to review for this row); TAX_AMBIGUOUS adds candidateCodes (codes of the catalog taxes that match); TAX_AMOUNT_MISMATCH adds base, expectedAmount, readAmount and tolerance. For TOTAL_AMOUNT_MISMATCH it holds check (LINES_VS_SUBTOTAL or TOTAL), expectedAmount, readAmount and tolerance. For LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED it holds subtotal and total (as read from the document), tolerance (the largest difference that counted as equal when the sum of the lines was compared with them) and lines (positionNumber, before: the amount as read, after: the stored net amount; both null for a line without amount). For TAX_RATE_DEDUCED it holds subtotal, taxAmount and total (as read from the document), tolerance (the largest difference that counted as equal when subtotal plus tax amount were compared with the total) and percentage (the deduced one). For PDF_FORWARD_FAILED it holds recipients (the mailboxes the forward was meant for) and cause (the message of the failure). For EXTRACTION_HANDLER_ERROR it also holds step when the failing part is not a listener of the extracted event: EXTRACTION_STEP_TWO (the step 2 job failed for good, with its attempts exhausted or an unrecoverable answer), EXTRACTION_STEP_TWO_ENQUEUE (the step 2 job could not be enqueued) or EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES (the value store rejected the custom values step 2 wrote); the step 2 steps carry no event name and hold step and error. For EXTRACTION_STEP_TWO_REQUESTED it holds outcome (the resolve result of the pass: invoiceId, legalEntityId, the supplier status and tin mismatch, the legal entity status and the customer tax id read), isSupplierAssociated (true when an identification rule assigned the supplier) and reasons (one entry per field step 2 reads: kind PROFILE_FIELD when the effective profile declares the field, LOW_CONFIDENCE when a dictionary field holding a value has a step 1 confidence under the threshold, plus scope, origin FIXED or CUSTOM and code and, for LOW_CONFIDENCE, confidence: the lowest step 1 confidence of the field; a field can have both). For EXTRACTION_STEP_TWO_FIELDS_READ it holds fields (one entry per requested header field and per requested line field and stored position: scope HEADER or LINE, origin FIXED or CUSTOM, code, positionId and positionNumber (both null for a header field), stepOneValue and stepOneConfidence as stored by step 1, stepTwoValue as the model answered it, typed (the option codes for a choice field), or the raw answer when it could not be read as the field type, discardedValues (the codes of a multiple-choice answer that matched no active option), outcome REPLACED, KEPT_HUMAN_CORRECTION, NOT_FOUND or EQUAL, and isDiscrepant, true only when both values exist and differ) and droppedLines (the answers for a positionNumber the invoice does not have: positionNumber, code and value as answered). For REQUIRED_EXTRACTION_FIELDS_MISSING it holds missing (one entry per required field without value: scope HEADER or LINE, origin FIXED or CUSTOM, code and positionNumbers, the ascending positions that lack the value for a LINE field and null for a header field). For SENT_TO_ERP it holds externalId (the acknowledgement id the adapter returned, stored in the invoice externalId too) and messages (the non-error messages the ERP answered, when there are any). For SEND_FAILED it holds kind (TRANSPORT when a retry could help, REJECTED when the ERP refused the invoice or it cannot be sent, ENQUEUE when the send job could not be enqueued), httpStatus (when the failure has one), messages (the messages the ERP answered, each with messageType and message, when there are any) and error (name and message of the failure, never headers or credentials). For ARCHIVED it holds remotePath (where the archive stored the file). For ARCHIVE_FAILED it holds kind (CONFIGURATION when the legal entity archive configuration is incomplete or its credentials are rejected, TRANSPORT when a retry could help and the attempts ran out, DATA when the invoice lacks what its archive path needs (invoice date, supplier or legal entity external id) or its stored document file, ENQUEUE when the archive job could not be enqueued), code (the archive port error code, when the failure has one) and error (name and message of the failure, never credentials). For RULE_ACTION it is stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
   detail: Scalars['JSON']['output'];
-  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, or the second extraction step (step 2) could not run or finish, written by the extraction flow or by the step 2 job, which then moves the invoice to review (to the extension-failed state for step 2, or to in-review when the custom-field value store rejects what step 2 wrote). SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. TAX_UNMATCHED: a tax row read from the document (of a position or of the tax breakdown) matches no entry of the tax catalog; the invoice goes to review unless the legal entity sends invoices with unmatched taxes. TAX_AMBIGUOUS: a tax row matches several catalog entries, so the invoice always goes to review. TAX_AMOUNT_MISMATCH: the tax amount of a row differs from base x percentage beyond the rounding tolerance of the legal entity. TOTAL_AMOUNT_MISMATCH: a document-level sum (lines against the subtotal, or subtotal plus tax amounts against the total) differs beyond the total tolerance of the legal entity. LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED: the supplier printed the line amounts with the tax included, so the extraction converted them to net amounts before storing them; written by the extraction in the transaction that creates the invoice, one row per converted invoice. TAX_RATE_DEDUCED: the OCR read the tax breakdown as a single row with only the tax amount, so the extraction deduced the percentage (tax amount / subtotal) because it matches exactly one tax of the purchase catalog, completed the breakdown row and, when the lines were tax inclusive, the taxes of the lines; written by the extraction in the transaction that creates the invoice, one row per invoice. PDF_FORWARD_FAILED: the original document could not be forwarded to the mailboxes of a FORWARD_PDF rule action, written by the forwarder after the evaluation committed, so the RULE_ACTION row of that action still says it succeeded. EXTRACTION_STEP_TWO_REQUESTED: the first identification pass decided that step 2 is needed and paused the invoice in the extension-in-progress state; written by the identification pipeline in the transaction of that move, it holds what the pipeline needs to resume without repeating resolve or the identification rules. EXTRACTION_STEP_TWO_FIELDS_READ: one step 2 run finished and reconciled its answer with step 1, written by the step 2 job in the transaction that writes the new values, one row per run. REQUIRED_EXTRACTION_FIELDS_MISSING: a field the effective extraction profile declares required has no value on the invoice, so the identification pipeline sent the invoice to review before the business rules; written on every pass that finds one. SENT_TO_ERP: the send job got the acknowledgement of the ERP adapter, written by the send worker in the transaction that moves the invoice to the sent state. SEND_FAILED: the send could not be completed, written by the send worker when a rejection or the last failed attempt moves the invoice to the send-error state, or by the send producer when the job could not be enqueued. ARCHIVED: the archive port stored the invoice file in the archive of its legal entity, written by the archive worker in the transaction that moves the invoice to the archived state. ARCHIVE_FAILED: the archive could not be completed, written by the archive worker when a configuration failure or the last failed attempt ends the job, or by the archive producer when the job could not be enqueued; the invoice stays in the sent state and nothing is deleted. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
+  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, or the second extraction step (step 2) could not run or finish, written by the extraction flow or by the step 2 job, which then leaves the invoice in review (IN_REVIEW) holding the EXTENDING_FAILED issue when step 2 failed, including when the custom-field value store rejects what step 2 wrote, or the EXTRACTION_FAILED issue when a listener failed. SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. TAX_UNMATCHED: a tax row read from the document (of a position or of the tax breakdown) matches no entry of the tax catalog; the invoice goes to review unless the legal entity sends invoices with unmatched taxes. TAX_AMBIGUOUS: a tax row matches several catalog entries, so the invoice always goes to review. TAX_AMOUNT_MISMATCH: the tax amount of a row differs from base x percentage beyond the rounding tolerance of the legal entity. TOTAL_AMOUNT_MISMATCH: a document-level sum (lines against the subtotal, or subtotal plus tax amounts against the total) differs beyond the total tolerance of the legal entity. LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED: the supplier printed the line amounts with the tax included, so the extraction converted them to net amounts before storing them; written by the extraction in the transaction that creates the invoice, one row per converted invoice. TAX_RATE_DEDUCED: the OCR read the tax breakdown as a single row with only the tax amount, so the extraction deduced the percentage (tax amount / subtotal) because it matches exactly one tax of the purchase catalog, completed the breakdown row and, when the lines were tax inclusive, the taxes of the lines; written by the extraction in the transaction that creates the invoice, one row per invoice. PDF_FORWARD_FAILED: the original document could not be forwarded to the mailboxes of a FORWARD_PDF rule action, written by the forwarder after the evaluation committed, so the RULE_ACTION row of that action still says it succeeded. EXTRACTION_STEP_TWO_REQUESTED: the first identification pass decided that step 2 is needed and moved the invoice to the EXTENDING state; written by the identification pipeline in the transaction of that move, it records the data that led to the decision for the audit. The trace is read-only and never drives the flow. EXTRACTION_STEP_TWO_FIELDS_READ: one step 2 run finished and reconciled its answer with step 1, written by the step 2 job in the transaction that writes the new values, one row per run. REQUIRED_EXTRACTION_FIELDS_MISSING: a field the effective extraction profile declares required has no value on the invoice, so the processing step sets the REQUIRED_FIELDS_MISSING issue while the invoice is in PROCESSING; written on every pass that finds one. SENT_TO_ERP: the send job got the acknowledgement of the ERP adapter, written by the send worker in the transaction that moves the invoice to the SENT state. SEND_FAILED: the send could not be completed, written by the send worker when a rejection or the last failed attempt moves the invoice to ERROR with the SEND_ERP_ERROR issue, or by the send producer when the job could not be enqueued. ARCHIVED: the archive port stored the invoice file in the archive of its legal entity, written by the archive worker in the transaction that moves the invoice to the ARCHIVED state. ARCHIVE_FAILED: the archive could not be completed, written by the archive worker when a configuration failure or the last failed attempt ends the job, or by the archive producer when the job could not be enqueued; the invoice stays in SENT, holding the ARCHIVE_FAILED issue, and nothing is deleted. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
   eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
   /** Unique identifier for the trace row. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
@@ -2228,6 +2250,14 @@ export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
 
 /** Payload of the release-hold operation: the held invoice to release before its hold days pass. */
 export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput = {
+  id: Scalars['ID']['input'];
+};
+
+/**
+ * Payload of the reprocess operation: the invoice in review or in error to send through the flow
+ * again. The backend picks the transition (repeat step 2 or reprocess whole) from the issues.
+ */
+export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput = {
   id: Scalars['ID']['input'];
 };
 
@@ -4928,6 +4958,7 @@ export type Mutation = {
   businessPartnerPortalRecoverSupplierDocument: Scalars['Boolean']['output'];
   businessPartnerPortalRejectSupplierDocument: Scalars['Boolean']['output'];
   businessPartnerPortalReleaseHoldPurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  businessPartnerPortalReprocessPurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalSavePurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalTestArchiveConnectionLegalEntity: BusinessPartnerPortalTestArchiveConnectionResult;
   businessPartnerPortalTestMailboxConnectionLegalEntity: BusinessPartnerPortalTestMailboxConnectionResult;
@@ -5495,6 +5526,10 @@ export type MutationBusinessPartnerPortalRejectSupplierDocumentArgs = {
 
 export type MutationBusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderArgs = {
   payload: BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput;
+};
+
+export type MutationBusinessPartnerPortalReprocessPurchaseInvoiceHeaderArgs = {
+  payload: BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput;
 };
 
 export type MutationBusinessPartnerPortalSavePurchaseInvoiceHeaderArgs = {
@@ -19704,6 +19739,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   receivedDate?: string | null;
   dueDate?: string | null;
   stateId: string;
+  issues: Array<string>;
+  stepTwoDiscrepancies: any;
   subtotal: number;
   taxAmount: number;
   hasManualTaxAmounts: boolean;
@@ -19886,6 +19923,8 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
@@ -20059,6 +20098,8 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
@@ -20314,6 +20355,8 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
@@ -20486,6 +20529,8 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
@@ -20658,6 +20703,8 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
@@ -20829,6 +20876,527 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
+    subtotal: number;
+    taxAmount: number;
+    hasManualTaxAmounts: boolean;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode?: string | null;
+    paymentMethodLabel?: string | null;
+    paymentMethodId?: string | null;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    extractedData?: any | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    legalEntity?: {
+      __typename?: 'BusinessPartnerPortalLegalEntity';
+      id: string;
+      rowId: number;
+      code: string;
+      externalId?: string | null;
+      name: string;
+      legalName?: string | null;
+      tin: string;
+      registrationNumber?: string | null;
+      addressLine1?: string | null;
+      addressLine2?: string | null;
+      city?: string | null;
+      postalCode?: string | null;
+      mailboxAddress?: string | null;
+      isConfigurationComplete: boolean;
+      sendWithUnmatchedTaxes: boolean;
+      rowAmountTolerance: number;
+      totalAmountTolerance: number;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    fiscalPosition?: {
+      __typename?: 'FiscalPosition';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      description?: string | null;
+      isActive: boolean;
+    } | null;
+    state?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+      category?: {
+        __typename?: 'AutomationStateMachineCategory';
+        id: string;
+        code: string;
+        label: string;
+      } | null;
+    } | null;
+    paymentMethod?: {
+      __typename?: 'BusinessPartnerPortalPaymentMethod';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentMethodTypeEnum;
+      direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutationVariables = Exact<{
+  payload: BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput;
+}>;
+
+export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalReprocessPurchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    businessPartnerId?: string | null;
+    legalEntityId?: string | null;
+    fiscalPositionId?: string | null;
+    supplierLegalName?: string | null;
+    supplierTin?: string | null;
+    supplierAddressLine1?: string | null;
+    supplierAddressLine2?: string | null;
+    supplierCity?: string | null;
+    supplierPostalCode?: string | null;
+    supplierProvince?: string | null;
+    supplierCountryCode?: string | null;
+    legalEntityLegalName?: string | null;
+    legalEntityTin?: string | null;
+    invoiceDate?: string | null;
+    registrationDate?: string | null;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
+    subtotal: number;
+    taxAmount: number;
+    hasManualTaxAmounts: boolean;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode?: string | null;
+    paymentMethodLabel?: string | null;
+    paymentMethodId?: string | null;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    extractedData?: any | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    legalEntity?: {
+      __typename?: 'BusinessPartnerPortalLegalEntity';
+      id: string;
+      rowId: number;
+      code: string;
+      externalId?: string | null;
+      name: string;
+      legalName?: string | null;
+      tin: string;
+      registrationNumber?: string | null;
+      addressLine1?: string | null;
+      addressLine2?: string | null;
+      city?: string | null;
+      postalCode?: string | null;
+      mailboxAddress?: string | null;
+      isConfigurationComplete: boolean;
+      sendWithUnmatchedTaxes: boolean;
+      rowAmountTolerance: number;
+      totalAmountTolerance: number;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    fiscalPosition?: {
+      __typename?: 'FiscalPosition';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      description?: string | null;
+      isActive: boolean;
+    } | null;
+    state?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+      category?: {
+        __typename?: 'AutomationStateMachineCategory';
+        id: string;
+        code: string;
+        label: string;
+      } | null;
+    } | null;
+    paymentMethod?: {
+      __typename?: 'BusinessPartnerPortalPaymentMethod';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentMethodTypeEnum;
+      direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutationVariables = Exact<{
+  payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput;
+}>;
+
+export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalForceDuplicatePurchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    businessPartnerId?: string | null;
+    legalEntityId?: string | null;
+    fiscalPositionId?: string | null;
+    supplierLegalName?: string | null;
+    supplierTin?: string | null;
+    supplierAddressLine1?: string | null;
+    supplierAddressLine2?: string | null;
+    supplierCity?: string | null;
+    supplierPostalCode?: string | null;
+    supplierProvince?: string | null;
+    supplierCountryCode?: string | null;
+    legalEntityLegalName?: string | null;
+    legalEntityTin?: string | null;
+    invoiceDate?: string | null;
+    registrationDate?: string | null;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
+    subtotal: number;
+    taxAmount: number;
+    hasManualTaxAmounts: boolean;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode?: string | null;
+    paymentMethodLabel?: string | null;
+    paymentMethodId?: string | null;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    extractedData?: any | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    legalEntity?: {
+      __typename?: 'BusinessPartnerPortalLegalEntity';
+      id: string;
+      rowId: number;
+      code: string;
+      externalId?: string | null;
+      name: string;
+      legalName?: string | null;
+      tin: string;
+      registrationNumber?: string | null;
+      addressLine1?: string | null;
+      addressLine2?: string | null;
+      city?: string | null;
+      postalCode?: string | null;
+      mailboxAddress?: string | null;
+      isConfigurationComplete: boolean;
+      sendWithUnmatchedTaxes: boolean;
+      rowAmountTolerance: number;
+      totalAmountTolerance: number;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    fiscalPosition?: {
+      __typename?: 'FiscalPosition';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      description?: string | null;
+      isActive: boolean;
+    } | null;
+    state?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+      category?: {
+        __typename?: 'AutomationStateMachineCategory';
+        id: string;
+        code: string;
+        label: string;
+      } | null;
+    } | null;
+    paymentMethod?: {
+      __typename?: 'BusinessPartnerPortalPaymentMethod';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentMethodTypeEnum;
+      direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutationVariables = Exact<{
+  payload: BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput;
+}>;
+
+export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalReleaseHoldPurchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    businessPartnerId?: string | null;
+    legalEntityId?: string | null;
+    fiscalPositionId?: string | null;
+    supplierLegalName?: string | null;
+    supplierTin?: string | null;
+    supplierAddressLine1?: string | null;
+    supplierAddressLine2?: string | null;
+    supplierCity?: string | null;
+    supplierPostalCode?: string | null;
+    supplierProvince?: string | null;
+    supplierCountryCode?: string | null;
+    legalEntityLegalName?: string | null;
+    legalEntityTin?: string | null;
+    invoiceDate?: string | null;
+    registrationDate?: string | null;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
@@ -21062,6 +21630,8 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;

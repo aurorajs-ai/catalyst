@@ -4,6 +4,7 @@
  * BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE and
  * BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE and
  * BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE and
+ * BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE and
  * BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE against the global BullMQ connection, the same
  * way SapQueueModule does for SAP.
  *
@@ -29,6 +30,9 @@ import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
@@ -100,6 +104,19 @@ export function businessPartnerPortalExtractionStepTwoQueueOptions(
   };
 }
 
+export function businessPartnerPortalPurchaseInvoiceProcessingQueueOptions(): RegisterQueueOptions {
+  return {
+    name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
+    defaultJobOptions: {
+      // The claim moves the invoice out of EXTRACTED, so a retry would end without work: an invoice
+      // stuck in PROCESSING is the timeout sweep's, which makes it visible in ERROR.
+      attempts: 1,
+      removeOnComplete: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION,
+      removeOnFail: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION,
+    },
+  };
+}
+
 export function businessPartnerPortalPurchaseInvoiceSendQueueOptions(
   configService: ConfigService,
 ): RegisterQueueOptions {
@@ -107,7 +124,7 @@ export function businessPartnerPortalPurchaseInvoiceSendQueueOptions(
     name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
     defaultJobOptions: {
       // Only a transport failure is retried (the job fails at once on a rejection); the exhausted
-      // attempts send the invoice to SEND_ERROR.
+      // attempts send the invoice to ERROR with SEND_ERP_ERROR.
       attempts: configService.get<number>('BPP_PURCHASE_INVOICE_SEND_MAX_ATTEMPTS', 5),
       backoff: {
         type: 'exponential',
@@ -161,6 +178,7 @@ export function businessPartnerPortalPurchaseInvoiceArchiveQueueOptions(
       inject: [ConfigService],
       useFactory: businessPartnerPortalExtractionStepTwoQueueOptions,
     }),
+    BullModule.registerQueue(businessPartnerPortalPurchaseInvoiceProcessingQueueOptions()),
     BullModule.registerQueueAsync({
       name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
       imports: [ConfigModule],

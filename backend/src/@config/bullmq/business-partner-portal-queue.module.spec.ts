@@ -15,6 +15,9 @@ import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
@@ -25,6 +28,7 @@ import {
   businessPartnerPortalInvoiceHoldReleaseQueueOptions,
   businessPartnerPortalMailboxIngestionQueueOptions,
   businessPartnerPortalPurchaseInvoiceArchiveQueueOptions,
+  businessPartnerPortalPurchaseInvoiceProcessingQueueOptions,
   businessPartnerPortalPurchaseInvoiceSendQueueOptions,
 } from './business-partner-portal-queue.module.js';
 
@@ -178,6 +182,34 @@ describe('businessPartnerPortalExtractionStepTwoQueueOptions', () => {
     );
     expect(defaultJobOptions?.removeOnFail).toEqual(
       BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
+    );
+  });
+});
+
+describe('businessPartnerPortalPurchaseInvoiceProcessingQueueOptions', () => {
+  it('registers the processing queue under its own name', () => {
+    expect(businessPartnerPortalPurchaseInvoiceProcessingQueueOptions().name).toBe(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
+    );
+    expect(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE).toBe(
+      'business-partner-portal-purchase-invoice-processing',
+    );
+  });
+
+  it('runs a job once: a retry would find the invoice in PROCESSING, and the timeout sweep owns a stuck one', () => {
+    expect(
+      businessPartnerPortalPurchaseInvoiceProcessingQueueOptions().defaultJobOptions?.attempts,
+    ).toBe(1);
+  });
+
+  it('applies the retention declared for the queue registry', () => {
+    const { defaultJobOptions } = businessPartnerPortalPurchaseInvoiceProcessingQueueOptions();
+
+    expect(defaultJobOptions?.removeOnComplete).toEqual(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION,
+    );
+    expect(defaultJobOptions?.removeOnFail).toEqual(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION,
     );
   });
 });

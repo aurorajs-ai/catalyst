@@ -27,7 +27,7 @@ export interface BusinessPartnerPortalMissingRequiredExtractionField {
  * result does.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-029
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-047
  */
 export function businessPartnerPortalCheckRequiredExtractionFields(input: {
   profile: readonly BusinessPartnerPortalEffectiveExtractionField[];

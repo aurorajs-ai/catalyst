@@ -1,4 +1,5 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -12,13 +13,13 @@ import {
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { BusinessPartnerPortalInvoiceOcrExtraField } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-custom-field-entity-type.constant.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT,
   type BusinessPartnerPortalPurchaseInvoiceExtractedPayload,
 } from './business-partner-portal-purchase-invoice-extracted.event.js';
+import { BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService } from './business-partner-portal-purchase-invoice-extraction-routing.service.js';
 
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
@@ -37,9 +38,9 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * that are the key of an active HEADER custom field definition are saved first (the store opens its
  * own transaction), so the listeners and the rules evaluation of the identification find them; then
  * the "purchase invoice extracted" event is emitted and awaited (client extensions complete their fields in its
- * listeners), then the invoice moves `RECEIVED -> EXTRACTED`, the hand-over point to the
- * identification step, which runs right after. A doubtful document, or a listener that failed,
- * moves it on to `IN_REVIEW` instead and skips identification.
+ * listeners). A doubtful document, or a failed save or listener, moves the invoice from `RECEIVED`
+ * to `IN_REVIEW` with `DOUBTFUL_DOCUMENT` or `EXTRACTION_FAILED`. Otherwise it identifies, only for
+ * the step 2 profile, and moves to `EXTENDING` when step 2 is needed or to `EXTRACTED`.
  *
  * Every listener of the event is invoked and awaited with `Promise.allSettled`, not `emitAsync`
  * (which rejects at the FIRST failing listener while the others still run, so the flow would
@@ -51,7 +52,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * handled like a failing listener: traced, and the invoice goes to review. The values of the
  * POSITION definitions are not saved here: a line value is the extension's job (PRD F5).
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-015
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-044
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
@@ -63,7 +64,7 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
     private readonly eventEmitter: EventEmitter2,
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
-    private readonly identificationService: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+    private readonly routingService: BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService,
     @Inject(TOOLS_CUSTOM_FIELD_DEFINITION_READER)
     private readonly customFieldDefinitions: IToolsCustomFieldDefinitionReader,
     @Inject(TOOLS_CUSTOM_FIELD_VALUE_STORE)
@@ -108,26 +109,31 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
     }
 
     // The system moves the invoice: the mover runs the automatic mode, so no role is checked.
-    await this.stateMover.moveTo(invoiceId, STATE.EXTRACTED);
+    // Only a person can clear these two issues, so they are written in the move itself.
+    const issues = [
+      ...(isDoubtful ? [ISSUE.DOUBTFUL_DOCUMENT] : []),
+      ...(persistFailure || failures.length > 0 ? [ISSUE.EXTRACTION_FAILED] : []),
+    ];
 
-    if (isDoubtful || persistFailure || failures.length > 0) {
-      await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW);
+    if (issues.length > 0) {
+      await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW, undefined, undefined, {
+        invoiceChanges: { issues },
+      });
       return;
     }
 
-    // Hand-over to identification: only a clean EXTRACTED reaches it (@rule BR-BPP-PURCHASE-INVOICE-HEADER-015).
-    await this.identificationService.main(
+    // Identifies for the step 2 profile, decides step 2 and moves to EXTENDING or EXTRACTED.
+    await this.routingService.main({
       invoiceId,
-      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.IDENTIFICATION,
-    );
+      fromStateCode: STATE.RECEIVED,
+      origin: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.IDENTIFICATION,
+    });
   }
 
   /**
    * Saves, by key, the extracted values that belong to an ACTIVE header definition. Returns the
    * failure instead of throwing: the invoice is already committed, so the flow goes on and sends it
    * to review, as it does for a failing listener.
-   *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-015
    */
   private async persistHeaderValues(
     invoiceId: string,

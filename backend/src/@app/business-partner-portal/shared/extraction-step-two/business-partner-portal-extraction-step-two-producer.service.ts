@@ -1,5 +1,6 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 // Leaf path: the barrel would pull in services that reach this producer.
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -21,17 +22,16 @@ const errorOf = (error: unknown): { name: string; message: string } =>
     : { name: 'Error', message: String(error) };
 
 /**
- * Enqueues the step 2 job of an invoice that just entered `EXTENSION_IN_PROGRESS`. It is called by
+ * Enqueues the step 2 job of an invoice that just entered `EXTENDING`. It is called by
  * the state-entered service AFTER the transaction of the move committed, so the job can never see
  * the invoice before the move. The payload is the invoice id and nothing else: the job rebuilds
  * its context from persisted data on every attempt, so a reprocess works after a restart.
  *
  * A failed enqueue is not swallowed in a log line: the invoice would sit in a state with no manual
- * exit. It is traced and moved to `EXTENSION_FAILED`, which is visible and offers the reprocess.
+ * exit. It is traced and moved to `IN_REVIEW` with `EXTENDING_FAILED`, which is visible and offers the step 2 repeat.
  * The caller already committed, so this never throws.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoProducerService {
@@ -78,11 +78,14 @@ export class BusinessPartnerPortalExtractionStepTwoProducerService {
 
       await this.stateMover.moveTo(
         invoiceId,
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.EXTENSION_FAILED,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.IN_REVIEW,
+        undefined,
+        undefined,
+        { issueChanges: { add: [ISSUE.EXTENDING_FAILED] } },
       );
     } catch (error) {
       this.logger.error(
-        `Purchase invoice ${invoiceId} could not be moved to EXTENSION_FAILED after its step 2 job failed to enqueue: ${errorOf(error).message}`,
+        `Purchase invoice ${invoiceId} could not be moved to IN_REVIEW after its step 2 job failed to enqueue: ${errorOf(error).message}`,
       );
     }
   }

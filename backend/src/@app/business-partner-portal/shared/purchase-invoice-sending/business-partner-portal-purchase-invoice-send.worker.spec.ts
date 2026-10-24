@@ -150,16 +150,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendWorker', () => {
       expect(sender.send).toHaveBeenCalledWith(payload);
     });
 
-    it('moves the invoice to SENT_TO_SAP after the call, never before', async () => {
+    it('moves the invoice to SENT after the call, never before', async () => {
       await worker.process(job() as never);
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(
         'inv-1',
-        'SENT_TO_SAP',
+        'SENT',
         undefined,
         expect.any(Function),
       );
-      expect(sequence.indexOf('send')).toBeLessThan(sequence.indexOf('move:SENT_TO_SAP'));
+      expect(sequence.indexOf('send')).toBeLessThan(sequence.indexOf('move:SENT'));
     });
 
     it('writes the acknowledgement in externalId through an id-scoped update inside the transaction of the move', async () => {
@@ -187,10 +187,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendWorker', () => {
         txMeta,
       );
       // Both writes happen inside the move: they commit or roll back with it.
-      expect(sequence.indexOf('update-externalId')).toBeLessThan(
-        sequence.indexOf('move:SENT_TO_SAP'),
-      );
-      expect(sequence.indexOf('trace')).toBeLessThan(sequence.indexOf('move:SENT_TO_SAP'));
+      expect(sequence.indexOf('update-externalId')).toBeLessThan(sequence.indexOf('move:SENT'));
+      expect(sequence.indexOf('trace')).toBeLessThan(sequence.indexOf('move:SENT'));
     });
 
     it('keeps the non-error messages of the acknowledgement in the trace', async () => {
@@ -217,7 +215,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendWorker', () => {
         'businessPartnerPortal.purchaseInvoiceHeader.sentToErp',
       );
       expect(sequence.at(-1)).toBe('emit');
-      expect(sequence.indexOf('move:SENT_TO_SAP')).toBeLessThan(sequence.indexOf('emit'));
+      expect(sequence.indexOf('move:SENT')).toBeLessThan(sequence.indexOf('emit'));
     });
   });
 
@@ -289,14 +287,15 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendWorker', () => {
       expect(createTraceService.main).not.toHaveBeenCalled();
     });
 
-    it('moves the invoice to SEND_ERROR with the SEND_FAILED trace in the same transaction when the attempts are exhausted', async () => {
+    it('moves the invoice to ERROR adding SEND_ERP_ERROR with the SEND_FAILED trace in the same transaction when the attempts are exhausted', async () => {
       await worker.onWorkerFailed(lastAttempt(), transport({ httpStatus: 503 }));
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(
         'inv-1',
-        'SEND_ERROR',
+        'ERROR',
         undefined,
         expect.any(Function),
+        { issueChanges: { add: ['SEND_ERP_ERROR'] } },
       );
       expect(createTraceService.main).toHaveBeenCalledTimes(1);
       expect(createTraceService.main).toHaveBeenCalledWith(
@@ -317,7 +316,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendWorker', () => {
       );
     });
 
-    it('moves to SEND_ERROR at once on an unrecoverable failure, with kind, status and the messages of the target system', async () => {
+    it('moves to ERROR with SEND_ERP_ERROR at once on an unrecoverable failure, with kind, status and the messages of the target system', async () => {
       const failure = rejected({ httpStatus: 200 });
       sender.send.mockRejectedValue(failure);
       const thrown = await worker.process(job() as never).catch((error: unknown) => error);
@@ -326,9 +325,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendWorker', () => {
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(
         'inv-1',
-        'SEND_ERROR',
+        'ERROR',
         undefined,
         expect.any(Function),
+        { issueChanges: { add: ['SEND_ERP_ERROR'] } },
       );
       expect(createTraceService.main).toHaveBeenCalledWith(
         expect.objectContaining({

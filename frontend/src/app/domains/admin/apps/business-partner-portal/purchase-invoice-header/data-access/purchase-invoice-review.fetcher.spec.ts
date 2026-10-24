@@ -5,18 +5,22 @@ import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   findByIdQuery,
+  forceDuplicatePurchaseInvoiceHeaderMutation,
   previewPurchaseInvoiceHeaderQuery,
+  releaseHoldPurchaseInvoiceHeaderMutation,
+  reprocessPurchaseInvoiceHeaderMutation,
   savePurchaseInvoiceHeaderMutation,
-  transitionPurchaseInvoiceHeaderMutation,
 } from './purchase-invoice-header.graphql';
 import {
+  forceDuplicatePurchaseInvoice,
   previewPurchaseInvoiceReview,
   readPurchaseInvoiceForReview,
   readPurchaseTaxCatalog,
   readSupplierDocumentFileUrl,
   readSuppliersOfLegalEntity,
+  releaseHoldPurchaseInvoice,
+  reprocessPurchaseInvoice,
   savePurchaseInvoiceReview,
-  transitionPurchaseInvoice,
 } from './purchase-invoice-review.fetcher';
 
 /** Apollo is faked at the `Apollo` level: what is pinned is what reaches it. */
@@ -190,32 +194,52 @@ describe('purchase-invoice-review.fetcher', () => {
     });
   });
 
-  it('sends id and toStateId as the transition payload and returns the invoice', async () => {
-    const transitioned = { id: 'inv-1' };
-    mutate.mockReturnValue(
-      of({ data: { businessPartnerPortalTransitionPurchaseInvoiceHeader: transitioned } }),
-    );
+  describe.each([
+    {
+      name: 'reprocessPurchaseInvoice',
+      run: reprocessPurchaseInvoice,
+      mutation: reprocessPurchaseInvoiceHeaderMutation,
+      field: 'businessPartnerPortalReprocessPurchaseInvoiceHeader',
+    },
+    {
+      name: 'forceDuplicatePurchaseInvoice',
+      run: forceDuplicatePurchaseInvoice,
+      mutation: forceDuplicatePurchaseInvoiceHeaderMutation,
+      field: 'businessPartnerPortalForceDuplicatePurchaseInvoiceHeader',
+    },
+    {
+      name: 'releaseHoldPurchaseInvoice',
+      run: releaseHoldPurchaseInvoice,
+      mutation: releaseHoldPurchaseInvoiceHeaderMutation,
+      field: 'businessPartnerPortalReleaseHoldPurchaseInvoiceHeader',
+    },
+  ])('$name', ({ run, mutation, field }) => {
+    it('sends only the invoice id as the payload and returns the invoice', async () => {
+      const answered = { id: 'inv-1' };
+      mutate.mockReturnValue(of({ data: { [field]: answered } }));
 
-    const result = await firstValueFrom(
-      inContext(() => transitionPurchaseInvoice('inv-1', 's-extracted')),
-    );
+      const result = await firstValueFrom(inContext(() => run('inv-1')));
 
-    expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        mutation: transitionPurchaseInvoiceHeaderMutation,
-        variables: { payload: { id: 'inv-1', toStateId: 's-extracted' } },
-      }),
-    );
-    expect(result).toBe(transitioned);
+      expect(mutate).toHaveBeenCalledWith(
+        expect.objectContaining({ mutation, variables: { payload: { id: 'inv-1' } } }),
+      );
+      expect(result).toBe(answered);
+    });
+
+    it('fails when the operation answers no invoice', async () => {
+      mutate.mockReturnValue(of({ data: { [field]: null } }));
+
+      await expect(firstValueFrom(inContext(() => run('inv-1')))).rejects.toThrow();
+    });
   });
 
-  it('fails when the transition answers no invoice', async () => {
-    mutate.mockReturnValue(
-      of({ data: { businessPartnerPortalTransitionPurchaseInvoiceHeader: null } }),
-    );
-
-    await expect(
-      firstValueFrom(inContext(() => transitionPurchaseInvoice('inv-1', 's-extracted'))),
-    ).rejects.toThrow();
+  it('uses three different mutations, one per flow action', () => {
+    expect(
+      new Set([
+        reprocessPurchaseInvoiceHeaderMutation,
+        forceDuplicatePurchaseInvoiceHeaderMutation,
+        releaseHoldPurchaseInvoiceHeaderMutation,
+      ]).size,
+    ).toBe(3);
   });
 });

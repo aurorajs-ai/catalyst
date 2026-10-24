@@ -132,14 +132,15 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
       queue.add.mockRejectedValue(new Error('redis down'));
     });
 
-    it('moves the invoice to SEND_ERROR and writes a SEND_FAILED trace of kind ENQUEUE in the same transaction', async () => {
+    it('moves the invoice to ERROR adding SEND_ERP_ERROR and writes a SEND_FAILED trace of kind ENQUEUE in the same transaction', async () => {
       await service.enqueue('inv-1');
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(
         'inv-1',
-        'SEND_ERROR',
+        'ERROR',
         undefined,
         expect.any(Function),
+        { issueChanges: { add: ['SEND_ERP_ERROR'] } },
       );
       expect(createTraceService.main).toHaveBeenCalledTimes(1);
       expect(createTraceService.main).toHaveBeenCalledWith(
@@ -161,9 +162,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(
         'inv-1',
-        'SEND_ERROR',
+        'ERROR',
         undefined,
         expect.any(Function),
+        { issueChanges: { add: ['SEND_ERP_ERROR'] } },
       );
       expect(queue.add).not.toHaveBeenCalled();
     });

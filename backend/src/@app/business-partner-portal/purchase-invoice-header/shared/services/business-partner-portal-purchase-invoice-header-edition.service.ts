@@ -6,7 +6,6 @@ import type {
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
 import {
   BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
@@ -23,9 +22,6 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from '../../application/custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 import { businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable } from '../functions/business-partner-portal-assert-purchase-invoice-header-is-editable.function.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from './business-partner-portal-purchase-invoice-header-payment-method.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from './business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from './business-partner-portal-purchase-invoice-header-state-mover.service.js';
 
 /** `currentAccount` is the user of a manual assignment, recorded in its copy trace line. */
 export type BusinessPartnerPortalPurchaseInvoiceHeaderEditionMeta = HandlerMeta & {
@@ -38,24 +34,22 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderEditionPayload = Omit<
   'customFieldValues'
 >;
 
-/** What `prepare` decided, to be persisted in the caller's transaction and acted on after commit. */
+/** What `prepare` decided, to be persisted in the caller's transaction. */
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition {
   delta: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput;
   traces: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyTrace[];
-  isSupplierAssigned: boolean;
-  wasBlockedWithoutSupplier: boolean;
 }
 
 /**
  * The edition of one purchase invoice header shared by update-by-id and the review save: the lock,
  * the OUTGOING payment-method check, the delta, the master-data copy, the persistence of the row
- * with its copy traces and custom-field values in the caller's transaction, and what follows the
- * commit (the release of a blocked invoice, or the rules evaluation alone). The callers differ in
- * everything around it; they must not differ here.
+ * with its copy traces and custom-field values in the caller's transaction, and the re-read after the
+ * commit. A save only saves: it changes neither the state nor the issues and evaluates no rules
+ * table; reprocessing is the manual transition. The callers differ in everything around it; they
+ * must not differ here.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-057
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
@@ -66,12 +60,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
     private readonly paymentMethodService: BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     private readonly masterDataCopyService: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
-    private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
-    private readonly identificationService: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
-    private readonly rulesEvaluationService: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
   ) {}
 
-  /** Reads the invoice with the category of its state and rejects a sent or archived one (409). */
+  /** Reads the invoice with the category of its state and rejects one outside review and error (409). */
   async loadEditable(
     id: string,
     constraint?: QueryStatement,
@@ -93,7 +84,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
       );
     }
 
-    // An invoice sent to SAP or archived is no longer editable.
+    // Only an invoice in review or in error is editable.
     businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable(invoice);
 
     return invoice;
@@ -179,16 +170,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
       traces: [supplierCopy?.trace, legalEntityCopy?.trace].filter(
         (trace): trace is BusinessPartnerPortalPurchaseInvoiceMasterDataCopyTrace => !!trace,
       ),
-      isSupplierAssigned: !!supplierId,
-      wasBlockedWithoutSupplier:
-        invoice.state?.code ===
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.BLOCKED_WITHOUT_SUPPLIER,
     };
   }
 
   /**
    * Writes the row, the copy trace lines and the header custom-field values inside the caller's
-   * transaction, so the rules evaluation after the commit sees the values this edition wrote.
+   * transaction, so they commit or roll back as one unit.
    */
   async persist(
     prepared: BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition,
@@ -220,14 +207,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
     });
   }
 
-  /**
-   * What follows the commit. The saved invoice is read before any rule can delete it: it is what a
-   * deleting rule leaves to return. A supplier is what a blocked invoice was waiting for: it
-   * re-enters the flow through the automatic edge, which skips the role check of the manual
-   * transition (owner decision), and the identification includes both rules evaluations, so that
-   * path does not run them a second time. Every other save sends the invoice back to the engine
-   * alone: the supplier-identification table first, then the business table.
-   */
+  /** What follows the commit: the saved invoice as stored, nothing else. */
   async afterCommit(
     prepared: BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition,
     {
@@ -237,32 +217,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
       constraint?: QueryStatement;
       handlerMeta?: BusinessPartnerPortalPurchaseInvoiceHeaderEditionMeta;
     },
-  ): Promise<{ isDeleted: boolean; invoice: BusinessPartnerPortalPurchaseInvoiceHeader }> {
-    const invoiceId = prepared.delta.id;
-    const saved = await this.findByIdService.main(invoiceId, constraint, handlerMeta);
-    let isDeleted: boolean;
-
-    if (prepared.isSupplierAssigned && prepared.wasBlockedWithoutSupplier) {
-      await this.stateMover.moveTo(
-        invoiceId,
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.EXTRACTED,
-      );
-      ({ isDeleted } = await this.identificationService.main(
-        invoiceId,
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.RE_IDENTIFICATION,
-        handlerMeta?.currentAccount,
-      ));
-    } else {
-      // Same order as the pipeline: identification first, so the business rules see its supplier.
-      await this.rulesEvaluationService.identifySupplier({ invoiceId, handlerMeta });
-      ({ isDeleted } = await this.rulesEvaluationService.main({ invoiceId, handlerMeta }));
-    }
-
-    if (isDeleted) return { isDeleted, invoice: saved };
-
-    return {
-      isDeleted,
-      invoice: await this.findByIdService.main(invoiceId, constraint, handlerMeta),
-    };
+  ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
+    return await this.findByIdService.main(prepared.delta.id, constraint, handlerMeta);
   }
 }

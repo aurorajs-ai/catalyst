@@ -103,10 +103,12 @@ describe('BusinessPartnerPortalExtractionStepTwoProducerService', () => {
       );
     });
 
-    it('moves the invoice to EXTENSION_FAILED, so the stuck invoice is visible and can be reprocessed', async () => {
+    it('moves the invoice to IN_REVIEW adding EXTENDING_FAILED, so the stuck invoice is visible and can repeat step 2', async () => {
       await service.enqueue('inv-1');
 
-      expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'EXTENSION_FAILED');
+      expect(stateMover.moveTo).toHaveBeenCalledWith('inv-1', 'IN_REVIEW', undefined, undefined, {
+        issueChanges: { add: ['EXTENDING_FAILED'] },
+      });
     });
 
     it('traces before it moves', async () => {

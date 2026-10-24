@@ -33,7 +33,7 @@ El PRD cubre la totalidad del alcance funcional del proyecto principal, organiza
 - **Sociedades:** tabla de configuración (no tenant ni sincronización): CIF, código de sociedad en SAP, país, buzón de correo de recepción, SFTP de archivado, contactos y suscripción a avisos. Una única instalación para todo el holding; sin aislamiento de datos entre sociedades.
 - **Motor de reglas:** acumulativo con orden de ejecución configurable. Tras una corrección manual la factura se re-evalúa y las acciones se re-ejecutan (incluido el reenvío por correo).
 - **Configuración de reglas:** el equipo deja configuradas las reglas genéricas (validación proveedor–sociedad y las plantillas de equivalencia de CIF, reparto por código y retención). Las reglas concretas por proveedor las configura IAG7 desde los módulos de gestión tras una sesión de formación incluida en la partida de UAT.
-- **Máquina de estados:** configurable (estados y transiciones en tablas) sobre un conjunto fijo de categorías de sistema. El estado «Pendiente de aprobación» existe como reservado y no se activa en esta fase.
+- **Máquina de estados:** configurable (estados y transiciones en tablas) sobre un conjunto fijo de categorías de sistema. La configuración inicial tiene diez estados; el estado dice dónde está la factura y una lista de motivos («issues») dice por qué está ahí (sección 3).
 - **Impuestos multi-país:** catálogo configurable de impuestos por país (IVA, retenciones, otros) y tipos de operación. Las facturas pueden venir en otras monedas: se representa la moneda leída, sin conversión de divisas.
 - **Despliegue:** Coolify con contenedores en una máquina virtual del tenant Azure del cliente, ejecutado por nuestro equipo, con consideraciones de cumplimiento (Esquema Nacional de Seguridad). No incluye certificación ENS formal.
 - **Equipo:** 1 perfil senior + 1 perfil junior trabajando con Claude Code (Opus); las horas de calibración ya lo incorporan.
@@ -88,12 +88,12 @@ El código de agencia (también llamado código de reparto) es otro dato especí
 
 **Paso de extensión asíncrono.** El núcleo ofrece un punto de extensión genérico; la extensión de IAG7 es su único uso en esta fase.
 
-- Al terminar la extracción estándar, el núcleo pregunta a cada extensión registrada si la factura necesita su trabajo, mirando solo el resultado del OCR. Si ninguna lo necesita, la factura pasa directamente a «Extraída», sin estado intermedio ni llamada al modelo.
-- Si alguna lo necesita, la factura pasa a «Extensión en curso» y la extensión se ejecuta en un trabajo de cola. La identificación y el motor de reglas esperan a que termine, porque las reglas pueden depender de los datos que rellena (por ejemplo, el código de agencia).
+- Al terminar la extracción estándar, con la factura en «Recibida», se identifica el proveedor solo para elegir el perfil de extracción del paso 2 (esa identificación no pone motivos ni mueve la factura) y se decide si hace falta el paso 2: el perfil del proveedor tiene algún campo, o un campo leído tiene una confianza menor que el umbral configurable. Si no hace falta, la factura pasa directamente a «Extraída», sin estado intermedio ni llamada al modelo.
+- Si hace falta, la factura pasa a «Extendiendo» y el paso 2 se ejecuta en un trabajo de cola. Los controles y el motor de reglas esperan a que termine, porque las reglas pueden depender de los datos que rellena (por ejemplo, el código de agencia).
 - Si el modelo no está disponible, el trabajo se reintenta varias veces con una espera creciente entre intentos. Que el modelo responda sin el dato no es un fallo: la factura sigue sin él.
-- Si el trabajo termina, la factura pasa a «Extraída» y sigue el flujo normal.
-- Si se agotan los intentos, el fallo queda en la trazabilidad (F14) y la factura pasa a «Extensión fallida», un estado de revisión que avisa a los contactos suscritos de la sociedad (F13).
-- Desde «Extensión fallida» hay dos salidas excluyentes: reprocesar, que devuelve la factura a «Extensión en curso» y repite solo el paso del modelo (no el OCR); o completar los datos a mano y guardar, que re-evalúa la factura y sigue su camino.
+- Si el trabajo termina, la factura pasa a «Extraída». Guarda en la factura la lista de campos cuyo valor leído por el modelo difiere del del OCR (discrepancias); no mueve la factura por sí misma: el cliente decide con reglas del motor (F8) qué implica cada discrepancia, y una discrepancia que ninguna regla usa se ignora.
+- Si se agotan los intentos, el fallo queda en la trazabilidad (F14) y la factura pasa a «En revisión» con el motivo «paso 2 fallido», que avisa a los contactos suscritos de la sociedad (F13).
+- Con el paso 2 fallido hay dos salidas: reprocesar, que devuelve la factura a «Extendiendo» y repite solo el paso del modelo (no el OCR); o completar los datos a mano y reprocesar, que la envía a «Extraída» sin llamar al modelo.
 - La extensión solo rellena los datos que siguen vacíos y nunca sobrescribe un valor existente: ni el que trajo el OCR con confianza suficiente, ni el que corrigió una persona.
 
 #### F6. Modelo de factura: líneas, impuestos y catálogos
@@ -108,11 +108,12 @@ La factura se modela como cabecera, líneas y desglose de impuestos, apoyada en 
 
 #### F7. Identificación de proveedor y sociedad, y control de duplicados
 
-Pasos programáticos que se ejecutan tras la extracción y antes del motor de reglas.
+Pasos programáticos que se ejecutan en el procesamiento de la factura (estado «Procesando») y antes del motor de reglas. Cada control es dueño de sus motivos: los pone cuando encuentra el problema y los quita cuando ya no lo encuentra, de modo que reprocesar limpia lo que una persona ya corrigió.
 
-- Identificación de proveedor por CIF/NIF contra el maestro sincronizado desde SAP. Si no existe, la factura pasa al estado «Bloqueada — sin proveedor» para revisión; se puede asignar manualmente o esperar a la sincronización.
-- Identificación de la sociedad receptora por el CIF del cliente que figura en la factura contra la tabla de sociedades.
-- Control de duplicados por NIF del proveedor + número de factura: si coincide, la factura pasa a «Duplicada», se avisa a los contactos suscritos y un usuario puede forzar su continuación.
+- Identificación de proveedor por CIF/NIF contra el maestro sincronizado desde SAP. Si no existe, la factura queda «En revisión» con el motivo «sin proveedor»; se puede asignar manualmente o esperar a la sincronización, cuya alta del proveedor libera automáticamente las facturas que lo esperan. Si un proveedor sube la factura por el portal y el CIF leído no coincide con el suyo, no se le asigna: se busca el CIF leído entre los proveedores (uno solo lo asigna; ninguno deja el motivo «CIF distinto del proveedor»; varios añaden «varios proveedores»).
+- Identificación de la sociedad receptora por el CIF del cliente que figura en la factura contra la tabla de sociedades; si no casa, motivo «CIF de cliente sin sociedad».
+- Comprobación de los campos obligatorios del perfil de extracción y validación de impuestos (motivos «faltan campos obligatorios» y «error de impuestos»).
+- Control de duplicados por NIF del proveedor + número de factura: si coincide, la factura queda «En revisión» con el motivo «duplicada» y se avisa a los contactos suscritos. La persona elige entre reprocesar (tras corregir el número o el proveedor) y «Aceptar duplicada», que fuerza su continuación.
 
 #### F8. Motor de reglas genérico
 
@@ -120,9 +121,11 @@ Evalúa cada factura contra un conjunto de reglas configurables y ejecuta todas 
 
 - Elementos a comparar: campos de la factura, campos del proveedor, existencia o no del proveedor, y pertenencia del proveedor a la sociedad de la factura.
 - Operadores: existe / no existe / igual / distinto.
-- Acciones: reenviar el PDF a uno o varios buzones, borrar, aprobar, pasar a un estado configurado, asociar a proveedor (equivalencias de CIF, p. ej. CIF extranjero → proveedor español), retener N días (configurable por proveedor).
+- Acciones: reenviar el PDF a uno o varios buzones, borrar, aprobar, enviar a revisión, asociar a proveedor (equivalencias de CIF, p. ej. CIF extranjero → proveedor español), retener N días (configurable por proveedor).
 - Orden de ejecución: prioridad numérica por regla; la asociación a proveedor se ejecuta antes que las reglas que dependen del proveedor.
-- Re-evaluación: tras una corrección manual la factura vuelve al motor y las acciones se re-ejecutan. Cada ejecución queda en el registro de trazabilidad (F14).
+- Posición en el flujo: la tabla de reglas de negocio se evalúa la última, en el procesamiento, y solo si la factura no tiene ningún motivo de revisión; así ninguna regla puede aprobar o retener un duplicado, una factura con error de impuestos o sin proveedor. Que toda factura sin problemas se apruebe es una regla final sin condiciones, configurada por el equipo.
+- Discrepancias del paso 2: cada campo extraíble tiene un campo del motor que indica si el paso 2 lo leyó distinto del OCR, para que el cliente decida (revisar, retener o ignorar) por campo.
+- Re-evaluación: tras una corrección manual y «Reprocesar» la factura vuelve a procesarse, la tabla se evalúa de nuevo y las acciones se re-ejecutan (incluido el reenvío por correo). Guardar no evalúa el motor. Cada ejecución queda en el registro de trazabilidad (F14).
 - Ejemplos: reenviar a 1@ y 2@contoso.com si «operador» = 1; reenviar a 2@ y 3@ si no existe «registro cod»; reenviar a 4@ y 5@ si «operador» ≠ 5; si CIF = X asociar al proveedor Y; retener 7 días las facturas del proveedor Z.
 
 #### F9. Máquina de estados configurable
@@ -132,20 +135,19 @@ El ciclo de vida de la factura se define en tablas, no en código, para que el c
 - Categorías de sistema: entrada, revisión, espera, listo_envío, enviado, error, archivado.
 - Estados: nombre, categoría, color, inicial. Transiciones: origen → destino, automática o manual, rol autorizado.
 - Conjunto mínimo no eliminable: un estado de entrada, uno de listo_envío, enviado, error y archivado.
-- El estado «Pendiente de aprobación» (categoría espera) se crea como reservado y define el punto de gate previo al envío a SAP; nada lo activa hasta el evolutivo de aprobación.
-- La acción del motor «pasar a estado X» y la vista de listado se alimentan de esta misma configuración.
+- La vista de listado se alimenta de esta misma configuración. El motor de reglas no mueve libremente la factura entre estados: sus acciones de estado son revisar, retener y aprobar, y solo actúan desde el procesamiento.
 - La sección 3 describe el flujo y muestra el diagrama de estados propuesto.
 
 #### F10. Pantalla de detalle y edición de factura
 
 Permite revisar y corregir una factura leída incorrectamente: cabecera, líneas, impuestos y proveedor, con el documento original al lado. Es la herramienta de la revisión humana.
 
-- Modo lectura y modo edición. Tras el envío a SAP la factura queda bloqueada en solo lectura.
+- Modo lectura y modo edición. Solo se edita una factura «En revisión» o en «Error»; en cualquier otro estado, incluido tras el envío a SAP, la pantalla es de solo lectura.
 - Cabecera editable: proveedor (selector, filtrado o priorizado por sociedad), número de documento, fecha de registro, fecha de factura, vencimiento, forma de pago, tipo de operación, notas. «Datos de facturación» del proveedor en solo lectura desde el maestro.
 - Líneas: grid editable (añadir, modificar, borrar) con descripción, cantidad, precio, importe, localizador e impuestos por línea mediante selector múltiple alimentado por el catálogo (IVA nacional, retenciones, otros; flag IVA no deducible).
 - Totales: subtotal, tabla de impuestos (base imponible y cuota por tipo) y total, recalculados en vivo con las validaciones aritméticas.
 - Visor del PDF/imagen con miniaturas y paginación junto al formulario.
-- Al guardar, la factura se re-evalúa en el motor de reglas. Los conceptos de pago del ERP (registrar pago, vencimientos, cuotas) no forman parte del alcance; la forma de pago sí.
+- Guardar solo guarda: no cambia el estado ni los motivos de la factura y no evalúa el motor de reglas. La pantalla muestra los motivos de la factura y ofrece, según el caso, «Reprocesar» (la factura vuelve a pasar por el flujo; el sistema elige si repite el paso 2), «Aceptar duplicada» y «Liberar retención». Los conceptos de pago del ERP (registrar pago, vencimientos, cuotas) no forman parte del alcance; la forma de pago sí.
 
 #### F11. Sincronización de proveedores desde SAP
 
@@ -158,12 +160,12 @@ Mantiene actualizado el maestro de proveedores del portal desde SAP mediante con
 
 #### F12. Envío de facturas a SAP (API BTP)
 
-Paso final del flujo: cuando una factura alcanza el estado de listo para envío, un conector la envía a SAP a través de la API de BTP y registra el resultado.
+Paso final del flujo: cuando una factura alcanza el estado «Aprobada» (categoría listo_envío), un conector la envía a SAP a través de la API de BTP y registra el resultado.
 
 - Spike de descubrimiento: sesión acotada para identificar la API disponible (OData u otra), la entidad destino, el formato de acuse y la autenticación. El resultado fija el diseño del conector.
 - Payload: cabecera, líneas e impuestos de la factura corregida. Para proveedores extranjeros con equivalencia de CIF, la factura se envía consolidada bajo el proveedor español asociado.
 - Acuse: el identificador devuelto por SAP se guarda en la factura y en la trazabilidad.
-- Errores: la factura pasa a «Error de envío» con el detalle; reintento manual o automático encolado. La confirmación de envío emite el evento que dispara el archivado.
+- Errores: la factura pasa a «Error» con el motivo «error de envío a SAP» y el detalle en la trazabilidad; el reintento es reprocesar la factura entera, de modo que los controles se ejecutan otra vez antes de volver a «Aprobada». La confirmación de envío emite el evento que dispara el archivado.
 
 #### F13. Configuración de sociedades, contactos y avisos
 
@@ -196,27 +198,44 @@ Despliegue en una máquina virtual del tenant Azure del cliente con Coolify y co
 
 ## 3. Flujo de proceso y máquina de estados
 
-El flujo de una factura es: ingesta (correo o manual) → clasificación y extracción IA → extensión del cliente (localizador y código de agencia, solo si falta algún dato) → identificación de proveedor y sociedad → control de duplicados → motor de reglas → estados de espera o revisión → listo para envío → envío a SAP → archivado. La máquina de estados gobierna ese recorrido; la siguiente figura muestra la configuración inicial propuesta, con los estados agrupados por categoría de sistema.
+El flujo de una factura es: ingesta (correo o manual) → clasificación y extracción IA → identificación para elegir el perfil y, solo si hace falta, extensión del cliente (localizador y código de agencia) → procesamiento: identificación de proveedor y sociedad, campos obligatorios, duplicados e impuestos → motor de reglas, que solo se evalúa si la factura no tiene ningún motivo de revisión → aprobada, retenida o en revisión → envío a SAP → archivado. La máquina de estados gobierna ese recorrido.
 
-![Figura 1. Máquina de estados propuesta (configuración inicial). Las transiciones discontinuas son manuales o de reintento; el estado «Pendiente de aprobación» es el reservado para el evolutivo.](maquina_estados_IAG7.png)
-
-*Figura 1. Máquina de estados propuesta (configuración inicial). Las transiciones discontinuas son manuales o de reintento; el estado «Pendiente de aprobación» es el reservado para el evolutivo.*
+**Estado y motivos.** El estado dice dónde está la factura; una lista de motivos («issues») dice por qué está ahí. Un motivo es siempre una razón, nunca una fase, y pertenece a un solo estado. Cada control pone y quita los suyos cada vez que se ejecuta. Solo el procesamiento mueve la factura según el resultado de los controles: con algún motivo va a «En revisión» sin pasar por el motor de reglas; sin motivos se evalúa el motor, que es lo último que se ejecuta.
 
 | Estado | Categoría | Cómo se entra | Cómo se sale |
 | --- | --- | --- | --- |
-| Recibida | entrada | Ingesta por correo o manual | Extracción IA completada |
-| Extensión en curso | entrada | Extracción completada y la extensión del cliente necesita completar datos; o reprocesar desde Extensión fallida | Extensión terminada → Extraída; intentos agotados → Extensión fallida |
-| Extraída | entrada | Extracción y validación, o extensión terminada | Automático según identificación, duplicados y reglas |
-| Extensión fallida | revisión | El modelo de la extensión no respondió tras todos los reintentos | Reprocesar → Extensión en curso; o corrección manual → vuelve a Extraída y se re-evalúa |
-| En revisión | revisión | Validación aritmética fallida, impuesto ambiguo, proveedor no asignado a la sociedad, falta el código de agencia de un proveedor que lo exige | Corrección manual → vuelve a Extraída y se re-evalúa |
-| Bloqueada — sin proveedor | revisión | CIF sin proveedor en el maestro | Asignación manual o sincronización SAP → Extraída |
-| Duplicada | revisión | NIF + nº de factura ya existentes | Forzar → Extraída |
-| Retenida | espera | Regla de retención (N días por proveedor) | Vence el plazo o liberación manual → Lista para envío |
-| Lista para envío | listo_envío | Reglas ejecutadas sin bloqueos | Conector SAP |
-| Pendiente de aprobación | espera (reservado) | Gate previo al envío — inactivo en esta fase | Evolutivo de aprobación |
-| Enviada a SAP | enviado | Acuse de SAP recibido | Hook de archivado |
-| Error de envío | error | Fallo del conector | Reintento → Lista para envío |
+| Recibida | entrada | Ingesta por correo o manual (estado inicial) | Extracción IA completada → Extendiendo (hace falta el paso 2) o Extraída; documento dudoso o fallo al guardar → En revisión; atascada → Error |
+| Extendiendo | entrada | Desde Recibida cuando el perfil pide el paso 2; o reprocesar | Paso 2 terminado → Extraída; intentos agotados → En revisión (paso 2 fallido); atascada → Error |
+| Extraída | entrada | Extracción sin paso 2, paso 2 terminado, reprocesar o corrección manual | Un trabajo de procesamiento la toma → Procesando; si el trabajo se pierde, el barrido horario lo vuelve a encolar |
+| Procesando | entrada | Toma atómica desde Extraída | Con algún motivo → En revisión; sin motivos, el motor de reglas → En revisión (regla «Revisar»), Bloqueada (regla «Retener») o Aprobada (regla «Aprobar»); si ninguna regla la mueve, atascada → Error |
+| En revisión | revisión (editable) | Procesamiento con motivos, regla «Revisar», documento dudoso, fallo de extracción o paso 2 fallido | Reprocesar → Extendiendo (paso 2 fallido o paso 2 necesario) o Extraída; Aceptar duplicada → Extraída; el alta del proveedor en SAP libera las que esperan proveedor → Extendiendo o Extraída |
+| Bloqueada | espera | Regla de retención (N días por proveedor); solo admite el motivo «retenida» | Vence el plazo o Liberar retención → Aprobada |
+| Aprobada | listo_envío | Regla «Aprobar» o fin de la retención | Conector SAP: acuse → Enviada; fallo → Error |
+| Enviada | enviado | Acuse de SAP recibido | Hook de archivado → Archivada |
 | Archivada | archivado | Archivado en SFTP confirmado | Estado final |
+| Error (editable) | error | Fallo del envío a SAP o factura atascada en un estado de entrada (plazo en minutos configurable, 60 por defecto) | Reprocesar → Extendiendo o Extraída |
+
+Los 15 motivos, por estado:
+
+| Estado | Motivo | Significado |
+| --- | --- | --- |
+| En revisión | Sin proveedor | El CIF no casa con ningún proveedor del maestro o falta |
+| En revisión | Varios proveedores | El CIF casa con más de un proveedor |
+| En revisión | CIF distinto del proveedor | El proveedor que subió la factura por el portal tiene otro CIF que el leído |
+| En revisión | CIF de cliente sin sociedad | El CIF del cliente no casa con ninguna sociedad o falta |
+| En revisión | Faltan campos obligatorios | Falta un campo obligatorio del perfil de extracción |
+| En revisión | Error de impuestos | Impuesto sin casar, ambiguo o importes que no cuadran |
+| En revisión | Duplicada | NIF del proveedor + número de factura ya existentes |
+| En revisión | Revisión por regla | La regla «Revisar» envió la factura a revisión |
+| En revisión | Documento dudoso | La clasificación dudó de que fuera una factura |
+| En revisión | Extracción fallida | Falló el guardado de los campos personalizados o un manejador de la extracción |
+| En revisión | Paso 2 fallido | El modelo del paso 2 agotó sus intentos o rechazó la escritura |
+| Bloqueada | Retenida | La regla «Retener» la mantiene N días |
+| Enviada | Archivado fallido | El archivado en SFTP falló; la factura sigue «Enviada» y el archivado se reintenta tras una prueba de conexión correcta |
+| Error | Plazo agotado | El barrido horario la encontró atascada |
+| Error | Error de envío a SAP | El conector rechazó el envío o agotó los intentos |
+
+Los tres motivos que fija un suceso único que el sistema no puede volver a comprobar (documento dudoso, extracción fallida y paso 2 fallido) solo los quita una persona al reprocesar.
 
 ## 4. Organización por fases
 
@@ -305,7 +324,7 @@ Las piezas CRUD (bucket A) se clasifican en seis niveles. El número de campos f
 | Módulo Tipos de operación | A · T1 | Junior | 4 h |
 | Módulo Estados y Transiciones (configuración de la máquina) | A · T3 | Junior | 16 h |
 | Módulo Buzones / Códigos de destino | A · T1 | Junior | 4 h |
-| Motor de reglas — evaluación con orden y acciones (reenviar, borrar, aprobar, estado, asociar proveedor) | C | Senior | 40 h |
+| Motor de reglas — evaluación con orden y acciones (reenviar, borrar, aprobar, revisar, retener, asociar proveedor) | C | Senior | 40 h |
 | Condición de motor «proveedor pertenece a la sociedad de la factura» | C | Senior | 4 h |
 | Acción de retención temporal — job diferido, liberación automática y manual | C | Senior | 16 h |
 | Máquina de estados configurable — lógica por categorías, transiciones, gate reservado | C | Senior | 24 h |
@@ -379,8 +398,8 @@ Distribución del esfuerzo total entre los dos perfiles, incluyendo desarrollo, 
 
 El flujo de aprobación de facturas previo al envío a SAP no forma parte de este alcance, pero el diseño lo deja preparado para incorporarlo sin rehacer nada:
 
-- El estado «Pendiente de aprobación» (categoría espera) existe en la configuración inicial de la máquina de estados y define el punto de gate entre «Lista para envío» y el conector SAP. En esta fase ninguna transición lo activa.
-- El motor de reglas ya dispone de la acción «aprobar» y de «pasar a estado X», por lo que las políticas de qué facturas requieren aprobación podrán expresarse como reglas.
+- La máquina de estados es configurable: el evolutivo puede añadir un estado de la categoría espera como punto de gate entre el motor de reglas y «Aprobada». La configuración inicial de esta fase no lo declara.
+- El motor de reglas dispone de las acciones «aprobar», «retener» y «revisar», por lo que las políticas de qué facturas requieren aprobación podrán expresarse como reglas.
 - El registro de trazabilidad recoge quién cambia cada estado y cuándo; la aprobación se apoyará en ese mismo registro.
 - Los contactos por sociedad y el catálogo de avisos permitirán notificar a los aprobadores sin nueva infraestructura de correo.
 - La pantalla de detalle será la misma que usará el aprobador para revisar la factura antes de validarla.

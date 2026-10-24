@@ -220,6 +220,20 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   isDuplicateForced: boolean;
 
   @ApiProperty({
+    type: Array,
+    description:
+      'Reasons why the invoice is in its current state, one code per reason; the state (stateId) says where the invoice is, the issues say why. Each code belongs to one state: IN_REVIEW (SUPPLIER_TIN_MISMATCH, CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY, SEVERAL_SUPPLIERS, REQUIRED_FIELDS_MISSING, TAX_ERROR, DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED, RULE_REVIEW, WITHOUT_SUPPLIER, DUPLICATED), BLOCKED (HELD), SENT (ARCHIVE_FAILED) and ERROR (TIMEOUT, SEND_ERP_ERROR). Each check of the flow sets and clears its own codes; DOUBTFUL_DOCUMENT, EXTRACTION_FAILED and EXTENDING_FAILED are cleared only by a person with the manual transition to EXTRACTED (which also clears TIMEOUT and SEND_ERP_ERROR when it leaves ERROR) or, for EXTENDING_FAILED, with the manual repeat IN_REVIEW -> EXTENDING. readOnly: only the portal code writes it, with typed constants. Filter with { issues: { contains: [...] } }. Empty list by default.',
+  })
+  issues: string[];
+
+  @ApiProperty({
+    type: Object,
+    description:
+      'Fields the second extraction step read with a value different from the one step 1 read, as a list of { scope, origin, code, positionId } (positionId null for a header field), with no values: the values stay in the EXTRACTION_STEP_TWO_FIELDS_READ trace. Deliberate snapshot of the last step 2 run (category 2 of the jsonb rule): each run replaces the list, it is never synchronized with later edits, and the manual transition to EXTRACTED empties it because a person reviewed the invoice. The DISCREPANCY_* fields of the business rules table read it. readOnly: only the portal code writes it. Empty list by default and when step 2 did not run.',
+  })
+  stepTwoDiscrepancies: any;
+
+  @ApiProperty({
     type: Number,
     description:
       'Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received.',

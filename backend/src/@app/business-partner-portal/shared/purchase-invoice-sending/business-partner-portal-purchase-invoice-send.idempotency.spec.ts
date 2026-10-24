@@ -98,7 +98,7 @@ describe('Purchase invoice sending: idempotency (AC #9)', () => {
               inTransaction?: (meta: unknown) => Promise<void>,
             ) => {
               await inTransaction?.({});
-              category = code === 'SENT_TO_SAP' ? 'SENT' : 'ERROR';
+              category = code === 'SENT' ? 'SENT' : 'ERROR';
 
               return { invoice: { legalEntityId: 'le-1' } };
             },
@@ -133,7 +133,7 @@ describe('Purchase invoice sending: idempotency (AC #9)', () => {
     expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
   });
 
-  it('a job that runs again after the invoice reached SENT_TO_SAP calls nothing and leaves externalId and the trace unchanged', async () => {
+  it('a job that runs again after the invoice reached SENT calls nothing and leaves externalId and the trace unchanged', async () => {
     await producer.enqueue('inv-1');
     await runWaitingJobs();
     const tracesAfterFirstRun = [...traces];

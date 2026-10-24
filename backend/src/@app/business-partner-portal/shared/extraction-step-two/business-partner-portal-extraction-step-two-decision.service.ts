@@ -23,11 +23,12 @@ export interface BusinessPartnerPortalExtractionStepTwoDecisionResult {
 /**
  * Gathers what the step 2 decision needs from persisted data (the effective profile, the whole
  * dictionary, the stored snapshot and the key-value threshold) and applies the pure decision. Used
- * twice with the same inputs: by the identification pipeline, to decide whether to pause, and by
- * the step 2 job, to rebuild the fields it must read on every attempt.
+ * twice with the same inputs: by the shared extraction routing routine, to decide whether the
+ * invoice goes to `EXTENDING` (step 2 needed) or `EXTRACTED`, and by the step 2 context service,
+ * to rebuild the fields the job must read on every attempt.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-026
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoDecisionService {

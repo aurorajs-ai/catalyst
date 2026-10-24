@@ -8,12 +8,12 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from './b
 
 describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => {
   const INVOICE_ID = 'invoice-1';
-  const HELD_ID = 'state-held';
-  const READY_ID = 'state-ready';
+  const BLOCKED_ID = 'state-blocked';
+  const APPROVED_ID = 'state-approved';
   const account = { id: 'account-1' };
   const heldInvoice = {
     id: INVOICE_ID,
-    stateId: HELD_ID,
+    stateId: BLOCKED_ID,
     legalEntityId: 'legal-entity-1',
     invoiceNumber: 'PINV-1',
     supplierLegalName: 'Acme',
@@ -22,7 +22,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
     totalAmount: 100,
     currencyCode: 'EUR',
   };
-  const releasedInvoice = { ...heldInvoice, stateId: READY_ID };
+  const releasedInvoice = { ...heldInvoice, stateId: APPROVED_ID };
 
   const findByIdService = { main: vi.fn() };
   const stateReader = { findStateByCode: vi.fn() };
@@ -36,7 +36,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
     sequence.length = 0;
     findByIdService.main.mockResolvedValue(heldInvoice);
     stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) => ({
-      id: code === 'HELD' ? HELD_ID : READY_ID,
+      id: code === 'BLOCKED' ? BLOCKED_ID : APPROVED_ID,
       code,
     }));
     stateMover.main.mockImplementation(async () => {
@@ -67,15 +67,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
   });
 
   describe('automatic release (the hold expired)', () => {
-    it('moves a held invoice to READY_TO_SEND in AUTOMATIC mode with no account, then emits HOLD_RELEASED', async () => {
+    it('moves a blocked invoice to APPROVED in AUTOMATIC mode with no account, clearing HELD in the same move, then emits HOLD_RELEASED', async () => {
       const result = await service.main({ invoiceId: INVOICE_ID, isAutomatic: true });
 
       expect(stateMover.main).toHaveBeenCalledWith({
         invoiceId: INVOICE_ID,
-        toStateId: READY_ID,
+        toStateId: APPROVED_ID,
         isAutomatic: true,
         account: null,
         handlerMeta: undefined,
+        issueChanges: { remove: ['HELD'] },
       });
       expect(noticeService.notify).toHaveBeenCalledWith({
         legalEntityId: 'legal-entity-1',
@@ -93,7 +94,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
       expect(result).toEqual({ isReleased: true, invoice: releasedInvoice });
     });
 
-    it('does NOT release again an invoice that is no longer held (released by hand before the job fired): no move, no notice', async () => {
+    it('does NOT release again an invoice that is no longer in BLOCKED (released by hand before the job fired): no move, no notice', async () => {
       findByIdService.main.mockResolvedValue(releasedInvoice);
 
       const result = await service.main({ invoiceId: INVOICE_ID, isAutomatic: true });
@@ -114,7 +115,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
   });
 
   describe('manual release', () => {
-    it('moves a held invoice in MANUAL mode with the current account, then emits HOLD_RELEASED', async () => {
+    it('moves a blocked invoice in MANUAL mode with the current account, clearing HELD in the same move, then emits HOLD_RELEASED', async () => {
       const handlerMeta = { currentAccount: account };
 
       const result = await service.main({
@@ -126,10 +127,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
 
       expect(stateMover.main).toHaveBeenCalledWith({
         invoiceId: INVOICE_ID,
-        toStateId: READY_ID,
+        toStateId: APPROVED_ID,
         isAutomatic: false,
         account,
         handlerMeta,
+        issueChanges: { remove: ['HELD'] },
       });
       expect(noticeService.notify).toHaveBeenCalledWith(
         expect.objectContaining({ noticeType: 'HOLD_RELEASED', legalEntityId: 'legal-entity-1' }),
@@ -137,7 +139,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
       expect(result.isReleased).toBe(true);
     });
 
-    it('rejects an invoice that is not held with a 409 carrying statusCode and the translation key, and moves nothing', async () => {
+    it('rejects an invoice that is not blocked with a 409 carrying statusCode and the translation key, and moves nothing', async () => {
       findByIdService.main.mockResolvedValue(releasedInvoice);
 
       const rejection = service.main({ invoiceId: INVOICE_ID, isAutomatic: false });
@@ -183,13 +185,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
     expect(noticeService.notify).not.toHaveBeenCalled();
   });
 
-  it('fails when READY_TO_SEND is not configured', async () => {
+  it('fails when APPROVED is not configured', async () => {
     stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) =>
-      code === 'HELD' ? { id: HELD_ID, code } : null,
+      code === 'BLOCKED' ? { id: BLOCKED_ID, code } : null,
     );
 
     await expect(service.main({ invoiceId: INVOICE_ID, isAutomatic: true })).rejects.toThrow(
-      /READY_TO_SEND/,
+      /APPROVED/,
     );
   });
 });

@@ -3,19 +3,20 @@
  * declaration is the vocabulary the client composes rules with:
  *
  * - Fields: the invoice and supplier-master fields the identification table shares (declared once
- *   by the fields service), then `STATE`, the T-136 condition "the supplier belongs to the legal
- *   entity of the invoice", and the fields that follow the extraction field dictionary (custom
- *   values and discrepancies, built by the dictionary-fields service). Every value is read from
- *   PERSISTED state through the run's options: the engine never refreshes the item, so a rule sees
- *   what an earlier action wrote only this way. The discrepancies are the exception on purpose: they
- *   read the step 2 reads the evaluation carries, which no action can change.
- * - Actions: `DELETE`, `APPROVE`, `HOLD` and `FORWARD_PDF`; `stateMachine` opts in to the built-in
- *   `MOVE_TO_STATE`. `APPROVE` is the automatic move to `READY_TO_SEND` through the same state
- *   binding; `HOLD` is the move to `HELD`, its `days` parameter configured per rule; `FORWARD_PDF`
- *   only reports its `recipients` and its optional `subject` and `body`.
- * - `ASSOCIATE_TO_SUPPLIER` is NOT here: it belongs to the supplier-identification table, which the
- *   pipeline evaluates BEFORE this one, so these rules already see the supplier it chose. The order
- *   between the two tables is the pipeline's, not rule priority's.
+ *   by the fields service), the T-136 condition "the supplier belongs to the legal entity of the
+ *   invoice", and the fields that follow the extraction field dictionary (custom values and
+ *   discrepancies, built by the dictionary-fields service). Every value is read from PERSISTED
+ *   state through the run's options: the engine never refreshes the item, so a rule sees what an
+ *   earlier action wrote only this way. There is no `STATE` field: the table runs only in
+ *   `PROCESSING`.
+ * - Actions: `DELETE`, `APPROVE`, `HOLD`, `REVIEW` and `FORWARD_PDF`. No `stateMachine` binding is
+ *   declared, so the engine offers no free `MOVE_TO_STATE` that could skip the flow: each action
+ *   moves the invoice itself through the edges out of `PROCESSING`. `APPROVE` moves to `APPROVED`
+ *   and fails from any other state; `HOLD` sets `HELD` and moves to `BLOCKED`, its `days` parameter
+ *   configured per rule; `REVIEW` sets `RULE_REVIEW` and moves to `IN_REVIEW`; `FORWARD_PDF` only
+ *   reports its `recipients` and its optional `subject` and `body`.
+ * - `ASSOCIATE_TO_SUPPLIER` is NOT here: it belongs to the supplier-identification table, which
+ *   `PROCESSING` evaluates BEFORE this one, so these rules already see the supplier it chose.
  *
  * Every action writes through the `options` of its savepoint and sends nothing, and enqueues
  * nothing: the notice a state entry implies, the deferred release of a hold and the forwarded PDF
@@ -25,13 +26,11 @@ import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from '@ap
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-custom-field-entity-type.constant.js';
 import { BusinessPartnerPortalSupplierLegalEntityConditionService } from '@app/business-partner-portal/shared/services/business-partner-portal-supplier-legal-entity-condition.service.js';
+import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_RULES_ENGINE_REGISTRAR,
   type AutomationRulesEngineEntityDeclaration,
   type AutomationRulesEngineFieldDeclaration,
-  type AutomationRulesEngineOption,
-  type AutomationRulesEngineOptionsResolver,
-  type AutomationRulesEngineStateBindingDeclaration,
   type IAutomationRulesEngineRegistrar,
 } from '@bridges/automation/rules-engine/index.js';
 import {
@@ -45,12 +44,19 @@ import {
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
 } from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
+import { businessPartnerPortalApplyPurchaseInvoiceIssueChanges } from '../functions/business-partner-portal-apply-purchase-invoice-issue-changes.function.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE,
+  type BusinessPartnerPortalPurchaseInvoiceHeaderIssueCode,
+} from './business-partner-portal-purchase-invoice-header-issue.types.js';
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService,
   type BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryDefinitions as DictionaryDefinitions,
-  type BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineBusinessItem as Item,
 } from './business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService } from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
+import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
+  type BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineItem as Item,
+} from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
@@ -60,6 +66,7 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION = {
   DELETE: 'DELETE',
   APPROVE: 'APPROVE',
   HOLD: 'HOLD',
+  REVIEW: 'REVIEW',
   FORWARD_PDF: 'FORWARD_PDF',
 } as const;
 
@@ -67,17 +74,10 @@ const ACTION = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION;
 const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE;
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
-const STATE_OPTIONS: AutomationRulesEngineOption[] = Object.values(STATE).map((code) => ({
-  code,
-  label: code.charAt(0) + code.slice(1).toLowerCase().replaceAll('_', ' '),
-}));
-
 /**
  * The custom fields are the comparable vocabulary the client adds without a deploy: the portal
  * names none. Their definitions (header and line) are listed once at boot, because the registrar is
  * static per process, so a definition created after boot appears in the rules only after a restart.
- *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration implements OnApplicationBootstrap {
@@ -113,12 +113,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
 
   /**
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-049
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
    */
   private declaration(
     definitions: DictionaryDefinitions,
   ): AutomationRulesEngineEntityDeclaration<Item> {
-    const stateMachine = this.stateBinding();
-
     return {
       entityType: ENTITY_TYPE,
       label: 'Purchase invoices',
@@ -146,30 +146,17 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
           code: ACTION.APPROVE,
           label: 'Approve',
           execute: async ({ item, options }) => {
-            const target = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.READY_TO_SEND);
+            const { state } = await this.fieldsService.persisted(item.id, options);
 
-            if (!target) {
+            // The machine alone would allow BLOCKED -> APPROVED: only PROCESSING approves, so an
+            // APPROVE after a HOLD or a REVIEW of the same evaluation fails and undoes nothing.
+            if (state?.code !== STATE.PROCESSING) {
               throw new Error(
-                `State "${STATE.READY_TO_SEND}" is not configured for purchase invoices: invoice ${item.id} cannot be approved`,
+                `APPROVE moves an invoice only from ${STATE.PROCESSING}: invoice ${item.id} is in ${state?.code}`,
               );
             }
 
-            const { stateId: fromStateId } = await this.fieldsService.persisted(item.id, options);
-
-            if (fromStateId === target.id) return { isUnchanged: true };
-
-            await this.transitioner.transition(
-              ENTITY_TYPE,
-              item.id,
-              fromStateId,
-              target.id,
-              true,
-              null,
-              options,
-            );
-            await stateMachine.writeStateId(item.id, target.id, options);
-
-            return { fromStateId, toStateId: target.id, toStateCode: target.code };
+            return await this.moveFromProcessing(item.id, STATE.APPROVED, options);
           },
         },
         {
@@ -187,31 +174,17 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
               throw new Error('HOLD requires the parameter "days" as an integer greater than 0');
             }
 
-            const target = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.HELD);
-
-            if (!target) {
-              throw new Error(
-                `State "${STATE.HELD}" is not configured for purchase invoices: invoice ${item.id} cannot be held`,
-              );
-            }
-
-            const { stateId: fromStateId } = await this.fieldsService.persisted(item.id, options);
-
-            if (fromStateId === target.id) return { isUnchanged: true };
-
-            await this.transitioner.transition(
-              ENTITY_TYPE,
-              item.id,
-              fromStateId,
-              target.id,
-              true,
-              null,
-              options,
-            );
-            await stateMachine.writeStateId(item.id, target.id, options);
-
-            return { fromStateId, toStateId: target.id, toStateCode: target.code, days };
+            return {
+              ...(await this.moveFromProcessing(item.id, STATE.BLOCKED, options, ISSUE.HELD)),
+              days,
+            };
           },
+        },
+        {
+          code: ACTION.REVIEW,
+          label: 'Review',
+          execute: async ({ item, options }) =>
+            await this.moveFromProcessing(item.id, STATE.IN_REVIEW, options, ISSUE.RULE_REVIEW),
         },
         {
           code: ACTION.FORWARD_PDF,
@@ -234,7 +207,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
           },
         },
       ],
-      stateMachine,
     };
   }
 
@@ -243,14 +215,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
   ): AutomationRulesEngineFieldDeclaration<Item>[] {
     return [
       ...this.fieldsService.fields(),
-      {
-        code: 'STATE',
-        label: 'State',
-        valueType: 'OPTIONS',
-        options: this.stateOptions(),
-        resolve: async (item, options) =>
-          (await this.fieldsService.persisted(item.id, options)).state?.code,
-      },
       this.supplierAssignedToLegalEntity(),
       ...this.dictionaryFields.fields(definitions),
     ];
@@ -273,29 +237,53 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     };
   }
 
-  private stateBinding(): AutomationRulesEngineStateBindingDeclaration<Item> {
-    return {
-      readStateId: (item) => item.stateId,
-      writeStateId: async (itemId, stateId, options) => {
-        await this.updateInvoiceService.main({ id: itemId, stateId }, undefined, {
-          repositoryOptions: options,
-        });
+  /**
+   * Moves the invoice through an automatic edge from its PERSISTED state and writes the new state,
+   * with the issue the action sets, in the savepoint of the action. The machine rejects an edge the
+   * invoice cannot take (an action after another one already moved it), and the failure rolls back
+   * only this action.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-049
+   */
+  private async moveFromProcessing(
+    invoiceId: string,
+    targetCode: string,
+    options: RepositoryOptions,
+    issue?: BusinessPartnerPortalPurchaseInvoiceHeaderIssueCode,
+  ) {
+    const target = await this.stateReader.findStateByCode(ENTITY_TYPE, targetCode);
+
+    if (!target) {
+      throw new Error(
+        `State "${targetCode}" is not configured for purchase invoices: invoice ${invoiceId} cannot move on`,
+      );
+    }
+
+    const { stateId: fromStateId, issues } = await this.fieldsService.persisted(invoiceId, options);
+
+    await this.transitioner.transition(
+      ENTITY_TYPE,
+      invoiceId,
+      fromStateId,
+      target.id,
+      true,
+      null,
+      options,
+    );
+    await this.updateInvoiceService.main(
+      {
+        id: invoiceId,
+        stateId: target.id,
+        ...(issue && {
+          issues: businessPartnerPortalApplyPurchaseInvoiceIssueChanges(issues, [
+            { set: [issue], clear: [] },
+          ]),
+        }),
       },
-    };
-  }
+      undefined,
+      { repositoryOptions: options },
+    );
 
-  private stateOptions(): AutomationRulesEngineOptionsResolver {
-    return async ({ codes, search, limit }) => {
-      const needle = search?.toLowerCase();
-
-      return STATE_OPTIONS.filter((option) => !codes || codes.includes(option.code))
-        .filter(
-          (option) =>
-            !needle ||
-            option.code.toLowerCase().includes(needle) ||
-            option.label.toLowerCase().includes(needle),
-        )
-        .slice(0, limit);
-    };
+    return { fromStateId, toStateId: target.id, toStateCode: target.code };
   }
 }

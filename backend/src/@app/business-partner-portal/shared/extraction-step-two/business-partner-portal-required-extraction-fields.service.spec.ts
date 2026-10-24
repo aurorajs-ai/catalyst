@@ -3,7 +3,6 @@ import {
   BusinessPartnerPortalExtractionFieldOriginEnum as Origin,
   BusinessPartnerPortalExtractionFieldScopeEnum as Scope,
 } from '@api/graphql.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalExtractionProfileService } from '../services/business-partner-portal-extraction-profile.service.js';
@@ -13,7 +12,6 @@ import { BusinessPartnerPortalRequiredExtractionFieldsService } from './business
 describe('BusinessPartnerPortalRequiredExtractionFieldsService', () => {
   const profileService = { main: vi.fn() };
   const currentValuesService = { main: vi.fn() };
-  const stateMover = { moveTo: vi.fn() };
   const createTraceService = { main: vi.fn() };
   let service: BusinessPartnerPortalRequiredExtractionFieldsService;
 
@@ -38,7 +36,6 @@ describe('BusinessPartnerPortalRequiredExtractionFieldsService', () => {
     vi.clearAllMocks();
     profileService.main.mockResolvedValue([profileField({})]);
     currentValuesService.main.mockResolvedValue(current({}));
-    stateMover.moveTo.mockResolvedValue(undefined);
     createTraceService.main.mockResolvedValue(undefined);
 
     const moduleRef = await Test.createTestingModule({
@@ -48,10 +45,6 @@ describe('BusinessPartnerPortalRequiredExtractionFieldsService', () => {
         {
           provide: BusinessPartnerPortalExtractionStepTwoCurrentValuesService,
           useValue: currentValuesService,
-        },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
-          useValue: stateMover,
         },
         {
           provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
@@ -68,42 +61,37 @@ describe('BusinessPartnerPortalRequiredExtractionFieldsService', () => {
       currentValuesService.main.mockResolvedValue(current({ agencyCode: 'MAD01' }));
     });
 
-    it('lets the pipeline go on: nothing is written and nothing moves', async () => {
-      expect(await service.main('inv-1')).toEqual({ isMissing: false });
+    it('clears REQUIRED_FIELDS_MISSING and writes no trace', async () => {
+      expect(await service.main('inv-1')).toEqual({
+        set: [],
+        clear: ['REQUIRED_FIELDS_MISSING'],
+      });
       expect(createTraceService.main).not.toHaveBeenCalled();
-      expect(stateMover.moveTo).not.toHaveBeenCalled();
     });
 
     it('ignores an optional field that is empty', async () => {
       profileService.main.mockResolvedValue([profileField({ code: 'other', isRequired: false })]);
 
-      expect(await service.main('inv-1')).toEqual({ isMissing: false });
+      expect(await service.main('inv-1')).toEqual({
+        set: [],
+        clear: ['REQUIRED_FIELDS_MISSING'],
+      });
     });
   });
 
   describe('a required field is missing', () => {
-    it('sends the invoice to IN_REVIEW and says so', async () => {
-      expect(await service.main('inv-1')).toEqual({ isMissing: true });
-      expect(stateMover.moveTo).toHaveBeenCalledWith(
-        'inv-1',
-        'IN_REVIEW',
-        undefined,
-        expect.any(Function),
-      );
+    it('sets REQUIRED_FIELDS_MISSING', async () => {
+      expect(await service.main('inv-1')).toEqual({
+        set: ['REQUIRED_FIELDS_MISSING'],
+        clear: [],
+      });
     });
 
-    it('writes the trace inside the transaction of the move, with the missing fields', async () => {
+    it('writes the trace with the missing fields', async () => {
       await service.main('inv-1');
 
-      const callback = stateMover.moveTo.mock.calls[0]![3] as (meta: unknown) => Promise<void>;
-      const transactionMeta = { repositoryOptions: { transaction: 'MOVE_TX' } };
-      expect(createTraceService.main).not.toHaveBeenCalled();
-
-      await callback(transactionMeta);
-
       expect(createTraceService.main).toHaveBeenCalledTimes(1);
-      const [payload, meta] = createTraceService.main.mock.calls[0]!;
-      expect(payload).toMatchObject({
+      expect(createTraceService.main.mock.calls[0]![0]).toMatchObject({
         purchaseInvoiceHeaderId: 'inv-1',
         eventType:
           BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.REQUIRED_EXTRACTION_FIELDS_MISSING,
@@ -119,7 +107,6 @@ describe('BusinessPartnerPortalRequiredExtractionFieldsService', () => {
           ],
         },
       });
-      expect(meta).toBe(transactionMeta);
     });
 
     it('names the positions that lack a required line field', async () => {
@@ -133,18 +120,16 @@ describe('BusinessPartnerPortalRequiredExtractionFieldsService', () => {
       });
 
       await service.main('inv-1');
-      const callback = stateMover.moveTo.mock.calls[0]![3] as (meta: unknown) => Promise<void>;
-      await callback({});
 
       expect(createTraceService.main.mock.calls[0]![0].detail.missing).toEqual([
         { scope: Scope.LINE, origin: Origin.CUSTOM, code: 'locator', positionNumbers: [3] },
       ]);
     });
 
-    it('lets a failed move reach the caller: the pipeline must not go on', async () => {
-      stateMover.moveTo.mockRejectedValue(new Error('transition rejected'));
+    it('lets a failed trace write reach the caller: the check must not report a half result', async () => {
+      createTraceService.main.mockRejectedValue(new Error('trace insert failed'));
 
-      await expect(service.main('inv-1')).rejects.toThrow('transition rejected');
+      await expect(service.main('inv-1')).rejects.toThrow('trace insert failed');
     });
   });
 

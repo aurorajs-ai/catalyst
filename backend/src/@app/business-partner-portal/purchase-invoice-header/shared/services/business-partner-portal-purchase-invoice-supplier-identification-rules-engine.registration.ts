@@ -46,9 +46,6 @@ const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
 /**
  * `ASSOCIATE_TO_SUPPLIER` repeats the copy of the supplier's fiscal data into the header, as any
  * other assignment of a supplier does.
- *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration implements OnApplicationBootstrap {

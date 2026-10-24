@@ -3,16 +3,13 @@
  *
  * - The categories are the fixed vocabulary the code reasons on; the states and transitions of
  *   `initialConfiguration` are seeded once and belong to the client afterwards.
- * - `PENDING_APPROVAL` is reserved: configured, but no transition enters or leaves it, so nothing
- *   reaches it until the approval evolution adds its edges.
- * - `EXTENSION_IN_PROGRESS` and `EXTENSION_FAILED` are the step 2 pair: the first pass waits in the
- *   first while the model reads, and the exhausted attempts end in the second, which offers the two
- *   manual exits. Their sort follows the last state so the numbers stay unique: a machine that
- *   already exists cannot be renumbered, and a data migration adds them with these same values.
+ * - The state says where the invoice is; the `issues` column says why. Only `PROCESSING` moves
+ *   the invoice on the result of the checks.
+ * - `ERROR` has two manual exits, to `EXTRACTED` and to `EXTENDING`, both picked by the reprocess
+ *   operation: a failed send is retried by reprocessing the whole invoice, so the checks run again
+ *   before it can reach `APPROVED`.
  * - No transition ships with roles: a manual one is fail-closed until an administrator assigns
  *   roles through the transition-role pivot.
- *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
  */
 import {
   AUTOMATION_STATE_MACHINE_REGISTRAR,
@@ -36,18 +33,15 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY = {
 
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE = {
   RECEIVED: 'RECEIVED',
+  EXTENDING: 'EXTENDING',
   EXTRACTED: 'EXTRACTED',
+  PROCESSING: 'PROCESSING',
   IN_REVIEW: 'IN_REVIEW',
-  BLOCKED_WITHOUT_SUPPLIER: 'BLOCKED_WITHOUT_SUPPLIER',
-  DUPLICATE: 'DUPLICATE',
-  HELD: 'HELD',
-  READY_TO_SEND: 'READY_TO_SEND',
-  PENDING_APPROVAL: 'PENDING_APPROVAL',
-  SENT_TO_SAP: 'SENT_TO_SAP',
-  SEND_ERROR: 'SEND_ERROR',
+  BLOCKED: 'BLOCKED',
+  APPROVED: 'APPROVED',
+  SENT: 'SENT',
   ARCHIVED: 'ARCHIVED',
-  EXTENSION_IN_PROGRESS: 'EXTENSION_IN_PROGRESS',
-  EXTENSION_FAILED: 'EXTENSION_FAILED',
+  ERROR: 'ERROR',
 } as const;
 
 export type BusinessPartnerPortalPurchaseInvoiceHeaderCategoryCode =
@@ -81,126 +75,111 @@ const declaration: AutomationStateMachineDeclaration = {
       sort: 1,
     },
     {
-      code: STATE.READY_TO_SEND,
-      name: 'Ready to send',
+      code: STATE.APPROVED,
+      name: 'Approved',
       categoryCode: CATEGORY.READY_TO_SEND,
       color: '#16a34a',
       sort: 7,
     },
     {
-      code: STATE.SENT_TO_SAP,
-      name: 'Sent to SAP',
+      code: STATE.SENT,
+      name: 'Sent',
       categoryCode: CATEGORY.SENT,
       color: '#2563eb',
-      sort: 9,
-    },
-    {
-      code: STATE.SEND_ERROR,
-      name: 'Send error',
-      categoryCode: CATEGORY.ERROR,
-      color: '#dc2626',
-      sort: 10,
+      sort: 8,
     },
     {
       code: STATE.ARCHIVED,
       name: 'Archived',
       categoryCode: CATEGORY.ARCHIVED,
       color: '#475569',
-      sort: 11,
+      sort: 9,
+    },
+    {
+      code: STATE.ERROR,
+      name: 'Error',
+      categoryCode: CATEGORY.ERROR,
+      color: '#dc2626',
+      sort: 10,
     },
   ],
   initialConfiguration: {
     states: [
       {
+        code: STATE.EXTENDING,
+        name: 'Extending',
+        categoryCode: CATEGORY.ENTRY,
+        color: '#06b6d4',
+        sort: 2,
+      },
+      {
         code: STATE.EXTRACTED,
         name: 'Extracted',
         categoryCode: CATEGORY.ENTRY,
         color: '#0ea5e9',
-        sort: 2,
+        sort: 3,
+      },
+      {
+        code: STATE.PROCESSING,
+        name: 'Processing',
+        categoryCode: CATEGORY.ENTRY,
+        color: '#6366f1',
+        sort: 4,
       },
       {
         code: STATE.IN_REVIEW,
         name: 'In review',
         categoryCode: CATEGORY.REVIEW,
         color: '#f59e0b',
-        sort: 3,
-      },
-      {
-        code: STATE.BLOCKED_WITHOUT_SUPPLIER,
-        name: 'Blocked - no supplier',
-        categoryCode: CATEGORY.REVIEW,
-        color: '#ea580c',
-        sort: 4,
-      },
-      {
-        code: STATE.DUPLICATE,
-        name: 'Duplicate',
-        categoryCode: CATEGORY.REVIEW,
-        color: '#9333ea',
         sort: 5,
       },
       {
-        code: STATE.HELD,
-        name: 'Held',
+        code: STATE.BLOCKED,
+        name: 'Blocked',
         categoryCode: CATEGORY.WAITING,
         color: '#eab308',
         sort: 6,
       },
-      {
-        code: STATE.PENDING_APPROVAL,
-        name: 'Pending approval',
-        categoryCode: CATEGORY.WAITING,
-        color: '#a3a3a3',
-        sort: 8,
-      },
-      {
-        code: STATE.EXTENSION_IN_PROGRESS,
-        name: 'Extension in progress',
-        categoryCode: CATEGORY.ENTRY,
-        color: '#06b6d4',
-        sort: 12,
-      },
-      {
-        code: STATE.EXTENSION_FAILED,
-        name: 'Extension failed',
-        categoryCode: CATEGORY.REVIEW,
-        color: '#e11d48',
-        sort: 13,
-      },
     ],
     transitions: [
+      { fromCode: STATE.RECEIVED, toCode: STATE.EXTENDING, isAutomatic: true },
       { fromCode: STATE.RECEIVED, toCode: STATE.EXTRACTED, isAutomatic: true },
-      { fromCode: STATE.EXTRACTED, toCode: STATE.IN_REVIEW, isAutomatic: true },
-      { fromCode: STATE.EXTRACTED, toCode: STATE.BLOCKED_WITHOUT_SUPPLIER, isAutomatic: true },
-      { fromCode: STATE.EXTRACTED, toCode: STATE.DUPLICATE, isAutomatic: true },
-      { fromCode: STATE.EXTRACTED, toCode: STATE.HELD, isAutomatic: true },
-      { fromCode: STATE.EXTRACTED, toCode: STATE.READY_TO_SEND, isAutomatic: true },
-      // A manual correction sends the invoice back to be evaluated again.
-      { fromCode: STATE.IN_REVIEW, toCode: STATE.EXTRACTED, isAutomatic: false },
-      { fromCode: STATE.BLOCKED_WITHOUT_SUPPLIER, toCode: STATE.EXTRACTED, isAutomatic: false },
-      // The SAP supplier sync releases the invoice with no account.
-      { fromCode: STATE.BLOCKED_WITHOUT_SUPPLIER, toCode: STATE.EXTRACTED, isAutomatic: true },
-      // Forcing a duplicate through.
-      { fromCode: STATE.DUPLICATE, toCode: STATE.EXTRACTED, isAutomatic: false },
+      { fromCode: STATE.RECEIVED, toCode: STATE.IN_REVIEW, isAutomatic: true },
+      { fromCode: STATE.RECEIVED, toCode: STATE.ERROR, isAutomatic: true },
+      { fromCode: STATE.EXTENDING, toCode: STATE.EXTRACTED, isAutomatic: true },
+      { fromCode: STATE.EXTENDING, toCode: STATE.IN_REVIEW, isAutomatic: true },
+      { fromCode: STATE.EXTENDING, toCode: STATE.ERROR, isAutomatic: true },
+      { fromCode: STATE.EXTRACTED, toCode: STATE.PROCESSING, isAutomatic: true },
+      { fromCode: STATE.PROCESSING, toCode: STATE.IN_REVIEW, isAutomatic: true },
+      { fromCode: STATE.PROCESSING, toCode: STATE.BLOCKED, isAutomatic: true },
+      { fromCode: STATE.PROCESSING, toCode: STATE.APPROVED, isAutomatic: true },
+      { fromCode: STATE.PROCESSING, toCode: STATE.ERROR, isAutomatic: true },
+      // The supplier master release returns an invoice waiting for a supplier to the flow: to step 2
+      // when the profile of its supplier asks for it, to processing otherwise.
+      { fromCode: STATE.IN_REVIEW, toCode: STATE.EXTRACTED, isAutomatic: true },
+      { fromCode: STATE.IN_REVIEW, toCode: STATE.EXTENDING, isAutomatic: true },
       // Hold expiry (automatic) or manual release.
-      { fromCode: STATE.HELD, toCode: STATE.READY_TO_SEND, isAutomatic: true },
-      { fromCode: STATE.HELD, toCode: STATE.READY_TO_SEND, isAutomatic: false },
-      { fromCode: STATE.READY_TO_SEND, toCode: STATE.SENT_TO_SAP, isAutomatic: true },
-      { fromCode: STATE.READY_TO_SEND, toCode: STATE.SEND_ERROR, isAutomatic: true },
-      { fromCode: STATE.SEND_ERROR, toCode: STATE.READY_TO_SEND, isAutomatic: false },
-      { fromCode: STATE.SEND_ERROR, toCode: STATE.READY_TO_SEND, isAutomatic: true },
-      { fromCode: STATE.SENT_TO_SAP, toCode: STATE.ARCHIVED, isAutomatic: true },
-      // Step 2: pause while the model reads, resume, or end in review when the attempts run out.
-      { fromCode: STATE.EXTRACTED, toCode: STATE.EXTENSION_IN_PROGRESS, isAutomatic: true },
-      { fromCode: STATE.EXTENSION_IN_PROGRESS, toCode: STATE.EXTRACTED, isAutomatic: true },
-      { fromCode: STATE.EXTENSION_IN_PROGRESS, toCode: STATE.EXTENSION_FAILED, isAutomatic: true },
-      // The two exclusive exits of a failed step 2: repeat only step 2, or correct and re-identify.
-      { fromCode: STATE.EXTENSION_FAILED, toCode: STATE.EXTENSION_IN_PROGRESS, isAutomatic: false },
-      { fromCode: STATE.EXTENSION_FAILED, toCode: STATE.EXTRACTED, isAutomatic: false },
+      { fromCode: STATE.BLOCKED, toCode: STATE.APPROVED, isAutomatic: true },
+      { fromCode: STATE.APPROVED, toCode: STATE.SENT, isAutomatic: true },
+      { fromCode: STATE.APPROVED, toCode: STATE.ERROR, isAutomatic: true },
+      { fromCode: STATE.SENT, toCode: STATE.ARCHIVED, isAutomatic: true },
+      // A person corrects the invoice and sends it back to be processed again.
+      { fromCode: STATE.IN_REVIEW, toCode: STATE.EXTRACTED, isAutomatic: false },
+      // Repeat a failed step 2 only.
+      { fromCode: STATE.IN_REVIEW, toCode: STATE.EXTENDING, isAutomatic: false },
+      // The exits of ERROR: the whole invoice is reprocessed, to step 2 when its supplier profile asks
+      // for it (only the reprocess operation picks the target; the generic transition refuses
+      // EXTENDING without EXTENDING_FAILED).
+      { fromCode: STATE.ERROR, toCode: STATE.EXTRACTED, isAutomatic: false },
+      { fromCode: STATE.ERROR, toCode: STATE.EXTENDING, isAutomatic: false },
+      { fromCode: STATE.BLOCKED, toCode: STATE.APPROVED, isAutomatic: false },
     ],
   },
 };
 
+/**
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-051
+ */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration implements OnApplicationBootstrap {
   constructor(
