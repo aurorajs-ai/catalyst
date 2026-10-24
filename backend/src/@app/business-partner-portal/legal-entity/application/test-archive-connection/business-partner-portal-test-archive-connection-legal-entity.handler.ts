@@ -78,6 +78,8 @@ export class BusinessPartnerPortalTestArchiveConnectionLegalEntityHandler {
    * removes a finished job with the same id first, so an invoice whose job failed is retried; one that
    * is still waiting, delayed or active is left alone. It never fails the test: the connection works,
    * and the answer of the test is what the administrator asked for.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-058
    */
   private async enqueueSentInvoices(
     legalEntityId: string,

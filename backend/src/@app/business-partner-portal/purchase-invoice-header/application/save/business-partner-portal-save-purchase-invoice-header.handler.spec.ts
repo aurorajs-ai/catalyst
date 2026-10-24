@@ -24,16 +24,13 @@ import { BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService } from '@
 import { BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/delete/business-partner-portal-delete-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderEditionService } from '../../shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '../../shared/services/business-partner-portal-purchase-invoice-header-payment-method.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '../../shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '../../shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from '../../shared/services/business-partner-portal-purchase-invoice-review-context.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from '../custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler } from '../preview/business-partner-portal-preview-purchase-invoice-header.handler.js';
@@ -71,9 +68,6 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   const createTraceService = { main: vi.fn() };
   const headerCustomFieldService = { save: vi.fn() };
   const positionCustomFieldService = { save: vi.fn() };
-  const stateMover = { moveTo: vi.fn() };
-  const identificationService = { main: vi.fn() };
-  const rulesEvaluationService = { identifySupplier: vi.fn(), main: vi.fn() };
   const createPosition = { main: vi.fn() };
   const updatePosition = { main: vi.fn() };
   const deletePosition = { main: vi.fn() };
@@ -244,21 +238,6 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     record(updatePosition.main, 'update:position');
     record(updatePositionTax.main, 'update:position-tax');
     record(updateBreakdown.main, 'update:breakdown');
-    stateMover.moveTo.mockImplementation(async () => {
-      sequence.push('move');
-    });
-    identificationService.main.mockImplementation(async () => {
-      sequence.push('identify');
-      return { isDeleted: false };
-    });
-    rulesEvaluationService.identifySupplier.mockImplementation(async () => {
-      sequence.push('identification rules');
-      return { isSupplierAssociated: false };
-    });
-    rulesEvaluationService.main.mockImplementation(async () => {
-      sequence.push('rules');
-      return { isDeleted: false };
-    });
     findPartnerService.main.mockResolvedValue({
       id: PARTNER_ID,
       tin: 'B70000013',
@@ -317,18 +296,6 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
           useValue: positionCustomFieldService,
         },
         {
-          provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
-          useValue: stateMover,
-        },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
-          useValue: identificationService,
-        },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
-          useValue: rulesEvaluationService,
-        },
-        {
           provide: BusinessPartnerPortalCreatePurchaseInvoicePositionService,
           useValue: createPosition,
         },
@@ -385,9 +352,9 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   ];
 
   describe('before any write', () => {
-    it('rejects a locked invoice with 409 and writes, evaluates and even reads the context never', async () => {
+    it('rejects a locked invoice with 409 and writes and even reads the context never', async () => {
       findByIdService.main.mockResolvedValue(
-        storedInvoice({ state: { code: 'SENT_TO_SAP', category: { code: 'SENT' } } }),
+        storedInvoice({ state: { code: 'SENT', category: { code: 'SENT' } } }),
       );
 
       await expect(handler.main(payload(), handlerMeta)).rejects.toThrow(ConflictException);
@@ -396,8 +363,6 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       expect(contextService.load).not.toHaveBeenCalled();
       for (const writer of writers()) expect(writer.main).not.toHaveBeenCalled();
       expect(headerCustomFieldService.save).not.toHaveBeenCalled();
-      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
-      expect(identificationService.main).not.toHaveBeenCalled();
     });
 
     it('rejects a field-schema violation with 400 before the lock read and before the first write', async () => {
@@ -427,7 +392,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   });
 
   describe('one transaction', () => {
-    it('writes the header, the plan and the custom-field values inside ONE transaction, in the plan order, and evaluates the rules after the commit', async () => {
+    it('writes the header, the plan and the custom-field values inside ONE transaction, in the plan order, and runs nothing after the commit', async () => {
       await handler.main(payload(), handlerMeta);
 
       expect(db.transaction).toHaveBeenCalledTimes(1);
@@ -448,8 +413,6 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
         `position-custom-fields:${POS_NEW}`,
         `position-custom-fields:${POS_KEEP}`,
         'commit',
-        'identification rules',
-        'rules',
       ]);
     });
 
@@ -475,14 +438,12 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       for (const handle of Object.values(handles)) expect(handle).toBe(tx);
     });
 
-    it('a failing child write rejects the save, keeps the commit from happening and runs no evaluation', async () => {
+    it('a failing child write rejects the save, keeps the commit from happening', async () => {
       createPositionTax.main.mockRejectedValue(new Error('line tax write failed'));
 
       await expect(handler.main(payload(), handlerMeta)).rejects.toThrow('line tax write failed');
 
       expect(sequence).not.toContain('commit');
-      expect(sequence).not.toContain('rules');
-      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
       // The writes that already ran did so on the transaction that never committed.
       expect(handles.header).toBe(tx);
     });
@@ -734,48 +695,23 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   });
 
   describe('after the commit', () => {
-    it('only evaluates the two rules tables, identification first: it neither moves the invoice nor identifies it again', async () => {
+    it('only re-reads the invoice: a save evaluates no rules table, moves nothing and identifies nothing', async () => {
       await handler.main(payload(), handlerMeta);
 
-      expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledTimes(1);
-      expect(rulesEvaluationService.main).toHaveBeenCalledTimes(1);
-      expect(stateMover.moveTo).not.toHaveBeenCalled();
-      expect(identificationService.main).not.toHaveBeenCalled();
-      expect(sequence.indexOf('commit')).toBeLessThan(sequence.indexOf('identification rules'));
-      expect(sequence.indexOf('identification rules')).toBeLessThan(sequence.indexOf('rules'));
+      expect(sequence.at(-1)).toBe('commit');
     });
 
-    it('releases a BLOCKED_WITHOUT_SUPPLIER invoice that got a supplier: moves it and identifies it, without a separate evaluation', async () => {
+    it('does not move nor change the issues of an invoice that got a supplier: the reviewer reprocesses', async () => {
       findByIdService.main.mockResolvedValue(
-        storedInvoice({
-          state: { code: 'BLOCKED_WITHOUT_SUPPLIER', category: { code: 'REVIEW' } },
-        }),
+        storedInvoice({ state: { code: 'IN_REVIEW', category: { code: 'REVIEW' } } }),
       );
 
       await handler.main(payload({ businessPartnerId: PARTNER_ID }), handlerMeta);
 
-      expect(stateMover.moveTo).toHaveBeenCalledWith(INVOICE_ID, 'EXTRACTED');
-      expect(identificationService.main).toHaveBeenCalledWith(
-        INVOICE_ID,
-        'RE_IDENTIFICATION',
-        account,
-      );
-      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
-      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
-    });
-
-    it('returns the saved invoice when a rule deleted it', async () => {
-      const saved = storedInvoice({ notes: 'saved before the rule ran' });
-      findByIdService.main
-        .mockResolvedValueOnce(storedInvoice())
-        .mockResolvedValueOnce(saved)
-        .mockRejectedValue(new NotFoundException('deleted by a rule'));
-      rulesEvaluationService.main.mockResolvedValue({ isDeleted: true });
-
-      const result = await handler.main(payload(), handlerMeta);
-
-      expect(result.id).toBe(INVOICE_ID);
-      expect(result.notes).toBe('saved before the rule ran');
+      const header = updateByIdService.main.mock.calls[0]![0];
+      expect(header).not.toHaveProperty('stateId');
+      expect(header).not.toHaveProperty('issues');
+      expect(sequence.at(-1)).toBe('commit');
     });
   });
 });

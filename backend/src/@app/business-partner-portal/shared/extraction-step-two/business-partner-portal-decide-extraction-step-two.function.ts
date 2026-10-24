@@ -35,7 +35,7 @@ interface LowConfidenceField {
  * context only. Pure: the caller decides whether the origin allows step 2 at all.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-026
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  */
 export function businessPartnerPortalDecideExtractionStepTwo(input: {
   profile: readonly BusinessPartnerPortalEffectiveExtractionField[];

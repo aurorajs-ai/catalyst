@@ -8,6 +8,7 @@ import {
   type IAutomationStateMachineReader,
 } from '@bridges/automation/state-machine/index.js';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from './business-partner-portal-purchase-invoice-header-issue.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
@@ -31,13 +32,15 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserResult {
 }
 
 /**
- * Releases a held invoice: `HELD -> READY_TO_SEND` and then the `HOLD_RELEASED` notice, after the
- * move commits. Both releases run it: the delayed job when the hold days pass (automatic) and the
+ * Releases a held invoice: `BLOCKED -> APPROVED`, clearing `HELD` in the same transaction, and then
+ * the `HOLD_RELEASED` notice, after the move commits. Both releases run it: the delayed job when the hold days pass (automatic) and the
  * `releaseHold` operation (manual).
  *
- * The guard reads the STORED state. An invoice no longer held was already released, so the job that
+ * The guard reads the STORED state. An invoice no longer in `BLOCKED` was already released, so the job that
  * fires afterwards finds nothing to do and the release happens, and is announced, only once.
  * Automatic mode skips silently; manual mode tells the person with a 409.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService {
@@ -65,35 +68,36 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService {
       );
     }
 
-    const held = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.HELD);
+    const blocked = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.BLOCKED);
 
-    if (invoice.stateId !== held?.id) {
+    if (invoice.stateId !== blocked?.id) {
       if (isAutomatic) return { isReleased: false, invoice };
 
       // Without `statusCode` in the body the Apollo driver drops it to a 500 and loses `translation`.
       throw new ConflictException({
         statusCode: 409,
         error: 'Conflict',
-        message: `BusinessPartnerPortalPurchaseInvoiceHeader with id: ${invoiceId} is not in the ${STATE.HELD} state and cannot be released`,
+        message: `BusinessPartnerPortalPurchaseInvoiceHeader with id: ${invoiceId} is not in the ${STATE.BLOCKED} state and cannot be released`,
         translation: 'business-partner-portal.error.purchaseInvoiceNotHeld',
       });
     }
 
-    const readyToSend = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.READY_TO_SEND);
+    const approved = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.APPROVED);
 
-    if (!readyToSend) {
+    if (!approved) {
       throw new Error(
-        `State "${STATE.READY_TO_SEND}" is not configured for purchase invoices: invoice ${invoiceId} cannot be released`,
+        `State "${STATE.APPROVED}" is not configured for purchase invoices: invoice ${invoiceId} cannot be released`,
       );
     }
 
     // Manual mode carries the current account so the transition roles are checked.
     const { invoice: released } = await this.stateMoverService.main({
       invoiceId,
-      toStateId: readyToSend.id,
+      toStateId: approved.id,
       isAutomatic,
       account: isAutomatic ? null : (account ?? null),
       handlerMeta,
+      issueChanges: { remove: [ISSUE.HELD] },
     });
 
     if (released.legalEntityId) {

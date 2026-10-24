@@ -23,7 +23,6 @@
  * to delete: the state machine, categories and states are permanent framework state it never
  * touches.
  */
-import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
@@ -172,22 +171,18 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     });
     expect(res.body.errors).toBeUndefined();
 
-    // A direct write: the create input would run the master-data copy this fixture must not have.
-    if (withLegalEntity) {
-      await db.execute(
-        sql.raw(
-          `UPDATE ${HEADER_TABLE} SET legal_entity_id = '${LEGAL_ENTITY_ID}' WHERE id = '${id}'`,
-        ),
-      );
-    }
+    // Direct writes: the create input would run the master-data copy this fixture must not have, and
+    // the way to IN_REVIEW, the editable state a review starts in, goes through the flow.
+    await db.execute(
+      sql.raw(
+        `UPDATE ${HEADER_TABLE} SET state_id = '${stateIds.IN_REVIEW}'${
+          withLegalEntity ? `, legal_entity_id = '${LEGAL_ENTITY_ID}'` : ''
+        } WHERE id = '${id}'`,
+      ),
+    );
 
     return id;
   };
-
-  const automaticTransition = (id: string, toCode: string) =>
-    moduleRef
-      .get(BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler, { strict: false })
-      .main({ id, toStateId: stateIds[toCode] }, {}, { isAutomatic: true });
 
   const savePayload = (id: string, overrides: Record<string, unknown> = {}) => ({
     id,
@@ -551,7 +546,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
   });
 
   describe('save', () => {
-    it('stores header, lines, line taxes, breakdown and custom fields, then re-evaluates the rules', async () => {
+    it('stores header, lines, line taxes, breakdown and custom fields, and runs no rules table', async () => {
       const id = await createInvoice();
       const first = line({
         description: 'First line',
@@ -623,9 +618,8 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         ),
       ).toEqual([{ value_text: 'line one text' }]);
 
-      // After the commit, the invoice went to the rules engine exactly once.
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy.mock.calls[0][0]).toMatchObject({ invoiceId: id });
+      // A save only saves: the invoice never went to the rules engine.
+      expect(spy).not.toHaveBeenCalled();
     });
 
     it('replaces the stored lines: updates kept ids, deletes the absent ones with their taxes and values', async () => {
@@ -768,11 +762,12 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     });
 
     describe('edition lock and payment method', () => {
-      it('answers 409 for an invoice in SENT_TO_SAP, writes nothing and runs no rule', async () => {
+      it('answers 409 for an invoice in SENT, writes nothing and runs no rule', async () => {
         const id = await createInvoice();
-        await automaticTransition(id, 'EXTRACTED');
-        await automaticTransition(id, 'READY_TO_SEND');
-        await automaticTransition(id, 'SENT_TO_SAP');
+        // Written on the row: the way there goes through EXTRACTED, whose entry enqueues a job.
+        await db.execute(
+          sql.raw(`UPDATE ${HEADER_TABLE} SET state_id = '${stateIds.SENT}' WHERE id = '${id}'`),
+        );
         const spy = evaluationSpy();
         const payload = savePayload(id, { notes: 'late edit', positions: [line()] });
 

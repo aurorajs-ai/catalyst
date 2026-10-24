@@ -1,5 +1,6 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 // Leaf path: the barrel would pull in services that reach this producer.
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -27,14 +28,13 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * At most one live job exists per invoice: the job id is `send-<invoiceId>` (BullMQ forbids ':'), and
  * adding a job whose id already exists is a no-op while that job is waiting, delayed or active. A
  * job with that id that already completed or failed belongs to an earlier entry that ended, so it is
- * removed first: otherwise BullMQ would swallow the new entry (the manual retry from `SEND_ERROR`).
+ * removed first: otherwise BullMQ would swallow the new entry (a reprocess that reaches `APPROVED` again).
  *
  * A failed enqueue is not swallowed in a log line: the invoice would sit in the ready state with
- * nothing moving it. It is traced and moved to `SEND_ERROR`, which is visible and offers the manual
- * retry. The caller already committed, so this never throws.
+ * nothing moving it. It is traced and moved to `ERROR` adding `SEND_ERP_ERROR`, which is visible and
+ * offers the reprocess. The caller already committed, so this never throws.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-035
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-037
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-050
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceSendProducerService {
@@ -78,7 +78,7 @@ export class BusinessPartnerPortalPurchaseInvoiceSendProducerService {
     try {
       await this.stateMover.moveTo(
         invoiceId,
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.SEND_ERROR,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.ERROR,
         undefined,
         (handlerMeta) =>
           this.createTraceService.main(
@@ -91,10 +91,11 @@ export class BusinessPartnerPortalPurchaseInvoiceSendProducerService {
             },
             handlerMeta,
           ),
+        { issueChanges: { add: [ISSUE.SEND_ERP_ERROR] } },
       );
     } catch (error) {
       this.logger.error(
-        `Purchase invoice ${invoiceId} could not be moved to SEND_ERROR after its send job failed to enqueue: ${errorOf(error).message}`,
+        `Purchase invoice ${invoiceId} could not be moved to ERROR after its send job failed to enqueue: ${errorOf(error).message}`,
       );
     }
   }

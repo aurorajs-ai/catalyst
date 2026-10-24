@@ -2,6 +2,9 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/gra
 // Leaf paths, like the other invoice services the pipeline reaches: a barrel import would close the
 // require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
+import { businessPartnerPortalApplyPurchaseInvoiceIssueChanges } from '@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-apply-purchase-invoice-issue-changes.function.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
@@ -9,7 +12,12 @@ import {
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
-import { uuid } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  HandlerMeta,
+  uuid,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER,
   BusinessPartnerPortalPurchaseInvoiceArchiveError,
@@ -44,11 +52,14 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *   connection or upload failure, or any unexpected error such as a database failure after a
  *   confirmed upload, is rethrown as it is and BullMQ retries it with exponential backoff. A retry
  *   after a confirmed upload is safe: the path is deterministic, so the same file overwrites itself.
- * - Only the exhausted attempts, or an unrecoverable error, write the `ARCHIVE_FAILED` trace
- *   (`onWorkerFailed`), and only while the invoice is still in the `SENT` category. The invoice STAYS
- *   in the sent state, and nothing is ever deleted: neither the stored file nor the invoice rows.
+ * - Only the exhausted attempts, or an unrecoverable error, write the `ARCHIVE_FAILED` trace and
+ *   set the `ARCHIVE_FAILED` issue in one transaction (`onWorkerFailed`), and only while the invoice
+ *   is still in the `SENT` category. The invoice STAYS in the sent state, and nothing is ever
+ *   deleted: neither the stored file nor the invoice rows. A later success clears the issue.
  *
  * `process()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-058
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE)
@@ -61,6 +72,8 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
     @Inject(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER)
     private readonly archiver: IBusinessPartnerPortalPurchaseInvoiceArchiver,
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
+    private readonly updateInvoiceService: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
+    @Inject(DRIZZLE_CONNECTION) private readonly db: DrizzleDatabaseLike,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
     private readonly noticeService: BusinessPartnerPortalNoticeNotificationService,
     private readonly noticeGuard: BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService,
@@ -95,18 +108,24 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
     }
 
     // The trace is written inside the move's transaction: a failure of either rolls the move back
-    // too, so a retry starts from a sent invoice and uploads the same path again.
-    await this.stateMover.moveTo(invoiceId, STATE.ARCHIVED, undefined, (handlerMeta) =>
-      this.createTraceService.main(
-        {
-          id: uuid(),
-          purchaseInvoiceHeaderId: invoiceId,
-          eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVED,
-          accountId: null,
-          detail: { remotePath: acknowledgement.remotePath },
-        },
-        handlerMeta,
-      ),
+    // too, so a retry starts from a sent invoice and uploads the same path again. A success after
+    // earlier failures clears `ARCHIVE_FAILED` in the same move.
+    await this.stateMover.moveTo(
+      invoiceId,
+      STATE.ARCHIVED,
+      undefined,
+      (handlerMeta) =>
+        this.createTraceService.main(
+          {
+            id: uuid(),
+            purchaseInvoiceHeaderId: invoiceId,
+            eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVED,
+            accountId: null,
+            detail: { remotePath: acknowledgement.remotePath },
+          },
+          handlerMeta,
+        ),
+      { issueChanges: { remove: [ISSUE.ARCHIVE_FAILED] } },
     );
   }
 
@@ -144,12 +163,30 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
         return;
       }
 
-      await this.createTraceService.main({
-        id: uuid(),
-        purchaseInvoiceHeaderId: invoiceId,
-        eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVE_FAILED,
-        accountId: null,
-        detail: this.failureDetail(error),
+      // The trace and the issue commit together; the invoice stays in the sent state.
+      await this.db.transaction(async (tx) => {
+        const txHandlerMeta: HandlerMeta = { repositoryOptions: { transaction: tx } };
+
+        await this.createTraceService.main(
+          {
+            id: uuid(),
+            purchaseInvoiceHeaderId: invoiceId,
+            eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVE_FAILED,
+            accountId: null,
+            detail: this.failureDetail(error),
+          },
+          txHandlerMeta,
+        );
+        await this.updateInvoiceService.main(
+          {
+            id: invoiceId,
+            issues: businessPartnerPortalApplyPurchaseInvoiceIssueChanges(invoice.issues, [
+              { set: [ISSUE.ARCHIVE_FAILED], clear: [] },
+            ]),
+          },
+          undefined,
+          txHandlerMeta,
+        );
       });
     } catch (writeError) {
       this.logger.error(

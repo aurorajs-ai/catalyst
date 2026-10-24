@@ -7,11 +7,14 @@ const invoiceIn = (categoryCode: string) => ({
 });
 
 describe('businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable', () => {
-  it.each(['SENT', 'ARCHIVED'])('rejects an invoice whose state category is %s', (categoryCode) => {
-    expect(() =>
-      businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable(invoiceIn(categoryCode)),
-    ).toThrow(ConflictException);
-  });
+  it.each(['ENTRY', 'WAITING', 'READY_TO_SEND', 'SENT', 'ARCHIVED'])(
+    'rejects an invoice whose state category is %s',
+    (categoryCode) => {
+      expect(() =>
+        businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable(invoiceIn(categoryCode)),
+      ).toThrow(ConflictException);
+    },
+  );
 
   it('carries the translation key and the invoice number so the client can render the reason', () => {
     try {
@@ -27,12 +30,15 @@ describe('businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable', () => {
     }
   });
 
-  it.each(['ENTRY', 'REVIEW', 'WAITING', 'READY_TO_SEND', 'ERROR'])(
-    'accepts an invoice whose state category is %s',
-    (categoryCode) => {
-      expect(() =>
-        businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable(invoiceIn(categoryCode)),
-      ).not.toThrow();
-    },
-  );
+  it.each(['REVIEW', 'ERROR'])('accepts an invoice whose state category is %s', (categoryCode) => {
+    expect(() =>
+      businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable(invoiceIn(categoryCode)),
+    ).not.toThrow();
+  });
+
+  it('rejects an invoice whose state category was not loaded, so a lock never opens by omission', () => {
+    expect(() =>
+      businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable({ invoiceNumber: 'PINV-1' }),
+    ).toThrow(ConflictException);
+  });
 });

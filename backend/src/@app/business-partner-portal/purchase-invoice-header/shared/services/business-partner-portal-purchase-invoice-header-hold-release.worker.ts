@@ -8,10 +8,12 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService } from '.
 
 /**
  * Fires when the hold days of an invoice pass and releases it in automatic mode. The releaser skips
- * an invoice that is no longer held (released by hand meanwhile), so the job is safe to retry and
+ * an invoice that is no longer blocked (released by hand meanwhile), so the job is safe to retry and
  * to fire late.
  *
  * `release()` is public so tests call it without a BullMQ worker.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE)
@@ -36,7 +38,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker extends
     const { isReleased } = await this.releaser.main({ invoiceId, isAutomatic: true });
 
     if (!isReleased) {
-      this.logger.log(`Purchase invoice ${invoiceId} is no longer held — skipping the release.`);
+      this.logger.log(`Purchase invoice ${invoiceId} is no longer blocked — skipping the release.`);
     }
   }
 }

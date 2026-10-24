@@ -9,7 +9,9 @@
  * category through the relation.
  *
  * Automatic transitions are requested by calling the handler directly, the way a consumer job
- * would: the API input carries no `isAutomatic`. The machine, categories and states are permanent
+ * would: the API input carries no `isAutomatic`. Entering `EXTENDING` or `EXTRACTED` enqueues a job
+ * whose worker would act on the invoice, so this suite never enters them: the states it needs
+ * beyond `RECEIVED` and `IN_REVIEW` are written straight on the row. The machine, categories and states are permanent
  * framework state written by the registration: this suite never deletes them. Everything else it
  * creates (invoices, history rows, account, role) is removed in `afterAll`, keyed to this run's own
  * ids — the dev database is shared with other worktrees.
@@ -220,7 +222,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
   });
 
   describe('registration', () => {
-    it('seeds the seven categories and the thirteen states: the eleven of the PRD and the two of extraction step 2', async () => {
+    it('seeds the seven categories and the ten states of the lifecycle', async () => {
       const categories = await rows(
         sql`SELECT code FROM automation_state_machine_category WHERE machine_id = ${machineId}`,
       );
@@ -230,31 +232,53 @@ describe('business-partner-portal — purchase invoice state machine end to end 
           a.localeCompare(b),
         ),
       );
-      expect(Object.keys(stateIds)).toHaveLength(13);
+      expect(Object.keys(stateIds).sort((a, b) => a.localeCompare(b))).toEqual(
+        [
+          'APPROVED',
+          'ARCHIVED',
+          'BLOCKED',
+          'ERROR',
+          'EXTENDING',
+          'EXTRACTED',
+          'IN_REVIEW',
+          'PROCESSING',
+          'RECEIVED',
+          'SENT',
+        ].sort((a, b) => a.localeCompare(b)),
+      );
     });
 
-    it('puts the two step 2 states in their categories: EXTENSION_IN_PROGRESS in ENTRY, EXTENSION_FAILED in REVIEW', async () => {
+    it('puts each state in its category', async () => {
       const states = await rows(
         sql`SELECT s.code AS code, c.code AS category
             FROM automation_state_machine_state s
             INNER JOIN automation_state_machine_category c ON c.id = s.category_id
-            WHERE s.machine_id = ${machineId}
-              AND s.code IN ('EXTENSION_IN_PROGRESS', 'EXTENSION_FAILED')`,
+            WHERE s.machine_id = ${machineId}`,
       );
 
       expect(
         Object.fromEntries(states.map((state) => [state.code as string, state.category as string])),
-      ).toEqual({ EXTENSION_IN_PROGRESS: 'ENTRY', EXTENSION_FAILED: 'REVIEW' });
+      ).toEqual({
+        RECEIVED: 'ENTRY',
+        EXTENDING: 'ENTRY',
+        EXTRACTED: 'ENTRY',
+        PROCESSING: 'ENTRY',
+        IN_REVIEW: 'REVIEW',
+        BLOCKED: 'WAITING',
+        APPROVED: 'READY_TO_SEND',
+        SENT: 'SENT',
+        ARCHIVED: 'ARCHIVED',
+        ERROR: 'ERROR',
+      });
     });
 
-    it('declares the five step 2 edges, each in its own mode', async () => {
+    it('declares exactly the transitions of the lifecycle, each in its own mode', async () => {
       const edges = await rows(
         sql`SELECT f.code AS from_code, t.code AS to_code, tr.is_automatic AS is_automatic
             FROM automation_state_machine_transition tr
             INNER JOIN automation_state_machine_state f ON f.id = tr.from_state_id
             INNER JOIN automation_state_machine_state t ON t.id = tr.to_state_id
-            WHERE tr.machine_id = ${machineId}
-              AND (f.code LIKE 'EXTENSION_%' OR t.code LIKE 'EXTENSION_%')`,
+            WHERE tr.machine_id = ${machineId}`,
       );
 
       expect(
@@ -265,23 +289,44 @@ describe('business-partner-portal — purchase invoice state machine end to end 
           .sort((a, b) => a.localeCompare(b)),
       ).toEqual(
         [
-          'EXTRACTED>EXTENSION_IN_PROGRESS:auto',
-          'EXTENSION_IN_PROGRESS>EXTRACTED:auto',
-          'EXTENSION_IN_PROGRESS>EXTENSION_FAILED:auto',
-          'EXTENSION_FAILED>EXTENSION_IN_PROGRESS:manual',
-          'EXTENSION_FAILED>EXTRACTED:manual',
+          'RECEIVED>EXTENDING:auto',
+          'RECEIVED>EXTRACTED:auto',
+          'RECEIVED>IN_REVIEW:auto',
+          'RECEIVED>ERROR:auto',
+          'EXTENDING>EXTRACTED:auto',
+          'EXTENDING>IN_REVIEW:auto',
+          'EXTENDING>ERROR:auto',
+          'EXTRACTED>PROCESSING:auto',
+          'PROCESSING>IN_REVIEW:auto',
+          'PROCESSING>BLOCKED:auto',
+          'PROCESSING>APPROVED:auto',
+          'PROCESSING>ERROR:auto',
+          'IN_REVIEW>EXTRACTED:auto',
+          'IN_REVIEW>EXTENDING:auto',
+          'BLOCKED>APPROVED:auto',
+          'APPROVED>SENT:auto',
+          'APPROVED>ERROR:auto',
+          'SENT>ARCHIVED:auto',
+          'IN_REVIEW>EXTRACTED:manual',
+          'IN_REVIEW>EXTENDING:manual',
+          'ERROR>EXTRACTED:manual',
+          'ERROR>EXTENDING:manual',
+          'BLOCKED>APPROVED:manual',
         ].sort((a, b) => a.localeCompare(b)),
       );
     });
 
-    it('leaves PENDING_APPROVAL reserved: no transition enters or leaves it', async () => {
+    it('gives ERROR no automatic exit, two manual exits and no edge to APPROVED', async () => {
       const edges = await rows(
-        sql`SELECT 1 FROM automation_state_machine_transition
-            WHERE machine_id = ${machineId}
-              AND (to_state_id = ${stateIds.PENDING_APPROVAL} OR from_state_id = ${stateIds.PENDING_APPROVAL})`,
+        sql`SELECT tr.is_automatic AS is_automatic, t.code AS to_code
+            FROM automation_state_machine_transition tr
+            INNER JOIN automation_state_machine_state t ON t.id = tr.to_state_id
+            WHERE tr.machine_id = ${machineId} AND tr.from_state_id = ${stateIds.ERROR}`,
       );
 
-      expect(edges).toHaveLength(0);
+      expect(
+        edges.map((edge) => `${edge.to_code}:${edge.is_automatic ? 'auto' : 'manual'}`).sort(),
+      ).toEqual(['EXTENDING:manual', 'EXTRACTED:manual']);
     });
   });
 
@@ -307,10 +352,10 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     it('rejects a transition the machine does not configure and keeps the stored state', async () => {
       await createInvoice(INVOICE_IDS.skipped);
 
-      // RECEIVED -> SENT_TO_SAP has no edge in either mode.
-      const manual = await transitionInvoice(INVOICE_IDS.skipped, stateIds.SENT_TO_SAP);
+      // RECEIVED -> SENT has no edge in either mode.
+      const manual = await transitionInvoice(INVOICE_IDS.skipped, stateIds.SENT);
       expect(manual.body.errors).toBeDefined();
-      await expect(automaticTransition(INVOICE_IDS.skipped, 'SENT_TO_SAP')).rejects.toThrow();
+      await expect(automaticTransition(INVOICE_IDS.skipped, 'SENT')).rejects.toThrow();
 
       expect(await invoiceState(INVOICE_IDS.skipped)).toBe(stateIds.RECEIVED);
       expect(await historyOf(INVOICE_IDS.skipped)).toHaveLength(1);
@@ -319,12 +364,12 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     it('runs a configured automatic transition with no account and records it', async () => {
       await createInvoice(INVOICE_IDS.pipeline);
 
-      await automaticTransition(INVOICE_IDS.pipeline, 'EXTRACTED');
+      await automaticTransition(INVOICE_IDS.pipeline, 'IN_REVIEW');
 
-      expect(await invoiceState(INVOICE_IDS.pipeline)).toBe(stateIds.EXTRACTED);
+      expect(await invoiceState(INVOICE_IDS.pipeline)).toBe(stateIds.IN_REVIEW);
       expect((await historyOf(INVOICE_IDS.pipeline)).at(-1)).toMatchObject({
         from_state_id: stateIds.RECEIVED,
-        to_state_id: stateIds.EXTRACTED,
+        to_state_id: stateIds.IN_REVIEW,
         account_id: null,
         is_automatic: true,
       });
@@ -332,7 +377,6 @@ describe('business-partner-portal — purchase invoice state machine end to end 
 
     it('is fail-closed on a manual edge whose roles nobody assigned', async () => {
       await createInvoice(INVOICE_IDS.review);
-      await automaticTransition(INVOICE_IDS.review, 'EXTRACTED');
       await automaticTransition(INVOICE_IDS.review, 'IN_REVIEW');
 
       // IN_REVIEW -> EXTRACTED exists as a manual edge, shipped with no roles.
@@ -355,9 +399,11 @@ describe('business-partner-portal — purchase invoice state machine end to end 
 
     it('rejects the edition of an invoice whose state is in the SENT category', async () => {
       await createInvoice(INVOICE_IDS.sent);
-      await automaticTransition(INVOICE_IDS.sent, 'EXTRACTED');
-      await automaticTransition(INVOICE_IDS.sent, 'READY_TO_SEND');
-      await automaticTransition(INVOICE_IDS.sent, 'SENT_TO_SAP');
+      // Written on the row: the way there goes through EXTRACTED, whose entry enqueues a job.
+      await db.execute(
+        sql`UPDATE business_partner_portal_purchase_invoice_header
+            SET state_id = ${stateIds.SENT} WHERE id = ${INVOICE_IDS.sent}`,
+      );
 
       const res = await updateNotes(INVOICE_IDS.sent, `late edit ${RUN_KEY}`);
 

@@ -94,6 +94,24 @@ export enum BusinessPartnerPortalPaymentMethodDirectionEnum {
     OUTGOING = "OUTGOING"
 }
 
+export enum BusinessPartnerPortalPurchaseInvoiceHeaderIssuesEnum {
+    SUPPLIER_TIN_MISMATCH = "SUPPLIER_TIN_MISMATCH",
+    CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = "CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY",
+    SEVERAL_SUPPLIERS = "SEVERAL_SUPPLIERS",
+    REQUIRED_FIELDS_MISSING = "REQUIRED_FIELDS_MISSING",
+    TAX_ERROR = "TAX_ERROR",
+    DOUBTFUL_DOCUMENT = "DOUBTFUL_DOCUMENT",
+    EXTRACTION_FAILED = "EXTRACTION_FAILED",
+    EXTENDING_FAILED = "EXTENDING_FAILED",
+    RULE_REVIEW = "RULE_REVIEW",
+    WITHOUT_SUPPLIER = "WITHOUT_SUPPLIER",
+    DUPLICATED = "DUPLICATED",
+    HELD = "HELD",
+    ARCHIVE_FAILED = "ARCHIVE_FAILED",
+    TIMEOUT = "TIMEOUT",
+    SEND_ERP_ERROR = "SEND_ERP_ERROR"
+}
+
 export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum {
     MATCH = "MATCH",
     MISMATCH = "MISMATCH",
@@ -1394,6 +1412,10 @@ export interface BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput {
 }
 
 export interface BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput {
+    id: string;
+}
+
+export interface BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput {
     id: string;
 }
 
@@ -4192,6 +4214,7 @@ export interface IMutation {
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
+    businessPartnerPortalReprocessPurchaseInvoiceHeader(payload: BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalReleaseHoldPurchaseInvoiceHeader(payload: BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalSavePurchaseInvoiceHeader(payload: BusinessPartnerPortalSavePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalCreateSupplierDocument(payload: BusinessPartnerPortalCreateSupplierDocumentInput): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
@@ -5009,6 +5032,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     stateId: string;
     state?: Nullable<AutomationStateMachineState>;
     isDuplicateForced: GraphQLBoolean;
+    issues: GraphQLString[];
+    stepTwoDiscrepancies: JSON;
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     hasManualTaxAmounts: GraphQLBoolean;

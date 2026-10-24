@@ -21,7 +21,6 @@ import {
   type ToolsCustomFieldDefinitionSnapshot,
 } from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable } from '@nestjs/common';
-import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from '../../../shared/extraction-step-two/business-partner-portal-extraction-step-two-reconciliation.types.js';
 import {
   businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact,
   businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact,
@@ -30,22 +29,17 @@ import {
   businessPartnerPortalPurchaseInvoiceCustomValueFieldCode,
   businessPartnerPortalPurchaseInvoiceDiscrepancyFieldCode,
 } from '../functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.js';
-import type { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineItem } from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
+import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
+  type BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineItem,
+} from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
+import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from './business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 
 const Scope = BusinessPartnerPortalExtractionFieldScopeEnum;
 const Origin = BusinessPartnerPortalExtractionFieldOriginEnum;
 const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE;
 
-/**
- * What the business table's declaration receives: the shared invoice item plus the step 2 field
- * reads of the run whose resume is evaluating, `null` in every other evaluation.
- */
-export type BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineBusinessItem =
-  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineItem & {
-    stepTwoFieldReads: readonly BusinessPartnerPortalExtractionStepTwoFieldRead[] | null;
-  };
-
-type Item = BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineBusinessItem;
+type Item = BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineItem;
 type Field = AutomationRulesEngineFieldDeclaration<Item>;
 
 /** The active custom field definitions of the invoice, header and line, read once at boot. */
@@ -68,8 +62,6 @@ const translatedText = (labelI18n: Record<string, string> | null, fallback: stri
  * definitions), because the dictionary seeder and reconciler bootstrap concurrently with the
  * registration that calls this. Three families, in this order: `CF_<key>` (header custom value),
  * `LINE_CF_<key>` (line custom value, one per position) and one `DISCREPANCY_*` per dictionary field.
- *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService {
@@ -79,6 +71,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
     @Inject(TOOLS_CUSTOM_FIELD_VALUE_STORE)
     private readonly customFieldValues: IToolsCustomFieldValueStore,
     private readonly getPositionsService: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
+    private readonly fieldsService: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
   ) {}
 
   fields(
@@ -97,8 +90,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
    * or `false`), SELECT is OPTIONS over the definition's active options; DATE has no engine type of
    * its own and compares as TEXT. MULTISELECT and ENCRYPTED have no comparable form and are not
    * registered.
-   *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
    */
   private headerValueField(definition: ToolsCustomFieldDefinitionSnapshot): Field[] {
     const read = async (item: Item, options: RepositoryOptions) =>
@@ -241,11 +232,11 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
   /**
    * One discrepancy field per dictionary field: the seeded FIXED rows, then every active header
    * and line definition whatever its type. Every field is BOOLEAN, without options (a rule reads
-   * `DISCREPANCY_<field> EQUALS true`). A HEADER field resolves to one boolean; a LINE field is `isLine` and resolves to one boolean per
-   * position of the invoice, `false` for all of them when the item carries no reads.
+   * `DISCREPANCY_<field> EQUALS true`). A HEADER field resolves to one boolean; a LINE field is
+   * `isLine` and resolves to one boolean per position of the invoice. Both read the persisted
+   * `stepTwoDiscrepancies` column through the options of the run.
    *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-048
    */
   private discrepancyFields(
     definitions: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryDefinitions,
@@ -280,7 +271,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
           isLine: true,
           resolve: async (item, options) =>
             businessPartnerPortalPurchaseInvoiceLineDiscrepancyFact(
-              item.stepTwoFieldReads,
+              await this.storedDiscrepancies(item, options),
               { scope, origin, code },
               await this.readOrderedPositions(item, options),
             ),
@@ -289,14 +280,21 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
 
       return {
         ...base,
-        resolve: (item) =>
-          businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact(item.stepTwoFieldReads, {
-            scope,
-            origin,
-            code,
-          }),
+        resolve: async (item, options) =>
+          businessPartnerPortalPurchaseInvoiceScalarDiscrepancyFact(
+            await this.storedDiscrepancies(item, options),
+            { scope, origin, code },
+          ),
       };
     });
+  }
+
+  /** The discrepancies of the last step 2 run, read from the invoice column, never from the trace. */
+  private async storedDiscrepancies(
+    item: Item,
+    options: RepositoryOptions,
+  ): Promise<BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[]> {
+    return (await this.fieldsService.persisted(item.id, options)).stepTwoDiscrepancies;
   }
 
   private customEntry(

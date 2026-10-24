@@ -22,10 +22,6 @@ import {
 // A batch holds one request, so any fixed id identifies it.
 const BATCH_REQUEST_CUSTOM_ID = 'step-two';
 
-/**
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
- */
 @Injectable()
 export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends BusinessPartnerPortalExtractionStepTwoService {
   private readonly client: Anthropic;

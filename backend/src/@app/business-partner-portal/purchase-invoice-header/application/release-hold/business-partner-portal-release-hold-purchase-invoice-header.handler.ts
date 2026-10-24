@@ -12,12 +12,14 @@ import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 /**
- * A person releases a held invoice before its hold days pass: it moves to `READY_TO_SEND` and the
+ * A person releases a held invoice before its hold days pass: it moves to `APPROVED` and the
  * `HOLD_RELEASED` notice goes out. The delayed job that was scheduled for the hold finds the invoice
  * no longer held and does nothing.
  *
  * Two keys protect it: the `releaseHold` permission on the endpoint and the roles the state machine
- * checks on the manual `HELD -> READY_TO_SEND` transition.
+ * checks on the manual `BLOCKED -> APPROVED` transition.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
  */
 @Injectable()
 export class BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler {

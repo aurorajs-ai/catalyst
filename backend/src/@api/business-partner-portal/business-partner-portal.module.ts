@@ -114,6 +114,11 @@ import { BusinessPartnerPortalPurchaseInvoiceArchivePayloadService } from '@app/
 import { BusinessPartnerPortalPurchaseInvoiceArchiveProducerService } from '@app/business-partner-portal/shared/purchase-invoice-archiving/business-partner-portal-purchase-invoice-archive-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceArchiveListener } from '@app/business-partner-portal/shared/purchase-invoice-archiving/business-partner-portal-purchase-invoice-archive.listener.js';
 import { BusinessPartnerPortalPurchaseInvoiceArchiveWorker } from '@app/business-partner-portal/shared/purchase-invoice-archiving/business-partner-portal-purchase-invoice-archive.worker.js';
+import { BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceProcessingProducerService } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing-producer.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceProcessingService } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceProcessingWorker } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.worker.js';
+import { BusinessPartnerPortalPurchaseInvoiceTimeoutScheduler } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-timeout.scheduler.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendPayloadService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-payload.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendWorker } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.js';
@@ -261,14 +266,16 @@ import {
     BusinessPartnerPortalMailboxIngestionWorker,
     BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
     BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
+    // Identify, decide step 2, move: shared by the end of extraction, the supplier master release and the reprocess.
+    BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService,
     BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService,
     BusinessPartnerPortalPurchaseInvoiceDuplicateService,
     BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationService,
-    // Extraction step 2: enqueued by the state-entered service, run by the worker, resumed through
-    // the identification service; the required check runs on every pass of the pipeline.
+    // Extraction step 2: enqueued by the state-entered service on entering EXTENDING and run by the
+    // worker, which ends in EXTRACTED. The required-fields check is one of the checks of PROCESSING.
     BusinessPartnerPortalExtractionStepTwoProducerService,
     BusinessPartnerPortalExtractionStepTwoDecisionService,
     BusinessPartnerPortalExtractionStepTwoCurrentValuesService,
@@ -276,6 +283,13 @@ import {
     BusinessPartnerPortalExtractionStepTwoWriterService,
     BusinessPartnerPortalRequiredExtractionFieldsService,
     BusinessPartnerPortalExtractionStepTwoWorker,
+    // Purchase invoice processing: enqueued by the state-entered service on entering EXTRACTED (and
+    // by the timeout sweep), run by the worker; the hourly `@Cron` of the sweep is found by the same
+    // global ScheduleModule.forRoot() as the mailbox scheduler.
+    BusinessPartnerPortalPurchaseInvoiceProcessingProducerService,
+    BusinessPartnerPortalPurchaseInvoiceProcessingService,
+    BusinessPartnerPortalPurchaseInvoiceProcessingWorker,
+    BusinessPartnerPortalPurchaseInvoiceTimeoutScheduler,
     // Purchase invoice sending: enqueued by the state-entered service when an invoice enters a
     // READY_TO_SEND state, run by the worker through the send port bound in the composition point.
     BusinessPartnerPortalPurchaseInvoiceSendPayloadService,

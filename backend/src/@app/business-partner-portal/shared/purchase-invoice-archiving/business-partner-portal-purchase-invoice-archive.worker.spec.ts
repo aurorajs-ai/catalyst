@@ -1,8 +1,10 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER,
   BusinessPartnerPortalPurchaseInvoiceArchiveError,
@@ -20,6 +22,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
   const payloadService = { main: vi.fn() };
   const archiver = { isEnabled: true, archive: vi.fn(), testConnection: vi.fn() };
   const stateMover = { moveTo: vi.fn() };
+  const updateInvoiceService = { main: vi.fn() };
+  const tx = { marker: 'FAILURE_TX' };
+  const db = { transaction: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const noticeService = { notify: vi.fn() };
   const noticeGuard = { tryAcquire: vi.fn(), release: vi.fn() };
@@ -34,9 +39,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
     opts: { attempts: 5, ...opts },
   });
 
-  const inCategory = (category: string) =>
+  const inCategory = (category: string, issues: string[] = []) =>
     findInvoiceService.main.mockResolvedValue({
       id: 'inv-1',
+      issues,
       invoiceNumber: '2026/000001',
       legalEntityId: 'le-1',
       supplierLegalName: 'Acme Supplies',
@@ -63,6 +69,15 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
       sequence.push('trace');
     });
     noticeService.notify.mockResolvedValue(undefined);
+    updateInvoiceService.main.mockImplementation(async () => {
+      sequence.push('issues');
+    });
+    db.transaction.mockImplementation(async (callback: (t: unknown) => Promise<unknown>) => {
+      sequence.push('begin');
+      const result = await callback(tx);
+      sequence.push('commit');
+      return result;
+    });
     noticeGuard.tryAcquire.mockResolvedValue(true);
     noticeGuard.release.mockResolvedValue(undefined);
     stateMover.moveTo.mockImplementation(
@@ -97,6 +112,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
           provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
           useValue: createTraceService,
         },
+        {
+          provide: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
+          useValue: updateInvoiceService,
+        },
+        { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: BusinessPartnerPortalNoticeNotificationService, useValue: noticeService },
         {
           provide: BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService,
@@ -149,7 +169,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
       expect(archiver.archive).toHaveBeenCalledWith(payload);
     });
 
-    it('moves the invoice to ARCHIVED after the upload, never before', async () => {
+    it('moves the invoice to ARCHIVED after the upload, never before, clearing ARCHIVE_FAILED in the same move', async () => {
       await worker.process(job() as never);
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(
@@ -157,6 +177,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
         'ARCHIVED',
         undefined,
         expect.any(Function),
+        { issueChanges: { remove: ['ARCHIVE_FAILED'] } },
       );
       expect(sequence.indexOf('archive')).toBeLessThan(sequence.indexOf('move:ARCHIVED'));
     });
@@ -325,7 +346,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
       expect(createTraceService.main).not.toHaveBeenCalled();
     });
 
-    it('writes an ARCHIVE_FAILED trace of kind TRANSPORT and moves nothing when the attempts are exhausted', async () => {
+    it('writes an ARCHIVE_FAILED trace of kind TRANSPORT and moves nothing when the attempts are exhausted: the invoice stays in SENT', async () => {
       await worker.onWorkerFailed(
         lastAttempt(),
         archiveError(CODE.UPLOAD_FAILED, 'Could not store the file'),
@@ -333,21 +354,52 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
 
       expect(stateMover.moveTo).not.toHaveBeenCalled();
       expect(createTraceService.main).toHaveBeenCalledTimes(1);
-      expect(createTraceService.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          purchaseInvoiceHeaderId: 'inv-1',
-          eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVE_FAILED,
-          accountId: null,
-          detail: {
-            kind: 'TRANSPORT',
-            code: 'UPLOAD_FAILED',
-            error: {
-              name: 'BusinessPartnerPortalPurchaseInvoiceArchiveError',
-              message: 'Could not store the file',
-            },
+      expect(createTraceService.main.mock.calls[0]![0]).toMatchObject({
+        purchaseInvoiceHeaderId: 'inv-1',
+        eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVE_FAILED,
+        accountId: null,
+        detail: {
+          kind: 'TRANSPORT',
+          code: 'UPLOAD_FAILED',
+          error: {
+            name: 'BusinessPartnerPortalPurchaseInvoiceArchiveError',
+            message: 'Could not store the file',
           },
-        }),
+        },
+      });
+    });
+
+    it('sets ARCHIVE_FAILED with the trace in ONE transaction, keeping the issues the invoice holds', async () => {
+      inCategory('SENT', ['TAX_ERROR']);
+
+      await worker.onWorkerFailed(lastAttempt(), archiveError(CODE.UPLOAD_FAILED));
+
+      expect(sequence).toEqual(['begin', 'trace', 'issues', 'commit']);
+      expect(db.transaction).toHaveBeenCalledTimes(1);
+      expect(createTraceService.main.mock.calls[0]![1]).toEqual({
+        repositoryOptions: { transaction: tx },
+      });
+      expect(updateInvoiceService.main).toHaveBeenCalledWith(
+        { id: 'inv-1', issues: ['TAX_ERROR', 'ARCHIVE_FAILED'] },
+        undefined,
+        { repositoryOptions: { transaction: tx } },
       );
+    });
+
+    it('does not duplicate ARCHIVE_FAILED when a later retry fails again', async () => {
+      inCategory('SENT', ['ARCHIVE_FAILED']);
+
+      await worker.onWorkerFailed(lastAttempt(), archiveError(CODE.UPLOAD_FAILED));
+
+      expect(updateInvoiceService.main.mock.calls[0]![0].issues).toEqual(['ARCHIVE_FAILED']);
+    });
+
+    it('sets the issue and writes the trace together or not at all: a failed trace write sets no issue', async () => {
+      createTraceService.main.mockRejectedValue(new Error('database down'));
+
+      await worker.onWorkerFailed(lastAttempt(), archiveError(CODE.UPLOAD_FAILED));
+
+      expect(updateInvoiceService.main).not.toHaveBeenCalled();
     });
 
     it('writes the trace at once on a configuration failure, with kind CONFIGURATION and the port code', async () => {
@@ -356,19 +408,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
 
       await worker.onWorkerFailed(job() as never, thrown as Error);
 
-      expect(createTraceService.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVE_FAILED,
-          detail: {
-            kind: 'CONFIGURATION',
-            code: 'INVALID_CREDENTIALS',
-            error: {
-              name: 'BusinessPartnerPortalPurchaseInvoiceArchiveError',
-              message: 'Login refused',
-            },
+      expect(createTraceService.main.mock.calls[0]![0]).toMatchObject({
+        eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVE_FAILED,
+        detail: {
+          kind: 'CONFIGURATION',
+          code: 'INVALID_CREDENTIALS',
+          error: {
+            name: 'BusinessPartnerPortalPurchaseInvoiceArchiveError',
+            message: 'Login refused',
           },
-        }),
-      );
+        },
+      });
     });
 
     it('writes the trace at once on an unrecoverable error that is not a port failure, with kind DATA', async () => {
@@ -377,27 +427,23 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
         new UnrecoverableError('Purchase invoice inv-1 has no invoiceDate'),
       );
 
-      expect(createTraceService.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          detail: {
-            kind: 'DATA',
-            error: {
-              name: 'UnrecoverableError',
-              message: 'Purchase invoice inv-1 has no invoiceDate',
-            },
+      expect(createTraceService.main.mock.calls[0]![0]).toMatchObject({
+        detail: {
+          kind: 'DATA',
+          error: {
+            name: 'UnrecoverableError',
+            message: 'Purchase invoice inv-1 has no invoiceDate',
           },
-        }),
-      );
+        },
+      });
     });
 
     it('records an unexpected error of the last attempt as a TRANSPORT failure without code', async () => {
       await worker.onWorkerFailed(lastAttempt(), new Error('database down'));
 
-      expect(createTraceService.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          detail: { kind: 'TRANSPORT', error: { name: 'Error', message: 'database down' } },
-        }),
-      );
+      expect(createTraceService.main.mock.calls[0]![0]).toMatchObject({
+        detail: { kind: 'TRANSPORT', error: { name: 'Error', message: 'database down' } },
+      });
     });
 
     it.each(['READY_TO_SEND', 'ERROR', 'REVIEW', 'ARCHIVED'])(

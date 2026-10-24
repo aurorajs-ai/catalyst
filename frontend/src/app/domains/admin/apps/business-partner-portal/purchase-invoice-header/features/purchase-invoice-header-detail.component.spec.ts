@@ -11,6 +11,7 @@ import { PDF_VIEWER_ENGINE, type PdfViewerEngine } from '@aurora/components/pdf-
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderIssuesEnum,
   type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalPaymentMethod,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
@@ -19,11 +20,14 @@ import {
 import { Apollo } from 'apollo-angular';
 import { of, Subject, throwError } from 'rxjs';
 import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
+import scopeEs from '../../../../../../../../public/i18n/business-partner-portal/es.json';
 import {
   findByIdQuery,
+  forceDuplicatePurchaseInvoiceHeaderMutation,
   previewPurchaseInvoiceHeaderQuery,
+  releaseHoldPurchaseInvoiceHeaderMutation,
+  reprocessPurchaseInvoiceHeaderMutation,
   savePurchaseInvoiceHeaderMutation,
-  transitionPurchaseInvoiceHeaderMutation,
 } from '../data-access/purchase-invoice-header.graphql';
 import { PurchaseInvoiceDocumentPanel } from '../ui/purchase-invoice-document-panel.component';
 import PurchaseInvoiceHeaderDetailComponent from './purchase-invoice-header-detail.component';
@@ -258,7 +262,7 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
     );
   });
 
-  it.each(['SENT', 'ARCHIVED'])(
+  it.each(['ENTRY', 'WAITING', 'READY_TO_SEND', 'SENT', 'ARCHIVED'])(
     'does not offer Modificar for an invoice in the %s category',
     async (code) => {
       const { fixture } = setup(
@@ -269,6 +273,20 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       await settle(fixture);
 
       expect(el(fixture, 'modify-button')).toBeNull();
+    },
+  );
+
+  it.each(['REVIEW', 'ERROR'])(
+    'offers Modificar for an invoice in the %s category',
+    async (code) => {
+      const { fixture } = setup(
+        invoice({
+          state: { category: { code } },
+        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+      );
+      await settle(fixture);
+
+      expect(el(fixture, 'modify-button')).not.toBeNull();
     },
   );
 
@@ -426,146 +444,204 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
     expect(el(fixture, 'save-button')).not.toBeNull();
   });
 
-  describe('Aprobar y reprocesar', () => {
-    const inReview = (overrides: Partial<BusinessPartnerPortalPurchaseInvoiceHeader> = {}) =>
-      invoice({
-        state: { code: 'IN_REVIEW', name: 'In review', category: { code: 'REVIEW' } },
-        stateHistories: [
-          {
-            id: 'sh-1',
-            isAutomatic: true,
-            createdAt: '2026-09-01T10:00:00.000Z',
-            fromState: null,
-            toState: { id: 's-received', code: 'RECEIVED', name: 'Received', color: 'gray' },
-          },
-          {
-            id: 'sh-2',
-            isAutomatic: true,
-            createdAt: '2026-09-01T10:01:00.000Z',
-            fromState: { id: 's-received', name: 'Received', color: 'gray' },
-            toState: { id: 's-extracted', code: 'EXTRACTED', name: 'Extracted', color: 'blue' },
-          },
-          {
-            id: 'sh-3',
-            isAutomatic: true,
-            createdAt: '2026-09-01T10:02:00.000Z',
-            fromState: { id: 's-extracted', name: 'Extracted', color: 'blue' },
-            toState: { id: 's-review', code: 'IN_REVIEW', name: 'In review', color: 'amber' },
-          },
-        ],
-        ...overrides,
-      } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+  describe('issues of the invoice', () => {
+    const withIssues = (issues: string[]) =>
+      invoice({ issues } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
 
-    const transitioned = (supplierInvoiceNumber: string) =>
-      invoice({
-        supplierInvoiceNumber,
-        state: { code: 'SENT_TO_SAP' },
-      } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
-
-    it.each(['EXTRACTED', 'BLOCKED_WITHOUT_SUPPLIER', 'SENT_TO_SAP'])(
-      'is not offered for an invoice in %s',
-      async (code) => {
-        const { fixture } = setup(
-          inReview({ state: { code, category: { code: 'REVIEW' } } } as never),
-        );
-        await settle(fixture);
-
-        expect(el(fixture, 'approve-reprocess-button')).toBeNull();
-      },
-    );
-
-    it('is offered for an invoice in IN_REVIEW in read-only mode, and not while editing', async () => {
-      const { fixture } = setup(inReview());
+    it('shows every issue with its translated label, in read-only mode and while editing', async () => {
+      const { fixture } = setup(withIssues(['WITHOUT_SUPPLIER', 'TAX_ERROR']));
       await settle(fixture);
 
-      expect(el(fixture, 'approve-reprocess-button')).not.toBeNull();
-      expect(el(fixture, 'approve-reprocess-button')!.textContent).toContain(
-        'Approve and reprocess',
-      );
+      const labels = () =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(
+            '[data-testid="issue"]',
+          ) as NodeListOf<HTMLElement>,
+        ).map((issue) => issue.textContent?.trim());
+      expect(labels()).toEqual(['Without Supplier', 'Tax Error']);
 
       await click(fixture, 'modify-button');
 
-      expect(el(fixture, 'approve-reprocess-button')).toBeNull();
+      expect(labels()).toEqual(['Without Supplier', 'Tax Error']);
     });
 
-    it('is not offered when the history holds no EXTRACTED state to go back to', async () => {
-      const { fixture } = setup(inReview({ stateHistories: [] }));
+    it('shows no issues block for an invoice without issues', async () => {
+      const { fixture } = setup(withIssues([]));
       await settle(fixture);
 
-      expect(el(fixture, 'approve-reprocess-button')).toBeNull();
+      expect(el(fixture, 'issues')).toBeNull();
     });
 
-    it('transitions to the EXTRACTED id of the history, disables the button while it runs, then shows the re-read invoice and toasts', async () => {
-      const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
-      const running = new Subject<unknown>();
-      const { fixture, apollo } = setup(
-        inReview(),
-        () => running.asObservable(),
-        transitioned('SI-AFTER-RUN'),
+    it('translates every issue code into both languages, the Spanish one not left in English', () => {
+      const english = scopeEn['purchase-invoice-header'] as Record<string, string>;
+      const spanish = scopeEs['purchase-invoice-header'] as Record<string, string>;
+
+      for (const code of Object.values(BusinessPartnerPortalPurchaseInvoiceHeaderIssuesEnum)) {
+        expect(english[`Issues.${code}`], `en ${code}`).toBeTruthy();
+        expect(spanish[`Issues.${code}`], `es ${code}`).toBeTruthy();
+        expect(spanish[`Issues.${code}`], `es ${code} is English`).not.toBe(
+          english[`Issues.${code}`],
+        );
+      }
+    });
+  });
+
+  describe('flow actions', () => {
+    const FLOW_BUTTONS = ['reprocess-button', 'accept-duplicate-button', 'release-hold-button'];
+
+    const inState = (
+      code: string,
+      issues: string[] = [],
+      overrides: Partial<BusinessPartnerPortalPurchaseInvoiceHeader> = {},
+    ) =>
+      invoice({
+        state: { code, name: code, category: { code: 'REVIEW' } },
+        issues,
+        ...overrides,
+      } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+
+    const offered = (fixture: ComponentFixture<unknown>) =>
+      FLOW_BUTTONS.filter((testId) => el(fixture, testId) !== null);
+
+    it.each([
+      ['IN_REVIEW', ['EXTENDING_FAILED'], ['reprocess-button']],
+      ['IN_REVIEW', ['DUPLICATED'], ['reprocess-button', 'accept-duplicate-button']],
+      ['ERROR', ['TIMEOUT'], ['reprocess-button']],
+      ['BLOCKED', ['HELD'], ['release-hold-button']],
+      ['EXTRACTED', [], []],
+      ['PROCESSING', [], []],
+      ['APPROVED', [], []],
+      ['SENT', ['ARCHIVE_FAILED'], []],
+    ])('in %s holding %j offers %j', async (code, issues, expected) => {
+      const { fixture } = setup(inState(code as string, issues as string[]));
+      await settle(fixture);
+
+      expect(offered(fixture)).toEqual(expected);
+    });
+
+    it('offers no flow action while editing', async () => {
+      const { fixture } = setup(inState('IN_REVIEW', ['DUPLICATED']));
+      await settle(fixture);
+
+      await click(fixture, 'modify-button');
+
+      expect(offered(fixture)).toEqual([]);
+    });
+
+    it('labels the buttons Reprocess, Accept duplicate and Release hold', async () => {
+      const review = setup(inState('IN_REVIEW', ['DUPLICATED']));
+      await settle(review.fixture);
+      expect(el(review.fixture, 'reprocess-button')!.textContent).toContain('Reprocess');
+      expect(el(review.fixture, 'accept-duplicate-button')!.textContent).toContain(
+        'Accept duplicate',
       );
-      await settle(fixture);
 
-      el(fixture, 'approve-reprocess-button')!.click();
-      await settle(fixture);
-
-      expect(apollo.mutate).toHaveBeenCalledTimes(1);
-      const request = apollo.mutate.mock.calls[0][0] as unknown as {
-        mutation: unknown;
-        variables: { payload: unknown };
-      };
-      expect(request.mutation).toBe(transitionPurchaseInvoiceHeaderMutation);
-      expect(request.variables.payload).toEqual({ id: 'inv-1', toStateId: 's-extracted' });
-      expect((el(fixture, 'approve-reprocess-button') as HTMLButtonElement).disabled).toBe(true);
-      expect(success).not.toHaveBeenCalled();
-
-      running.next({
-        data: { businessPartnerPortalTransitionPurchaseInvoiceHeader: { id: 'inv-1' } },
-      });
-      running.complete();
-      await vi.waitFor(() =>
-        expect(apollo.query.mock.calls.map(([c]) => c)).toContainEqual(
-          expect.objectContaining({ query: findByIdQuery, fetchPolicy: 'network-only' }),
-        ),
-      );
-      await settle(fixture);
-
-      expect(fixture.nativeElement.textContent).toContain('SI-AFTER-RUN');
-      // Re-read invoice is no longer in review: the action is gone.
-      expect(el(fixture, 'approve-reprocess-button')).toBeNull();
-      expect(success).toHaveBeenCalledTimes(1);
+      TestBed.resetTestingModule();
+      const blocked = setup(inState('BLOCKED', ['HELD']));
+      await settle(blocked.fixture);
+      expect(el(blocked.fixture, 'release-hold-button')!.textContent).toContain('Release hold');
     });
+
+    it.each([
+      [
+        'reprocess-button',
+        reprocessPurchaseInvoiceHeaderMutation,
+        'businessPartnerPortalReprocessPurchaseInvoiceHeader',
+        'IN_REVIEW',
+        [],
+      ],
+      [
+        'accept-duplicate-button',
+        forceDuplicatePurchaseInvoiceHeaderMutation,
+        'businessPartnerPortalForceDuplicatePurchaseInvoiceHeader',
+        'IN_REVIEW',
+        ['DUPLICATED'],
+      ],
+      [
+        'release-hold-button',
+        releaseHoldPurchaseInvoiceHeaderMutation,
+        'businessPartnerPortalReleaseHoldPurchaseInvoiceHeader',
+        'BLOCKED',
+        ['HELD'],
+      ],
+    ])(
+      '%s sends only the invoice id, disables every action while it runs, then shows the re-read invoice and toasts',
+      async (testId, mutation, field, code, issues) => {
+        const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
+        const running = new Subject<unknown>();
+        const { fixture, apollo } = setup(
+          inState(code as string, issues as string[]),
+          () => running.asObservable(),
+          inState('EXTRACTED', [], { supplierInvoiceNumber: 'SI-AFTER-RUN' }),
+        );
+        await settle(fixture);
+
+        el(fixture, testId as string)!.click();
+        await settle(fixture);
+
+        expect(apollo.mutate).toHaveBeenCalledTimes(1);
+        const request = apollo.mutate.mock.calls[0][0] as unknown as {
+          mutation: unknown;
+          variables: { payload: unknown };
+        };
+        expect(request.mutation).toBe(mutation);
+        expect(request.variables.payload).toEqual({ id: 'inv-1' });
+        for (const button of [...FLOW_BUTTONS, 'modify-button']) {
+          const element = el(fixture, button) as HTMLButtonElement | null;
+          if (element) expect(element.disabled, button).toBe(true);
+        }
+        expect(success).not.toHaveBeenCalled();
+
+        running.next({ data: { [field as string]: { id: 'inv-1' } } });
+        running.complete();
+        await vi.waitFor(() => expect(success).toHaveBeenCalledTimes(1));
+        await settle(fixture);
+
+        expect(
+          apollo.query.mock.calls.some(
+            ([c]) =>
+              (c as { query: unknown; fetchPolicy?: string }).query === findByIdQuery &&
+              (c as { fetchPolicy?: string }).fetchPolicy === 'network-only',
+          ),
+        ).toBe(true);
+        expect(fixture.nativeElement.textContent).toContain('SI-AFTER-RUN');
+        // The re-read invoice is in EXTRACTED: no action is left.
+        expect(offered(fixture)).toEqual([]);
+      },
+    );
 
     it('shows the invoice the operation returned when the re-read finds nothing', async () => {
       const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
+      const returned = inState('EXTRACTED', [], { supplierInvoiceNumber: 'SI-RETURNED' });
       const { fixture } = setup(
-        inReview(),
-        () =>
-          of({
-            data: {
-              businessPartnerPortalTransitionPurchaseInvoiceHeader: transitioned('SI-RETURNED'),
-            },
-          }),
+        inState('IN_REVIEW'),
+        () => of({ data: { businessPartnerPortalReprocessPurchaseInvoiceHeader: returned } }),
         null as never,
       );
       await settle(fixture);
 
-      await click(fixture, 'approve-reprocess-button');
+      await click(fixture, 'reprocess-button');
       await vi.waitFor(() => expect(success).toHaveBeenCalledTimes(1));
       await settle(fixture);
 
       expect(fixture.nativeElement.textContent).toContain('SI-RETURNED');
     });
 
-    it('keeps the invoice, re-enables the button and does not toast when the transition fails', async () => {
+    it('keeps the invoice, re-enables the buttons and does not toast nor re-read when the action is refused', async () => {
       const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
-      const { fixture, apollo } = setup(inReview(), () => throwError(() => new Error('403')));
+      const { fixture, apollo } = setup(inState('IN_REVIEW', ['DUPLICATED']), () =>
+        throwError(() => new Error('403')),
+      );
       await settle(fixture);
 
-      await click(fixture, 'approve-reprocess-button');
+      await click(fixture, 'reprocess-button');
 
       expect(apollo.mutate).toHaveBeenCalledTimes(1);
       expect(fixture.nativeElement.textContent).toContain('SI-LOADED');
-      expect((el(fixture, 'approve-reprocess-button') as HTMLButtonElement).disabled).toBe(false);
+      expect(offered(fixture)).toEqual(['reprocess-button', 'accept-duplicate-button']);
+      for (const button of ['reprocess-button', 'accept-duplicate-button', 'modify-button']) {
+        expect((el(fixture, button) as HTMLButtonElement).disabled, button).toBe(false);
+      }
       expect(success).not.toHaveBeenCalled();
       expect(
         apollo.query.mock.calls.some(([c]) => (c as { query: unknown }).query === findByIdQuery),

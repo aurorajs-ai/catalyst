@@ -14,7 +14,8 @@ import {
 
 /**
  * PostgreSQL advisory lock ID reserved exclusively for this scheduler (the others in the app:
- * NorthwindStockScheduler 674519283, TokenRetentionService 982374871).
+ * NorthwindStockScheduler 674519283, TokenRetentionService 982374871,
+ * BusinessPartnerPortalPurchaseInvoiceTimeoutScheduler 745203918).
  */
 const MAILBOX_INGESTION_LOCK_ID = 531847206;
 

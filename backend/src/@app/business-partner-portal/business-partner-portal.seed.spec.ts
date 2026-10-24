@@ -1,6 +1,6 @@
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
-import { keyValues } from './business-partner-portal.seed.js';
+import { keyValues, permissions } from './business-partner-portal.seed.js';
 
 describe('business-partner-portal seed key-values', () => {
   const entryOf = (key: string) => keyValues.find((keyValue) => keyValue.key === key);
@@ -59,5 +59,45 @@ describe('business-partner-portal seed key-values', () => {
         ),
       ).toBeDefined();
     });
+  });
+
+  describe('processing timeout key', () => {
+    it('seeds the timeout in minutes as a NUMBER with no value: the sweep reads 60 when it has none', () => {
+      expect(entryOf('businessPartnerPortal.processing.timeoutMinutes')).toMatchObject({
+        type: ToolsKeyValueTypeEnum.NUMBER,
+        value: null,
+        isActive: true,
+        description: expect.stringContaining('minutes'),
+      });
+    });
+
+    it('is reachable through its enum member', () => {
+      expect(
+        entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PROCESSING_TIMEOUT_MINUTES),
+      ).toBeDefined();
+    });
+  });
+});
+
+describe('business-partner-portal seed permissions', () => {
+  it('seeds the reprocess permission of the purchase invoice, next to forceDuplicate and releaseHold, with no role', () => {
+    const names = permissions.map((permission) => permission.name);
+
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'businessPartnerPortal.purchaseInvoiceHeader.forceDuplicate',
+        'businessPartnerPortal.purchaseInvoiceHeader.releaseHold',
+        'businessPartnerPortal.purchaseInvoiceHeader.reprocess',
+      ]),
+    );
+    expect(
+      permissions.find(
+        (permission) => permission.name === 'businessPartnerPortal.purchaseInvoiceHeader.reprocess',
+      )?.roleIds,
+    ).toEqual([]);
+  });
+
+  it('keeps every permission id unique', () => {
+    expect(new Set(permissions.map((permission) => permission.id)).size).toBe(permissions.length);
   });
 });
