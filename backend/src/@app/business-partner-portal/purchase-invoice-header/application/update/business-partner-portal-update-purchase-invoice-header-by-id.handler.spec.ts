@@ -10,10 +10,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderEditionService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
@@ -33,9 +30,6 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
   const findPartnerService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
   const createTraceService = { main: vi.fn() };
-  const stateMover = { moveTo: vi.fn() };
-  const identificationService = { main: vi.fn() };
-  const rulesEvaluationService = { identifySupplier: vi.fn(), main: vi.fn() };
   const customFieldValueService = { save: vi.fn() };
   const tx = { marker: 'UPDATE_TX' };
   const db = { transaction: vi.fn() };
@@ -49,7 +43,14 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
   };
   const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
   const paymentMethodId = 'f47ac10b-58cc-4372-a567-0e02b2c3d480';
-  const persisted = { id, invoiceNumber: 'PINV-2026-0001', paymentMethodId: null, notes: null };
+  // An invoice in review: the only kind (with one in error) the edition lock lets through.
+  const persisted = {
+    id,
+    invoiceNumber: 'PINV-2026-0001',
+    paymentMethodId: null,
+    notes: null,
+    state: { code: 'IN_REVIEW', category: { code: 'REVIEW' } },
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -67,23 +68,8 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
     createTraceService.main.mockImplementation(async () => {
       sequence.push('trace');
     });
-    stateMover.moveTo.mockImplementation(async (_id: string, code: string) => {
-      sequence.push(`move:${code}`);
-    });
-    identificationService.main.mockImplementation(async () => {
-      sequence.push('identify');
-      return { isDeleted: false };
-    });
     customFieldValueService.save.mockImplementation(async () => {
       sequence.push('save');
-    });
-    rulesEvaluationService.identifySupplier.mockImplementation(async () => {
-      sequence.push('identification rules');
-      return { isSupplierAssociated: false, result: { rules: [] } };
-    });
-    rulesEvaluationService.main.mockImplementation(async () => {
-      sequence.push('rules');
-      return { isDeleted: false, result: { rules: [] } };
     });
 
     const moduleRef = await Test.createTestingModule({
@@ -110,18 +96,6 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
         {
           provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
           useValue: createTraceService,
-        },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
-          useValue: stateMover,
-        },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
-          useValue: identificationService,
-        },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
-          useValue: rulesEvaluationService,
         },
         { provide: EventEmitter2, useValue: eventEmitter },
         {
@@ -199,16 +173,16 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
   describe('edition lock by state category', () => {
     // Simulates the repository: the state and its category come back ONLY when the handler asks
     // for them through `relations`, so a handler that forgets the relation sees an invoice with no
-    // state and the guard never fires.
+    // state and the lock rejects it.
     const withCategory = (code: string) =>
       findByIdService.main.mockImplementation(
         async (_id: string, constraint?: { relations?: Record<string, any> }) =>
           constraint?.relations?.state?.relations?.category
             ? { ...persisted, state: { category: { code } } }
-            : persisted,
+            : { ...persisted, state: undefined },
       );
 
-    it.each(['SENT', 'ARCHIVED'])(
+    it.each(['ENTRY', 'WAITING', 'READY_TO_SEND', 'SENT', 'ARCHIVED'])(
       'rejects the edition of an invoice in the %s category — update service NOT called',
       async (code) => {
         withCategory(code);
@@ -220,7 +194,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       },
     );
 
-    it.each(['ENTRY', 'REVIEW', 'WAITING', 'READY_TO_SEND', 'ERROR'])(
+    it.each(['REVIEW', 'ERROR'])(
       'accepts the edition of an invoice in the %s category',
       async (code) => {
         withCategory(code);
@@ -236,7 +210,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
     );
 
     it('keeps the caller constraint on the update and the final read, whatever it asks for', async () => {
-      withCategory('ENTRY');
+      withCategory('REVIEW');
       const constraint = { relations: { businessPartner: true } };
 
       await handler.main({ id, notes: 'checked' } as any, constraint as any, handlerMeta as any);
@@ -293,16 +267,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       );
 
       expect(db.transaction).toHaveBeenCalledTimes(1);
-      // The rules evaluation that follows every save runs after the assignment committed.
-      expect(sequence).toEqual([
-        'begin',
-        'update',
-        'trace',
-        'save',
-        'commit',
-        'identification rules',
-        'rules',
-      ]);
+      expect(sequence).toEqual(['begin', 'update', 'trace', 'save', 'commit']);
 
       const [delta, constraint, meta] = updateByIdService.main.mock.calls[0];
       expect(delta).toEqual({
@@ -410,86 +375,8 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       });
     });
 
-    describe('release of a BLOCKED_WITHOUT_SUPPLIER invoice', () => {
-      it('moves it to EXTRACTED and identifies it again, both after the update has committed', async () => {
-        invoiceInState('BLOCKED_WITHOUT_SUPPLIER');
-
-        await handler.main(
-          { id, businessPartnerId: PARTNER_ID } as any,
-          undefined,
-          assignMeta as any,
-        );
-
-        expect(sequence).toEqual([
-          'begin',
-          'update',
-          'trace',
-          'save',
-          'commit',
-          'move:EXTRACTED',
-          'identify',
-        ]);
-        expect(stateMover.moveTo).toHaveBeenCalledWith(id, 'EXTRACTED');
-        // The account of the user travels, so the rules trace names who triggered the evaluation.
-        expect(identificationService.main).toHaveBeenCalledWith(id, 'RE_IDENTIFICATION', account);
-      });
-
-      it('returns the invoice as the verdict left it (the final read comes after identification)', async () => {
-        invoiceInState('BLOCKED_WITHOUT_SUPPLIER');
-        const reads: string[] = [];
-        findByIdService.main.mockImplementation(async () => {
-          reads.push(sequence.at(-1) ?? 'start');
-          return {
-            ...stored,
-            state: { code: 'BLOCKED_WITHOUT_SUPPLIER', category: { code: 'REVIEW' } },
-          };
-        });
-
-        await handler.main(
-          { id, businessPartnerId: PARTNER_ID } as any,
-          undefined,
-          assignMeta as any,
-        );
-
-        expect(reads.at(-1)).toBe('identify');
-      });
-
-      it('does not move it when only a legal entity is assigned', async () => {
-        invoiceInState('BLOCKED_WITHOUT_SUPPLIER');
-
-        await handler.main(
-          { id, legalEntityId: LEGAL_ENTITY_ID } as any,
-          undefined,
-          assignMeta as any,
-        );
-
-        expect(stateMover.moveTo).not.toHaveBeenCalled();
-        expect(identificationService.main).not.toHaveBeenCalled();
-      });
-
-      it('does not move it when the supplier is cleared', async () => {
-        invoiceInState('BLOCKED_WITHOUT_SUPPLIER', { businessPartnerId: PARTNER_ID });
-
-        await handler.main({ id, businessPartnerId: null } as any, undefined, assignMeta as any);
-
-        expect(stateMover.moveTo).not.toHaveBeenCalled();
-      });
-
-      it('does not move it, nor identify it, when the transaction fails', async () => {
-        invoiceInState('BLOCKED_WITHOUT_SUPPLIER');
-        createTraceService.main.mockRejectedValue(new Error('trace write failed'));
-
-        await expect(
-          handler.main({ id, businessPartnerId: PARTNER_ID } as any, undefined, assignMeta as any),
-        ).rejects.toThrow('trace write failed');
-
-        expect(stateMover.moveTo).not.toHaveBeenCalled();
-        expect(identificationService.main).not.toHaveBeenCalled();
-      });
-    });
-
-    it.each(['IN_REVIEW', 'EXTRACTED', 'DUPLICATE'])(
-      'does not move an invoice in %s when a supplier is assigned',
+    it.each(['IN_REVIEW', 'EXTRACTED', 'BLOCKED'])(
+      'assigning a supplier to an invoice in %s changes no state and no issue: the reviewer reprocesses',
       async (code) => {
         invoiceInState(code);
 
@@ -499,145 +386,53 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
           assignMeta as any,
         );
 
-        expect(updateByIdService.main).toHaveBeenCalled();
-        expect(stateMover.moveTo).not.toHaveBeenCalled();
-        expect(identificationService.main).not.toHaveBeenCalled();
+        const delta = updateByIdService.main.mock.calls[0][0];
+        expect(delta).not.toHaveProperty('stateId');
+        expect(delta).not.toHaveProperty('issues');
+        expect(sequence).toEqual(['begin', 'update', 'trace', 'save', 'commit']);
       },
     );
   });
-  describe('re-evaluation of the rules after a manual correction', () => {
+
+  describe('a save only saves', () => {
     const account = { id: 'account-1', roles: [] };
     const correctionMeta = { ...handlerMeta, currentAccount: account };
-    const inState = (code: string, category = 'REVIEW') =>
+
+    it('stores the data and runs nothing after the commit: no rules table, no check, no move', async () => {
       findByIdService.main.mockResolvedValue({
         ...persisted,
-        businessPartnerId: null,
-        state: { code, category: { code: category } },
+        state: { code: 'IN_REVIEW', category: { code: 'REVIEW' } },
       });
-
-    it('runs ONLY the two rules evaluations after the save commits, identification first, with the invoice and the handler meta (account included)', async () => {
-      inState('IN_REVIEW');
 
       await handler.main({ id, notes: 'fixed' } as any, undefined, correctionMeta as any);
 
-      expect(sequence).toEqual([
-        'begin',
-        'update',
-        'save',
-        'commit',
-        'identification rules',
-        'rules',
-      ]);
-      expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledWith({
-        invoiceId: id,
-        handlerMeta: correctionMeta,
+      expect(sequence).toEqual(['begin', 'update', 'save', 'commit']);
+    });
+
+    it('returns the invoice as stored, read after the commit', async () => {
+      const stored = {
+        ...persisted,
+        notes: 'fixed',
+        state: { code: 'IN_REVIEW', category: { code: 'REVIEW' } },
+      };
+      findByIdService.main.mockResolvedValue(stored);
+
+      await expect(
+        handler.main({ id, notes: 'fixed' } as any, undefined, correctionMeta as any),
+      ).resolves.toEqual(stored);
+    });
+
+    it('does not touch an invoice whose edition the lock rejects', async () => {
+      findByIdService.main.mockResolvedValue({
+        ...persisted,
+        state: { code: 'SENT', category: { code: 'SENT' } },
       });
-      expect(rulesEvaluationService.main).toHaveBeenCalledWith({
-        invoiceId: id,
-        handlerMeta: correctionMeta,
-      });
-      expect(identificationService.main).not.toHaveBeenCalled();
-      expect(stateMover.moveTo).not.toHaveBeenCalled();
-    });
-
-    it('re-evaluates on every save, also one that touches no supplier or legal entity field', async () => {
-      inState('EXTRACTED', 'ENTRY');
-
-      await handler.main({ id, notes: 'a' } as any, undefined, correctionMeta as any);
-      await handler.main({ id, notes: 'b' } as any, undefined, correctionMeta as any);
-
-      expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledTimes(2);
-      expect(rulesEvaluationService.main).toHaveBeenCalledTimes(2);
-    });
-
-    it('does not evaluate twice when the save releases a BLOCKED_WITHOUT_SUPPLIER invoice: the identification already includes the evaluation', async () => {
-      inState('BLOCKED_WITHOUT_SUPPLIER');
-
-      await handler.main(
-        { id, businessPartnerId: 'f47ac10b-58cc-4372-a567-0e02b2c3d4aa' } as any,
-        undefined,
-        correctionMeta as any,
-      );
-
-      expect(identificationService.main).toHaveBeenCalledTimes(1);
-      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
-      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
-    });
-
-    it('does not evaluate an invoice whose edition the lock rejects', async () => {
-      inState('SENT_TO_SAP', 'SENT');
 
       await expect(
         handler.main({ id, notes: 'late' } as any, undefined, correctionMeta as any),
       ).rejects.toThrow(ConflictException);
 
-      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
-      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
-    });
-
-    it('does not evaluate when the update fails', async () => {
-      inState('IN_REVIEW');
-      updateByIdService.main.mockRejectedValue(new Error('update failed'));
-
-      await expect(
-        handler.main({ id, notes: 'x' } as any, undefined, correctionMeta as any),
-      ).rejects.toThrow('update failed');
-
-      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
-      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
-    });
-
-    it('propagates a failure of the evaluation itself', async () => {
-      inState('IN_REVIEW');
-      rulesEvaluationService.main.mockRejectedValue(new Error('engine down'));
-
-      await expect(
-        handler.main({ id, notes: 'x' } as any, undefined, correctionMeta as any),
-      ).rejects.toThrow('engine down');
-    });
-
-    it('returns the saved invoice, read before the evaluation, when a rule deleted it', async () => {
-      const saved = {
-        ...persisted,
-        notes: 'x',
-        state: { code: 'IN_REVIEW', category: { code: 'REVIEW' } },
-      };
-      findByIdService.main.mockImplementation(async () => {
-        if (sequence.includes('rules')) throw new NotFoundException('deleted by a rule');
-        return saved;
-      });
-      rulesEvaluationService.main.mockImplementation(async () => {
-        sequence.push('rules');
-        return { isDeleted: true, result: { rules: [] } };
-      });
-
-      await expect(
-        handler.main({ id, notes: 'x' } as any, undefined, correctionMeta as any),
-      ).resolves.toEqual(saved);
-      expect(rulesEvaluationService.main).toHaveBeenCalledTimes(1);
-    });
-
-    it('returns the saved invoice when the identification of a released invoice ended with a rule deleting it', async () => {
-      const saved = {
-        ...persisted,
-        state: { code: 'BLOCKED_WITHOUT_SUPPLIER', category: { code: 'REVIEW' } },
-      };
-      findByIdService.main.mockImplementation(async () => {
-        if (sequence.includes('identify')) throw new NotFoundException('deleted by a rule');
-        return saved;
-      });
-      identificationService.main.mockImplementation(async () => {
-        sequence.push('identify');
-        return { isDeleted: true };
-      });
-
-      await expect(
-        handler.main(
-          { id, businessPartnerId: 'f47ac10b-58cc-4372-a567-0e02b2c3d4aa' } as any,
-          undefined,
-          correctionMeta as any,
-        ),
-      ).resolves.toEqual(saved);
+      expect(sequence).toEqual([]);
     });
   });
 
@@ -646,7 +441,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       { definitionId: 'f47ac10b-58cc-4372-a567-0e02b2c3d4a0', value: 'L-1' },
     ];
 
-    it('saves them in the same transaction as the row, after it, and before the rules re-evaluation', async () => {
+    it('saves them in the same transaction as the row, after it', async () => {
       await handler.main(
         { id, notes: 'x', customFieldValues } as any,
         undefined,
@@ -656,14 +451,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       expect(customFieldValueService.save).toHaveBeenCalledWith(id, customFieldValues, 'update', {
         transaction: tx,
       });
-      expect(sequence).toEqual([
-        'begin',
-        'update',
-        'save',
-        'commit',
-        'identification rules',
-        'rules',
-      ]);
+      expect(sequence).toEqual(['begin', 'update', 'save', 'commit']);
     });
 
     it('keeps them out of the row delta', async () => {
@@ -684,13 +472,12 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       });
     });
 
-    it('does not re-evaluate the rules when a value is rejected', async () => {
+    it('fails the save when a value is rejected', async () => {
       customFieldValueService.save.mockRejectedValue(new BadRequestException('bad value'));
 
       await expect(
         handler.main({ id, notes: 'x', customFieldValues } as any, undefined, handlerMeta as any),
       ).rejects.toThrow('bad value');
-      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,5 +1,22 @@
 # @aurora-catalyst-generated
 # @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+enum BusinessPartnerPortalPurchaseInvoiceHeaderIssuesEnum {
+  SUPPLIER_TIN_MISMATCH
+  CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY
+  SEVERAL_SUPPLIERS
+  REQUIRED_FIELDS_MISSING
+  TAX_ERROR
+  DOUBTFUL_DOCUMENT
+  EXTRACTION_FAILED
+  EXTENDING_FAILED
+  RULE_REVIEW
+  WITHOUT_SUPPLIER
+  DUPLICATED
+  HELD
+  ARCHIVE_FAILED
+  TIMEOUT
+  SEND_ERP_ERROR
+}
 
 type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
@@ -106,6 +123,14 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   True once a user forced the invoice out of the DUPLICATE state through the force-duplicate operation, confirming that the supplier tax id plus supplier invoice number it shares with another invoice is not a real duplicate. While it is true the duplicate check of the identification pipeline skips the invoice, otherwise forcing it back to EXTRACTED would send it to DUPLICATE again. readOnly: no generic create or update can write it, only the force-duplicate operation sets it. Defaults to false.
   """
   isDuplicateForced: GraphQLBoolean!
+  """
+  Reasons why the invoice is in its current state, one code per reason; the state (stateId) says where the invoice is, the issues say why. Each code belongs to one state: IN_REVIEW (SUPPLIER_TIN_MISMATCH, CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY, SEVERAL_SUPPLIERS, REQUIRED_FIELDS_MISSING, TAX_ERROR, DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED, RULE_REVIEW, WITHOUT_SUPPLIER, DUPLICATED), BLOCKED (HELD), SENT (ARCHIVE_FAILED) and ERROR (TIMEOUT, SEND_ERP_ERROR). Each check of the flow sets and clears its own codes; DOUBTFUL_DOCUMENT, EXTRACTION_FAILED and EXTENDING_FAILED are cleared only by a person with the manual transition to EXTRACTED (which also clears TIMEOUT and SEND_ERP_ERROR when it leaves ERROR) or, for EXTENDING_FAILED, with the manual repeat IN_REVIEW -> EXTENDING. readOnly: only the portal code writes it, with typed constants. Filter with { issues: { contains: [...] } }. Empty list by default.
+  """
+  issues: [GraphQLString!]!
+  """
+  Fields the second extraction step read with a value different from the one step 1 read, as a list of { scope, origin, code, positionId } (positionId null for a header field), with no values: the values stay in the EXTRACTION_STEP_TWO_FIELDS_READ trace. Deliberate snapshot of the last step 2 run (category 2 of the jsonb rule): each run replaces the list, it is never synchronized with later edits, and the manual transition to EXTRACTED empties it because a person reviewed the invoice. The DISCREPANCY_* fields of the business rules table read it. readOnly: only the portal code writes it. Empty list by default and when step 2 did not run.
+  """
+  stepTwoDiscrepancies: JSON!
   """
   Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received.
   """
@@ -317,6 +342,14 @@ input BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput {
 Payload of the release-hold operation: the held invoice to release before its hold days pass.
 """
 input BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput {
+  id: ID!
+}
+
+"""
+Payload of the reprocess operation: the invoice in review or in error to send through the flow
+again. The backend picks the transition (repeat step 2 or reprocess whole) from the issues.
+"""
+input BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput {
   id: ID!
 }
 
@@ -626,6 +659,10 @@ type Mutation {
 
   businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(
     payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput!
+  ): BusinessPartnerPortalPurchaseInvoiceHeader
+
+  businessPartnerPortalReprocessPurchaseInvoiceHeader(
+    payload: BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput!
   ): BusinessPartnerPortalPurchaseInvoiceHeader
 
   businessPartnerPortalReleaseHoldPurchaseInvoiceHeader(

@@ -11,5 +11,6 @@ export * from './business-partner-portal-purchase-invoice-header-rules-evaluatio
 export * from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
 export * from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 export * from './business-partner-portal-purchase-invoice-header-state-mover.service.js';
+export * from './business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 export * from './business-partner-portal-purchase-invoice-review-context.service.js';
 export * from './business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.js';

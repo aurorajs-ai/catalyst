@@ -48,6 +48,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceMasterDataCopy<TChanges> {
  *
  * A NULL master tin never erases the CIF the invoice already carries, so the field is left out of
  * `changes` instead of written as NULL. The supplier address is never touched: the OCR owns it.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {

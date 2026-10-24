@@ -287,6 +287,13 @@ export const permissions = [
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
+  // Hand-added (additionalApis reprocess): not generated, re-apply if a regen drops it.
+  {
+    id: '258c981f-6cd0-4395-8ff8-a86cbb071d34',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.reprocess',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
   /* #endregion businessPartnerPortal.purchaseInvoiceHeader */
 
   /* #region businessPartnerPortal.purchaseInvoicePosition */
@@ -845,6 +852,16 @@ export const keyValues = [
     isCached: true,
     isActive: true,
     description:
-      'When true, extraction step 2 sends its request through the Anthropic Message Batches API: cheaper, but the answer can take up to 24 hours and the invoice waits in the extension-in-progress state',
+      'When true, extraction step 2 sends its request through the Anthropic Message Batches API: cheaper, but the answer can take up to 24 hours and the invoice waits in the EXTENDING state',
+  },
+  {
+    id: 'e074eb2d-6442-4926-85a9-5e98442cec56',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PROCESSING_TIMEOUT_MINUTES,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description:
+      'Time in minutes an invoice may stay in RECEIVED, EXTENDING, PROCESSING or EXTRACTED before the hourly sweep moves it to ERROR with TIMEOUT or enqueues its processing again. Empty means 60. Raise it when the step 2 batch mode is on',
   },
 ];

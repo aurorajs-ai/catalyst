@@ -4,8 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addPosition,
   buildReviewModel,
-  canApproveAndReprocess,
-  extractedStateIdOf,
+  flowActionsOf,
   formatAmount,
   groupReviewWarnings,
   isInvoiceEditable,
@@ -692,72 +691,68 @@ describe('viewFromModel with verdicts', () => {
 });
 
 describe('isInvoiceEditable', () => {
-  const inState = (code: string | null) =>
+  const inCategory = (code: string | null) =>
     loadedInvoice({
       state: { category: code ? { code } : null },
     } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
 
-  it.each(['SENT', 'ARCHIVED'])('is locked in the %s category', (code) => {
-    expect(isInvoiceEditable(inState(code))).toBe(false);
+  it.each(['REVIEW', 'ERROR'])('is editable in the %s category', (code) => {
+    expect(isInvoiceEditable(inCategory(code))).toBe(true);
   });
 
-  it.each(['REVIEW', 'PENDING', null])('is editable in the %s category', (code) => {
-    expect(isInvoiceEditable(inState(code))).toBe(true);
-  });
-});
-
-describe('canApproveAndReprocess', () => {
-  const inState = (code: string | null) =>
-    loadedInvoice({
-      state: code ? { code } : null,
-    } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
-
-  it('is true only for the state code IN_REVIEW', () => {
-    expect(canApproveAndReprocess(inState('IN_REVIEW'))).toBe(true);
-  });
-
-  it.each(['EXTRACTED', 'BLOCKED_WITHOUT_SUPPLIER', 'SENT_TO_SAP', null])(
-    'is false for the state %s',
+  it.each(['ENTRY', 'WAITING', 'READY_TO_SEND', 'SENT', 'ARCHIVED', null])(
+    'is locked in the %s category',
     (code) => {
-      expect(canApproveAndReprocess(inState(code))).toBe(false);
+      expect(isInvoiceEditable(inCategory(code))).toBe(false);
     },
   );
 
-  it('is false without an invoice', () => {
-    expect(canApproveAndReprocess(null)).toBe(false);
+  it('is locked without an invoice', () => {
+    expect(isInvoiceEditable(null)).toBe(false);
   });
 });
 
-describe('extractedStateIdOf', () => {
-  const withHistory = (toStates: Array<{ id: string; code: string }>) =>
+describe('flowActionsOf', () => {
+  const invoiceWith = (stateCode: string | null, issues: string[] = []) =>
     loadedInvoice({
-      stateHistories: toStates.map((toState, index) => ({ id: `sh-${index}`, toState })),
+      state: stateCode ? { code: stateCode } : null,
+      issues,
     } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
 
-  it('returns the id of the EXTRACTED state the invoice went through', () => {
-    const invoice = withHistory([
-      { id: 's-received', code: 'RECEIVED' },
-      { id: 's-extracted', code: 'EXTRACTED' },
-      { id: 's-review', code: 'IN_REVIEW' },
+  it('offers Reprocess alone to an invoice in review without a duplicate', () => {
+    expect(flowActionsOf(invoiceWith('IN_REVIEW', ['EXTENDING_FAILED', 'TAX_ERROR']))).toEqual([
+      'REPROCESS',
     ]);
-
-    expect(extractedStateIdOf(invoice)).toBe('s-extracted');
+    expect(flowActionsOf(invoiceWith('IN_REVIEW'))).toEqual(['REPROCESS']);
   });
 
-  it('is null when the history holds no EXTRACTED state', () => {
-    expect(extractedStateIdOf(withHistory([{ id: 's-received', code: 'RECEIVED' }]))).toBeNull();
-    expect(extractedStateIdOf(withHistory([]))).toBeNull();
+  it('offers Reprocess and Accept duplicate to an invoice in review holding DUPLICATED', () => {
+    expect(flowActionsOf(invoiceWith('IN_REVIEW', ['TAX_ERROR', 'DUPLICATED']))).toEqual([
+      'REPROCESS',
+      'ACCEPT_DUPLICATE',
+    ]);
   });
 
-  it('is null without an invoice or without a history', () => {
-    expect(extractedStateIdOf(null)).toBeNull();
-    expect(
-      extractedStateIdOf(
-        loadedInvoice({
-          stateHistories: undefined,
-        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
-      ),
-    ).toBeNull();
+  it('offers Reprocess alone to an invoice in error, even if it holds DUPLICATED', () => {
+    expect(flowActionsOf(invoiceWith('ERROR', ['TIMEOUT']))).toEqual(['REPROCESS']);
+    expect(flowActionsOf(invoiceWith('ERROR', ['DUPLICATED']))).toEqual(['REPROCESS']);
+  });
+
+  it('offers Release hold alone to a blocked invoice', () => {
+    expect(flowActionsOf(invoiceWith('BLOCKED', ['HELD']))).toEqual(['RELEASE_HOLD']);
+    expect(flowActionsOf(invoiceWith('BLOCKED', ['DUPLICATED']))).toEqual(['RELEASE_HOLD']);
+  });
+
+  it.each(['RECEIVED', 'EXTENDING', 'EXTRACTED', 'PROCESSING', 'APPROVED', 'SENT', 'ARCHIVED'])(
+    'offers nothing in %s',
+    (code) => {
+      expect(flowActionsOf(invoiceWith(code, ['DUPLICATED', 'HELD']))).toEqual([]);
+    },
+  );
+
+  it('offers nothing without a state or an invoice', () => {
+    expect(flowActionsOf(invoiceWith(null))).toEqual([]);
+    expect(flowActionsOf(null)).toEqual([]);
   });
 });
 

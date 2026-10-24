@@ -26,6 +26,14 @@ import {
 type Supplier = BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome['supplier'];
 type LegalEntity = BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome['legalEntity'];
 
+interface InvoiceForSupplier {
+  id: string;
+  businessPartnerId?: string | null;
+  supplierTin?: string | null;
+  supplierLegalName?: string | null;
+  fiscalPositionId?: string | null;
+}
+
 interface SupplierResolution {
   outcome: Supplier;
   /** Value of `businessPartnerId` after the step. */
@@ -49,8 +57,13 @@ interface LegalEntityResolution {
  * Step one of the identification: assigns `businessPartnerId` and `legalEntityId` from the CIFs the
  * invoice carries and copies the masters' fiscal data onto it. It decides from the CURRENT data
  * only (no marker of previous runs), never moves the invoice and never notifies: it reports an
- * outcome and the verdict step acts on it. The header update and the copy trace lines commit or
- * roll back together.
+ * outcome and the verdict step acts on it. A CIF read that disagrees with the master is never
+ * overwritten and never taken as true, so a second run on the same data reports the same outcome
+ * and writes nothing. The header update and the copy trace lines commit or roll back together.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-038
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-041
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
@@ -128,31 +141,44 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
   }
 
   private async resolveSupplier(
-    invoice: {
-      id: string;
-      businessPartnerId?: string | null;
-      supplierTin?: string | null;
-      supplierLegalName?: string | null;
-      fiscalPositionId?: string | null;
-    },
+    invoice: InvoiceForSupplier,
     channelBusinessPartnerId: string | null,
     origin: BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
   ): Promise<SupplierResolution> {
     const readTin = invoice.supplierTin ?? null;
 
-    // 1. PORTAL channel: the supplier is known from the upload, whatever CIF the OCR read.
+    // 1. PORTAL channel: the supplier is known from the upload, but a CIF read that contradicts its
+    // tin is not taken as true, so the channel supplier is neither assigned nor copied. The read CIF
+    // is searched among the suppliers like in case 3: a unique match is assigned (its tin matches
+    // the CIF read, so the copy overwrites nothing that disagrees); no match keeps the mismatch for
+    // the review; several matches keep it too and report them. A master without tin contradicts
+    // nothing, as in case 2.
     if (!invoice.businessPartnerId && channelBusinessPartnerId) {
       const channelPartner = await this.findPartnerService.main(channelBusinessPartnerId);
-      // A master without tin contradicts nothing, as in case 2: it raises no divergence.
-      const tinMismatch =
+
+      if (
         businessPartnerPortalTinKeys(readTin).length > 0 &&
         businessPartnerPortalTinKeys(channelPartner.tin).length > 0 &&
         !businessPartnerPortalTinsMatch(readTin, channelPartner.tin)
-          ? { readTin: readTin!, supplierTin: channelPartner.tin! }
-          : null;
+      ) {
+        const candidates = await this.searchSuppliers(readTin);
+
+        if (candidates.length === 1) {
+          return await this.assignedByTin(invoice, candidates[0].id, origin);
+        }
+
+        return {
+          outcome: {
+            status: candidates.length > 1 ? 'SEVERAL' : 'TIN_MISMATCH',
+            tinMismatch: { readTin: readTin!, supplierTin: channelPartner.tin! },
+          },
+          businessPartnerId: null,
+          copy: null,
+        };
+      }
 
       return {
-        outcome: { status: 'ASSIGNED_BY_CHANNEL', tinMismatch },
+        outcome: { status: 'ASSIGNED_BY_CHANNEL', tinMismatch: null },
         businessPartnerId: channelBusinessPartnerId,
         copy: await this.copyService.supplier({
           invoice,
@@ -176,35 +202,48 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
       }
     }
 
-    // 3. Search by the invoice CIF among the partners that are suppliers. The stored keys and their
-    // GIN index make the key overlap the match rule itself, so the result is the candidate set.
-    const readKeys = businessPartnerPortalTinKeys(readTin);
-    const candidates =
-      readKeys.length > 0
-        ? await this.getPartnersService.main({
-            where: {
-              and: [{ tinKeys: { overlap: readKeys } }, { type: { contains: ['SUPPLIER'] } }],
-            },
-          })
-        : [];
+    // 3. Search by the invoice CIF among the partners that are suppliers.
+    const candidates = await this.searchSuppliers(readTin);
 
     if (candidates.length === 1) {
-      return {
-        outcome: { status: 'ASSIGNED_BY_TIN', tinMismatch: null },
-        businessPartnerId: candidates[0].id,
-        copy: await this.copyService.supplier({
-          invoice,
-          businessPartnerId: candidates[0].id,
-          origin,
-          accountId: null,
-        }),
-      };
+      return await this.assignedByTin(invoice, candidates[0].id, origin);
     }
 
     return {
       outcome: { status: candidates.length > 1 ? 'SEVERAL' : 'NOT_FOUND', tinMismatch: null },
       businessPartnerId: null,
       copy: null,
+    };
+  }
+
+  // The stored keys and their GIN index make the key overlap the match rule itself, so the result is
+  // the candidate set.
+  private async searchSuppliers(readTin: string | null) {
+    const readKeys = businessPartnerPortalTinKeys(readTin);
+
+    return readKeys.length > 0
+      ? await this.getPartnersService.main({
+          where: {
+            and: [{ tinKeys: { overlap: readKeys } }, { type: { contains: ['SUPPLIER'] } }],
+          },
+        })
+      : [];
+  }
+
+  private async assignedByTin(
+    invoice: InvoiceForSupplier,
+    businessPartnerId: string,
+    origin: BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
+  ): Promise<SupplierResolution> {
+    return {
+      outcome: { status: 'ASSIGNED_BY_TIN', tinMismatch: null },
+      businessPartnerId,
+      copy: await this.copyService.supplier({
+        invoice,
+        businessPartnerId,
+        origin,
+        accountId: null,
+      }),
     };
   }
 
@@ -250,19 +289,12 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
       };
     }
 
-    // 3. Several, none or no CIF: the assigned one stays and its data overwrites the CIF read, so
-    // the next evaluation matches; the verdict step is told which CIF was read.
+    // 3. Several, none or no CIF: the assigned one stays and the CIF read is kept, never overwritten;
+    // the verdict step is told which CIF was read.
     return {
       outcome: { status: 'WITHOUT_LEGAL_ENTITY', readTin },
       legalEntityId: invoice.legalEntityId ?? null,
-      copy: invoice.legalEntityId
-        ? await this.copyService.legalEntity({
-            invoice,
-            legalEntityId: invoice.legalEntityId,
-            origin,
-            accountId: null,
-          })
-        : null,
+      copy: null,
     };
   }
 }

@@ -10,11 +10,12 @@ import {
   TOOLS_CUSTOM_FIELD_VALUE_STORE,
 } from '@bridges/tools/custom-field/index.js';
 import { Test } from '@nestjs/testing';
-import type { BusinessPartnerPortalExtractionStepTwoFieldRead } from '../../../shared/extraction-step-two/business-partner-portal-extraction-step-two-reconciliation.types.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService } from './business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.js';
 import {
-  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService,
-  type BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineBusinessItem as Item,
-} from './business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.js';
+  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
+  type BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineItem as Item,
+} from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
+import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from './business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 
 describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService', () => {
   const INVOICE_ID = 'invoice-1';
@@ -25,6 +26,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
   const definitionReader = { listActiveOptions: vi.fn() };
   const valueStore = { readByKey: vi.fn() };
   const positionsService = { main: vi.fn() };
+  const fieldsService = { persisted: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService;
 
   const definition = (overrides: Record<string, unknown>) => ({
@@ -38,30 +40,21 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
     labelI18n: { en: 'Locator', es: 'Localizador' },
     ...overrides,
   });
-  const item = (stepTwoFieldReads: Item['stepTwoFieldReads'] = null): Item => ({
+  const item = (): Item => ({
     id: INVOICE_ID,
     stateId: 'state-extracted',
     businessPartnerId: null,
     legalEntityId: 'legal-entity-1',
-    stepTwoFieldReads,
   });
-  const read = (
-    overrides: Partial<BusinessPartnerPortalExtractionStepTwoFieldRead>,
-  ): BusinessPartnerPortalExtractionStepTwoFieldRead =>
-    ({
-      scope: Scope.HEADER,
-      origin: Origin.FIXED,
-      code: 'supplierInvoiceNumber',
-      positionId: null,
-      positionNumber: null,
-      stepOneValue: null,
-      stepOneConfidence: null,
-      stepTwoValue: null,
-      discardedValues: [],
-      outcome: 'REPLACED',
-      isDiscrepant: true,
-      ...overrides,
-    }) as BusinessPartnerPortalExtractionStepTwoFieldRead;
+  const entry = (
+    overrides: Partial<BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy>,
+  ): BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy => ({
+    scope: Scope.HEADER,
+    origin: Origin.FIXED,
+    code: 'supplierInvoiceNumber',
+    positionId: null,
+    ...overrides,
+  });
 
   const fieldsOf = (header: unknown[] = [], line: unknown[] = []) =>
     service.fields({ header, line } as Parameters<typeof service.fields>[0]);
@@ -76,6 +69,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
     definitionReader.listActiveOptions.mockResolvedValue([]);
     valueStore.readByKey.mockResolvedValue({});
     positionsService.main.mockResolvedValue([]);
+    fieldsService.persisted.mockResolvedValue({ id: INVOICE_ID, stepTwoDiscrepancies: [] });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -85,6 +79,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
         {
           provide: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
           useValue: positionsService,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
+          useValue: fieldsService,
         },
       ],
     }).compile();
@@ -437,48 +435,58 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
         [definition({ id: 'h', key: 'agencyCode' })],
         [definition({ id: 'l', key: 'locator' })],
       );
-    const resolve = (code: string, reads: Item['stepTwoFieldReads']) =>
-      fields()
+    const resolve = (
+      code: string,
+      stored: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[],
+    ) => {
+      fieldsService.persisted.mockResolvedValue({ id: INVOICE_ID, stepTwoDiscrepancies: stored });
+
+      return fields()
         .find((f) => f.code === code)!
-        .resolve(item(reads), options);
-    const line = (positionNumber: number, isDiscrepant: boolean, code = 'locator') =>
-      read({
+        .resolve(item(), options);
+    };
+    const line = (positionNumber: number, code = 'locator') =>
+      entry({
         scope: Scope.LINE,
         origin: Origin.CUSTOM,
         code,
         positionId: `p${positionNumber}`,
-        positionNumber,
-        isDiscrepant,
       });
 
     beforeEach(() => positionsService.main.mockResolvedValue(positions));
 
-    it('resolves a scalar discrepancy to a boolean from the step 2 reads of the item', async () => {
-      const reads = [read({}), read({ code: 'supplierTin', isDiscrepant: false })];
+    it('reads the persisted column through the options of the run, never the item nor a trace', async () => {
+      await resolve('DISCREPANCY_SUPPLIER_INVOICE_NUMBER', [entry({})]);
 
-      expect(await resolve('DISCREPANCY_SUPPLIER_INVOICE_NUMBER', reads)).toBe(true);
-      expect(await resolve('DISCREPANCY_SUPPLIER_TIN', reads)).toBe(false);
+      expect(fieldsService.persisted).toHaveBeenCalledWith(INVOICE_ID, options);
     });
 
-    it('resolves a CUSTOM scalar discrepancy only from the CUSTOM read', async () => {
+    it('resolves a scalar discrepancy to a boolean from the entries of the column', async () => {
+      const stored = [entry({})];
+
+      expect(await resolve('DISCREPANCY_SUPPLIER_INVOICE_NUMBER', stored)).toBe(true);
+      expect(await resolve('DISCREPANCY_SUPPLIER_TIN', stored)).toBe(false);
+    });
+
+    it('resolves a CUSTOM scalar discrepancy only from the CUSTOM entry', async () => {
       expect(
         await resolve('DISCREPANCY_CF_agencyCode', [
-          read({ origin: Origin.CUSTOM, code: 'agencyCode' }),
+          entry({ origin: Origin.CUSTOM, code: 'agencyCode' }),
         ]),
       ).toBe(true);
-      expect(await resolve('DISCREPANCY_CF_agencyCode', [read({ code: 'agencyCode' })])).toBe(
+      expect(await resolve('DISCREPANCY_CF_agencyCode', [entry({ code: 'agencyCode' })])).toBe(
         false,
       );
     });
 
-    it('resolves false for a scalar and one false per position for a line when the item carries no reads', async () => {
-      expect(await resolve('DISCREPANCY_SUPPLIER_INVOICE_NUMBER', null)).toBe(false);
-      expect(await resolve('DISCREPANCY_LINE_CF_locator', null)).toEqual([false, false, false]);
-      expect(await resolve('DISCREPANCY_LINE_QUANTITY', null)).toEqual([false, false, false]);
+    it('resolves false for a scalar and one false per position for a line when the column is empty', async () => {
+      expect(await resolve('DISCREPANCY_SUPPLIER_INVOICE_NUMBER', [])).toBe(false);
+      expect(await resolve('DISCREPANCY_LINE_CF_locator', [])).toEqual([false, false, false]);
+      expect(await resolve('DISCREPANCY_LINE_QUANTITY', [])).toEqual([false, false, false]);
     });
 
     it('reads the positions ordered by positionNumber with the run options', async () => {
-      await resolve('DISCREPANCY_LINE_CF_locator', null);
+      await resolve('DISCREPANCY_LINE_CF_locator', []);
 
       expect(positionsService.main).toHaveBeenCalledWith(
         {
@@ -491,43 +499,28 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
     });
 
     it('does not read the positions for a header discrepancy', async () => {
-      await resolve('DISCREPANCY_SUPPLIER_INVOICE_NUMBER', [read({})]);
+      await resolve('DISCREPANCY_SUPPLIER_INVOICE_NUMBER', [entry({})]);
 
       expect(positionsService.main).not.toHaveBeenCalled();
     });
 
-    it('resolves a line discrepancy to one boolean per position, matched by position', async () => {
-      expect(
-        await resolve('DISCREPANCY_LINE_CF_locator', [
-          line(3, false),
-          line(2, true),
-          line(1, false),
-        ]),
-      ).toEqual([false, true, false]);
-      expect(
-        await resolve('DISCREPANCY_LINE_CF_locator', [line(1, false), line(2, false)]),
-      ).toEqual([false, false, false]);
+    it('resolves a line discrepancy to one boolean per position, matched by position id', async () => {
+      expect(await resolve('DISCREPANCY_LINE_CF_locator', [line(2)])).toEqual([false, true, false]);
     });
 
     it('resolves an empty list for a line discrepancy of an invoice without positions', async () => {
       positionsService.main.mockResolvedValue([]);
 
-      expect(await resolve('DISCREPANCY_LINE_CF_locator', [line(1, true)])).toEqual([]);
+      expect(await resolve('DISCREPANCY_LINE_CF_locator', [line(1)])).toEqual([]);
     });
 
-    it('resolves a FIXED line discrepancy from the FIXED line reads', async () => {
-      const reads = [
-        read({
-          scope: Scope.LINE,
-          code: 'quantity',
-          positionId: 'p1',
-          positionNumber: 1,
-          isDiscrepant: true,
-        }),
-        line(2, true, 'quantity'),
+    it('resolves a FIXED line discrepancy from the FIXED line entries', async () => {
+      const stored = [
+        entry({ scope: Scope.LINE, code: 'quantity', positionId: 'p1' }),
+        line(2, 'quantity'),
       ];
 
-      expect(await resolve('DISCREPANCY_LINE_QUANTITY', reads)).toEqual([true, false, false]);
+      expect(await resolve('DISCREPANCY_LINE_QUANTITY', stored)).toEqual([true, false, false]);
     });
   });
 
@@ -558,11 +551,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsS
     it('keeps `DISCREPANCY_<field> EQUALS true` and `EQUALS false` for a header discrepancy', async () => {
       const field = find([], [], 'DISCREPANCY_SUPPLIER_INVOICE_NUMBER');
 
-      const discrepant = await field.resolve(item([read({ isDiscrepant: true })]), options);
+      fieldsService.persisted.mockResolvedValue({ stepTwoDiscrepancies: [entry({})] });
+      const discrepant = await field.resolve(item(), options);
       expect(holds(discrepant, 'true')).toBe(true);
       expect(holds(discrepant, 'false')).toBe(false);
 
-      const agreeing = await field.resolve(item([read({ isDiscrepant: false })]), options);
+      fieldsService.persisted.mockResolvedValue({ stepTwoDiscrepancies: [] });
+      const agreeing = await field.resolve(item(), options);
       expect(holds(agreeing, 'true')).toBe(false);
       expect(holds(agreeing, 'false')).toBe(true);
     });

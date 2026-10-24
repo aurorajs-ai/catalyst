@@ -23,8 +23,6 @@ const errorMessage = (error: unknown): string =>
  * is logged and traced as `PDF_FORWARD_FAILED`, never thrown, so a mail problem cannot undo an
  * evaluation that already committed. The trace row is the only place that corrects the `RULE_ACTION`
  * row of the action, which was written as succeeded before the send happened.
- *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService {

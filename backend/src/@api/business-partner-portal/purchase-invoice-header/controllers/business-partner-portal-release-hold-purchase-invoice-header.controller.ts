@@ -7,7 +7,7 @@
  *    invoice.
  *  - @Auth is the own `releaseHold` permission, not the generated `update` one.
  *  - @CurrentAccount() forwarded to handlerMeta.currentAccount: the state machine authorizes the
- *    manual HELD -> READY_TO_SEND transition against the roles of this account.
+ *    manual BLOCKED -> APPROVED transition against the roles of this account.
  */
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderDto,

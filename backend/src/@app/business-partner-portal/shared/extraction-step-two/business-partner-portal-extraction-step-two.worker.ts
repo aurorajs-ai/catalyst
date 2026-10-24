@@ -2,6 +2,7 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/gra
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -10,7 +11,6 @@ import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE } from '@config/bullm
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { DelayedError, Job, UnrecoverableError } from 'bullmq';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
@@ -29,7 +29,6 @@ const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STEP = 'EXTRACTION_STEP_TWO';
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP =
   'EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES';
-export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RESUME_STEP = 'EXTRACTION_STEP_TWO_RESUME';
 
 // How long a job waits before it asks the provider again for a batch that was still processing.
 const BATCH_POLL_DELAY_MS = 5 * 60 * 1000;
@@ -42,29 +41,26 @@ const errorOf = (error: unknown): { name: string; message: string } =>
     : { name: 'Error', message: String(error) };
 
 /**
- * The step 2 job of an invoice waiting in `EXTENSION_IN_PROGRESS`. On every attempt it rebuilds its
- * context from persisted data, asks the step 2 port for the answer (or collects a pending batch),
- * reconciles it, writes it in one transaction, moves the invoice back to `EXTRACTED` and resumes the
- * identification pipeline from the outcome recorded when it paused.
+ * The step 2 job of an invoice waiting in `EXTENDING`. On every attempt it rebuilds its context from
+ * persisted data, asks the step 2 port for the answer (or collects a pending batch), reconciles it
+ * and, in one transaction, writes it, replaces `stepTwoDiscrepancies` with the discrepant fields and
+ * moves the invoice to `EXTRACTED`, whose entry enqueues the processing job. It sets no issue: a
+ * discrepancy is invoice data the business table reads.
  *
  * - A batch still processing defers the job (`moveToDelayed` + `DelayedError`): BullMQ records no
  *   failure and the next pass collects with the ref the job kept.
  * - A model failure propagates and BullMQ retries it with exponential backoff. Only the exhausted
- *   attempts, or an unrecoverable error, send the invoice to `EXTENSION_FAILED` (`onWorkerFailed`).
- * - A rejection of the custom values by the value store is not retried and is not a model failure:
- *   it is traced and the invoice goes to `IN_REVIEW`, as step 1 does with the same rejection, and
- *   the pipeline stops there.
- * - An attempt acts only while the invoice is still in `EXTENSION_IN_PROGRESS`: a person may have
- *   moved it meanwhile.
+ *   attempts, or an unrecoverable error, send the invoice to `IN_REVIEW` with `EXTENDING_FAILED`
+ *   (`onWorkerFailed`).
+ * - A rejection of the custom values by the value store is not retried: it is traced and the invoice
+ *   goes to `IN_REVIEW` with `EXTENDING_FAILED`.
+ * - An attempt acts only while the invoice is still in `EXTENDING`: a person may have moved it
+ *   meanwhile.
  *
  * `process()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-033
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE)
@@ -77,7 +73,6 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     private readonly stepTwo: BusinessPartnerPortalExtractionStepTwoService,
     private readonly writer: BusinessPartnerPortalExtractionStepTwoWriterService,
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
-    private readonly identificationService: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
   ) {
     super();
@@ -128,31 +123,39 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     });
 
     try {
-      // The system moves the invoice: automatic mode, so no role is checked and no re-identification
-      // is triggered by the move; the pipeline resumes explicitly. The writes run inside the move's
-      // transaction: a failure of either rolls both back, so a retry starts from untouched data.
-      await this.stateMover.moveTo(invoiceId, STATE.EXTRACTED, undefined, (handlerMeta) =>
-        this.writer.main(invoiceId, reconciliation, handlerMeta),
+      // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
+      // the move's transaction: a failure of either rolls both back, so a retry starts from
+      // untouched data.
+      await this.stateMover.moveTo(
+        invoiceId,
+        STATE.EXTRACTED,
+        undefined,
+        (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta),
+        {
+          invoiceChanges: {
+            stepTwoDiscrepancies: reconciliation.entries
+              .filter(({ isDiscrepant }) => isDiscrepant)
+              .map(({ scope, origin, code, positionId }) => ({ scope, origin, code, positionId })),
+          },
+        },
       );
     } catch (error) {
       if (error instanceof BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError) {
-        await this.sendToReview(invoiceId, error);
+        await this.sendToReview(
+          invoiceId,
+          BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP,
+          error,
+        );
         return;
       }
 
       throw error;
     }
-
-    try {
-      await this.identificationService.resume(invoiceId, reconciliation.entries);
-    } catch (error) {
-      await this.sendResumeFailureToReview(invoiceId, error);
-    }
   }
 
   /**
    * Fires on every failed attempt. Only an exhausted job, or an unrecoverable error (which BullMQ
-   * never retries), records the failure and moves the invoice to `EXTENSION_FAILED`. It runs inside
+   * never retries), records the failure and moves the invoice to review. It runs inside
    * a worker event listener, so a failed write is logged, never thrown.
    */
   @OnWorkerEvent('failed')
@@ -182,12 +185,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         return;
       }
 
-      await this.recordHandlerError(
-        invoiceId,
-        BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STEP,
-        error,
-      );
-      await this.stateMover.moveTo(invoiceId, STATE.EXTENSION_FAILED);
+      await this.sendToReview(invoiceId, BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STEP, error);
     } catch (writeError) {
       this.logger.error(
         `Could not record the step 2 failure of purchase invoice ${invoiceId}: ${errorOf(writeError).message}`,
@@ -235,60 +233,19 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     throw new DelayedError();
   }
 
-  // The value store refused the custom values: traced, and the invoice goes to review, as in step 1.
-  // EXTENSION_IN_PROGRESS has no edge to IN_REVIEW, so it passes through EXTRACTED by an automatic
-  // move, which triggers no identification. The trace commits with that first move: if the move
-  // fails the error surfaces and the retry finds the invoice still in EXTENSION_IN_PROGRESS. A
-  // failure of the second move is only logged: the invoice is then in EXTRACTED, which no retry
-  // handles, so rethrowing would lose the error without helping anyone.
-  private async sendToReview(
-    invoiceId: string,
-    error: BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError,
-  ): Promise<void> {
+  // The failure is traced inside the transaction of the move, so a failed move leaves no trace
+  // behind and the retry finds the invoice still in EXTENDING.
+  private async sendToReview(invoiceId: string, step: string, error: unknown): Promise<void> {
     this.logger.error(
-      `Step 2 custom field values of purchase invoice ${invoiceId} were rejected: ${error.reason}`,
+      `Step 2 of purchase invoice ${invoiceId} failed (${step}): ${errorOf(error).message}`,
     );
-    await this.stateMover.moveTo(invoiceId, STATE.EXTRACTED, undefined, (handlerMeta) =>
-      this.recordHandlerError(
-        invoiceId,
-        BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP,
-        error,
-        handlerMeta,
-      ),
+    await this.stateMover.moveTo(
+      invoiceId,
+      STATE.IN_REVIEW,
+      undefined,
+      (handlerMeta) => this.recordHandlerError(invoiceId, step, error, handlerMeta),
+      { issueChanges: { add: [ISSUE.EXTENDING_FAILED] } },
     );
-
-    try {
-      await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW);
-    } catch (moveError) {
-      this.logger.error(
-        `Purchase invoice ${invoiceId} is in EXTRACTED and could not be moved to IN_REVIEW: ${errorOf(moveError).message}`,
-      );
-    }
-  }
-
-  // The step 2 data and the move to EXTRACTED are committed, so a retry would skip the invoice and
-  // record nothing. The failure is traced with the move to IN_REVIEW (one transaction) and the job
-  // completes: a person sees the invoice, and a reprocess from IN_REVIEW re-identifies without the
-  // model. A failure of this compensation is logged, as the retry cannot help either.
-  private async sendResumeFailureToReview(invoiceId: string, error: unknown): Promise<void> {
-    this.logger.error(
-      `The pipeline of purchase invoice ${invoiceId} failed after step 2: ${errorOf(error).message}`,
-    );
-
-    try {
-      await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW, undefined, (handlerMeta) =>
-        this.recordHandlerError(
-          invoiceId,
-          BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_RESUME_STEP,
-          error,
-          handlerMeta,
-        ),
-      );
-    } catch (moveError) {
-      this.logger.error(
-        `Purchase invoice ${invoiceId} could not be moved to IN_REVIEW after its pipeline failed: ${errorOf(moveError).message}`,
-      );
-    }
   }
 
   private async isWaitingForStepTwo(invoiceId: string): Promise<boolean> {
@@ -296,7 +253,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       relations: { state: true },
     });
 
-    return invoice?.state?.code === STATE.EXTENSION_IN_PROGRESS;
+    return invoice?.state?.code === STATE.EXTENDING;
   }
 
   private async recordHandlerError(

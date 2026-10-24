@@ -1,6 +1,5 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { AUTOMATION_STATE_MACHINE_READER } from '@bridges/automation/state-machine/index.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -9,15 +8,14 @@ import { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler } from 
 
 describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () => {
   const INVOICE_ID = '11111111-1111-4111-8111-111111111111';
-  const DUPLICATE_STATE_ID = '22222222-2222-4222-8222-222222222222';
+  const IN_REVIEW_STATE_ID = '22222222-2222-4222-8222-222222222222';
   const EXTRACTED_STATE_ID = '33333333-3333-4333-8333-333333333333';
   const account = { id: 'account-1', roles: [{ id: 'role-1' }] };
 
-  const duplicateInvoice = { id: INVOICE_ID, stateId: DUPLICATE_STATE_ID };
-  const reidentifiedInvoice = {
+  const duplicateInvoice = {
     id: INVOICE_ID,
-    stateId: EXTRACTED_STATE_ID,
-    isDuplicateForced: true,
+    stateId: IN_REVIEW_STATE_ID,
+    issues: ['DUPLICATED', 'TAX_ERROR'],
   };
 
   const movedInvoice = { id: INVOICE_ID, stateId: EXTRACTED_STATE_ID, isDuplicateForced: true };
@@ -25,7 +23,6 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
   const findByIdService = { main: vi.fn() };
   const stateReader = { findStateByCode: vi.fn() };
   const stateMover = { main: vi.fn() };
-  const identificationService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() };
   const sequence: string[] = [];
 
@@ -37,20 +34,14 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
   beforeEach(async () => {
     vi.clearAllMocks();
     sequence.length = 0;
-    findByIdService.main
-      .mockResolvedValueOnce(duplicateInvoice)
-      .mockResolvedValue(reidentifiedInvoice);
+    findByIdService.main.mockResolvedValue(duplicateInvoice);
     stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) => ({
-      id: code === 'DUPLICATE' ? DUPLICATE_STATE_ID : EXTRACTED_STATE_ID,
+      id: EXTRACTED_STATE_ID,
       code,
     }));
     stateMover.main.mockImplementation(async () => {
       sequence.push('move');
       return { invoice: movedInvoice };
-    });
-    identificationService.main.mockImplementation(async () => {
-      sequence.push('identify');
-      return { isDeleted: false };
     });
 
     const moduleRef = await Test.createTestingModule({
@@ -65,10 +56,6 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
           provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
           useValue: stateMover,
         },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
-          useValue: identificationService,
-        },
         { provide: EventEmitter2, useValue: eventEmitter },
       ],
     }).compile();
@@ -76,7 +63,7 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
     handler = moduleRef.get(BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler);
   });
 
-  it('moves the invoice back to EXTRACTED in MANUAL mode with the current account and sets the flag in that same move', async () => {
+  it('moves the invoice to EXTRACTED in MANUAL mode with the current account and sets the flag in that same move, as every manual move into EXTRACTED does', async () => {
     await force();
 
     expect(stateMover.main).toHaveBeenCalledTimes(1);
@@ -86,7 +73,10 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
         toStateId: EXTRACTED_STATE_ID,
         isAutomatic: false,
         account,
-        invoiceChanges: { isDuplicateForced: true },
+        invoiceChanges: { isDuplicateForced: true, stepTwoDiscrepancies: [] },
+        issueChanges: {
+          remove: expect.arrayContaining(['EXTENDING_FAILED', 'TIMEOUT']),
+        },
       }),
     );
   });
@@ -100,39 +90,29 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
     expect(stateMover.main.mock.calls[0][0].isAutomatic).toBe(false);
   });
 
-  it('runs the identification with the RE_IDENTIFICATION origin after the move, and returns the re-read invoice', async () => {
+  it('runs no check: it returns the invoice the move left, and PROCESSING clears DUPLICATED', async () => {
     const result = await force();
 
-    // The account of the reviewer travels, so the rules trace names who triggered the evaluation.
-    expect(identificationService.main).toHaveBeenCalledWith(
-      INVOICE_ID,
-      'RE_IDENTIFICATION',
-      account,
-    );
-    expect(sequence).toEqual(['move', 'identify']);
-    expect(result).toBe(reidentifiedInvoice);
+    expect(result).toBe(movedInvoice);
+    expect(sequence).toEqual(['move']);
   });
 
-  it('returns the invoice as moved, without re-reading it, when a rule deleted it during the identification', async () => {
-    identificationService.main.mockResolvedValue({ isDeleted: true });
-    findByIdService.main.mockReset();
-    findByIdService.main
-      .mockResolvedValueOnce(duplicateInvoice)
-      .mockRejectedValue(new NotFoundException('deleted by a rule'));
+  it.each([
+    ['holds no DUPLICATED', []],
+    ['holds other issues only', ['TAX_ERROR', 'WITHOUT_SUPPLIER']],
+  ])(
+    'rejects an invoice that %s with a 409: nothing is moved nor flagged',
+    async (_label, issues) => {
+      findByIdService.main.mockResolvedValue({ ...duplicateInvoice, issues });
 
-    await expect(force()).resolves.toBe(movedInvoice);
-  });
+      const rejection = await force().catch((error: unknown) => error);
 
-  it.each(['IN_REVIEW', 'EXTRACTED', 'BLOCKED_WITHOUT_SUPPLIER'])(
-    'rejects an invoice that is in %s, not DUPLICATE: nothing is moved, flagged nor identified',
-    async (code) => {
-      findByIdService.main.mockReset();
-      findByIdService.main.mockResolvedValue({ id: INVOICE_ID, stateId: `STATE_OF_${code}` });
-
-      await expect(force()).rejects.toBeInstanceOf(ConflictException);
-
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        statusCode: 409,
+        translation: 'business-partner-portal.error.purchaseInvoiceNotDuplicate',
+      });
       expect(stateMover.main).not.toHaveBeenCalled();
-      expect(identificationService.main).not.toHaveBeenCalled();
     },
   );
 
@@ -145,11 +125,9 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
     expect(stateMover.main).not.toHaveBeenCalled();
   });
 
-  it('does not identify when the move is refused (the manual transition checks the roles)', async () => {
+  it('lets the refusal of the move reach the caller (the manual transition checks the roles)', async () => {
     stateMover.main.mockRejectedValue(new Error('role not allowed'));
 
     await expect(force()).rejects.toThrow('role not allowed');
-
-    expect(identificationService.main).not.toHaveBeenCalled();
   });
 });

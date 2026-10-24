@@ -31,7 +31,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker', () => {
     };
     findByIdService.main.mockImplementation(async () => ({ ...stored }));
     stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) => ({
-      id: code === 'HELD' ? HELD_ID : READY_ID,
+      id: code === 'BLOCKED' ? HELD_ID : READY_ID,
       code,
     }));
     // The mover persists the new state, as the real one does in its transaction.

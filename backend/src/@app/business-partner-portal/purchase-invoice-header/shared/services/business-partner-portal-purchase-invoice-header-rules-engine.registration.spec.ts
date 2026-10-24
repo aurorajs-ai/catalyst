@@ -30,7 +30,6 @@ type Item = {
   stateId: string;
   businessPartnerId?: string | null;
   legalEntityId?: string | null;
-  stepTwoFieldReads?: unknown[] | null;
 };
 
 describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', () => {
@@ -57,7 +56,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
   let stored: Record<string, unknown>;
   const staleItem = (): Item => ({
     id: INVOICE_ID,
-    stateId: 'state-extracted',
+    stateId: 'state-processing',
     businessPartnerId: null,
     legalEntityId: LEGAL_ENTITY_ID,
   });
@@ -102,8 +101,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
     positionsService.main.mockResolvedValue([]);
     stored = {
       id: INVOICE_ID,
-      stateId: 'state-extracted',
-      state: { code: 'EXTRACTED' },
+      stateId: 'state-processing',
+      state: { code: 'PROCESSING' },
+      issues: [],
+      stepTwoDiscrepancies: [],
       businessPartnerId: null,
       legalEntityId: LEGAL_ENTITY_ID,
       supplierTin: 'FR12345678901',
@@ -186,7 +187,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
           'LEGAL_ENTITY_TIN',
           'CURRENCY_CODE',
           'TOTAL_AMOUNT',
-          'STATE',
           'SUPPLIER_EXISTS',
           'SUPPLIER_MASTER_TIN',
           'SUPPLIER_MASTER_EXTERNAL_ID',
@@ -197,25 +197,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(new Set(codes).size).toBe(codes.length);
     });
 
-    it('types STATE as OPTIONS with a resolver', async () => {
-      const state = await field('STATE');
+    it('declares no STATE field: the business table runs only in PROCESSING', async () => {
+      const codes = (await declared()).fields.map((f) => f.code);
 
-      expect(state.valueType).toBe('OPTIONS');
-      expect(typeof state.options).toBe('function');
+      expect(codes).not.toContain('STATE');
     });
 
-    it('STATE options list the invoice state codes and filter by codes', async () => {
-      const resolver = (await field('STATE')).options!;
-
-      const all = await resolver({ limit: 50 });
-      expect(all.map((o) => o.code)).toContain('READY_TO_SEND');
-
-      expect(await resolver({ codes: ['HELD'], limit: 50 })).toEqual([
-        expect.objectContaining({ code: 'HELD' }),
-      ]);
-    });
-
-    it('declares exactly DELETE, APPROVE, FORWARD_PDF and HOLD and opts in to MOVE_TO_STATE through stateMachine, without declaring it (criterion 2)', async () => {
+    it('declares exactly DELETE, APPROVE, HOLD, REVIEW and FORWARD_PDF and no stateMachine binding, so the engine offers no MOVE_TO_STATE', async () => {
       const declaration = await declared();
 
       expect(declaration.actions.map((a) => a.code).sort()).toEqual([
@@ -223,8 +211,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         'DELETE',
         'FORWARD_PDF',
         'HOLD',
+        'REVIEW',
       ]);
-      expect(declaration.stateMachine).toBeDefined();
+      expect(declaration.stateMachine).toBeUndefined();
     });
   });
 
@@ -256,7 +245,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(registrar.registerEntity).toHaveBeenCalledTimes(1);
     });
 
-    it('registers the shared fields, STATE, the supplier/legal-entity condition and then the dictionary fields', async () => {
+    it('registers the shared fields, the supplier/legal-entity condition and then the dictionary fields', async () => {
       definitionsByEntityType(
         [definition({ id: 'h', key: 'agencyCode' })],
         [definition({ id: 'l', key: 'locator' })],
@@ -265,12 +254,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       const codes = (await declared()).fields.map((f) => f.code);
       const shared = fieldsService.fields().map((f) => f.code);
 
-      expect(codes.slice(0, shared.length + 2)).toEqual([
+      expect(codes.slice(0, shared.length + 1)).toEqual([
         ...shared,
-        'STATE',
         'SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY',
       ]);
-      expect(codes.slice(shared.length + 2)).toEqual(
+      expect(codes.slice(shared.length + 1)).toEqual(
         expect.arrayContaining([
           'CF_agencyCode',
           'LINE_CF_locator',
@@ -314,28 +302,19 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(valueStore.readByKey).toHaveBeenCalledWith(POSITION, 'p2', options);
     });
 
-    it('resolves a discrepancy from the step 2 reads on the item and false without them', async () => {
-      const reads = [
-        { scope: 'HEADER', origin: 'FIXED', code: 'supplierInvoiceNumber', isDiscrepant: true },
-      ];
+    it('resolves a discrepancy from the persisted column and false when it is empty', async () => {
       const discrepancy = await field('DISCREPANCY_SUPPLIER_INVOICE_NUMBER');
 
-      expect(
-        await discrepancy.resolve({ ...staleItem(), stepTwoFieldReads: reads as never }, options),
-      ).toBe(true);
-      expect(await discrepancy.resolve({ ...staleItem(), stepTwoFieldReads: null }, options)).toBe(
-        false,
-      );
+      expect(await discrepancy.resolve(staleItem(), options)).toBe(false);
+
+      stored.stepTwoDiscrepancies = [
+        { scope: 'HEADER', origin: 'FIXED', code: 'supplierInvoiceNumber', positionId: null },
+      ];
+      expect(await discrepancy.resolve(staleItem(), options)).toBe(true);
     });
   });
 
   describe('persisted resolution of fields', () => {
-    it('reads STATE as the persisted state code', async () => {
-      stored.state = { code: 'HELD' };
-
-      expect(await (await field('STATE')).resolve(staleItem(), options)).toBe('HELD');
-    });
-
     it('SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY is the T-136 condition, resolved from the persisted supplier', async () => {
       const assigned = await field('SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY');
       expect(await assigned.resolve(staleItem(), options)).toBe(false);
@@ -371,87 +350,74 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
     });
   });
 
-  describe('APPROVE and MOVE_TO_STATE share the state binding', () => {
-    const readyToSend = { id: 'state-ready', code: 'READY_TO_SEND' };
+  describe('APPROVE', () => {
+    const approved = { id: 'state-approved', code: 'APPROVED' };
 
     beforeEach(() => {
-      stateReader.findStateByCode.mockResolvedValue(readyToSend);
-      transitioner.transition.mockResolvedValue(readyToSend);
+      stateReader.findStateByCode.mockResolvedValue(approved);
+      transitioner.transition.mockResolvedValue(approved);
     });
 
-    it('APPROVE moves the PERSISTED state to READY_TO_SEND as an automatic transition with no account, then writes the stateId', async () => {
-      stored.stateId = 'state-persisted';
-
+    it('moves the PERSISTED PROCESSING state to APPROVED as an automatic transition with no account, then writes the stateId', async () => {
       const output = await (await action('APPROVE')).execute(context());
 
       expect(stateReader.findStateByCode).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
-        'READY_TO_SEND',
+        'APPROVED',
       );
       expect(transitioner.transition).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
         INVOICE_ID,
-        'state-persisted',
-        'state-ready',
+        'state-processing',
+        'state-approved',
         true,
         null,
         options,
       );
       expect(updateInvoiceService.main).toHaveBeenCalledWith(
-        { id: INVOICE_ID, stateId: 'state-ready' },
+        { id: INVOICE_ID, stateId: 'state-approved' },
         undefined,
         { repositoryOptions: options },
       );
       expect(output).toEqual({
-        fromStateId: 'state-persisted',
-        toStateId: 'state-ready',
-        toStateCode: 'READY_TO_SEND',
+        fromStateId: 'state-processing',
+        toStateId: 'state-approved',
+        toStateCode: 'APPROVED',
       });
     });
 
-    it('APPROVE on an invoice already READY_TO_SEND changes nothing', async () => {
-      stored.stateId = 'state-ready';
+    it.each(['EXTRACTED', 'IN_REVIEW', 'BLOCKED', 'APPROVED'])(
+      'fails from %s and writes nothing: only PROCESSING approves',
+      async (code) => {
+        stored.state = { code };
 
-      const output = await (await action('APPROVE')).execute(context());
+        await expect((await action('APPROVE')).execute(context())).rejects.toThrow(/PROCESSING/);
 
-      expect(transitioner.transition).not.toHaveBeenCalled();
-      expect(updateInvoiceService.main).not.toHaveBeenCalled();
-      expect(output).toEqual({ isUnchanged: true });
-    });
+        expect(transitioner.transition).not.toHaveBeenCalled();
+        expect(updateInvoiceService.main).not.toHaveBeenCalled();
+      },
+    );
 
-    it('APPROVE fails when the state machine rejects the edge, and writes nothing', async () => {
+    it('fails when the state machine rejects the edge, and writes nothing', async () => {
       transitioner.transition.mockRejectedValue(new Error('no edge'));
 
       await expect((await action('APPROVE')).execute(context())).rejects.toThrow('no edge');
       expect(updateInvoiceService.main).not.toHaveBeenCalled();
     });
 
-    it('APPROVE fails when READY_TO_SEND is not configured', async () => {
+    it('fails when APPROVED is not configured', async () => {
       stateReader.findStateByCode.mockResolvedValue(null);
 
-      await expect((await action('APPROVE')).execute(context())).rejects.toThrow(/READY_TO_SEND/);
-    });
-
-    it('the state binding reads the item stateId and writes it through the invoice update service with the given options', async () => {
-      const binding = (await declared()).stateMachine!;
-
-      expect(binding.readStateId(staleItem())).toBe('state-extracted');
-
-      await binding.writeStateId(INVOICE_ID, 'state-x', options);
-      expect(updateInvoiceService.main).toHaveBeenCalledWith(
-        { id: INVOICE_ID, stateId: 'state-x' },
-        undefined,
-        { repositoryOptions: options },
-      );
+      await expect((await action('APPROVE')).execute(context())).rejects.toThrow(/APPROVED/);
     });
   });
 
   describe('HOLD', () => {
-    const held = { id: 'state-held', code: 'HELD' };
+    const blocked = { id: 'state-blocked', code: 'BLOCKED' };
 
     beforeEach(() => {
-      stateReader.findStateByCode.mockResolvedValue(held);
-      transitioner.transition.mockResolvedValue(held);
+      stateReader.findStateByCode.mockResolvedValue(blocked);
+      transitioner.transition.mockResolvedValue(blocked);
     });
 
     it('declares one required NUMBER parameter, days', async () => {
@@ -460,33 +426,31 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       ]);
     });
 
-    it('moves the PERSISTED state to HELD as an automatic transition, writes the stateId and reports the days', async () => {
-      stored.stateId = 'state-persisted';
-
+    it('moves the PERSISTED state to BLOCKED as an automatic transition, writes the stateId and HELD together and reports the days', async () => {
       const output = await (await action('HOLD')).execute(context({ days: 3 }));
 
       expect(stateReader.findStateByCode).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
-        'HELD',
+        'BLOCKED',
       );
       expect(transitioner.transition).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
         INVOICE_ID,
-        'state-persisted',
-        'state-held',
+        'state-processing',
+        'state-blocked',
         true,
         null,
         options,
       );
       expect(updateInvoiceService.main).toHaveBeenCalledWith(
-        { id: INVOICE_ID, stateId: 'state-held' },
+        { id: INVOICE_ID, stateId: 'state-blocked', issues: ['HELD'] },
         undefined,
         { repositoryOptions: options },
       );
       expect(output).toEqual({
-        fromStateId: 'state-persisted',
-        toStateId: 'state-held',
-        toStateCode: 'HELD',
+        fromStateId: 'state-processing',
+        toStateId: 'state-blocked',
+        toStateCode: 'BLOCKED',
         days: 3,
       });
     });
@@ -500,19 +464,132 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       },
     );
 
-    it('on an invoice already HELD changes nothing', async () => {
-      stored.stateId = 'state-held';
-
-      const output = await (await action('HOLD')).execute(context({ days: 3 }));
-
-      expect(transitioner.transition).not.toHaveBeenCalled();
-      expect(output).toEqual({ isUnchanged: true });
-    });
-
-    it('fails when HELD is not configured', async () => {
+    it('fails when BLOCKED is not configured', async () => {
       stateReader.findStateByCode.mockResolvedValue(null);
 
-      await expect((await action('HOLD')).execute(context({ days: 3 }))).rejects.toThrow(/HELD/);
+      await expect((await action('HOLD')).execute(context({ days: 3 }))).rejects.toThrow(/BLOCKED/);
+    });
+
+    it('fails, through the missing edge, when the invoice already left PROCESSING (a REVIEW ran first)', async () => {
+      stored.state = { code: 'IN_REVIEW' };
+      transitioner.transition.mockRejectedValue(new Error('no edge IN_REVIEW -> BLOCKED'));
+
+      await expect((await action('HOLD')).execute(context({ days: 3 }))).rejects.toThrow('no edge');
+      expect(updateInvoiceService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('REVIEW', () => {
+    const inReview = { id: 'state-in-review', code: 'IN_REVIEW' };
+
+    beforeEach(() => {
+      stateReader.findStateByCode.mockResolvedValue(inReview);
+      transitioner.transition.mockResolvedValue(inReview);
+    });
+
+    it('declares no parameter', async () => {
+      expect((await action('REVIEW')).parameters ?? []).toEqual([]);
+    });
+
+    it('moves the invoice to IN_REVIEW as an automatic transition and writes the stateId and RULE_REVIEW together', async () => {
+      const output = await (await action('REVIEW')).execute(context());
+
+      expect(transitioner.transition).toHaveBeenCalledWith(
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        INVOICE_ID,
+        'state-processing',
+        'state-in-review',
+        true,
+        null,
+        options,
+      );
+      expect(updateInvoiceService.main).toHaveBeenCalledWith(
+        { id: INVOICE_ID, stateId: 'state-in-review', issues: ['RULE_REVIEW'] },
+        undefined,
+        { repositoryOptions: options },
+      );
+      expect(output).toEqual({
+        fromStateId: 'state-processing',
+        toStateId: 'state-in-review',
+        toStateCode: 'IN_REVIEW',
+      });
+    });
+
+    it('keeps the issues the row already holds', async () => {
+      stored.issues = ['TAX_ERROR'];
+
+      await (await action('REVIEW')).execute(context());
+
+      expect(updateInvoiceService.main.mock.calls[0][0].issues).toEqual([
+        'TAX_ERROR',
+        'RULE_REVIEW',
+      ]);
+    });
+
+    it('fails when the state machine rejects the edge, and writes nothing', async () => {
+      transitioner.transition.mockRejectedValue(new Error('no edge'));
+
+      await expect((await action('REVIEW')).execute(context())).rejects.toThrow('no edge');
+      expect(updateInvoiceService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('actions of one evaluation share the persisted state', () => {
+    const states: Record<string, { id: string; code: string }> = {
+      BLOCKED: { id: 'state-blocked', code: 'BLOCKED' },
+      IN_REVIEW: { id: 'state-in-review', code: 'IN_REVIEW' },
+      APPROVED: { id: 'state-approved', code: 'APPROVED' },
+    };
+    const edges = new Set(['PROCESSING>BLOCKED', 'PROCESSING>IN_REVIEW', 'PROCESSING>APPROVED']);
+
+    beforeEach(() => {
+      stateReader.findStateByCode.mockImplementation(
+        async (_type: string, code: string) => states[code],
+      );
+      // The machine knows only the edges out of PROCESSING; a write moves the persisted state.
+      transitioner.transition.mockImplementation(
+        async (_type: string, _id: string, fromStateId: string, toStateId: string) => {
+          const from = stored.state as { code: string };
+          const to = Object.values(states).find(({ id }) => id === toStateId)!;
+          if (fromStateId !== 'state-processing' && !edges.has(`${from.code}>${to.code}`)) {
+            throw new Error(`No automatic transition from "${from.code}" to "${to.code}"`);
+          }
+          return to;
+        },
+      );
+      updateInvoiceService.main.mockImplementation(async (payload: Record<string, unknown>) => {
+        Object.assign(stored, payload);
+        stored.state = Object.values(states).find(({ id }) => id === payload.stateId);
+      });
+    });
+
+    it('HOLD then APPROVE: the invoice ends BLOCKED holding HELD and the APPROVE fails', async () => {
+      await (await action('HOLD')).execute(context({ days: 3 }));
+
+      await expect((await action('APPROVE')).execute(context())).rejects.toThrow(/PROCESSING/);
+
+      expect(stored.state).toEqual(states.BLOCKED);
+      expect(stored.issues).toEqual(['HELD']);
+    });
+
+    it('REVIEW then APPROVE: the invoice ends IN_REVIEW holding RULE_REVIEW and the APPROVE fails', async () => {
+      await (await action('REVIEW')).execute(context());
+
+      await expect((await action('APPROVE')).execute(context())).rejects.toThrow(/PROCESSING/);
+
+      expect(stored.state).toEqual(states.IN_REVIEW);
+      expect(stored.issues).toEqual(['RULE_REVIEW']);
+    });
+
+    it('REVIEW then HOLD: the HOLD fails through the missing edge and undoes nothing', async () => {
+      await (await action('REVIEW')).execute(context());
+
+      await expect((await action('HOLD')).execute(context({ days: 2 }))).rejects.toThrow(
+        /No automatic transition/,
+      );
+
+      expect(stored.state).toEqual(states.IN_REVIEW);
+      expect(stored.issues).toEqual(['RULE_REVIEW']);
     });
   });
 

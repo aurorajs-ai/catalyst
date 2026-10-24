@@ -1,6 +1,5 @@
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionTaxesService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/get/business-partner-portal-get-purchase-invoice-position-taxes.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
@@ -8,21 +7,18 @@ import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@ap
 import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { AUTOMATION_STATE_MACHINE_READER } from '@bridges/automation/state-machine/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from './business-partner-portal-purchase-invoice-tax-validation.service.js';
 
 describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
   const INVOICE_ID = '11111111-1111-4111-8111-111111111111';
-  const EXTRACTED_STATE_ID = '22222222-2222-4222-8222-222222222222';
   const LEGAL_ENTITY_ID = '33333333-3333-4333-8333-333333333333';
   const COUNTRY_ID = '44444444-4444-4444-8444-444444444444';
 
   // Drizzle returns numeric columns as strings: the service must cope with that.
   const invoice = {
     id: INVOICE_ID,
-    stateId: EXTRACTED_STATE_ID,
     legalEntityId: LEGAL_ENTITY_ID,
     fiscalPositionId: null,
     subtotal: '100.00',
@@ -54,8 +50,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
   const updatePositionTaxService = { main: vi.fn() };
   const updateBreakdownService = { main: vi.fn() };
   const createTraceService = { main: vi.fn() };
-  const stateReader = { findStateByCode: vi.fn() };
-  const stateMover = { moveTo: vi.fn() };
   const taxReader = { findActivePurchaseTaxesByCountry: vi.fn() };
   const tx = { marker: 'transaction' };
   const sequence: string[] = [];
@@ -84,7 +78,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     sequence.length = 0;
     findInvoiceService.main.mockResolvedValue(invoice);
     findLegalEntityService.main.mockResolvedValue(legalEntity);
-    stateReader.findStateByCode.mockResolvedValue({ id: EXTRACTED_STATE_ID, code: 'EXTRACTED' });
     getPositionsService.main.mockResolvedValue([
       { id: 'pos-1', positionTotal: '100.00', purchaseInvoiceHeaderId: INVOICE_ID },
     ]);
@@ -99,9 +92,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     });
     createTraceService.main.mockImplementation(async () => {
       sequence.push('trace');
-    });
-    stateMover.moveTo.mockImplementation(async (_id: string, code: string) => {
-      sequence.push(`move:${code}`);
     });
 
     const moduleRef = await Test.createTestingModule({
@@ -140,11 +130,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
           provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
           useValue: createTraceService,
         },
-        { provide: AUTOMATION_STATE_MACHINE_READER, useValue: stateReader },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
-          useValue: stateMover,
-        },
         { provide: BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER, useValue: taxReader },
       ],
     }).compile();
@@ -152,22 +137,21 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceTaxValidationService);
   });
 
-  it('does nothing when the invoice is no longer EXTRACTED (the verdict or the duplicate check moved it)', async () => {
-    findInvoiceService.main.mockResolvedValue({ ...invoice, stateId: 'some-other-state' });
-
-    await service.main(INVOICE_ID);
-
-    expect(getBreakdownsService.main).not.toHaveBeenCalled();
-    expect(db.transaction).not.toHaveBeenCalled();
-    expect(stateMover.moveTo).not.toHaveBeenCalled();
-  });
-
-  it('fails loudly when an EXTRACTED invoice has no legal entity: the verdict would have sent it to review', async () => {
+  it('changes nothing without a legal entity: it cannot run, and TAX_ERROR stays as it is', async () => {
     findInvoiceService.main.mockResolvedValue({ ...invoice, legalEntityId: null });
 
-    await expect(service.main(INVOICE_ID)).rejects.toThrow(INVOICE_ID);
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: [] });
 
-    expect(stateMover.moveTo).not.toHaveBeenCalled();
+    expect(findLegalEntityService.main).not.toHaveBeenCalled();
+    expect(getBreakdownsService.main).not.toHaveBeenCalled();
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(createTraceService.main).not.toHaveBeenCalled();
+  });
+
+  it('validates an invoice whatever its state: the check no longer reads it', async () => {
+    findInvoiceService.main.mockResolvedValue({ ...invoice, stateId: 'some-other-state' });
+
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
   });
 
   it('looks the catalog up by the country of the legal entity, not by anything of the supplier', async () => {
@@ -177,8 +161,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith(COUNTRY_ID);
   });
 
-  it('stores the taxId of a matched row inside a transaction and leaves a clean invoice in EXTRACTED', async () => {
-    await service.main(INVOICE_ID);
+  it('stores the taxId of a matched row inside a transaction and clears TAX_ERROR', async () => {
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
 
     expect(updateBreakdownService.main).toHaveBeenCalledWith(
       { id: 'brk-1', taxId: 'vat-21' },
@@ -186,7 +170,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
       { repositoryOptions: { transaction: tx } },
     );
     expect(createTraceService.main).not.toHaveBeenCalled();
-    expect(stateMover.moveTo).not.toHaveBeenCalled();
     expect(sequence).toEqual(['tx:begin', 'update:breakdown', 'tx:commit']);
   });
 
@@ -217,34 +200,32 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
   it('balances an invoice without breakdown rows with the header tax amount', async () => {
     getBreakdownsService.main.mockResolvedValue([]);
 
-    await service.main(INVOICE_ID);
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
 
     // subtotal 100 + taxAmount 21 = totalAmount 121.
     expect(createTraceService.main).not.toHaveBeenCalled();
-    expect(stateMover.moveTo).not.toHaveBeenCalled();
   });
 
   it('does not rewrite a taxId that is already the matched one', async () => {
     getBreakdownsService.main.mockResolvedValue([breakdown({ taxId: 'vat-21' })]);
 
-    await service.main(INVOICE_ID);
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
 
     expect(updateBreakdownService.main).not.toHaveBeenCalled();
     expect(db.transaction).not.toHaveBeenCalled();
   });
 
-  it('keeps a stored taxId on a re-run: no write, no trace, and the invoice is not sent back to review', async () => {
+  it('keeps a stored taxId on a re-run: no write, no trace, and TAX_ERROR is cleared', async () => {
     getBreakdownsService.main.mockResolvedValue([
       breakdown({ taxId: 'reviewer-tax', percentage: '7.00', amount: '7.00' }),
     ]);
     findInvoiceService.main.mockResolvedValue({ ...invoice, totalAmount: '107.00' });
 
-    await service.main(INVOICE_ID);
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
 
     expect(updateBreakdownService.main).not.toHaveBeenCalled();
     expect(createTraceService.main).not.toHaveBeenCalled();
     expect(db.transaction).not.toHaveBeenCalled();
-    expect(stateMover.moveTo).not.toHaveBeenCalled();
   });
 
   it('reads the independent data in parallel', async () => {
@@ -266,14 +247,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     expect(maxInFlight).toBe(3);
   });
 
-  it('writes every trace row and the taxIds in one transaction, then moves the invoice to IN_REVIEW after the commit', async () => {
+  it('writes every trace row and the taxIds in one transaction and sets TAX_ERROR', async () => {
     getBreakdownsService.main.mockResolvedValue([
       breakdown(),
       breakdown({ id: 'brk-7', percentage: '7.00', amount: '9.00' }),
     ]);
     findInvoiceService.main.mockResolvedValue({ ...invoice, totalAmount: '130.00' });
 
-    await service.main(INVOICE_ID);
+    expect(await service.main(INVOICE_ID)).toEqual({ set: ['TAX_ERROR'], clear: [] });
 
     expect(createTraceService.main).toHaveBeenCalledTimes(2);
     expect(createTraceService.main).toHaveBeenCalledWith(
@@ -290,19 +271,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
       expect.objectContaining({ eventType: 'TAX_AMOUNT_MISMATCH' }),
       { repositoryOptions: { transaction: tx } },
     );
-    expect(stateMover.moveTo).toHaveBeenCalledWith(INVOICE_ID, 'IN_REVIEW');
-    expect(sequence.at(-1)).toBe('move:IN_REVIEW');
-    expect(sequence.indexOf('tx:commit')).toBeLessThan(sequence.indexOf('move:IN_REVIEW'));
   });
 
-  it('records an unmatched tax in the trace without moving the invoice when the legal entity sends unmatched taxes', async () => {
+  it('records an unmatched tax in the trace and sets no TAX_ERROR when the legal entity sends unmatched taxes', async () => {
     findLegalEntityService.main.mockResolvedValue({ ...legalEntity, sendWithUnmatchedTaxes: true });
     getBreakdownsService.main.mockResolvedValue([
       breakdown({ percentage: '7.00', amount: '7.00' }),
     ]);
     findInvoiceService.main.mockResolvedValue({ ...invoice, totalAmount: '107.00' });
 
-    await service.main(INVOICE_ID);
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
 
     expect(createTraceService.main).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -311,10 +289,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
       }),
       { repositoryOptions: { transaction: tx } },
     );
-    expect(stateMover.moveTo).not.toHaveBeenCalled();
   });
 
-  it('does not move the invoice when the transaction fails', async () => {
+  it('reports no issue change when the transaction fails: the error reaches the caller', async () => {
     getBreakdownsService.main.mockResolvedValue([
       breakdown({ percentage: '7.00', amount: '7.00' }),
     ]);
@@ -322,17 +299,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     createTraceService.main.mockRejectedValue(new Error('trace failed'));
 
     await expect(service.main(INVOICE_ID)).rejects.toThrow('trace failed');
-
-    expect(stateMover.moveTo).not.toHaveBeenCalled();
   });
 
   it('applies the tolerances of the legal entity, read from their string form', async () => {
     findInvoiceService.main.mockResolvedValue({ ...invoice, totalAmount: '121.10' });
 
-    await service.main(INVOICE_ID);
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
 
     // 0.10 is inside totalAmountTolerance '0.10': no TOTAL_AMOUNT_MISMATCH.
     expect(createTraceService.main).not.toHaveBeenCalled();
-    expect(stateMover.moveTo).not.toHaveBeenCalled();
   });
 });

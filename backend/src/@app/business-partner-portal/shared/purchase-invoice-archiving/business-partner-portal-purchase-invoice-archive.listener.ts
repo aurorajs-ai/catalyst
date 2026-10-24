@@ -14,6 +14,8 @@ import { BusinessPartnerPortalPurchaseInvoiceArchiveProducerService } from './bu
  * Starts the archive of an invoice the ERP confirmed: it enqueues the archive job when the bound
  * archive adapter is enabled and does nothing otherwise (the invoice then stays in the sent state).
  * The producer never throws, so a queue failure cannot undo the send that already committed.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-058
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceArchiveListener {

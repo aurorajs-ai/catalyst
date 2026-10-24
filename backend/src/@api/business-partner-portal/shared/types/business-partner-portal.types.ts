@@ -11,4 +11,5 @@ export enum BusinessPartnerKeysEnum {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD = 'businessPartnerPortal.extractionStepTwo.confidenceThreshold',
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_MODEL = 'businessPartnerPortal.extractionStepTwo.model',
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_BATCH_MODE = 'businessPartnerPortal.extractionStepTwo.batchMode',
+  BUSINESS_PARTNER_PORTAL_PROCESSING_TIMEOUT_MINUTES = 'businessPartnerPortal.processing.timeoutMinutes',
 }

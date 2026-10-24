@@ -22,6 +22,9 @@ import {
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
+/**
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-057
+ */
 @Injectable()
 export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
   constructor(
@@ -33,11 +36,6 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     // #endregion
   ) {}
 
-  /**
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
-   */
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.updated')
   @ApplySchema({
     schema: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
@@ -60,8 +58,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
       handlerMeta,
     });
 
-    // One transaction: the row, the copy trace lines and the custom field values commit together,
-    // so the rules evaluation after it sees the values this save wrote.
+    // One transaction: the row, the copy trace lines and the custom field values commit together.
     await this.db.transaction(async (tx) => {
       await this.editionService.persist(prepared, {
         customFieldValues,
@@ -71,6 +68,6 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
       });
     });
 
-    return (await this.editionService.afterCommit(prepared, { constraint, handlerMeta })).invoice;
+    return await this.editionService.afterCommit(prepared, { constraint, handlerMeta });
   }
 }

@@ -496,7 +496,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
   });
 
   describe('HOLD', () => {
-    const heldState = { code: 'HELD', category: { code: 'WAITING' } };
+    const heldState = { code: 'BLOCKED', category: { code: 'WAITING' } };
     const holdAction = (days: unknown, status: 'succeeded' | 'failed' = 'succeeded') => ({
       ...action('HOLD', status),
       parameters: { days },
@@ -560,7 +560,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       ]);
     });
 
-    it('schedules with the days of the HOLD that moved the invoice when a later HOLD found it already HELD', async () => {
+    it('schedules with the days of the HOLD that moved the invoice when a later HOLD found it already BLOCKED', async () => {
       evaluatesTo(holdAction(5), {
         ...action('HOLD', 'succeeded'),
         parameters: { days: 10 },
@@ -582,11 +582,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
     });
 
-    it('schedules nothing when a later action moved the invoice out of HELD', async () => {
+    it('schedules nothing when a later action moved the invoice out of BLOCKED', async () => {
       findInvoiceService.main.mockReset();
       findInvoiceService.main
         .mockResolvedValueOnce(invoiceNow('state-extracted', extracted))
-        .mockResolvedValueOnce(invoiceNow('state-ready', { code: 'READY_TO_SEND', category: {} }));
+        .mockResolvedValueOnce(invoiceNow('state-approved', { code: 'APPROVED', category: {} }));
       evaluatesTo(holdAction(3));
 
       await service.main({ invoiceId: INVOICE_ID });
@@ -594,7 +594,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
     });
 
-    it('schedules nothing when the invoice was already HELD before the evaluation', async () => {
+    it('schedules nothing when the invoice was already BLOCKED before the evaluation', async () => {
       findInvoiceService.main.mockReset();
       findInvoiceService.main
         .mockResolvedValueOnce(invoiceNow('state-held', heldState))
@@ -615,57 +615,28 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     });
   });
 
-  describe('step 2 field reads', () => {
-    const reads = [
-      {
-        scope: 'HEADER',
-        origin: 'FIXED',
-        code: 'supplierInvoiceNumber',
-        isDiscrepant: true,
-      },
-    ] as never;
-
+  describe('the item handed to the engine', () => {
     // An earlier test may leave an unconsumed `mockResolvedValueOnce` behind: start from a clean read.
     beforeEach(() => {
       findInvoiceService.main.mockReset();
       findInvoiceService.main.mockResolvedValue({
         id: INVOICE_ID,
-        stateId: 'state-extracted',
+        stateId: 'state-processing',
         state: extracted,
       });
     });
 
-    it('main hands the evaluator the invoice plus the step 2 reads it was given', async () => {
-      await service.main({ invoiceId: INVOICE_ID, stepTwoFieldReads: reads });
+    it('main hands the evaluator the invoice unchanged: the discrepancies are read from the column, not carried', async () => {
+      await service.main({ invoiceId: INVOICE_ID });
 
       const [entityType, item] = evaluator.evaluate.mock.calls[0];
       expect(entityType).toBe(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE);
-      expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-extracted' });
-      expect(item.stepTwoFieldReads).toBe(reads);
+      expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-processing' });
+      expect(item).not.toHaveProperty('stepTwoFieldReads');
     });
 
-    it('main without reads hands the evaluator stepTwoFieldReads: null', async () => {
-      await service.main({ invoiceId: INVOICE_ID });
-
-      const [, item] = evaluator.evaluate.mock.calls[0];
-      expect(item).toHaveProperty('stepTwoFieldReads', null);
-    });
-
-    it('does not let the reads reach the state comparison: the state notice still follows the stored invoice', async () => {
-      findInvoiceService.main
-        .mockResolvedValueOnce({ id: INVOICE_ID, stateId: 'state-extracted', state: extracted })
-        .mockResolvedValueOnce({ id: INVOICE_ID, stateId: 'state-in-review', state: inReview });
-
-      await service.main({ invoiceId: INVOICE_ID, stepTwoFieldReads: reads });
-
-      expect(stateEnteredService.main).toHaveBeenCalledWith(
-        expect.objectContaining({ stateId: 'state-in-review' }),
-        { code: 'IN_REVIEW', categoryCode: 'REVIEW' },
-      );
-    });
-
-    it('identifySupplier hands the evaluator the invoice unchanged, with no reads', async () => {
-      const invoice = { id: INVOICE_ID, stateId: 'state-extracted', state: extracted };
+    it('identifySupplier hands the evaluator the invoice unchanged', async () => {
+      const invoice = { id: INVOICE_ID, stateId: 'state-processing', state: extracted };
       findInvoiceService.main.mockResolvedValue(invoice);
 
       await service.identifySupplier({ invoiceId: INVOICE_ID });
@@ -675,7 +646,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ENTITY_TYPE,
       );
       expect(item).toBe(invoice);
-      expect(item).not.toHaveProperty('stepTwoFieldReads');
     });
   });
 });
