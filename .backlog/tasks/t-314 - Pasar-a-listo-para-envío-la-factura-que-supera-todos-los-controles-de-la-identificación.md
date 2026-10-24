@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-24 21:08'
+updated_date: '2026-10-24 21:21'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,14 +58,14 @@ Files to touch:
 - [x] #14 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
 - [x] #15 La ficha muestra los issues y ofrece, además de Guardar: Reprocesar (IN_REVIEW o ERROR; una operación del backend que, con EXTENDING_FAILED, repite el paso 2 y, en otro caso, identifica, decide el paso 2 y pasa a EXTENDING o a EXTRACTED), Aceptar duplicada (IN_REVIEW con DUPLICATED) y Liberar retención (BLOCKED); el backend protege cada acción con su rol y la transición genérica ya no rechaza DUPLICATED
 - [x] #16 cliter/acme/CONTEXT.md, el PRD de ACME (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
-- [ ] #17 Las transiciones nuevas se aplican a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
+- [x] #17 Las transiciones nuevas se aplican a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -162,6 +162,8 @@ DoD (2026-10-24): Prettier sin avisos en los ficheros escritos a mano (los snaps
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #527
+
+#17 hecho (2026-10-24, tras el merge de la PR #527) en la base de desarrollo, con scripts puntuales y sin migración en el código: se borró la máquina antigua (13 estados, 22 transiciones), el arranque creó la nueva (10 estados, 23 transiciones) y aplicó las dos migraciones; la única factura pasó a IN_REVIEW; Administrator tiene las transiciones manuales IN_REVIEW -> EXTRACTED, IN_REVIEW -> EXTENDING, ERROR -> EXTRACTED, ERROR -> EXTENDING y BLOCKED -> APPROVED (Liberar retención) y el permiso purchaseInvoiceHeader.reprocess. Ninguna transición automática tiene roles.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -282,5 +284,10 @@ created: 2026-10-24 20:42
 created: 2026-10-24 21:08
 ---
 PR mergeado: tarea completada.
+---
+
+created: 2026-10-24 21:21
+---
+2026-10-24: criterio #17 hecho en la base de desarrollo; todos los criterios marcados.
 ---
 <!-- COMMENTS:END -->
