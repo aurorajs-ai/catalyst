@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-23 20:20'
+updated_date: '2026-10-24 10:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -44,7 +44,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 La máquina de la factura tiene 10 estados: RECEIVED, EXTENDING, EXTRACTED y PROCESSING (entrada), IN_REVIEW (revisión), BLOCKED (espera), APPROVED (listo para envío), SENT (enviado), ARCHIVED (archivado) y ERROR (error); la configuración inicial declara sus transiciones y se retiran los 13 estados anteriores
 - [ ] #2 La factura tiene una columna issues, declarada en su YAML, con los 15 códigos de la tabla de las notas, validados en la aplicación; cada issue pertenece a uno de los estados IN_REVIEW, BLOCKED (solo HELD), SENT o ERROR
-- [ ] #3 La identificación no asigna el proveedor del canal si el CIF leído no coincide (SUPPLIER_TIN_MISMATCH) y nunca sobrescribe un CIF leído de proveedor o de cliente que discrepa del maestro; repetida sobre los mismos datos, da el mismo resultado y no escribe nada
+- [ ] #3 La identificación no asigna el proveedor del canal si el CIF leído no coincide: busca los proveedores con el CIF leído, asigna el único que lo tiene, pone SUPPLIER_TIN_MISMATCH si no hay ninguno y SUPPLIER_TIN_MISMATCH y SEVERAL_SUPPLIERS si hay varios; nunca sobrescribe un CIF leído de proveedor o de cliente que discrepa del maestro; repetida sobre los mismos datos, da el mismo resultado y no escribe nada. Al dar de alta o modificar un proveedor, las facturas en IN_REVIEW con WITHOUT_SUPPLIER o SUPPLIER_TIN_MISMATCH y su CIF (salvo las que tienen SEVERAL_SUPPLIERS) pierden esos dos issues y vuelven al flujo por EXTENDING o EXTRACTED
 - [ ] #4 El final de la extracción, en RECEIVED: documento dudoso o fallo de guardado o de manejador pasa a IN_REVIEW con DOUBTFUL_DOCUMENT o EXTRACTION_FAILED; si no, identifica solo para el perfil del paso 2 y pasa a EXTENDING o a EXTRACTED; nunca mueve la factura por el resultado de la identificación
 - [ ] #5 El paso 2, en EXTENDING, termina en EXTRACTED y guarda en la factura la lista de campos discrepantes con el OCR, que leen los campos DISCREPANCY_* de la tabla de negocio; si falla, pasa a IN_REVIEW con EXTENDING_FAILED; ningún paso lee la traza para decidir y se retiran readRecordedRequest y resume
 - [ ] #6 Entrar en EXTRACTED encola el trabajo de proceso; el trabajo lee la factura con SELECT ... FOR UPDATE en una transacción y solo la pasa a PROCESSING si sigue en EXTRACTED; un test con dos tomas simultáneas demuestra que solo una la procesa
@@ -52,11 +52,11 @@ Files to touch:
 - [ ] #8 Sin issues, PROCESSING evalúa la tabla de negocio: la acción REVIEW del portal pone RULE_REVIEW y pasa a IN_REVIEW; HOLD pone HELD y pasa a BLOCKED; APPROVE solo mueve desde PROCESSING a APPROVED y desde otro estado falla y queda en la traza
 - [ ] #9 La tabla de negocio de la factura no ofrece MOVE_TO_STATE (el registro no declara la máquina de estados) ni el campo de condición STATE; una migración purga los dos de la tabla de negocio, como se hizo con ASSOCIATE_TO_SUPPLIER
 - [ ] #10 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a APPROVED ni a BLOCKED por HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
-- [ ] #11 DOUBTFUL_DOCUMENT, EXTRACTION_FAILED y EXTENDING_FAILED solo los quita una persona: con la transición manual a EXTRACTED, que también vacía la lista de campos discrepantes, o, solo con EXTENDING_FAILED, con la transición manual IN_REVIEW -> EXTENDING, que repite el paso 2; los demás issues los pone y los quita su propio paso
+- [ ] #11 DOUBTFUL_DOCUMENT, EXTRACTION_FAILED y EXTENDING_FAILED solo los quita una persona con Reprocesar: con EXTENDING_FAILED, la transición manual IN_REVIEW -> EXTENDING (permitida solo con ese issue) repite el paso 2 y quita solo ese issue; en otro caso, la factura vuelve al flujo por EXTENDING o EXTRACTED, pierde esos tres issues y TIMEOUT y SEND_ERP_ERROR, y se vacía la lista de campos discrepantes; los demás issues los pone y los quita su propio paso
 - [ ] #12 Un cron horario con advisory lock de PostgreSQL pasa a ERROR con TIMEOUT toda factura en RECEIVED, EXTENDING o PROCESSING más tiempo que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las que esperan en EXTRACTED; no vigila SENT
-- [ ] #13 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR. ERROR tiene una sola salida manual, a EXTRACTED, que quita TIMEOUT y SEND_ERP_ERROR y reprocesa la factura entera. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
+- [ ] #13 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR. ERROR tiene dos salidas manuales, a EXTRACTED y a EXTENDING, que quitan TIMEOUT y SEND_ERP_ERROR; Reprocesar elige una según el paso 2 y la factura se procesa entera. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
 - [ ] #14 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
-- [ ] #15 La ficha muestra los issues y ofrece, además de Guardar: Reprocesar (IN_REVIEW o ERROR; una operación del backend que pasa a EXTENDING con EXTENDING_FAILED y a EXTRACTED en otro caso), Aceptar duplicada (IN_REVIEW con DUPLICATED) y Liberar retención (BLOCKED); el backend protege cada acción con su rol y la transición genérica ya no rechaza DUPLICATED
+- [ ] #15 La ficha muestra los issues y ofrece, además de Guardar: Reprocesar (IN_REVIEW o ERROR; una operación del backend que, con EXTENDING_FAILED, repite el paso 2 y, en otro caso, identifica, decide el paso 2 y pasa a EXTENDING o a EXTRACTED), Aceptar duplicada (IN_REVIEW con DUPLICATED) y Liberar retención (BLOCKED); el backend protege cada acción con su rol y la transición genérica ya no rechaza DUPLICATED
 - [ ] #16 cliter/acme/CONTEXT.md, el PRD de ACME (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
 - [ ] #17 Las transiciones nuevas se aplican a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
 <!-- AC:END -->
@@ -124,6 +124,12 @@ Decisiones del propietario (2026-10-23):
 - ERROR tiene una sola salida manual, a EXTRACTED; esa transición quita TIMEOUT y SEND_ERP_ERROR, porque la persona que la ejecuta los atiende. Un reintento del envío repite los controles (no llaman al OCR ni al modelo) y vuelve a APPROVED. Se descarta una segunda salida ERROR -> APPROVED condicionada al issue: los issues sí pueden decidir el flujo (son datos de la factura, a diferencia de la traza; precedente en el manejador de transiciones), pero esa salida no aporta nada medible y repetir los controles es más seguro. Si un caso real lo pide, se añade usando el issue.
 - Una factura con EXTENDING_FAILED (en IN_REVIEW) se puede reintentar con la transición manual IN_REVIEW -> EXTENDING, permitida solo si tiene ese issue: repite el paso 2 y quita el issue. Motivo: un fallo pasajero del modelo no debe obligar a rellenar a mano los campos que iba a leer. El issue decide aquí la transición porque sí aporta: sin la condición, se podría relanzar el modelo sobre cualquier factura en revisión.
 - Botones de la ficha (decisión del propietario): Guardar; Reprocesar en IN_REVIEW y ERROR, una sola operación del backend que mira los issues (EXTENDING_FAILED -> EXTENDING; en otro caso -> EXTRACTED), así el usuario no necesita conocer el flujo; Aceptar duplicada en IN_REVIEW con DUPLICATED (la operación forzar duplicada de hoy: isDuplicateForced = true); Liberar retención en BLOCKED. Con DUPLICATED la persona elige: Reprocesar si corrigió el número o el proveedor (el control se repite con los datos actuales) o Aceptar duplicada si es correcta así. La transición genérica deja de rechazar DUPLICATED con 409. Motivo: SAP actualiza una factura duplicada en lugar de rechazarla, así que forzar sin querer es grave; dos botones muestran el error y las opciones de forma honesta, sin columnas nuevas. Se descartó guardar la clave detectada (duplicateKey): demasiado mecanismo. Cada botón llama a una operación que el backend protege con su rol.
+
+Decisiones del propietario (2026-10-24), que sustituyen a las de las notas anteriores donde chocan:
+- Con un CIF de proveedor que no coincide con el del canal, la identificación busca los proveedores con el CIF leído: si hay uno, lo asigna; si no hay ninguno, SUPPLIER_TIN_MISMATCH; si hay varios, SUPPLIER_TIN_MISMATCH y SEVERAL_SUPPLIERS. Motivo: al dar de alta el proveedor que falta, la factura debe procesarse sola.
+- El listener de alta o modificación de proveedor toma las facturas en IN_REVIEW con WITHOUT_SUPPLIER o SUPPLIER_TIN_MISMATCH y el CIF del proveedor, salta las que tienen SEVERAL_SUPPLIERS (una persona elige), quita esos dos issues y las devuelve al flujo con la misma rutina del final de la extracción (identificar, decidir el paso 2, pasar a EXTENDING o EXTRACTED). Para eso existe la transición automática IN_REVIEW -> EXTENDING.
+- ERROR tiene dos salidas manuales, a EXTRACTED y a EXTENDING. Sustituye a «ERROR tiene una sola salida manual»: tras un TIMEOUT el proveedor puede haber cambiado y el paso 2 se decide otra vez. La transición genérica no puede ir de ERROR a EXTENDING (solo permite EXTENDING con EXTENDING_FAILED); solo llega Reprocesar.
+- Si Reprocesar se rechaza (sin rol o 409), la factura conserva su estado y sus issues, pero la identificación que se ejecutó antes puede haber actualizado el proveedor y la sociedad. Aceptado: la identificación es idempotente y el siguiente PROCESSING la repite.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -224,5 +230,10 @@ created: 2026-10-23 19:00
 created: 2026-10-23 20:20
 ---
 2026-10-23, decisión del propietario (tarea editada pasando por To Do): botones de la ficha Guardar, Reprocesar (una operación del backend que elige EXTENDING o EXTRACTED según los issues), Aceptar duplicada y Liberar retención. Con DUPLICATED la persona elige entre Reprocesar (corrigió los datos) y Aceptar duplicada. Motivo: SAP actualiza una factura duplicada, forzar sin querer es grave. Criterio #15 ajustado.
+---
+
+created: 2026-10-24 10:27
+---
+2026-10-24, criterios #3, #11, #13 y #15 reescritos con las decisiones del propietario de hoy (tarea editada pasando por To Do): búsqueda del proveedor por el CIF leído y liberación automática al dar de alta el proveedor; ERROR con dos salidas manuales, a EXTRACTED y a EXTENDING; Reprocesar decide el paso 2 y lo que limpia. Detalle en las notas.
 ---
 <!-- COMMENTS:END -->
