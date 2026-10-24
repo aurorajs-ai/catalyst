@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-24 10:27'
+updated_date: '2026-10-24 20:42'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -42,31 +42,31 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La máquina de la factura tiene 10 estados: RECEIVED, EXTENDING, EXTRACTED y PROCESSING (entrada), IN_REVIEW (revisión), BLOCKED (espera), APPROVED (listo para envío), SENT (enviado), ARCHIVED (archivado) y ERROR (error); la configuración inicial declara sus transiciones y se retiran los 13 estados anteriores
-- [ ] #2 La factura tiene una columna issues, declarada en su YAML, con los 15 códigos de la tabla de las notas, validados en la aplicación; cada issue pertenece a uno de los estados IN_REVIEW, BLOCKED (solo HELD), SENT o ERROR
-- [ ] #3 La identificación no asigna el proveedor del canal si el CIF leído no coincide: busca los proveedores con el CIF leído, asigna el único que lo tiene, pone SUPPLIER_TIN_MISMATCH si no hay ninguno y SUPPLIER_TIN_MISMATCH y SEVERAL_SUPPLIERS si hay varios; nunca sobrescribe un CIF leído de proveedor o de cliente que discrepa del maestro; repetida sobre los mismos datos, da el mismo resultado y no escribe nada. Al dar de alta o modificar un proveedor, las facturas en IN_REVIEW con WITHOUT_SUPPLIER o SUPPLIER_TIN_MISMATCH y su CIF (salvo las que tienen SEVERAL_SUPPLIERS) pierden esos dos issues y vuelven al flujo por EXTENDING o EXTRACTED
-- [ ] #4 El final de la extracción, en RECEIVED: documento dudoso o fallo de guardado o de manejador pasa a IN_REVIEW con DOUBTFUL_DOCUMENT o EXTRACTION_FAILED; si no, identifica solo para el perfil del paso 2 y pasa a EXTENDING o a EXTRACTED; nunca mueve la factura por el resultado de la identificación
-- [ ] #5 El paso 2, en EXTENDING, termina en EXTRACTED y guarda en la factura la lista de campos discrepantes con el OCR, que leen los campos DISCREPANCY_* de la tabla de negocio; si falla, pasa a IN_REVIEW con EXTENDING_FAILED; ningún paso lee la traza para decidir y se retiran readRecordedRequest y resume
-- [ ] #6 Entrar en EXTRACTED encola el trabajo de proceso; el trabajo lee la factura con SELECT ... FOR UPDATE en una transacción y solo la pasa a PROCESSING si sigue en EXTRACTED; un test con dos tomas simultáneas demuestra que solo una la procesa
-- [ ] #7 PROCESSING ejecuta identificación, campos obligatorios, veredicto, duplicados e impuestos con los datos actuales, y cada control pone o quita su issue; si la factura tiene algún issue, pasa a IN_REVIEW y la tabla de negocio no se evalúa
-- [ ] #8 Sin issues, PROCESSING evalúa la tabla de negocio: la acción REVIEW del portal pone RULE_REVIEW y pasa a IN_REVIEW; HOLD pone HELD y pasa a BLOCKED; APPROVE solo mueve desde PROCESSING a APPROVED y desde otro estado falla y queda en la traza
-- [ ] #9 La tabla de negocio de la factura no ofrece MOVE_TO_STATE (el registro no declara la máquina de estados) ni el campo de condición STATE; una migración purga los dos de la tabla de negocio, como se hizo con ASSOCIATE_TO_SUPPLIER
-- [ ] #10 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a APPROVED ni a BLOCKED por HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
-- [ ] #11 DOUBTFUL_DOCUMENT, EXTRACTION_FAILED y EXTENDING_FAILED solo los quita una persona con Reprocesar: con EXTENDING_FAILED, la transición manual IN_REVIEW -> EXTENDING (permitida solo con ese issue) repite el paso 2 y quita solo ese issue; en otro caso, la factura vuelve al flujo por EXTENDING o EXTRACTED, pierde esos tres issues y TIMEOUT y SEND_ERP_ERROR, y se vacía la lista de campos discrepantes; los demás issues los pone y los quita su propio paso
-- [ ] #12 Un cron horario con advisory lock de PostgreSQL pasa a ERROR con TIMEOUT toda factura en RECEIVED, EXTENDING o PROCESSING más tiempo que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las que esperan en EXTRACTED; no vigila SENT
-- [ ] #13 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR. ERROR tiene dos salidas manuales, a EXTRACTED y a EXTENDING, que quitan TIMEOUT y SEND_ERP_ERROR; Reprocesar elige una según el paso 2 y la factura se procesa entera. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
-- [ ] #14 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
-- [ ] #15 La ficha muestra los issues y ofrece, además de Guardar: Reprocesar (IN_REVIEW o ERROR; una operación del backend que, con EXTENDING_FAILED, repite el paso 2 y, en otro caso, identifica, decide el paso 2 y pasa a EXTENDING o a EXTRACTED), Aceptar duplicada (IN_REVIEW con DUPLICATED) y Liberar retención (BLOCKED); el backend protege cada acción con su rol y la transición genérica ya no rechaza DUPLICATED
-- [ ] #16 cliter/acme/CONTEXT.md, el PRD de ACME (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
+- [x] #1 La máquina de la factura tiene 10 estados: RECEIVED, EXTENDING, EXTRACTED y PROCESSING (entrada), IN_REVIEW (revisión), BLOCKED (espera), APPROVED (listo para envío), SENT (enviado), ARCHIVED (archivado) y ERROR (error); la configuración inicial declara sus transiciones y se retiran los 13 estados anteriores
+- [x] #2 La factura tiene una columna issues, declarada en su YAML, con los 15 códigos de la tabla de las notas, validados en la aplicación; cada issue pertenece a uno de los estados IN_REVIEW, BLOCKED (solo HELD), SENT o ERROR
+- [x] #3 La identificación no asigna el proveedor del canal si el CIF leído no coincide: busca los proveedores con el CIF leído, asigna el único que lo tiene, pone SUPPLIER_TIN_MISMATCH si no hay ninguno y SUPPLIER_TIN_MISMATCH y SEVERAL_SUPPLIERS si hay varios; nunca sobrescribe un CIF leído de proveedor o de cliente que discrepa del maestro; repetida sobre los mismos datos, da el mismo resultado y no escribe nada. Al dar de alta o modificar un proveedor, las facturas en IN_REVIEW con WITHOUT_SUPPLIER o SUPPLIER_TIN_MISMATCH y su CIF (salvo las que tienen SEVERAL_SUPPLIERS) pierden esos dos issues y vuelven al flujo por EXTENDING o EXTRACTED
+- [x] #4 El final de la extracción, en RECEIVED: documento dudoso o fallo de guardado o de manejador pasa a IN_REVIEW con DOUBTFUL_DOCUMENT o EXTRACTION_FAILED; si no, identifica solo para el perfil del paso 2 y pasa a EXTENDING o a EXTRACTED; nunca mueve la factura por el resultado de la identificación
+- [x] #5 El paso 2, en EXTENDING, termina en EXTRACTED y guarda en la factura la lista de campos discrepantes con el OCR, que leen los campos DISCREPANCY_* de la tabla de negocio; si falla, pasa a IN_REVIEW con EXTENDING_FAILED; ningún paso lee la traza para decidir y se retiran readRecordedRequest y resume
+- [x] #6 Entrar en EXTRACTED encola el trabajo de proceso; el trabajo lee la factura con SELECT ... FOR UPDATE en una transacción y solo la pasa a PROCESSING si sigue en EXTRACTED; un test con dos tomas simultáneas demuestra que solo una la procesa
+- [x] #7 PROCESSING ejecuta identificación, campos obligatorios, veredicto, duplicados e impuestos con los datos actuales, y cada control pone o quita su issue; si la factura tiene algún issue, pasa a IN_REVIEW y la tabla de negocio no se evalúa
+- [x] #8 Sin issues, PROCESSING evalúa la tabla de negocio: la acción REVIEW del portal pone RULE_REVIEW y pasa a IN_REVIEW; HOLD pone HELD y pasa a BLOCKED; APPROVE solo mueve desde PROCESSING a APPROVED y desde otro estado falla y queda en la traza
+- [x] #9 La tabla de negocio de la factura no ofrece MOVE_TO_STATE (el registro no declara la máquina de estados) ni el campo de condición STATE; una migración purga los dos de la tabla de negocio, como se hizo con ASSOCIATE_TO_SUPPLIER
+- [x] #10 Hay tests que demuestran que una factura con un duplicado, con un error de impuestos o sin proveedor no llega a APPROVED ni a BLOCKED por HELD aunque una regla la apruebe o la retenga, y que APPROVE no deshace una retención de la misma evaluación
+- [x] #11 DOUBTFUL_DOCUMENT, EXTRACTION_FAILED y EXTENDING_FAILED solo los quita una persona con Reprocesar: con EXTENDING_FAILED, la transición manual IN_REVIEW -> EXTENDING (permitida solo con ese issue) repite el paso 2 y quita solo ese issue; en otro caso, la factura vuelve al flujo por EXTENDING o EXTRACTED, pierde esos tres issues y TIMEOUT y SEND_ERP_ERROR, y se vacía la lista de campos discrepantes; los demás issues los pone y los quita su propio paso
+- [x] #12 Un cron horario con advisory lock de PostgreSQL pasa a ERROR con TIMEOUT toda factura en RECEIVED, EXTENDING o PROCESSING más tiempo que businessPartnerPortal.processing.timeoutMinutes (tools key-value, 60 por defecto, leída en cada pasada) y vuelve a encolar las que esperan en EXTRACTED; no vigila SENT
+- [x] #13 APPROVED encola el envío al ERP; si falla, ERROR con SEND_ERP_ERROR. ERROR tiene dos salidas manuales, a EXTRACTED y a EXTENDING, que quitan TIMEOUT y SEND_ERP_ERROR; Reprocesar elige una según el paso 2 y la factura se procesa entera. SENT encola la subida al FTP; si falla, la factura sigue en SENT con ARCHIVE_FAILED, que se quita cuando un reintento termina bien
+- [x] #14 Guardar una factura solo guarda sus datos: no cambia el estado, no evalúa ninguna tabla de reglas y no reprocesa; en RECEIVED, EXTENDING, EXTRACTED, PROCESSING, BLOCKED, APPROVED, SENT y ARCHIVED el backend responde 409 y la pantalla muestra los campos en solo lectura
+- [x] #15 La ficha muestra los issues y ofrece, además de Guardar: Reprocesar (IN_REVIEW o ERROR; una operación del backend que, con EXTENDING_FAILED, repite el paso 2 y, en otro caso, identifica, decide el paso 2 y pasa a EXTENDING o a EXTRACTED), Aceptar duplicada (IN_REVIEW con DUPLICATED) y Liberar retención (BLOCKED); el backend protege cada acción con su rol y la transición genérica ya no rechaza DUPLICATED
+- [x] #16 cliter/acme/CONTEXT.md, el PRD de ACME (doc-8) y las reglas de negocio afectadas de purchase-invoice-header (como mínimo BR-004, BR-005 y BR-033, y las que nombran estados) describen los estados, los issues, el orden y la norma de guardado nuevos
 - [ ] #17 Las transiciones nuevas se aplican a la máquina de la base de desarrollo con un ajuste puntual tras el merge, sin migración de datos en el código
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -130,6 +130,27 @@ Decisiones del propietario (2026-10-24), que sustituyen a las de las notas anter
 - El listener de alta o modificación de proveedor toma las facturas en IN_REVIEW con WITHOUT_SUPPLIER o SUPPLIER_TIN_MISMATCH y el CIF del proveedor, salta las que tienen SEVERAL_SUPPLIERS (una persona elige), quita esos dos issues y las devuelve al flujo con la misma rutina del final de la extracción (identificar, decidir el paso 2, pasar a EXTENDING o EXTRACTED). Para eso existe la transición automática IN_REVIEW -> EXTENDING.
 - ERROR tiene dos salidas manuales, a EXTRACTED y a EXTENDING. Sustituye a «ERROR tiene una sola salida manual»: tras un TIMEOUT el proveedor puede haber cambiado y el paso 2 se decide otra vez. La transición genérica no puede ir de ERROR a EXTENDING (solo permite EXTENDING con EXTENDING_FAILED); solo llega Reprocesar.
 - Si Reprocesar se rechaza (sin rol o 409), la factura conserva su estado y sus issues, pero la identificación que se ejecutó antes puede haber actualizado el proveedor y la sociedad. Aceptado: la identificación es idempotente y el siguiente PROCESSING la repite.
+
+Evidencia de los criterios (2026-10-24). Rutas de backend relativas a backend/src/@app/business-partner-portal/ y prefijo business-partner-portal- omitido. Tests: pnpm --filter aurora-back test src/@app/business-partner-portal/ src/@api/business-partner-portal/ (154 ficheros, 2135 tests en verde); frontend del módulo 14 ficheros, 258 tests en verde; e2e de la factura y app.e2e contra una copia _e2e de la base con la máquina nueva: 50/50.
+- #1: purchase-invoice-header/shared/services/…-state-machine.registration.ts y su spec; e2e purchase-invoice-header-state-machine (siete categorías, diez estados, transiciones exactas, ERROR con dos salidas manuales).
+- #2: cliter/business-partner-portal/purchase-invoice-header.aurora.yaml (issues), …-issue.types.ts y su spec; migración 20261023202952_add-issues-and-step-two-discrepancies-to-purchase-invoice-header.
+- #3: shared/purchase-invoice-identification/…-identification-resolve.service.spec.ts (búsqueda por CIF: uno, ninguno, varios; sin sobrescritura), …-identification.service.spec.ts, …-business-partner-released.listener.spec.ts.
+- #4: shared/purchase-invoice-extraction/…-extraction-completion.service.spec.ts y …-extraction-routing.service.spec.ts.
+- #5: shared/extraction-step-two/…-step-two.worker.spec.ts; …-discrepancy-fact.function.spec.ts y …-discrepancy-rule.spec.ts; readRecordedRequest y resume ya no existen (0 apariciones).
+- #6: shared/purchase-invoice-processing/…-processing.service.spec.ts («the claim») y …-processing.worker.spec.ts; e2e purchase-invoice-processing-claim (dos tomas simultáneas, una sola procesa).
+- #7: …-processing.service.spec.ts («the checks», «an invoice with an issue»).
+- #8: …-rules-engine.registration.spec.ts (APPROVE solo desde PROCESSING, HOLD, REVIEW) y …-rules-evaluation.service.spec.ts.
+- #9: …-rules-engine.registration.spec.ts («declares no STATE field», «no stateMachine binding, so the engine offers no MOVE_TO_STATE»); migración 20261023203110_remove-move-to-state-and-state-field-from-invoice-business-rules.
+- #10: …-processing.service.spec.ts («a duplicate / a tax error / a missing supplier never reaches the business table»); …-rules-engine.registration.spec.ts («HOLD then APPROVE: the invoice ends BLOCKED holding HELD and the APPROVE fails»).
+- #11: purchase-invoice-header/application/reprocess/…handler.spec.ts, …-reprocess-changes.function.spec.ts, application/transition/…handler.spec.ts (IN_REVIEW -> EXTENDING solo con EXTENDING_FAILED).
+- #12: shared/purchase-invoice-processing/…-timeout.scheduler.spec.ts (advisory lock, TIMEOUT como único issue, reencola EXTRACTED, no vigila SENT).
+- #13: shared/purchase-invoice-sending/…-send.worker.spec.ts, shared/purchase-invoice-archiving/…-archive.worker.spec.ts; e2e de la máquina (ERROR -> EXTRACTED y ERROR -> EXTENDING manuales).
+- #14: …-edition.service.spec.ts, application/save/…handler.spec.ts, …-assert-purchase-invoice-header-is-editable.function.spec.ts; e2e purchase-invoice-review (guarda en IN_REVIEW sin evaluar reglas, 409 en SENT); frontend purchase-invoice-review.derive.spec.ts.
+- #15: frontend purchase-invoice-header-detail.component.spec.ts y purchase-invoice-review.fetcher.spec.ts; @api reprocess controller y resolver spec; application/force-duplicate y transition spec; business-partner-portal.seed.spec.ts (permiso reprocess).
+- #16: cliter/acme/CONTEXT.md, PRD del portal, cliter/business-partner-portal/CONTEXT.md y business-rules/purchase-invoice-header.md (18 reglas derogadas con sucesora, nuevas -038 a -058; pnpm br:validate exit 0).
+- #17 queda abierto: se hace tras el merge. Método medido en la copia _e2e: borrar la máquina de la factura para que el arranque la cree desde la configuración inicial; después, roles de las cuatro transiciones manuales de Reprocesar y permiso purchaseInvoiceHeader.reprocess.
+
+DoD (2026-10-24): Prettier sin avisos en los ficheros escritos a mano (los snapshot.json de drizzle y src/@api/graphql.ts son generados y tampoco pasan en main); hr:lint-barrels sin violaciones bloqueantes, los 5 avisos nuevos son HR-BARRELS-005 informativos en el módulo generado. PR: https://github.com/avvale/aurora-catalyst/pull/527
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -235,5 +256,15 @@ created: 2026-10-23 20:20
 created: 2026-10-24 10:27
 ---
 2026-10-24, criterios #3, #11, #13 y #15 reescritos con las decisiones del propietario de hoy (tarea editada pasando por To Do): búsqueda del proveedor por el CIF leído y liberación automática al dar de alta el proveedor; ERROR con dos salidas manuales, a EXTRACTED y a EXTENDING; Reprocesar decide el paso 2 y lo que limpia. Detalle en las notas.
+---
+
+created: 2026-10-24 20:37
+---
+2026-10-24, criterios #1 a #16 marcados con su evidencia en las notas (tarea editada pasando por To Do). El #17 se hace tras el merge.
+---
+
+created: 2026-10-24 20:42
+---
+2026-10-24: PR #527 abierta a main (tarea editada pasando por To Do). Pendiente tras el merge: criterio #17.
 ---
 <!-- COMMENTS:END -->
