@@ -5,7 +5,7 @@ aggregates:
   - business-partner-portal/partner-extraction-field
   - business-partner-portal/legal-entity-extraction-field
   - business-partner-portal/extraction-template-field
-last_updated: 2026-10-18
+last_updated: 2026-10-24
 keywords:
   - extraction profile
   - perfil de extraccion
@@ -114,7 +114,7 @@ El perfil efectivo de una factura se calcula al leer, sin copiar filas: para cad
 
 ### Reglas relacionadas
 
-- **BR-BPP-PURCHASE-INVOICE-HEADER-004** — el paso «resolver» deja `businessPartnerId` y `legalEntityId` a `NULL` cuando no puede asignarlos; este perfil trata cada `NULL` como un nivel ausente y no cambia como se asignan.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-038** — el paso «resolver» deja `businessPartnerId` y `legalEntityId` a `NULL` cuando no puede asignarlos; este perfil trata cada `NULL` como un nivel ausente y no cambia como se asignan.
 - **BR-BPP-PARTNER-EXTRACTION-FIELD-002** — garantiza una sola fila por campo y nivel, que es lo que hace determinista al ganador de esta regla.
 - **BR-BPP-EXTRACTION-FIELD-001** — define los campos del diccionario que los tres niveles configuran.
 
