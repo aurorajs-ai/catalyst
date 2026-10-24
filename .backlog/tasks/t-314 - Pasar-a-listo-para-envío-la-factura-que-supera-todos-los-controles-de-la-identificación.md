@@ -3,10 +3,10 @@ id: T-314
 title: >-
   Pasar a listo para envío la factura que supera todos los controles de la
   identificación
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-22 22:42'
-updated_date: '2026-10-24 20:42'
+updated_date: '2026-10-24 21:08'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -151,6 +151,17 @@ Evidencia de los criterios (2026-10-24). Rutas de backend relativas a backend/sr
 - #17 queda abierto: se hace tras el merge. Método medido en la copia _e2e: borrar la máquina de la factura para que el arranque la cree desde la configuración inicial; después, roles de las cuatro transiciones manuales de Reprocesar y permiso purchaseInvoiceHeader.reprocess.
 
 DoD (2026-10-24): Prettier sin avisos en los ficheros escritos a mano (los snapshot.json de drizzle y src/@api/graphql.ts son generados y tampoco pasan en main); hr:lint-barrels sin violaciones bloqueantes, los 5 avisos nuevos son HR-BARRELS-005 informativos en el módulo generado. PR: https://github.com/avvale/aurora-catalyst/pull/527
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #527
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -266,5 +277,10 @@ created: 2026-10-24 20:37
 created: 2026-10-24 20:42
 ---
 2026-10-24: PR #527 abierta a main (tarea editada pasando por To Do). Pendiente tras el merge: criterio #17.
+---
+
+created: 2026-10-24 21:08
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
