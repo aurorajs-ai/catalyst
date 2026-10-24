@@ -13,7 +13,7 @@ The portal SHALL define its own step 2 port with two adapters. The Anthropic ada
 
 - **WHEN** a project binds the empty adapter and an invoice runs step 2
 - **THEN** no field is replaced, every requested field is traced with outcome `NOT_FOUND`, and the
-  pipeline resumes
+  invoice reaches `EXTRACTED` with an empty `stepTwoDiscrepancies`
 
 #### Scenario: Core barrels stay SDK-free
 
@@ -34,92 +34,6 @@ While the Anthropic adapter is bound, `ANTHROPIC_API_KEY` SHALL be read from the
 
 - **WHEN** the backend boots with the empty adapter bound and no `ANTHROPIC_API_KEY`
 - **THEN** boot succeeds
-
-### Requirement: Step 2 runs only on the first pass and only when needed
-
-Step 2 SHALL be decided only in an identification run with origin `IDENTIFICATION`, after the supplier-identification rules and before the business rules. Step 2 is needed when either of these holds:
-
-- the effective extraction profile of the invoice (BR-BPP-PARTNER-EXTRACTION-FIELD-001) has at least one field, required or not;
-- a dictionary field with a value has a step 1 confidence below the key-value threshold `businessPartnerPortal.extractionStepTwo.confidenceThreshold`.
-
-Only dictionary fields count for the low-confidence trigger: the fixed header and line fields from the `extractedData` confidences, and the header custom fields from `extractedData.extraFields`. A null threshold SHALL disable the low-confidence trigger and leave the profile trigger working. With no supplier, the profile SHALL still be computed from the global and legal-entity levels. A run with any other origin SHALL never call the model.
-
-#### Scenario: Profile with a field
-
-- **WHEN** a first-pass invoice has an effective profile with one optional field and no low-confidence
-  field
-- **THEN** step 2 is needed
-
-#### Scenario: Low confidence only
-
-- **WHEN** the profile is empty, the threshold is 0.8 and the step 1 confidence of `invoiceDate` is 0.6
-  with a value
-- **THEN** step 2 is needed and `invoiceDate` is requested with its dictionary context only
-
-#### Scenario: Nothing to read
-
-- **WHEN** the profile is empty and every dictionary field with a value has a confidence at or above the
-  threshold, or the threshold is null
-- **THEN** step 2 is not needed and the pipeline goes on without pausing
-
-#### Scenario: A low-confidence field outside the dictionary
-
-- **WHEN** only a tax breakdown amount has a confidence below the threshold
-- **THEN** step 2 is not needed, because the field has no dictionary entry
-
-#### Scenario: Re-identification never calls the model
-
-- **WHEN** a reviewer moves an invoice to `EXTRACTED` and its profile has fields
-- **THEN** identification runs without step 2
-
-#### Scenario: No supplier
-
-- **WHEN** a first-pass invoice has no supplier and its legal entity template declares a field
-- **THEN** step 2 is needed and the field is requested with the legal entity level row
-
-### Requirement: The first pass pauses in EXTENSION_IN_PROGRESS and resumes from the recorded outcome
-
-When step 2 is needed, the pipeline SHALL record an `EXTRACTION_STEP_TWO_REQUESTED` trace and move the invoice from `EXTRACTED` to `EXTENSION_IN_PROGRESS` (ENTRY category) in one transaction, and then stop. The trace detail holds the resolve outcome, whether an identification rule associated the supplier, and the reasons (profile fields and low-confidence fields). After that commit, entering `EXTENSION_IN_PROGRESS` SHALL enqueue one step 2 job whose payload is only the invoice id. After a successful step 2, the invoice SHALL move back to `EXTRACTED` and the pipeline SHALL resume from the latest `EXTRACTION_STEP_TWO_REQUESTED` trace: required-fields check, business rules, verdict, duplicate check and tax validation. It SHALL run no second resolve and no second identification-rules evaluation.
-
-#### Scenario: Pause
-
-- **WHEN** step 2 is needed on the first pass
-- **THEN** the invoice is in `EXTENSION_IN_PROGRESS` with an `EXTRACTION_STEP_TWO_REQUESTED` trace, no
-  business rule has run, and one job with only the invoice id is queued after the commit
-
-#### Scenario: Resume keeps the verdict input
-
-- **WHEN** a PORTAL-channel invoice whose read CIF differs from the channel supplier completes step 2
-- **THEN** the verdict still records `SUPPLIER_TIN_MISMATCH` and sends its notice, although the copy
-  already overwrote the CIF
-
-#### Scenario: Resume after a rule association
-
-- **WHEN** an identification rule associated the supplier before the pause
-- **THEN** after step 2 the verdict receives the supplier as `ASSIGNED_BY_RULE` and the identification
-  rules are not evaluated again
-
-#### Scenario: A failed enqueue is visible
-
-- **WHEN** the job cannot be enqueued after the invoice entered `EXTENSION_IN_PROGRESS`
-- **THEN** the failure is traced as `EXTRACTION_HANDLER_ERROR` and the invoice moves to
-  `EXTENSION_FAILED`, where reprocessing is offered
-
-### Requirement: The job builds its prompt from persisted data on every attempt
-
-On every attempt, the step 2 job SHALL build its request from persisted data: the original document, `extractedData`, the current header and positions, and the effective profile. Nothing SHALL come from the memory of the run that enqueued it. For each requested field, the request SHALL carry its scope and code, the dictionary context, the effective profile context and the admitted values when there are any. Line fields SHALL be asked per stored position, identified by its `positionNumber`.
-
-#### Scenario: Context per field
-
-- **WHEN** the supplier profile declares `locator` (LINE) with a context and two admitted values, and
-  the dictionary has its own context
-- **THEN** the request carries, for `locator`, the dictionary context, the supplier context and both
-  admitted values
-
-#### Scenario: Reprocess uses current data
-
-- **WHEN** an invoice is reprocessed after a reviewer edited a line
-- **THEN** the request lists the line as it is stored now
 
 ### Requirement: Step 2 replaces only machine-written values and marks discrepancies
 
@@ -208,33 +122,9 @@ For a custom field of type SELECT or MULTISELECT the step 2 request SHALL list t
 - **WHEN** the answer has no value for a requested field of any type
 - **THEN** the field keeps its current value, an empty one stays empty, and the outcome is `NOT_FOUND`
 
-### Requirement: A rejected custom-field write sends the invoice to review
-
-Step 2 SHALL write the replaced columns, the replaced custom values, the snapshot, its trace and the move to `EXTRACTED` in one transaction: the writes run inside the transaction of the move, so a failure of either leaves the other undone and a retry starts from untouched data. When the custom-field value store rejects the write with a validation error (a required definition left empty, a value of the wrong type, an unknown key), the job SHALL NOT retry and SHALL NOT move the invoice to `EXTENSION_FAILED`. It SHALL record an `EXTRACTION_HANDLER_ERROR` trace with the step `EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES` and the reason, move the invoice to `IN_REVIEW` and stop the pipeline, so no required check, business rule or verdict runs. The trace commits with the first move (to `EXTRACTED`); a failure of that move SHALL surface and be retried, while a failure of the second move (to `IN_REVIEW`) SHALL be logged, because a retry does not handle an invoice in `EXTRACTED`. Nothing of the rejected write SHALL be kept, and no `EXTRACTION_STEP_TWO_FIELDS_READ` trace SHALL claim it. A database, network or server error SHALL stay retriable.
-
-#### Scenario: A required custom field of another definition is empty
-
-- **WHEN** step 2 replaces `invoiceDate` and fills `agencyCode`, and the value store rejects the write because another required custom field is empty
-- **THEN** `invoiceDate` keeps its previous value, no `EXTRACTION_STEP_TWO_FIELDS_READ` trace exists, an `EXTRACTION_HANDLER_ERROR` trace names the step and the reason, the invoice is in `IN_REVIEW`, and the job is not retried
-
-#### Scenario: A database failure during the write
-
-- **WHEN** the write fails with a database error
-- **THEN** nothing is kept, the invoice stays in `EXTENSION_IN_PROGRESS` and the job is retried with backoff
-
-#### Scenario: The move fails after the writes ran
-
-- **WHEN** the move to `EXTRACTED` is rejected after the step 2 writes were issued
-- **THEN** the writes roll back with it, the invoice stays in `EXTENSION_IN_PROGRESS`, and the retry reads the same untouched data
-
-#### Scenario: The pipeline resume fails
-
-- **WHEN** the step 2 data and the move to `EXTRACTED` are committed and the pipeline resume then throws
-- **THEN** an `EXTRACTION_HANDLER_ERROR` trace with the step `EXTRACTION_STEP_TWO_RESUME` and the reason is written together with the move to `IN_REVIEW`, and the job completes without a retry
-
 ### Requirement: Every step 2 run leaves one trace of the fields it read
 
-A successful step 2 run SHALL record one `EXTRACTION_STEP_TWO_FIELDS_READ` trace in the transaction that writes its values. It holds one entry per requested field and position: scope, origin, code, `positionId` for a line field, `stepOneValue`, `stepOneConfidence`, `stepTwoValue`, outcome (`REPLACED`, `KEPT_HUMAN_CORRECTION`, `NOT_FOUND` or `EQUAL`) and `isDiscrepant`. It also lists the dropped line answers. The latest trace of this type SHALL be the source of the per-field discrepancy.
+A successful step 2 run SHALL record one `EXTRACTION_STEP_TWO_FIELDS_READ` trace in the transaction that writes its values. It holds one entry per requested field and position: scope, origin, code, `positionId` for a line field, `stepOneValue`, `stepOneConfidence`, `stepTwoValue`, outcome (`REPLACED`, `KEPT_HUMAN_CORRECTION`, `NOT_FOUND` or `EQUAL`) and `isDiscrepant`. It also lists the dropped line answers. The trace is a record: the review screen shows it, and no step SHALL read it to decide the flow.
 
 #### Scenario: One trace per run
 
@@ -243,12 +133,12 @@ A successful step 2 run SHALL record one `EXTRACTION_STEP_TWO_FIELDS_READ` trace
 
 ### Requirement: Step 2 has a batch mode that defers the job without a failure
 
-The Anthropic adapter SHALL read the model and the batch mode from key-value on every attempt. In batch mode it SHALL submit a Message Batch and return a pending reference. The job SHALL then keep that reference, defer itself without recording a failure or consuming an attempt as failed, and collect the result on a later pass. A pending poll SHALL collect before it builds any context. A batch that ends without a usable result SHALL be a failure of that attempt, and the job SHALL drop the reference first, so the next attempt submits again instead of collecting the same ended batch. A missing or invalid model key SHALL fail the job without retries.
+The Anthropic adapter SHALL read the model and the batch mode from key-value on every attempt. In batch mode it SHALL submit a Message Batch and return a pending reference. The job SHALL then keep that reference, defer itself without recording a failure or consuming an attempt as failed, and collect the result on a later pass. A pending poll SHALL collect before it builds any context. A batch that ends without a usable result SHALL be a failure of that attempt, and the job SHALL drop the reference first, so the next attempt submits again instead of collecting the same ended batch. A missing or invalid model key SHALL fail the job without retries. A batch that waits longer than `businessPartnerPortal.processing.timeoutMinutes` is moved to `ERROR` with `TIMEOUT` by the timeout sweep.
 
 #### Scenario: Pending batch
 
 - **WHEN** batch mode is on and the batch is still processing
-- **THEN** the job is delayed, no failure is recorded, and the invoice stays in `EXTENSION_IN_PROGRESS`
+- **THEN** the job is delayed, no failure is recorded, and the invoice stays in `EXTENDING`
 
 #### Scenario: A pending poll builds no context
 
@@ -263,49 +153,214 @@ The Anthropic adapter SHALL read the model and the batch mode from key-value on 
 #### Scenario: Batch ended
 
 - **WHEN** a later pass finds the batch ended with a result
-- **THEN** the result is reconciled as in direct mode and the pipeline resumes
+- **THEN** the result is reconciled as in direct mode and the invoice reaches `EXTRACTED`
 
 #### Scenario: Missing model
 
 - **WHEN** the model key has no value
-- **THEN** the job fails at once without retries and the invoice moves to `EXTENSION_FAILED`
+- **THEN** the job fails at once without retries and the invoice is in `IN_REVIEW` with
+  `EXTENDING_FAILED`
 
-### Requirement: Exhausted attempts lead to EXTENSION_FAILED with two exclusive exits
+### Requirement: Step 2 runs in EXTENDING and ends in EXTRACTED
 
-A failure of the model call SHALL be retried with exponential backoff. The number of attempts and the delay are configured by environment variables. When the attempts run out, or on a failure retrying cannot fix, the failure SHALL be traced as `EXTRACTION_HANDLER_ERROR` with step `EXTRACTION_STEP_TWO`. The invoice SHALL then move to `EXTENSION_FAILED`, a REVIEW-category state, which sends the `INVOICE_IN_REVIEW` notice. Two manual, role-gated exits SHALL leave it. Reprocess (`EXTENSION_FAILED` → `EXTENSION_IN_PROGRESS`) enqueues the job again and repeats only step 2, never the OCR. Return (`EXTENSION_FAILED` → `EXTRACTED`) re-identifies like the return from `IN_REVIEW`.
+When step 2 is needed, extraction completion SHALL move the invoice from `RECEIVED` to `EXTENDING`
+(ENTRY category) and stop. The step 2 decision SHALL travel to nothing else: no trace SHALL record it
+for a later step, and no step SHALL read the trace to decide the flow. After that move commits,
+entering `EXTENDING` SHALL enqueue one step 2 job whose payload is only the invoice id. The job SHALL
+act only while the invoice is still in `EXTENDING`. A successful run SHALL write its values and move
+the invoice from `EXTENDING` to `EXTRACTED` in one transaction; entering `EXTRACTED` enqueues the
+processing job. A failed enqueue SHALL be traced as `EXTRACTION_HANDLER_ERROR` with the step
+`EXTRACTION_STEP_TWO_ENQUEUE` and SHALL move the invoice to `IN_REVIEW` with `EXTENDING_FAILED`.
+
+#### Scenario: Step 2 needed
+
+- **WHEN** extraction completes for an invoice whose effective profile has a field
+- **THEN** the invoice is in `EXTENDING`, no check has run, and one job with only the invoice id is
+  queued after the commit
+
+#### Scenario: Step 2 ends
+
+- **WHEN** the step 2 job succeeds
+- **THEN** its values and the move to `EXTRACTED` commit together, and the processing job is enqueued
+
+#### Scenario: The job finds the invoice elsewhere
+
+- **WHEN** a step 2 job runs for an invoice that is no longer in `EXTENDING`
+- **THEN** it ends without calling the model and without writing
+
+#### Scenario: A failed enqueue is visible
+
+- **WHEN** the job cannot be enqueued after the invoice entered `EXTENDING`
+- **THEN** the failure is traced as `EXTRACTION_HANDLER_ERROR` and the invoice is in `IN_REVIEW` with
+  `EXTENDING_FAILED`
+
+### Requirement: Step 2 stores its discrepant fields on the invoice
+
+A successful step 2 run SHALL write, in the transaction of its move to `EXTRACTED`, the invoice column
+`stepTwoDiscrepancies`: the list of the fields whose read is discrepant (the step 1 value and the step 2
+value both exist and differ), one entry `{ scope, origin, code, positionId }` per field and position,
+`positionId` null for a header field. The list SHALL replace the previous one, so it holds only the
+discrepancies of the last run; a run with no discrepant read SHALL write an empty list. The entries
+SHALL carry no value: the values stay in the `EXTRACTION_STEP_TWO_FIELDS_READ` trace, which only people
+read. Only portal code SHALL write the column, and the manual transition to `EXTRACTED` SHALL empty it.
+A discrepancy SHALL NOT be an issue and SHALL NOT move the invoice by itself: the business table
+decides through its `DISCREPANCY_*` fields.
+
+#### Scenario: One field differs
+
+- **WHEN** step 1 read `invoiceDate` `2026-10-01` and step 2 reads `2026-10-02`
+- **THEN** the invoice reaches `EXTRACTED` with `stepTwoDiscrepancies` holding one entry for
+  `invoiceDate` (scope `HEADER`, `positionId` null) and no value, and no issue is set
+
+#### Scenario: A line field differs on one position
+
+- **WHEN** step 2 reads `locator` on positions 1 and 2 and only position 2 is discrepant
+- **THEN** `stepTwoDiscrepancies` holds one `locator` entry with the id of position 2
+
+#### Scenario: A filled gap is not a discrepancy
+
+- **WHEN** step 2 fills a field step 1 did not read and every other read is equal or not found
+- **THEN** the invoice reaches `EXTRACTED` with an empty `stepTwoDiscrepancies`
+
+### Requirement: Exhausted attempts send the invoice to review with EXTENDING_FAILED
+
+A failure of the model call SHALL be retried with exponential backoff. The number of attempts and the
+delay are configured by environment variables. When the attempts run out, or on a failure retrying
+cannot fix (a refusal or a cut answer of the model, a missing or invalid model key, an unreadable
+document), the failure SHALL be traced as `EXTRACTION_HANDLER_ERROR` with step
+`EXTRACTION_STEP_TWO`, and the invoice SHALL move from `EXTENDING` to `IN_REVIEW` with
+`EXTENDING_FAILED` in the same transaction. Entering `IN_REVIEW` sends the `INVOICE_IN_REVIEW` notice.
+The invoice has two manual, role-gated exits, both clearing `EXTENDING_FAILED` in their transaction:
+the move to `EXTRACTED` (without step 2) and the repeat `IN_REVIEW` → `EXTENDING`, which the reprocess
+operation picks for an invoice holding `EXTENDING_FAILED` and which enqueues
+the step 2 job again and ends in `EXTRACTED`, or back in `IN_REVIEW` with `EXTENDING_FAILED` when it
+fails again. The repeat SHALL be refused with 409 when the invoice does not hold `EXTENDING_FAILED`
+(see the lifecycle capability).
 
 #### Scenario: Retry then succeed
 
 - **WHEN** the first model call fails and the second succeeds
-- **THEN** the invoice resumes the pipeline and no failure trace is written
+- **THEN** the invoice reaches `EXTRACTED` and no failure trace is written
 
 #### Scenario: Attempts exhausted
 
 - **WHEN** every attempt fails
-- **THEN** an `EXTRACTION_HANDLER_ERROR` trace with step `EXTRACTION_STEP_TWO` is written and the invoice
-  is in `EXTENSION_FAILED`
+- **THEN** an `EXTRACTION_HANDLER_ERROR` trace with step `EXTRACTION_STEP_TWO` is written and the
+  invoice is in `IN_REVIEW` with `EXTENDING_FAILED`
 
-#### Scenario: Reprocess
+#### Scenario: Correct and reprocess
 
-- **WHEN** an authorized user moves an `EXTENSION_FAILED` invoice to `EXTENSION_IN_PROGRESS`
-- **THEN** a new job runs only step 2 and, on success, the pipeline resumes from the recorded outcome
+- **WHEN** an authorized user moves that invoice to `EXTRACTED`
+- **THEN** `EXTENDING_FAILED` is cleared, the processing job runs the checks, and step 2 does not run
 
-#### Scenario: Correct and return
+#### Scenario: Repeat step 2 after a transient failure
 
-- **WHEN** an authorized user moves an `EXTENSION_FAILED` invoice to `EXTRACTED`
-- **THEN** identification runs with origin `RE_IDENTIFICATION` and step 2 does not run
+- **WHEN** an authorized user moves an `IN_REVIEW` invoice holding `EXTENDING_FAILED` to `EXTENDING`
+- **THEN** `EXTENDING_FAILED` is cleared, a new step 2 job runs without calling the OCR, and on success
+  the invoice reaches `EXTRACTED` with the fields the model read
 
-### Requirement: The two states and their transitions exist on new and existing databases
+#### Scenario: The repeat fails again
 
-The invoice state machine SHALL hold `EXTENSION_IN_PROGRESS` (ENTRY) and `EXTENSION_FAILED` (REVIEW), with these transitions, all without roles (BR-AUTOMATION-STATE-MACHINE-003):
+- **WHEN** the repeated step 2 run exhausts its attempts
+- **THEN** the invoice is back in `IN_REVIEW` with `EXTENDING_FAILED`
 
-- automatic: `EXTRACTED` → `EXTENSION_IN_PROGRESS`, `EXTENSION_IN_PROGRESS` → `EXTRACTED` and `EXTENSION_IN_PROGRESS` → `EXTENSION_FAILED`;
-- manual: `EXTENSION_FAILED` → `EXTENSION_IN_PROGRESS` and `EXTENSION_FAILED` → `EXTRACTED`.
+### Requirement: Step 2 is decided when an invoice returns to the flow, and only when needed
 
-A new machine SHALL get them from the initial configuration. An existing machine SHALL get them from a data migration (BR-AUTOMATION-STATE-MACHINE-005), which leaves any state or transition the client already has untouched.
+Step 2 SHALL be decided at the end of extraction, in `RECEIVED`, and again every time an `IN_REVIEW` or `ERROR`
+invoice returns to the flow through the supplier master release (`IN_REVIEW`) or the reprocess, always after the
+identification that runs just before for the profile (resolve and the supplier-identification table):
+the profile reads the supplier rows only when the invoice has a supplier, so a decision taken without
+it is taken again. The three returns share one routine (identify, decide, move to `EXTENDING` or
+`EXTRACTED`). Step 2 is needed when
+either of these holds:
 
-#### Scenario: Existing database
+- the effective extraction profile of the invoice (BR-BPP-PARTNER-EXTRACTION-FIELD-001) has at least one field, required or not;
+- a dictionary field with a value has a step 1 confidence below the key-value threshold `businessPartnerPortal.extractionStepTwo.confidenceThreshold`.
 
-- **WHEN** the migration runs on a database whose invoice machine exists without the two states
-- **THEN** both states and the five transitions exist afterwards, and running it on a machine that
-  already has them changes nothing
+Only dictionary fields count for the low-confidence trigger: the fixed header and line fields from the `extractedData` confidences, and the header custom fields from `extractedData.extraFields`. A null threshold SHALL disable the low-confidence trigger and leave the profile trigger working. With no supplier, the profile SHALL still be computed from the global and legal-entity levels. No other decision SHALL be taken: `PROCESSING`, and the generic manual transition to `EXTRACTED` (a literal move the person chose) run without step 2. The manual repeat `IN_REVIEW` → `EXTENDING` of an invoice holding `EXTENDING_FAILED` re-reads the fields of the same function with the data of that moment.
+
+#### Scenario: Profile with a field
+
+- **WHEN** an invoice completing extraction has an effective profile with one optional field and no
+  low-confidence field
+- **THEN** step 2 is needed and the invoice moves to `EXTENDING`
+
+#### Scenario: Low confidence only
+
+- **WHEN** the profile is empty, the threshold is 0.8 and the step 1 confidence of `invoiceDate` is 0.6
+  with a value
+- **THEN** step 2 is needed and `invoiceDate` is requested with its dictionary context only
+
+#### Scenario: Nothing to read
+
+- **WHEN** the profile is empty and every dictionary field with a value has a confidence at or above the
+  threshold, or the threshold is null
+- **THEN** step 2 is not needed and the invoice moves from `RECEIVED` to `EXTRACTED`
+
+#### Scenario: A low-confidence field outside the dictionary
+
+- **WHEN** only a tax breakdown amount has a confidence below the threshold
+- **THEN** step 2 is not needed, because the field has no dictionary entry
+
+#### Scenario: A manual move to EXTRACTED never calls the model
+
+- **WHEN** a reviewer moves an invoice to `EXTRACTED` with the generic transition and its profile has
+  fields
+- **THEN** `PROCESSING` runs without step 2
+
+#### Scenario: The supplier release decides again
+
+- **WHEN** the supplier master release returns an invoice that was decided without a supplier, and
+  the profile of the new supplier has a field
+- **THEN** step 2 is needed and the invoice moves to `EXTENDING`
+
+#### Scenario: Reprocess decides again
+
+- **WHEN** a reviewer reprocesses an `IN_REVIEW` invoice and its profile has fields
+- **THEN** the invoice moves to `EXTENDING`; with no field it moves to `EXTRACTED`
+
+#### Scenario: No supplier
+
+- **WHEN** an invoice completing extraction has no supplier and its legal entity template declares a
+  field
+- **THEN** step 2 is needed and the field is requested with the legal entity level row
+
+### Requirement: The step 2 job builds its prompt from persisted data on every attempt
+
+On every attempt, the step 2 job SHALL build its request from persisted data: the original document, `extractedData`, the current header and positions, and the effective profile. Nothing SHALL come from the memory of the run that enqueued it. For each requested field, the request SHALL carry its scope and code, the dictionary context, the effective profile context and the admitted values when there are any. Line fields SHALL be asked per stored position, identified by its `positionNumber`.
+
+#### Scenario: Context per field
+
+- **WHEN** the supplier profile declares `locator` (LINE) with a context and two admitted values, and
+  the dictionary has its own context
+- **THEN** the request carries, for `locator`, the dictionary context, the supplier context and both
+  admitted values
+
+#### Scenario: A retried attempt uses current data
+
+- **WHEN** an attempt is retried after the previous one failed
+- **THEN** the request is built again from the data stored at that moment
+
+#### Scenario: A repeat uses current data
+
+- **WHEN** a reviewer edited a line of an invoice holding `EXTENDING_FAILED` and repeats step 2
+- **THEN** the request lists the line as it is stored now
+
+### Requirement: A rejected custom-field write sends the invoice to review with EXTENDING_FAILED
+
+Step 2 SHALL write the replaced columns, the replaced custom values, the snapshot, its trace and the move to `EXTRACTED` in one transaction: the writes run inside the transaction of the move, so a failure of either leaves the other undone and a retry starts from untouched data. When the custom-field value store rejects the write with a validation error (a required definition left empty, a value of the wrong type, an unknown key), the job SHALL NOT retry. It SHALL record an `EXTRACTION_HANDLER_ERROR` trace with the step `EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES` and the reason, and move the invoice from `EXTENDING` to `IN_REVIEW` with `EXTENDING_FAILED` in one transaction. Nothing of the rejected write SHALL be kept, and no `EXTRACTION_STEP_TWO_FIELDS_READ` trace SHALL claim it. A database, network or server error SHALL stay retriable.
+
+#### Scenario: A required custom field of another definition is empty
+
+- **WHEN** step 2 replaces `invoiceDate` and fills `agencyCode`, and the value store rejects the write because another required custom field is empty
+- **THEN** `invoiceDate` keeps its previous value, no `EXTRACTION_STEP_TWO_FIELDS_READ` trace exists, an `EXTRACTION_HANDLER_ERROR` trace names the step and the reason, the invoice is in `IN_REVIEW` with `EXTENDING_FAILED`, and the job is not retried
+
+#### Scenario: A database failure during the write
+
+- **WHEN** the write fails with a database error
+- **THEN** nothing is kept, the invoice stays in `EXTENDING` and the job is retried with backoff
+
+#### Scenario: The move fails after the writes ran
+
+- **WHEN** the move to `EXTRACTED` is rejected after the step 2 writes were issued
+- **THEN** the writes roll back with it, the invoice stays in `EXTENDING`, and the retry reads the same untouched data

@@ -83,24 +83,7 @@ validated and submitted together.
 #### Scenario: Save returns to read-only
 
 - **WHEN** the save succeeds
-- **THEN** the screen returns to read-only showing the invoice as stored after the save and the rules evaluation
-
-### Requirement: A sent or archived invoice cannot be modified
-
-When the current state of the invoice belongs to the `SENT` or `ARCHIVED` category, the screen SHALL
-NOT offer Modificar, and the save operation SHALL reject the request with HTTP 409 and the
-translation `business-partner-portal.error.purchaseInvoiceNotEditable` before writing anything and
-without evaluating rules (BR-BPP-PURCHASE-INVOICE-HEADER-025 case 15).
-
-#### Scenario: Locked invoice in the screen
-
-- **WHEN** the invoice is in `SENT_TO_SAP`
-- **THEN** the Modificar button is not available
-
-#### Scenario: Locked invoice in the backend
-
-- **WHEN** a client calls the save operation for an invoice in `SENT_TO_SAP` or `ARCHIVED`
-- **THEN** the operation answers 409 `purchaseInvoiceNotEditable`, no row changes and no rule runs
+- **THEN** the screen returns to read-only showing the invoice as stored, in the same state
 
 ### Requirement: The header edits legal entity, supplier, numbers, dates, payment method, fiscal position and notes
 
@@ -449,32 +432,6 @@ master-data copy SHALL behave exactly as in the update-by-id operation.
 - **WHEN** a line description exceeds 510 characters
 - **THEN** the save answers 400 and nothing is written
 
-### Requirement: The save re-evaluates the invoice only in the rules engine
-
-After the save commits, the invoice SHALL be evaluated in the rules engine with the user's account,
-first in the supplier-identification table and then in the business table, each once and each in its
-own transaction with its trace (the two-table order that supersedes BR-BPP-PURCHASE-INVOICE-HEADER-016).
-The save SHALL NOT move the invoice back to `EXTRACTED` and SHALL NOT re-run the tax validation. When
-the save assigns a supplier to a `BLOCKED_WITHOUT_SUPPLIER` invoice, the invoice SHALL move to
-`EXTRACTED` through the automatic transition and the full identification SHALL run, which includes
-both evaluations once each (BR-BPP-PURCHASE-INVOICE-HEADER-007). When a rule deletes the invoice, the
-operation SHALL return the invoice as saved.
-
-#### Scenario: Save of an invoice in review
-
-- **WHEN** the reviewer saves an `IN_REVIEW` invoice whose totals now add up
-- **THEN** the rules engine evaluates it, the invoice is not moved to `EXTRACTED` and no tax-validation trace is written
-
-#### Scenario: Save evaluates both tables in order
-
-- **WHEN** the reviewer saves an editable invoice that was not blocked
-- **THEN** the supplier-identification rules are evaluated first and the business rules afterwards, with the reviewer's account in both traces
-
-#### Scenario: Save releases a blocked invoice
-
-- **WHEN** the reviewer saves a `BLOCKED_WITHOUT_SUPPLIER` invoice with a supplier
-- **THEN** the invoice moves to `EXTRACTED` and the identification runs once, evaluating each rules table once
-
 ### Requirement: Custom fields of the header and of each line are shown and edited with the shared component
 
 The screen SHALL show and edit the custom-field values of the header and of each line with the
@@ -618,39 +575,104 @@ confidence, and an entry SHALL be added when step 1 had none. An invoice whose s
 - **WHEN** a reviewer saves the invoice with a corrected custom field
 - **THEN** `extractedData.extraFields` is unchanged
 
-### Requirement: An invoice in review can be approved and reprocessed from the review screen
+### Requirement: Only an invoice in review or in error can be modified
 
-While the invoice is in the state `IN_REVIEW` and the screen is read-only, the toolbar SHALL offer an
-**Aprobar y reprocesar** button (English: **Approve and reprocess**, translated in `en` and `es`). It
-SHALL NOT be offered in any other state nor in edit mode. Clicking it SHALL run the existing manual
-transition operation of the invoice from `IN_REVIEW` to `EXTRACTED` with the reviewer's account, which
-re-runs the identification with origin `RE_IDENTIFICATION` (BR-BPP-PURCHASE-INVOICE-HEADER-007). That
-run counts as the review of every discrepancy of the last step 2 run: every discrepancy is `false` in it, so no `EQUALS true` condition on one holds.
-While the transition runs the button SHALL be disabled. On success the screen SHALL read the invoice
-again and show it as stored after the run (its new state included) and confirm with a success
-message; when a rule deleted the invoice, it SHALL show the invoice the operation returned. On failure
-(for example an account without a role on the manual edge, BR-AUTOMATION-STATE-MACHINE-003) the error
-SHALL be shown by the global GraphQL error handler and the screen SHALL keep the invoice as it was.
+An invoice SHALL be editable only while its current state belongs to the `REVIEW` or the `ERROR`
+category (`IN_REVIEW`, `ERROR`). In every other state (`RECEIVED`, `EXTENDING`, `EXTRACTED`,
+`PROCESSING`, `BLOCKED`, `APPROVED`, `SENT`, `ARCHIVED`) the screen SHALL show the fields read-only and
+SHALL NOT offer Modificar, and the save and update-by-id operations SHALL reject the request with HTTP
+409 and the translation `business-partner-portal.error.purchaseInvoiceNotEditable` before writing
+anything. The lock SHALL depend only on the state, never on the issues.
 
-#### Scenario: Button offered only in review
+#### Scenario: Locked invoice in the screen
 
-- **WHEN** the review screen opens an invoice in `IN_REVIEW` in read-only mode
-- **THEN** the Aprobar y reprocesar button is offered, and it is not offered for an invoice in
-  `EXTRACTED`, `BLOCKED_WITHOUT_SUPPLIER` or `SENT_TO_SAP`, nor while editing
+- **WHEN** the invoice is in `BLOCKED`, `APPROVED` or `PROCESSING`
+- **THEN** the Modificar button is not available and every field is read-only
 
-#### Scenario: Approve and reprocess
+#### Scenario: Locked invoice in the backend
 
-- **WHEN** the reviewer clicks Aprobar y reprocesar on an invoice in `IN_REVIEW`
-- **THEN** the transition to `EXTRACTED` runs, the identification runs again, and the screen shows the
-  invoice re-read after the run, in the state the run left it
+- **WHEN** a client calls the save operation for an invoice in `EXTRACTED`, `BLOCKED` or `SENT`
+- **THEN** the operation answers 409 `purchaseInvoiceNotEditable` and no row changes
 
-#### Scenario: Discrepancies do not send it back
+#### Scenario: An invoice in error can be corrected
 
-- **WHEN** the invoice went to `IN_REVIEW` through a rule on a discrepancy field and the reviewer
-  clicks Aprobar y reprocesar without changing any field
-- **THEN** the discrepancy rule does not hold in that run, so it does not send the invoice back to `IN_REVIEW`
+- **WHEN** a reviewer saves an invoice in `ERROR` holding `TIMEOUT`
+- **THEN** the save succeeds and the invoice stays in `ERROR`
 
-#### Scenario: Transition rejected
+### Requirement: The save only saves
 
-- **WHEN** the reviewer's account holds no role of the manual edge `IN_REVIEW` → `EXTRACTED`
-- **THEN** the operation fails, the error is shown, and the screen keeps showing the invoice in `IN_REVIEW`
+The save operation and the update-by-id operation SHALL only persist the invoice data (header,
+lines, taxes, breakdown, custom-field values and the manual-assignment copy with its trace lines).
+They SHALL NOT change the state nor the issues, SHALL NOT evaluate any rules table, and SHALL NOT run
+any check nor reprocess the invoice. Reprocessing is the manual transition to `EXTRACTED`.
+
+#### Scenario: Save of an invoice in review
+
+- **WHEN** the reviewer saves an `IN_REVIEW` invoice whose totals now add up
+- **THEN** the data are stored, the invoice stays in `IN_REVIEW` with the same issues, and no rule
+  action is traced
+
+#### Scenario: A deleting rule does not run on save
+
+- **WHEN** a business rule `DELETE` would match the saved invoice
+- **THEN** the save stores the invoice and nothing deletes it
+
+### Requirement: The detail shows the issues of the invoice
+
+The review screen SHALL show, in read-only and edit mode, the issues the invoice holds, each with its
+translated label in English and Spanish, next to its state. An invoice without issues SHALL show none.
+
+#### Scenario: Issues visible
+
+- **WHEN** the reviewer opens an `IN_REVIEW` invoice holding `WITHOUT_SUPPLIER` and `TAX_ERROR`
+- **THEN** both issues are shown with their labels
+
+### Requirement: The detail offers the flow actions by state and issue
+
+Besides **Guardar** (Save), the review screen SHALL offer these buttons in read-only mode, each visible
+only in the listed case, decided by a pure function of the invoice (state code, issues):
+
+| Button (es / en) | Visible when | Runs |
+| --- | --- | --- |
+| **Reprocesar** / **Reprocess** | `IN_REVIEW` or `ERROR` | the reprocess operation, which picks `EXTENDING` or `EXTRACTED` from the issues and the step 2 decision |
+| **Aceptar duplicada** / **Accept duplicate** | `IN_REVIEW` holding `DUPLICATED` | the existing force-duplicate operation |
+| **Liberar retención** / **Release hold** | `BLOCKED` | the existing release-hold operation |
+
+The screen SHALL show one Reprocess button and SHALL NOT decide the target state: the backend does.
+The screen SHALL NOT check roles nor permissions: each operation is protected by the backend, and a
+refusal SHALL be shown as the translated backend error by the global GraphQL error handler, keeping the
+invoice as it was. While an action runs, every action button SHALL be disabled. On success the screen
+SHALL read the invoice again and show it as stored (state and issues included), with a success
+message.
+
+#### Scenario: Buttons in review
+
+- **WHEN** the screen shows an `IN_REVIEW` invoice holding `EXTENDING_FAILED`
+- **THEN** only Reprocess is offered, and clicking it moves the invoice to `EXTENDING`
+
+#### Scenario: A duplicate offers both choices
+
+- **WHEN** the screen shows an `IN_REVIEW` invoice holding `DUPLICATED`
+- **THEN** Reprocess and Accept duplicate are offered; for an `IN_REVIEW` invoice without `DUPLICATED`
+  Accept duplicate is not
+
+#### Scenario: Buttons in error
+
+- **WHEN** the screen shows an `ERROR` invoice holding `TIMEOUT`
+- **THEN** only Reprocess is offered
+
+#### Scenario: Buttons in blocked
+
+- **WHEN** the screen shows a `BLOCKED` invoice
+- **THEN** only Release hold is offered
+
+#### Scenario: No action in other states
+
+- **WHEN** the screen shows an invoice in `EXTRACTED`, `PROCESSING`, `APPROVED` or `SENT`
+- **THEN** no flow action is offered
+
+#### Scenario: A refused action
+
+- **WHEN** the reviewer's account holds no role of the manual edge `IN_REVIEW` → `EXTRACTED` and clicks
+  Reprocess
+- **THEN** the translated backend error is shown and the screen keeps the invoice in `IN_REVIEW`
