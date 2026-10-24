@@ -42,6 +42,9 @@ import {
 } from '../../shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from '../../shared/services/business-partner-portal-purchase-invoice-review-context.service.js';
 
+/**
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-057
+ */
 @Injectable()
 export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
   constructor(
@@ -67,14 +70,11 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
    * derivation (the SAME call as the preview) and the payment-method check, all before the
    * transaction. Inside it, one commit-or-rollback unit: the header delta with the derived
    * `subtotal`, `taxAmount` and `totalAmount`, the copy traces, the custom-field values and the line plan. After
-   * the commit only the rules evaluation runs (or the release of a blocked invoice): the save never
-   * moves the invoice back to EXTRACTED and never re-runs the tax validation. Reads that depend on
+   * the commit the saved invoice is only re-read as stored: the save evaluates no rules, releases no
+   * hold, never moves the invoice and never re-runs the tax validation. Reads that depend on
    * the stored rows happen before the transaction because the purchase-tax port takes no
    * transaction handle: reading it inside would take a second pooled connection.
    *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
@@ -162,7 +162,7 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
       }
     });
 
-    return (await this.editionService.afterCommit(prepared, { handlerMeta })).invoice;
+    return await this.editionService.afterCommit(prepared, { handlerMeta });
   }
 
   /**

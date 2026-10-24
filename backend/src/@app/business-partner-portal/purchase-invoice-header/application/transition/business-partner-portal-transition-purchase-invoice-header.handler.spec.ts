@@ -1,10 +1,11 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository } from '@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.repository.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceProcessingProducerService } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import {
@@ -19,8 +20,9 @@ import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './b
 describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   const INVOICE_ID = '11111111-1111-4111-8111-111111111111';
   const STORED_STATE_ID = '22222222-2222-4222-8222-222222222222';
-  const DUPLICATE_STATE_ID = '55555555-5555-4555-8555-555555555555';
-  const HELD_STATE_ID = '66666666-6666-4666-8666-666666666666';
+  const BLOCKED_STATE_ID = '66666666-6666-4666-8666-666666666666';
+  const EXTRACTED_STATE_ID = '77777777-7777-4777-8777-777777777777';
+  const EXTENDING_STATE_ID = '88888888-8888-4888-8888-888888888888';
   const TARGET_STATE_ID = '33333333-3333-4333-8333-333333333333';
   const tx = { marker: 'HANDLER_TX' };
   const account = { id: 'account-1', roles: [{ id: 'role-1' }] };
@@ -35,6 +37,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     totalAmount: 100,
     currencyCode: 'EUR',
     stateId: STORED_STATE_ID,
+    issues: [] as string[],
   };
 
   const findByIdService = { main: vi.fn() };
@@ -42,8 +45,10 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   const transitioner = { enter: vi.fn(), transition: vi.fn() };
   const noticeService = { notify: vi.fn() };
   const stateReader = { findStateByCode: vi.fn() };
-  const identificationService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() };
+  const repository = { findByIdForUpdate: vi.fn() };
+  const stepTwoProducer = { enqueue: vi.fn() };
+  const processingProducer = { enqueue: vi.fn() };
   const db = {
     transaction: vi.fn(async (callback: (t: unknown) => Promise<unknown>) => callback(tx)),
   };
@@ -65,12 +70,15 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     findByIdService.main.mockResolvedValue(storedInvoice);
-    identificationService.main.mockResolvedValue({ isDeleted: false });
     transitioner.transition.mockResolvedValue(targetState('EXTRACTED', 'ENTRY'));
     noticeService.notify.mockResolvedValue(undefined);
-    stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) =>
-      code === 'HELD' ? { id: HELD_STATE_ID, code } : { id: DUPLICATE_STATE_ID, code },
-    );
+    stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) => ({
+      id:
+        { BLOCKED: BLOCKED_STATE_ID, EXTRACTED: EXTRACTED_STATE_ID, EXTENDING: EXTENDING_STATE_ID }[
+          code
+        ] ?? `state-of-${code}`,
+      code,
+    }));
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -83,7 +91,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
         // The real state-entered service enqueues step 2 jobs through it; no step 2 state is entered here.
         {
           provide: BusinessPartnerPortalExtractionStepTwoProducerService,
-          useValue: { enqueue: vi.fn() },
+          useValue: stepTwoProducer,
         },
         // Same for the send job: no READY_TO_SEND state is entered here.
         {
@@ -91,8 +99,8 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
           useValue: { enqueue: vi.fn() },
         },
         {
-          provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
-          useValue: identificationService,
+          provide: BusinessPartnerPortalPurchaseInvoiceProcessingProducerService,
+          useValue: processingProducer,
         },
         { provide: EventEmitter2, useValue: eventEmitter },
         {
@@ -102,6 +110,10 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
         {
           provide: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
           useValue: updateByIdService,
+        },
+        {
+          provide: BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository,
+          useValue: repository,
         },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: AUTOMATION_STATE_MACHINE_TRANSITIONER, useValue: transitioner },
@@ -138,7 +150,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   });
 
   it('rejects a transition the machine does not configure: nothing is written, no notice goes out', async () => {
-    // RECEIVED -> SENT_TO_SAP has no edge: the real port rejects it (see the e2e); here the port
+    // RECEIVED -> SENT has no edge: the real port rejects it (see the e2e); here the port
     // rejection must reach the caller untouched.
     transitioner.transition.mockRejectedValue(new Error('no transition configured'));
 
@@ -167,107 +179,177 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     expect(call[5]).toBe(account);
   });
 
-  describe('identification on a manual entry into EXTRACTED', () => {
-    const VERDICT_STATE_ID = '44444444-4444-4444-8444-444444444444';
+  describe('a manual entry into EXTRACTED', () => {
+    const toExtracted = () =>
+      handler.main({ id: INVOICE_ID, toStateId: EXTRACTED_STATE_ID }, {
+        currentAccount: account,
+      } as never);
 
     beforeEach(() => {
-      transitioner.transition.mockResolvedValue(targetState('EXTRACTED', 'ENTRY'));
+      transitioner.transition.mockResolvedValue({
+        ...targetState('EXTRACTED', 'ENTRY'),
+        id: EXTRACTED_STATE_ID,
+      });
+      repository.findByIdForUpdate.mockResolvedValue({
+        id: INVOICE_ID,
+        stateId: STORED_STATE_ID,
+        issues: [
+          'DOUBTFUL_DOCUMENT',
+          'EXTRACTION_FAILED',
+          'EXTENDING_FAILED',
+          'TIMEOUT',
+          'SEND_ERP_ERROR',
+          'TAX_ERROR',
+          'WITHOUT_SUPPLIER',
+        ],
+      });
     });
 
-    it('re-runs the programmatic steps after the move and returns the invoice the verdict left', async () => {
-      let identified = false;
-      identificationService.main.mockImplementation(async () => {
-        identified = true;
-        return { isDeleted: false };
+    it('clears the person-owned issues, TIMEOUT and SEND_ERP_ERROR and empties the discrepancies, in the transaction of the move', async () => {
+      await toExtracted();
+
+      const [persisted, , meta] = updateByIdService.main.mock.calls[0];
+      expect(persisted).toEqual({
+        id: INVOICE_ID,
+        stateId: EXTRACTED_STATE_ID,
+        stepTwoDiscrepancies: [],
+        issues: ['TAX_ERROR', 'WITHOUT_SUPPLIER'],
       });
-      findByIdService.main.mockImplementation(async () => ({
-        ...storedInvoice,
-        stateId: identified ? VERDICT_STATE_ID : STORED_STATE_ID,
-      }));
+      expect(meta.repositoryOptions.transaction).toBe(tx);
+    });
 
-      const result = await move();
+    it('runs no check itself: it only moves, and entering EXTRACTED enqueues the processing job', async () => {
+      await toExtracted();
 
-      // The account of the reviewer travels, so the rules trace names who triggered the evaluation.
-      expect(identificationService.main).toHaveBeenCalledWith(
-        INVOICE_ID,
-        'RE_IDENTIFICATION',
-        account,
+      expect(processingProducer.enqueue).toHaveBeenCalledWith(INVOICE_ID);
+    });
+
+    it('clears nothing in an AUTOMATIC move into EXTRACTED: the person-owned issues and the discrepancies stay', async () => {
+      await handler.main(
+        { id: INVOICE_ID, toStateId: EXTRACTED_STATE_ID },
+        {},
+        { isAutomatic: true },
       );
-      expect(updateByIdService.main.mock.invocationCallOrder[0]).toBeLessThan(
-        identificationService.main.mock.invocationCallOrder[0],
-      );
-      expect(result.stateId).toBe(VERDICT_STATE_ID);
-    });
 
-    it('returns the invoice as moved, without re-reading it, when a rule deleted it during the identification', async () => {
-      let identified = false;
-      identificationService.main.mockImplementation(async () => {
-        identified = true;
-        return { isDeleted: true };
+      expect(updateByIdService.main.mock.calls[0][0]).toEqual({
+        id: INVOICE_ID,
+        stateId: EXTRACTED_STATE_ID,
       });
-      findByIdService.main.mockImplementation(async () => {
-        if (identified) throw new NotFoundException('deleted by a rule');
-        return storedInvoice;
-      });
-
-      await expect(move()).resolves.toEqual(storedInvoice);
     });
 
-    it('does not run for an automatic transition into EXTRACTED', async () => {
-      await handler.main({ id: INVOICE_ID, toStateId: TARGET_STATE_ID }, {}, { isAutomatic: true });
-
-      expect(identificationService.main).not.toHaveBeenCalled();
-    });
-
-    it('does not run for a manual transition into another state', async () => {
+    it('clears nothing in a manual move into another state', async () => {
       transitioner.transition.mockResolvedValue(targetState('IN_REVIEW', 'REVIEW'));
 
       await move();
 
-      expect(identificationService.main).not.toHaveBeenCalled();
-    });
-
-    it('does not run when the port rejects the transition', async () => {
-      transitioner.transition.mockRejectedValue(new Error('no transition configured'));
-
-      await expect(move()).rejects.toThrow('no transition configured');
-
-      expect(identificationService.main).not.toHaveBeenCalled();
+      expect(updateByIdService.main.mock.calls[0][0]).toEqual({
+        id: INVOICE_ID,
+        stateId: TARGET_STATE_ID,
+      });
     });
   });
 
-  describe('an invoice in DUPLICATE', () => {
+  describe('the repeat of step 2: a manual move into EXTENDING', () => {
+    const toExtending = () =>
+      handler.main({ id: INVOICE_ID, toStateId: EXTENDING_STATE_ID }, {
+        currentAccount: account,
+      } as never);
+
     beforeEach(() => {
-      findByIdService.main.mockResolvedValue({ ...storedInvoice, stateId: DUPLICATE_STATE_ID });
+      transitioner.transition.mockResolvedValue({
+        ...targetState('EXTENDING', 'ENTRY'),
+        id: EXTENDING_STATE_ID,
+      });
     });
 
-    it('rejects a manual move with a 409 that points to force-duplicate: nothing is moved, no identification runs', async () => {
-      const rejection = await move().catch((error: unknown) => error);
-
-      expect(rejection).toBeInstanceOf(ConflictException);
-      expect((rejection as ConflictException).getResponse()).toMatchObject({
-        statusCode: 409,
-        translation: 'business-partner-portal.error.purchaseInvoiceDuplicateNeedsForce',
+    it('is allowed while the invoice holds EXTENDING_FAILED and clears only that issue, in the transaction of the move', async () => {
+      findByIdService.main.mockResolvedValue({
+        ...storedInvoice,
+        issues: ['EXTENDING_FAILED', 'WITHOUT_SUPPLIER'],
       });
+      repository.findByIdForUpdate.mockResolvedValue({
+        id: INVOICE_ID,
+        stateId: STORED_STATE_ID,
+        issues: ['EXTENDING_FAILED', 'WITHOUT_SUPPLIER'],
+      });
+
+      await toExtending();
+
+      expect(updateByIdService.main.mock.calls[0][0]).toEqual({
+        id: INVOICE_ID,
+        stateId: EXTENDING_STATE_ID,
+        issues: ['WITHOUT_SUPPLIER'],
+      });
+    });
+
+    it('enqueues the step 2 job on entering EXTENDING', async () => {
+      findByIdService.main.mockResolvedValue({ ...storedInvoice, issues: ['EXTENDING_FAILED'] });
+      repository.findByIdForUpdate.mockResolvedValue({
+        id: INVOICE_ID,
+        stateId: STORED_STATE_ID,
+        issues: ['EXTENDING_FAILED'],
+      });
+
+      await toExtending();
+
+      expect(stepTwoProducer.enqueue).toHaveBeenCalledWith(INVOICE_ID);
+    });
+
+    it.each([[[]], [['TAX_ERROR', 'DUPLICATED']]])(
+      'answers 409 before writing anything when the invoice holds no EXTENDING_FAILED (issues %j)',
+      async (issues) => {
+        findByIdService.main.mockResolvedValue({ ...storedInvoice, issues });
+
+        const rejection = await toExtending().catch((error: unknown) => error);
+
+        expect(rejection).toBeInstanceOf(ConflictException);
+        expect((rejection as ConflictException).getResponse()).toMatchObject({
+          statusCode: 409,
+          translation: 'business-partner-portal.error.purchaseInvoiceStepTwoRepeatNeedsFailure',
+        });
+        expect(transitioner.transition).not.toHaveBeenCalled();
+        expect(updateByIdService.main).not.toHaveBeenCalled();
+        expect(stepTwoProducer.enqueue).not.toHaveBeenCalled();
+      },
+    );
+
+    it('refuses it for an invoice in ERROR too: ERROR to EXTENDING is reachable only through the reprocess operation', async () => {
+      findByIdService.main.mockResolvedValue({
+        ...storedInvoice,
+        stateId: 'state-error',
+        issues: ['TIMEOUT'],
+      });
+
+      await expect(toExtending()).rejects.toBeInstanceOf(ConflictException);
+
       expect(transitioner.transition).not.toHaveBeenCalled();
       expect(updateByIdService.main).not.toHaveBeenCalled();
-      expect(identificationService.main).not.toHaveBeenCalled();
-      expect(stateReader.findStateByCode).toHaveBeenCalledWith(
-        'BusinessPartnerPortalPurchaseInvoiceHeader',
-        'DUPLICATE',
-      );
     });
 
-    it('leaves an automatic move to the state machine, which has no edge out of DUPLICATE for it', async () => {
-      await handler.main({ id: INVOICE_ID, toStateId: TARGET_STATE_ID }, {}, { isAutomatic: true });
+    it('leaves an automatic move to the state machine: the guard reads no issue', async () => {
+      await handler.main(
+        { id: INVOICE_ID, toStateId: EXTENDING_STATE_ID },
+        {},
+        { isAutomatic: true },
+      );
 
       expect(transitioner.transition).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('an invoice in HELD', () => {
+  describe('an invoice holding DUPLICATED', () => {
+    it('accepts a generic manual move: there is no 409 and the duplicate check runs again in PROCESSING', async () => {
+      findByIdService.main.mockResolvedValue({ ...storedInvoice, issues: ['DUPLICATED'] });
+
+      await expect(move()).resolves.toBeDefined();
+
+      expect(transitioner.transition).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('an invoice in BLOCKED', () => {
     beforeEach(() => {
-      findByIdService.main.mockResolvedValue({ ...storedInvoice, stateId: HELD_STATE_ID });
+      findByIdService.main.mockResolvedValue({ ...storedInvoice, stateId: BLOCKED_STATE_ID });
     });
 
     it('rejects a manual move with a 409 that points to release-hold: nothing is moved, no notice goes out', async () => {
@@ -325,19 +407,8 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
       expect(noticeService.notify).toHaveBeenCalledTimes(1);
     });
 
-    it.each(['DUPLICATE', 'BLOCKED_WITHOUT_SUPPLIER'])(
-      'does not emit INVOICE_IN_REVIEW for %s (its own notice is emitted elsewhere)',
-      async (code) => {
-        transitioner.transition.mockResolvedValue(targetState(code, 'REVIEW'));
-
-        await move();
-
-        expect(noticeService.notify).not.toHaveBeenCalled();
-      },
-    );
-
     it('does not emit when the target is not a review state', async () => {
-      transitioner.transition.mockResolvedValue(targetState('READY_TO_SEND', 'READY_TO_SEND'));
+      transitioner.transition.mockResolvedValue(targetState('BLOCKED', 'WAITING'));
 
       await move();
 

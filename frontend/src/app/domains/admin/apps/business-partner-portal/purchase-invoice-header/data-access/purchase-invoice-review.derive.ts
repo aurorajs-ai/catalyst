@@ -503,36 +503,47 @@ export function taxOptionsOf(
     .map(taxOptionOf);
 }
 
-/** SENT and ARCHIVED invoices are frozen; the backend rejects the save with 409 as well. */
-const LOCKED_STATE_CATEGORIES: ReadonlySet<string> = new Set(['SENT', 'ARCHIVED']);
+/**
+ * Only an invoice in review or in error is edited by a person; in every other state the pipeline,
+ * a hold or the record of what was sent owns it. The backend rejects the save with 409 otherwise.
+ */
+const EDITABLE_STATE_CATEGORIES: ReadonlySet<string> = new Set(['REVIEW', 'ERROR']);
 
+/**
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-057
+ */
 export function isInvoiceEditable(
   invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
 ): boolean {
   const category = invoice?.state?.category?.code;
 
-  return !(category && LOCKED_STATE_CATEGORIES.has(category));
+  return !!category && EDITABLE_STATE_CATEGORIES.has(category);
 }
 
-/** Only an invoice in review can be approved and sent through the identification again. */
-export function canApproveAndReprocess(
-  invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
-): boolean {
-  return invoice?.state?.code === 'IN_REVIEW';
-}
+/** The flow actions of the detail, in the order the buttons are shown. */
+export type ReviewFlowAction = 'REPROCESS' | 'ACCEPT_DUPLICATE' | 'RELEASE_HOLD';
 
 /**
- * The id of the EXTRACTED state of the invoice's own machine, taken from its history: every route
- * into review leaves EXTRACTED, so the history always holds it. Null when it does not.
+ * The flow actions the detail offers for an invoice, decided by its state code and issues alone.
+ * The screen never decides the target state of a reprocess nor checks permissions: the backend does.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-042
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
  */
-export function extractedStateIdOf(
+export function flowActionsOf(
   invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
-): string | null {
-  const reached = invoice?.stateHistories?.find(
-    (history) => history?.toState?.code === 'EXTRACTED',
-  );
+): ReviewFlowAction[] {
+  const stateCode = invoice?.state?.code;
 
-  return reached?.toState?.id ?? null;
+  if (stateCode === 'IN_REVIEW') {
+    return invoice?.issues?.includes('DUPLICATED')
+      ? ['REPROCESS', 'ACCEPT_DUPLICATE']
+      : ['REPROCESS'];
+  }
+  if (stateCode === 'ERROR') return ['REPROCESS'];
+  if (stateCode === 'BLOCKED') return ['RELEASE_HOLD'];
+
+  return [];
 }
 
 /** Renumbers the lines 1..n in their current array order: that order is what the save stores. */

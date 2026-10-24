@@ -1,0 +1,3 @@
+ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "issues" varchar[] DEFAULT '{}'::varchar[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "step_two_discrepancies" jsonb DEFAULT '[]' NOT NULL;--> statement-breakpoint
+CREATE INDEX "bpp_pur_inv_hdr_issues" ON "business_partner_portal_purchase_invoice_header" USING GIN ("issues");

@@ -1,10 +1,7 @@
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
-import {
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
-} from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
+import type { BusinessPartnerPortalPurchaseInvoiceIssueChange } from '@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-apply-purchase-invoice-issue-changes.function.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionTaxesService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/get/business-partner-portal-get-purchase-invoice-position-taxes.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
@@ -18,17 +15,11 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import {
-  AUTOMATION_STATE_MACHINE_READER,
-  type IAutomationStateMachineReader,
-} from '@bridges/automation/state-machine/index.js';
-import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER,
   type IBusinessPartnerPortalPurchaseTaxReader,
 } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { businessPartnerPortalValidatePurchaseInvoiceTaxes } from './business-partner-portal-purchase-invoice-tax-rules.function.js';
-
-const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
 /** Drizzle returns numeric columns as strings. */
 const toNumber = (value: unknown): number => Number(value);
@@ -36,16 +27,16 @@ const toNullableNumber = (value: unknown): number | null =>
   value === null || value === undefined ? null : Number(value);
 
 /**
- * Step four of the identification: matches the taxes read from the invoice with the fiscal
- * catalog and checks its arithmetic (`businessPartnerPortalValidatePurchaseInvoiceTaxes`). It applies only to an invoice still in `EXTRACTED`: an
- * earlier step that moved it (blocked, review, duplicate) leaves it alone.
+ * The tax validation of `PROCESSING`: matches the taxes read from the invoice with the fiscal
+ * catalog and checks its arithmetic (`businessPartnerPortalValidatePurchaseInvoiceTaxes`). It owns
+ * `TAX_ERROR`: found when any finding requires review, cleared otherwise. It moves nothing.
  *
  * It stores the `taxId` of every row whose match changed and the trace rows of all findings in one
- * transaction, then moves the invoice to `IN_REVIEW` when any finding requires it. Entering
- * `IN_REVIEW` sends the review notice. The move is a separate transaction of the state mover, as
- * in the verdict step. It reads data already stored and calls no provider, so re-running it is safe.
+ * transaction. Without a legal entity it cannot run (no country, no tolerances) and leaves
+ * `TAX_ERROR` as it is: the invoice already holds `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY`. It reads data
+ * already stored and calls no provider, so re-running it is safe.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-019
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-045
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
@@ -59,26 +50,14 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
     private readonly updatePositionTaxService: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService,
     private readonly updateBreakdownService: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
-    @Inject(AUTOMATION_STATE_MACHINE_READER)
-    private readonly stateReader: IAutomationStateMachineReader,
-    private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     @Inject(BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER)
     private readonly taxReader: IBusinessPartnerPortalPurchaseTaxReader,
   ) {}
 
-  async main(invoiceId: string): Promise<void> {
+  async main(invoiceId: string): Promise<BusinessPartnerPortalPurchaseInvoiceIssueChange> {
     const invoice = await this.findInvoiceService.main(invoiceId);
-    const extracted = await this.stateReader.findStateByCode(
-      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
-      STATE.EXTRACTED,
-    );
 
-    if (invoice.stateId !== extracted?.id) return;
-
-    // An EXTRACTED invoice always has one: without it the verdict step sent it to review.
-    if (!invoice.legalEntityId) {
-      throw new Error(`Invoice ${invoiceId} is EXTRACTED without a legal entity`);
-    }
+    if (!invoice.legalEntityId) return { set: [], clear: [] };
 
     const legalEntityId = invoice.legalEntityId;
     const [{ legalEntity, catalog }, { positions, positionTaxes }, breakdowns] = await Promise.all([
@@ -174,8 +153,8 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
       });
     }
 
-    if (result.requiresReview) {
-      await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW);
-    }
+    return result.requiresReview
+      ? { set: [ISSUE.TAX_ERROR], clear: [] }
+      : { set: [], clear: [ISSUE.TAX_ERROR] };
   }
 }

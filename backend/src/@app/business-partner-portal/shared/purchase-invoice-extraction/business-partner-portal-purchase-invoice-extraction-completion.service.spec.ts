@@ -23,7 +23,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
   let sequence: string[];
   const stateMover = { moveTo: vi.fn() };
   const createTraceService = { main: vi.fn() };
-  const identificationService = { main: vi.fn() };
+  const routingService = { main: vi.fn() };
   const definitionReader = { listActiveDefinitions: vi.fn() };
   const valueStore = { saveByKey: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService;
@@ -44,6 +44,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
     });
 
   const movedTo = (): string[] => stateMover.moveTo.mock.calls.map(([, stateCode]) => stateCode);
+  const writtenIssues = (): string[] | undefined =>
+    stateMover.moveTo.mock.calls[0]?.[4]?.invoiceChanges?.issues;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -56,8 +58,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
     createTraceService.main.mockImplementation(async () => {
       sequence.push('trace');
     });
-    identificationService.main.mockImplementation(async () => {
-      sequence.push('identify');
+    routingService.main.mockImplementation(async () => {
+      sequence.push('route');
     });
     definitionReader.listActiveDefinitions.mockResolvedValue([]);
     valueStore.saveByKey.mockImplementation(async () => {
@@ -68,7 +70,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       eventEmitter as never,
       stateMover as never,
       createTraceService as never,
-      identificationService as never,
+      routingService as never,
       definitionReader as never,
       valueStore as never,
     );
@@ -156,7 +158,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       expect(valueStore.saveByKey).toHaveBeenCalledWith(HEADER, INVOICE_ID, { A: 'first' });
     });
 
-    it('saves before the listeners run and before the identification (and its rules evaluation)', async () => {
+    it('saves before the listeners run and before the routing (identification, step 2 decision and move)', async () => {
       definitionReader.listActiveDefinitions.mockResolvedValue(definitions('A'));
       eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
         sequence.push('listener');
@@ -164,7 +166,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
       await complete({ extraFields: [field('A', 'a')] });
 
-      expect(sequence).toEqual(['save', 'listener', 'move:EXTRACTED', 'identify']);
+      expect(sequence).toEqual(['save', 'listener', 'route']);
     });
 
     describe('when the store rejects a value', () => {
@@ -180,8 +182,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
         await expect(complete({ extraFields: [field('A', 'abc')] })).resolves.toBeUndefined();
 
-        expect(sequence).toEqual(['listener', 'trace', 'move:EXTRACTED', 'move:IN_REVIEW']);
-        expect(identificationService.main).not.toHaveBeenCalled();
+        expect(sequence).toEqual(['listener', 'trace', 'move:IN_REVIEW']);
+        expect(writtenIssues()).toEqual(['EXTRACTION_FAILED']);
+        expect(routingService.main).not.toHaveBeenCalled();
       });
 
       it('writes the rejection to the invoice trace as an extraction handler error naming the step', async () => {
@@ -206,8 +209,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
       await complete({ extraFields: [field('A', 'a')] });
 
-      expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
-      expect(identificationService.main).not.toHaveBeenCalled();
+      expect(movedTo()).toEqual(['IN_REVIEW']);
+      expect(writtenIssues()).toEqual(['EXTRACTION_FAILED']);
+      expect(routingService.main).not.toHaveBeenCalled();
     });
   });
 
@@ -224,55 +228,54 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
       await complete();
 
-      expect(sequence).toEqual([
-        'fast-handler-done',
-        'slow-handler-done',
-        'move:EXTRACTED',
-        'identify',
-      ]);
+      expect(sequence).toEqual(['fast-handler-done', 'slow-handler-done', 'route']);
     });
 
-    it('moves a clean invoice to EXTRACTED and stops there', async () => {
+    it('routes a clean invoice from RECEIVED and writes no trace', async () => {
       await complete();
 
-      expect(movedTo()).toEqual(['EXTRACTED']);
+      expect(routingService.main).toHaveBeenCalledTimes(1);
       expect(createTraceService.main).not.toHaveBeenCalled();
+      expect(stateMover.moveTo).not.toHaveBeenCalled();
     });
 
-    it('moves the invoice by state code through the mover, which always runs the automatic mode', async () => {
+    it('never writes the EXTRACTION_STEP_TWO_REQUESTED trace: the decision travels nowhere', async () => {
       await complete();
 
-      expect(stateMover.moveTo).toHaveBeenCalledWith(INVOICE_ID, 'EXTRACTED');
+      expect(createTraceService.main).not.toHaveBeenCalled();
     });
   });
 
-  describe('identification', () => {
-    it('runs with the IDENTIFICATION origin right after the invoice reaches EXTRACTED', async () => {
+  describe('routing', () => {
+    it('hands the invoice to the shared routine with the RECEIVED state and the IDENTIFICATION origin: it identifies, decides step 2 and moves there', async () => {
       await complete();
 
-      expect(identificationService.main).toHaveBeenCalledWith(INVOICE_ID, 'IDENTIFICATION');
-      expect(sequence).toEqual(['move:EXTRACTED', 'identify']);
+      expect(routingService.main).toHaveBeenCalledWith({
+        invoiceId: INVOICE_ID,
+        fromStateCode: 'RECEIVED',
+        origin: 'IDENTIFICATION',
+      });
     });
 
-    it('does not run when the document was doubtful', async () => {
+    it('does not route a doubtful document', async () => {
       await complete({ isDoubtful: true });
 
-      expect(identificationService.main).not.toHaveBeenCalled();
+      expect(routingService.main).not.toHaveBeenCalled();
     });
 
-    it('does not run when a listener failed', async () => {
+    it('does not route when a listener failed', async () => {
       eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
         throw new Error('listener failed');
       });
 
       await complete();
 
-      expect(identificationService.main).not.toHaveBeenCalled();
+      expect(routingService.main).not.toHaveBeenCalled();
     });
   });
 
   describe('doubtful document', () => {
-    it('goes EXTRACTED and then IN_REVIEW, after the handlers', async () => {
+    it('goes from RECEIVED to IN_REVIEW holding DOUBTFUL_DOCUMENT, after the handlers', async () => {
       eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
         await new Promise((resolve) => setTimeout(resolve, 10));
         sequence.push('handler-done');
@@ -280,7 +283,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
       await complete({ isDoubtful: true });
 
-      expect(sequence).toEqual(['handler-done', 'move:EXTRACTED', 'move:IN_REVIEW']);
+      expect(sequence).toEqual(['handler-done', 'move:IN_REVIEW']);
+      expect(writtenIssues()).toEqual(['DOUBTFUL_DOCUMENT']);
       expect(createTraceService.main).not.toHaveBeenCalled();
     });
   });
@@ -314,16 +318,18 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       expect(sequence[0]).toBe('trace');
     });
 
-    it('leaves the invoice in review (EXTRACTED, then IN_REVIEW) instead of losing it', async () => {
+    it('leaves the invoice in review holding EXTRACTION_FAILED instead of losing it', async () => {
       await complete();
 
-      expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
+      expect(movedTo()).toEqual(['IN_REVIEW']);
+      expect(writtenIssues()).toEqual(['EXTRACTION_FAILED']);
     });
 
-    it('moves a doubtful invoice to review once, not twice', async () => {
+    it('moves a doubtful invoice with a failing handler to review once, holding both issues', async () => {
       await complete({ isDoubtful: true });
 
-      expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
+      expect(movedTo()).toEqual(['IN_REVIEW']);
+      expect(writtenIssues()).toEqual(['DOUBTFUL_DOCUMENT', 'EXTRACTION_FAILED']);
     });
   });
 
@@ -339,7 +345,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
       await complete();
 
-      expect(sequence).toEqual(['slow-handler-done', 'trace', 'move:EXTRACTED', 'move:IN_REVIEW']);
+      expect(sequence).toEqual(['slow-handler-done', 'trace', 'move:IN_REVIEW']);
       expect(createTraceService.main).toHaveBeenCalledTimes(1);
     });
 
@@ -357,7 +363,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
         ([payload]) => payload.detail.error.message,
       );
       expect(messages.sort()).toEqual(['first failure', 'second failure']);
-      expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
+      expect(movedTo()).toEqual(['IN_REVIEW']);
     });
   });
 
@@ -380,7 +386,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
         moduleRef.get(EventEmitter2) as never,
         stateMover as never,
         createTraceService as never,
-        identificationService as never,
+        routingService as never,
         definitionReader as never,
         valueStore as never,
       );
@@ -391,15 +397,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       expect(createTraceService.main.mock.calls[0][0].detail.error.message).toBe(
         'extension failed',
       );
-      expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
+      expect(movedTo()).toEqual(['IN_REVIEW']);
       await moduleRef.close();
     });
   });
 
   it('fails visibly when the mover cannot move the invoice, instead of leaving the invoice silently in RECEIVED', async () => {
-    stateMover.moveTo.mockRejectedValue(new Error('State "EXTRACTED" is not configured'));
+    routingService.main.mockRejectedValue(new Error('State "EXTRACTED" is not configured'));
 
     await expect(complete()).rejects.toThrow('EXTRACTED');
-    expect(identificationService.main).not.toHaveBeenCalled();
   });
 });

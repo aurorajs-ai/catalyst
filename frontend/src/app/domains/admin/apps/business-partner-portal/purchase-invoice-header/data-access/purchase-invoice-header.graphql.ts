@@ -10,6 +10,8 @@ import {
   type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQueryVariables,
   type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery,
   type BusinessPartnerPortalFindPurchaseInvoiceHeaderQueryVariables,
+  type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation,
+  type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery,
   type BusinessPartnerPortalGetPurchaseInvoiceHeadersQueryVariables,
   type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQuery,
@@ -17,6 +19,10 @@ import {
   type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery,
   type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQueryVariables,
   type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment,
+  type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation,
+  type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutationVariables,
+  type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation,
+  type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation,
   type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation,
@@ -114,6 +120,8 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       }
       # #endregion customizations
     }
+    issues
+    stepTwoDiscrepancies
     subtotal
     taxAmount
     hasManualTaxAmounts
@@ -396,6 +404,52 @@ export const transitionPurchaseInvoiceHeaderMutation: TypedDocumentNode<
     $payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput!
   ) {
     businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: $payload) {
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+    }
+  }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
+`;
+
+// The three flow actions of the review screen. Each takes only the invoice id and returns the
+// invoice as the operation left it.
+// MANUALLY MAINTAINED — re-apply after regen: the scaffold reuses the update input (and, for
+// reprocess, returns a boolean) instead of the id-only input and the invoice.
+export const reprocessPurchaseInvoiceHeaderMutation: TypedDocumentNode<
+  BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation,
+  BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalReprocessPurchaseInvoiceHeader(
+    $payload: BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput!
+  ) {
+    businessPartnerPortalReprocessPurchaseInvoiceHeader(payload: $payload) {
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+    }
+  }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
+`;
+
+export const forceDuplicatePurchaseInvoiceHeaderMutation: TypedDocumentNode<
+  BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation,
+  BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeader(
+    $payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput!
+  ) {
+    businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(payload: $payload) {
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+    }
+  }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
+`;
+
+export const releaseHoldPurchaseInvoiceHeaderMutation: TypedDocumentNode<
+  BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation,
+  BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeader(
+    $payload: BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput!
+  ) {
+    businessPartnerPortalReleaseHoldPurchaseInvoiceHeader(payload: $payload) {
       ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }

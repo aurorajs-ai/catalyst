@@ -37,6 +37,7 @@ import { BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler } from './applica
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler } from './application/paginate/business-partner-portal-paginate-purchase-invoice-headers.handler.js';
 import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler } from './application/preview/business-partner-portal-preview-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler } from './application/release-hold/business-partner-portal-release-hold-purchase-invoice-header.handler.js';
+import { BusinessPartnerPortalReprocessPurchaseInvoiceHeaderHandler } from './application/reprocess/business-partner-portal-reprocess-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler } from './application/save/business-partner-portal-save-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './application/transition/business-partner-portal-transition-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler } from './application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.js';
@@ -65,6 +66,7 @@ export {
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler,
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalReprocessPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
@@ -80,6 +82,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderHandlers = [
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalReprocessPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler,

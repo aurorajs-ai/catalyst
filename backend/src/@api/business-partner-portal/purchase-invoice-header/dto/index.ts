@@ -11,6 +11,7 @@ export {
 export { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInputDto } from './business-partner-portal-purchase-invoice-header-custom-field-value.dto.js';
 export { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from './business-partner-portal-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderDto } from './business-partner-portal-release-hold-purchase-invoice-header.dto.js';
+export { BusinessPartnerPortalReprocessPurchaseInvoiceHeaderDto } from './business-partner-portal-reprocess-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalSavePurchaseInvoiceHeaderDto } from './business-partner-portal-save-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderDto } from './business-partner-portal-transition-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto } from './business-partner-portal-update-purchase-invoice-header-by-id.dto.js';

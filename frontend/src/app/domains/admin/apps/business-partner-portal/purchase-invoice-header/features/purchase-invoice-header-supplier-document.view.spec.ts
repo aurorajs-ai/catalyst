@@ -50,6 +50,8 @@ function makeInvoice(
     isDuplicateForced: false,
     invoiceDate: '2024-01-01T00:00:00.000Z',
     invoiceNumber: 'PINV-2024-001',
+    issues: [],
+    stepTwoDiscrepancies: null,
     paidAmount: 0,
     paymentMethodLabel: 'Bank transfer',
     stateId: 'state-1',

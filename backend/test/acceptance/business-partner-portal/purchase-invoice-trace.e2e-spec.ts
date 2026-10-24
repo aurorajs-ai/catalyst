@@ -220,11 +220,11 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
                 actions: [
                   {
                     actionId: randomUUID(),
-                    actionTypeCode: 'MOVE_TO_STATE',
+                    actionTypeCode: 'REVIEW',
                     sort: 1,
-                    parameters: { stateCode: 'IN_REVIEW' },
+                    parameters: {},
                     status: 'succeeded',
-                    output: { movedTo: 'IN_REVIEW' },
+                    output: { toStateCode: 'IN_REVIEW' },
                   },
                   {
                     actionId: randomUUID(),
@@ -268,10 +268,10 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
         accountId: ACCOUNT_ID,
         detail: {
           ruleName: 'E2E rule',
-          actionTypeCode: 'MOVE_TO_STATE',
+          actionTypeCode: 'REVIEW',
           status: 'succeeded',
-          parameters: { stateCode: 'IN_REVIEW' },
-          output: { movedTo: 'IN_REVIEW' },
+          parameters: {},
+          output: { toStateCode: 'IN_REVIEW' },
         },
       });
       expect(traces[0].createdAt).toEqual(expect.any(String));
@@ -324,7 +324,7 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
                     actions: [
                       {
                         actionId: randomUUID(),
-                        actionTypeCode: 'MOVE_TO_STATE',
+                        actionTypeCode: 'REVIEW',
                         sort: 1,
                         parameters: {},
                         status: 'succeeded',

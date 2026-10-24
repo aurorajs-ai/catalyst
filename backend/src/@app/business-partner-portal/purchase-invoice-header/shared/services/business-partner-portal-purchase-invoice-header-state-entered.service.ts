@@ -1,14 +1,19 @@
 // Leaf paths: the barrel re-exports no producer (and a producer reaches the mover, which reaches this service).
 import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceProcessingProducerService } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
 import type { WrapperType } from '@aurorajs.dev/core-back';
 import type { AutomationStateMachineStateSnapshot } from '@bridges/automation/state-machine/index.js';
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from './business-partner-portal-purchase-invoice-header-issue.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
 } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+
+const CATEGORY = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY;
+const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
 /** The invoice fields this service reads: what the notice shows plus who to notify. */
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderEnteredInvoice {
@@ -20,28 +25,38 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderEnteredInvoice {
   invoiceDate?: string | null;
   totalAmount: number;
   currencyCode?: string | null;
+  issues: string[];
 }
 
-// These review states carry their own notice (PRD F13), emitted by the flow that enters them.
-const STATES_WITH_OWN_NOTICE: readonly string[] = [
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.BLOCKED_WITHOUT_SUPPLIER,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.DUPLICATE,
-];
+type NoticeType =
+  | 'INVOICE_IN_REVIEW'
+  | 'SAP_SEND_ERROR'
+  | 'BLOCKED_WITHOUT_SUPPLIER'
+  | 'DUPLICATE_INVOICE'
+  | 'SUPPLIER_TIN_MISMATCH';
+
+// The review issues that have a notice of their own (PRD F13); any other review reason is announced
+// by `INVOICE_IN_REVIEW`.
+const REVIEW_NOTICE_OF_ISSUE: Readonly<Record<string, NoticeType>> = {
+  [ISSUE.WITHOUT_SUPPLIER]: 'BLOCKED_WITHOUT_SUPPLIER',
+  [ISSUE.DUPLICATED]: 'DUPLICATE_INVOICE',
+  [ISSUE.SUPPLIER_TIN_MISMATCH]: 'SUPPLIER_TIN_MISMATCH',
+};
 
 /**
  * What entering a state implies for the invoice. The single place that decides it, so every caller
- * that moves an invoice (the identification pause, the manual reprocess, the transition operation,
- * the rules engine `MOVE_TO_STATE`) reuses it. Entering `EXTENSION_IN_PROGRESS` enqueues the step 2
- * job; entering a state of category `READY_TO_SEND` (the category, not a state code: a client may
- * configure more than one) enqueues the send job; entering `SEND_ERROR` sends the send-error notice;
- * entering a review state sends the review notice. Call it AFTER the transaction that wrote
- * the state commits: a notice must not announce a move that rolled back, and a job must not see
- * the invoice before it moved.
+ * that moves an invoice (the extraction completion, the processing job, the transition operation,
+ * the business table actions) reuses it. Entering `EXTENDING` enqueues the step 2 job; entering
+ * `EXTRACTED` enqueues the processing job; entering a state of category `READY_TO_SEND` (the
+ * category, not a state code: a client may configure more than one) enqueues the send job; entering
+ * a review state sends one notice per issue that has its own, or `INVOICE_IN_REVIEW` when none has;
+ * entering `ERROR` with `SEND_ERP_ERROR` sends the send-error notice (`TIMEOUT` sends none). Call it
+ * AFTER the transaction that wrote the state commits: a notice must not announce a move that rolled
+ * back, and a job must not see the invoice before it moved.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-035
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-037
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-053
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-050
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {
@@ -52,22 +67,24 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {
     private readonly stepTwoProducer: WrapperType<BusinessPartnerPortalExtractionStepTwoProducerService>,
     @Inject(forwardRef(() => BusinessPartnerPortalPurchaseInvoiceSendProducerService))
     private readonly sendProducer: WrapperType<BusinessPartnerPortalPurchaseInvoiceSendProducerService>,
+    private readonly processingProducer: BusinessPartnerPortalPurchaseInvoiceProcessingProducerService,
   ) {}
 
   async main(
     invoice: BusinessPartnerPortalPurchaseInvoiceHeaderEnteredInvoice,
     state: Pick<AutomationStateMachineStateSnapshot, 'code' | 'categoryCode'>,
   ): Promise<void> {
-    if (
-      state.code === BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.EXTENSION_IN_PROGRESS
-    ) {
+    if (state.code === STATE.EXTENDING) {
       await this.stepTwoProducer.enqueue(invoice.id);
       return;
     }
 
-    if (
-      state.categoryCode === BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY.READY_TO_SEND
-    ) {
+    if (state.code === STATE.EXTRACTED) {
+      await this.processingProducer.enqueue(invoice.id);
+      return;
+    }
+
+    if (state.categoryCode === CATEGORY.READY_TO_SEND) {
       await this.sendProducer.enqueue(invoice.id);
       return;
     }
@@ -76,24 +93,25 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {
       return;
     }
 
-    if (state.code === BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.SEND_ERROR) {
+    if (state.code === STATE.ERROR && invoice.issues.includes(ISSUE.SEND_ERP_ERROR)) {
       await this.notify(invoice.legalEntityId, 'SAP_SEND_ERROR', invoice);
       return;
     }
 
-    if (
-      state.categoryCode !== BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY.REVIEW ||
-      STATES_WITH_OWN_NOTICE.includes(state.code)
-    ) {
+    if (state.categoryCode !== CATEGORY.REVIEW) {
       return;
     }
 
-    await this.notify(invoice.legalEntityId, 'INVOICE_IN_REVIEW', invoice);
+    const ownNotices = invoice.issues.flatMap((issue) => REVIEW_NOTICE_OF_ISSUE[issue] ?? []);
+
+    for (const noticeType of ownNotices.length > 0 ? ownNotices : ['INVOICE_IN_REVIEW' as const]) {
+      await this.notify(invoice.legalEntityId, noticeType, invoice);
+    }
   }
 
   private async notify(
     legalEntityId: string,
-    noticeType: 'INVOICE_IN_REVIEW' | 'SAP_SEND_ERROR',
+    noticeType: NoticeType,
     invoice: BusinessPartnerPortalPurchaseInvoiceHeaderEnteredInvoice,
   ): Promise<void> {
     await this.noticeService.notify({

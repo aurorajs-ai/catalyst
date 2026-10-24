@@ -3,6 +3,7 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/gra
 // require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
@@ -36,10 +37,10 @@ const errorOf = (error: unknown): { name: string; message: string } =>
     : { name: 'Error', message: String(error) };
 
 /**
- * The send job of an invoice that entered a `READY_TO_SEND` state. On every attempt it checks the
- * stored state, rebuilds the snapshot from persisted data, calls the send port once and, on
- * confirmation, writes the acknowledgement in `externalId` and the `SENT_TO_ERP` trace inside the
- * transaction that moves the invoice to `SENT_TO_SAP`; after it commits it emits the sent event.
+ * The send job of an invoice that entered a `READY_TO_SEND` category state (`APPROVED`). On every
+ * attempt it checks the stored state, rebuilds the snapshot from persisted data, calls the send port
+ * once and, on confirmation, writes the acknowledgement in `externalId` and the `SENT_TO_ERP` trace
+ * inside the transaction that moves the invoice to `SENT`; after it commits it emits the sent event.
  *
  * - An attempt acts only while the invoice is still in a `READY_TO_SEND` category: a repeated job, or
  *   a person who moved the invoice meanwhile, sends nothing.
@@ -47,14 +48,12 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *   a retryable one, or any unexpected error such as a database failure after a confirmed call, is
  *   rethrown as it is and BullMQ retries it with exponential backoff. A retry after a confirmed call
  *   is safe because the target system answers a repeat with the same id.
- * - Only the exhausted attempts, or an unrecoverable error, move the invoice to `SEND_ERROR` with the
- *   `SEND_FAILED` trace (`onWorkerFailed`), and only while it is still ready.
+ * - Only the exhausted attempts, or an unrecoverable error, move the invoice to `ERROR` adding
+ *   `SEND_ERP_ERROR`, with the `SEND_FAILED` trace (`onWorkerFailed`), and only while it is still ready.
  *
  * `process()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-035
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-036
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-037
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-050
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE)
@@ -87,7 +86,7 @@ export class BusinessPartnerPortalPurchaseInvoiceSendWorker extends WorkerHost {
 
     // The writes run inside the move's transaction: a failure of either rolls the move back too, so
     // a retry starts from a ready invoice.
-    await this.stateMover.moveTo(invoiceId, STATE.SENT_TO_SAP, undefined, async (handlerMeta) => {
+    await this.stateMover.moveTo(invoiceId, STATE.SENT, undefined, async (handlerMeta) => {
       await this.updateInvoiceService.main(
         { id: invoiceId, externalId: acknowledgement.externalId },
         undefined,
@@ -117,7 +116,7 @@ export class BusinessPartnerPortalPurchaseInvoiceSendWorker extends WorkerHost {
 
   /**
    * Fires on every failed attempt. Only an exhausted job, or an unrecoverable error (which BullMQ
-   * never retries), records the failure and moves the invoice to `SEND_ERROR`. It runs inside a
+   * never retries), records the failure and moves the invoice to `ERROR`. It runs inside a
    * worker event listener, so a failed write is logged, never thrown.
    */
   @OnWorkerEvent('failed')
@@ -147,17 +146,22 @@ export class BusinessPartnerPortalPurchaseInvoiceSendWorker extends WorkerHost {
         return;
       }
 
-      await this.stateMover.moveTo(invoiceId, STATE.SEND_ERROR, undefined, (handlerMeta) =>
-        this.createTraceService.main(
-          {
-            id: uuid(),
-            purchaseInvoiceHeaderId: invoiceId,
-            eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SEND_FAILED,
-            accountId: null,
-            detail: this.failureDetail(error),
-          },
-          handlerMeta,
-        ),
+      await this.stateMover.moveTo(
+        invoiceId,
+        STATE.ERROR,
+        undefined,
+        (handlerMeta) =>
+          this.createTraceService.main(
+            {
+              id: uuid(),
+              purchaseInvoiceHeaderId: invoiceId,
+              eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SEND_FAILED,
+              accountId: null,
+              detail: this.failureDetail(error),
+            },
+            handlerMeta,
+          ),
+        { issueChanges: { add: [ISSUE.SEND_ERP_ERROR] } },
       );
     } catch (writeError) {
       this.logger.error(

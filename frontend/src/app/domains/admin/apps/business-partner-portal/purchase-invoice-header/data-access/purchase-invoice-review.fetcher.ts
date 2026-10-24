@@ -24,9 +24,11 @@ import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import {
   findByIdQuery,
+  forceDuplicatePurchaseInvoiceHeaderMutation,
   previewPurchaseInvoiceHeaderQuery,
+  releaseHoldPurchaseInvoiceHeaderMutation,
+  reprocessPurchaseInvoiceHeaderMutation,
   savePurchaseInvoiceHeaderMutation,
-  transitionPurchaseInvoiceHeaderMutation,
 } from './purchase-invoice-header.graphql';
 import { purchaseInvoiceHeaderReviewRelations } from './purchase-invoice-header.resolvers';
 import {
@@ -79,31 +81,59 @@ export function savePurchaseInvoiceReview(
     );
 }
 
-/**
- * Runs the manual transition of the invoice to `toStateId` and returns the invoice as the
- * operation left it (the rules the entry state triggers have already run).
- */
-export function transitionPurchaseInvoice(
+/** Sends one invoice through a flow operation (id-only payload) and returns it as it was left. */
+function runFlowAction<TData>(
+  mutation: TypedDocumentNode<TData, { payload: { id: string } }>,
+  answerOf: (data: TData) => unknown,
   id: string,
-  toStateId: string,
 ): Observable<BusinessPartnerPortalPurchaseInvoiceHeader> {
   const apollo = inject(Apollo);
 
-  return apollo
-    .mutate({
-      mutation: transitionPurchaseInvoiceHeaderMutation,
-      variables: { payload: { id, toStateId } },
-    })
-    .pipe(
-      map((result) => {
-        const transitioned = result.data?.businessPartnerPortalTransitionPurchaseInvoiceHeader;
-        if (!transitioned) {
-          throw new Error('The transition of the purchase invoice answered no invoice');
-        }
+  return apollo.mutate({ mutation, variables: { payload: { id } } }).pipe(
+    map((result) => {
+      const answered = result.data ? answerOf(result.data) : null;
+      if (!answered)
+        throw new Error('The flow operation of the purchase invoice answered no invoice');
 
-        return transitioned as unknown as BusinessPartnerPortalPurchaseInvoiceHeader;
-      }),
-    );
+      return answered as BusinessPartnerPortalPurchaseInvoiceHeader;
+    }),
+  );
+}
+
+/**
+ * Reprocess: the backend picks the target state (repeat step 2 or extract again) from the issues,
+ * so only the invoice id travels.
+ */
+export function reprocessPurchaseInvoice(
+  id: string,
+): Observable<BusinessPartnerPortalPurchaseInvoiceHeader> {
+  return runFlowAction(
+    reprocessPurchaseInvoiceHeaderMutation,
+    (data) => data.businessPartnerPortalReprocessPurchaseInvoiceHeader,
+    id,
+  );
+}
+
+/** Accepts the invoice as it is although it holds the `DUPLICATED` issue. */
+export function forceDuplicatePurchaseInvoice(
+  id: string,
+): Observable<BusinessPartnerPortalPurchaseInvoiceHeader> {
+  return runFlowAction(
+    forceDuplicatePurchaseInvoiceHeaderMutation,
+    (data) => data.businessPartnerPortalForceDuplicatePurchaseInvoiceHeader,
+    id,
+  );
+}
+
+/** Releases a blocked invoice before its hold days pass. */
+export function releaseHoldPurchaseInvoice(
+  id: string,
+): Observable<BusinessPartnerPortalPurchaseInvoiceHeader> {
+  return runFlowAction(
+    releaseHoldPurchaseInvoiceHeaderMutation,
+    (data) => data.businessPartnerPortalReleaseHoldPurchaseInvoiceHeader,
+    id,
+  );
 }
 
 /**

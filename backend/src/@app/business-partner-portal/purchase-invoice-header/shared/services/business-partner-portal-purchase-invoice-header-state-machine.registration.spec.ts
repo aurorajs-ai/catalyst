@@ -60,7 +60,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
     );
   });
 
-  it('declares the thirteen states (the eleven of the PRD and the two of step 2), each in a declared category with a color and a unique sort', async () => {
+  it('declares the ten states, each in a declared category with a color and a unique sort', async () => {
     const declaration = await declared();
     const states = allStates(declaration);
     const categoryCodes = declaration.categories.map((c) => c.code);
@@ -68,26 +68,23 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
     expect(sorted(states.map((s) => s.code))).toEqual(
       sorted([
         'RECEIVED',
+        'EXTENDING',
         'EXTRACTED',
+        'PROCESSING',
         'IN_REVIEW',
-        'BLOCKED_WITHOUT_SUPPLIER',
-        'DUPLICATE',
-        'HELD',
-        'READY_TO_SEND',
-        'PENDING_APPROVAL',
-        'SENT_TO_SAP',
-        'SEND_ERROR',
+        'BLOCKED',
+        'APPROVED',
+        'SENT',
         'ARCHIVED',
-        'EXTENSION_IN_PROGRESS',
-        'EXTENSION_FAILED',
+        'ERROR',
       ]),
     );
     expect(states.every((s) => categoryCodes.includes(s.categoryCode))).toBe(true);
     expect(states.every((s) => /^#[0-9a-f]{6}$/i.test(s.color ?? ''))).toBe(true);
-    expect(new Set(states.map((s) => s.sort)).size).toBe(13);
+    expect(new Set(states.map((s) => s.sort)).size).toBe(10);
   });
 
-  it('puts every state in the category the PRD table assigns', async () => {
+  it('puts every state in its category', async () => {
     const declaration = await declared();
     const categoryOf = Object.fromEntries(
       allStates(declaration).map((s) => [s.code, s.categoryCode]),
@@ -95,18 +92,15 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
 
     expect(categoryOf).toEqual({
       RECEIVED: 'ENTRY',
+      EXTENDING: 'ENTRY',
       EXTRACTED: 'ENTRY',
+      PROCESSING: 'ENTRY',
       IN_REVIEW: 'REVIEW',
-      BLOCKED_WITHOUT_SUPPLIER: 'REVIEW',
-      DUPLICATE: 'REVIEW',
-      HELD: 'WAITING',
-      READY_TO_SEND: 'READY_TO_SEND',
-      PENDING_APPROVAL: 'WAITING',
-      SENT_TO_SAP: 'SENT',
-      SEND_ERROR: 'ERROR',
+      BLOCKED: 'WAITING',
+      APPROVED: 'READY_TO_SEND',
+      SENT: 'SENT',
       ARCHIVED: 'ARCHIVED',
-      EXTENSION_IN_PROGRESS: 'ENTRY',
-      EXTENSION_FAILED: 'REVIEW',
+      ERROR: 'ERROR',
     });
   });
 
@@ -120,21 +114,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
     ).toEqual(['RECEIVED']);
   });
 
-  it('declares the PRD minimum set as the non-deletable states', async () => {
+  it('declares the initial state and the send cycle as the non-deletable states', async () => {
     const declaration = await declared();
 
     expect(sorted(declaration.minimumStates.map((s) => s.code))).toEqual(
-      sorted(['RECEIVED', 'READY_TO_SEND', 'SENT_TO_SAP', 'SEND_ERROR', 'ARCHIVED']),
+      sorted(['RECEIVED', 'APPROVED', 'SENT', 'ARCHIVED', 'ERROR']),
     );
-  });
-
-  it('declares PENDING_APPROVAL reserved: no transition enters or leaves it', async () => {
-    const declaration = await declared();
-    const transitions = declaration.initialConfiguration!.transitions;
-
-    expect(allStates(declaration).some((s) => s.code === 'PENDING_APPROVAL')).toBe(true);
-    expect(transitions.some((t) => t.toCode === 'PENDING_APPROVAL')).toBe(false);
-    expect(transitions.some((t) => t.fromCode === 'PENDING_APPROVAL')).toBe(false);
   });
 
   it('declares only transitions between declared states', async () => {
@@ -157,64 +142,56 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
     );
   });
 
-  it('declares the PRD retry, release, force and supplier-sync edges in the modes the PRD describes', async () => {
+  it('declares exactly the automatic and manual transitions of the flow', async () => {
     const declaration = await declared();
     const edges = declaration.initialConfiguration!.transitions.map(
       (t) => `${t.fromCode}>${t.toCode}:${t.isAutomatic ? 'auto' : 'manual'}`,
     );
 
-    expect(edges).toEqual(
-      expect.arrayContaining([
-        'IN_REVIEW>EXTRACTED:manual',
-        'BLOCKED_WITHOUT_SUPPLIER>EXTRACTED:manual',
-        'BLOCKED_WITHOUT_SUPPLIER>EXTRACTED:auto',
-        'DUPLICATE>EXTRACTED:manual',
-        'HELD>READY_TO_SEND:auto',
-        'HELD>READY_TO_SEND:manual',
-        'SEND_ERROR>READY_TO_SEND:manual',
-        'SEND_ERROR>READY_TO_SEND:auto',
-      ]),
-    );
-  });
-
-  it('declares the step 2 states as non-minimum: the client may edit them, the code never depends on deleting them', async () => {
-    const declaration = await declared();
-
-    expect(declaration.minimumStates.map((s) => s.code)).not.toContain('EXTENSION_IN_PROGRESS');
-    expect(declaration.minimumStates.map((s) => s.code)).not.toContain('EXTENSION_FAILED');
-    expect(
-      allStates(declaration)
-        .filter((s) => s.code.startsWith('EXTENSION_'))
-        .every((s) => !s.isInitial),
-    ).toBe(true);
-  });
-
-  it('declares the five step 2 edges, each in its own mode', async () => {
-    const declaration = await declared();
-    const edges = declaration
-      .initialConfiguration!.transitions.map(
-        (t) => `${t.fromCode}>${t.toCode}:${t.isAutomatic ? 'auto' : 'manual'}`,
-      )
-      .filter((edge) => edge.includes('EXTENSION_'));
-
     expect(sorted(edges)).toEqual(
       sorted([
-        'EXTRACTED>EXTENSION_IN_PROGRESS:auto',
-        'EXTENSION_IN_PROGRESS>EXTRACTED:auto',
-        'EXTENSION_IN_PROGRESS>EXTENSION_FAILED:auto',
-        'EXTENSION_FAILED>EXTENSION_IN_PROGRESS:manual',
-        'EXTENSION_FAILED>EXTRACTED:manual',
+        'RECEIVED>EXTENDING:auto',
+        'RECEIVED>EXTRACTED:auto',
+        'RECEIVED>IN_REVIEW:auto',
+        'RECEIVED>ERROR:auto',
+        'EXTENDING>EXTRACTED:auto',
+        'EXTENDING>IN_REVIEW:auto',
+        'EXTENDING>ERROR:auto',
+        'EXTRACTED>PROCESSING:auto',
+        'PROCESSING>IN_REVIEW:auto',
+        'PROCESSING>BLOCKED:auto',
+        'PROCESSING>APPROVED:auto',
+        'PROCESSING>ERROR:auto',
+        'IN_REVIEW>EXTRACTED:auto',
+        'IN_REVIEW>EXTENDING:auto',
+        'BLOCKED>APPROVED:auto',
+        'APPROVED>SENT:auto',
+        'APPROVED>ERROR:auto',
+        'SENT>ARCHIVED:auto',
+        'IN_REVIEW>EXTRACTED:manual',
+        'IN_REVIEW>EXTENDING:manual',
+        'ERROR>EXTRACTED:manual',
+        'ERROR>EXTENDING:manual',
+        'BLOCKED>APPROVED:manual',
       ]),
     );
   });
 
-  it('does not let an invoice skip the pipeline: RECEIVED cannot reach SENT_TO_SAP directly', async () => {
+  it('gives ERROR no automatic exit and two manual exits, to EXTRACTED and to EXTENDING', async () => {
     const declaration = await declared();
+    const fromError = declaration
+      .initialConfiguration!.transitions.filter((t) => t.fromCode === 'ERROR')
+      .map((t) => `${t.toCode}:${t.isAutomatic ? 'auto' : 'manual'}`);
 
-    expect(
-      declaration.initialConfiguration!.transitions.some(
-        (t) => t.fromCode === 'RECEIVED' && t.toCode === 'SENT_TO_SAP',
-      ),
-    ).toBe(false);
+    expect(fromError.sort()).toEqual(['EXTENDING:manual', 'EXTRACTED:manual']);
+  });
+
+  it('does not let an invoice skip the pipeline: nothing reaches APPROVED from ERROR, EXTRACTED or RECEIVED', async () => {
+    const declaration = await declared();
+    const toApproved = declaration
+      .initialConfiguration!.transitions.filter((t) => t.toCode === 'APPROVED')
+      .map((t) => t.fromCode);
+
+    expect(sorted(toApproved)).toEqual(sorted(['PROCESSING', 'BLOCKED', 'BLOCKED']));
   });
 });

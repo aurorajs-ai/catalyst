@@ -175,26 +175,98 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
         });
       });
 
-      it('assigns the channel supplier even when the CIF read belongs to another one, and reports the mismatch', async () => {
+      it('searches the suppliers by the CIF read when it contradicts the channel supplier, with the same query as the non-portal path', async () => {
         invoiceWith({ supplierTin: 'Z99999999' });
+        getPartnersService.main.mockResolvedValue([]);
+
+        await run();
+
+        expect(getPartnersService.main).toHaveBeenCalledWith({
+          where: {
+            and: [{ tinKeys: { overlap: ['Z99999999'] } }, { type: { contains: ['SUPPLIER'] } }],
+          },
+        });
+      });
+
+      it('assigns the only supplier that matches the CIF read and copies its master data, instead of the channel one', async () => {
+        invoiceWith({ supplierTin: 'ES-B83910570' });
+        findDocumentService.main.mockResolvedValue({
+          businessPartnerId: 'NOTIN',
+          legalEntityId: 'LE_A',
+        });
+        partners.NOTIN.tin = 'Q11111111';
+        getPartnersService.main.mockResolvedValue([partners.S1]);
+
+        const outcome = await run();
+
+        partners.NOTIN.tin = null;
+        expect(outcome.supplier).toEqual({ status: 'ASSIGNED_BY_TIN', tinMismatch: null });
+        expect(updates()[0]).toMatchObject({
+          businessPartnerId: 'S1',
+          supplierLegalName: 'Acme SL',
+          supplierTin: 'B83910570',
+        });
+        expect(traces()[0]).toMatchObject({
+          eventType: 'SUPPLIER_DATA_COPIED',
+          detail: { origin: 'IDENTIFICATION', businessPartnerId: 'S1' },
+        });
+      });
+
+      it('keeps the mismatch, assigns nothing and copies nothing when no supplier matches the CIF read', async () => {
+        invoiceWith({ supplierTin: 'Z99999999' });
+        getPartnersService.main.mockResolvedValue([]);
 
         const outcome = await run();
 
         expect(outcome.supplier).toEqual({
-          status: 'ASSIGNED_BY_CHANNEL',
+          status: 'TIN_MISMATCH',
           tinMismatch: { readTin: 'Z99999999', supplierTin: 'B83910570' },
         });
-        expect(updates()[0]).toMatchObject({
-          id: INVOICE_ID,
-          businessPartnerId: 'S1',
-          supplierLegalName: 'Acme SL',
-          supplierTin: 'B83910570',
-          fiscalPositionId: 'FP1',
+        expect(updates()).toEqual([]);
+        expect(traces()).toEqual([]);
+      });
+
+      it('keeps the mismatch and reports SEVERAL when several suppliers match the CIF read: none is assigned', async () => {
+        invoiceWith({ supplierTin: 'B83910570' });
+        findDocumentService.main.mockResolvedValue({
+          businessPartnerId: 'NOTIN',
+          legalEntityId: 'LE_A',
         });
+        partners.NOTIN.tin = 'Q11111111';
+        getPartnersService.main.mockResolvedValue([partners.S1, partners.S2]);
+
+        const outcome = await run();
+
+        partners.NOTIN.tin = null;
+        expect(outcome.supplier).toEqual({
+          status: 'SEVERAL',
+          tinMismatch: { readTin: 'B83910570', supplierTin: 'Q11111111' },
+        });
+        expect(updates()).toEqual([]);
+      });
+
+      it('gives the same mismatch and writes nothing when the same invoice is identified again', async () => {
+        invoiceWith({ supplierTin: 'Z99999999' });
+        getPartnersService.main.mockResolvedValue([]);
+
+        const first = await run();
+        const second = await run('RE_IDENTIFICATION');
+
+        expect(second).toEqual(first);
+        expect(committed).toEqual([]);
+        expect(updateInvoiceService.main).not.toHaveBeenCalled();
+        expect(createTraceService.main).not.toHaveBeenCalled();
+      });
+
+      it('does not search when nothing contradicts the channel supplier', async () => {
+        invoiceWith({ supplierTin: 'B83910570' });
+
+        await run();
+
         expect(getPartnersService.main).not.toHaveBeenCalled();
       });
 
-      it('reports no mismatch when the channel supplier has no tin in the master: nothing contradicts the CIF read', async () => {
+      it('assigns the channel supplier and reports no mismatch when it has no tin in the master: nothing contradicts the CIF read', async () => {
         findDocumentService.main.mockResolvedValue({
           businessPartnerId: 'NOTIN',
           legalEntityId: 'LE_A',
@@ -227,6 +299,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
           businessPartnerId: 'CUSTOMER_ONLY',
           legalEntityId: 'LE_A',
         });
+        invoiceWith({ supplierTin: 'C55555555' });
 
         const outcome = await run();
 
@@ -376,7 +449,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
         [legalEntities.LE_B, { ...legalEntities.LE_A, tin: 'A-22222222' }],
       ],
     ])(
-      'keeps the assigned one, copies it and reports the CIF read when %s',
+      'keeps the assigned one, copies nothing and reports the CIF read when %s',
       async (_name, readTin, all) => {
         invoiceWith({ businessPartnerId: 'S1', legalEntityTin: readTin });
         getLegalEntitiesService.main.mockResolvedValue(all);
@@ -385,21 +458,28 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
 
         expect(outcome.legalEntity).toEqual({ status: 'WITHOUT_LEGAL_ENTITY', readTin });
         expect(outcome.legalEntityId).toBe('LE_A');
-        expect(updates()[0]).toEqual({
-          id: INVOICE_ID,
-          legalEntityLegalName: 'IAG7 Norte SA',
-          legalEntityTin: 'A11111111',
-        });
+        expect(committed).toEqual([]);
       },
     );
 
-    it('treats a missing customer CIF like one without a legal entity', async () => {
+    it('gives the same outcome and writes nothing when that invoice is identified again', async () => {
+      invoiceWith({ businessPartnerId: 'S1', legalEntityTin: 'Q00000000' });
+
+      const first = await run();
+      const second = await run('RE_IDENTIFICATION');
+
+      expect(second).toEqual(first);
+      expect(committed).toEqual([]);
+    });
+
+    it('treats a missing customer CIF like one without a legal entity: keeps the assigned one and copies nothing', async () => {
       invoiceWith({ businessPartnerId: 'S1', legalEntityTin: null });
 
       const outcome = await run();
 
       expect(outcome.legalEntity).toEqual({ status: 'WITHOUT_LEGAL_ENTITY', readTin: null });
-      expect(updates()[0].legalEntityTin).toBe('A11111111');
+      expect(outcome.legalEntityId).toBe('LE_A');
+      expect(committed).toEqual([]);
     });
 
     it('copies nothing when no legal entity is assigned and none matches', async () => {
@@ -462,7 +542,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
         businessPartnerId: 'S1',
         legalEntityId: 'LE_A',
       });
-      invoiceWith({ legalEntityTin: 'Q00000000' });
+      invoiceWith({ legalEntityTin: 'A22222222' });
 
       await run();
 

@@ -82,6 +82,8 @@ interface TaxRow {
  * The territorial selection of a set of catalog taxes: the ones that are not withholdings come
  * from the legal entity region when the set has any for it and from the national ones otherwise;
  * the national withholdings (no region) are always added, so a regional tax does not hide them.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-045
  */
 export function businessPartnerPortalSelectTerritorialTaxes(
   taxes: BusinessPartnerPortalPurchaseTax[],
@@ -190,9 +192,9 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
  *
  * Amounts are rounded to cents before every comparison.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-019
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-045
  */
 export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
   input: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,

@@ -7,13 +7,13 @@ import {
   BusinessPartnerPortalPurchaseInvoiceHeader,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import { businessPartnerPortalReprocessChanges } from '@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-reprocess-changes.function.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import {
@@ -27,15 +27,16 @@ const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE;
 
 /**
- * A user confirms that an invoice in `DUPLICATE` is not a duplicate (PRD F7): it goes back to
- * `EXTRACTED` and carries `isDuplicateForced`, which makes the duplicate check skip it, then runs
- * the identification again so the invoice continues in the flow.
+ * A user accepts an invoice that holds `DUPLICATED` as correct as it is (PRD F7): it moves from
+ * `IN_REVIEW` to `EXTRACTED` and carries `isDuplicateForced`, which makes the duplicate check of the
+ * next `PROCESSING` clear the issue. It is a manual move into `EXTRACTED` like any other, so it
+ * clears what that move clears; it runs no check itself.
  *
  * Two keys protect it: the `forceDuplicate` permission on the endpoint and the roles the state
- * machine checks on the manual `DUPLICATE -> EXTRACTED` transition.
+ * machine checks on the manual `IN_REVIEW -> EXTRACTED` transition.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-009
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-034
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-042
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-052
  */
 @Injectable()
 export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {
@@ -45,7 +46,6 @@ export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {
     @Inject(AUTOMATION_STATE_MACHINE_READER)
     private readonly stateReader: IAutomationStateMachineReader,
     private readonly stateMoverService: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
-    private readonly identificationService: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
   ) {}
 
   // Not decorated with @ApplySchema: the payload is not aggregate-shaped and `isDuplicateForced` is
@@ -63,16 +63,15 @@ export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {
       );
     }
 
-    const duplicate = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.DUPLICATE);
-
-    // Only an invoice in DUPLICATE can be forced: from IN_REVIEW the same EXTRACTED edge exists and
-    // would otherwise leave the invoice flagged without ever having been a duplicate.
-    if (invoice.stateId !== duplicate?.id) {
+    // Only an invoice that holds DUPLICATED can be forced: the IN_REVIEW -> EXTRACTED edge exists for
+    // any review reason and would otherwise leave the invoice flagged without ever having been a
+    // duplicate.
+    if (!invoice.issues.includes(ISSUE.DUPLICATED)) {
       // Without `statusCode` in the body the Apollo driver drops it to a 500 and loses `translation`.
       throw new ConflictException({
         statusCode: 409,
         error: 'Conflict',
-        message: `BusinessPartnerPortalPurchaseInvoiceHeader with id: ${payload.id} is not in the ${STATE.DUPLICATE} state and cannot be forced`,
+        message: `BusinessPartnerPortalPurchaseInvoiceHeader with id: ${payload.id} does not hold ${ISSUE.DUPLICATED} and cannot be forced`,
         translation: 'business-partner-portal.error.purchaseInvoiceNotDuplicate',
       });
     }
@@ -87,24 +86,17 @@ export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {
 
     // Manual mode with the current account, so the transition roles are checked; never read from
     // the payload. The flag commits with the new state.
+    const reprocess = businessPartnerPortalReprocessChanges();
     const { invoice: movedInvoice } = await this.stateMoverService.main({
       invoiceId: payload.id,
       toStateId: extracted.id,
       isAutomatic: false,
       account: handlerMeta?.currentAccount ?? null,
       handlerMeta,
-      invoiceChanges: { isDuplicateForced: true },
+      invoiceChanges: { isDuplicateForced: true, ...reprocess.invoiceChanges },
+      issueChanges: reprocess.issueChanges,
     });
 
-    const { isDeleted } = await this.identificationService.main(
-      payload.id,
-      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.RE_IDENTIFICATION,
-      handlerMeta?.currentAccount,
-    );
-
-    // A rule deleted the invoice: there is nothing to re-read, the moved invoice is what remains.
-    if (isDeleted) return movedInvoice;
-
-    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+    return movedInvoice;
   }
 }

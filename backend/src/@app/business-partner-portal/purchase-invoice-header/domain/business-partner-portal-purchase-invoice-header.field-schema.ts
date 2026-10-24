@@ -187,6 +187,18 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     readOnly: true,
   },
   {
+    name: 'issues',
+    type: 'array',
+    nullable: false,
+    readOnly: true,
+  },
+  {
+    name: 'stepTwoDiscrepancies',
+    type: 'jsonb',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'subtotal',
     type: 'decimal',
     nullable: false,
