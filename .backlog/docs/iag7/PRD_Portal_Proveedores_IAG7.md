@@ -26,7 +26,7 @@ El PRD cubre la totalidad del alcance funcional del proyecto principal, organiza
 ### 1.2. Supuestos y decisiones cerradas
 
 - **Plataforma base:** Aurora Catalyst (Node.js + PostgreSQL, Angular 22) aporta generación de CRUD, IAM, Queue Manager, Storage, Mailer y utilidades de integración. La estimación clasifica cada pieza en generado / plataforma / custom. La autenticación la cubre la plataforma.
-- **Extracción IA:** Azure Document Intelligence + OpenAI. La extracción estándar (cabecera, líneas, impuestos) es producto; el localizador se resuelve como extensión desacoplada específica del cliente.
+- **Extracción IA:** Azure Document Intelligence + OpenAI. La extracción estándar (cabecera, líneas, impuestos) es producto, en dos pasos: OCR y, si el perfil del proveedor lo pide, un modelo de IA (F5). El localizador y el código de agencia son datos de perfil, sin código específico del cliente.
 - **Ingesta:** dos canales: buzón de correo por sociedad (el portal se conecta al buzón y procesa los adjuntos de los correos nuevos) y carga manual. Se aceptan PDF, JPG y PNG; lo que no es factura se aparta como descartado. El SFTP se usa únicamente para el archivado.
 - **Envío a SAP:** por API de SAP BTP mediante un conector propio. El protocolo concreto (OData u otro) se confirma en un spike de descubrimiento incluido en la estimación.
 - **Sincronización de proveedores:** desde SAP por OData con cron diario y estrategia delta (fechas de creación y modificación), incluyendo la asignación de cada Business Partner a sus sociedades.
@@ -72,21 +72,24 @@ Cada documento se analiza con Azure Document Intelligence + OpenAI. La extracci�
 - Se conserva la extracción original (JSON) inmutable a efectos de trazabilidad, además de la copia estructurada editable.
 - Campos personalizados configurables (Fase 2 para la configuración avanzada).
 
-#### F5. Extractor de localizador y código de agencia (extensión desacoplada)
+#### F5. Extracción en dos pasos: localizador y código de agencia como datos de perfil
 
-El localizador es un dato específico de IAG7 y aparece en cada línea de la factura. Se resuelve fuera del núcleo de extracción, con una extensión específica del cliente que detecta el localizador de cada línea y lo guarda en el atributo de línea correspondiente. Si el OCR no lo trae, o lo trae por debajo de un umbral de confianza configurable, la extensión lo pide a un modelo de IA.
+La extracción tiene dos pasos, descritos en el PRD de extracción en dos pasos ([doc-12](<../doc-12 - PRD-—-Extracción-de-facturas-en-dos-pasos-portal-de-proveedores.md>)). El paso 1 es el OCR especializado de F4: obligatorio, devuelve una confianza por campo. Después se identifica el proveedor. El paso 2 es opcional: un modelo de IA lee los campos del perfil de extracción del proveedor y los campos con una confianza poco fiable. Al final, el procesamiento comprueba los campos obligatorios (F7) y evalúa el motor de reglas (F8).
 
-- El núcleo del producto no conoce el concepto de localizador: ofrece un punto de extensión y atributos genéricos por línea.
+**Perfiles de extracción.** Hay una plantilla global, una plantilla por sociedad y un perfil por proveedor. Cada nivel declara campos (obligatorios o no), un texto de contexto para el modelo y valores admitidos; manda el nivel más concreto, campo a campo. Un diccionario gestionable en el portal describe cada campo, fijo o personalizado. El núcleo del producto no tiene código específico de IAG7: el localizador y el código de agencia son campos personalizados que los perfiles declaran.
+
+El localizador es un dato de IAG7 que aparece en cada línea de la factura, en un campo personalizado de línea.
+
 - El localizador es optativo: si no se detecta en una línea, la línea queda sin él y la factura sigue el proceso sin pasar a revisión.
-- Requiere afinado iterativo con facturas reales del cliente.
+- Requiere afinado iterativo con facturas reales del cliente: el texto de contexto del perfil dice al modelo dónde está en cada proveedor.
 
-El código de agencia (también llamado código de reparto) es otro dato específico de IAG7, en la cabecera de la factura. El mismo manejador lo detecta y lo guarda en un atributo genérico de cabecera.
+El código de agencia (también llamado código de reparto) es otro dato de IAG7, en un campo personalizado de cabecera.
 
-- Solo es obligatorio para ciertos proveedores, identificados por su código de SAP. Para el resto es optativo.
-- La obligatoriedad no la decide el manejador: el proveedor solo se conoce tras la identificación. La decide el motor de reglas (F8), con una regla por proveedor obligado: si el código de SAP del proveedor coincide y la factura no tiene código de agencia, la factura pasa a «En revisión» para que el administrador lo complete a mano.
-- La lista de proveedores obligados se mantiene desde la gestión de reglas, sin despliegue. La regla debe ejecutarse antes que las que aprueban o retienen la factura.
+- Solo es obligatorio para ciertos proveedores. Para el resto es optativo.
+- El perfil de extracción de cada proveedor obligado declara el código de agencia como campo obligatorio. Si el campo sigue vacío tras el paso 2, el procesamiento pone el motivo «faltan campos obligatorios» y la factura pasa a «En revisión» para que el administrador lo complete a mano.
+- La lista de proveedores obligados se mantiene desde los perfiles de extracción, sin despliegue.
 
-**Paso de extensión asíncrono.** El núcleo ofrece un punto de extensión genérico; la extensión de IAG7 es su único uso en esta fase.
+**Paso 2 asíncrono.** Un cliente sin paso 2 conecta en el punto de composición un adaptador que no hace nada.
 
 - Al terminar la extracción estándar, con la factura en «Recibida», se identifica el proveedor solo para elegir el perfil de extracción del paso 2 (esa identificación no pone motivos ni mueve la factura) y se decide si hace falta el paso 2: el perfil del proveedor tiene algún campo, o un campo leído tiene una confianza menor que el umbral configurable. Si no hace falta, la factura pasa directamente a «Extraída», sin estado intermedio ni llamada al modelo.
 - Si hace falta, la factura pasa a «Extendiendo» y el paso 2 se ejecuta en un trabajo de cola. Los controles y el motor de reglas esperan a que termine, porque las reglas pueden depender de los datos que rellena (por ejemplo, el código de agencia).
@@ -94,7 +97,7 @@ El código de agencia (también llamado código de reparto) es otro dato especí
 - Si el trabajo termina, la factura pasa a «Extraída». Guarda en la factura la lista de campos cuyo valor leído por el modelo difiere del del OCR (discrepancias); no mueve la factura por sí misma: el cliente decide con reglas del motor (F8) qué implica cada discrepancia, y una discrepancia que ninguna regla usa se ignora.
 - Si se agotan los intentos, el fallo queda en la trazabilidad (F14) y la factura pasa a «En revisión» con el motivo «paso 2 fallido», que avisa a los contactos suscritos de la sociedad (F13).
 - Con el paso 2 fallido hay dos salidas: reprocesar, que devuelve la factura a «Extendiendo» y repite solo el paso del modelo (no el OCR); o completar los datos a mano y reprocesar, que la envía a «Extraída» sin llamar al modelo.
-- La extensión solo rellena los datos que siguen vacíos y nunca sobrescribe un valor existente: ni el que trajo el OCR con confianza suficiente, ni el que corrigió una persona.
+- En los campos que lee, el valor del paso 2 sustituye al del OCR, y el valor del OCR queda en la trazabilidad (F14). El paso 2 nunca sobrescribe un valor que corrigió una persona, y una respuesta vacía no borra ningún dato.
 
 #### F6. Modelo de factura: líneas, impuestos y catálogos
 
@@ -198,7 +201,7 @@ Despliegue en una máquina virtual del tenant Azure del cliente con Coolify y co
 
 ## 3. Flujo de proceso y máquina de estados
 
-El flujo de una factura es: ingesta (correo o manual) → clasificación y extracción IA → identificación para elegir el perfil y, solo si hace falta, extensión del cliente (localizador y código de agencia) → procesamiento: identificación de proveedor y sociedad, campos obligatorios, duplicados e impuestos → motor de reglas, que solo se evalúa si la factura no tiene ningún motivo de revisión → aprobada, retenida o en revisión → envío a SAP → archivado. La máquina de estados gobierna ese recorrido.
+El flujo de una factura es: ingesta (correo o manual) → clasificación y extracción IA → identificación del proveedor para elegir su perfil de extracción y, solo si hace falta, paso 2 con un modelo de IA (F5, [doc-12](<../doc-12 - PRD-—-Extracción-de-facturas-en-dos-pasos-portal-de-proveedores.md>)) → procesamiento: identificación de proveedor y sociedad, campos obligatorios, duplicados e impuestos → motor de reglas, que solo se evalúa si la factura no tiene ningún motivo de revisión → aprobada, retenida o en revisión → envío a SAP → archivado. La máquina de estados gobierna ese recorrido.
 
 **Estado y motivos.** El estado dice dónde está la factura; una lista de motivos («issues») dice por qué está ahí. Un motivo es siempre una razón, nunca una fase, y pertenece a un solo estado. Cada control pone y quita los suyos cada vez que se ejecuta. Solo el procesamiento mueve la factura según el resultado de los controles: con algún motivo va a «En revisión» sin pasar por el motor de reglas; sin motivos se evalúa el motor, que es lo último que se ejecuta.
 
@@ -247,7 +250,7 @@ La Fase 1 entrega el sistema funcional de extremo a extremo, incluido el envío 
 | F2 | Ingesta manual (drag & drop) | Fase 1 |
 | F3 | Listado de facturas recepcionadas | Fase 1 |
 | F4 | Extracción IA: cabecera, líneas e impuestos | Fase 1 |
-| F5 | Extractor de localizador y código de agencia | Fase 1 |
+| F5 | Extracción en dos pasos: localizador y código de agencia como datos de perfil | Fase 1 |
 | F6 | Modelo de factura, impuestos y catálogos | Fase 1 |
 | F7 | Identificación de proveedor y sociedad; duplicados | Fase 1 |
 | F8 | Motor de reglas genérico (núcleo) | Fase 1 |
@@ -329,7 +332,7 @@ Las piezas CRUD (bucket A) se clasifican en seis niveles. El número de campos f
 | Acción de retención temporal — job diferido, liberación automática y manual | C | Senior | 16 h |
 | Máquina de estados configurable — lógica por categorías, transiciones, gate reservado | C | Senior | 24 h |
 | Extracción IA estándar — clasificación, cabecera, líneas, impuestos, casado con catálogo, validación aritmética | C | Senior | 56 h |
-| Extractor de localizador por línea — manejador desacoplado por evento | C | Senior | 24 h |
+| Paso 2 de extracción — modelo de IA con el perfil del proveedor (localizador y código de agencia) | C | Senior | 24 h |
 | Identificación programática de proveedor (CIF) y sociedad (CIF cliente) | C | Senior | 8 h |
 | Control de duplicados NIF + nº — bloqueo, aviso, forzar | C | Junior | 8 h |
 | Ingesta desde buzón de correo por sociedad — Graph API/IMAP, adjuntos PDF/JPG/PNG, marcado de procesados, salud de credenciales | C | Senior | 24 h |
