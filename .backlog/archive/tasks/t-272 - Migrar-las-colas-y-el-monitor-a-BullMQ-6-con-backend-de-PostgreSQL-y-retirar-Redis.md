@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-14 22:53'
-updated_date: '2026-10-20 16:34'
+updated_date: '2026-10-25 22:54'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -72,5 +72,10 @@ Files to touch:
 created: 2026-10-20 16:34
 ---
 2026-10-20 (T-278): la dependencia pasa de T-271 a T-276. El job aplazado con moveToDelayed y DelayedError vive en el paso 2 de extracción (doc-12), que construyó T-276; T-271 se cierra sin merge.
+---
+
+created: 2026-10-25 22:54
+---
+2026-10-25: se archiva sin código. El único incidente de Redis fue un bloqueo puntual de conexión en un servidor Plesk con Redis en Docker, de causa desconocida; Plesk se retira y el despliegue pasa a Coolify + PM2. El backend de PostgreSQL de BullMQ 6 salió el 2026-07-30 y su documentación llama a Redis «the most battle-tested option»; además abre un pg.Pool y una conexión LISTEN por cola, worker y QueueEvents (9 processors y unas 8 colas hoy) sobre la base que ya sufrió el bloqueo del pool de 10. La tarea también apuntaba a .github/workflows/deploy-unified.yml, que no existe: Redis lo aprovisiona el despliegue de Coolify del CLI (packages/cli), así que retirarlo cambia el contrato de generación. Se reabre si Redis falla en Coolify.
 ---
 <!-- COMMENTS:END -->

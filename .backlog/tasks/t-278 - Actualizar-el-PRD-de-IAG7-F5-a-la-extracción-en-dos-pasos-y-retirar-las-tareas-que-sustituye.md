@@ -3,10 +3,10 @@ id: T-278
 title: >-
   Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las
   tareas que sustituye
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-25 22:45'
+updated_date: '2026-10-25 22:51'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -91,5 +91,10 @@ DoD: pnpm --filter aurora-back test src/@app/business-partner-portal/ = 147 fich
 created: 2026-10-25 22:40
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/530
+---
+
+created: 2026-10-25 22:51
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
