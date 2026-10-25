@@ -3,10 +3,10 @@ id: T-278
 title: >-
   Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las
   tareas que sustituye
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-20 16:40'
+updated_date: '2026-10-25 22:36'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
