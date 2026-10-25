@@ -91,7 +91,9 @@ export const businessPartnerDetailResolver: ResolveFn<
   if (!id) return null;
   const { queryObject, objectKey } = BUSINESS_PARTNER_DETAIL_CONFIG;
   const item$ = queryFindById(queryObject, objectKey, id, {
-    constraint: { relations: { legalEntities: true } },
+    /* #region AI customizations — the form's name field is tenant.name (D4) */
+    constraint: { relations: { legalEntities: true, tenant: true } },
+    /* #endregion AI customizations */
   }).pipe(map((item) => (item ?? null) as BusinessPartnerPortalBusinessPartner | null));
   const purchasesFiscalPositionOptions$ = queryGet(
     POSITION_LIST_CONFIG.queryGet,
