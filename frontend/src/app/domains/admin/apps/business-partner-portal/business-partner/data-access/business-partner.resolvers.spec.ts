@@ -13,7 +13,10 @@ import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/route
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, isObservable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { businessPartnerListResolver } from './business-partner.resolvers';
+import {
+  businessPartnerDetailResolver,
+  businessPartnerListResolver,
+} from './business-partner.resolvers';
 
 describe('businessPartnerListResolver', () => {
   const query = vi.fn();
@@ -54,5 +57,38 @@ describe('businessPartnerListResolver', () => {
       purchasesFiscalPosition: true,
       legalEntities: true,
     });
+  });
+});
+
+describe('businessPartnerDetailResolver', () => {
+  const query = vi.fn();
+
+  beforeEach(() => {
+    query.mockReset();
+    query.mockReturnValue(of({ data: {} }));
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: Apollo, useValue: { query } }],
+    });
+  });
+
+  async function runResolver() {
+    const route = { paramMap: new Map([['id', 'bp-1']]) } as unknown as ActivatedRouteSnapshot;
+    const result = TestBed.runInInjectionContext(() =>
+      businessPartnerDetailResolver(route, {} as RouterStateSnapshot),
+    );
+    return isObservable(result) ? await firstValueFrom(result) : result;
+  }
+
+  // The form's name field is `tenant.name`: the business partner has no name column, the
+  // company name lives on its child IamTenant, which the backend only joins when asked.
+  it('eager-loads tenant so the form shows the partner name', async () => {
+    await runResolver();
+
+    const variables = query.mock.calls[0][0]?.variables as {
+      constraint?: { relations?: Record<string, unknown> };
+    };
+
+    expect(variables?.constraint?.relations).toEqual({ legalEntities: true, tenant: true });
   });
 });
