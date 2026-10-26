@@ -1,4 +1,4 @@
-import { ParseUUIDPipe, StreamableFile } from '@nestjs/common';
+import { ParseUUIDPipe, RequestMethod, StreamableFile } from '@nestjs/common';
 import { BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderController as Controller } from './business-partner-portal-download-supplier-document-purchase-invoice-header.controller.js';
 
 describe('BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderController', () => {
@@ -16,7 +16,7 @@ describe('BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderCont
       'business-partner-portal/purchase-invoice-header/download-supplier-document',
     );
     expect(Reflect.getMetadata('path', Controller.prototype.main)).toBe(':id');
-    expect(Reflect.getMetadata('method', Controller.prototype.main)).toBe(0);
+    expect(Reflect.getMetadata('method', Controller.prototype.main)).toBe(RequestMethod.GET);
   });
 
   it('validates the id as a UUID before the handler runs', () => {

@@ -57,7 +57,7 @@ export interface IStorageAccountFileManager {
 
   /**
    * Reads a stored file into memory, for server-side processing (e.g. OCR) or for a BC
-   * endpoint that streams it to an authenticated client. Pass back the stored descriptor's
+   * endpoint that serves it to an authenticated client. Pass back the stored descriptor's
    * `filename`, `relativePathSegments`, `containerName` and `visibility`: like
    * `deleteFile`, it honours `PRIVATE`. The port has no HTTP route of its own; the caller
    * decides whether the bytes leave the process.

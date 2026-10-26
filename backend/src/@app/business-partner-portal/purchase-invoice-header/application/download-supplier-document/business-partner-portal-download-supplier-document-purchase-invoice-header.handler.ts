@@ -1,6 +1,9 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen: the handler returns the file bytes read through the
+ * file-manager port, not a generated operation result.
  */
 import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service.js';
 import {

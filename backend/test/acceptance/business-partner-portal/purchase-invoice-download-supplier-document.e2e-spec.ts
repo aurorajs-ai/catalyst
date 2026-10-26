@@ -7,8 +7,8 @@
  * with `supertest`. The private root is a temporary directory (`STORAGE_ACCOUNT_PRIVATE_PATH`),
  * read at call time by the local file manager. What it proves that the unit specs cannot: the bytes
  * come out of the real file manager with the file's own mimetype and the two security headers; the
- * `@Auth` guard answers 403 to an account without the own permission; an unknown invoice, an invoice
- * without a document and a document without a file answer 404; a non-UUID id answers 400 before
+ * `@Auth` guard answers 403 to an account without the own permission; an unknown invoice and an invoice
+ * without a document answer 404; a non-UUID id answers 400 before
  * any lookup.
  *
  * Fixtures: two invoices through the real create mutation (one with a supplier document row that
