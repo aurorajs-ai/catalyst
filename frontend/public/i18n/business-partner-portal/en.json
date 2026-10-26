@@ -241,7 +241,6 @@
     "ReleaseHold": "Release hold",
     "ReleaseHoldSuccess": "Hold released",
     "Modify": "Modify",
-    "ReviewSubtitle": "Compare the document with what was read, and correct it if needed.",
     "UnidentifiedTax": "Unidentified tax",
     "UnassignedReadTax": "Unassigned read tax amount",
     "UnassignedReadTaxWarning": "The document read tax amounts that no tax of the lines explains. They are shown as a guide and are not counted in any total.",
