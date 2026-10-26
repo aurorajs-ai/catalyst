@@ -140,18 +140,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
         }),
     },
     {
-      accessorKey: 'file',
-      id: 'file',
-      size: 200,
-      label: () =>
-        translator?.translate('business-partner-portal.supplier-document.File') ?? 'File',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'fileHash',
       id: 'fileHash',
       size: 160,
