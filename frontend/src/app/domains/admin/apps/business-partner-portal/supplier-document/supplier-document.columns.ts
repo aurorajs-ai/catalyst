@@ -27,8 +27,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.tenant?.name ?? '',
       id: 'tenant.name',
-      size: 220,
-      minSize: 140,
+      size: 300,
       relation: { association: 'tenant' },
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.Tenant') ?? 'Tenant',
@@ -41,8 +40,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.businessPartner?.tin ?? '',
       id: 'businessPartner.tin',
-      size: 220,
-      minSize: 140,
+      size: 140,
       relation: { association: 'businessPartner' },
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.BusinessPartner') ??
@@ -58,8 +56,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.legalEntity?.name ?? '',
       id: 'legalEntity.name',
-      size: 220,
-      minSize: 140,
+      size: 300,
       relation: { association: 'legalEntity' },
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.LegalEntity') ??
@@ -73,7 +70,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'receptionChannel',
       id: 'receptionChannel',
-      size: 120,
+      size: 170,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.ReceptionChannel') ??
         'ReceptionChannel',
@@ -89,7 +86,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       accessorKey: 'documentNumber',
       id: 'documentNumber',
       size: 200,
-      minSize: 120,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.DocumentNumber') ??
         'DocumentNumber',
@@ -102,7 +98,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'documentType',
       id: 'documentType',
-      size: 120,
+      size: 170,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.DocumentType') ??
         'DocumentType',
@@ -117,7 +113,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'status',
       id: 'status',
-      size: 120,
+      size: 150,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.Status') ?? 'Status',
       sortable: true,
@@ -131,7 +127,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'classification',
       id: 'classification',
-      size: 120,
+      size: 130,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.Classification') ??
         'Classification',
@@ -147,7 +143,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       accessorKey: 'file',
       id: 'file',
       size: 200,
-      minSize: 120,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.File') ?? 'File',
       sortable: true,
@@ -159,8 +154,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'fileHash',
       id: 'fileHash',
-      size: 200,
-      minSize: 120,
+      size: 160,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.FileHash') ?? 'FileHash',
       sortable: true,
@@ -172,8 +166,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierInvoiceNumber',
       id: 'supplierInvoiceNumber',
-      size: 200,
-      minSize: 120,
+      size: 270,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.SupplierInvoiceNumber') ??
         'SupplierInvoiceNumber',
@@ -186,7 +179,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierInvoiceDate',
       id: 'supplierInvoiceDate',
-      size: 140,
+      size: 270,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.SupplierInvoiceDate') ??
         'SupplierInvoiceDate',
@@ -198,7 +191,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierInvoiceAmount',
       id: 'supplierInvoiceAmount',
-      size: 100,
+      size: 280,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.SupplierInvoiceAmount') ??
         'SupplierInvoiceAmount',
@@ -210,8 +203,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'currencyCode',
       id: 'currencyCode',
-      size: 200,
-      minSize: 120,
+      size: 100,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.CurrencyCode') ??
         'CurrencyCode',
@@ -224,8 +216,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'externalDocumentId',
       id: 'externalDocumentId',
-      size: 200,
-      minSize: 120,
+      size: 210,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.ExternalDocumentId') ??
         'ExternalDocumentId',
@@ -238,8 +229,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'externalCompanyCode',
       id: 'externalCompanyCode',
-      size: 200,
-      minSize: 120,
+      size: 230,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.ExternalCompanyCode') ??
         'ExternalCompanyCode',
@@ -252,8 +242,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'externalProcessingStatus',
       id: 'externalProcessingStatus',
-      size: 200,
-      minSize: 120,
+      size: 270,
       label: () =>
         translator?.translate(
           'business-partner-portal.supplier-document.ExternalProcessingStatus',
@@ -267,8 +256,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.purchaseInvoiceHeader?.invoiceNumber ?? '',
       id: 'purchaseInvoiceHeader.invoiceNumber',
-      size: 220,
-      minSize: 140,
+      size: 170,
       relation: { association: 'purchaseInvoiceHeader' },
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.PurchaseInvoiceHeader') ??
@@ -284,7 +272,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'ocrConfidenceScore',
       id: 'ocrConfidenceScore',
-      size: 100,
+      size: 170,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.OcrConfidenceScore') ??
         'OcrConfidenceScore',
@@ -296,8 +284,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'ocrData',
       id: 'ocrData',
-      size: 200,
-      minSize: 120,
+      size: 140,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.OcrData') ?? 'OcrData',
       sortable: true,
@@ -309,7 +296,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'sentForProcessingAt',
       id: 'sentForProcessingAt',
-      size: 165,
+      size: 260,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.SentForProcessingAt') ??
         'SentForProcessingAt',
@@ -321,7 +308,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'processedAt',
       id: 'processedAt',
-      size: 165,
+      size: 210,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.ProcessedAt') ??
         'ProcessedAt',
@@ -333,7 +320,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'linkedAt',
       id: 'linkedAt',
-      size: 165,
+      size: 190,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.LinkedAt') ?? 'LinkedAt',
       sortable: true,
@@ -344,8 +331,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'errorCode',
       id: 'errorCode',
-      size: 200,
-      minSize: 120,
+      size: 150,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.ErrorCode') ?? 'ErrorCode',
       sortable: true,
@@ -358,7 +344,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       accessorKey: 'errorMessage',
       id: 'errorMessage',
       size: 300,
-      minSize: 160,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.ErrorMessage') ??
         'ErrorMessage',
@@ -371,7 +356,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'retryCount',
       id: 'retryCount',
-      size: 100,
+      size: 120,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.RetryCount') ??
         'RetryCount',
@@ -383,7 +368,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'lastRetryAt',
       id: 'lastRetryAt',
-      size: 165,
+      size: 150,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.LastRetryAt') ??
         'LastRetryAt',
@@ -396,7 +381,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       accessorKey: 'notes',
       id: 'notes',
       size: 300,
-      minSize: 160,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.Notes') ?? 'Notes',
       sortable: true,
@@ -409,7 +393,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       accessorKey: 'supplierNotes',
       id: 'supplierNotes',
       size: 300,
-      minSize: 160,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.SupplierNotes') ??
         'SupplierNotes',
@@ -423,7 +406,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       accessorKey: 'rejectionNotes',
       id: 'rejectionNotes',
       size: 300,
-      minSize: 160,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.RejectionNotes') ??
         'RejectionNotes',
@@ -436,7 +418,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'isArchived',
       id: 'isArchived',
-      size: 100,
+      size: 110,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.IsArchived') ??
         'IsArchived',
