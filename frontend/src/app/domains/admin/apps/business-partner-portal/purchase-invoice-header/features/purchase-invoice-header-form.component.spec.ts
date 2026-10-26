@@ -353,10 +353,10 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
         lineGroups: [LINE_GROUP],
       });
       await settle(fixture);
-      (fixture.nativeElement.querySelector('[data-testid="line-menu"]') as HTMLElement).click();
-      await settle(fixture);
       (
-        document.body.querySelector('[data-testid="line-menu-custom-fields"]') as HTMLElement
+        fixture.nativeElement.querySelector(
+          '[data-testid="line-custom-fields-toggle"]',
+        ) as HTMLElement
       ).click();
       await settle(fixture);
 

@@ -133,11 +133,6 @@ const type = async (fixture: ComponentFixture<unknown>, input: HTMLInputElement,
   await settle(fixture);
 };
 
-const openMenu = async (fixture: ComponentFixture<unknown>, index: number) => {
-  all(fixture, 'line-menu')[index].click();
-  await settle(fixture);
-};
-
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -191,12 +186,14 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(events.added).toBe(1);
     });
 
-    it('asks to delete the line of the menu that was used', async () => {
+    it('asks to delete the line whose trash button was used, with no menu in between', async () => {
       const { fixture, events } = setup();
       await settle(fixture);
 
-      await openMenu(fixture, 1);
-      body('line-menu-delete')[0].click();
+      expect(all(fixture, 'line-delete')[1].getAttribute('aria-label')).toBe(
+        scopeEn['purchase-invoice-header'].DeleteLine,
+      );
+      all(fixture, 'line-delete')[1].click();
 
       expect(events.removed).toEqual(['pos-2']);
     });
@@ -326,40 +323,135 @@ describe('PurchaseInvoiceLinesGrid', () => {
   });
 
   describe('custom fields of a line', () => {
+    const MIXED_GROUPS: CustomFieldCaptureGroup[] = [
+      {
+        groupId: 'g-1',
+        rowId: 1,
+        label: 'Costs',
+        definitions: [
+          { definitionId: 'd-text', rowId: 1, type: 'text', label: 'Text', required: false },
+          { definitionId: 'd-num', rowId: 2, type: 'number', label: 'Number', required: false },
+          { definitionId: 'd-bool', rowId: 3, type: 'boolean', label: 'Flag', required: false },
+          {
+            definitionId: 'd-multi',
+            rowId: 4,
+            type: 'multiselect',
+            label: 'Multi',
+            required: false,
+          },
+        ],
+      },
+    ];
+    const toggle = (fixture: ComponentFixture<unknown>, index: number) =>
+      all(fixture, 'line-custom-fields-toggle')[index];
+
     it('opens and closes a panel under the row, with the capture form of the line definitions', async () => {
       const { fixture } = setup({ groups: LINE_GROUPS });
       await settle(fixture);
       expect(all(fixture, 'line-custom-fields')).toHaveLength(0);
+      expect(toggle(fixture, 0).getAttribute('aria-expanded')).toBe('false');
 
-      await openMenu(fixture, 0);
-      body('line-menu-custom-fields')[0].click();
+      toggle(fixture, 0).click();
       await settle(fixture);
 
       const panels = all(fixture, 'line-custom-fields');
       expect(panels).toHaveLength(1);
       expect(panels[0].textContent).toContain('Cost center');
       expect(panels[0].querySelector<HTMLInputElement>('input')?.value).toBe('CC-1');
+      expect(toggle(fixture, 0).getAttribute('aria-expanded')).toBe('true');
+      expect(toggle(fixture, 1).getAttribute('aria-expanded')).toBe('false');
 
-      await openMenu(fixture, 0);
-      body('line-menu-custom-fields')[0].click();
+      toggle(fixture, 0).click();
       await settle(fixture);
 
       expect(all(fixture, 'line-custom-fields')).toHaveLength(0);
     });
 
-    it('offers no custom-field entry when the line has no definitions', async () => {
+    it('has no custom-fields column nor toggle when the line has no definitions', async () => {
       const { fixture } = setup({ groups: [] });
       await settle(fixture);
 
-      await openMenu(fixture, 0);
+      expect(all(fixture, 'line-custom-fields-toggle')).toHaveLength(0);
+      expect(all(fixture, 'line-custom-fields-header')).toHaveLength(0);
+      expect(all(fixture, 'line-delete')).toHaveLength(2);
+    });
 
-      expect(body('line-menu-custom-fields')).toHaveLength(0);
-      expect(body('line-menu-delete')).toHaveLength(1);
+    it('counts the filled custom fields of each line in a badge, and shows none at zero', async () => {
+      const { fixture } = setup({
+        groups: MIXED_GROUPS,
+        positions: [
+          position({
+            id: 'a',
+            customFieldValues: { 'd-text': 'x', 'd-num': 0, 'd-bool': false, 'd-multi': ['o1'] },
+          }),
+          position({
+            id: 'b',
+            customFieldValues: { 'd-text': '   ', 'd-num': null, 'd-bool': true, 'd-multi': [] },
+          }),
+          position({ id: 'c', customFieldValues: { 'd-text': '', 'd-multi': [] } }),
+          position({ id: 'd', customFieldValues: { unknown: 'ignored', 'd-text': 'y' } }),
+        ],
+      });
+      await settle(fixture);
+
+      const badge = (index: number) =>
+        one(toggle(fixture, index), 'line-custom-fields-count')?.textContent?.trim() ?? null;
+      expect(badge(0)).toBe('4');
+      expect(badge(1)).toBe('1');
+      expect(badge(2)).toBeNull();
+      expect(badge(3)).toBe('1');
+    });
+
+    it('names the row toggle with the translated label, with the count when some field is filled', async () => {
+      const { fixture } = setup({
+        groups: MIXED_GROUPS,
+        positions: [
+          position({ id: 'a', customFieldValues: { 'd-text': 'x', 'd-num': 0 } }),
+          position({ id: 'b', customFieldValues: {} }),
+        ],
+      });
+      await settle(fixture);
+
+      expect(toggle(fixture, 0).getAttribute('aria-label')).toBe('Custom fields (2 filled)');
+      expect(toggle(fixture, 1).getAttribute('aria-label')).toBe('Custom fields');
+    });
+
+    it('shows an icon header with the translated name and a tooltip trigger instead of text', async () => {
+      const { fixture } = setup({ groups: LINE_GROUPS });
+      await settle(fixture);
+
+      const header = all(fixture, 'line-custom-fields-header')[0];
+      const trigger = header.querySelector('[data-testid="line-custom-fields-header-icon"]');
+      expect(trigger?.getAttribute('aria-label')).toBe('Custom fields');
+      expect(trigger?.querySelector('ng-icon')).not.toBeNull();
+      expect(header.textContent?.trim()).toBe('');
+    });
+
+    it('keeps the expanded row spanning every column, in both modes', async () => {
+      const edit = setup({ groups: LINE_GROUPS });
+      await settle(edit.fixture);
+      toggle(edit.fixture, 0).click();
+      await settle(edit.fixture);
+      const editColumns = edit.fixture.nativeElement.querySelectorAll('thead th').length;
+      expect(
+        all(edit.fixture, 'line-custom-fields')[0].querySelector('td')?.getAttribute('colspan'),
+      ).toBe(String(editColumns));
+      TestBed.resetTestingModule();
+
+      const view = setup({ mode: 'view', groups: LINE_GROUPS });
+      await settle(view.fixture);
+      toggle(view.fixture, 0).click();
+      await settle(view.fixture);
+      const viewColumns = view.fixture.nativeElement.querySelectorAll('thead th').length;
+      expect(
+        all(view.fixture, 'line-custom-fields')[0].querySelector('td')?.getAttribute('colspan'),
+      ).toBe(String(viewColumns));
+      expect(viewColumns).toBeLessThan(editColumns);
     });
   });
 
   describe('read-only mode', () => {
-    it('shows the same table as text: no inputs, no handle, no add button, no delete entry', async () => {
+    it('shows the same table as text: no inputs, no handle, no add button, no delete button', async () => {
       const { fixture } = setup({ mode: 'view', groups: LINE_GROUPS });
       await settle(fixture);
 
@@ -369,10 +461,8 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(first.querySelectorAll('input')).toHaveLength(0);
       expect(all(fixture, 'line-handle')).toHaveLength(0);
       expect(one(fixture.nativeElement, 'add-line')).toBeNull();
-
-      await openMenu(fixture, 0);
-      expect(body('line-menu-delete')).toHaveLength(0);
-      expect(body('line-menu-custom-fields')).toHaveLength(1);
+      expect(all(fixture, 'line-delete')).toHaveLength(0);
+      expect(all(fixture, 'line-custom-fields-toggle')).toHaveLength(2);
     });
 
     it('shows the taxes of a line as chips instead of a selector', async () => {
