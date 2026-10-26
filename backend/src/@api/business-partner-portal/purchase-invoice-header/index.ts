@@ -21,6 +21,7 @@ export { BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto } from './dto/busi
 export {
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderController,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdController,
+  BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderController,
   BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdController,
   BusinessPartnerPortalFindPurchaseInvoiceHeaderController,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderController,
@@ -54,6 +55,7 @@ export {
 // 4 - import controllers
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderController } from './controllers/business-partner-portal-create-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdController } from './controllers/business-partner-portal-delete-purchase-invoice-header-by-id.controller.js';
+import { BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-download-supplier-document-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdController } from './controllers/business-partner-portal-find-purchase-invoice-header-by-id.controller.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-find-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderController } from './controllers/business-partner-portal-force-duplicate-purchase-invoice-header.controller.js';
@@ -95,6 +97,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers = [
   BusinessPartnerPortalReprocessPurchaseInvoiceHeaderController,
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderController,
   BusinessPartnerPortalSavePurchaseInvoiceHeaderController,
+  BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderController,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers = [

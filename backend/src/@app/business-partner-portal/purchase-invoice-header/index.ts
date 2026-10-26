@@ -30,6 +30,7 @@ import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from './a
 // 4 - import handlers
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler } from './application/create/business-partner-portal-create-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler } from './application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.handler.js';
+import { BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHandler } from './application/download-supplier-document/business-partner-portal-download-supplier-document-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdHandler } from './application/find/business-partner-portal-find-purchase-invoice-header-by-id.handler.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler } from './application/find/business-partner-portal-find-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler } from './application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.js';
@@ -59,6 +60,7 @@ export {
 export {
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler,
+  BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdHandler,
   BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler,
@@ -86,6 +88,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderHandlers = [
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHandler,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderServices = [

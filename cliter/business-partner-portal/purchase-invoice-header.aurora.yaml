@@ -447,6 +447,12 @@ additionalApis:
   - path: business-partner-portal/purchase-invoice-header/save
     resolverType: mutation
     httpMethod: post
+  - path: business-partner-portal/purchase-invoice-header/download-supplier-document
+    resolverType: query
+    httpMethod: get
+    excludedLayers:
+      - graphql
+      - ui
 excludedOperations:
   - count
   - operation: create
