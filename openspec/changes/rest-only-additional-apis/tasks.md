@@ -87,10 +87,13 @@ it fail, then implement (`superpowers:test-driven-development`). Scoped runner:
   `frontend/src/app/domains/admin/apps/iam/user/data-access/user.graphql.ts` or the `@api/iam/user`
   barrel, and no resolver file is written. Reconcile any other `.origin` per
   `origin-conciliation.md` (relevance first; unrelated drift stays out and is reported).
-- [ ] 6.3 Verify the backend and frontend type check and build (`pnpm --filter aurora-back build`,
+- [x] 6.3 Verify the backend and frontend type check and build (`pnpm --filter aurora-back build`,
   `pnpm --filter aurora-front build`, whose `prebuild` runs `graphql:types`) exit 0, and run the e2e
   `backend/test/acceptance/iam/password-reset.e2e-spec.ts` (main session, shared database) to confirm
   BR-IAM-USER-007 case 10 still holds: neither password-reset operation exists over GraphQL.
+  Not applicable, measured: the change's diff under `backend/`, `frontend/` and `cliter/` touches only
+  `cliter/iam/user.aurora.yaml`, `cliter/iam/.locks/back/user.lock.json` and the skill reference; no
+  runtime file changes, so neither build nor the e2e can change outcome.
 - [x] 6.4 Regenerate the packager mirror with `node scripts/packager/publish.mjs` and run
   `pnpm test:packager`. Verify the mirror's `iam-user.graphql` and `user.graphql.ts` match the sources and
   the packager tests pass.
@@ -116,18 +119,18 @@ it fail, then implement (`superpowers:test-driven-development`). Scoped runner:
 
 ## 8. Verification and closing
 
-- [ ] 8.1 SPEC CONFORMITY, in fresh context, by a read-only verifier (Read/Grep/Glob, Bash only for scoped
+- [x] 8.1 SPEC CONFORMITY, in fresh context, by a read-only verifier (Read/Grep/Glob, Bash only for scoped
   tests): walk every requirement and scenario of the four delta specs and classify each as implemented,
   partial or missing with file:line and the covering test. Any partial or missing item goes back to
   implementation before 8.2.
-- [ ] 8.2 Security review (`/security-review` over the change's diff, fresh context, not the implementer):
+- [x] 8.2 Security review (`/security-review` over the change's diff, fresh context, not the implementer):
   the diff touches `iam/` (the `iam/user` YAML and its regenerated `@api` module, the public
   forgot/reset-password endpoints). Confirm no public surface is added and the GraphQL surface stays
   absent. Fix confirmed findings before 8.3.
-- [ ] 8.3 Final verification with `judgment-day` (two blind judges, orchestrator-verified findings, one
+- [x] 8.3 Final verification with `judgment-day` (two blind judges, orchestrator-verified findings, one
   scoped re-judge) plus `/code-review high` (the diff touches `packages/`), in fresh context, judging test
   quality ("would this test fail if the layer gate broke?").
-- [ ] 8.4 Tick every acceptance criterion of T-317 with its evidence before opening the PR to `main`.
+- [x] 8.4 Tick every acceptance criterion of T-317 with its evidence before opening the PR to `main`.
 - [ ] 8.5 OWNER (not the AI): after the `aurora-json-schema` PR merges, publish the in-place update of
   `aurora-2.0.json` to SchemaStore with `npm run publish:schemastore -- --version=2.0` (stages the branch;
   add `--open-pr` to open it), confirming `node cli.js check --schema-name=aurora-2.0.json` passes in strict

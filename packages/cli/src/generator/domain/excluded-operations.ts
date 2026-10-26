@@ -306,8 +306,8 @@ export function resolveAdditionalApiExcludedLayers(
 
 /**
  * True when the additional API is excluded from the layer; `api` asks for both
- * transports at once. Reads the declared value: the loader has already
- * validated it, so a malformed value cannot reach an emission site.
+ * transports at once. Resolves the declared value again, so a malformed value
+ * throws here too; this error carries no module name, only the loader's does.
  */
 export function isAdditionalApiExcludedFromLayer(api: AdditionalApiLayersSource, layer: ExcludedLayer): boolean {
   const excluded = resolveAdditionalApiExcludedLayers(api, '?');
