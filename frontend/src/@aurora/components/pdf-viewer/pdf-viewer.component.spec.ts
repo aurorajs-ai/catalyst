@@ -7,6 +7,7 @@
  * `pdf-viewer.engine.spec.ts`.
  */
 import '@angular/compiler';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PdfViewer } from './pdf-viewer.component';
@@ -372,6 +373,46 @@ describe('PdfViewer', () => {
         ...fixture.nativeElement.querySelectorAll('[data-testid="thumbnail"]'),
       ] as HTMLElement[];
       expect(thumbnails.map((t) => t.getAttribute('aria-current'))).toEqual([null, 'page', null]);
+    });
+  });
+
+  describe('toolbar', () => {
+    @Component({
+      imports: [PdfViewer],
+      template: `
+        <au-pdf-viewer src="https://files.test/a.pdf">
+          <a
+            data-testid="projected-action"
+            href="https://files.test/a.pdf"
+          >
+            Open
+          </a>
+        </au-pdf-viewer>
+      `,
+    })
+    class HostWithToolbarAction {}
+
+    it('places the content it is given at the end of the toolbar', async () => {
+      TestBed.configureTestingModule({
+        imports: [
+          HostWithToolbarAction,
+          TranslocoTestingModule.forRoot({
+            langs: { es: { PdfViewer: {} } },
+            translocoConfig: { defaultLang: 'es', availableLangs: ['es'] },
+            preloadLangs: true,
+          }),
+        ],
+        providers: [{ provide: PDF_VIEWER_ENGINE, useValue: makeEngine().engine }],
+      });
+      const fixture = TestBed.createComponent(HostWithToolbarAction);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const toolbar = fixture.nativeElement.querySelector('[data-testid="toolbar"]') as HTMLElement;
+      const action = toolbar.querySelector('[data-testid="projected-action"]');
+      expect(action).not.toBeNull();
+      expect(toolbar.lastElementChild?.contains(action)).toBe(true);
     });
   });
 });
