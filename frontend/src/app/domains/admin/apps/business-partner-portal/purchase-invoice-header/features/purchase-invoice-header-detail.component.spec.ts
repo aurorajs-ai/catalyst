@@ -246,6 +246,33 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
     expect(header.querySelector('p')?.textContent?.trim()).not.toBe('');
   });
 
+  it('shows the invoice number and its state as a tag at the height of the actions', async () => {
+    const { fixture } = setup(
+      invoice({
+        state: { name: 'In review', color: '#f59e0b', category: { code: 'REVIEW' } },
+      } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+    );
+    await settle(fixture);
+
+    const identity = el(fixture, 'invoice-identity')!;
+    expect(el(fixture, 'page-header')?.contains(identity)).toBe(true);
+    expect(el(fixture, 'invoice-number')?.textContent?.trim()).toBe('PINV-2026-0001');
+    const tag = el(fixture, 'invoice-state')!;
+    expect(tag.textContent?.trim()).toBe('In review');
+    expect(
+      (tag.querySelector('[data-testid="state-dot"]') as HTMLElement).style.backgroundColor,
+    ).toBe('rgb(245, 158, 11)');
+  });
+
+  it('keeps the invoice number and its state while editing', async () => {
+    const { fixture } = setup();
+    await settle(fixture);
+    await click(fixture, 'modify-button');
+
+    expect(el(fixture, 'invoice-number')?.textContent?.trim()).toBe('PINV-2026-0001');
+    expect(el(fixture, 'invoice-state')?.textContent?.trim()).toBe('In review');
+  });
+
   it('splits the screen with resizable panels: the document and the invoice', async () => {
     const { fixture } = setup();
     await settle(fixture);
