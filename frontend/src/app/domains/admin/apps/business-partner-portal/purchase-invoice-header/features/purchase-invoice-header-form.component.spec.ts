@@ -305,12 +305,41 @@ afterEach(() => {
 
 describe('PurchaseInvoiceHeaderFormComponent', () => {
   describe('read-only mode', () => {
+    it('explains the header, fiscal data, lines and breakdown cards with an info icon next to the title, not with a text under it', async () => {
+      const { fixture } = setup({ mode: 'view' });
+      await settle(fixture);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).not.toContain('Check what was read');
+      expect(text).not.toContain('Copied from the supplier');
+      expect(text).not.toContain('calculated from the lines');
+      for (const [testId, label] of [
+        ['header-help', 'Check what was read from the document and correct it if needed.'],
+        [
+          'fiscal-data-help',
+          'Copied from the supplier and the legal entity when they were assigned. They are not edited here.',
+        ],
+        ['lines-help', 'Description, taxes and amount of each line, as printed on the document.'],
+        [
+          'breakdown-help',
+          'The amounts and the total are calculated from the lines and the tax amounts.',
+        ],
+      ]) {
+        const help = el(fixture, testId)!;
+        expect(help.getAttribute('aria-label')).toBe(label);
+        expect(help.querySelector('ng-icon[name="lucideInfo"]')).not.toBeNull();
+        expect(help.parentElement?.querySelector('h3[hlmCardTitle]')).not.toBeNull();
+      }
+    });
+
     it('shows the header as text, with no field to type into', async () => {
       const { fixture } = setup({ mode: 'view' });
       await settle(fixture);
 
       const text = fixture.nativeElement.textContent as string;
-      expect(text).toContain('PINV-2026-0001');
+      // The invoice number lives in the page header, not in the form.
+      expect(text).not.toContain('PINV-2026-0001');
+      expect(el(fixture, 'invoice-number')).toBeNull();
       expect(text).toContain('SI-1');
       expect(text).toContain('ORIG-1');
       expect(text).toContain('first note');
@@ -344,6 +373,27 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(copy.textContent).toContain('B-COPY-111');
       expect(copy.textContent).toContain('Acme Sociedad Limitada');
       expect(copy.textContent).toContain('B-ACME-1');
+    });
+
+    it('shows the header custom fields under the card title with no group title, indented like the lines', async () => {
+      const { fixture } = setup({ mode: 'view', headerGroups: [HEADER_REQUIRED_GROUP] });
+      await settle(fixture);
+
+      const fields = el(fixture, 'header-custom-fields')!;
+      expect(fields.textContent).toContain('Reviewer note');
+      expect(fields.textContent).not.toContain('Review ');
+      expect(fields.querySelector('h3')).toBeNull();
+      expect(fields.classList).toContain('px-2');
+    });
+
+    it('shows the currency after the due date', async () => {
+      const { fixture } = setup({ mode: 'view' });
+      await settle(fixture);
+
+      const titles = Array.from(
+        fixture.nativeElement.querySelectorAll('[hlmFieldTitle]') as NodeListOf<HTMLElement>,
+      ).map((title) => title.textContent?.trim());
+      expect(titles.indexOf('Currency')).toBe(titles.indexOf('Due Date') + 1);
     });
 
     it('shows the custom fields of the header and of a line, but not editable', async () => {
