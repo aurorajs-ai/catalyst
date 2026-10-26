@@ -12,19 +12,57 @@ The solution is **not** to hand-write a controller/resolver/handler. It is to de
 in the module's `additionalApis` block, regenerate with `catalyst generate`, and refine the scaffold
 the CLI produces.
 
-## The three files the CLI scaffolds
+## The surface the CLI emits per layer
 
-For each `additionalApis` entry the CLI emits exactly three files. No DTO or GraphQL schema fragment
-is produced specifically for the custom endpoint — it reuses the module-wide types.
+For each `additionalApis` entry the CLI emits one artifact per layer, plus the barrel entries that
+register it. A layer is skipped only when the entry lists it in `excludedLayers` (see "A REST-only
+endpoint" below).
 
-| File                                                              | Purpose                          |
-| ----------------------------------------------------------------- | -------------------------------- |
-| `@api/<bc>/<mod>/controllers/<bc>-<verb>-<mod>.controller.ts`     | REST controller                  |
-| `@api/<bc>/<mod>/resolvers/<bc>-<verb>-<mod>.resolver.ts`         | GraphQL resolver                 |
-| `@app/<bc>/<mod>/application/<verb>/<bc>-<verb>-<mod>.handler.ts` | Application-layer handler (stub) |
+| Layer     | Artifact                                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `rest`    | `@api/<bc>/<mod>/controllers/<bc>-<verb>-<mod>.controller.ts`, imported, exported and registered in the `@api/<bc>/<mod>/index.ts` barrel |
+| `graphql` | `@api/<bc>/<mod>/resolvers/<bc>-<verb>-<mod>.resolver.ts` (barrel entries as above) and the query or mutation field in `@api/<bc>/<mod>/graphql/<bc>-<mod>.graphql` |
+| `app`     | `@app/<bc>/<mod>/application/<verb>/<bc>-<verb>-<mod>.handler.ts` (stub), exported by the `@app/<bc>/<mod>/index.ts` barrel          |
+| `ui`      | The GraphQL document of the entry in the frontend `<mod>.graphql.ts`, with its operation types                                       |
+
+No DTO class is emitted specifically for the custom endpoint: the controller reuses the
+module-wide types, and the SDL field reuses the module-wide input types.
 
 Template source lives at `packages/cli/src/templates/codegen/backend/additional-@api/` and
 `.../additional-@app/`.
+
+## A REST-only endpoint: `excludedLayers`
+
+Some endpoints must not exist over GraphQL: a public flow with no session, a file download. Declare
+that in the YAML instead of listing resolver files in `excludedFiles` and trimming the SDL and the
+frontend document by hand (a regeneration re-proposes every hand-trimmed hunk as an `.origin`):
+
+```yaml
+# cliter/iam/user.aurora.yaml
+additionalApis:
+  - path: iam/user/forgot-password
+    resolverType: mutation
+    httpMethod: post
+    excludedLayers: [graphql, ui]
+  - path: iam/user/reset-password
+    resolverType: mutation
+    httpMethod: post
+    excludedLayers: [graphql, ui]
+```
+
+`iam/user` `forgot-password` and `reset-password` are the live anchor: both are REST only
+(BR-IAM-USER-007, BR-IAM-USER-008). With `[graphql, ui]` the controller and the `@app` handler stay,
+and the resolver, its barrel entries, the SDL field and the frontend document are not generated.
+
+- Layers: `rest`, `graphql`, `app`, `ui`; `api` is shorthand for `rest` plus `graphql`.
+- Each layer is excluded only when listed. Excluding `graphql` does not exclude `ui`: list both, or
+  the frontend document points at an SDL field the backend no longer declares and `graphql:types`
+  fails. The generator never infers one layer from another and does not reject odd combinations
+  (for example `[app]` alone leaves the controller importing a missing handler); the type check
+  and the build surface them.
+- An invalid value (unknown layer, empty list, not a list) aborts the load, naming the module and
+  the entry.
+- `excludedFiles` keeps working on top: a listed file of a kept layer is still not written.
 
 ## The defaults the CLI chooses (which you will usually override)
 
@@ -112,7 +150,8 @@ additionalApis:
     httpMethod: post
 ```
 
-The CLI emits three files with the shape shown below.
+The CLI emits the resolver, controller and handler scaffolds shown below (the SDL field and the
+frontend document are omitted for brevity).
 
 ### Resolver scaffold
 
@@ -239,7 +278,7 @@ actually return:
 - **Boolean status** — keep as-is if the client only needs to know success/failure.
 - **Updated entity** — return `<Bc><Mod>` (singular). Change the resolver's return type, the
   controller's `@ApiCreatedResponse({ type: ... })`, and the handler's `Promise<...>`.
-- **Custom result shape** — define a return type (GraphQL + DTO) and update all three files.
+- **Custom result shape** — define a return type (GraphQL + DTO) and update every artifact of the entry.
 
 ### Phase 4 — Service injection
 
@@ -326,25 +365,25 @@ differ.
 
 ## Archetype-specific anti-patterns
 
-- **Hand-writing the three files instead of declaring in `additionalApis` + regenerating.** The CLI
+- **Hand-writing the controller, resolver and handler instead of declaring in `additionalApis` + regenerating.** The CLI
   produces the scaffolds with the right imports, decorators, and wiring. Starting from scratch
   misses those defaults.
 - **Leaving the TODO stubs in place in production.** A handler that returns `true` without
   implementing anything passes tests silently and masks the missing logic. If the action is declared
-  in YAML but not yet implemented, remove the resolver / controller wiring so the endpoint is not
-  exposed — or implement the stub properly.
+  in YAML but not yet implemented, exclude the layers that expose it (`excludedLayers`) so the
+  endpoint is not exposed — or implement the stub properly.
 - **Reusing the CRUD event topic.** If the custom action changes state, emit a verb-specific event
   (e.g., `iam.role.cloned`) rather than `iam.role.updated`. Listeners depend on the
   verb.
 - **Mixing business logic into the service.** Custom operations tempt the developer to fill the
   empty service with orchestration. The split stays the same: handler orchestrates; service
   persists.
-- **Forgetting to update all three files when changing the payload type.** The resolver, the
-  controller, and the handler must agree. Changing only the handler produces TS errors or, worse,
+- **Forgetting to update every file when changing the payload type.** The resolver, the
+  controller, and the handler must agree (and the SDL input type when the entry has a GraphQL layer). Changing only the handler produces TS errors or, worse,
   runtime unmarshalling errors.
 
 ## Reference back to Step 0
 
-If you arrived here and the three scaffold files do not exist yet, you skipped the regenerate step.
+If you arrived here and the scaffold files do not exist yet, you skipped the regenerate step.
 Return to Step 0 of `SKILL.md`: declare `additionalApis` in the YAML, run
 `catalyst generate back module --name=<bc>/<mod> --force`, then come back and refine the output.

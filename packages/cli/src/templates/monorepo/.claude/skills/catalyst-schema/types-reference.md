@@ -401,6 +401,32 @@ The `createBatch` REST controller imports a DTO that belongs to another operatio
 
 The guards that need an operation gone entirely still require its FULL exclusion, meaning every layer it has: `getRaw` on masked or tenant modules, `upsert` on tenant or `createOnly` modules, and the frontend operation-name collision check.
 
+## `additionalApis[].excludedLayers`: a REST-only endpoint
+
+An `additionalApis` entry is emitted in every layer unless it lists the layers to leave out. The key uses the SAME vocabulary and `api` shorthand as the layer-qualified `excludedOperations` entry (official grammar: `aurora-2.0`, one shared `layersDefinition`).
+
+```yaml
+additionalApis:
+  - path: iam/user/forgot-password
+    resolverType: mutation
+    httpMethod: post
+    excludedLayers: [graphql, ui]   # REST only
+```
+
+| Layer | Removes, for the additional API |
+| ----- | ------------------------------- |
+| `rest` | The REST controller, its `@api` barrel entry and module registration. |
+| `graphql` | The resolver, its `@api` barrel entry and registration, and its query or mutation field in the module SDL. |
+| `api` | Shorthand for `rest` plus `graphql`; together with either it resolves to the union. |
+| `app` | The `@app` handler and its `@app` barrel entries. |
+| `ui` | The GraphQL document of the entry in the frontend `<module>.graphql.ts`, and the entry in the operation-name collision guard. |
+
+An absent key means every layer, with byte-identical output. A non-list, an empty list or a layer name outside `api`, `rest`, `graphql`, `app`, `ui` aborts the load, naming the module and the entry `path`.
+
+### No inference
+
+A layer is excluded only when listed. `[graphql]` does not imply `ui`: the frontend document then points at an SDL field the backend no longer declares, and `graphql:types` fails at the consumer's build. `[app]` alone leaves the controller and resolver importing a missing handler. The generator warns about neither; the type check and the build do. `excludedFiles` keeps applying on top: a listed file of a kept layer is still not written. For a REST-only endpoint use `excludedLayers`, not resolver paths in `excludedFiles`.
+
 ## Widget key: `hint`
 
 `widget.hint` is an optional `{ text, example? }` object on any property the detail form renders. It
