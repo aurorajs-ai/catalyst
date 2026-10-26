@@ -235,6 +235,8 @@
     "CustomFieldsTitle": "Custom fields",
     "Reprocess": "Reprocess",
     "ReprocessSuccess": "Invoice sent to be reprocessed",
+    "ReprocessConfirmTitle": "Reprocess the invoice?",
+    "ReprocessConfirmDescription": "The extraction of invoice \"{{name}}\" will run again and can overwrite what was read before.",
     "AcceptDuplicate": "Accept duplicate",
     "AcceptDuplicateSuccess": "Duplicate accepted",
     "ReleaseHold": "Release hold",
