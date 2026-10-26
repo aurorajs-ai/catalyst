@@ -39,42 +39,42 @@ it fail, then implement (`superpowers:test-driven-development`). Scoped runner:
 
 ## 3. Backend emission
 
-- [ ] 3.1 RED: add a test file `test/codegen/backend/additional-api-excluded-layers.test.ts` rendering the
+- [x] 3.1 RED: add a test file `test/codegen/backend/additional-api-excluded-layers.test.ts` rendering the
   `@api` and `@app` module barrels and the module SDL for a module with additional APIs, covering the
   backend-module-generator scenarios: REST-only (`[graphql, ui]`), GraphQL-only (`[rest]`), `[app]`,
   emptied `type Mutation` block dropped, `excludedFiles` still gating a kept layer. Each assertion must
   fail if its layer gate is removed. Verify they fail.
-- [ ] 3.2 GREEN: give `getAdditionalApiQueries`, `getAdditionalApiMutations`, `hasAdditionalApiQueries`
+- [x] 3.2 GREEN: give `getAdditionalApiQueries`, `getAdditionalApiMutations`, `hasAdditionalApiQueries`
   and `hasAdditionalApiMutations` a mandatory `layer` parameter (design D3), expose
   `isAdditionalApiExcludedFromLayer` through the template filters, pass `'graphql'` from the SDL template
   (`emitsQuery`/`emitsMutation` and both `# additionalApis` blocks), and gate the controller, resolver and
   handler sites of `@api/__module_name__/index.ts.eta` and `@app/__module_name__/index.ts.eta` on the
   layer AND the existing `isAllowPath` (design D5, `eta-templating` whitespace rules). Verify 3.1 passes.
-- [ ] 3.3 RED: add a generator test asserting which additional-API files `generateAdditionalApiFiles`
+- [x] 3.3 RED: add a generator test asserting which additional-API files `generateAdditionalApiFiles`
   writes for `[graphql, ui]`, `[rest]` and `[app]`. Verify it fails.
-- [ ] 3.4 GREEN: extract the folder → layer rule of `layerOfPattern` into one helper and make the
+- [x] 3.4 GREEN: extract the folder → layer rule of `layerOfPattern` into one helper and make the
   write-time filter in `file-manager.ts` skip an additional-API file whose layer is excluded for
   `options.currentAdditionalApi` (design D4), logging it as `[EXCLUDED]` under `--verbose`. Verify 3.3
   passes and `excluded-operations` tests stay green.
 
 ## 4. Frontend emission and collision guard
 
-- [ ] 4.1 RED: in `test/codegen/frontend/graphql-fragment-emission.test.ts`, add failing tests for the
+- [x] 4.1 RED: in `test/codegen/frontend/graphql-fragment-emission.test.ts`, add failing tests for the
   frontend-graphql-documents scenarios: REST-only entry emits no document nor type import, only the
   `ui`-excluded entry disappears, `[graphql]` alone keeps the document. In
   `test/generator/handlers/front-handler-operation-name-collision.test.ts`, add: a `ui`-excluded entry
   deriving `IamCreateUser` does not fire the guard; a `[graphql]`-only one still aborts. Verify they fail.
-- [ ] 4.2 GREEN: pass `'ui'` from `__module_name__.graphql.ts.eta` (lines 27-28 and both additional-API
+- [x] 4.2 GREEN: pass `'ui'` from `__module_name__.graphql.ts.eta` (lines 27-28 and both additional-API
   blocks) and from the collision guard in `front.handler.ts`; update the guard's comment to name the third
   narrowing. Verify 4.1 passes.
 
 ## 5. Byte-identity and full suite
 
-- [ ] 5.1 Add a test pinning that a module whose `additionalApis` declare no `excludedLayers` renders
+- [x] 5.1 Add a test pinning that a module whose `additionalApis` declare no `excludedLayers` renders
   byte-identical backend barrels, SDL and frontend document to the pre-change output (stored
   expectation of an existing additional-API fixture). Verify it passes against the implementation and
   fails if a template gate introduces whitespace.
-- [ ] 5.2 Run `pnpm --dir packages/cli test` and `pnpm cli:build`. Verify both exit 0 with no failing test.
+- [x] 5.2 Run `pnpm --dir packages/cli test` and `pnpm cli:build`. Verify both exit 0 with no failing test.
 
 ## 6. Migration of `iam/user`
 
