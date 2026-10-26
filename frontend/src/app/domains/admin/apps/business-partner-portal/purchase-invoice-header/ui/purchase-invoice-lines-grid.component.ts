@@ -382,7 +382,7 @@ export interface UnmatchedTaxRemoval {
                           <span
                             data-testid="line-custom-fields-count"
                             aria-hidden="true"
-                            class="absolute -top-2 -right-2.5 h-4 min-w-4 justify-center px-1 text-[10px]"
+                            class="absolute -top-0.5 -right-1.5 h-4 min-w-4 justify-center px-1 text-[10px]"
                             hlmBadge
                           >
                             {{ filled }}
