@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:31'
-updated_date: '2026-10-22 22:43'
+updated_date: '2026-10-26 10:05'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -25,7 +25,6 @@ dependencies:
   - T-168
   - T-169
   - T-225
-  - T-256
   - T-160
   - T-311
   - T-314
@@ -109,5 +108,10 @@ created: 2026-10-22 22:11
 created: 2026-10-22 22:43
 ---
 2026-10-23: se añade la dependencia de T-314. Sin ella ninguna factura llega a READY_TO_SEND de forma segura, así que el criterio #4 (factura de prueba de punta a punta) no se puede cumplir.
+---
+
+created: 2026-10-26 10:05
+---
+2026-10-26: T-256 sale de las dependencias. Se archiva sin código porque el widget de facturas pendientes de revisión no entra en el alcance del PRD IAG7 (decisión del propietario).
 ---
 <!-- COMMENTS:END -->

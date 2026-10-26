@@ -4,7 +4,7 @@ title: Mostrar en el dashboard las facturas pendientes de revisión
 status: To Do
 assignee: []
 created_date: '2026-10-10 20:58'
-updated_date: '2026-10-10 20:59'
+updated_date: '2026-10-26 10:05'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,3 +52,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-26 10:05
+---
+2026-10-26: se archiva sin código por decisión del propietario. El widget del dashboard con las facturas pendientes de revisión no entra en el alcance del PRD IAG7. Se retira de las dependencias de T-170.
+---
+<!-- COMMENTS:END -->
