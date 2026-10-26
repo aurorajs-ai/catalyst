@@ -1,10 +1,10 @@
 ---
 id: T-317
 title: Declarar en el YAML las capas que excluye una additionalApi
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-26 11:13'
-updated_date: '2026-10-26 16:14'
+updated_date: '2026-10-26 16:37'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -85,3 +85,12 @@ Pendiente del dueño: tarea 8.5 (publicar en SchemaStore tras el merge de aurora
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #539
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-26 16:37
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
