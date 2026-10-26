@@ -270,18 +270,6 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'ocrData',
-      id: 'ocrData',
-      size: 140,
-      label: () =>
-        translator?.translate('business-partner-portal.supplier-document.OcrData') ?? 'OcrData',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'sentForProcessingAt',
       id: 'sentForProcessingAt',
       size: 260,
