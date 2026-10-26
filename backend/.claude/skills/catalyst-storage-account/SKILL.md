@@ -124,7 +124,7 @@ server-side read: it returns the bytes to the calling process (the OCR job reads
 with it). It has no generic HTTP route; a BC that must hand a private file to an authenticated
 client wraps it in its own `@Auth` endpoint, as `business-partner-portal/purchase-invoice-header`
 does with `GET .../download-supplier-document/:id`, which reads the file at request time and
-streams it. Any other client reaches private bytes only through a signed URL.
+returns it. Any other client reaches private bytes only through a signed URL.
 
 **Worked example — `business-partner-portal/supplier-document`:**
 

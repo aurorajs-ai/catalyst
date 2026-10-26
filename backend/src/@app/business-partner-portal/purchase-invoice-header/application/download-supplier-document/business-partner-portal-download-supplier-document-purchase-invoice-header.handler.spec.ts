@@ -1,3 +1,4 @@
+import { STORAGE_ACCOUNT_VISIBILITY } from '@bridges/storage-account/file-manager/index.js';
 import { NotFoundException } from '@nestjs/common';
 import { BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHandler } from './business-partner-portal-download-supplier-document-purchase-invoice-header.handler.js';
 
@@ -9,7 +10,7 @@ describe('BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHand
     mimetype: 'application/pdf',
     relativePathSegments: ['business-partner-portal', 'supplier-document'],
     containerName: 'documents',
-    visibility: 'PRIVATE',
+    visibility: STORAGE_ACCOUNT_VISIBILITY.PRIVATE,
     url: 'https://stale.example/signed?sig=old',
   };
   const findSupplierDocumentService = { main: vi.fn() };
@@ -45,15 +46,6 @@ describe('BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHand
       mimetype: 'application/pdf',
       originFilename: 'Invoice 2026.pdf',
     });
-  });
-
-  it('does not expose the stored url: the result carries only bytes and metadata', async () => {
-    findSupplierDocumentService.main.mockResolvedValue({ file });
-    fileManager.readFile.mockResolvedValue(Buffer.from('x'));
-
-    const result = await handler.main(INVOICE_ID);
-
-    expect(Object.keys(result).sort()).toEqual(['content', 'mimetype', 'originFilename']);
   });
 
   it('throws NotFoundException when no supplier document is linked to the id', async () => {

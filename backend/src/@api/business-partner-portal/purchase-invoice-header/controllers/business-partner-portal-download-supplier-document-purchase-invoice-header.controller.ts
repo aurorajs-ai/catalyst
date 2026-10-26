@@ -9,7 +9,7 @@
  *    file route of storage-account.
  */
 import { BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/index.js';
-import { businessPartnerPortalBuildAttachmentContentDisposition } from '@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-build-attachment-content-disposition.function.js';
+import { businessPartnerPortalBuildAttachmentContentDisposition } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import {
   Controller,
