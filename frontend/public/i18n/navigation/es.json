@@ -162,6 +162,7 @@
   "SapPullSources": "Fuentes de extracción SAP",
   "SapPullRecords": "Registros extraídos de SAP",
   "PartnerAddresses": "Direcciones de partners",
+  "Extraction": "Extracción",
   "ExtractionFields": "Diccionario de extracción",
   "ExtractionTemplateFields": "Plantilla de extracción",
   "LegalEntityExtractionFields": "Campos de extracción de la sociedad",

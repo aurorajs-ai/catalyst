@@ -452,8 +452,8 @@ export const permissions = [
   },
   /* #endregion businessPartnerPortal.legalEntityContact */
 
-  // #region AI customizations — permiso de la superficie de navegación hand-written:
-  // grupo "Maestros" del menú (no corresponde a ningún módulo del YAML).
+  // #region AI customizations — permisos de la superficie de navegación hand-written:
+  // grupos del menú que no corresponden a ningún módulo del YAML.
   /* #region businessPartnerPortal.master */
   {
     id: '0d21b7c3-76e3-4da4-add6-85eccad7ded9',
@@ -462,6 +462,15 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion businessPartnerPortal.master */
+  // Grupo "Extracción" del menú: diccionario y plantilla de extracción.
+  /* #region businessPartnerPortal.extraction */
+  {
+    id: '461b91a6-bba1-42f7-8107-5bb7747d4e76',
+    name: 'businessPartnerPortal.extraction.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.extraction */
   // #endregion AI customizations
 
   /* #region businessPartnerPortal.purchaseInvoicePositionTax */
