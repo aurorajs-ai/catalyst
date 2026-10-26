@@ -97,20 +97,20 @@ it fail, then implement (`superpowers:test-driven-development`). Scoped runner:
 
 ## 7. Documentation and skills
 
-- [ ] 7.1 Rewrite `backend/.claude/skills/catalyst-handler-composer/references/additional-apis-workflow.md`:
+- [x] 7.1 Rewrite `backend/.claude/skills/catalyst-handler-composer/references/additional-apis-workflow.md`:
   replace "exactly three files" and "No DTO or GraphQL schema fragment" with the real per-layer surface,
   and add a REST-only section anchored on `iam/user` `forgot-password`/`reset-password`. Copy it
   byte-identical to `packages/cli/src/templates/backend/application/.claude/skills/catalyst-handler-composer/references/additional-apis-workflow.md`.
   Verify with `diff` (no output) and that `grep -n "exactly three files"` returns nothing.
-- [ ] 7.2 Document `excludedLayers` in `.claude/skills/catalyst-schema/types-reference.md` next to
+- [x] 7.2 Document `excludedLayers` in `.claude/skills/catalyst-schema/types-reference.md` next to
   `excludedFiles`/`excludedOperations`: vocabulary, what each layer removes for an additional API, the
   no-inference rule. Verify by reading the section.
-- [ ] 7.3 Run the `catalyst-update-skill-registry` skill. Verify `REGISTRY.md` is regenerated with no drift.
+- [x] 7.3 Run the `catalyst-update-skill-registry` skill. Verify `REGISTRY.md` is regenerated with no drift.
 - [ ] 7.4 In `/Users/carlos/Projects/aurora/aurora-catalyst-docs`, on a branch from its `main`, add
   `excludedLayers` and a REST-only example to `src/content/docs/en/guides/backend/exclude-generated-apis.md`
   and its Spanish twin `src/content/docs/es/guides/backend/exclude-generated-apis.md`; open a PR. Verify the
   site builds (`pnpm build`).
-- [ ] 7.5 Regenerate the packager mirror again after the skill and registry edits
+- [x] 7.5 Regenerate the packager mirror again after the skill and registry edits
   (`node scripts/packager/publish.mjs`) and verify `git status --porcelain -- packages/cli/src/templates`
   shows only intended paths and `pnpm test:packager` passes.
 
