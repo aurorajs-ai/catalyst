@@ -85,7 +85,11 @@ interface LoadTicket {
   ],
   host: { class: 'block h-full min-h-0' },
   template: `
-    <div class="bg-background flex h-full min-h-0 flex-col overflow-hidden rounded-md border">
+    <div
+      class="bg-background flex h-full min-h-0 flex-col overflow-hidden"
+      [class.border]="!borderless()"
+      [class.rounded-md]="!borderless()"
+    >
       <div
         *transloco="let t"
         data-testid="toolbar"
@@ -250,6 +254,8 @@ export class PdfViewer {
   readonly src = input.required<string>();
   /** Hides the thumbnail column when the document has one page, leaving the page the whole width. */
   readonly hideSinglePageThumbnails = input(false, { transform: booleanAttribute });
+  /** Drops the viewer's own rounded border, for a host that already frames it. */
+  readonly borderless = input(false, { transform: booleanAttribute });
 
   // signals
   protected readonly status = signal<PdfViewerStatus>('loading');

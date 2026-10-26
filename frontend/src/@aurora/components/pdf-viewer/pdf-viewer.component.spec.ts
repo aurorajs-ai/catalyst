@@ -376,6 +376,27 @@ describe('PdfViewer', () => {
     });
   });
 
+  describe('frame', () => {
+    const frame = (fixture: ComponentFixture<PdfViewer>) =>
+      el(fixture, 'toolbar')!.parentElement as HTMLElement;
+
+    it('draws its own rounded border by default', async () => {
+      const { fixture } = await render();
+
+      expect(frame(fixture).classList).toContain('border');
+      expect(frame(fixture).classList).toContain('rounded-md');
+    });
+
+    it('drops its own border when borderless is set, so the container frames it', async () => {
+      const { fixture } = await render();
+      fixture.componentRef.setInput('borderless', true);
+      fixture.detectChanges();
+
+      expect(frame(fixture).classList).not.toContain('border');
+      expect(frame(fixture).classList).not.toContain('rounded-md');
+    });
+  });
+
   describe('toolbar', () => {
     @Component({
       imports: [PdfViewer],

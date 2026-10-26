@@ -22,10 +22,16 @@ const meta: Meta<PdfViewer> = {
       description:
         'Optional, default `false`. When `true`, a document with a single page shows no thumbnail column, so the page takes the whole width. A document with two or more pages always shows its thumbnails.',
     },
+    borderless: {
+      control: { type: 'boolean' },
+      description:
+        'Optional, default `false`. When `true`, the viewer draws no border and no rounded corners of its own, so a host that already frames it (a card, a panel) does not show a double frame.',
+    },
   },
   args: {
     src: SAMPLE_PDF,
     hideSinglePageThumbnails: false,
+    borderless: false,
   },
   parameters: {
     docs: {

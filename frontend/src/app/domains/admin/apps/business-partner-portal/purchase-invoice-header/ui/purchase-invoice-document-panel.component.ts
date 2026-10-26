@@ -59,6 +59,7 @@ import { type SupplierDocumentKind } from '../features/purchase-invoice-header-s
                 <au-pdf-viewer
                   class="block h-full"
                   [src]="url"
+                  borderless
                   hideSinglePageThumbnails
                 >
                   <a
