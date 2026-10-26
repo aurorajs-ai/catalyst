@@ -18,7 +18,7 @@ it fail, then implement (`superpowers:test-driven-development`). Scoped runner:
   `# yaml-language-server: $schema=../../schemas/json/aurora-2.0.json` pragma. Verify with a scratch Ajv
   script (draft-07, `strict: true`) that every `test/aurora-2.0/*` fixture passes — including the
   existing `valid-excluded-operation-layers.aurora.yaml` — and every new negative fixture fails.
-- [ ] 1.4 Commit (conventional commit) and open the PR to that repo's `main`. Verify the PR URL.
+- [x] 1.4 Commit (conventional commit) and open the PR to that repo's `main`. Verify the PR URL.
 
 ## 2. Layer resolver and load-time validation (`packages/cli`)
 
