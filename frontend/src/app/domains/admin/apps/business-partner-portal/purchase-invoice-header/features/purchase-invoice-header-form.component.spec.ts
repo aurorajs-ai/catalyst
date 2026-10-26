@@ -332,7 +332,9 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       await settle(fixture);
 
       const text = fixture.nativeElement.textContent as string;
-      expect(text).toContain('PINV-2026-0001');
+      // The invoice number lives in the page header, not in the form.
+      expect(text).not.toContain('PINV-2026-0001');
+      expect(el(fixture, 'invoice-number')).toBeNull();
       expect(text).toContain('SI-1');
       expect(text).toContain('ORIG-1');
       expect(text).toContain('first note');
