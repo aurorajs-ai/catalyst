@@ -106,3 +106,45 @@ describe('PurchaseInvoiceHeaderTimeline author', () => {
     expect(username).toBeNull();
   });
 });
+
+describe('PurchaseInvoiceHeaderTimeline trace status', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        PurchaseInvoiceHeaderTimeline,
+        TranslocoTestingModule.forRoot({ langs: { en: {} } }),
+      ],
+    });
+  });
+
+  function traceEntry(status: string | null): PurchaseInvoiceTimelineEntry {
+    return {
+      kind: 'trace',
+      id: 'trace-1',
+      at: '2026-01-01T10:00:00.000Z',
+      isSystem: true,
+      author: null,
+      eventType: status ? 'RULE_ACTION' : 'SENT_TO_ERP',
+      ruleName: null,
+      actionTypeCode: null,
+      status,
+      parameters: [],
+      errorMessage: null,
+    };
+  }
+
+  function statusBadgeOf(status: string | null): Element | null {
+    const fixture = TestBed.createComponent(PurchaseInvoiceHeaderTimeline);
+    fixture.componentRef.setInput('entries', [traceEntry(status)]);
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).querySelector('au-status-badge');
+  }
+
+  it('renders the status badge when the event has a status', () => {
+    expect(statusBadgeOf('succeeded')).not.toBeNull();
+  });
+
+  it('renders no status badge when the event has no status', () => {
+    expect(statusBadgeOf(null)).toBeNull();
+  });
+});
