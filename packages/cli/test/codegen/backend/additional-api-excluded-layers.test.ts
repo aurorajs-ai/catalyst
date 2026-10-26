@@ -141,11 +141,15 @@ describe('backend codegen — additionalApis excludedLayers', () => {
     it('renders the same barrel and SDL as [rest, graphql]', () => {
       const viaShorthand = schemaOf(apiOf(['api']));
       const viaExpanded = schemaOf(apiOf(['rest', 'graphql']));
+      const names = namesOf(apiOf(['api']));
+      const apiBarrel = render(API_BARREL, { schema: viaShorthand });
+      const sdl = render(SDL, { schema: viaShorthand, ...ENUMS });
 
-      expect(render(API_BARREL, { schema: viaShorthand })).to.equal(render(API_BARREL, { schema: viaExpanded }));
-      expect(render(SDL, { schema: viaShorthand, ...ENUMS })).to.equal(
-        render(SDL, { schema: viaExpanded, ...ENUMS }),
-      );
+      expect(apiBarrel).to.not.contain(names.controller);
+      expect(apiBarrel).to.not.contain(names.resolver);
+      expect(sdl).to.not.contain(`${names.field}(`);
+      expect(apiBarrel).to.equal(render(API_BARREL, { schema: viaExpanded }));
+      expect(sdl).to.equal(render(SDL, { schema: viaExpanded, ...ENUMS }));
     });
   });
 

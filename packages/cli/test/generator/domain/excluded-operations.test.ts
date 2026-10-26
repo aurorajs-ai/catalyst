@@ -22,15 +22,15 @@ const additionalApiOf = (excludedLayers?: unknown) => ({
   ...(excludedLayers === undefined ? {} : { excludedLayers }),
 });
 
-  function errorOf(declared: unknown): string {
-    try {
-      resolveAdditionalApiExcludedLayers(additionalApiOf(declared), MODULE);
-    } catch (error) {
-      return (error as Error).message;
-    }
-
-    return 'no error';
+function errorOf(declared: unknown): string {
+  try {
+    resolveAdditionalApiExcludedLayers(additionalApiOf(declared), MODULE);
+  } catch (error) {
+    return (error as Error).message;
   }
+
+  return 'no error';
+}
 
 describe('excluded-operations: rest and graphql layers (retire-unconsumed-auth-api)', () => {
   describe('resolveExcludedOperations', () => {
