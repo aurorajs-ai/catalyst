@@ -375,6 +375,17 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(copy.textContent).toContain('B-ACME-1');
     });
 
+    it('shows the header custom fields under the card title with no group title, indented like the lines', async () => {
+      const { fixture } = setup({ mode: 'view', headerGroups: [HEADER_REQUIRED_GROUP] });
+      await settle(fixture);
+
+      const fields = el(fixture, 'header-custom-fields')!;
+      expect(fields.textContent).toContain('Reviewer note');
+      expect(fields.textContent).not.toContain('Review ');
+      expect(fields.querySelector('h3')).toBeNull();
+      expect(fields.classList).toContain('px-2');
+    });
+
     it('shows the custom fields of the header and of a line, but not editable', async () => {
       const { fixture } = setup({
         mode: 'view',

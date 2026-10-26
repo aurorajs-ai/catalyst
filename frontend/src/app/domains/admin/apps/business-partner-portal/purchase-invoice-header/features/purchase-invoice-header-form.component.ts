@@ -572,16 +572,23 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
         </section>
 
         @if (headerGroups().length > 0) {
-          <section hlmCard>
+          <section
+            class="gap-4"
+            hlmCard
+          >
             <div hlmCardHeader>
               <h3 hlmCardTitle>
                 {{ t('business-partner-portal.purchase-invoice-header.CustomFieldsTitle') }}
               </h3>
             </div>
             <div hlmCardContent>
+              <!-- px-2: the same indent the lines and breakdown tables give their cells. -->
               <au-custom-field-capture-form
+                data-testid="header-custom-fields"
+                class="px-2"
                 [fields]="signalForm.customFieldValues"
                 [groups]="headerGroups()"
+                [showGroupHeader]="false"
               />
             </div>
           </section>
