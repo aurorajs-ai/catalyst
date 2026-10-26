@@ -5,16 +5,22 @@
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
+import {
+  lucideMoreHorizontal,
+  lucidePencil,
+  lucideRefreshCw,
+  lucideTrash2,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
+import { flowActionsOf } from '../data-access/purchase-invoice-review.derive';
 
 @Component({
   selector: 'au-purchase-invoice-header-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
+  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideRefreshCw, lucideTrash2 })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -40,6 +46,21 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
               />
               {{ t('Edit') }}
             </button>
+            <!-- #region customizations -->
+            @if (canReprocess) {
+              <button
+                data-testid="reprocess-action"
+                hlmDropdownMenuItem
+                (click)="onReprocess()"
+              >
+                <ng-icon
+                  name="lucideRefreshCw"
+                  class="mr-2"
+                />
+                {{ t('business-partner-portal.purchase-invoice-header.Reprocess') }}
+              </button>
+            }
+            <!-- #endregion -->
             <button
               class="text-destructive"
               hlmDropdownMenuItem
@@ -67,6 +88,24 @@ export class PurchaseInvoiceHeaderListActionsCell {
     input.required<(purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader) => void>();
   readonly onRequestDelete =
     input.required<(purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader) => void>();
+  // #region customizations
+  readonly onRequestReprocess =
+    input.required<(purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader) => void>();
+
+  /**
+   * A getter, not a `computed()`: the flexRender context is a plain Proxy, so a computed would
+   * cache the first row when the table reuses the cell.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-042
+   */
+  protected get canReprocess(): boolean {
+    return flowActionsOf(this.context.row.original).includes('REPROCESS');
+  }
+
+  onReprocess() {
+    this.onRequestReprocess()(this.context.row.original);
+  }
+  // #endregion
 
   onEdit() {
     this.onRequestEdit()(this.context.row.original);

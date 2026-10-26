@@ -2,7 +2,15 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  runInInjectionContext,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -46,6 +54,7 @@ import {
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
+import { reprocessPurchaseInvoice } from '../data-access/purchase-invoice-review.fetcher';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../purchase-invoice-header.columns';
 import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-list-actions-cell.component';
 
@@ -145,6 +154,40 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- #region customizations -->
+      <!-- Reprocess confirmation dialog: keep it after the delete dialog, which viewChild(HlmAlertDialog) resolves to -->
+      <hlm-alert-dialog #reprocessDialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('business-partner-portal.purchase-invoice-header.ReprocessConfirmTitle') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{
+                t('business-partner-portal.purchase-invoice-header.ReprocessConfirmDescription', {
+                  name: purchaseInvoiceHeaderToReprocess()?.invoiceNumber,
+                })
+              }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmReprocess(); ctx.close()"
+            >
+              {{ t('business-partner-portal.purchase-invoice-header.Reprocess') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+      <!-- #endregion -->
     </div>
   `,
 })
@@ -156,6 +199,10 @@ export default class PurchaseInvoiceHeaderListComponent {
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
+  // #region customizations
+  private readonly injector = inject(Injector);
+  private readonly reprocessDialog = viewChild('reprocessDialog', { read: HlmAlertDialog });
+  // #endregion
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
@@ -171,6 +218,10 @@ export default class PurchaseInvoiceHeaderListComponent {
     | undefined;
   readonly purchaseInvoiceHeaderToDelete =
     signal<BusinessPartnerPortalPurchaseInvoiceHeader | null>(null);
+  // #region customizations
+  protected readonly purchaseInvoiceHeaderToReprocess =
+    signal<BusinessPartnerPortalPurchaseInvoiceHeader | null>(null);
+  // #endregion
 
   // columns
   private readonly baseColumns = getPurchaseInvoiceHeaderStandaloneColumns({
@@ -292,6 +343,11 @@ export default class PurchaseInvoiceHeaderListComponent {
               onRequestDelete: (
                 purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader,
               ) => this.onDelete(purchaseInvoiceHeader),
+              // #region customizations
+              onRequestReprocess: (
+                purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader,
+              ) => this.onReprocess(purchaseInvoiceHeader),
+              // #endregion
             },
           }),
       },
@@ -359,4 +415,37 @@ export default class PurchaseInvoiceHeaderListComponent {
       this.purchaseInvoiceHeaderToDelete.set(null);
     }
   }
+
+  // #region customizations
+  onReprocess(purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader) {
+    this.purchaseInvoiceHeaderToReprocess.set(purchaseInvoiceHeader);
+    this.reprocessDialog()?.open();
+  }
+
+  async onConfirmReprocess() {
+    const purchaseInvoiceHeader = this.purchaseInvoiceHeaderToReprocess();
+    if (!purchaseInvoiceHeader) return;
+
+    try {
+      await lastValueFrom(
+        runInInjectionContext(this.injector, () =>
+          reprocessPurchaseInvoice(purchaseInvoiceHeader.id),
+        ),
+      );
+      toast.success(
+        this.transloco.translate(
+          'business-partner-portal.purchase-invoice-header.ReprocessSuccess',
+        ),
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      // A second invoice chosen while this one was in flight must keep its pending selection.
+      if (this.purchaseInvoiceHeaderToReprocess() === purchaseInvoiceHeader) {
+        this.purchaseInvoiceHeaderToReprocess.set(null);
+      }
+    }
+  }
+  // #endregion
 }
