@@ -159,31 +159,41 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           [supplierTin]="view().supplierTin"
         />
 
-        <section hlmCard>
+        <!-- The cards keep 20px from the title text to the first text of the content: 16px of gap
+             over a field, 6px over a table, whose header row adds 10px of its own. -->
+        <section
+          class="gap-4"
+          hlmCard
+        >
           <div hlmCardHeader>
-            <h3 hlmCardTitle>
-              {{
-                t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetails')
-              }}
-            </h3>
-            <p hlmCardDescription>
-              {{ t('business-partner-portal.purchase-invoice-header.ReviewHeaderDescription') }}
-            </p>
+            <div class="flex items-center gap-1">
+              <h3 hlmCardTitle>
+                {{
+                  t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetails')
+                }}
+              </h3>
+              <ng-template #headerHelp>
+                {{ t('business-partner-portal.purchase-invoice-header.ReviewHeaderDescription') }}
+              </ng-template>
+              <span
+                data-testid="header-help"
+                tabindex="0"
+                role="button"
+                class="text-muted-foreground inline-flex cursor-help"
+                [attr.aria-label]="
+                  t('business-partner-portal.purchase-invoice-header.ReviewHeaderDescription')
+                "
+                [hlmTooltip]="headerHelp"
+              >
+                <ng-icon
+                  name="lucideInfo"
+                  class="text-[length:--spacing(3.5)]"
+                />
+              </span>
+            </div>
           </div>
           <div hlmCardContent>
             <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
-              <hlm-field class="col-span-12 md:col-span-4">
-                <span hlmFieldTitle>
-                  {{ t('business-partner-portal.purchase-invoice-header.InvoiceNumber') }}
-                </span>
-                <p
-                  data-testid="invoice-number"
-                  class="text-sm"
-                >
-                  {{ initial()?.invoiceNumber }}
-                </p>
-              </hlm-field>
-
               <hlm-field class="col-span-12 md:col-span-4">
                 @if (isEditing()) {
                   <label hlmFieldLabel>
@@ -344,13 +354,6 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
               </hlm-field>
 
               <hlm-field class="col-span-12 md:col-span-4">
-                <span hlmFieldTitle>
-                  {{ t('business-partner-portal.purchase-invoice-header.CurrencyCode') }}
-                </span>
-                <p class="text-sm">{{ initial()?.currencyCode }}</p>
-              </hlm-field>
-
-              <hlm-field class="col-span-12 md:col-span-4">
                 @if (isEditing()) {
                   <label hlmFieldLabel>
                     {{ t('business-partner-portal.purchase-invoice-header.InvoiceDate') }}
@@ -401,6 +404,13 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
                 }
               </hlm-field>
 
+              <hlm-field class="col-span-12 md:col-span-4">
+                <span hlmFieldTitle>
+                  {{ t('business-partner-portal.purchase-invoice-header.CurrencyCode') }}
+                </span>
+                <p class="text-sm">{{ initial()?.currencyCode }}</p>
+              </hlm-field>
+
               <hlm-field class="col-span-12">
                 @if (isEditing()) {
                   <label hlmFieldLabel>
@@ -422,14 +432,34 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           </div>
         </section>
 
-        <section hlmCard>
+        <section
+          class="gap-4"
+          hlmCard
+        >
           <div hlmCardHeader>
-            <h3 hlmCardTitle>
-              {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopy') }}
-            </h3>
-            <p hlmCardDescription>
-              {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopyDescription') }}
-            </p>
+            <div class="flex items-center gap-1">
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopy') }}
+              </h3>
+              <ng-template #fiscalDataHelp>
+                {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopyDescription') }}
+              </ng-template>
+              <span
+                data-testid="fiscal-data-help"
+                tabindex="0"
+                role="button"
+                class="text-muted-foreground inline-flex cursor-help"
+                [attr.aria-label]="
+                  t('business-partner-portal.purchase-invoice-header.FiscalDataCopyDescription')
+                "
+                [hlmTooltip]="fiscalDataHelp"
+              >
+                <ng-icon
+                  name="lucideInfo"
+                  class="text-[length:--spacing(3.5)]"
+                />
+              </span>
+            </div>
           </div>
           <div
             data-testid="fiscal-copy"
@@ -454,7 +484,10 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           </div>
         </section>
 
-        <section hlmCard>
+        <section
+          class="gap-1.5"
+          hlmCard
+        >
           <div hlmCardHeader>
             <div class="flex items-center gap-1">
               <h3 hlmCardTitle>
@@ -497,14 +530,34 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           </div>
         </section>
 
-        <section hlmCard>
+        <section
+          class="gap-1.5"
+          hlmCard
+        >
           <div hlmCardHeader>
-            <h3 hlmCardTitle>
-              {{ t('business-partner-portal.purchase-invoice-header.BreakdownTitle') }}
-            </h3>
-            <p hlmCardDescription>
-              {{ t('business-partner-portal.purchase-invoice-header.BreakdownDescription') }}
-            </p>
+            <div class="flex items-center gap-1">
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.purchase-invoice-header.BreakdownTitle') }}
+              </h3>
+              <ng-template #breakdownHelp>
+                {{ t('business-partner-portal.purchase-invoice-header.BreakdownDescription') }}
+              </ng-template>
+              <span
+                data-testid="breakdown-help"
+                tabindex="0"
+                role="button"
+                class="text-muted-foreground inline-flex cursor-help"
+                [attr.aria-label]="
+                  t('business-partner-portal.purchase-invoice-header.BreakdownDescription')
+                "
+                [hlmTooltip]="breakdownHelp"
+              >
+                <ng-icon
+                  name="lucideInfo"
+                  class="text-[length:--spacing(3.5)]"
+                />
+              </span>
+            </div>
           </div>
           <div hlmCardContent>
             <au-purchase-invoice-breakdown
@@ -519,16 +572,23 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
         </section>
 
         @if (headerGroups().length > 0) {
-          <section hlmCard>
+          <section
+            class="gap-4"
+            hlmCard
+          >
             <div hlmCardHeader>
               <h3 hlmCardTitle>
                 {{ t('business-partner-portal.purchase-invoice-header.CustomFieldsTitle') }}
               </h3>
             </div>
             <div hlmCardContent>
+              <!-- px-2: the same indent the lines and breakdown tables give their cells. -->
               <au-custom-field-capture-form
+                data-testid="header-custom-fields"
+                class="px-2"
                 [fields]="signalForm.customFieldValues"
                 [groups]="headerGroups()"
+                [showGroupHeader]="false"
               />
             </div>
           </section>
