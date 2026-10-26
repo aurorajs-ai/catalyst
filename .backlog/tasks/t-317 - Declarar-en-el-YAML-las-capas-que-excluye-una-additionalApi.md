@@ -4,7 +4,7 @@ title: Declarar en el YAML las capas que excluye una additionalApi
 status: In Progress
 assignee: []
 created_date: '2026-10-26 11:13'
-updated_date: '2026-10-26 11:13'
+updated_date: '2026-10-26 16:14'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -17,6 +17,9 @@ references:
   - >-
     .backlog/tasks/t-280 -
     Servir-el-PDF-de-una-factura-enviada-a-la-app-de-BTP-de-IAG7.md
+  - 'https://github.com/avvale/aurora-catalyst/pull/539'
+  - 'https://github.com/avvale/aurora-json-schema/pull/15'
+  - 'https://github.com/avvale/aurora-catalyst-docs/pull/5'
 priority: high
 type: feature
 ordinal: 192001
@@ -42,18 +45,43 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 aurora-2.0.json define las capas como una definición reutilizable (array, minItems 1, uniqueItems, enum api|rest|graphql|app|ui); excludedOperations[].layers y additionalApis[].excludedLayers la referencian, con fixtures positivos y negativos
-- [ ] #2 El CLI omite el controlador, el resolver, el handler, sus entradas en los barrels, el campo del SDL y el documento GraphQL del frontend de cada capa declarada en excludedLayers, con tests
-- [ ] #3 La guarda de colisión de nombres de operación del frontend ignora las additionalApis que excluyen la capa ui, con tests
-- [ ] #4 Una capa desconocida en excludedLayers es un error de generación que nombra el módulo y la entrada, con tests
-- [ ] #5 iam/user declara forgot-password y reset-password con excludedLayers [graphql, ui] y sus resolvers salen de excludedFiles; una regeneración no propone ningún trozo de GraphQL para ellos
-- [ ] #6 additional-apis-workflow.md (y su copia del espejo) y types-reference.md documentan excludedLayers; la guía exclude-generated-apis de aurora-catalyst-docs también, en inglés y en español
+- [x] #1 aurora-2.0.json define las capas como una definición reutilizable (array, minItems 1, uniqueItems, enum api|rest|graphql|app|ui); excludedOperations[].layers y additionalApis[].excludedLayers la referencian, con fixtures positivos y negativos
+- [x] #2 El CLI omite el controlador, el resolver, el handler, sus entradas en los barrels, el campo del SDL y el documento GraphQL del frontend de cada capa declarada en excludedLayers, con tests
+- [x] #3 La guarda de colisión de nombres de operación del frontend ignora las additionalApis que excluyen la capa ui, con tests
+- [x] #4 Una capa desconocida en excludedLayers es un error de generación que nombra el módulo y la entrada, con tests
+- [x] #5 iam/user declara forgot-password y reset-password con excludedLayers [graphql, ui] y sus resolvers salen de excludedFiles; una regeneración no propone ningún trozo de GraphQL para ellos
+- [x] #6 additional-apis-workflow.md (y su copia del espejo) y types-reference.md documentan excludedLayers; la guía exclude-generated-apis de aurora-catalyst-docs también, en inglés y en español
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (PR #539, avvale/aurora-json-schema#15, avvale/aurora-catalyst-docs#5):
+- #1 aurora-2.0.json: layersDefinition referenciada desde excludedOperations[].layers y additionalApis[].excludedLayers; 1 fixture positivo y 3 negativos; Ajv estricto clasifica bien los 43 fixtures.
+- #2 Filtro por capa en file-manager.ts (escritura), barrels @api/@app, SDL y graphql.ts del frontend; tests additional-api-excluded-layers*.test.ts y graphql-fragment-emission.test.ts.
+- #3 front.handler.ts usa getAdditionalApi*(…, 'ui') en la guarda; front-handler-operation-name-collision.test.ts:202-222.
+- #4 resolveAdditionalApiExcludedLayers lanza el error con módulo y entrada; excluded-operations.test.ts y schema-loader.test.ts:1381-1399.
+- #5 cliter/iam/user.aurora.yaml declara [graphql, ui]; regeneración en sandbox sin resolver ni trozo GraphQL para forgot/reset-password (security-review y conformidad).
+- #6 additional-apis-workflow.md y su espejo idénticos; types-reference.md; guía exclude-generated-apis en/es en aurora-catalyst-docs#5.
+Verificación: cli:test 4971/0, test:packager 363/363, espejo sin diferencias; conformidad, /security-review, judgment-day (2 jueces + re-juicio) y /code-review high.
+Pendiente del dueño: tarea 8.5 (publicar en SchemaStore tras el merge de aurora-json-schema#15).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con cambio del contrato de generación en packages/cli
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** ninguna — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #539
+<!-- SECTION:NOTES:END -->
