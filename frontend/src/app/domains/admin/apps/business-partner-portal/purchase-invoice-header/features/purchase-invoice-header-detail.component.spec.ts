@@ -21,6 +21,7 @@ import { Apollo } from 'apollo-angular';
 import { of, Subject, throwError } from 'rxjs';
 import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
 import scopeEs from '../../../../../../../../public/i18n/business-partner-portal/es.json';
+import rootEn from '../../../../../../../../public/i18n/en.json';
 import {
   findByIdQuery,
   forceDuplicatePurchaseInvoiceHeaderMutation,
@@ -155,6 +156,7 @@ function setup(
       TranslocoTestingModule.forRoot({
         langs: {
           en: {
+            ...rootEn,
             'business-partner-portal': scopeEn,
             Saved: { M: 'Saved' },
             Successfully: 'successfully',
@@ -528,6 +530,56 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       expect(offered(fixture)).toEqual([]);
     });
 
+    const dialogButton = (label: string) =>
+      Array.from(
+        document.querySelectorAll<HTMLButtonElement>('hlm-alert-dialog-content button'),
+      ).find((node) => (node.textContent ?? '').trim() === label);
+
+    /** Reprocess asks first: this answers the confirmation. */
+    const confirmReprocess = async (fixture: ComponentFixture<unknown>) => {
+      dialogButton('Reprocess')!.click();
+      await settle(fixture);
+    };
+
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('asks for confirmation before reprocessing and runs nothing until it is confirmed', async () => {
+      const { fixture, apollo } = setup(inState('IN_REVIEW', ['DUPLICATED']));
+      await settle(fixture);
+
+      await click(fixture, 'reprocess-button');
+
+      const content = document.querySelector('hlm-alert-dialog-content');
+      expect(content?.textContent).toContain('PINV-2026-0001');
+      expect(apollo.mutate).not.toHaveBeenCalled();
+    });
+
+    it('runs nothing when the reprocess confirmation is cancelled', async () => {
+      const { fixture, apollo } = setup(inState('ERROR', ['TIMEOUT']));
+      await settle(fixture);
+      await click(fixture, 'reprocess-button');
+
+      dialogButton('Cancel')!.click();
+      await settle(fixture);
+
+      expect(apollo.mutate).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['accept-duplicate-button', 'IN_REVIEW', ['DUPLICATED']],
+      ['release-hold-button', 'BLOCKED', ['HELD']],
+    ])('%s runs without a confirmation', async (testId, code, issues) => {
+      const { fixture, apollo } = setup(inState(code as string, issues as string[]));
+      await settle(fixture);
+
+      await click(fixture, testId as string);
+
+      expect(document.querySelector('hlm-alert-dialog-content')).toBeNull();
+      expect(apollo.mutate).toHaveBeenCalledTimes(1);
+    });
+
     it('labels the buttons Reprocess, Accept duplicate and Release hold', async () => {
       const review = setup(inState('IN_REVIEW', ['DUPLICATED']));
       await settle(review.fixture);
@@ -578,6 +630,7 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
 
         el(fixture, testId as string)!.click();
         await settle(fixture);
+        if (testId === 'reprocess-button') await confirmReprocess(fixture);
 
         expect(apollo.mutate).toHaveBeenCalledTimes(1);
         const request = apollo.mutate.mock.calls[0][0] as unknown as {
@@ -621,6 +674,7 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       await settle(fixture);
 
       await click(fixture, 'reprocess-button');
+      await confirmReprocess(fixture);
       await vi.waitFor(() => expect(success).toHaveBeenCalledTimes(1));
       await settle(fixture);
 
@@ -635,6 +689,7 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       await settle(fixture);
 
       await click(fixture, 'reprocess-button');
+      await confirmReprocess(fixture);
 
       expect(apollo.mutate).toHaveBeenCalledTimes(1);
       expect(fixture.nativeElement.textContent).toContain('SI-LOADED');
