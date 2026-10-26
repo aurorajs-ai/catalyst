@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-26 09:15'
-updated_date: '2026-10-26 09:15'
+updated_date: '2026-10-26 09:29'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,11 +40,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La rejilla de líneas tiene una columna estrecha sin título que solo aparece cuando la línea tiene campos personalizados definidos
-- [ ] #2 Cada línea muestra un icono con un badge del número de sus campos personalizados con valor; con 0 no se muestra número
-- [ ] #3 Al pulsar el icono se despliegan y se pliegan los campos personalizados de esa línea, como hoy
-- [ ] #4 El menú «⋮» de las líneas desaparece; en edición, un botón con icono de papelera borra la línea
-- [ ] #5 El icono y la papelera tienen aria-label traducido en es.json y en.json
+- [x] #1 La rejilla de líneas tiene una columna estrecha sin título que solo aparece cuando la línea tiene campos personalizados definidos
+- [x] #2 Cada línea muestra un icono con un badge del número de sus campos personalizados con valor; con 0 no se muestra número
+- [x] #3 Al pulsar el icono se despliegan y se pliegan los campos personalizados de esa línea, como hoy
+- [x] #4 El menú «⋮» de las líneas desaparece; en edición, un botón con icono de papelera borra la línea
+- [x] #5 El icono y la papelera tienen aria-label traducido en es.json y en.json
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,3 +54,17 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios: purchase-invoice-lines-grid.component.ts (cabecera con icono y tooltip; toggle con badge y aria-expanded; botón line-delete en edición; columnCount) y su spec (conteo, despliegue, ausencia sin definiciones, etiquetas traducidas, colspan); es.json/en.json (LineCustomFields, LineCustomFieldsFilled, DeleteLine).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva con el dueño
+- **Resultado del intento 1:** PR abierta
+- **Rondas de corrección:** 1 — revisor: juez ciego + /code-review medium (regla de vacío duplicada, icono sin texto visible, tests tautológicos, JSDoc largo)
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: decisión (despliegue, menú, vía directa) y diseño (icono en cabecera)
+<!-- SECTION:NOTES:END -->
