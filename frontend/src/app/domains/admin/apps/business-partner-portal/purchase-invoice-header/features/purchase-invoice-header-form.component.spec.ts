@@ -305,14 +305,19 @@ afterEach(() => {
 
 describe('PurchaseInvoiceHeaderFormComponent', () => {
   describe('read-only mode', () => {
-    it('explains the header and the lines cards with an info icon next to the title, not with a text under it', async () => {
+    it('explains the header, fiscal data and lines cards with an info icon next to the title, not with a text under it', async () => {
       const { fixture } = setup({ mode: 'view' });
       await settle(fixture);
 
       const text = fixture.nativeElement.textContent as string;
       expect(text).not.toContain('Check what was read');
+      expect(text).not.toContain('Copied from the supplier');
       for (const [testId, label] of [
         ['header-help', 'Check what was read from the document and correct it if needed.'],
+        [
+          'fiscal-data-help',
+          'Copied from the supplier and the legal entity when they were assigned. They are not edited here.',
+        ],
         ['lines-help', 'Description, taxes and amount of each line, as printed on the document.'],
       ]) {
         const help = el(fixture, testId)!;
