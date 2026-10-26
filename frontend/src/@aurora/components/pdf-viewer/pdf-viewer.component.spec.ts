@@ -7,6 +7,7 @@
  * `pdf-viewer.engine.spec.ts`.
  */
 import '@angular/compiler';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PdfViewer } from './pdf-viewer.component';
@@ -372,6 +373,67 @@ describe('PdfViewer', () => {
         ...fixture.nativeElement.querySelectorAll('[data-testid="thumbnail"]'),
       ] as HTMLElement[];
       expect(thumbnails.map((t) => t.getAttribute('aria-current'))).toEqual([null, 'page', null]);
+    });
+  });
+
+  describe('frame', () => {
+    const frame = (fixture: ComponentFixture<PdfViewer>) =>
+      el(fixture, 'toolbar')!.parentElement as HTMLElement;
+
+    it('draws its own rounded border by default', async () => {
+      const { fixture } = await render();
+
+      expect(frame(fixture).classList).toContain('border');
+      expect(frame(fixture).classList).toContain('rounded-md');
+    });
+
+    it('drops its own border when borderless is set, so the container frames it', async () => {
+      const { fixture } = await render();
+      fixture.componentRef.setInput('borderless', true);
+      fixture.detectChanges();
+
+      expect(frame(fixture).classList).not.toContain('border');
+      expect(frame(fixture).classList).not.toContain('rounded-md');
+    });
+  });
+
+  describe('toolbar', () => {
+    @Component({
+      imports: [PdfViewer],
+      template: `
+        <au-pdf-viewer src="https://files.test/a.pdf">
+          <a
+            data-testid="projected-action"
+            href="https://files.test/a.pdf"
+          >
+            Open
+          </a>
+        </au-pdf-viewer>
+      `,
+    })
+    class HostWithToolbarAction {}
+
+    it('places the content it is given at the end of the toolbar', async () => {
+      TestBed.configureTestingModule({
+        imports: [
+          HostWithToolbarAction,
+          TranslocoTestingModule.forRoot({
+            langs: { es: { PdfViewer: {} } },
+            translocoConfig: { defaultLang: 'es', availableLangs: ['es'] },
+            preloadLangs: true,
+          }),
+        ],
+        providers: [{ provide: PDF_VIEWER_ENGINE, useValue: makeEngine().engine }],
+      });
+      const fixture = TestBed.createComponent(HostWithToolbarAction);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const toolbar = fixture.nativeElement.querySelector('[data-testid="toolbar"]') as HTMLElement;
+      const action = toolbar.querySelector('[data-testid="projected-action"]');
+      expect(action).not.toBeNull();
+      expect(toolbar.lastElementChild?.contains(action)).toBe(true);
     });
   });
 });

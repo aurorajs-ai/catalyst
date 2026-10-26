@@ -54,6 +54,9 @@ interface LoadTicket {
  * the new file's fingerprint with the one on screen: the same file behind a renewed URL keeps the
  * reader's page and zoom, a different file opens on page 1 fitted to the width.
  *
+ * Content projected into the component goes at the right end of the toolbar, for actions that
+ * belong to the host (for example, open the file in a new tab).
+ *
  * pdf.js is loaded lazily the first time the component is created (see `PDF_VIEWER_ENGINE`).
  * The host must be given a height: the viewer fills it and scrolls inside.
  */
@@ -82,9 +85,14 @@ interface LoadTicket {
   ],
   host: { class: 'block h-full min-h-0' },
   template: `
-    <div class="bg-background flex h-full min-h-0 flex-col overflow-hidden rounded-md border">
+    <div
+      class="bg-background flex h-full min-h-0 flex-col overflow-hidden"
+      [class.border]="!borderless()"
+      [class.rounded-md]="!borderless()"
+    >
       <div
         *transloco="let t"
+        data-testid="toolbar"
         class="flex flex-wrap items-center gap-2 border-b p-2"
       >
         <div hlmButtonGroup>
@@ -156,6 +164,9 @@ interface LoadTicket {
           >
             <ng-icon name="lucideZoomIn" />
           </button>
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <ng-content />
         </div>
       </div>
 
@@ -243,6 +254,8 @@ export class PdfViewer {
   readonly src = input.required<string>();
   /** Hides the thumbnail column when the document has one page, leaving the page the whole width. */
   readonly hideSinglePageThumbnails = input(false, { transform: booleanAttribute });
+  /** Drops the viewer's own rounded border, for a host that already frames it. */
+  readonly borderless = input(false, { transform: booleanAttribute });
 
   // signals
   protected readonly status = signal<PdfViewerStatus>('loading');
