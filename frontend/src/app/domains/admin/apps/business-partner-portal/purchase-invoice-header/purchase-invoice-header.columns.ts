@@ -30,8 +30,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'invoiceNumber',
       id: 'invoiceNumber',
-      size: 200,
-      minSize: 120,
+      size: 160,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.InvoiceNumber') ??
         'InvoiceNumber',
@@ -44,8 +43,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierInvoiceNumber',
       id: 'supplierInvoiceNumber',
-      size: 200,
-      minSize: 120,
+      size: 250,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.SupplierInvoiceNumber',
@@ -59,8 +57,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'originalSupplierInvoiceNumber',
       id: 'originalSupplierInvoiceNumber',
-      size: 200,
-      minSize: 120,
+      size: 230,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.OriginalSupplierInvoiceNumber',
@@ -74,8 +71,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'externalId',
       id: 'externalId',
-      size: 200,
-      minSize: 120,
+      size: 160,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.ExternalId') ??
         'ExternalId',
@@ -88,8 +84,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.businessPartner?.tin ?? '',
       id: 'businessPartner.tin',
-      size: 220,
-      minSize: 140,
+      size: 140,
       relation: { association: 'businessPartner' },
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.BusinessPartner') ??
@@ -103,8 +98,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.legalEntity?.name ?? '',
       id: 'legalEntity.name',
-      size: 220,
-      minSize: 140,
+      size: 300,
       relation: { association: 'legalEntity' },
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.LegalEntity') ??
@@ -118,8 +112,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.fiscalPosition?.name ?? '',
       id: 'fiscalPosition.name',
-      size: 220,
-      minSize: 140,
+      size: 180,
       relation: { association: 'fiscalPosition' },
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.Position') ??
@@ -133,8 +126,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierLegalName',
       id: 'supplierLegalName',
-      size: 300,
-      minSize: 160,
+      size: 260,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.SupplierLegalName',
@@ -148,8 +140,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierTin',
       id: 'supplierTin',
-      size: 200,
-      minSize: 120,
+      size: 180,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.SupplierTin') ??
         'SupplierTin',
@@ -162,8 +153,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierAddressLine1',
       id: 'supplierAddressLine1',
-      size: 300,
-      minSize: 160,
+      size: 260,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.SupplierAddressLine1',
@@ -177,8 +167,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierAddressLine2',
       id: 'supplierAddressLine2',
-      size: 300,
-      minSize: 160,
+      size: 250,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.SupplierAddressLine2',
@@ -192,8 +181,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierCity',
       id: 'supplierCity',
-      size: 300,
-      minSize: 160,
+      size: 180,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.SupplierCity') ??
         'SupplierCity',
@@ -206,8 +194,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierPostalCode',
       id: 'supplierPostalCode',
-      size: 200,
-      minSize: 120,
+      size: 220,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.SupplierPostalCode',
@@ -221,8 +208,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierProvince',
       id: 'supplierProvince',
-      size: 300,
-      minSize: 160,
+      size: 190,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.SupplierProvince') ??
         'SupplierProvince',
@@ -235,8 +221,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'supplierCountryCode',
       id: 'supplierCountryCode',
-      size: 200,
-      minSize: 120,
+      size: 245,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.SupplierCountryCode',
@@ -250,8 +235,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'legalEntityLegalName',
       id: 'legalEntityLegalName',
-      size: 300,
-      minSize: 160,
+      size: 260,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.LegalEntityLegalName',
@@ -265,8 +249,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'legalEntityTin',
       id: 'legalEntityTin',
-      size: 200,
-      minSize: 120,
+      size: 180,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.LegalEntityTin') ??
         'LegalEntityTin',
@@ -279,7 +262,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'invoiceDate',
       id: 'invoiceDate',
-      size: 140,
+      size: 150,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.InvoiceDate') ??
         'InvoiceDate',
@@ -291,7 +274,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'registrationDate',
       id: 'registrationDate',
-      size: 140,
+      size: 150,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.RegistrationDate') ??
         'RegistrationDate',
@@ -303,7 +286,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'receivedDate',
       id: 'receivedDate',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.ReceivedDate') ??
         'ReceivedDate',
@@ -315,7 +298,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'dueDate',
       id: 'dueDate',
-      size: 140,
+      size: 180,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.DueDate') ??
         'DueDate',
@@ -327,8 +310,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.state?.name ?? '',
       id: 'state.name',
-      size: 220,
-      minSize: 140,
+      size: 180,
       relation: { association: 'state' },
       label: () =>
         translator?.translate(
@@ -353,8 +335,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.state?.category?.label ?? '',
       id: 'state.category.label',
-      size: 180,
-      minSize: 120,
+      size: 170,
       relation: { association: 'state', include: [{ association: 'category' }] },
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.StateCategory') ??
@@ -369,7 +350,6 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       accessorKey: 'issues',
       id: 'issues',
       size: 200,
-      minSize: 120,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.Issues') ?? 'Issues',
       sortable: true,
@@ -380,7 +360,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'subtotal',
       id: 'subtotal',
-      size: 100,
+      size: 120,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.Subtotal') ??
         'Subtotal',
@@ -392,7 +372,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'taxAmount',
       id: 'taxAmount',
-      size: 100,
+      size: 180,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.TaxAmount') ??
         'TaxAmount',
@@ -404,7 +384,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'discountAmount',
       id: 'discountAmount',
-      size: 100,
+      size: 180,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.DiscountAmount') ??
         'DiscountAmount',
@@ -416,7 +396,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'totalAmount',
       id: 'totalAmount',
-      size: 100,
+      size: 130,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.TotalAmount') ??
         'TotalAmount',
@@ -428,7 +408,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'paidAmount',
       id: 'paidAmount',
-      size: 100,
+      size: 140,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.PaidAmount') ??
         'PaidAmount',
@@ -440,8 +420,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'currencyCode',
       id: 'currencyCode',
-      size: 200,
-      minSize: 120,
+      size: 140,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.CurrencyCode') ??
         'CurrencyCode',
@@ -454,8 +433,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'paymentMethodLabel',
       id: 'paymentMethodLabel',
-      size: 300,
-      minSize: 160,
+      size: 270,
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.PaymentMethodLabel',
@@ -469,8 +447,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.paymentMethod?.name ?? '',
       id: 'paymentMethod.name',
-      size: 220,
-      minSize: 140,
+      size: 180,
       relation: { association: 'paymentMethod' },
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.PaymentMethod') ??
@@ -484,7 +461,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'paymentTermDays',
       id: 'paymentTermDays',
-      size: 100,
+      size: 170,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.PaymentTermDays') ??
         'PaymentTermDays',
@@ -497,7 +474,6 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       accessorKey: 'notes',
       id: 'notes',
       size: 300,
-      minSize: 160,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.Notes') ?? 'Notes',
       sortable: true,
@@ -510,7 +486,6 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       accessorKey: 'approvalNotes',
       id: 'approvalNotes',
       size: 300,
-      minSize: 160,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.ApprovalNotes') ??
         'ApprovalNotes',
@@ -523,8 +498,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.supplierDocument?.documentNumber ?? '',
       id: 'supplierDocument.documentNumber',
-      size: 220,
-      minSize: 140,
+      size: 160,
       relation: { association: 'supplierDocument' },
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.SupplierDocument') ??
