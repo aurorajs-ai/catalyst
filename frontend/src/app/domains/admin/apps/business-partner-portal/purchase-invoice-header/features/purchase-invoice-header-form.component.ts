@@ -159,7 +159,12 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           [supplierTin]="view().supplierTin"
         />
 
-        <section hlmCard>
+        <!-- The cards keep 20px from the title text to the first text of the content: 16px of gap
+             over a field, 6px over a table, whose header row adds 10px of its own. -->
+        <section
+          class="gap-4"
+          hlmCard
+        >
           <div hlmCardHeader>
             <div class="flex items-center gap-1">
               <h3 hlmCardTitle>
@@ -427,7 +432,10 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           </div>
         </section>
 
-        <section hlmCard>
+        <section
+          class="gap-4"
+          hlmCard
+        >
           <div hlmCardHeader>
             <div class="flex items-center gap-1">
               <h3 hlmCardTitle>
@@ -476,7 +484,10 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           </div>
         </section>
 
-        <section hlmCard>
+        <section
+          class="gap-1.5"
+          hlmCard
+        >
           <div hlmCardHeader>
             <div class="flex items-center gap-1">
               <h3 hlmCardTitle>
@@ -519,14 +530,34 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           </div>
         </section>
 
-        <section hlmCard>
+        <section
+          class="gap-1.5"
+          hlmCard
+        >
           <div hlmCardHeader>
-            <h3 hlmCardTitle>
-              {{ t('business-partner-portal.purchase-invoice-header.BreakdownTitle') }}
-            </h3>
-            <p hlmCardDescription>
-              {{ t('business-partner-portal.purchase-invoice-header.BreakdownDescription') }}
-            </p>
+            <div class="flex items-center gap-1">
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.purchase-invoice-header.BreakdownTitle') }}
+              </h3>
+              <ng-template #breakdownHelp>
+                {{ t('business-partner-portal.purchase-invoice-header.BreakdownDescription') }}
+              </ng-template>
+              <span
+                data-testid="breakdown-help"
+                tabindex="0"
+                role="button"
+                class="text-muted-foreground inline-flex cursor-help"
+                [attr.aria-label]="
+                  t('business-partner-portal.purchase-invoice-header.BreakdownDescription')
+                "
+                [hlmTooltip]="breakdownHelp"
+              >
+                <ng-icon
+                  name="lucideInfo"
+                  class="text-[length:--spacing(3.5)]"
+                />
+              </span>
+            </div>
           </div>
           <div hlmCardContent>
             <au-purchase-invoice-breakdown
