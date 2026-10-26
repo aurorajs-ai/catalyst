@@ -135,7 +135,7 @@ const FLOW_ACTION_VIEW: Record<
         <!-- Header -->
         <div
           data-testid="page-header"
-          class="mb-2 flex items-center justify-between gap-4"
+          class="mb-4.5 flex items-center justify-between gap-4"
         >
           <div>
             <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
@@ -149,7 +149,7 @@ const FLOW_ACTION_VIEW: Record<
             @if (invoice(); as current) {
               <div
                 data-testid="invoice-identity"
-                class="mt-1 flex min-w-0 items-center gap-2"
+                class="mt-3.5 flex min-w-0 items-center gap-2"
               >
                 <span
                   data-testid="invoice-number"
