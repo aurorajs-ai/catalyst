@@ -123,7 +123,7 @@ export interface UnmatchedTaxRemoval {
               @if (hasCustomFields()) {
                 <th
                   data-testid="line-custom-fields-header"
-                  class="w-10"
+                  class="w-10 text-center"
                   hlmTh
                 >
                   <ng-template #customFieldsHelp>
@@ -355,7 +355,7 @@ export interface UnmatchedTaxRemoval {
                   </td>
                   @if (hasCustomFields()) {
                     <td
-                      class="align-top"
+                      class="text-center align-top"
                       hlmTd
                     >
                       @let filled = filledCustomFields(position);
