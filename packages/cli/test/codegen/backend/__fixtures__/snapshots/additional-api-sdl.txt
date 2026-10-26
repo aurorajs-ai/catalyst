@@ -1,0 +1,123 @@
+# @aurora-catalyst-generated
+# @source cliter/iam/user.aurora.yaml
+
+type IamUser {
+  id: ID!
+  name: GraphQLString!
+}
+
+input IamCreateUserInput
+{
+  id: ID!
+  name: GraphQLString!
+}
+
+input IamUpdateUserByIdInput {
+  id: ID!
+  name: GraphQLString
+}
+
+input IamUpdateUsersInput {
+  id: ID
+  name: GraphQLString
+}
+type Query {
+  iamFindUser(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): IamUser
+
+  iamFindUserById(
+    id: ID
+    constraint: QueryStatementInput
+  ): IamUser
+
+  iamGetUsers(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamUser]!
+
+  iamGetRawUsers(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Any
+
+  iamPaginateUsers(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  iamCountUser(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Int
+
+  iamSumUser(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  iamMaxUser(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  iamMinUser(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+
+  # additionalApis
+  iamListMineUser(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamUser]!
+
+}
+
+type Mutation {
+  iamCreateUser(
+    payload: IamCreateUserInput!
+  ): IamUser
+
+  iamCreateUsers(
+    payload: [IamCreateUserInput]!
+  ): Boolean!
+
+  iamUpdateUserById(
+    payload: IamUpdateUserByIdInput!
+    constraint: QueryStatementInput
+  ): IamUser
+
+  iamUpdateUsers(
+    payload: IamUpdateUsersInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamUser]!
+
+  iamUpsertUser(
+    payload: IamUpdateUserByIdInput!
+  ): IamUser
+
+  iamDeleteUserById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): IamUser
+
+  iamDeleteUsers(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamUser]!
+
+
+  # additionalApis
+  iamForgotPasswordUser(
+    payload: IamUpdateUserByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+
+}

@@ -1,7 +1,7 @@
 /** Aurora YAML schema types — wire format for the Sheets sync. */
 
 import type { ReferentialAction } from '../../generator/domain/config.js';
-import type { ExcludedOperationEntry } from '../../generator/domain/excluded-operations.js';
+import type { ExcludedLayer, ExcludedOperationEntry } from '../../generator/domain/excluded-operations.js';
 
 export interface AuroraRelationship {
   aggregateName: string;
@@ -94,6 +94,7 @@ export interface AuroraFront {
 }
 
 export interface AuroraAdditionalApi {
+  excludedLayers?: ExcludedLayer[];
   httpMethod: string;
   path: string;
   resolverType: string;

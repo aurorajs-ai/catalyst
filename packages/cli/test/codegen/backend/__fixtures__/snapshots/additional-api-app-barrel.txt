@@ -1,0 +1,133 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/user.aurora.yaml
+*/
+// 1 - export domain
+export * from './domain/index.js';
+
+// 2 - export infrastructure
+export { iamUserTable } from './infrastructure/drizzle/iam-drizzle-user.schema.js';
+export { IamDrizzleUserRepository } from './infrastructure/drizzle/iam-drizzle-user.repository.js';
+
+// 3 - import services
+import { IamCreateUserService } from './application/create/iam-create-user.service.js';
+import { IamCreateUsersService } from './application/create/iam-create-users.service.js';
+import { IamPaginateUsersService } from './application/paginate/iam-paginate-users.service.js';
+import { IamGetUsersService } from './application/get/iam-get-users.service.js';
+import { IamFindUserService } from './application/find/iam-find-user.service.js';
+import { IamFindUserByIdService } from './application/find/iam-find-user-by-id.service.js';
+import { IamGetRawUsersService } from './application/get/iam-get-raw-users.service.js';
+import { IamCountUserService } from './application/count/iam-count-user.service.js';
+import { IamMaxUserService } from './application/max/iam-max-user.service.js';
+import { IamMinUserService } from './application/min/iam-min-user.service.js';
+import { IamSumUserService } from './application/sum/iam-sum-user.service.js';
+import { IamUpdateUserByIdService } from './application/update/iam-update-user-by-id.service.js';
+import { IamUpdateUsersService } from './application/update/iam-update-users.service.js';
+import { IamUpdateAndIncrementUsersService } from './application/update/iam-update-and-increment-users.service.js';
+import { IamUpsertUserService } from './application/upsert/iam-upsert-user.service.js';
+import { IamDeleteUserByIdService } from './application/delete/iam-delete-user-by-id.service.js';
+import { IamDeleteUsersService } from './application/delete/iam-delete-users.service.js';
+
+// 4 - import handlers
+import { IamCreateUserHandler } from './application/create/iam-create-user.handler.js';
+import { IamCreateUsersHandler } from './application/create/iam-create-users.handler.js';
+import { IamPaginateUsersHandler } from './application/paginate/iam-paginate-users.handler.js';
+import { IamGetUsersHandler } from './application/get/iam-get-users.handler.js';
+import { IamGetRawUsersHandler } from './application/get/iam-get-raw-users.handler.js';
+import { IamFindUserByIdHandler } from './application/find/iam-find-user-by-id.handler.js';
+import { IamFindUserHandler } from './application/find/iam-find-user.handler.js';
+import { IamCountUserHandler } from './application/count/iam-count-user.handler.js';
+import { IamMaxUserHandler } from './application/max/iam-max-user.handler.js';
+import { IamMinUserHandler } from './application/min/iam-min-user.handler.js';
+import { IamSumUserHandler } from './application/sum/iam-sum-user.handler.js';
+import { IamUpdateUserByIdHandler } from './application/update/iam-update-user-by-id.handler.js';
+import { IamUpdateUsersHandler } from './application/update/iam-update-users.handler.js';
+import { IamUpsertUserHandler } from './application/upsert/iam-upsert-user.handler.js';
+import { IamDeleteUserByIdHandler } from './application/delete/iam-delete-user-by-id.handler.js';
+import { IamDeleteUsersHandler } from './application/delete/iam-delete-users.handler.js';
+import { IamForgotPasswordUserHandler } from './application/forgot-password/iam-forgot-password-user.handler.js';
+import { IamListMineUserHandler } from './application/list-mine/iam-list-mine-user.handler.js';
+
+// 5 - export services
+export {
+    IamCreateUserService,
+      IamCreateUsersService,
+      IamPaginateUsersService,
+      IamGetUsersService,
+      IamFindUserService,
+      IamFindUserByIdService,
+      IamGetRawUsersService,
+      IamCountUserService,
+      IamMaxUserService,
+      IamMinUserService,
+      IamSumUserService,
+      IamUpdateUserByIdService,
+      IamUpdateUsersService,
+      IamUpdateAndIncrementUsersService,
+      IamUpsertUserService,
+      IamDeleteUserByIdService,
+      IamDeleteUsersService,
+  };
+
+// 6 - export handlers
+export {
+    IamCreateUserHandler,
+      IamCreateUsersHandler,
+      IamPaginateUsersHandler,
+      IamGetUsersHandler,
+      IamGetRawUsersHandler,
+      IamFindUserByIdHandler,
+      IamFindUserHandler,
+      IamCountUserHandler,
+      IamMaxUserHandler,
+      IamMinUserHandler,
+      IamSumUserHandler,
+      IamUpdateUserByIdHandler,
+      IamUpdateUsersHandler,
+      IamUpsertUserHandler,
+      IamDeleteUserByIdHandler,
+      IamDeleteUsersHandler,
+            IamForgotPasswordUserHandler,
+            IamListMineUserHandler,
+    };
+
+export const IamUserHandlers = [
+    IamCreateUserHandler,
+      IamCreateUsersHandler,
+      IamPaginateUsersHandler,
+      IamGetUsersHandler,
+      IamGetRawUsersHandler,
+      IamFindUserByIdHandler,
+      IamFindUserHandler,
+      IamCountUserHandler,
+      IamMaxUserHandler,
+      IamMinUserHandler,
+      IamSumUserHandler,
+      IamUpdateUserByIdHandler,
+      IamUpdateUsersHandler,
+      IamUpsertUserHandler,
+      IamDeleteUserByIdHandler,
+      IamDeleteUsersHandler,
+            IamForgotPasswordUserHandler,
+            IamListMineUserHandler,
+    ];
+
+export const IamUserServices = [
+    IamCreateUserService,
+      IamCreateUsersService,
+      IamPaginateUsersService,
+      IamGetUsersService,
+      IamFindUserService,
+      IamFindUserByIdService,
+      IamGetRawUsersService,
+      IamCountUserService,
+      IamMaxUserService,
+      IamMinUserService,
+      IamSumUserService,
+      IamUpdateUserByIdService,
+      IamUpdateUsersService,
+      IamUpdateAndIncrementUsersService,
+      IamUpsertUserService,
+      IamDeleteUserByIdService,
+      IamDeleteUsersService,
+  ];

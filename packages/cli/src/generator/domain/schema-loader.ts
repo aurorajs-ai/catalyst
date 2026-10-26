@@ -13,7 +13,11 @@ import {
   SCHEMA_DEFINITION_EXTENSION,
   VALID_PROPERTY_TYPES,
 } from './config.js';
-import { isExcludedFromEveryLayer, resolveExcludedOperations } from './excluded-operations.js';
+import {
+  isExcludedFromEveryLayer,
+  resolveAdditionalApiExcludedLayers,
+  resolveExcludedOperations,
+} from './excluded-operations.js';
 import { moduleNameFromModulePath } from './relations-builder.js';
 
 /**
@@ -734,6 +738,10 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     schema.excludedOperations,
     `${schema.boundedContextName}/${schema.moduleName}`,
   );
+
+  for (const additionalApi of withDefaults.additionalApis ?? []) {
+    resolveAdditionalApiExcludedLayers(additionalApi, `${schema.boundedContextName}/${schema.moduleName}`);
+  }
 
   return withDefaults;
 }

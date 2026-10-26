@@ -1351,6 +1351,64 @@ describe('schema-loader', () => {
     });
   });
 
+  describe('additionalApis excludedLayers (rest-only-additional-apis)', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-api-layers-${Date.now()}-${Math.random()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function write(excludedLayers: unknown): void {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          additionalApis: [
+            { excludedLayers, httpMethod: 'post', path: 'iam/user/forgot-password', resolverType: 'mutation' },
+          ],
+        }),
+        'utf8',
+      );
+    }
+
+    it('aborts the load on an unknown layer, naming module, entry and valid layers', () => {
+      write(['handler']);
+
+      expect(() => loadSchema('iam', 'user', tempDir))
+        .to.throw(/iam\/user/)
+        .and.satisfy((error: Error) => error.message.includes('iam/user/forgot-password'))
+        .and.satisfy((error: Error) => error.message.includes('api, rest, graphql, app, ui'));
+    });
+
+    it('aborts the load on an empty list', () => {
+      write([]);
+
+      expect(() => loadSchema('iam', 'user', tempDir)).to.throw(/forgot-password/);
+    });
+
+    it('aborts the load on a non-list value', () => {
+      write('graphql');
+
+      expect(() => loadSchema('iam', 'user', tempDir)).to.throw(/forgot-password/);
+    });
+
+    it('round-trips a valid declaration through load and save unchanged', () => {
+      write(['graphql', 'ui']);
+      saveSchema(loadSchema('iam', 'user', tempDir), tempDir);
+
+      const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'), 'utf8'));
+
+      expect(saved.additionalApis[0].excludedLayers).to.deep.equal(['graphql', 'ui']);
+    });
+  });
+
   describe('readOnly / createOnly property flags (add-create-only-property-semantics)', () => {
     let tempDir: string;
     let originalWarn: typeof console.warn;

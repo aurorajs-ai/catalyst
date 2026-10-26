@@ -168,9 +168,15 @@ additionalApis:
   - path: iam/user/forgot-password
     resolverType: mutation
     httpMethod: post
+    excludedLayers:
+      - graphql
+      - ui
   - path: iam/user/reset-password
     resolverType: mutation
     httpMethod: post
+    excludedLayers:
+      - graphql
+      - ui
 excludedOperations:
   - count
   - create
@@ -202,8 +208,6 @@ excludedOperations:
       - ui
   - upsert
 excludedFiles:
-  - src/@api/iam/user/resolvers/iam-forgot-password-user.resolver.ts
-  - src/@api/iam/user/resolvers/iam-reset-password-user.resolver.ts
   - src/@api/iam/user/controllers/iam-create-user.controller.ts
   - src/@api/iam/user/resolvers/iam-create-user.resolver.ts
   - src/@api/iam/user/controllers/iam-create-users.controller.ts

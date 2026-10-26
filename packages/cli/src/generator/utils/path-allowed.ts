@@ -183,15 +183,28 @@ export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
 };
 
 /**
- * The layer a pattern path belongs to, from its path segment: a REST controller
- * or DTO is `rest`, a resolver is `graphql`, anything under `@app` is `app`.
+ * The layer of a path, from its container and folder segments (`@app/...` is
+ * `app`; `@api/<bc>/<module>/controllers|dto` is `rest`, `.../resolvers` is
+ * `graphql`). The one folder → layer rule: the operation path table and the
+ * additional-API write gate both read it. A path outside those folders has none.
  */
-export function layerOfPattern(parts: string[]): ResolvedExcludedLayer {
-  if (parts[1] === '@app') return 'app';
+export function layerOfPathSegments(segments: string[]): ResolvedExcludedLayer | undefined {
+  if (segments.includes('@app')) return 'app';
 
-  const folder = parts[4];
+  const apiIndex = segments.indexOf('@api');
+  if (apiIndex === -1) return undefined;
+
+  const folder = segments[apiIndex + 3];
   if (folder === 'controllers' || folder === 'dto') return 'rest';
   if (folder === 'resolvers') return 'graphql';
+
+  return undefined;
+}
+
+/** The layer a pattern path of `OPERATIONS_PATTERN_PATHS` belongs to; every entry must have one. */
+export function layerOfPattern(parts: string[]): ResolvedExcludedLayer {
+  const layer = layerOfPathSegments(parts);
+  if (layer) return layer;
 
   throw new Error(`OPERATIONS_PATTERN_PATHS entry "${parts.join('/')}" has no layer: its @api folder must be controllers, dto or resolvers.`);
 }

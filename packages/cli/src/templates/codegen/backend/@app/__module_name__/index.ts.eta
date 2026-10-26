@@ -154,7 +154,7 @@ import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fm
 <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
 <% const _apiAction = it.additionalApi.getAdditionalApiPaths(additionalApi).pathAction; -%>
 <% const _apiFile = it.additionalApi.getAdditionalApiFileName(additionalApi); -%>
-<% if (it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
+<% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'app') && it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
 import { <%= it.additionalApi.getClassNameAdditionalApi(additionalApi) %>Handler } from './application/<%= _apiAction %>/<%= _apiFile %>.handler.js';
 <% } -%>
 <% } -%>
@@ -273,7 +273,7 @@ export {
   <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
   <% const _apiAction = it.additionalApi.getAdditionalApiPaths(additionalApi).pathAction; -%>
   <% const _apiFile = it.additionalApi.getAdditionalApiFileName(additionalApi); -%>
-  <% if (it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
+  <% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'app') && it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
   <%= it.additionalApi.getClassNameAdditionalApi(additionalApi) %>Handler,
   <% } -%>
   <% } -%>
@@ -331,7 +331,7 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
   <% const _apiAction = it.additionalApi.getAdditionalApiPaths(additionalApi).pathAction; -%>
   <% const _apiFile = it.additionalApi.getAdditionalApiFileName(additionalApi); -%>
-  <% if (it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
+  <% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'app') && it.filters.isAllowPath(it.schema, _apiAction, 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', _apiAction, `${_apiFile}.handler.ts`)) { -%>
   <%= it.additionalApi.getClassNameAdditionalApi(additionalApi) %>Handler,
   <% } -%>
   <% } -%>
