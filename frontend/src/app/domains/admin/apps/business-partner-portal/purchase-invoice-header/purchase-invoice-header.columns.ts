@@ -41,6 +41,30 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorFn: (row) => row.state?.name ?? '',
+      id: 'state.name',
+      size: 180,
+      relation: { association: 'state' },
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.StateMachineState',
+        ) ?? 'StateMachineState',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      // #region customizations
+      // The state's own color, set in the machine configuration; exports keep the plain name.
+      cell: (info) =>
+        flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
+          inputs: {
+            name: info.row.original.state?.name,
+            color: info.row.original.state?.color,
+          },
+        }),
+      // #endregion
+    },
+    {
       accessorKey: 'supplierInvoiceNumber',
       id: 'supplierInvoiceNumber',
       size: 250,
@@ -82,10 +106,13 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.businessPartner?.tin ?? '',
-      id: 'businessPartner.tin',
-      size: 140,
-      relation: { association: 'businessPartner' },
+      // #region customizations
+      // The business partner has no name column: its name lives on its IamTenant.
+      accessorFn: (row) => row.businessPartner?.tenant?.name ?? '',
+      id: 'businessPartner.tenant.name',
+      size: 260,
+      relation: { association: 'businessPartner', include: [{ association: 'tenant' }] },
+      // #endregion
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.BusinessPartner') ??
         'BusinessPartner',
@@ -307,29 +334,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
-    {
-      accessorFn: (row) => row.state?.name ?? '',
-      id: 'state.name',
-      size: 180,
-      relation: { association: 'state' },
-      label: () =>
-        translator?.translate(
-          'business-partner-portal.purchase-invoice-header.StateMachineState',
-        ) ?? 'StateMachineState',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      // #region customizations
-      // The state's own color, set in the machine configuration; exports keep the plain name.
-      cell: (info) =>
-        flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
-          inputs: {
-            name: info.row.original.state?.name,
-            color: info.row.original.state?.color,
-          },
-        }),
-    },
+    // #region customizations
     // The category is the stable vocabulary the code reasons on: filtering by it groups the
     // client-defined states (all review states, everything sent or archived).
     {
@@ -344,8 +349,8 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
-      // #endregion
     },
+    // #endregion
     {
       accessorKey: 'issues',
       id: 'issues',
