@@ -774,14 +774,17 @@ describe('option builders', () => {
     expect(supplierOptionOf({ id: 'bp-4', externalId: 'S-400', tin: null }).label).toBe('S-400');
   });
 
-  it('labels a legal entity with its legal name, falling back to its name', () => {
-    expect(legalEntityOptionOf({ id: 'le-1', name: 'Acme', legalName: 'Acme SL' })).toEqual({
-      value: 'le-1',
-      label: 'Acme SL',
-    });
-    expect(legalEntityOptionOf({ id: 'le-2', name: 'Globex', legalName: null }).label).toBe(
-      'Globex',
-    );
+  it('labels a legal entity with its legal name and its tax id, like a supplier', () => {
+    expect(
+      legalEntityOptionOf({ id: 'le-1', name: 'Acme', legalName: 'Acme SL', tin: 'A70000021' }),
+    ).toEqual({ value: 'le-1', label: 'Acme SL · A70000021' });
+    expect(
+      legalEntityOptionOf({ id: 'le-2', name: 'Globex', legalName: null, tin: 'B1' }).label,
+    ).toBe('Globex · B1');
+    expect(
+      legalEntityOptionOf({ id: 'le-3', name: 'Initech', legalName: 'Initech SA', tin: null })
+        .label,
+    ).toBe('Initech SA');
   });
 
   it('labels a tax with its catalog name only and carries its group name', () => {
