@@ -95,7 +95,7 @@ export type HttpMethod =
   | 'trace';
 
 import type { ReferentialAction } from './config.js';
-import type { ExcludedOperationEntry } from './excluded-operations.js';
+import type { ExcludedLayer, ExcludedOperationEntry } from './excluded-operations.js';
 
 // Re-exported from widget-type.ts for backwards-compatible imports.
 import { WidgetType } from './widget-type.js';
@@ -289,6 +289,8 @@ export interface Property {
 
 /** Metadata for an ad-hoc endpoint emitted alongside CRUD defaults — GraphQL resolver or REST route. */
 export interface AdditionalApi {
+  /** Layers this endpoint is NOT emitted in; absent means every layer. */
+  excludedLayers?: ExcludedLayer[];
   httpMethod: HttpMethod;
   /** URL path of the endpoint (REST) or operation name (GraphQL). */
   path: string;
