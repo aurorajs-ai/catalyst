@@ -22,16 +22,22 @@ const meta: Meta<PdfViewer> = {
       description:
         'Optional, default `false`. When `true`, a document with a single page shows no thumbnail column, so the page takes the whole width. A document with two or more pages always shows its thumbnails.',
     },
+    borderless: {
+      control: { type: 'boolean' },
+      description:
+        'Optional, default `false`. When `true`, the viewer draws no border and no rounded corners of its own, so a host that already frames it (a card, a panel) does not show a double frame.',
+    },
   },
   args: {
     src: SAMPLE_PDF,
     hideSinglePageThumbnails: false,
+    borderless: false,
   },
   parameters: {
     docs: {
       description: {
         component:
-          'Main page view, thumbnails panel (optionally hidden for a single-page document), previous/next page with a "page / total" indicator, and zoom in/out with the current percentage. Search, rotation, download and print are deliberately out of scope. The host needs a height (for example `class="block h-[32rem]"`): the viewer fills it and scrolls inside. pdf.js is loaded lazily on first use; its stylesheet and images are copied by `angular.json` to `/pdfjs`. Texts come from the global Transloco scope (`PdfViewer.*`).',
+          'Main page view, thumbnails panel (optionally hidden for a single-page document), previous/next page with a "page / total" indicator, and zoom in/out with the current percentage. Search, rotation, download and print are deliberately out of scope. Content projected into the component is placed at the right end of the toolbar, so the host can add its own actions there (for example, a link that opens the file in a new tab). The host needs a height (for example `class="block h-[32rem]"`): the viewer fills it and scrolls inside. pdf.js is loaded lazily on first use; its stylesheet and images are copied by `angular.json` to `/pdfjs`. Texts come from the global Transloco scope (`PdfViewer.*`).',
       },
     },
   },
