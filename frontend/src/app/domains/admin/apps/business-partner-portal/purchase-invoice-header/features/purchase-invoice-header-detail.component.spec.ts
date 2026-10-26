@@ -236,7 +236,7 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
     expect(el(fixture, 'cancel-button')).toBeNull();
   });
 
-  it('shows the page header: icon, title and, under the title, the invoice number and its state as a tag', async () => {
+  it('shows the page header: icon and title, and under it the toolbar with the invoice number, its state as a tag and the actions', async () => {
     const { fixture } = setup(
       invoice({
         state: { name: 'In review', color: '#f59e0b', category: { code: 'REVIEW' } },
@@ -248,7 +248,10 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
     const title = header.querySelector('h1')!;
     expect(title.querySelector('ng-icon')).not.toBeNull();
     expect(title.textContent).toContain('Purchase Invoice');
-    expect(title.nextElementSibling).toBe(el(fixture, 'invoice-identity'));
+    const toolbar = title.nextElementSibling as HTMLElement;
+    expect(toolbar).toBe(el(fixture, 'toolbar'));
+    expect(toolbar.contains(el(fixture, 'invoice-identity'))).toBe(true);
+    expect(toolbar.contains(el(fixture, 'modify-button'))).toBe(true);
     expect(header.textContent).not.toContain('Compare the document');
     expect(el(fixture, 'invoice-number')?.textContent?.trim()).toBe('PINV-2026-0001');
     const tag = el(fixture, 'invoice-state')!;

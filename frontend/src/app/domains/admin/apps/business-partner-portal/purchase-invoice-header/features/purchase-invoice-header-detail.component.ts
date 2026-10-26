@@ -135,21 +135,26 @@ const FLOW_ACTION_VIEW: Record<
         <!-- Header -->
         <div
           data-testid="page-header"
-          class="mb-4.5 flex items-center justify-between gap-4"
+          class="mb-3"
         >
-          <div>
-            <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-              <ng-icon
-                name="lucideReceipt"
-                class="text-[1em]"
-              />
-              {{ t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeader') }}
-            </h1>
-            <!-- #region customizations — invoice identity as the subtitle -->
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <ng-icon
+              name="lucideReceipt"
+              class="text-[1em]"
+            />
+            {{ t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeader') }}
+          </h1>
+
+          <!-- Toolbar -->
+          <div
+            data-testid="toolbar"
+            class="mt-2 flex min-h-8 flex-wrap items-center gap-2"
+          >
+            <!-- #region customizations — invoice identity, at the height of the actions -->
             @if (invoice(); as current) {
               <div
                 data-testid="invoice-identity"
-                class="mt-3.5 flex min-w-0 items-center gap-2"
+                class="flex min-w-0 items-center gap-2"
               >
                 <span
                   data-testid="invoice-number"
@@ -170,67 +175,65 @@ const FLOW_ACTION_VIEW: Record<
               </div>
             }
             <!-- #endregion customizations -->
-          </div>
-
-          <!-- Toolbar -->
-          <div class="flex items-center gap-2">
-            @if (mode() === 'edit') {
-              <button
-                data-testid="cancel-button"
-                type="button"
-                variant="outline"
-                size="sm"
-                hlmBtn
-                (click)="onCancel(form)"
-              >
-                {{ t('Cancel') }}
-              </button>
-              <button
-                data-testid="save-button"
-                type="button"
-                [disabled]="saving()"
-                size="sm"
-                hlmBtn
-                (click)="form.submit()"
-              >
-                @if (saving()) {
-                  <hlm-spinner class="text-sm" />
-                }
-                {{ t('Save') }}
-              </button>
-            } @else {
-              <!-- #region customizations -->
-              @for (flowAction of flowActions(); track flowAction.action) {
+            <div class="ml-auto flex shrink-0 items-center gap-2">
+              @if (mode() === 'edit') {
                 <button
-                  [attr.data-testid]="flowAction.testId"
+                  data-testid="cancel-button"
                   type="button"
-                  [disabled]="runningAction() !== null"
                   variant="outline"
                   size="sm"
                   hlmBtn
-                  (click)="onFlowAction(flowAction.action)"
+                  (click)="onCancel(form)"
                 >
-                  @if (runningAction() === flowAction.action) {
-                    <hlm-spinner class="text-sm" />
-                  }
-                  {{ t(flowAction.labelKey) }}
+                  {{ t('Cancel') }}
                 </button>
-              }
-              <!-- #endregion -->
-              @if (canModify()) {
                 <button
-                  data-testid="modify-button"
+                  data-testid="save-button"
                   type="button"
-                  [disabled]="runningAction() !== null"
+                  [disabled]="saving()"
                   size="sm"
                   hlmBtn
-                  (click)="onModify()"
+                  (click)="form.submit()"
                 >
-                  <ng-icon name="lucidePencil" />
-                  {{ t('business-partner-portal.purchase-invoice-header.Modify') }}
+                  @if (saving()) {
+                    <hlm-spinner class="text-sm" />
+                  }
+                  {{ t('Save') }}
                 </button>
+              } @else {
+                <!-- #region customizations -->
+                @for (flowAction of flowActions(); track flowAction.action) {
+                  <button
+                    [attr.data-testid]="flowAction.testId"
+                    type="button"
+                    [disabled]="runningAction() !== null"
+                    variant="outline"
+                    size="sm"
+                    hlmBtn
+                    (click)="onFlowAction(flowAction.action)"
+                  >
+                    @if (runningAction() === flowAction.action) {
+                      <hlm-spinner class="text-sm" />
+                    }
+                    {{ t(flowAction.labelKey) }}
+                  </button>
+                }
+                <!-- #endregion -->
+                @if (canModify()) {
+                  <button
+                    data-testid="modify-button"
+                    type="button"
+                    [disabled]="runningAction() !== null"
+                    size="sm"
+                    hlmBtn
+                    (click)="onModify()"
+                  >
+                    <ng-icon name="lucidePencil" />
+                    {{ t('business-partner-portal.purchase-invoice-header.Modify') }}
+                  </button>
+                }
               }
-            }
+            </div>
           </div>
         </div>
 
