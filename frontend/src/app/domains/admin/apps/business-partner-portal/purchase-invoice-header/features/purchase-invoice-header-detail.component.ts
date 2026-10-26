@@ -59,6 +59,7 @@ import {
 } from '../data-access/purchase-invoice-review.fetcher';
 import { PurchaseInvoiceDocumentPanel } from '../ui/purchase-invoice-document-panel.component';
 import { PurchaseInvoiceHeaderFormComponent } from './purchase-invoice-header-form.component';
+import { PurchaseInvoiceHeaderStateBadge } from './purchase-invoice-header-state-badge.component';
 // #region customizations
 import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-document.view';
 import { PurchaseInvoiceHeaderTimeline } from './purchase-invoice-header-timeline.component';
@@ -120,6 +121,7 @@ const FLOW_ACTION_VIEW: Record<
     HlmSpinnerImports,
     PurchaseInvoiceDocumentPanel,
     PurchaseInvoiceHeaderFormComponent,
+    PurchaseInvoiceHeaderStateBadge,
     PurchaseInvoiceHeaderTimeline,
   ],
   providers: [
@@ -150,6 +152,31 @@ const FLOW_ACTION_VIEW: Record<
 
           <!-- Toolbar -->
           <div class="flex items-center gap-2">
+            <!-- #region customizations — invoice identity, at the height of the actions so the header keeps its height -->
+            @if (invoice(); as current) {
+              <div
+                data-testid="invoice-identity"
+                class="mr-2 flex min-w-0 items-center gap-2"
+              >
+                <span
+                  data-testid="invoice-number"
+                  class="truncate font-mono text-sm font-medium"
+                >
+                  {{ current.invoiceNumber }}
+                </span>
+                <span
+                  data-testid="invoice-state"
+                  hlmBadge
+                  variant="outline"
+                >
+                  <au-purchase-invoice-header-state-badge
+                    [name]="current.state?.name"
+                    [color]="current.state?.color"
+                  />
+                </span>
+              </div>
+            }
+            <!-- #endregion customizations -->
             @if (mode() === 'edit') {
               <button
                 data-testid="cancel-button"
