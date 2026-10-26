@@ -106,7 +106,7 @@ it fail, then implement (`superpowers:test-driven-development`). Scoped runner:
   `excludedFiles`/`excludedOperations`: vocabulary, what each layer removes for an additional API, the
   no-inference rule. Verify by reading the section.
 - [x] 7.3 Run the `catalyst-update-skill-registry` skill. Verify `REGISTRY.md` is regenerated with no drift.
-- [ ] 7.4 In `/Users/carlos/Projects/aurora/aurora-catalyst-docs`, on a branch from its `main`, add
+- [x] 7.4 In `/Users/carlos/Projects/aurora/aurora-catalyst-docs`, on a branch from its `main`, add
   `excludedLayers` and a REST-only example to `src/content/docs/en/guides/backend/exclude-generated-apis.md`
   and its Spanish twin `src/content/docs/es/guides/backend/exclude-generated-apis.md`; open a PR. Verify the
   site builds (`pnpm build`).
