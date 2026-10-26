@@ -19,7 +19,7 @@ import { ActivatedRoute } from '@angular/router';
 import { listContainerClass, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePencil, lucideReceipt } from '@ng-icons/lucide';
+import { lucidePencil, lucideReceipt, lucideTriangleAlert } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -125,7 +125,7 @@ const FLOW_ACTION_VIEW: Record<
     PurchaseInvoiceHeaderTimeline,
   ],
   providers: [
-    provideIcons({ lucidePencil, lucideReceipt }),
+    provideIcons({ lucidePencil, lucideReceipt, lucideTriangleAlert }),
     provideTranslocoScope('business-partner-portal'),
   ],
   host: { class: 'block' },
@@ -252,11 +252,16 @@ const FLOW_ACTION_VIEW: Record<
                       {{ t('business-partner-portal.purchase-invoice-header.Issues') }}
                     </h3>
                     @for (issue of issues(); track issue) {
+                      <!-- Amber like the destructive variant tints red: an issue asks for a review. -->
                       <span
                         data-testid="issue"
+                        class="bg-warning/10 text-warning dark:bg-warning/20"
                         hlmBadge
-                        variant="secondary"
                       >
+                        <ng-icon
+                          name="lucideTriangleAlert"
+                          data-icon="inline-start"
+                        />
                         {{ t('business-partner-portal.purchase-invoice-header.Issues.' + issue) }}
                       </span>
                     }

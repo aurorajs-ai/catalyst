@@ -488,6 +488,18 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       expect(labels()).toEqual(['Without Supplier', 'Tax Error']);
     });
 
+    it('paints every issue as a warning, with a warning icon, so it stands out', async () => {
+      const { fixture } = setup(withIssues(['SEVERAL_SUPPLIERS']));
+      await settle(fixture);
+
+      const issue = el(fixture, 'issue')!;
+      expect(issue.classList).toContain('bg-warning/10');
+      expect(issue.classList).toContain('text-warning');
+      expect(issue.classList).not.toContain('bg-primary');
+      expect(issue.classList).not.toContain('text-primary-foreground');
+      expect(issue.querySelector('ng-icon[name="lucideTriangleAlert"]')).not.toBeNull();
+    });
+
     it('shows no issues block for an invoice without issues', async () => {
       const { fixture } = setup(withIssues([]));
       await settle(fixture);
