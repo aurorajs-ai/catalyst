@@ -96,11 +96,13 @@ const ACTION_STATUS_COLORS: StatusColorMap = { succeeded: 'green', failed: 'red'
                       {{ entry.actionTypeCode }}
                     </code>
                   }
-                  <au-status-badge
-                    [status]="entry.status"
-                    [colors]="actionStatusColors"
-                    prefix="business-partner-portal.purchase-invoice-header.TimelineStatus"
-                  />
+                  @if (entry.status) {
+                    <au-status-badge
+                      [status]="entry.status"
+                      [colors]="actionStatusColors"
+                      prefix="business-partner-portal.purchase-invoice-header.TimelineStatus"
+                    />
+                  }
                 </div>
                 @if (entry.parameters.length > 0) {
                   <dl class="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
