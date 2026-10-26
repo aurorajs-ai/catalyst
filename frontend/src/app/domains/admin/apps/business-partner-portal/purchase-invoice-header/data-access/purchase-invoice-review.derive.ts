@@ -472,13 +472,21 @@ export function supplierOptionOf(supplier: {
   return { value: supplier.id, label: label || (supplier.externalId ?? '') };
 }
 
-/** The legal-entity master copies its legal name onto the invoice, so that is what the reviewer knows it by. */
+/**
+ * The legal-entity master copies its legal name onto the invoice, so that is what the reviewer
+ * knows it by; the tax id follows, as on a supplier.
+ */
 export function legalEntityOptionOf(legalEntity: {
   id: string;
   name: string;
   legalName?: string | null;
+  tin?: string | null;
 }): ReviewSelectOption {
-  return { value: legalEntity.id, label: legalEntity.legalName ?? legalEntity.name };
+  const label = [legalEntity.legalName ?? legalEntity.name, legalEntity.tin]
+    .filter((part) => part)
+    .join(' · ');
+
+  return { value: legalEntity.id, label };
 }
 
 /** The catalog name already carries the rate, so the label is the name alone. */
