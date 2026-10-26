@@ -161,14 +161,31 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
 
         <section hlmCard>
           <div hlmCardHeader>
-            <h3 hlmCardTitle>
-              {{
-                t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetails')
-              }}
-            </h3>
-            <p hlmCardDescription>
-              {{ t('business-partner-portal.purchase-invoice-header.ReviewHeaderDescription') }}
-            </p>
+            <div class="flex items-center gap-1">
+              <h3 hlmCardTitle>
+                {{
+                  t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetails')
+                }}
+              </h3>
+              <ng-template #headerHelp>
+                {{ t('business-partner-portal.purchase-invoice-header.ReviewHeaderDescription') }}
+              </ng-template>
+              <span
+                data-testid="header-help"
+                tabindex="0"
+                role="button"
+                class="text-muted-foreground inline-flex cursor-help"
+                [attr.aria-label]="
+                  t('business-partner-portal.purchase-invoice-header.ReviewHeaderDescription')
+                "
+                [hlmTooltip]="headerHelp"
+              >
+                <ng-icon
+                  name="lucideInfo"
+                  class="text-[length:--spacing(3.5)]"
+                />
+              </span>
+            </div>
           </div>
           <div hlmCardContent>
             <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">

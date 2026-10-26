@@ -305,6 +305,23 @@ afterEach(() => {
 
 describe('PurchaseInvoiceHeaderFormComponent', () => {
   describe('read-only mode', () => {
+    it('explains the header and the lines cards with an info icon next to the title, not with a text under it', async () => {
+      const { fixture } = setup({ mode: 'view' });
+      await settle(fixture);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).not.toContain('Check what was read');
+      for (const [testId, label] of [
+        ['header-help', 'Check what was read from the document and correct it if needed.'],
+        ['lines-help', 'Description, taxes and amount of each line, as printed on the document.'],
+      ]) {
+        const help = el(fixture, testId)!;
+        expect(help.getAttribute('aria-label')).toBe(label);
+        expect(help.querySelector('ng-icon[name="lucideInfo"]')).not.toBeNull();
+        expect(help.parentElement?.querySelector('h3[hlmCardTitle]')).not.toBeNull();
+      }
+    });
+
     it('shows the header as text, with no field to type into', async () => {
       const { fixture } = setup({ mode: 'view' });
       await settle(fixture);
