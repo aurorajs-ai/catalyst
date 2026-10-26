@@ -120,9 +120,11 @@ To delete a stored file, pass the stored descriptor's `filename`, `relativePathS
 `containerName` AND `visibility` to `deleteFile`. Without `visibility: PRIVATE` the delete targets
 public storage and a private file stays orphaned. `deleteFile` and `readFile` are the only operations that honour
 `visibility: PRIVATE`; every other read and copy rejects it with `BadRequestException`. `readFile` is the
-server-side read for internal processing (the OCR job reads a supplier document with it): it returns
-the bytes to the calling process and no HTTP route exposes it, so private bytes still reach a client
-only through a signed URL.
+server-side read: it returns the bytes to the calling process (the OCR job reads a supplier document
+with it). It has no generic HTTP route; a BC that must hand a private file to an authenticated
+client wraps it in its own `@Auth` endpoint, as `business-partner-portal/purchase-invoice-header`
+does with `GET .../download-supplier-document/:id`, which reads the file at request time and
+streams it. Any other client reaches private bytes only through a signed URL.
 
 **Worked example — `business-partner-portal/supplier-document`:**
 
