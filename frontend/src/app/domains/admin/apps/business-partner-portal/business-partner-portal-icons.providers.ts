@@ -13,6 +13,7 @@ import {
   lucideListChecks,
   lucideMapPin,
   lucideReceipt,
+  lucideScanText,
   lucideSettings,
 } from '@ng-icons/lucide';
 
@@ -27,5 +28,6 @@ export const businessPartnerPortalIcons = {
   lucideListChecks,
   lucideMapPin,
   lucideReceipt,
+  lucideScanText,
   lucideSettings,
 };
