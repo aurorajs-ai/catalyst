@@ -4,7 +4,7 @@ title: Servir el PDF de una factura enviada a la app de BTP de IAG7
 status: In Progress
 assignee: []
 created_date: '2026-10-15 18:48'
-updated_date: '2026-10-26 10:06'
+updated_date: '2026-10-26 11:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,3 +62,12 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-10-16: el desarrollador de BTP añadió InvoiceDTO.internalId (string, «Id interno para la descarga»), comprobado en /v3/api-docs. Con él forma la URL del PDF. Recogido en doc-13 (PR #456).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-26 11:07
+---
+Espera al arreglo J del generador (additionalApis solo REST): additionalApis[].excludedLayers y excludedOperations[].layers referencian una definición común de capas en aurora-2.0.json. Decidido con el dueño el 2026-10-26: el PDF se sirve con readFile (bytes en la respuesta), no con redirección a URL firmada. J va por SDD en su propia tarea; T-280 se retoma en task/T-280 cuando J esté en main.
+---
+<!-- COMMENTS:END -->
