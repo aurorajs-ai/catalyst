@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-26 09:45'
+updated_date: '2026-10-26 10:16'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,6 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
@@ -35,9 +36,7 @@ LISTAS — sin dependencias abiertas
   T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
+  T-280 [In Progress] - Servir el PDF de una factura enviada a la app de BTP de IAG7
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
-  T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-256
 <!-- SECTION:DESCRIPTION:END -->

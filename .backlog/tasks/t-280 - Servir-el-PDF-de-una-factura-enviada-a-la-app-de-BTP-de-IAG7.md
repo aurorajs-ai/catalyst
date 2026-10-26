@@ -1,10 +1,10 @@
 ---
 id: T-280
 title: Servir el PDF de una factura enviada a la app de BTP de IAG7
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 18:48'
-updated_date: '2026-10-16 08:31'
+updated_date: '2026-10-26 10:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
