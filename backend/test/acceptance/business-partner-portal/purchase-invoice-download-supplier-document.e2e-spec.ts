@@ -157,7 +157,7 @@ describe('business-partner-portal — download the supplier document of an invoi
           mimetype: 'application/pdf',
           relativePathSegments: FILE_SEGMENTS,
           containerName: 'e2e',
-          visibility: 'PRIVATE',
+          visibility: 'private',
           url: '/api/storage-account/file-manager/private/stale?exp=1&sig=stale',
         })}::jsonb,
         NOW()
