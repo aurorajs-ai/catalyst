@@ -241,7 +241,6 @@
     "ReleaseHold": "Liberar retención",
     "ReleaseHoldSuccess": "Retención liberada",
     "Modify": "Modificar",
-    "ReviewSubtitle": "Compara el documento con lo que se ha leído y corrígelo si hace falta.",
     "UnidentifiedTax": "Impuesto sin identificar",
     "UnassignedReadTax": "Cuota leída sin asignar",
     "UnassignedReadTaxWarning": "El documento leyó cuotas que ningún impuesto de las líneas explica. Se muestran como guía y no se cuentan en ningún total.",
