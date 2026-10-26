@@ -235,6 +235,8 @@
     "CustomFieldsTitle": "Campos personalizados",
     "Reprocess": "Reprocesar",
     "ReprocessSuccess": "Factura enviada a reprocesar",
+    "ReprocessConfirmTitle": "¿Reprocesar la factura?",
+    "ReprocessConfirmDescription": "Se volverá a ejecutar la extracción de la factura \"{{name}}\" y puede sobrescribir lo que se leyó antes.",
     "AcceptDuplicate": "Aceptar duplicada",
     "AcceptDuplicateSuccess": "Duplicada aceptada",
     "ReleaseHold": "Liberar retención",

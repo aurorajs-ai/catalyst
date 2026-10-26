@@ -12,6 +12,7 @@ import {
   runInInjectionContext,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -20,6 +21,7 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil, lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -110,6 +112,7 @@ const FLOW_ACTION_VIEW: Record<
   imports: [
     TranslocoDirective,
     NgIcon,
+    HlmAlertDialogImports,
     HlmBadgeImports,
     HlmButtonImports,
     HlmCardImports,
@@ -289,6 +292,40 @@ const FLOW_ACTION_VIEW: Record<
           </hlm-resizable-group>
         </div>
       </div>
+
+      <!-- #region customizations -->
+      <!-- Reprocess confirmation dialog -->
+      <hlm-alert-dialog #reprocessDialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('business-partner-portal.purchase-invoice-header.ReprocessConfirmTitle') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{
+                t('business-partner-portal.purchase-invoice-header.ReprocessConfirmDescription', {
+                  name: invoice()?.invoiceNumber,
+                })
+              }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="runFlowAction('REPROCESS'); ctx.close()"
+            >
+              {{ t('business-partner-portal.purchase-invoice-header.Reprocess') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+      <!-- #endregion -->
     </ng-container>
   `,
 })
@@ -311,6 +348,7 @@ export default class PurchaseInvoiceHeaderDetailComponent {
   readonly paymentMethodOptions = signal<BusinessPartnerPortalPaymentMethod[]>([]);
 
   // #region customizations
+  private readonly reprocessDialog = viewChild('reprocessDialog', { read: HlmAlertDialog });
   protected readonly canModify = computed(() => isInvoiceEditable(this.invoice()));
   /** The flow action in flight: while one runs, every action button is disabled. */
   protected readonly runningAction = signal<ReviewFlowAction | null>(null);
@@ -418,12 +456,21 @@ export default class PurchaseInvoiceHeaderDetailComponent {
     }
   }
 
+  /** Reprocess can overwrite what was read, so it asks first; the other actions run at once. */
+  protected onFlowAction(action: ReviewFlowAction): void {
+    if (action === 'REPROCESS') {
+      this.reprocessDialog()?.open();
+      return;
+    }
+    this.runFlowAction(action);
+  }
+
   /**
    * Runs one flow action and reads the invoice again, so the screen shows the state and issues the
    * backend left it with. A refusal is shown by GRAPHQL_ERROR_HANDLER and the invoice stays as it
    * was.
    */
-  protected onFlowAction(action: ReviewFlowAction): void {
+  protected runFlowAction(action: ReviewFlowAction): void {
     const invoice = this.invoice();
     if (!invoice || this.runningAction() !== null) return;
 
