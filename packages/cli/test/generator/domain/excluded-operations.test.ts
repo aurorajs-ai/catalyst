@@ -15,6 +15,23 @@ function resolve(declared: unknown) {
   return resolveExcludedOperations(declared, MODULE);
 }
 
+const additionalApiOf = (excludedLayers?: unknown) => ({
+  httpMethod: 'post',
+  path: 'iam/user/forgot-password',
+  resolverType: 'mutation',
+  ...(excludedLayers === undefined ? {} : { excludedLayers }),
+});
+
+  function errorOf(declared: unknown): string {
+    try {
+      resolveAdditionalApiExcludedLayers(additionalApiOf(declared), MODULE);
+    } catch (error) {
+      return (error as Error).message;
+    }
+
+    return 'no error';
+  }
+
 describe('excluded-operations: rest and graphql layers (retire-unconsumed-auth-api)', () => {
   describe('resolveExcludedOperations', () => {
     it('accepts rest as a layer of its own', () => {
@@ -182,88 +199,71 @@ describe('excluded-operations: rest and graphql layers (retire-unconsumed-auth-a
       ).to.be.false;
     });
   });
-});
 
-describe('excluded-operations: additionalApis excludedLayers (rest-only-additional-apis)', () => {
-  const api = (excludedLayers?: unknown) => ({
-    httpMethod: 'post',
-    path: 'iam/user/forgot-password',
-    resolverType: 'mutation',
-    ...(excludedLayers === undefined ? {} : { excludedLayers }),
-  });
+  describe('excluded-operations: additionalApis excludedLayers (rest-only-additional-apis)', () => {
+    describe('resolveAdditionalApiExcludedLayers', () => {
+      it('an absent key resolves to no excluded layer', () => {
+        expect(resolveAdditionalApiExcludedLayers(additionalApiOf(), MODULE)).to.deep.equal([]);
+      });
 
-  function errorOf(declared: unknown): string {
-    try {
-      resolveAdditionalApiExcludedLayers(api(declared), MODULE);
-    } catch (error) {
-      return (error as Error).message;
-    }
+      it('resolves the declared layers in canonical order', () => {
+        expect(resolveAdditionalApiExcludedLayers(additionalApiOf(['ui', 'graphql']), MODULE)).to.deep.equal(['graphql', 'ui']);
+      });
 
-    return 'no error';
-  }
+      it('api is the shorthand of rest plus graphql', () => {
+        expect(resolveAdditionalApiExcludedLayers(additionalApiOf(['api']), MODULE)).to.deep.equal(['rest', 'graphql']);
+      });
 
-  describe('resolveAdditionalApiExcludedLayers', () => {
-    it('an absent key resolves to no excluded layer', () => {
-      expect(resolveAdditionalApiExcludedLayers(api(), MODULE)).to.deep.equal([]);
+      it('api together with rest resolves to the union, without an error', () => {
+        expect(resolveAdditionalApiExcludedLayers(additionalApiOf(['api', 'rest']), MODULE)).to.deep.equal(['rest', 'graphql']);
+      });
+
+      it('an unknown layer throws naming module, entry path and the valid layers', () => {
+        const message = errorOf(['handler']);
+        expect(message).to.include(MODULE);
+        expect(message).to.include('iam/user/forgot-password');
+        expect(message).to.include('"handler"');
+        expect(message).to.include('api, rest, graphql, app, ui');
+      });
+
+      it('an empty list throws naming module and entry path', () => {
+        const message = errorOf([]);
+        expect(message).to.include(MODULE);
+        expect(message).to.include('iam/user/forgot-password');
+      });
+
+      it('a non-list value throws naming module and entry path', () => {
+        const message = errorOf('graphql');
+        expect(message).to.include(MODULE);
+        expect(message).to.include('iam/user/forgot-password');
+      });
+
+      it('a list with a non-string member throws', () => {
+        expect(errorOf([1])).to.include('iam/user/forgot-password');
+      });
     });
 
-    it('resolves the declared layers in canonical order', () => {
-      expect(resolveAdditionalApiExcludedLayers(api(['ui', 'graphql']), MODULE)).to.deep.equal(['graphql', 'ui']);
-    });
+    describe('isAdditionalApiExcludedFromLayer', () => {
+      it('is false for every layer when the key is absent', () => {
+        for (const layer of ['rest', 'graphql', 'app', 'ui', 'api'] as const) {
+          expect(isAdditionalApiExcludedFromLayer(additionalApiOf(), layer)).to.be.false;
+        }
+      });
 
-    it('api is the shorthand of rest plus graphql', () => {
-      expect(resolveAdditionalApiExcludedLayers(api(['api']), MODULE)).to.deep.equal(['rest', 'graphql']);
-    });
+      it('excludes only the listed layers', () => {
+        const entry = additionalApiOf(['graphql', 'ui']);
+        expect(isAdditionalApiExcludedFromLayer(entry, 'graphql')).to.be.true;
+        expect(isAdditionalApiExcludedFromLayer(entry, 'ui')).to.be.true;
+        expect(isAdditionalApiExcludedFromLayer(entry, 'rest')).to.be.false;
+        expect(isAdditionalApiExcludedFromLayer(entry, 'app')).to.be.false;
+      });
 
-    it('api together with rest resolves to the union, without an error', () => {
-      expect(resolveAdditionalApiExcludedLayers(api(['api', 'rest']), MODULE)).to.deep.equal(['rest', 'graphql']);
-    });
-
-    it('an unknown layer throws naming module, entry path and the valid layers', () => {
-      const message = errorOf(['handler']);
-      expect(message).to.include(MODULE);
-      expect(message).to.include('iam/user/forgot-password');
-      expect(message).to.include('"handler"');
-      expect(message).to.include('api, rest, graphql, app, ui');
-    });
-
-    it('an empty list throws naming module and entry path', () => {
-      const message = errorOf([]);
-      expect(message).to.include(MODULE);
-      expect(message).to.include('iam/user/forgot-password');
-    });
-
-    it('a non-list value throws naming module and entry path', () => {
-      const message = errorOf('graphql');
-      expect(message).to.include(MODULE);
-      expect(message).to.include('iam/user/forgot-password');
-    });
-
-    it('a list with a non-string member throws', () => {
-      expect(errorOf([1])).to.include('iam/user/forgot-password');
-    });
-  });
-
-  describe('isAdditionalApiExcludedFromLayer', () => {
-    it('is false for every layer when the key is absent', () => {
-      for (const layer of ['rest', 'graphql', 'app', 'ui', 'api'] as const) {
-        expect(isAdditionalApiExcludedFromLayer(api(), layer)).to.be.false;
-      }
-    });
-
-    it('excludes only the listed layers', () => {
-      const entry = api(['graphql', 'ui']);
-      expect(isAdditionalApiExcludedFromLayer(entry, 'graphql')).to.be.true;
-      expect(isAdditionalApiExcludedFromLayer(entry, 'ui')).to.be.true;
-      expect(isAdditionalApiExcludedFromLayer(entry, 'rest')).to.be.false;
-      expect(isAdditionalApiExcludedFromLayer(entry, 'app')).to.be.false;
-    });
-
-    it('api expands to rest and graphql', () => {
-      const entry = api(['api']);
-      expect(isAdditionalApiExcludedFromLayer(entry, 'rest')).to.be.true;
-      expect(isAdditionalApiExcludedFromLayer(entry, 'graphql')).to.be.true;
-      expect(isAdditionalApiExcludedFromLayer(entry, 'app')).to.be.false;
+      it('api expands to rest and graphql', () => {
+        const entry = additionalApiOf(['api']);
+        expect(isAdditionalApiExcludedFromLayer(entry, 'rest')).to.be.true;
+        expect(isAdditionalApiExcludedFromLayer(entry, 'graphql')).to.be.true;
+        expect(isAdditionalApiExcludedFromLayer(entry, 'app')).to.be.false;
+      });
     });
   });
 });

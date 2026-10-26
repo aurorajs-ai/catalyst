@@ -67,7 +67,7 @@ export {
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller,
   <% } -%>
   <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
-  <% if (it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.filters.getAdditionalApiFileName(additionalApi)}.controller.ts`)) { -%>
+  <% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'rest') && it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.filters.getAdditionalApiFileName(additionalApi)}.controller.ts`)) { -%>
   <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Controller,
   <% } -%>
   <% } -%>
@@ -124,7 +124,7 @@ export {
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver,
   <% } -%>
   <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
-  <% if (it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.filters.getAdditionalApiFileName(additionalApi)}.resolver.ts`)) { -%>
+  <% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'graphql') && it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.filters.getAdditionalApiFileName(additionalApi)}.resolver.ts`)) { -%>
   <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Resolver,
   <% } -%>
   <% } -%>
@@ -180,7 +180,7 @@ import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.t
 import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-min-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller.js';
 <% } -%>
 <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
-<% if (it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.filters.getAdditionalApiFileName(additionalApi)}.controller.ts`)) { -%>
+<% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'rest') && it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.filters.getAdditionalApiFileName(additionalApi)}.controller.ts`)) { -%>
 import { <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Controller } from './controllers/<%= it.filters.getAdditionalApiFileName(additionalApi) %>.controller.js';
 <% } -%>
 <% } -%>
@@ -235,7 +235,7 @@ import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.t
 import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-min-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver.js';
 <% } -%>
 <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
-<% if (it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.filters.getAdditionalApiFileName(additionalApi)}.resolver.ts`)) { -%>
+<% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'graphql') && it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.filters.getAdditionalApiFileName(additionalApi)}.resolver.ts`)) { -%>
 import { <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Resolver } from './resolvers/<%= it.filters.getAdditionalApiFileName(additionalApi) %>.resolver.js';
 <% } -%>
 <% } -%>
@@ -291,7 +291,7 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller,
   <% } -%>
   <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
-  <% if (it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.filters.getAdditionalApiFileName(additionalApi)}.controller.ts`)) { -%>
+  <% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'rest') && it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.filters.getAdditionalApiFileName(additionalApi)}.controller.ts`)) { -%>
   <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Controller,
   <% } -%>
   <% } -%>
@@ -347,7 +347,7 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver,
   <% } -%>
   <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
-  <% if (it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.filters.getAdditionalApiFileName(additionalApi)}.resolver.ts`)) { -%>
+  <% if (!it.filters.isAdditionalApiExcludedFromLayer(additionalApi, 'graphql') && it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.filters.getAdditionalApiFileName(additionalApi)}.resolver.ts`)) { -%>
   <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Resolver,
   <% } -%>
   <% } -%>

@@ -15,6 +15,7 @@ import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.js';
 import {
   excludedLayersOf,
+  isAdditionalApiExcludedFromLayer,
   isExcludedFromEveryLayer,
   isExcludedFromLayer,
 } from './excluded-operations.js';
@@ -50,7 +51,6 @@ export {
 } from './custom-field-layout.js';
 
 export { getDialogWidthClass } from './dialog-width.js';
-
 export {
   getDisplayField,
   getDisplayFieldExpr,
@@ -59,6 +59,8 @@ export {
 } from './display-field.js';
 
 export { getEmbedParentFkProperty } from './embed-parent-fk.js';
+
+export { isAdditionalApiExcludedFromLayer } from './excluded-operations.js';
 
 export { getFormHtmlId } from './form-id.js';
 
@@ -924,26 +926,34 @@ export function postmanQuotes(value: string): string {
   return String.raw`\"` + value + String.raw`\"`;
 }
 
+/**
+ * The additional APIs of one kind the given layer still emits: the SDL passes
+ * `graphql`, the frontend document and its collision guard pass `ui`. The
+ * layer is required so a forgotten call site fails at the change instead of
+ * silently keeping every entry.
+ */
 export function getAdditionalApiQueries(
   apis: AdditionalApi[],
+  layer: ExcludedLayer,
 ): AdditionalApi[] {
   if (!Array.isArray(apis)) return [];
-  return apis.filter((api) => api.resolverType === 'query');
+  return apis.filter((api) => api.resolverType === 'query' && !isAdditionalApiExcludedFromLayer(api, layer));
 }
 
 export function getAdditionalApiMutations(
   apis: AdditionalApi[],
+  layer: ExcludedLayer,
 ): AdditionalApi[] {
   if (!Array.isArray(apis)) return [];
-  return apis.filter((api) => api.resolverType === 'mutation');
+  return apis.filter((api) => api.resolverType === 'mutation' && !isAdditionalApiExcludedFromLayer(api, layer));
 }
 
-export function hasAdditionalApiQueries(apis: AdditionalApi[]): boolean {
-  return getAdditionalApiQueries(apis).length > 0;
+export function hasAdditionalApiQueries(apis: AdditionalApi[], layer: ExcludedLayer): boolean {
+  return getAdditionalApiQueries(apis, layer).length > 0;
 }
 
-export function hasAdditionalApiMutations(apis: AdditionalApi[]): boolean {
-  return getAdditionalApiMutations(apis).length > 0;
+export function hasAdditionalApiMutations(apis: AdditionalApi[], layer: ExcludedLayer): boolean {
+  return getAdditionalApiMutations(apis, layer).length > 0;
 }
 
 /**

@@ -199,6 +199,28 @@ describe('operation-name collision fail-fast (opCreate === opInsert)', () => {
       expect(() => validateOperationNameCollision(schema)).to.throw(/IamSyncUser/);
     });
 
+    it('does NOT throw when the colliding additionalApi is excluded from the ui layer', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create', { excludedLayers: ['ui'] })],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.not.throw();
+    });
+
+    it('still throws when the colliding additionalApi is excluded from the graphql layer only', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create', { excludedLayers: ['graphql'] })],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/IamCreateUser/);
+    });
+
     it('does NOT throw for a non-colliding additionalApi (IamForgotPasswordUser)', () => {
       const schema = makeSchema({
         additionalApis: [additionalApi('iam/user/forgot-password', { httpMethod: 'get', resolverType: 'query' })],

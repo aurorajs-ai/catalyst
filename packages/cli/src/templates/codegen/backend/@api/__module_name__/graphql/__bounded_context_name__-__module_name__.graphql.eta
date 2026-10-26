@@ -275,8 +275,8 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.t
     it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []) &&
     Boolean(it.schema.hasTenant);
   const hasProperties = it.filters.hasProperties(it.schema.aggregateProperties);
-  const emitsQuery = (hasProperties && Object.values(allowedQueries).some(Boolean)) || it.filters.hasAdditionalApiQueries(it.schema.additionalApis);
-  const emitsMutation = (hasProperties && Object.values(allowedMutations).some(Boolean)) || it.filters.hasAdditionalApiMutations(it.schema.additionalApis);
+  const emitsQuery = (hasProperties && Object.values(allowedQueries).some(Boolean)) || it.filters.hasAdditionalApiQueries(it.schema.additionalApis, 'graphql');
+  const emitsMutation = (hasProperties && Object.values(allowedMutations).some(Boolean)) || it.filters.hasAdditionalApiMutations(it.schema.additionalApis, 'graphql');
 -%>
 <% if (emitsQuery) { -%>
 type Query {
@@ -348,10 +348,10 @@ type Query {
   ): Float
 
 <% } -%>
-<% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
+<% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis, 'graphql')) { -%>
 
   # additionalApis
-<% for (const api of it.filters.getAdditionalApiQueries(it.schema.additionalApis)) { -%>
+<% for (const api of it.filters.getAdditionalApiQueries(it.schema.additionalApis, 'graphql')) { -%>
   <%= it.filters.getResolverNameAdditionalApi(api) %>(
     query: QueryStatementInput
     constraint: QueryStatementInput
@@ -416,10 +416,10 @@ type Mutation {
   ): [<%= it.schema.aggregateName %>]!
 
 <% } -%>
-<% if (it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) { -%>
+<% if (it.filters.hasAdditionalApiMutations(it.schema.additionalApis, 'graphql')) { -%>
 
   # additionalApis
-<% for (const api of it.filters.getAdditionalApiMutations(it.schema.additionalApis)) { -%>
+<% for (const api of it.filters.getAdditionalApiMutations(it.schema.additionalApis, 'graphql')) { -%>
   <%= it.filters.getResolverNameAdditionalApi(api) %>(
     payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
     constraint: QueryStatementInput

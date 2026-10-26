@@ -20,7 +20,8 @@ import {
   AVOID_OVERWRITING_FILES,
   SKIP_DIRECTORIES,
 } from '../domain/config.js';
-import { isFilePathAllowed } from '../utils/path-allowed.js';
+import { isAdditionalApiExcludedFromLayer } from '../domain/excluded-operations.js';
+import { isFilePathAllowed, layerOfPathSegments } from '../utils/path-allowed.js';
 import { writeFile } from './file-writer.js';
 import { replaceFilename } from './filename-resolver.js';
 import { getTemplatesDir, type TemplateData } from './template-engine.js';
@@ -147,6 +148,15 @@ export async function generateFromTemplate(
   return result;
 }
 
+/** True when the file belongs to a layer the additional API being rendered excludes. */
+function isExcludedAdditionalApiLayer(targetFilePath: string, api: AdditionalApi | undefined): boolean {
+  if (!api) return false;
+
+  const layer = layerOfPathSegments(targetFilePath.split(path.sep));
+
+  return layer !== undefined && isAdditionalApiExcludedFromLayer(api, layer);
+}
+
 /**
  * Recursively walk a template directory and generate every file into the target.
  * Applies filename substitution, exclusion filters, and overwrite rules from {@link GenerateOptions}.
@@ -200,14 +210,17 @@ export async function generateContents(
         nameReplaced,
       );
 
-      if (!isFilePathAllowed(
-        targetFilePath,
-        options.excludedFiles ?? [],
-        options.excludedOperations ?? {},
-        options.boundedContextName ?? '',
-        options.moduleName ?? '',
-        options.moduleNames ?? '',
-      )) {
+      if (
+        !isFilePathAllowed(
+          targetFilePath,
+          options.excludedFiles ?? [],
+          options.excludedOperations ?? {},
+          options.boundedContextName ?? '',
+          options.moduleName ?? '',
+          options.moduleNames ?? '',
+        ) ||
+        isExcludedAdditionalApiLayer(targetFilePath, options.currentAdditionalApi)
+      ) {
         if (options.verbose) {
           logger.log(
             '%s %s excluded',
