@@ -3,10 +3,10 @@ id: T-316
 title: >-
   Indicador de campos personalizados por línea de factura, sin menú de tres
   puntos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-26 09:15'
-updated_date: '2026-10-26 09:29'
+updated_date: '2026-10-26 09:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -68,3 +68,17 @@ Evidencia de los criterios: purchase-invoice-lines-grid.component.ts (cabecera c
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
 - **Intervenciones humanas:** 3 — tipo: decisión (despliegue, menú, vía directa) y diseño (icono en cabecera)
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-26 09:41
+---
+PR mergeado: tarea completada.
+---
+
+created: 2026-10-26 09:41
+---
+rama task/T-316 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+---
+<!-- COMMENTS:END -->
