@@ -783,7 +783,7 @@ async function generateApiPivotFiles(
   }
 }
 
-async function generateAdditionalApiFiles(
+export async function generateAdditionalApiFiles(
   ctx: GenerationContext,
   result: GenerationResult,
 ): Promise<void> {

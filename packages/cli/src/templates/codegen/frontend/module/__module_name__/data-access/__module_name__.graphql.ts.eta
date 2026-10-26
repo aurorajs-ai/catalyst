@@ -24,8 +24,8 @@ import gql from 'graphql-tag';
     opCreate, opInsert, opUpdateById, opUpdate, opDeleteById, opDelete,
   } = it.filters.getStandardOperationNames(it.schema);
 
-  const additionalApiQueries = it.filters.getAdditionalApiQueries(it.schema.additionalApis);
-  const additionalApiMutations = it.filters.getAdditionalApiMutations(it.schema.additionalApis);
+  const additionalApiQueries = it.filters.getAdditionalApiQueries(it.schema.additionalApis, 'ui');
+  const additionalApiMutations = it.filters.getAdditionalApiMutations(it.schema.additionalApis, 'ui');
 
   /* static-graphql-documents follow-up: `excludedOperations` disables the corresponding
      controller/resolver on the BACKEND (the SDL template gates every one of these 6 mutations via
@@ -380,8 +380,8 @@ export const deleteMutation: TypedDocumentNode<<%= opDelete %>Mutation, <%= opDe
   ${<%= camelAggregate %>Fields}
 `;
 <% } -%>
-<% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
-<% for (const [index, api] of it.filters.getAdditionalApiQueries(it.schema.additionalApis).entries()) { -%>
+<% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis, 'ui')) { -%>
+<% for (const [index, api] of it.filters.getAdditionalApiQueries(it.schema.additionalApis, 'ui').entries()) { -%>
 <%_
   const apiOpName = it.additionalApi.getClassNameAdditionalApi(api);
 _%>
@@ -405,8 +405,8 @@ export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Query: Typ
 `;
 <% } -%>
 <% } -%>
-<% if (it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) { -%>
-<% for (const [index, api] of it.filters.getAdditionalApiMutations(it.schema.additionalApis).entries()) { -%>
+<% if (it.filters.hasAdditionalApiMutations(it.schema.additionalApis, 'ui')) { -%>
+<% for (const [index, api] of it.filters.getAdditionalApiMutations(it.schema.additionalApis, 'ui').entries()) { -%>
 <%_
   const apiOpName = it.additionalApi.getClassNameAdditionalApi(api);
 _%>
