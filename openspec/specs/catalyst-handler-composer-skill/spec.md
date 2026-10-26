@@ -96,13 +96,25 @@ Six companion files SHALL exist at `backend/.claude/skills/catalyst-handler-comp
 four CRUD archetype files (`create-handler.md`, `update-handler.md`, `read-handler.md` covering
 findById / get / paginate, `delete-handler.md`), plus `cli-first-workflow.md` (YAML switches +
 `catalyst load` command + lockfile interaction) and `additional-apis-workflow.md` (scaffold shape +
-CLI defaults + refinement phases + mutation/query variants + conditional tenancy/auditing/i18n).
+emitted surface per layer + `excludedLayers` + CLI defaults + refinement phases + mutation/query
+variants + conditional tenancy/auditing/i18n).
 
 The four CRUD references MUST anchor their primary code example to the corresponding real handler
 under `backend/src/@app/iam/tag/application/`. The `additional-apis-workflow.md` reference MUST
 anchor its scaffold example to the real files generated from `iam/role`'s `inherit-permissions-role`
 `additionalApis` entry (or include a synthesized example with an explicit note if that anchor is no
 longer representative).
+
+The `additional-apis-workflow.md` reference MUST describe the surface the CLI actually emits for an
+entry, per layer: the REST controller (`rest`), the resolver and its query or mutation field in the
+module SDL (`graphql`), the `@app` handler (`app`) and the frontend GraphQL document (`ui`), plus the
+`@api`/`@app` barrel entries that register them. It MUST NOT claim that no GraphQL schema fragment is
+produced. It MUST include a section on declaring a REST-only endpoint with
+`excludedLayers: [graphql, ui]`, state that each layer is excluded only when listed (excluding
+`graphql` does not exclude `ui`), and anchor that section to the `iam/user` `forgot-password` and
+`reset-password` entries. Its packager mirror under
+`packages/cli/src/templates/backend/application/.claude/skills/catalyst-handler-composer/references/`
+MUST be byte-identical.
 
 A file named `custom-domain-operation.md` MUST NOT exist in the references directory; its content
 has been superseded by `additional-apis-workflow.md`.
@@ -127,12 +139,27 @@ has been superseded by `additional-apis-workflow.md`.
 
 - **WHEN** the AI opens `references/additional-apis-workflow.md` because it is editing a scaffolded
   additionalApis handler
-- **THEN** the reference enumerates the three files the CLI generates (controller + resolver +
-  handler) and the defaults the CLI chooses for each (payload type, auth permission, return type,
+- **THEN** the reference enumerates the files and declarations the CLI emits per layer (controller,
+  resolver and SDL field, handler, frontend document, barrel entries) and the defaults the CLI
+  chooses for the controller, resolver and handler (payload type, auth permission, return type,
   body stub)
 - **AND** the reference describes the five refinement phases the AI executes, in order
 - **AND** the reference covers both `resolverType: mutation` and `resolverType: query`, as well as
   conditional `hasTenant` / `hasAuditing` / i18n branches
+
+#### Scenario: AI declares a REST-only endpoint
+
+- **WHEN** the AI reads `references/additional-apis-workflow.md` to add an endpoint that must exist
+  only over REST
+- **THEN** the reference tells it to declare `excludedLayers: [graphql, ui]` on the `additionalApis`
+  entry and regenerate, not to list resolver files in `excludedFiles` or trim the SDL by hand
+- **AND** the reference points to the `iam/user` `forgot-password` and `reset-password` entries as
+  the anchor
+
+#### Scenario: The packager mirror matches the source
+
+- **WHEN** the reference and its packager mirror are compared
+- **THEN** they are byte-identical
 
 ### Requirement: cli-first-workflow.md documents the regeneration command and YAML switches
 
