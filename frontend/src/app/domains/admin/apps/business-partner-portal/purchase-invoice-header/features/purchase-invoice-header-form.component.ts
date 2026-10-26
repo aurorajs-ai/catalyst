@@ -39,10 +39,13 @@ import {
   type CustomFieldCaptureDefinition,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideInfo } from '@ng-icons/lucide';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
   FiscalTaxCategoryEnum,
   type BusinessPartnerPortalLegalEntity,
@@ -135,6 +138,8 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
     HlmFieldImports,
     HlmInputImports,
     HlmTextareaImports,
+    HlmTooltipImports,
+    NgIcon,
     DatePicker,
     SearchSelect,
     AsyncSearchSelect,
@@ -144,7 +149,7 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
     PurchaseInvoiceBreakdown,
     PurchaseInvoiceTinVerdict,
   ],
-  providers: [provideTranslocoScope('business-partner-portal')],
+  providers: [provideIcons({ lucideInfo }), provideTranslocoScope('business-partner-portal')],
   host: { class: 'block' },
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
@@ -451,12 +456,29 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
 
         <section hlmCard>
           <div hlmCardHeader>
-            <h3 hlmCardTitle>
-              {{ t('business-partner-portal.purchase-invoice-header.LinesTitle') }}
-            </h3>
-            <p hlmCardDescription>
-              {{ t('business-partner-portal.purchase-invoice-header.LinesDescription') }}
-            </p>
+            <div class="flex items-center gap-1">
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.purchase-invoice-header.LinesTitle') }}
+              </h3>
+              <ng-template #linesHelp>
+                {{ t('business-partner-portal.purchase-invoice-header.LinesDescription') }}
+              </ng-template>
+              <span
+                data-testid="lines-help"
+                tabindex="0"
+                role="button"
+                class="text-muted-foreground inline-flex cursor-help"
+                [attr.aria-label]="
+                  t('business-partner-portal.purchase-invoice-header.LinesDescription')
+                "
+                [hlmTooltip]="linesHelp"
+              >
+                <ng-icon
+                  name="lucideInfo"
+                  class="text-[length:--spacing(3.5)]"
+                />
+              </span>
+            </div>
           </div>
           <div hlmCardContent>
             <au-purchase-invoice-lines-grid
