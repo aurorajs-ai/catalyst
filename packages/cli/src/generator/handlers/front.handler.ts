@@ -849,7 +849,8 @@ export function validateOperationNameCollision(
   // `resolverType` of `query`/`mutation` reach the frontend at all —
   // validating the rest checks a surface the template never emits, and a
   // REST-only additionalApi's path is free to have its own shape (including
-  // fewer than 3 segments).
+  // fewer than 3 segments). The third narrowing is `excludedLayers`: the
+  // `'ui'` argument drops an entry whose frontend document is not emitted.
   //
   // Round 2 (finding 9): this used to reimplement the predicate inline while
   // claiming to use "the SAME filters `graphql.ts.eta` uses". It now CALLS
@@ -857,8 +858,8 @@ export function validateOperationNameCollision(
   // of a rule is a second thing to keep in sync, and this one had already
   // drifted into a comment that was not true.
   const emittedAdditionalApis = [
-    ...getAdditionalApiQueries(schema.additionalApis ?? []),
-    ...getAdditionalApiMutations(schema.additionalApis ?? []),
+    ...getAdditionalApiQueries(schema.additionalApis ?? [], 'ui'),
+    ...getAdditionalApiMutations(schema.additionalApis ?? [], 'ui'),
   ];
 
   for (const additionalApi of emittedAdditionalApis) {

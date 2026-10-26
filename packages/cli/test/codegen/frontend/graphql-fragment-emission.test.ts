@@ -22,7 +22,7 @@ import { expect } from 'chai';
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
 import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
+import { getClassNameAdditionalApi, hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
 import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
 import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.js';
@@ -99,6 +99,9 @@ function oAuthScopeSchema(): ModuleDefinitionSchema {
     moduleNames: 'scopes',
   };
 }
+
+const renderWithAdditionalApis = (additionalApis: NonNullable<ModuleDefinitionSchema['additionalApis']>): string =>
+  render(TEMPLATE_GRAPHQL, buildTemplateData({ ...plainSchema(), additionalApis }));
 
 describe('frontend codegen — GraphQL fragment + TypedDocumentNode emission', () => {
   const schema = plainSchema();
@@ -375,6 +378,45 @@ declare module '@src/src/app/aurora.types' {
       });
 
       expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+  });
+
+  describe('frontend codegen — additionalApis excludedLayers (ui layer)', () => {
+    const restOnly = {
+      excludedLayers: ['graphql', 'ui'],
+      httpMethod: 'post',
+      path: 'iam/permission/forgot-password',
+      resolverType: 'mutation',
+    } as const;
+    const kept = { httpMethod: 'get', path: 'iam/permission/list-mine', resolverType: 'query' } as const;
+    const hidden = { excludedLayers: ['ui'], httpMethod: 'get', path: 'iam/permission/list-all', resolverType: 'query' } as const;
+
+    it('a REST-only entry emits no document and no type import', () => {
+      const out = renderWithAdditionalApis([restOnly as never]);
+      const opName = getClassNameAdditionalApi(restOnly as never);
+
+      expect(out).to.not.contain(`${opName}Mutation`);
+      expect(out).to.not.contain(`${opName}MutationVariables`);
+      expect(out).to.not.contain('Mutation additionalApis');
+    });
+
+    it('only the ui-excluded entry disappears, the other keeps its document under the section comment', () => {
+      const out = renderWithAdditionalApis([hidden as never, kept as never]);
+
+      expect(out).to.contain(`${getClassNameAdditionalApi(kept as never)}Query`);
+      expect(out).to.not.contain(`${getClassNameAdditionalApi(hidden as never)}Query`);
+      expect(out).to.contain('// Queries additionalApis');
+    });
+
+    it('a section comment is not emitted when every query entry is excluded from ui', () => {
+      expect(renderWithAdditionalApis([hidden as never])).to.not.contain('// Queries additionalApis');
+    });
+
+    it('graphql alone keeps the document, exactly as declared', () => {
+      const graphqlOnly = { ...kept, excludedLayers: ['graphql'] } as const;
+      const out = renderWithAdditionalApis([graphqlOnly as never]);
+
+      expect(out).to.contain(`${getClassNameAdditionalApi(graphqlOnly as never)}Query`);
     });
   });
 });

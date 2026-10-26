@@ -61,7 +61,7 @@
       "path": "backend/src/@api/iam/user/dto/index.ts"
     },
     {
-      "integrity": "sha1:9c6f95569ce223ba5d7e448cdab920af24dcc776",
+      "integrity": "sha1:dd8488a8224b9f63abef617a5228667d6368a462",
       "path": "backend/src/@api/iam/user/graphql/iam-user.graphql"
     },
     {
