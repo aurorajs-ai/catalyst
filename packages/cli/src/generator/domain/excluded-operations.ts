@@ -258,3 +258,59 @@ export function isExcludedFromEveryLayer(layers: ExcludedOperationLayers, operat
 
   return getSupportedLayers(operation).every((layer) => layers[operation].includes(layer));
 }
+
+/** The part of an `additionalApis` entry the layer readers look at. */
+export interface AdditionalApiLayersSource {
+  excludedLayers?: unknown;
+  path: string;
+}
+
+/**
+ * Resolves the `excludedLayers` of one `additionalApis` entry through the same
+ * vocabulary and `api` expansion as `excludedOperations`. An absent key means
+ * no excluded layer; an empty list, a non-list or an unknown layer throws,
+ * naming the module and the entry. An additional API has all four layers, so
+ * no layer is rejected as one the entry lacks.
+ */
+export function resolveAdditionalApiExcludedLayers(
+  api: AdditionalApiLayersSource,
+  moduleLabel: string,
+): ResolvedExcludedLayer[] {
+  const { excludedLayers } = api;
+  if (excludedLayers === undefined) return [];
+
+  const fail = (reason: string): Error =>
+    new Error(`YAML schema error in "${moduleLabel}": additionalApis entry "${api.path}" ${reason}`);
+
+  if (!Array.isArray(excludedLayers) || excludedLayers.length === 0) {
+    throw fail(
+      `declares excludedLayers ${JSON.stringify(excludedLayers)}, which is not a non-empty list of: ${DECLARED_LAYERS.join(', ')}.`,
+    );
+  }
+
+  const unknownLayers = (excludedLayers as unknown[]).filter(
+    (layer) => typeof layer !== 'string' || !DECLARED_LAYERS.includes(layer as ExcludedLayer),
+  );
+  if (unknownLayers.length > 0) {
+    throw fail(
+      `declares the unknown excludedLayers value ${unknownLayers.map((layer) => JSON.stringify(layer)).join(', ')}. Valid layers: ${DECLARED_LAYERS.join(', ')}.`,
+    );
+  }
+
+  const expanded = new Set<ResolvedExcludedLayer>(
+    (excludedLayers as ExcludedLayer[]).flatMap((layer) => LAYER_EXPANSION[layer]),
+  );
+
+  return LAYER_ORDER.filter((layer) => expanded.has(layer));
+}
+
+/**
+ * True when the additional API is excluded from the layer; `api` asks for both
+ * transports at once. Reads the declared value: the loader has already
+ * validated it, so a malformed value cannot reach an emission site.
+ */
+export function isAdditionalApiExcludedFromLayer(api: AdditionalApiLayersSource, layer: ExcludedLayer): boolean {
+  const excluded = resolveAdditionalApiExcludedLayers(api, '?');
+
+  return LAYER_EXPANSION[layer].every((resolvedLayer) => excluded.includes(resolvedLayer));
+}
