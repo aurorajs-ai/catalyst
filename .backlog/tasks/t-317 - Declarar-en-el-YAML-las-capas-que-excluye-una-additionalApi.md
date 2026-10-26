@@ -1,10 +1,10 @@
 ---
 id: T-317
 title: Declarar en el YAML las capas que excluye una additionalApi
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-26 11:13'
-updated_date: '2026-10-26 16:49'
+updated_date: '2026-10-26 18:07'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -97,5 +97,10 @@ PR mergeado: tarea completada.
 created: 2026-10-26 16:49
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-317 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+---
+
+created: 2026-10-26 18:07
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
