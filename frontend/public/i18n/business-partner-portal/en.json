@@ -221,7 +221,7 @@
     "SupplierTinMatch": "Supplier tax id: read {{read}}, master {{master}}.",
     "CustomerTinWithoutLegalEntity": "The customer tax id read on the document ({{read}}) matches no legal entity. Select the legal entity of the invoice.",
     "CustomerTinMismatch": "The customer tax id read on the document ({{read}}) differs from the tax id of the legal entity ({{master}}).",
-    "CustomerTinMatch": "Customer tax id: read {{read}}, legal entity {{master}}.",
+    "CustomerTinMatch": "Legal entity tax id: read {{read}}, master {{master}}.",
     "ReviewHeaderDescription": "Check what was read from the document and correct it if needed.",
     "Supplier": "Supplier",
     "OperationType": "Operation type",
