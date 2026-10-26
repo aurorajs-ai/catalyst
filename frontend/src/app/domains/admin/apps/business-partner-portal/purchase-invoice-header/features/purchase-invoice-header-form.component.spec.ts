@@ -386,6 +386,16 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(fields.classList).toContain('px-2');
     });
 
+    it('shows the currency after the due date', async () => {
+      const { fixture } = setup({ mode: 'view' });
+      await settle(fixture);
+
+      const titles = Array.from(
+        fixture.nativeElement.querySelectorAll('[hlmFieldTitle]') as NodeListOf<HTMLElement>,
+      ).map((title) => title.textContent?.trim());
+      expect(titles.indexOf('Currency')).toBe(titles.indexOf('Due Date') + 1);
+    });
+
     it('shows the custom fields of the header and of a line, but not editable', async () => {
       const { fixture } = setup({
         mode: 'view',

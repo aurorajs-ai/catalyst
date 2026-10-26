@@ -354,13 +354,6 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
               </hlm-field>
 
               <hlm-field class="col-span-12 md:col-span-4">
-                <span hlmFieldTitle>
-                  {{ t('business-partner-portal.purchase-invoice-header.CurrencyCode') }}
-                </span>
-                <p class="text-sm">{{ initial()?.currencyCode }}</p>
-              </hlm-field>
-
-              <hlm-field class="col-span-12 md:col-span-4">
                 @if (isEditing()) {
                   <label hlmFieldLabel>
                     {{ t('business-partner-portal.purchase-invoice-header.InvoiceDate') }}
@@ -409,6 +402,13 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
                   </span>
                   <p class="text-sm">{{ dateText(model().dueDate) }}</p>
                 }
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                <span hlmFieldTitle>
+                  {{ t('business-partner-portal.purchase-invoice-header.CurrencyCode') }}
+                </span>
+                <p class="text-sm">{{ initial()?.currencyCode }}</p>
               </hlm-field>
 
               <hlm-field class="col-span-12">
