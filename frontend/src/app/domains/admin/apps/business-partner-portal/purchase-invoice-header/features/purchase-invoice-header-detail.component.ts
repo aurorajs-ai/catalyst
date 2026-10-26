@@ -145,18 +145,11 @@ const FLOW_ACTION_VIEW: Record<
               />
               {{ t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeader') }}
             </h1>
-            <p class="text-muted-foreground mt-1 text-sm">
-              {{ t('business-partner-portal.purchase-invoice-header.ReviewSubtitle') }}
-            </p>
-          </div>
-
-          <!-- Toolbar -->
-          <div class="flex items-center gap-2">
-            <!-- #region customizations — invoice identity, at the height of the actions so the header keeps its height -->
+            <!-- #region customizations — invoice identity as the subtitle -->
             @if (invoice(); as current) {
               <div
                 data-testid="invoice-identity"
-                class="mr-2 flex min-w-0 items-center gap-2"
+                class="mt-1 flex min-w-0 items-center gap-2"
               >
                 <span
                   data-testid="invoice-number"
@@ -177,6 +170,10 @@ const FLOW_ACTION_VIEW: Record<
               </div>
             }
             <!-- #endregion customizations -->
+          </div>
+
+          <!-- Toolbar -->
+          <div class="flex items-center gap-2">
             @if (mode() === 'edit') {
               <button
                 data-testid="cancel-button"
