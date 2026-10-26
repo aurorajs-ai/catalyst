@@ -108,6 +108,15 @@ describe('PurchaseInvoiceDocumentPanel', () => {
     expect(engine.load).toHaveBeenLastCalledWith('https://files.test/doc.pdf?sig=renewed');
   });
 
+  it('shows the PDF viewer without its own border, inside the panel frame', async () => {
+    const { fixture } = setup({ kind: 'pdf', src: 'https://files.test/doc.pdf' });
+    await settle(fixture);
+
+    expect(fixture.debugElement.query(By.directive(PdfViewer)).componentInstance.borderless()).toBe(
+      true,
+    );
+  });
+
   it('shows a JPG or PNG as an image with the text alternative it is given', async () => {
     const { fixture } = setup({
       kind: 'image',
