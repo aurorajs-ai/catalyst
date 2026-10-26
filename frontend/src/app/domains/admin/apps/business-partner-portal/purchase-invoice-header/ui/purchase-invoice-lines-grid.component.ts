@@ -362,7 +362,7 @@ export interface UnmatchedTaxRemoval {
                       <button
                         data-testid="line-custom-fields-toggle"
                         type="button"
-                        class="relative"
+                        class="relative -my-0.5"
                         [attr.aria-expanded]="expanded().has(position.id)"
                         [attr.aria-label]="
                           filled > 0
@@ -373,7 +373,7 @@ export interface UnmatchedTaxRemoval {
                             : t('business-partner-portal.purchase-invoice-header.LineCustomFields')
                         "
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon-xs"
                         hlmBtn
                         (click)="toggleCustomFields(position.id)"
                       >
@@ -382,7 +382,7 @@ export interface UnmatchedTaxRemoval {
                           <span
                             data-testid="line-custom-fields-count"
                             aria-hidden="true"
-                            class="absolute -top-1 -right-1 h-4 min-w-4 justify-center px-1 text-[10px]"
+                            class="absolute -top-2 -right-2.5 h-4 min-w-4 justify-center px-1 text-[10px]"
                             hlmBadge
                           >
                             {{ filled }}
@@ -399,12 +399,12 @@ export interface UnmatchedTaxRemoval {
                       <button
                         data-testid="line-delete"
                         type="button"
-                        class="text-destructive"
+                        class="text-destructive -my-0.5"
                         [attr.aria-label]="
                           t('business-partner-portal.purchase-invoice-header.DeleteLine')
                         "
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon-xs"
                         hlmBtn
                         (click)="lineRemove.emit(position.id)"
                       >
