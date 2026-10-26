@@ -249,7 +249,11 @@ const FLOW_ACTION_VIEW: Record<
 
                 <!-- #region customizations -->
                 <!-- Trace card: state history and trace events, newest first -->
-                <section hlmCard>
+                <!-- shrink-0: hlmCard clips its overflow, so the flex column would squeeze it to its header -->
+                <section
+                  class="shrink-0"
+                  hlmCard
+                >
                   <div hlmCardHeader>
                     <h3 hlmCardTitle>
                       {{ t('business-partner-portal.purchase-invoice-header.Timeline') }}
