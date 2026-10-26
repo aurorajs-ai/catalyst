@@ -1,7 +1,10 @@
 import { Component, input, output } from '@angular/core';
 import { PdfViewer } from '@aurora/components/pdf-viewer';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideExternalLink } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type SupplierDocumentKind } from '../features/purchase-invoice-header-supplier-document.view';
 
 /**
@@ -11,34 +14,44 @@ import { type SupplierDocumentKind } from '../features/purchase-invoice-header-s
  */
 @Component({
   selector: 'au-purchase-invoice-document-panel',
-  imports: [TranslocoDirective, PdfViewer, HlmButtonImports],
-  providers: [provideTranslocoScope('business-partner-portal')],
+  imports: [TranslocoDirective, PdfViewer, HlmButtonImports, HlmTooltipImports, NgIcon],
+  providers: [
+    provideTranslocoScope('business-partner-portal'),
+    provideIcons({ lucideExternalLink }),
+  ],
   host: { class: 'flex h-full min-h-0 flex-col' },
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
       @if (kind(); as documentKind) {
-        <div class="flex items-center justify-between gap-2 border-b px-3 py-2 text-sm">
-          <p class="min-w-0 truncate">
-            @if (documentNumber()) {
-              <span class="text-muted-foreground">
-                {{ t('business-partner-portal.supplier-document.DocumentNumber') }}:
-              </span>
-              {{ documentNumber() }}
+        <!-- A PDF opens from its viewer toolbar; any other file opens from this bar. -->
+        @if (documentNumber() || (src() && documentKind !== 'pdf')) {
+          <div
+            data-testid="document-header"
+            class="flex items-center justify-between gap-2 border-b px-3 py-2 text-sm"
+          >
+            <p class="min-w-0 truncate">
+              @if (documentNumber()) {
+                <span class="text-muted-foreground">
+                  {{ t('business-partner-portal.supplier-document.DocumentNumber') }}:
+                </span>
+                {{ documentNumber() }}
+              }
+            </p>
+            @if (documentKind !== 'pdf' && src(); as href) {
+              <a
+                data-testid="open-document"
+                [href]="href"
+                hlmBtn
+                variant="outline"
+                size="sm"
+                target="_blank"
+                rel="noopener"
+              >
+                {{ t('business-partner-portal.purchase-invoice-header.OpenDocument') }}
+              </a>
             }
-          </p>
-          @if (src(); as href) {
-            <a
-              [href]="href"
-              hlmBtn
-              variant="outline"
-              size="sm"
-              target="_blank"
-              rel="noopener"
-            >
-              {{ t('business-partner-portal.purchase-invoice-header.OpenDocument') }}
-            </a>
-          }
-        </div>
+          </div>
+        }
         <div class="min-h-0 flex-1 overflow-auto">
           @if (src(); as url) {
             @switch (documentKind) {
@@ -46,8 +59,25 @@ import { type SupplierDocumentKind } from '../features/purchase-invoice-header-s
                 <au-pdf-viewer
                   class="block h-full"
                   [src]="url"
+                  borderless
                   hideSinglePageThumbnails
-                />
+                >
+                  <a
+                    data-testid="open-document"
+                    [attr.aria-label]="
+                      t('business-partner-portal.purchase-invoice-header.OpenDocument')
+                    "
+                    [href]="url"
+                    [hlmTooltip]="t('business-partner-portal.purchase-invoice-header.OpenDocument')"
+                    hlmBtn
+                    variant="outline"
+                    size="icon-sm"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <ng-icon name="lucideExternalLink" />
+                  </a>
+                </au-pdf-viewer>
               }
               @case ('image') {
                 <img

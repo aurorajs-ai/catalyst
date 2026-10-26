@@ -108,6 +108,15 @@ describe('PurchaseInvoiceDocumentPanel', () => {
     expect(engine.load).toHaveBeenLastCalledWith('https://files.test/doc.pdf?sig=renewed');
   });
 
+  it('shows the PDF viewer without its own border, inside the panel frame', async () => {
+    const { fixture } = setup({ kind: 'pdf', src: 'https://files.test/doc.pdf' });
+    await settle(fixture);
+
+    expect(fixture.debugElement.query(By.directive(PdfViewer)).componentInstance.borderless()).toBe(
+      true,
+    );
+  });
+
   it('shows a JPG or PNG as an image with the text alternative it is given', async () => {
     const { fixture } = setup({
       kind: 'image',
@@ -130,6 +139,43 @@ describe('PurchaseInvoiceDocumentPanel', () => {
     expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe(
       'https://files.test/data.zip',
     );
+  });
+
+  describe('open document', () => {
+    const openLink = (fixture: ComponentFixture<unknown>) =>
+      fixture.nativeElement.querySelector(
+        '[data-testid="open-document"]',
+      ) as HTMLAnchorElement | null;
+
+    it('puts the open-document link in the PDF viewer toolbar, as a named icon', async () => {
+      const { fixture } = setup({ kind: 'pdf', src: 'https://files.test/doc.pdf' });
+      await settle(fixture);
+
+      const viewer = fixture.debugElement.query(By.directive(PdfViewer))
+        .nativeElement as HTMLElement;
+      const link = openLink(fixture);
+      expect(viewer.querySelector('[data-testid="toolbar"]')?.contains(link)).toBe(true);
+      expect(link?.getAttribute('href')).toBe('https://files.test/doc.pdf');
+      expect(link?.getAttribute('target')).toBe('_blank');
+      expect(link?.getAttribute('aria-label')).toBe('Open document');
+      expect(fixture.nativeElement.querySelectorAll('a')).toHaveLength(1);
+    });
+
+    it('shows no header bar for a PDF without a document number', async () => {
+      const { fixture } = setup({ kind: 'pdf', src: 'https://files.test/doc.pdf' });
+      await settle(fixture);
+
+      expect(fixture.nativeElement.querySelector('[data-testid="document-header"]')).toBeNull();
+    });
+
+    it('keeps the open-document link in the header bar for an image', async () => {
+      const { fixture } = setup({ kind: 'image', src: 'https://files.test/scan.png' });
+      await settle(fixture);
+
+      const header = fixture.nativeElement.querySelector('[data-testid="document-header"]');
+      expect(header?.contains(openLink(fixture))).toBe(true);
+      expect(openLink(fixture)?.getAttribute('href')).toBe('https://files.test/scan.png');
+    });
   });
 
   describe('image failures', () => {
