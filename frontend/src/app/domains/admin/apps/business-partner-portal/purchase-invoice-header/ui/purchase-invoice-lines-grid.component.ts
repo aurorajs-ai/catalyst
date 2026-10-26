@@ -3,6 +3,7 @@ import { Component, computed, input, output, signal } from '@angular/core';
 import { FormField, type FieldTree } from '@angular/forms/signals';
 import {
   CustomFieldCaptureForm,
+  isCustomFieldValueMissing,
   MultipleSearchSelect,
   ValidationMessagePipe,
   type CustomFieldCaptureGroup,
@@ -11,18 +12,18 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideEllipsisVertical,
   lucideGripVertical,
   lucidePlus,
+  lucideSlidersHorizontal,
   lucideTrash2,
   lucideX,
 } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
   formatAmount,
   type PurchaseInvoiceReviewView,
@@ -47,10 +48,11 @@ export interface UnmatchedTaxRemoval {
 }
 
 /**
- * The lines of the invoice as a table: description, taxes and amount per row, a menu per row and
- * an expandable panel with the line's custom fields. It binds the form fields it is handed and
- * reports what the reviewer asked for (add, delete, move, taxes picked); applying it to the model
- * belongs to the container. The amounts under a tax come from the preview, never from here.
+ * The lines of the invoice as a table: description, taxes and amount per row, a custom-fields
+ * toggle and a delete button per row, and an expandable panel with the line's custom fields. It
+ * binds the form fields it is handed and reports what the reviewer asked for (add, delete, move,
+ * taxes picked); applying it to the model belongs to the container. The amounts under a tax come
+ * from the preview, never from here.
  */
 @Component({
   selector: 'au-purchase-invoice-lines-grid',
@@ -63,10 +65,10 @@ export interface UnmatchedTaxRemoval {
     NgIcon,
     HlmBadgeImports,
     HlmButtonImports,
-    HlmDropdownMenuImports,
     HlmFieldImports,
     HlmInputImports,
     HlmTableImports,
+    HlmTooltipImports,
     MultipleSearchSelect,
     CustomFieldCaptureForm,
     ValidationMessagePipe,
@@ -74,9 +76,9 @@ export interface UnmatchedTaxRemoval {
   providers: [
     provideTranslocoScope('business-partner-portal'),
     provideIcons({
-      lucideEllipsisVertical,
       lucideGripVertical,
       lucidePlus,
+      lucideSlidersHorizontal,
       lucideTrash2,
       lucideX,
     }),
@@ -118,14 +120,39 @@ export interface UnmatchedTaxRemoval {
               >
                 {{ t('business-partner-portal.purchase-invoice-header.ColumnAmount') }}
               </th>
-              <th
-                class="w-10"
-                hlmTh
-              >
-                <span class="sr-only">
-                  {{ t('business-partner-portal.purchase-invoice-header.ColumnActions') }}
-                </span>
-              </th>
+              @if (hasCustomFields()) {
+                <th
+                  data-testid="line-custom-fields-header"
+                  class="w-10"
+                  hlmTh
+                >
+                  <ng-template #customFieldsHelp>
+                    {{ t('business-partner-portal.purchase-invoice-header.LineCustomFields') }}
+                  </ng-template>
+                  <span
+                    data-testid="line-custom-fields-header-icon"
+                    tabindex="0"
+                    role="img"
+                    class="text-muted-foreground inline-flex cursor-help"
+                    [attr.aria-label]="
+                      t('business-partner-portal.purchase-invoice-header.LineCustomFields')
+                    "
+                    [hlmTooltip]="customFieldsHelp"
+                  >
+                    <ng-icon name="lucideSlidersHorizontal" />
+                  </span>
+                </th>
+              }
+              @if (isEditing()) {
+                <th
+                  class="w-10"
+                  hlmTh
+                >
+                  <span class="sr-only">
+                    {{ t('business-partner-portal.purchase-invoice-header.ColumnActions') }}
+                  </span>
+                </th>
+              }
             </tr>
           </thead>
           @if (positions(); as rows) {
@@ -326,64 +353,65 @@ export interface UnmatchedTaxRemoval {
                       <span class="tabular-nums">{{ amountText(position.positionTotal) }}</span>
                     }
                   </td>
-                  <td
-                    class="align-top"
-                    hlmTd
-                  >
-                    @if (isEditing() || hasCustomFields()) {
+                  @if (hasCustomFields()) {
+                    <td
+                      class="align-top"
+                      hlmTd
+                    >
+                      @let filled = filledCustomFields(position);
                       <button
-                        data-testid="line-menu"
+                        data-testid="line-custom-fields-toggle"
                         type="button"
+                        class="relative"
+                        [attr.aria-expanded]="expanded().has(position.id)"
                         [attr.aria-label]="
-                          t('business-partner-portal.purchase-invoice-header.LineMenu')
+                          filled > 0
+                            ? t(
+                                'business-partner-portal.purchase-invoice-header.LineCustomFieldsFilled',
+                                { count: filled }
+                              )
+                            : t('business-partner-portal.purchase-invoice-header.LineCustomFields')
                         "
-                        [hlmDropdownMenuTrigger]="menu"
-                        align="end"
                         variant="ghost"
                         size="icon-sm"
                         hlmBtn
+                        (click)="toggleCustomFields(position.id)"
                       >
-                        <ng-icon name="lucideEllipsisVertical" />
+                        <ng-icon name="lucideSlidersHorizontal" />
+                        @if (filled > 0) {
+                          <span
+                            data-testid="line-custom-fields-count"
+                            aria-hidden="true"
+                            class="absolute -top-1 -right-1 h-4 min-w-4 justify-center px-1 text-[10px]"
+                            hlmBadge
+                          >
+                            {{ filled }}
+                          </span>
+                        }
                       </button>
-                      <ng-template #menu>
-                        <hlm-dropdown-menu class="w-56">
-                          @if (hasCustomFields()) {
-                            <button
-                              data-testid="line-menu-custom-fields"
-                              type="button"
-                              hlmDropdownMenuItem
-                              (click)="toggleCustomFields(position.id)"
-                            >
-                              {{
-                                expanded().has(position.id)
-                                  ? t(
-                                      'business-partner-portal.purchase-invoice-header.HideCustomFields'
-                                    )
-                                  : t(
-                                      'business-partner-portal.purchase-invoice-header.ShowCustomFields'
-                                    )
-                              }}
-                            </button>
-                          }
-                          @if (isEditing()) {
-                            <button
-                              data-testid="line-menu-delete"
-                              type="button"
-                              class="text-destructive"
-                              hlmDropdownMenuItem
-                              (click)="lineRemove.emit(position.id)"
-                            >
-                              <ng-icon
-                                name="lucideTrash2"
-                                class="mr-2"
-                              />
-                              {{ t('business-partner-portal.purchase-invoice-header.DeleteLine') }}
-                            </button>
-                          }
-                        </hlm-dropdown-menu>
-                      </ng-template>
-                    }
-                  </td>
+                    </td>
+                  }
+                  @if (isEditing()) {
+                    <td
+                      class="align-top"
+                      hlmTd
+                    >
+                      <button
+                        data-testid="line-delete"
+                        type="button"
+                        class="text-destructive"
+                        [attr.aria-label]="
+                          t('business-partner-portal.purchase-invoice-header.DeleteLine')
+                        "
+                        variant="ghost"
+                        size="icon-sm"
+                        hlmBtn
+                        (click)="lineRemove.emit(position.id)"
+                      >
+                        <ng-icon name="lucideTrash2" />
+                      </button>
+                    </td>
+                  }
                 </tr>
                 @if (expanded().has(position.id)) {
                   <tr
@@ -391,7 +419,7 @@ export interface UnmatchedTaxRemoval {
                     hlmTr
                   >
                     <td
-                      [attr.colspan]="isEditing() ? 5 : 4"
+                      [attr.colspan]="columnCount()"
                       hlmTd
                     >
                       <au-custom-field-capture-form
@@ -408,7 +436,7 @@ export interface UnmatchedTaxRemoval {
                   <td
                     data-testid="no-lines"
                     class="text-muted-foreground"
-                    [attr.colspan]="isEditing() ? 5 : 4"
+                    [attr.colspan]="columnCount()"
                     hlmTd
                   >
                     {{ t('business-partner-portal.purchase-invoice-header.NoLines') }}
@@ -463,6 +491,15 @@ export class PurchaseInvoiceLinesGrid {
     this.lineGroups().some((group) => group.definitions.length > 0),
   );
 
+  protected readonly lineDefinitionIds = computed(() =>
+    this.lineGroups().flatMap((group) => group.definitions.map(({ definitionId }) => definitionId)),
+  );
+
+  /** Description, taxes and amount, plus the handle, toggle and delete columns when shown. */
+  protected readonly columnCount = computed(
+    () => 3 + (this.isEditing() ? 2 : 0) + (this.hasCustomFields() ? 1 : 0),
+  );
+
   protected readonly amountText = formatAmount;
 
   protected catalogTaxIds(position: ReviewPositionModel): string[] {
@@ -490,6 +527,17 @@ export class PurchaseInvoiceLinesGrid {
 
   protected warningsOf(taxRowId: string) {
     return this.view()?.warnings.positionTaxes[taxRowId] ?? [];
+  }
+
+  /**
+   * How many of the line's custom fields hold a value, counting only the definitions the grid
+   * shows. Empty means null, undefined, a blank string or an empty array; 0 and false are values.
+   */
+  protected filledCustomFields(position: ReviewPositionModel): number {
+    return this.lineDefinitionIds().filter(
+      (definitionId) =>
+        !isCustomFieldValueMissing(position.customFieldValues[definitionId] ?? null),
+    ).length;
   }
 
   protected toggleCustomFields(positionId: string): void {
