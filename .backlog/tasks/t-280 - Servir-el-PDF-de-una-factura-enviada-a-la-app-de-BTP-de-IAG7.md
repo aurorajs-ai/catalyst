@@ -4,7 +4,7 @@ title: Servir el PDF de una factura enviada a la app de BTP de IAG7
 status: In Progress
 assignee: []
 created_date: '2026-10-15 18:48'
-updated_date: '2026-10-27 08:53'
+updated_date: '2026-10-27 09:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -54,7 +54,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -73,6 +73,19 @@ Files to touch:
 - DoD #2: Prettier limpio en los ficheros del diff (el aviso de backend/.claude/skills/catalyst-storage-account/SKILL.md ya existe en main). hr:lint-barrels sin violaciones en los ficheros del diff (las del repo completo ya existen en main).
 Revisiones: /security-review, dos jueces (judgment-day), /code-review medium (6 correcciones) y tres re-juicios acotados; el último aprobó sin hallazgos.
 Ficheros fuera de «Files to touch»: el seed del BC y su spec, el port de storage-account (JSDoc), la skill catalyst-storage-account, el e2e, el catálogo de reglas (supplier-document.md, purchase-invoice-header.md e índices) y las citas de la regla 004 → 022 en supplier-document (back) y purchase-invoice-header (front, solo comentarios).
+
+DoD #4: PR #548 a main (https://github.com/avvale/aurora-catalyst/pull/548).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — la tarea añade un endpoint público con @Auth y un permiso nuevo (etiqueta mode:supervised)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #548
 <!-- SECTION:NOTES:END -->
 
 ## Comments
