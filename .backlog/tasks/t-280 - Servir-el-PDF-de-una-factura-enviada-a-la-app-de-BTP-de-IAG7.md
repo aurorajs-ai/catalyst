@@ -4,7 +4,7 @@ title: Servir el PDF de una factura enviada a la app de BTP de IAG7
 status: In Progress
 assignee: []
 created_date: '2026-10-15 18:48'
-updated_date: '2026-10-26 11:07'
+updated_date: '2026-10-27 08:53'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -41,19 +41,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un endpoint REST, declarado en additionalApis del YAML de purchase-invoice-header, devuelve el PDF del documento de proveedor de una factura a partir del id de la factura, con tests
-- [ ] #2 El endpoint exige @Auth con un permiso propio de descarga; una cuenta sin ese permiso recibe 403, con tests
-- [ ] #3 Una factura inexistente o sin documento responde 404, con tests
-- [ ] #4 La respuesta nunca expone una URL firmada que caduque guardada en la factura: el fichero se lee o se firma en el momento de cada petición
-- [ ] #5 /security-review pasa sobre el diff y sus hallazgos confirmados están corregidos
-- [ ] #6 El endpoint localiza la factura por purchase-invoice-header.id, el valor que el envío de T-159 pone en InvoiceDTO.internalId
+- [x] #1 Un endpoint REST, declarado en additionalApis del YAML de purchase-invoice-header, devuelve el PDF del documento de proveedor de una factura a partir del id de la factura, con tests
+- [x] #2 El endpoint exige @Auth con un permiso propio de descarga; una cuenta sin ese permiso recibe 403, con tests
+- [x] #3 Una factura inexistente o sin documento responde 404, con tests
+- [x] #4 La respuesta nunca expone una URL firmada que caduque guardada en la factura: el fichero se lee o se firma en el momento de cada petición
+- [x] #5 /security-review pasa sobre el diff y sus hallazgos confirmados están corregidos
+- [x] #6 El endpoint localiza la factura por purchase-invoice-header.id, el valor que el envío de T-159 pone en InvoiceDTO.internalId
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -61,6 +61,18 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-10-16: el desarrollador de BTP añadió InvoiceDTO.internalId (string, «Id interno para la descarga»), comprobado en /v3/api-docs. Con él forma la URL del PDF. Recogido en doc-13 (PR #456).
+
+2026-10-27 — evidencia de los criterios (rama task/T-280):
+- #1: entrada de additionalApis en cliter/business-partner-portal/purchase-invoice-header.aurora.yaml (path business-partner-portal/purchase-invoice-header/download-supplier-document, resolverType query, httpMethod get, excludedLayers [graphql, ui]). El controller GET :id devuelve un StreamableFile con el mimetype real y Content-Disposition attachment. Tests: spec del controller, spec del handler (3 casos) y e2e test/acceptance/business-partner-portal/purchase-invoice-download-supplier-document.e2e-spec.ts (6 de 6 en verde; el caso 200 comprueba los bytes y las cabeceras).
+- #2: @Auth('businessPartnerPortal.purchaseInvoiceHeader.downloadSupplierDocument') en el controller; permiso sembrado con roleIds [] (id 10ece714-ddae-5be7-8ae4-a1882067b9ce), con test en el seed spec. e2e: 403 sin el permiso y 401 sin token.
+- #3: el handler lanza NotFoundException si no hay documento o no hay fichero. e2e: 404 con factura inexistente y 404 con factura sin documento.
+- #4: el handler lee los bytes con readFile en cada petición y la respuesta no lleva ninguna url. Recogido en la regla BR-BPP-SUPPLIER-DOCUMENT-022 (método 2, casos 12 y 13), que sustituye a la 004 (derogada).
+- #5: /security-review sin hallazgos.
+- #6: la ruta recibe purchase-invoice-header.id (ParseUUIDPipe) y el handler busca el documento por purchaseInvoiceHeaderId eq id.
+- DoD #1: pnpm --filter aurora-back test src/@app/business-partner-portal/purchase-invoice-header/ → 38 ficheros y 537 tests en verde.
+- DoD #2: Prettier limpio en los ficheros del diff (el aviso de backend/.claude/skills/catalyst-storage-account/SKILL.md ya existe en main). hr:lint-barrels sin violaciones en los ficheros del diff (las del repo completo ya existen en main).
+Revisiones: /security-review, dos jueces (judgment-day), /code-review medium (6 correcciones) y tres re-juicios acotados; el último aprobó sin hallazgos.
+Ficheros fuera de «Files to touch»: el seed del BC y su spec, el port de storage-account (JSDoc), la skill catalyst-storage-account, el e2e, el catálogo de reglas (supplier-document.md, purchase-invoice-header.md e índices) y las citas de la regla 004 → 022 en supplier-document (back) y purchase-invoice-header (front, solo comentarios).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
