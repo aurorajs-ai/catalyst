@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-10-24
+last_updated: 2026-10-27
 keywords:
   - supplier document
   - documento de proveedor
@@ -268,7 +268,7 @@ que varios documentos sin factura conviven sin conflicto.
 
 | Campo      | Valor                                                                              |
 | ---------- | ---------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                           |
+| Estado     | `derogated`                                                                        |
 | Severidad  | `blocking`                                                                         |
 | Origen     | `openspec/changes/archive/2026-08-03-add-storage-account-private-files/proposal.md` |
 | Trigger en | business-partner-portal/supplier-document (upload-files admin y tenant; find-by-id) |
@@ -322,6 +322,10 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 - **BR-BPP-SUPPLIER-DOCUMENT-001** — mismo agregado; gobierna la transición a `VALIDATED`. Ortogonal: el lifecycle no altera la política de privacidad del archivo.
 - **BR-BPP-SUPPLIER-DOCUMENT-002** — mismo agregado; gobierna la recuperación desde `REJECTED`. Ortogonal por el mismo motivo.
 - **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; gobierna el vínculo 1:1 con la factura de compra. Relacionada de refilón: el detalle de la factura muestra el archivo del documento enlazado, y por tanto depende de esta firma por lectura.
+
+### Derogación
+
+Derogada el 2026-10-27 por **BR-BPP-SUPPLIER-DOCUMENT-022** (Backlog T-280). Razón: la descarga REST del archivo por id de factura lee los bytes del store privado sin ninguna URL, y el Enunciado original («se leen mediante una URL firmada») ya no describe todos los accesos. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ---
 
@@ -1231,7 +1235,7 @@ El job lee en cada ejecución dos claves de key-value: `businessPartnerPortal.do
 
 ### Enunciado
 
-Borrar un documento elimina primero su fila y, solo cuando la fila ya se ha borrado, el fichero que describe su columna `file`. El fichero se borra del lado PRIVADO del almacenamiento (BR-BPP-SUPPLIER-DOCUMENT-004): se pasan a `deleteFile` el `filename`, `relativePathSegments`, `containerName` y `visibility` del descriptor guardado; sin la `visibility` privada el borrado apuntaría al almacenamiento público y el fichero quedaría huérfano. Si borrar el fichero falla, el documento sigue borrado: el fallo se escribe en el log (`Logger` de Nest) con el id del documento y el nombre del fichero, y no se lanza. Si borrar la fila falla, no se toca el almacenamiento. Un documento sin fichero (`file` nulo) se borra sin ninguna llamada al almacenamiento. Un documento `LINKED` no se puede borrar (BR-BPP-SUPPLIER-DOCUMENT-017). En la lista del back office la acción «Eliminar» solo se ofrece a quien tiene el permiso `businessPartnerPortal.supplierDocument.delete`, pide confirmación antes de borrar y refresca la lista al terminar.
+Borrar un documento elimina primero su fila y, solo cuando la fila ya se ha borrado, el fichero que describe su columna `file`. El fichero se borra del lado PRIVADO del almacenamiento (BR-BPP-SUPPLIER-DOCUMENT-022): se pasan a `deleteFile` el `filename`, `relativePathSegments`, `containerName` y `visibility` del descriptor guardado; sin la `visibility` privada el borrado apuntaría al almacenamiento público y el fichero quedaría huérfano. Si borrar el fichero falla, el documento sigue borrado: el fallo se escribe en el log (`Logger` de Nest) con el id del documento y el nombre del fichero, y no se lanza. Si borrar la fila falla, no se toca el almacenamiento. Un documento sin fichero (`file` nulo) se borra sin ninguna llamada al almacenamiento. Un documento `LINKED` no se puede borrar (BR-BPP-SUPPLIER-DOCUMENT-017). En la lista del back office la acción «Eliminar» solo se ofrece a quien tiene el permiso `businessPartnerPortal.supplierDocument.delete`, pide confirmación antes de borrar y refresca la lista al terminar.
 
 ### Casos exhaustivos
 
@@ -1259,7 +1263,7 @@ Borrar un documento elimina primero su fila y, solo cuando la fila ya se ha borr
 
 ### Reglas relacionadas
 
-- **BR-BPP-SUPPLIER-DOCUMENT-004** — los ficheros son siempre privados; esta regla los borra por ese lado.
+- **BR-BPP-SUPPLIER-DOCUMENT-022** — los ficheros son siempre privados; esta regla los borra por ese lado.
 - **BR-BPP-SUPPLIER-DOCUMENT-017** — un documento `LINKED` no admite borrado.
 
 ---
@@ -1276,7 +1280,7 @@ Borrar un documento elimina primero su fila y, solo cuando la fila ya se ha borr
 
 ### Enunciado
 
-El borrado del documento se parte en dos pasos que se pueden llamar por separado: borrar la fila, que devuelve el descriptor del fichero guardado sin tocar el almacenamiento y respeta las opciones de repositorio (la transacción) del llamante, y borrar el fichero, que lo hace del lado PRIVADO (BR-BPP-SUPPLIER-DOCUMENT-004) y registra el fallo sin lanzarlo. El borrado directo de un documento (BR-BPP-SUPPLIER-DOCUMENT-019) sigue siendo fila y después fichero. El borrado de una factura (BR-BPP-PURCHASE-INVOICE-HEADER-021) reutiliza los dos pasos: la fila dentro de su transacción y el fichero después de confirmarla. El borrado de la factura no pasa por el handler de borrado del documento, así que el guard de BR-BPP-SUPPLIER-DOCUMENT-017 contra borrar un documento `LINKED` se mantiene para el borrado directo.
+El borrado del documento se parte en dos pasos que se pueden llamar por separado: borrar la fila, que devuelve el descriptor del fichero guardado sin tocar el almacenamiento y respeta las opciones de repositorio (la transacción) del llamante, y borrar el fichero, que lo hace del lado PRIVADO (BR-BPP-SUPPLIER-DOCUMENT-022) y registra el fallo sin lanzarlo. El borrado directo de un documento (BR-BPP-SUPPLIER-DOCUMENT-019) sigue siendo fila y después fichero. El borrado de una factura (BR-BPP-PURCHASE-INVOICE-HEADER-021) reutiliza los dos pasos: la fila dentro de su transacción y el fichero después de confirmarla. El borrado de la factura no pasa por el handler de borrado del documento, así que el guard de BR-BPP-SUPPLIER-DOCUMENT-017 contra borrar un documento `LINKED` se mantiene para el borrado directo.
 
 ### Casos exhaustivos
 
@@ -1322,7 +1326,7 @@ Las lecturas `tenant/paginate` y `tenant/find-by-id` de `supplier-document` devu
 
 | #   | Petición | Resultado |
 | --- | -------- | --------- |
-| 1   | Documento del tenant de quien llama | Se devuelve, sin `notes`; `find-by-id` devuelve además `file.url` firmada (BR-BPP-SUPPLIER-DOCUMENT-004) |
+| 1   | Documento del tenant de quien llama | Se devuelve, sin `notes`; `find-by-id` devuelve además `file.url` firmada (BR-BPP-SUPPLIER-DOCUMENT-022) |
 | 2   | Documento de otro tenant | `paginate` no lo incluye; `find-by-id` responde not-found |
 | 3   | Documento con `tenantId` nulo (`nullable: false`) | Igual que el caso 2 |
 | 4   | Cuenta con `dTenants = []` | Página vacía |
@@ -1364,5 +1368,83 @@ Las lecturas `tenant/paginate` y `tenant/find-by-id` de `supplier-document` devu
 ### Reglas relacionadas
 
 - **BR-BPP-SUPPLIER-DOCUMENT-010** — derogada, sustituida por esta regla (el rechazo de relaciones y de formas pasa al framework y la agregación sobre columnas propias deja de rechazarse).
-- **BR-BPP-SUPPLIER-DOCUMENT-004** — `find-by-id` tenant firma `file.url` antes de devolver el documento.
+- **BR-BPP-SUPPLIER-DOCUMENT-022** — `find-by-id` tenant firma `file.url` antes de devolver el documento.
 - **BR-BPP-SUPPLIER-DOCUMENT-011** — los permisos de portal que abren estas lecturas.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-022 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-004: los archivos de supplier-document se almacenan siempre como privados y llegan al usuario por dos métodos: una URL firmada acuñada por lectura (nunca persistida) o los bytes leídos en cada petición a través de una API autenticada.
+
+| Campo      | Valor                                                                              |
+| ---------- | ---------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                           |
+| Severidad  | `blocking`                                                                         |
+| Origen     | Backlog T-280 (descarga del documento de proveedor por id de factura); sustituye a BR-BPP-SUPPLIER-DOCUMENT-004 (`openspec/changes/archive/2026-08-03-add-storage-account-private-files/proposal.md`) |
+| Trigger en | business-partner-portal/supplier-document (upload-files admin y tenant; find-by-id); purchase-invoice-header (download-supplier-document) |
+| Efecto en  | storage-account (escritura al store privado; firma por lectura y lectura de bytes vía puertos cross-BC) |
+
+### Enunciado
+
+Todo archivo de un `supplier-document` se almacena SIEMPRE como privado — política
+fija, sin toggle por archivo ni conmutador en runtime — y su `file.url` se persiste
+como la referencia canónica SIN firmar. El archivo llega al usuario por dos métodos.
+Los procesos internos del backend (la extracción, el archivado y el reenvío del PDF por
+correo) también leen los bytes con `STORAGE_ACCOUNT_FILE_MANAGER`, pero no son lecturas del
+usuario y esta regla no los cubre.
+
+**Método 1 — URL firmada.** La URL firmada se acuña POR LECTURA, con
+expiración corta (10 minutos), a través del puerto cross-BC
+`STORAGE_ACCOUNT_SIGNED_URL`, y nunca se persiste: una firma guardada caducaría y
+las lecturas posteriores serían rechazadas. Si la firma falla, el error se propaga
+y el documento nunca sale con una URL sin firmar (fail-closed).
+
+**Método 2 — bytes a través de una API autenticada.** La descarga REST del archivo a
+partir del id de la factura de compra no usa ninguna URL: lee los bytes del store privado
+en cada petición, a través del puerto `STORAGE_ACCOUNT_FILE_MANAGER`, y los devuelve en la
+respuesta a una cuenta autenticada con el permiso de descarga. Así, ninguna URL guardada ni
+firmada sale del backend por esta vía.
+
+### Casos exhaustivos
+
+| #   | Operación                     | Estado del `file`                     | Resultado                                                                       |
+| --- | ----------------------------- | ------------------------------------- | ------------------------------------------------------------------------------- |
+| 1   | upload admin                  | (cualquiera)                          | OK — se escribe al store privado; descriptor con `visibility: 'private'` y url SIN firmar |
+| 2   | upload tenant (supplier)      | (cualquiera)                          | OK — misma política fija, idéntica al admin                                     |
+| 3   | find-by-id admin              | `visibility: 'private'` con `url`     | OK — devuelve `file.url` firmada con TTL de 10 min; nunca la referencia cruda   |
+| 4   | find-by-id admin              | documento sin `file`                  | OK — pasa sin tocar; el puerto de firma NO se invoca                            |
+| 5   | find-by-id admin              | `file` público (`visibility` ausente) | OK — pasa sin tocar; el puerto de firma NO se invoca                            |
+| 6   | find-by-id admin              | `visibility: 'private'` sin `url`     | OK — pasa sin tocar (el gate exige ambas condiciones)                           |
+| 7   | find-by-id admin              | fallo al firmar                       | El error se propaga — no se devuelve url cruda ni sin firmar (fail-closed)      |
+| 8   | find-by-id admin              | documento inexistente                 | `NotFoundException` — y nunca se intenta firmar                                 |
+| 9   | find-by-id tenant             | `visibility: 'private'` con `url`     | OK — devuelve `file.url` firmada con el mismo gate y TTL que el admin           |
+| 10  | detalle en frontend           | url root-relativa (provider local)    | Enlace de descarga con el ORIGEN de la API prefijado (evita resolver contra el origen de la SPA) |
+| 11  | detalle en frontend           | url absoluta (p. ej. Azure)           | Enlace de descarga con la url tal cual, sin tocar                               |
+| 12  | descarga por id de factura    | documento enlazado con `file`         | OK — devuelve los bytes leídos del store en ese momento, con su mimetype y nombre; la respuesta no lleva ninguna url |
+| 13  | descarga por id de factura    | factura inexistente, sin documento enlazado o documento sin `file` | `NotFoundException` — no se lee el store |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:203-205` — subida admin: `uploadFiles([...], { visibility: 'private' })`
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:176` — subida tenant: misma política fija
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:13` — `SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS = 10 * 60 * 1000` (TTL corto)
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:27` — gate: solo firma si `visibility === PRIVATE` **y** hay `url`; en otro caso devuelve el documento intacto
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
+- `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts:48` — lectura admin: firma antes de devolver
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:54-60` — lectura tenant: firma el resultado antes de devolverlo (`NotFoundException` en `:44-48` sin firmar)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/download-supplier-document/business-partner-portal-download-supplier-document-purchase-invoice-header.handler.ts` — descarga por id de factura: busca el documento por `purchaseInvoiceHeaderId`, lee los bytes con `readFile` y no devuelve ninguna url; `NotFoundException` sin documento o sin `file`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — `fileUrl` computed: enlace de descarga; prefija el origen de la API solo si la url es root-relativa
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.spec.ts` — 4 casos: firma una url privada vía el puerto; pasa sin tocar un documento sin `file` (sin invocar el puerto); pasa sin tocar un `file` público (sin invocar el puerto); propaga el error de firma sin devolver url sin firmar.
+- `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.spec.ts` — 4 casos: devuelve `file.url` firmada y nunca la referencia cruda; propaga el error de firma (fail-closed); no intenta firmar si el documento no tiene `file`; lanza `NotFoundException` sin firmar cuando el documento no existe.
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts` — 3 casos: delega en el servicio estándar con el `constraint` recibido y devuelve `file.url` firmada; lanza `NotFoundException` sin firmar cuando el servicio no encuentra nada; propaga el error de firma (fail-closed).
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/download-supplier-document/business-partner-portal-download-supplier-document-purchase-invoice-header.handler.spec.ts` — 3 casos: lee el archivo privado en la petición y devuelve los bytes con su mimetype y nombre reales; lanza `NotFoundException` sin documento enlazado; lanza `NotFoundException` cuando el documento no tiene `file`.
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-download-supplier-document.e2e-spec.ts` — 6 casos e2e: 200 con los bytes y las cabeceras de seguridad; 403 sin el permiso propio; 401 sin token; 404 con factura inexistente; 404 con factura sin documento; 400 con un id que no es UUID.
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-004** — derogada, sustituida por esta regla (añade la lectura de bytes por API autenticada como segundo método).
+- **BR-BPP-SUPPLIER-DOCUMENT-001** — mismo agregado; gobierna la transición a `VALIDATED`. Ortogonal: el lifecycle no altera la política de privacidad del archivo.
+- **BR-BPP-SUPPLIER-DOCUMENT-002** — mismo agregado; gobierna la recuperación desde `REJECTED`. Ortogonal por el mismo motivo.
+- **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; gobierna el vínculo 1:1 con la factura de compra. Relacionada de refilón: el detalle de la factura muestra el archivo del documento enlazado, y por tanto depende de esta firma por lectura.

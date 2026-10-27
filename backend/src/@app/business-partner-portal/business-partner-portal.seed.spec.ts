@@ -97,6 +97,16 @@ describe('business-partner-portal seed permissions', () => {
     ).toEqual([]);
   });
 
+  it('seeds the downloadSupplierDocument permission of the purchase invoice with no role', () => {
+    const permission = permissions.find(
+      (entry) =>
+        entry.name === 'businessPartnerPortal.purchaseInvoiceHeader.downloadSupplierDocument',
+    );
+
+    expect(permission?.id).toBe('10ece714-ddae-5be7-8ae4-a1882067b9ce');
+    expect(permission?.roleIds).toEqual([]);
+  });
+
   it('keeps every permission id unique', () => {
     expect(new Set(permissions.map((permission) => permission.id)).size).toBe(permissions.length);
   });

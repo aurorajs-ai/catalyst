@@ -60,7 +60,7 @@ export function resolveSupplierDocumentView(
     id: supplierDocument.id,
     documentNumber: supplierDocument.documentNumber ?? '',
     status: supplierDocument.status,
-    // supplier-document files are always private (BR-BPP-SUPPLIER-DOCUMENT-004),
+    // supplier-document files are always private (BR-BPP-SUPPLIER-DOCUMENT-022),
     // so `url` arrives root-relative and needs the API origin to be followable.
     fileUrl: resolveStorageFileUrl(file?.url),
     kind: kindOf(file),

@@ -1,5 +1,5 @@
 // BR-BPP-SUPPLIER-DOCUMENT-019: deleting a document removes the row FIRST and then its stored file,
-// on the PRIVATE side (BR-BPP-SUPPLIER-DOCUMENT-004). A failed file delete is logged, never thrown;
+// on the PRIVATE side (BR-BPP-SUPPLIER-DOCUMENT-022). A failed file delete is logged, never thrown;
 // a document without a file never touches storage.
 import { STORAGE_ACCOUNT_VISIBILITY } from '@bridges/storage-account/file-manager/index.js';
 import { Logger } from '@nestjs/common';

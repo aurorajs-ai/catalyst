@@ -38,7 +38,7 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
    * Deletes the row and then its stored file.
    *
    * @rule BR-BPP-SUPPLIER-DOCUMENT-019
-   * @rule BR-BPP-SUPPLIER-DOCUMENT-004
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-022
    */
   // #endregion
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
@@ -83,7 +83,7 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
    * then an orphan, not a dangling reference.
    *
    * @rule BR-BPP-SUPPLIER-DOCUMENT-019
-   * @rule BR-BPP-SUPPLIER-DOCUMENT-004
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-022
    * @rule BR-BPP-SUPPLIER-DOCUMENT-020
    */
   async deleteStoredFile({
@@ -97,7 +97,7 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
         filename,
         relativePathSegments,
         containerName,
-        // Supplier-document files are always private (BR-BPP-SUPPLIER-DOCUMENT-004): without
+        // Supplier-document files are always private (BR-BPP-SUPPLIER-DOCUMENT-022): without
         // the stored visibility the delete would target public storage and miss the file.
         visibility,
       });

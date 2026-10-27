@@ -65,7 +65,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/domain/index.ts"
     },
     {
-      "integrity": "sha1:51fff5858f98435da85a2eb90a77f8e9f272b969",
+      "integrity": "sha1:23af34abd8228a57dc1647262052ace87ac9fcd6",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/index.ts"
     },
     {
@@ -133,7 +133,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql"
     },
     {
-      "integrity": "sha1:f38e5acbc28130bb0b8fe4e69c17d813a715ba66",
+      "integrity": "sha1:a88323030b95e69790736b3ec3b2ab7d0f20e4d1",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/index.ts"
     },
     {
@@ -259,6 +259,14 @@
     {
       "integrity": "sha1:1dc920c558339f922dfa452dbc042341aff1f4d8",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/reprocess/business-partner-portal-reprocess-purchase-invoice-header.handler.ts"
+    },
+    {
+      "integrity": "sha1:799c26d01137fbec579580e6d234b2f934bcf98e",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-download-supplier-document-purchase-invoice-header.controller.ts"
+    },
+    {
+      "integrity": "sha1:80e84a0b08c786fc39bba6963128456ff0745efc",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/download-supplier-document/business-partner-portal-download-supplier-document-purchase-invoice-header.handler.ts"
     }
   ],
   "version": "0.2.0"
