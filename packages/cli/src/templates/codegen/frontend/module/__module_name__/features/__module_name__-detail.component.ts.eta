@@ -101,6 +101,7 @@
       targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
+      isAsyncSingle: p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT,
       isGridMulti: p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
     };
   });
@@ -659,7 +660,20 @@ export default class <%= modPascal %>DetailComponent {
   protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
     listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
     searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+<% if (meta.isAsyncSingle) { -%>
+    /* The resolver seeds only the first page of options: prepend the linked record so the select can show it. */
+    initial: (() => {
+      const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as {
+        item?: <%= aggregate %> | null;
+        <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[];
+      } | null | undefined;
+      const options = data?.<%= meta.relSingular %>Options ?? [];
+      const linked = data?.item?.<%= meta.relSingular %>;
+      return linked && !options.some((option) => option.id === linked.id) ? [linked, ...options] : options;
+    })(),
+<% } else { -%>
     initial: ((this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as { <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[] } | null | undefined)?.<%= meta.relSingular %>Options ?? [],
+<% } -%>
   });
 <% } else { -%>
   readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>([]);
