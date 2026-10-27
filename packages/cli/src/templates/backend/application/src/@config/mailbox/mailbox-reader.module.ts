@@ -1,3 +1,4 @@
+import { GoogleMailboxReaderService } from '@aurora/modules/mailbox/google/index.js';
 import { ImapMailboxReaderService } from '@aurora/modules/mailbox/imap/index.js';
 import { MailboxReaderService } from '@aurora/modules/mailbox/index.js';
 import { Microsoft365MailboxReaderService } from '@aurora/modules/mailbox/microsoft-365/index.js';
@@ -13,6 +14,7 @@ import { MailboxReaderDispatcherService } from './mailbox-reader-dispatcher.serv
 export const mailboxReaderProviderBindings: Provider[] = [
   Microsoft365MailboxReaderService,
   ImapMailboxReaderService,
+  GoogleMailboxReaderService,
   { provide: MailboxReaderService, useClass: MailboxReaderDispatcherService },
 ];
 

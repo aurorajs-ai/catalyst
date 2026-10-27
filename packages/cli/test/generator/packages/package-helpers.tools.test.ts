@@ -54,6 +54,8 @@ const TOOLS_BRIDGE_CONSTS = [
   'toolsCustomFieldEntityRegistrarBridge',
   'toolsCustomFieldSeederBridge',
   'toolsCustomFieldValueStoreBridge',
+  'toolsMailboxInboundBridge',
+  'toolsMailboxSenderBridge',
 ];
 
 const TOOLS_TOKENS = [
@@ -63,6 +65,8 @@ const TOOLS_TOKENS = [
   'TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR',
   'TOOLS_CUSTOM_FIELD_SEEDER',
   'TOOLS_CUSTOM_FIELD_VALUE_STORE',
+  'TOOLS_MAILBOX_INBOUND',
+  'TOOLS_MAILBOX_SENDER',
 ];
 
 const TOOLS_AGGREGATES = [
@@ -71,6 +75,7 @@ const TOOLS_AGGREGATES = [
   'ToolsCustomFieldGroup',
   'ToolsCustomFieldOption',
   'ToolsKeyValue',
+  'ToolsMailbox',
   'ToolsMigration',
   'ToolsProcedure',
 ];
@@ -162,13 +167,13 @@ describe('package-helpers — wireToolsBackend', () => {
       );
     });
 
-    it('lists exactly the six tools bridges in @Module.providers', async () => {
+    it('lists exactly the eight tools bridges in @Module.providers', async () => {
       await wireToolsBackend(buildContext());
 
       expect(arrayTexts('providers')).to.have.members(TOOLS_BRIDGE_CONSTS);
     });
 
-    it('lists exactly the six TOOLS_* tokens in @Module.exports', async () => {
+    it('lists exactly the eight TOOLS_* tokens in @Module.exports', async () => {
       await wireToolsBackend(buildContext());
 
       expect(arrayTexts('exports')).to.have.members(TOOLS_TOKENS);
@@ -196,10 +201,16 @@ describe('package-helpers — wireToolsBackend', () => {
       expect(text).to.match(
         /import \{[^}]*TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR[^}]*\} from '@bridges\/tools\/custom-field-entity\/index\.js'/,
       );
+      expect(text).to.match(
+        /import \{[^}]*TOOLS_MAILBOX_INBOUND[^}]*\} from '@bridges\/tools\/mailbox\/index\.js'/,
+      );
+      expect(text).to.match(
+        /import \{[^}]*TOOLS_MAILBOX_SENDER[^}]*\} from '@bridges\/tools\/mailbox\/index\.js'/,
+      );
       expect(text).to.not.include('/ports/');
     });
 
-    it('imports the six bridge consts from the providers barrel', async () => {
+    it('imports the eight bridge consts from the providers barrel', async () => {
       await wireToolsBackend(buildContext());
 
       const text = read('@bridges', 'bridges.module.ts');
@@ -218,7 +229,7 @@ describe('package-helpers — wireToolsBackend', () => {
   });
 
   describe('providers barrel', () => {
-    it('adds the six tools lines and keeps the identity lines', async () => {
+    it('adds the eight tools lines and keeps the identity lines', async () => {
       await wireToolsBackend(buildContext());
 
       const lines = read('@bridges', 'providers', 'index.ts')
@@ -234,6 +245,8 @@ describe('package-helpers — wireToolsBackend', () => {
         "export * from './tools-custom-field-value-store.bridge.js';",
         "export * from './tools-key-value-config.bridge.js';",
         "export * from './tools-key-value-seeder.bridge.js';",
+        "export * from './tools-mailbox-inbound.bridge.js';",
+        "export * from './tools-mailbox-sender.bridge.js';",
       ]);
     });
   });
@@ -248,7 +261,7 @@ describe('package-helpers — wireToolsBackend', () => {
       expect(text).to.include("from '@app/tools/tools.relations.js'");
     });
 
-    it('registers the seven Tools aggregates in the field-schema registry', async () => {
+    it('registers the eight Tools aggregates in the field-schema registry', async () => {
       await wireToolsBackend(buildContext());
 
       const text = read('@config', 'drizzle', 'aurora-field-schemas.ts');

@@ -15,6 +15,8 @@ import { Apollo } from 'apollo-angular';
 import { of, Subject } from 'rxjs';
 import { useAsyncSearchList } from './use-async-search-list';
 
+type QueryWhere = NonNullable<Parameters<typeof useAsyncSearchList>[0]['where']>;
+
 const PAGINATION_QUERY = gql`
   query IamPaginateTenants($query: JSON) {
     iamPaginateTenants(query: $query) {
@@ -37,7 +39,7 @@ function makeRows(count: number, offset = 0): Option[] {
   }));
 }
 
-function setup(pages: Option[][], initial: Option[] = [], pageSize = 3) {
+function setup(pages: Option[][], initial: Option[] = [], pageSize = 3, where?: QueryWhere) {
   const captured: { variables?: Record<string, unknown> }[] = [];
   let call = 0;
   const apolloMock = {
@@ -60,10 +62,41 @@ function setup(pages: Option[][], initial: Option[] = [], pageSize = 3) {
       searchColumns: ['name', 'tenant.name'],
       initial,
       pageSize,
+      where,
     }),
   );
   return { list, captured };
 }
+
+describe('useAsyncSearchList — fixed where', () => {
+  const FIXED = { inboundProvider: { isNull: false } };
+
+  it('sends the fixed where alone when there is no search text', async () => {
+    const { list, captured } = setup([makeRows(2)], [], 3, FIXED);
+
+    await list.onSearch('');
+
+    expect(captured[0].variables).toEqual({
+      query: { where: FIXED, offset: 0, limit: 3, order: [{ field: 'rowId', dir: 'desc' }] },
+    });
+  });
+
+  it('ANDs the fixed where with the search where, on search and on load more', async () => {
+    const { list, captured } = setup([makeRows(3), makeRows(3, 3)], [], 3, FIXED);
+    const search = {
+      or: [{ name: { iLike: '%acme%' } }, { tenant: { name: { iLike: '%acme%' } } }],
+    };
+
+    await list.onSearch('acme');
+    await list.onLoadMore();
+
+    for (const call of captured) {
+      expect((call.variables?.['query'] as { where: unknown }).where).toEqual({
+        and: [FIXED, search],
+      });
+    }
+  });
+});
 
 describe('useAsyncSearchList — DSL query shapes', () => {
   it('onSearch builds the where via the ported buildSearchWhere and order via buildSortOrder', async () => {
@@ -119,6 +152,22 @@ describe('useAsyncSearchList — DSL query shapes', () => {
       },
     });
     expect(list.options()).toHaveLength(6);
+  });
+
+  it('onLoadMore skips a row already among the options (a seeded linked record)', async () => {
+    const linked = { id: 'id-4', name: 'Option 4' };
+    const { list } = setup([makeRows(3, 3)], [linked, ...makeRows(3)]);
+
+    await list.onLoadMore();
+
+    expect(list.options().map((option) => option.id)).toEqual([
+      'id-4',
+      'id-0',
+      'id-1',
+      'id-2',
+      'id-3',
+      'id-5',
+    ]);
   });
 
   it('stops loading more when a page comes back short (hasMore heuristic unchanged)', async () => {

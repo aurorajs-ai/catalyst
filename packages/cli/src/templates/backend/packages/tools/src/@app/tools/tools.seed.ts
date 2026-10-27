@@ -302,4 +302,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.customFieldEntity */
+
+  /* #region tools.mailbox */
+  {
+    id: 'dd7f0ef2-284c-51d9-9e29-0a70b9de055f',
+    name: 'tools.mailbox.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '2adb945a-1cd2-5d80-bf14-b2b297a0410a',
+    name: 'tools.mailbox.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '1e39fc4a-0932-56a0-a0ef-2edb242561ab',
+    name: 'tools.mailbox.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '06440278-bcc1-5a20-80f1-a13bf88d5cfe',
+    name: 'tools.mailbox.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '3d1079e9-4457-5eab-919a-0d6957f42dcd',
+    name: 'tools.mailbox.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '4f0ba793-3ec1-5cc2-8788-045f6e96fa45',
+    name: 'tools.mailbox.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.mailbox */
 ];

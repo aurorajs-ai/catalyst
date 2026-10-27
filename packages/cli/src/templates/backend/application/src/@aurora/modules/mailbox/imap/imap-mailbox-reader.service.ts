@@ -5,7 +5,7 @@ import { ImapFlow } from 'imapflow';
 import { MAILBOX_READER_ERROR_CODE, MailboxReaderError } from '../mailbox-reader.error.js';
 import { MailboxReaderService } from '../mailbox-reader.service.js';
 import { MailboxAttachment, MailboxConnection, MailboxMessage } from '../mailbox-reader.types.js';
-import { ImapConnection, parseImapConnection } from './imap-connection.js';
+import { parseImapConnection } from './imap-connection.js';
 import { providerUnavailableError, toMailboxReaderError } from './imap-error.js';
 import { ImapFolderListEntry, resolveImapFolderPath } from './imap-folder-path.js';
 import {
@@ -21,6 +21,14 @@ const GREETING_TIMEOUT_MS = 16_000;
 const SOCKET_TIMEOUT_MS = 120_000;
 
 const RFC822_CONTENT_TYPE = 'message/rfc822';
+
+// Everything `ImapFlow` needs to log in: what a subclass resolves from its own secret format.
+export interface ImapClientOptions {
+  host: string;
+  port: number;
+  secure: boolean;
+  auth: { user: string; pass?: string; accessToken?: string };
+}
 
 interface MailboxOpenOptions {
   readOnly: boolean;
@@ -153,9 +161,9 @@ function toMailboxMessage(
 @Injectable()
 export class ImapMailboxReaderService extends MailboxReaderService {
   async listMessages(connection: MailboxConnection, folder: string): Promise<MailboxMessage[]> {
-    const parsed = parseImapConnection(connection);
+    const options = await this.resolveClientOptions(connection);
 
-    return this.withClient(parsed, async (client) => {
+    return this.withClient(options, async (client) => {
       const path = await resolveFolder(client, folder);
 
       return this.withMailbox(
@@ -197,11 +205,11 @@ export class ImapMailboxReaderService extends MailboxReaderService {
     messageRef: string,
     attachmentRef: string,
   ): Promise<Buffer> {
-    const parsed = parseImapConnection(connection);
     const reference = decodeMessageRef(messageRef);
     const part = parseAttachmentRef(attachmentRef);
+    const options = await this.resolveClientOptions(connection);
 
-    return this.withClient(parsed, (client) =>
+    return this.withClient(options, (client) =>
       this.withReferencedMessage(client, reference, true, async () => {
         const { content } = await client.download(String(reference.uid), part, { uid: true });
         if (!content) {
@@ -222,10 +230,10 @@ export class ImapMailboxReaderService extends MailboxReaderService {
     messageRef: string,
     destinationFolder: string,
   ): Promise<void> {
-    const parsed = parseImapConnection(connection);
     const reference = decodeMessageRef(messageRef);
+    const options = await this.resolveClientOptions(connection);
 
-    return this.withClient(parsed, async (client) => {
+    return this.withClient(options, async (client) => {
       // Resolved before the source is touched: a missing destination leaves the message in place.
       const destinationPath = await resolveFolder(client, destinationFolder);
 
@@ -252,9 +260,9 @@ export class ImapMailboxReaderService extends MailboxReaderService {
   }
 
   async testConnection(connection: MailboxConnection, folders: string[]): Promise<void> {
-    const parsed = parseImapConnection(connection);
+    const options = await this.resolveClientOptions(connection);
 
-    return this.withClient(parsed, async (client) => {
+    return this.withClient(options, async (client) => {
       const entries = await listFolders(client);
       for (const folder of folders) {
         if (resolveImapFolderPath(folder, entries) === null) {
@@ -264,17 +272,31 @@ export class ImapMailboxReaderService extends MailboxReaderService {
     });
   }
 
-  private async withClient<T>(
-    parsed: ImapConnection,
-    work: (client: ImapFlow) => Promise<T>,
-  ): Promise<T> {
-    const client = new ImapFlow({
+  /**
+   * Turns the connection into login options before any client exists, so a bad secret never opens
+   * a socket. A subclass overrides it to authenticate by another mechanism.
+   */
+  protected async resolveClientOptions(connection: MailboxConnection): Promise<ImapClientOptions> {
+    const parsed = parseImapConnection(connection);
+    return {
       host: parsed.host,
       port: parsed.port,
       secure: parsed.secure,
       auth: { user: parsed.username, pass: parsed.password },
+    };
+  }
+
+  private async withClient<T>(
+    options: ImapClientOptions,
+    work: (client: ImapFlow) => Promise<T>,
+  ): Promise<T> {
+    const client = new ImapFlow({
+      host: options.host,
+      port: options.port,
+      secure: options.secure,
+      auth: options.auth,
       // STARTTLS must succeed when the connection does not start encrypted.
-      doSTARTTLS: parsed.secure ? undefined : true,
+      doSTARTTLS: options.secure ? undefined : true,
       // imapflow derives the SNI name from the host itself, and leaves it out for an IP literal.
       tls: { rejectUnauthorized: true },
       logger: false,
