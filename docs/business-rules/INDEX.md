@@ -2,7 +2,7 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-27T08:36:19.647Z`
+- Generado: `2026-10-27T08:39:38.612Z`
 - Reglas totales: **290**
   - Activas: 206
   - Derogadas: 84
@@ -143,7 +143,7 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-019` | Borrar un documento elimina la fila y después su fichero del almacenamiento privado; un fallo al borrar el fichero se registra y no deshace el borrado | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-27 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-020` | Un documento enlazado se borra junto con su factura: la fila en la transacción de la factura y el fichero solo tras confirmar | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-27 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-021` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-010: las lecturas tenant devuelven solo documentos del tenant del llamante; el framework rechaza con 400 cualquier relación porque el módulo no declara relaciones atravesables, y la columna interna `notes` no se puede filtrar, ordenar ni agregar y nunca sale en la respuesta | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-27 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-022` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-004: los archivos de supplier-document se almacenan siempre como privados y solo se leen por dos métodos: una URL firmada acuñada por lectura (nunca persistida) o los bytes leídos en cada petición a través de una API autenticada. | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-27 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-022` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-004: los archivos de supplier-document se almacenan siempre como privados y llegan al usuario por dos métodos: una URL firmada acuñada por lectura (nunca persistida) o los bytes leídos en cada petición a través de una API autenticada. | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-27 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |

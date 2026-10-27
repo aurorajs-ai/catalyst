@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T08:36:19.647Z",
+  "generatedAt": "2026-10-27T08:39:38.612Z",
   "totalFiles": 36,
   "totalRules": 290,
   "activeRules": 206,
@@ -10201,7 +10201,7 @@
     },
     "BR-BPP-SUPPLIER-DOCUMENT-022": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "title": "Sustituye a BR-BPP-SUPPLIER-DOCUMENT-004: los archivos de supplier-document se almacenan siempre como privados y solo se leen por dos métodos: una URL firmada acuñada por lectura (nunca persistida) o los bytes leídos en cada petición a través de una API autenticada.",
+      "title": "Sustituye a BR-BPP-SUPPLIER-DOCUMENT-004: los archivos de supplier-document se almacenan siempre como privados y llegan al usuario por dos métodos: una URL firmada acuñada por lectura (nunca persistida) o los bytes leídos en cada petición a través de una API autenticada.",
       "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
       "bounded_contexts": [
         "business-partner-portal"
