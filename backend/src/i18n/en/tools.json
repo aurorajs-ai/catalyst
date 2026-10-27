@@ -14,6 +14,7 @@
     "customFieldDefinitionKeyNotFound": "No custom field definition with key \"{key}\"",
     "mailboxSecretWithoutProvider": "A {direction} secret was sent without a {direction} provider",
     "mailboxProviderChangeRequiresSecret": "Changing the {direction} provider requires a new {direction} secret",
+    "mailboxAddressChangeRequiresSecret": "Changing the address requires a new {direction} secret",
     "mailboxSecretInvalid": "The {direction} secret is not valid: {detail}",
     "mailboxProviderNotInDirection": "Provider \"{provider}\" is not valid for the {direction} direction",
     "mailboxNotFound": "No mailbox with id \"{id}\"",

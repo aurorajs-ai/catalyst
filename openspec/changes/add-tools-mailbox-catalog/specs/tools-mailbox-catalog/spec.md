@@ -83,7 +83,10 @@ Each direction status SHALL be one of `CONFIGURED`, `VERIFIED` and `CONNECTION_E
 not configured, and SHALL be written only by the server: a client payload that carries a status SHALL be rejected.
 Saving a new non-empty secret for a direction SHALL set that direction to `CONFIGURED`; a successful test of a
 direction SHALL set it to `VERIFIED`; a change of the mailbox address sets every direction that keeps a provider back to `CONFIGURED`, because the
-provider authenticates or acts as that address; a failed test of a direction, or an inbound credentials failure reported
+provider authenticates or acts as that address, and SHALL be rejected, before anything is written, with
+`tools.error.mailboxAddressChangeRequiresSecret` naming the direction when a `GOOGLE` or `MICROSOFT_365` direction
+does not receive a new secret in the same request (their secret is a tenant-wide credential, so it never follows the
+address to another mailbox); a failed test of a direction, or an inbound credentials failure reported
 through the inbound port, SHALL set it to `CONNECTION_ERROR`. A transient failure (provider unavailable) of a test
 SHALL also set `CONNECTION_ERROR`, because the test is the user's explicit check; a transient failure reported by a
 consumer SHALL NOT be accepted by the port, which only reports rejected credentials.
@@ -95,8 +98,13 @@ consumer SHALL NOT be accepted by the port, which only reports rejected credenti
 
 #### Scenario: Changing the address resets the verified directions
 
-- **WHEN** a mailbox with a `VERIFIED` inbound direction and a `VERIFIED` outbound direction is updated with a different address and no new secret
-- **THEN** both statuses become `CONFIGURED`; a direction without a provider stays null, and an update that sends the same address changes no status
+- **WHEN** a mailbox with a `VERIFIED` `IMAP` inbound direction and a `VERIFIED` `SMTP` outbound direction is updated with a different address and no new secret
+- **THEN** both stored secrets are kept and both statuses become `CONFIGURED`; a direction without a provider stays null, and an update that sends the same address changes no status
+
+#### Scenario: Changing the address of a tenant-wide credential requires a new secret
+
+- **WHEN** a mailbox with a `GOOGLE` or `MICROSOFT_365` direction is updated with a different address and no new secret for that direction
+- **THEN** the update is rejected with `tools.error.mailboxAddressChangeRequiresSecret` naming the direction and nothing is written; the same update carrying a new valid secret for that direction is accepted and sets it to `CONFIGURED`
 
 #### Scenario: The client cannot set the status
 

@@ -14,6 +14,7 @@
     "customFieldDefinitionKeyNotFound": "No existe ninguna definición de campo personalizado con la clave \"{key}\"",
     "mailboxSecretWithoutProvider": "Se ha enviado un secreto de {direction} sin proveedor de {direction}",
     "mailboxProviderChangeRequiresSecret": "Cambiar el proveedor de {direction} requiere un nuevo secreto de {direction}",
+    "mailboxAddressChangeRequiresSecret": "Cambiar la dirección requiere un nuevo secreto de {direction}",
     "mailboxSecretInvalid": "El secreto de {direction} no es válido: {detail}",
     "mailboxProviderNotInDirection": "El proveedor \"{provider}\" no es válido para la dirección {direction}",
     "mailboxNotFound": "No existe ningún buzón con id \"{id}\"",

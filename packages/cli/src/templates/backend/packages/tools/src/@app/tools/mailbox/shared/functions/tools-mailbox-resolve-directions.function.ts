@@ -1,4 +1,5 @@
 import {
+  MAILBOX_PROVIDER,
   MailboxCatalogProviders,
   MailboxReaderError,
   type MailboxOutboundProvider,
@@ -30,6 +31,14 @@ const COLUMNS = {
   },
 } as const;
 
+// Providers whose secret is a credential of the whole tenant: the address only selects which
+// mailbox it acts on, so keeping the secret across an address change would let it reach any other
+// mailbox. IMAP and SMTP secrets carry their own user and are not listed.
+const TENANT_WIDE_PROVIDERS: ReadonlySet<string> = new Set([
+  MAILBOX_PROVIDER.GOOGLE,
+  MAILBOX_PROVIDER.MICROSOFT_365,
+]);
+
 type Row = Record<string, string | null | undefined>;
 
 /**
@@ -37,8 +46,10 @@ type Row = Record<string, string | null | undefined>;
  * through `@ApplySchema` (so a secret arrives ENCRYPTED, an empty one as null, and a status never):
  * provider and secret change together, a new secret is parsed by its descriptor — the adapter's
  * own parser — and marks the direction CONFIGURED, a null provider clears the direction, and an
- * omitted or empty secret leaves the stored one untouched, and a changed address sets every
- * direction that keeps a provider back to CONFIGURED. Throws before anything is written.
+ * omitted or empty secret leaves the stored one untouched. A changed address sets every direction
+ * that keeps a provider back to CONFIGURED, except that a GOOGLE or MICROSOFT_365 direction needs a
+ * new secret in the same request (their secret is tenant-wide, so it must not follow the address).
+ * Throws before anything is written.
  *
  * The parser's message names the offending field and never a value; it is the only text of the
  * secret that reaches an error.
@@ -84,6 +95,13 @@ export function toolsMailboxResolveDirections<T extends object>(
         throw badRequest(
           'tools.error.mailboxProviderChangeRequiresSecret',
           `Changing the ${direction} provider requires a new ${direction} secret`,
+          { direction },
+        );
+      }
+      if (addressChanged && TENANT_WIDE_PROVIDERS.has(provider)) {
+        throw badRequest(
+          'tools.error.mailboxAddressChangeRequiresSecret',
+          `Changing the address requires a new ${direction} secret`,
           { direction },
         );
       }
