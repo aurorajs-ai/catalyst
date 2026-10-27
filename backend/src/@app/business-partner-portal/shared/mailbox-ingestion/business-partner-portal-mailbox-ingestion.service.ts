@@ -3,7 +3,7 @@ import {
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
-import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalGetLegalEntitiesService } from '@app/business-partner-portal/legal-entity/application/get/business-partner-portal-get-legal-entities.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service.js';
 import { BusinessPartnerPortalSupplierDocumentReceptionService } from '@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.js';
 import {
@@ -20,15 +20,12 @@ import {
   STORAGE_ACCOUNT_FILE_MANAGER,
   STORAGE_ACCOUNT_VISIBILITY,
 } from '@bridges/storage-account/file-manager/index.js';
+import { IToolsMailboxInbound, TOOLS_MAILBOX_INBOUND } from '@bridges/tools/mailbox/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 
 import { BusinessPartnerPortalNoticeNotificationService } from '../services/business-partner-portal-notice-notification.service.js';
-import {
-  BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_MAILBOX_CONNECTION_STATUS,
-  businessPartnerPortalBuildLegalEntityMailboxConnection,
-} from './business-partner-portal-legal-entity-mailbox-connection.function.js';
 import {
   businessPartnerPortalMailboxAttachmentFilename,
   businessPartnerPortalMailboxAttachmentMimetype,
@@ -51,15 +48,14 @@ const isRejectedCredentials = (error: unknown): boolean =>
  * ALL its attachments were saved. A file already received (same SHA-256 in any legal entity)
  * creates nothing, so a mail that failed half-way is simply read again on the next tick.
  *
- * A mailbox that rejects the stored credentials (or a record whose credentials are missing or
- * unreadable) is not retried until someone fixes it: the legal entity is persisted as
- * `isConfigurationComplete = false`, its contacts get the INCOMPLETE_LEGAL_ENTITY_CONFIGURATION
- * notice, and the scheduler stops enqueuing it. The notice fires on that transition only, never
- * again on later ticks. Any other failure (network, provider outage, one broken mail) leaves the
- * flag alone and fails the job.
+ * The connection comes from the `tools` catalog through the inbound port, by the legal entity's
+ * `mailboxId`. A mailbox that rejects its credentials (or whose secret cannot be decrypted) is
+ * reported to the catalog, which marks it `CONNECTION_ERROR` and stops reading it until someone
+ * fixes it. Only the report that made that transition sends the
+ * INCOMPLETE_LEGAL_ENTITY_CONFIGURATION notice, to the active legal entity that uses the mailbox
+ * (a unique index links a mailbox to at most one legal entity). Any other failure (network, provider outage, one broken mail) writes nothing and
+ * fails the job.
  *
- * @rule BR-BPP-LEGAL-ENTITY-002
- * @rule BR-BPP-LEGAL-ENTITY-003
  * @rule BR-BPP-SUPPLIER-DOCUMENT-009
  */
 @Injectable()
@@ -68,42 +64,54 @@ export class BusinessPartnerPortalMailboxIngestionService {
 
   constructor(
     private readonly findLegalEntityByIdService: BusinessPartnerPortalFindLegalEntityByIdService,
-    private readonly updateLegalEntityByIdService: BusinessPartnerPortalUpdateLegalEntityByIdService,
+    private readonly getLegalEntitiesService: BusinessPartnerPortalGetLegalEntitiesService,
     private readonly findSupplierDocumentService: BusinessPartnerPortalFindSupplierDocumentService,
     private readonly receptionService: BusinessPartnerPortalSupplierDocumentReceptionService,
     private readonly noticeNotificationService: BusinessPartnerPortalNoticeNotificationService,
     private readonly mailboxReader: MailboxReaderService,
+    @Inject(TOOLS_MAILBOX_INBOUND) private readonly mailboxInbound: IToolsMailboxInbound,
     @Inject(STORAGE_ACCOUNT_FILE_MANAGER) private readonly fileManager: IStorageAccountFileManager,
   ) {}
 
   async ingest(legalEntityId: string): Promise<BusinessPartnerPortalMailboxIngestionOutcome> {
     const legalEntity = await this.findLegalEntityByIdService.main(legalEntityId);
 
-    // The scheduler only enqueues active, complete entities, but the record may have changed
-    // between the tick and this job: whatever is not eligible any more is skipped without noise.
-    if (!legalEntity || !legalEntity.isActive || !legalEntity.isConfigurationComplete) {
+    // The scheduler only enqueues active entities with a SAP code and a mailbox, but the record
+    // may have changed between the tick and this job: whatever is not eligible any more is skipped
+    // without noise.
+    if (
+      !legalEntity ||
+      !legalEntity.isActive ||
+      !legalEntity.externalId ||
+      !legalEntity.mailboxId
+    ) {
       this.logger.log(`Legal entity ${legalEntityId} is not eligible for mailbox ingestion.`);
       return BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.SKIPPED;
     }
 
-    const built = businessPartnerPortalBuildLegalEntityMailboxConnection(legalEntity);
-    if (built.status !== BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_MAILBOX_CONNECTION_STATUS.READY) {
-      return this.reportConfigurationIncomplete(
-        legalEntityId,
-        `its mailbox settings are ${built.status}`,
-      );
+    const { mailboxId } = legalEntity;
+    const resolution = await this.mailboxInbound.resolveConnection(mailboxId);
+
+    if (resolution.status === 'UNDECRYPTABLE') {
+      return this.reportCredentialsRejected(legalEntityId, mailboxId);
     }
 
-    const { connection } = built;
+    if (resolution.status !== 'READY') {
+      // NOT_CONFIGURED or CONNECTION_ERROR: the catalog already knows, so nothing is read, written
+      // or sent here; fixing the mailbox in the catalog resumes every legal entity that uses it.
+      this.logger.log(
+        `Mailbox ${mailboxId} of legal entity ${legalEntityId} is ${resolution.status}; skipped.`,
+      );
+      return BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.SKIPPED;
+    }
+
+    const { connection } = resolution;
     let messages: MailboxMessage[];
     try {
       messages = await this.mailboxReader.listMessages(connection, MAILBOX_INBOX_FOLDER);
     } catch (error) {
       if (isRejectedCredentials(error)) {
-        return this.reportConfigurationIncomplete(
-          legalEntityId,
-          'its mailbox rejected the credentials',
-        );
+        return this.reportCredentialsRejected(legalEntityId, mailboxId);
       }
       throw error;
     }
@@ -114,10 +122,7 @@ export class BusinessPartnerPortalMailboxIngestionService {
         await this.ingestMessage(connection, message, legalEntityId);
       } catch (error) {
         if (isRejectedCredentials(error)) {
-          return this.reportConfigurationIncomplete(
-            legalEntityId,
-            'its mailbox rejected the credentials',
-          );
+          return this.reportCredentialsRejected(legalEntityId, mailboxId);
         }
 
         // One broken mail must not hold back the rest of the Inbox; it stays in place and the job
@@ -265,24 +270,30 @@ export class BusinessPartnerPortalMailboxIngestionService {
   }
 
   /**
-   * Persists the verdict BEFORE the notice, so the notice never repeats (no spam): once the flag is
-   * false the entity is no longer enqueued. The trade-off: if `notify()` throws, the notice is
-   * lost, because nothing enqueues the entity again. Only an entity flagged complete reaches this.
+   * The catalog marks the mailbox BEFORE any notice, and answers `true` only to the report that
+   * made the transition, so overlapping jobs send the notice exactly once. The trade-off: if `notify()` throws, the notice is lost, because the
+   * mailbox is already marked and nothing reports it again.
    */
-  private async reportConfigurationIncomplete(
+  private async reportCredentialsRejected(
     legalEntityId: string,
-    reason: string,
+    mailboxId: string,
   ): Promise<BusinessPartnerPortalMailboxIngestionOutcome> {
-    this.logger.warn(`Legal entity ${legalEntityId} is skipped: ${reason}.`);
+    this.logger.warn(
+      `Mailbox ${mailboxId} of legal entity ${legalEntityId} rejected its credentials.`,
+    );
 
-    await this.updateLegalEntityByIdService.main({
-      id: legalEntityId,
-      isConfigurationComplete: false,
-    });
-    await this.noticeNotificationService.notify({
-      legalEntityId,
-      noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
-    });
+    const isTransition = await this.mailboxInbound.reportCredentialsRejected(mailboxId);
+    if (isTransition) {
+      const legalEntities = await this.getLegalEntitiesService.main({
+        where: { and: [{ mailboxId: { eq: mailboxId } }, { isActive: { eq: true } }] },
+      });
+      for (const { id } of legalEntities) {
+        await this.noticeNotificationService.notify({
+          legalEntityId: id,
+          noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+        });
+      }
+    }
 
     return BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.CONFIGURATION_INCOMPLETE;
   }

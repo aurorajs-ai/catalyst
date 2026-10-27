@@ -36,7 +36,7 @@ export interface BusinessPartnerPortalRawSqlConnection {
 
 /**
  * Scheduled entry point of the mailbox ingestion (PRD F1): on every tick it enqueues ONE job per
- * active legal entity whose configuration is complete, and the worker of the queue reads that
+ * active legal entity that has a SAP code (`externalId`) and a catalog mailbox, and the worker of the queue reads that
  * entity's mailbox. The tick itself reads no mailbox, so it is short.
  *
  * Environment (read once, when the application loads — the same constraint every `@Cron` of the
@@ -90,7 +90,11 @@ export class BusinessPartnerPortalMailboxIngestionScheduler {
     const legalEntities = await this.getLegalEntitiesService.main(
       {
         where: {
-          and: [{ isActive: { eq: true } }, { isConfigurationComplete: { eq: true } }],
+          and: [
+            { isActive: { eq: true } },
+            { externalId: { isNull: false } },
+            { mailboxId: { isNull: false } },
+          ],
         },
       },
       undefined,

@@ -1081,9 +1081,7 @@ export type BusinessPartnerPortalCreateLegalEntityInput = {
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   legalName?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxAddress?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxCredentials?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxProvider?: InputMaybe<BusinessPartnerPortalLegalEntityMailboxProviderEnum>;
+  mailboxId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['GraphQLString']['input'];
   postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1408,16 +1406,11 @@ export type BusinessPartnerPortalLegalEntity = {
   id: Scalars['ID']['output'];
   /** Indicates whether the legal entity is operational. Inactive entities are preserved forhistorical documents but cannot be assigned to new invoices or configurations. Used to retirecompanies after mergers or closures without losing document history. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxProvider, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. It is also set to false by the mailbox ingestion job when the mail provider rejects the stored credentials; it returns to true when the legal entity is saved again (the handler recomputes it) or when a mailbox connection test succeeds. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies. */
-  isConfigurationComplete: Scalars['GraphQLBoolean']['output'];
   /** Full registered name of the company as it appears in the commercial registry and on legaldocuments (e.g., "Acme Iberia Sociedad Limitada Unipersonal"). Used for invoice printing andlegal compliance. NULL indicates the trade name is also the legal name. */
   legalName?: Maybe<Scalars['GraphQLString']['output']>;
-  /** E-mail address of the mailbox where this legal entity receives supplier invoices. Read by the automatic invoice ingestion process. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it. */
-  mailboxAddress?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Secret the platform presents to the mail provider (mailboxProvider) to read mailboxAddress. Opaque to this module — its internal format belongs to the mailbox adapter that consumes it. Encrypted at rest, never returned by any read, decrypted only server-side by the ingestion process and by the mailbox connection test. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
-  mailboxCredentials?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Mail provider that hosts mailboxAddress, chosen by the administrator for THIS legal entity. It tells the mailbox port which adapter reads the mailbox and therefore which format mailboxCredentials must follow: MICROSOFT_365 (Microsoft Graph application credentials) or IMAP (host, port and login of an IMAP server). NULL means no provider is configured yet, so the legal entity cannot be read and its configuration is incomplete. */
-  mailboxProvider?: Maybe<BusinessPartnerPortalLegalEntityMailboxProviderEnum>;
+  mailbox?: Maybe<ToolsMailbox>;
+  /** Reference to the mailbox of the platform catalog (tools/mailbox) where this legal entity receives supplier invoices. The automatic invoice ingestion reads that mailbox through its inbound direction; the legal entity stores no provider, address or credentials of its own, and several legal entities may share one mailbox. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it. Real foreign key that restricts deletion: a mailbox in use cannot be deleted. Only mailboxes with an inbound provider are offered by the form. */
+  mailboxId?: Maybe<Scalars['ID']['output']>;
   /** Free-form extension attributes for customer-specific or ERP-specific data that does notwarrant a dedicated column (e.g., fiscal year variant, chart of accounts code). Not queryablethrough indexed filters; promote a key to a real column when it becomes load-bearing. */
   meta?: Maybe<Scalars['JSON']['output']>;
   /** Trade or short name of the legal entity used in listings, selectors, and document headers.May differ from the registered legal name (e.g., "Acme Iberia" vs "Acme Iberia S.L.U.").Indexed to support search by name. */
@@ -1525,11 +1518,6 @@ export type BusinessPartnerPortalLegalEntityExtractionField = {
   /** Timestamp of the last modification of the row. Automatically updated on any field change. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
-
-export enum BusinessPartnerPortalLegalEntityMailboxProviderEnum {
-  IMAP = 'IMAP',
-  MICROSOFT_365 = 'MICROSOFT_365',
-}
 
 export type BusinessPartnerPortalPartnerAddress = {
   __typename?: 'BusinessPartnerPortalPartnerAddress';
@@ -2547,9 +2535,7 @@ export type BusinessPartnerPortalUpdateLegalEntitiesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   legalName?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxAddress?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxCredentials?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxProvider?: InputMaybe<BusinessPartnerPortalLegalEntityMailboxProviderEnum>;
+  mailboxId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -2575,9 +2561,7 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdInput = {
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   legalName?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxAddress?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxCredentials?: InputMaybe<Scalars['GraphQLString']['input']>;
-  mailboxProvider?: InputMaybe<BusinessPartnerPortalLegalEntityMailboxProviderEnum>;
+  mailboxId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -5237,6 +5221,7 @@ export type Mutation = {
   toolsCreateCustomFieldOptions: Scalars['Boolean']['output'];
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
+  toolsCreateMailbox?: Maybe<ToolsMailbox>;
   toolsDeleteCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsDeleteCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
   toolsDeleteCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
@@ -5247,6 +5232,8 @@ export type Mutation = {
   toolsDeleteCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
   toolsDeleteKeyValueById?: Maybe<ToolsKeyValue>;
   toolsDeleteKeyValues: Array<Maybe<ToolsKeyValue>>;
+  toolsDeleteMailboxById?: Maybe<ToolsMailbox>;
+  toolsDeleteMailboxes: Array<Maybe<ToolsMailbox>>;
   toolsDeleteMigrationById?: Maybe<ToolsMigration>;
   toolsDeleteMigrations: Array<Maybe<ToolsMigration>>;
   toolsDeleteProcedureById?: Maybe<ToolsProcedure>;
@@ -5255,6 +5242,8 @@ export type Mutation = {
   toolsDownScriptProcedure: Scalars['Boolean']['output'];
   toolsRunScriptsMigration: Scalars['Boolean']['output'];
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
+  toolsTestInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
+  toolsTestOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsUpScriptMigration: Scalars['Boolean']['output'];
   toolsUpScriptProcedure: Scalars['Boolean']['output'];
   toolsUpdateCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
@@ -5262,6 +5251,7 @@ export type Mutation = {
   toolsUpdateCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsUpdateCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
   toolsUpdateKeyValueById?: Maybe<ToolsKeyValue>;
+  toolsUpdateMailboxById?: Maybe<ToolsMailbox>;
   toolsUpdateMigrationById?: Maybe<ToolsMigration>;
   toolsUpdateMigrations: Array<Maybe<ToolsMigration>>;
   toolsUpdateProcedureById?: Maybe<ToolsProcedure>;
@@ -6752,6 +6742,10 @@ export type MutationToolsCreateKeyValuesArgs = {
   payload: Array<InputMaybe<ToolsCreateKeyValueInput>>;
 };
 
+export type MutationToolsCreateMailboxArgs = {
+  payload: ToolsCreateMailboxInput;
+};
+
 export type MutationToolsDeleteCustomFieldDefinitionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -6802,6 +6796,16 @@ export type MutationToolsDeleteKeyValuesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type MutationToolsDeleteMailboxByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationToolsDeleteMailboxesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type MutationToolsDeleteMigrationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -6842,6 +6846,16 @@ export type MutationToolsRunScriptsProcedureArgs = {
   payload: ToolsUpdateProcedureByIdInput;
 };
 
+export type MutationToolsTestInboundConnectionMailboxArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestInboundConnectionMailboxInput;
+};
+
+export type MutationToolsTestOutboundConnectionMailboxArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestOutboundConnectionMailboxInput;
+};
+
 export type MutationToolsUpScriptMigrationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
@@ -6875,6 +6889,11 @@ export type MutationToolsUpdateCustomFieldOptionByIdArgs = {
 export type MutationToolsUpdateKeyValueByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateKeyValueByIdInput;
+};
+
+export type MutationToolsUpdateMailboxByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateMailboxByIdInput;
 };
 
 export type MutationToolsUpdateMigrationByIdArgs = {
@@ -8433,6 +8452,8 @@ export type Query = {
   toolsFindCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
   toolsFindKeyValue?: Maybe<ToolsKeyValue>;
   toolsFindKeyValueById?: Maybe<ToolsKeyValue>;
+  toolsFindMailbox?: Maybe<ToolsMailbox>;
+  toolsFindMailboxById?: Maybe<ToolsMailbox>;
   toolsFindMigration?: Maybe<ToolsMigration>;
   toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
@@ -8442,13 +8463,16 @@ export type Query = {
   toolsGetCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
   toolsGetCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
   toolsGetKeyValues: Array<Maybe<ToolsKeyValue>>;
+  toolsGetMailboxes: Array<Maybe<ToolsMailbox>>;
   toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
+  toolsGetSecretTemplateMailbox: ToolsMailboxSecretTemplate;
   toolsPaginateCustomFieldDefinitions: Pagination;
   toolsPaginateCustomFieldEntities: Pagination;
   toolsPaginateCustomFieldGroups: Pagination;
   toolsPaginateCustomFieldOptions: Pagination;
   toolsPaginateKeyValues: Pagination;
+  toolsPaginateMailboxes: Pagination;
   toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
 };
@@ -10198,6 +10222,16 @@ export type QueryToolsFindKeyValueByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryToolsFindMailboxArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindMailboxByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryToolsFindMigrationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10243,6 +10277,11 @@ export type QueryToolsGetKeyValuesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryToolsGetMailboxesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsGetMigrationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10251,6 +10290,11 @@ export type QueryToolsGetMigrationsArgs = {
 export type QueryToolsGetProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetSecretTemplateMailboxArgs = {
+  direction: ToolsMailboxDirectionEnum;
+  provider: Scalars['GraphQLString']['input'];
 };
 
 export type QueryToolsPaginateCustomFieldDefinitionsArgs = {
@@ -10274,6 +10318,11 @@ export type QueryToolsPaginateCustomFieldOptionsArgs = {
 };
 
 export type QueryToolsPaginateKeyValuesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateMailboxesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -11554,6 +11603,16 @@ export type ToolsCreateKeyValueInput = {
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsCreateMailboxInput = {
+  address: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  inboundProvider?: InputMaybe<ToolsMailboxInboundProviderEnum>;
+  inboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name: Scalars['GraphQLString']['input'];
+  outboundProvider?: InputMaybe<ToolsMailboxOutboundProviderEnum>;
+  outboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type ToolsCreateMigrationInput = {
   executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   executionOrder?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -11732,6 +11791,79 @@ export enum ToolsKeyValueTypeEnum {
   TIMESTAMP = 'TIMESTAMP',
 }
 
+export type ToolsMailbox = {
+  __typename?: 'ToolsMailbox';
+  /** E-mail address of the mailbox. Unique across the catalog: one row per address, so the status of a mailbox is never split between two rows. It is the sender address of every message sent through the mailbox and the user the inbound provider authenticates as. */
+  address: Scalars['GraphQLString']['output'];
+  /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy audit column kept for schema uniformity; the catalog performs real deletes and never sets it. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the mailbox. UUID v4 format, generated automatically on creation. It is the reference other bounded contexts store to use the mailbox. */
+  id: Scalars['ID']['output'];
+  /** Provider the platform reads this mailbox through. It selects the adapter and therefore the format of inboundSecret. NULL means the mailbox is not read by the platform; setting it to NULL also clears inboundSecret and inboundStatus. Changing it requires a new inboundSecret in the same request. */
+  inboundProvider?: Maybe<ToolsMailboxInboundProviderEnum>;
+  /** JSON secret the platform presents to the inbound provider; its fields depend on inboundProvider (see the secret template served by get-secret-template). Validated with the adapter's own parser on save, encrypted at rest, never returned by any read, decrypted only server-side. An empty value on update leaves the stored secret untouched. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  inboundSecret?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Server-maintained state of the inbound direction. CONFIGURED: a valid secret was saved and not yet tested. VERIFIED: the last connection test succeeded. CONNECTION_ERROR: the last test failed or a consumer reported rejected credentials. NULL while the direction is not configured. Never written by the client. */
+  inboundStatus?: Maybe<ToolsMailboxInboundStatusEnum>;
+  /** Human-readable name that tells administrators what the mailbox is for (e.g. "Supplier invoices"). Shown in selectors and listings next to the address. */
+  name: Scalars['GraphQLString']['output'];
+  /** Provider the platform sends from this mailbox through. It selects the transport and therefore the format of outboundSecret. NULL means the platform does not send from this mailbox; setting it to NULL also clears outboundSecret and outboundStatus. Changing it requires a new outboundSecret in the same request. */
+  outboundProvider?: Maybe<ToolsMailboxOutboundProviderEnum>;
+  /** JSON secret the platform presents to the outbound provider; its fields depend on outboundProvider (see the secret template served by get-secret-template). Validated with the transport's own parser on save, encrypted at rest, never returned by any read, decrypted only server-side and never handed to another bounded context. An empty value on update leaves the stored secret untouched. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  outboundSecret?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Server-maintained state of the outbound direction, with the same meaning as inboundStatus. VERIFIED means a real test e-mail was sent from the mailbox. NULL while the direction is not configured. Never written by the client. */
+  outboundStatus?: Maybe<ToolsMailboxOutboundStatusEnum>;
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsMailboxConnectionTestResult = {
+  __typename?: 'ToolsMailboxConnectionTestResult';
+  /** Why the test failed. One of the mailbox port error codes (INVALID_CREDENTIALS, MAILBOX_UNREACHABLE, FOLDER_NOT_FOUND, PROVIDER_UNAVAILABLE, UNEXPECTED_RESPONSE) or MAILER_DISABLED when the platform mailer is off. NULL on success. Never carries provider text. */
+  errorCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** True when the direction works: the inbox was reached, or the test e-mail was accepted by the provider. */
+  success: Scalars['GraphQLBoolean']['output'];
+};
+
+export enum ToolsMailboxDirectionEnum {
+  INBOUND = 'INBOUND',
+  OUTBOUND = 'OUTBOUND',
+}
+
+export enum ToolsMailboxInboundProviderEnum {
+  GOOGLE = 'GOOGLE',
+  IMAP = 'IMAP',
+  MICROSOFT_365 = 'MICROSOFT_365',
+}
+
+export enum ToolsMailboxInboundStatusEnum {
+  CONFIGURED = 'CONFIGURED',
+  CONNECTION_ERROR = 'CONNECTION_ERROR',
+  VERIFIED = 'VERIFIED',
+}
+
+export enum ToolsMailboxOutboundProviderEnum {
+  GOOGLE = 'GOOGLE',
+  MICROSOFT_365 = 'MICROSOFT_365',
+  SMTP = 'SMTP',
+}
+
+export enum ToolsMailboxOutboundStatusEnum {
+  CONFIGURED = 'CONFIGURED',
+  CONNECTION_ERROR = 'CONNECTION_ERROR',
+  VERIFIED = 'VERIFIED',
+}
+
+export type ToolsMailboxSecretTemplate = {
+  __typename?: 'ToolsMailboxSecretTemplate';
+  /** JSON template of the provider's secret: every field its parser requires, with placeholders that do not pass the parser, so an unedited template is never stored. */
+  template: Scalars['GraphQLString']['output'];
+};
+
 export type ToolsMigration = {
   __typename?: 'ToolsMigration';
   /** Timestamp when the migration record was created. NULL allowed. Standard audit field for tracking when the migration was registered in the system. */
@@ -11803,6 +11935,18 @@ export enum ToolsProcedureTypeEnum {
   PROCEDURE = 'PROCEDURE',
   TRIGGER = 'TRIGGER',
 }
+
+export type ToolsTestInboundConnectionMailboxInput = {
+  /** Identifier of the mailbox whose inbound direction is tested. */
+  id: Scalars['ID']['input'];
+};
+
+export type ToolsTestOutboundConnectionMailboxInput = {
+  /** Identifier of the mailbox whose outbound direction is tested. */
+  id: Scalars['ID']['input'];
+  /** The single e-mail address the test message is sent to. */
+  recipient: Scalars['GraphQLString']['input'];
+};
 
 export type ToolsUpdateCustomFieldDefinitionByIdInput = {
   classes?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -11898,6 +12042,26 @@ export type ToolsUpdateKeyValuesInput = {
   key?: InputMaybe<Scalars['GraphQLString']['input']>;
   type?: InputMaybe<ToolsKeyValueTypeEnum>;
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateMailboxByIdInput = {
+  address?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  inboundProvider?: InputMaybe<ToolsMailboxInboundProviderEnum>;
+  inboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outboundProvider?: InputMaybe<ToolsMailboxOutboundProviderEnum>;
+  outboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateMailboxesInput = {
+  address?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inboundProvider?: InputMaybe<ToolsMailboxInboundProviderEnum>;
+  inboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outboundProvider?: InputMaybe<ToolsMailboxOutboundProviderEnum>;
+  outboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsUpdateMigrationByIdInput = {
@@ -14015,9 +14179,6 @@ export type BusinessPartnerPortalBusinessPartnerLegalEntityFieldsFragment = {
     addressLine2?: string | null;
     city?: string | null;
     postalCode?: string | null;
-    mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -14076,9 +14237,6 @@ export type BusinessPartnerPortalGetBusinessPartnersLegalEntitiesQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -14129,9 +14287,6 @@ export type BusinessPartnerPortalFindBusinessPartnerLegalEntityByIdQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -14181,9 +14336,6 @@ export type BusinessPartnerPortalFindBusinessPartnerLegalEntityQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -14230,9 +14382,6 @@ export type BusinessPartnerPortalCreateBusinessPartnerLegalEntityMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -14291,9 +14440,6 @@ export type BusinessPartnerPortalUpdateBusinessPartnerLegalEntityByIdMutation = 
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -14342,9 +14488,6 @@ export type BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -14393,9 +14536,6 @@ export type BusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdMutation = 
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -14443,9 +14583,6 @@ export type BusinessPartnerPortalDeleteBusinessPartnersLegalEntitiesMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -14505,8 +14642,6 @@ export type BusinessPartnerPortalBusinessPartnerFieldsFragment = {
     addressLine2?: string | null;
     city?: string | null;
     postalCode?: string | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
     isActive: boolean;
     meta?: any | null;
   } | null> | null;
@@ -14580,8 +14715,6 @@ export type BusinessPartnerPortalGetBusinessPartnersQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null> | null;
@@ -14646,8 +14779,6 @@ export type BusinessPartnerPortalFindBusinessPartnerByIdQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null> | null;
@@ -14712,8 +14843,6 @@ export type BusinessPartnerPortalFindBusinessPartnerQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null> | null;
@@ -14776,8 +14905,6 @@ export type BusinessPartnerPortalCreateBusinessPartnerMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null> | null;
@@ -14841,8 +14968,6 @@ export type BusinessPartnerPortalUpdateBusinessPartnerByIdMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null> | null;
@@ -14906,8 +15031,6 @@ export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null> | null;
@@ -15268,8 +15391,6 @@ export type BusinessPartnerPortalLegalEntityContactFieldsFragment = {
     addressLine2?: string | null;
     city?: string | null;
     postalCode?: string | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -15335,8 +15456,6 @@ export type BusinessPartnerPortalGetLegalEntityContactsQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15393,8 +15512,6 @@ export type BusinessPartnerPortalFindLegalEntityContactByIdQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15451,8 +15568,6 @@ export type BusinessPartnerPortalFindLegalEntityContactQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15507,8 +15622,6 @@ export type BusinessPartnerPortalCreateLegalEntityContactMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15564,8 +15677,6 @@ export type BusinessPartnerPortalUpdateLegalEntityContactByIdMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15622,8 +15733,6 @@ export type BusinessPartnerPortalUpdateLegalEntityContactsMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15679,8 +15788,6 @@ export type BusinessPartnerPortalDeleteLegalEntityContactByIdMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15728,9 +15835,6 @@ export type BusinessPartnerPortalLegalEntityExtractionFieldFieldsFragment = {
     addressLine2?: string | null;
     city?: string | null;
     postalCode?: string | null;
-    mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -15790,9 +15894,6 @@ export type BusinessPartnerPortalGetLegalEntityExtractionFieldsQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15843,9 +15944,6 @@ export type BusinessPartnerPortalFindLegalEntityExtractionFieldByIdQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15896,9 +15994,6 @@ export type BusinessPartnerPortalFindLegalEntityExtractionFieldQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15947,9 +16042,6 @@ export type BusinessPartnerPortalCreateLegalEntityExtractionFieldMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -15999,9 +16091,6 @@ export type BusinessPartnerPortalUpdateLegalEntityExtractionFieldByIdMutation = 
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -16052,9 +16141,6 @@ export type BusinessPartnerPortalUpdateLegalEntityExtractionFieldsMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -16104,9 +16190,6 @@ export type BusinessPartnerPortalDeleteLegalEntityExtractionFieldByIdMutation = 
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -16142,9 +16225,7 @@ export type BusinessPartnerPortalLegalEntityFieldsFragment = {
   administrativeAreaLevel1Id?: string | null;
   administrativeAreaLevel2Id?: string | null;
   administrativeAreaLevel3Id?: string | null;
-  mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-  mailboxAddress?: string | null;
-  isConfigurationComplete: boolean;
+  mailboxId?: string | null;
   sendWithUnmatchedTaxes: boolean;
   rowAmountTolerance: number;
   totalAmountTolerance: number;
@@ -16213,6 +16294,17 @@ export type BusinessPartnerPortalLegalEntityFieldsFragment = {
     zoom?: number | null;
     mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null;
   } | null;
+  mailbox?: {
+    __typename?: 'ToolsMailbox';
+    id: string;
+    rowId: number;
+    name: string;
+    address: string;
+    inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+    inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+    outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+    outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+  } | null;
   businessPartners?: Array<{
     __typename?: 'BusinessPartnerPortalBusinessPartner';
     id: string;
@@ -16275,9 +16367,7 @@ export type BusinessPartnerPortalGetLegalEntitiesQuery = {
     administrativeAreaLevel1Id?: string | null;
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
-    mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
+    mailboxId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -16345,6 +16435,17 @@ export type BusinessPartnerPortalGetLegalEntitiesQuery = {
       longitude?: number | null;
       zoom?: number | null;
       mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null;
+    } | null;
+    mailbox?: {
+      __typename?: 'ToolsMailbox';
+      id: string;
+      rowId: number;
+      name: string;
+      address: string;
+      inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+      inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+      outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+      outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -16399,9 +16500,7 @@ export type BusinessPartnerPortalFindLegalEntityByIdQuery = {
     administrativeAreaLevel1Id?: string | null;
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
-    mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
+    mailboxId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -16469,6 +16568,17 @@ export type BusinessPartnerPortalFindLegalEntityByIdQuery = {
       longitude?: number | null;
       zoom?: number | null;
       mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null;
+    } | null;
+    mailbox?: {
+      __typename?: 'ToolsMailbox';
+      id: string;
+      rowId: number;
+      name: string;
+      address: string;
+      inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+      inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+      outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+      outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -16523,9 +16633,7 @@ export type BusinessPartnerPortalFindLegalEntityQuery = {
     administrativeAreaLevel1Id?: string | null;
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
-    mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
+    mailboxId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -16593,6 +16701,17 @@ export type BusinessPartnerPortalFindLegalEntityQuery = {
       longitude?: number | null;
       zoom?: number | null;
       mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null;
+    } | null;
+    mailbox?: {
+      __typename?: 'ToolsMailbox';
+      id: string;
+      rowId: number;
+      name: string;
+      address: string;
+      inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+      inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+      outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+      outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -16645,9 +16764,7 @@ export type BusinessPartnerPortalCreateLegalEntityMutation = {
     administrativeAreaLevel1Id?: string | null;
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
-    mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
+    mailboxId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -16715,6 +16832,17 @@ export type BusinessPartnerPortalCreateLegalEntityMutation = {
       longitude?: number | null;
       zoom?: number | null;
       mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null;
+    } | null;
+    mailbox?: {
+      __typename?: 'ToolsMailbox';
+      id: string;
+      rowId: number;
+      name: string;
+      address: string;
+      inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+      inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+      outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+      outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -16768,9 +16896,7 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdMutation = {
     administrativeAreaLevel1Id?: string | null;
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
-    mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
+    mailboxId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -16838,6 +16964,17 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdMutation = {
       longitude?: number | null;
       zoom?: number | null;
       mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null;
+    } | null;
+    mailbox?: {
+      __typename?: 'ToolsMailbox';
+      id: string;
+      rowId: number;
+      name: string;
+      address: string;
+      inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+      inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+      outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+      outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -16891,9 +17028,7 @@ export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = {
     administrativeAreaLevel1Id?: string | null;
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
-    mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
+    mailboxId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -16961,6 +17096,17 @@ export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = {
       longitude?: number | null;
       zoom?: number | null;
       mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null;
+    } | null;
+    mailbox?: {
+      __typename?: 'ToolsMailbox';
+      id: string;
+      rowId: number;
+      name: string;
+      address: string;
+      inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+      inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+      outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+      outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -19785,8 +19931,6 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
     addressLine2?: string | null;
     city?: string | null;
     postalCode?: string | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -19969,8 +20113,6 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -20226,8 +20368,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -20401,8 +20541,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -20575,8 +20713,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -20749,8 +20885,6 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -20922,8 +21056,6 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -21095,8 +21227,6 @@ export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -21268,8 +21398,6 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -21441,8 +21569,6 @@ export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -21715,8 +21841,6 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
@@ -22885,8 +23009,6 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
     addressLine2?: string | null;
     city?: string | null;
     postalCode?: string | null;
-    mailboxAddress?: string | null;
-    isConfigurationComplete: boolean;
     isActive: boolean;
     meta?: any | null;
   } | null;
@@ -23018,8 +23140,6 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -23142,8 +23262,6 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -23266,8 +23384,6 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -23388,8 +23504,6 @@ export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -23511,8 +23625,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -23634,8 +23746,6 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -23772,8 +23882,6 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -23894,8 +24002,6 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -24016,8 +24122,6 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
       addressLine2?: string | null;
       city?: string | null;
       postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
       isActive: boolean;
       meta?: any | null;
     } | null;
@@ -36924,6 +37028,216 @@ export type ToolsDeleteKeyValuesMutation = {
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null>;
+};
+
+export type ToolsMailboxFieldsFragment = {
+  __typename?: 'ToolsMailbox';
+  rowId: number;
+  name: string;
+  address: string;
+  inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+  inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+  outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+  outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type ToolsPaginateMailboxesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateMailboxesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetMailboxesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetMailboxesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsMailbox';
+    id: string;
+    rowId: number;
+    name: string;
+    address: string;
+    inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+    inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+    outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+    outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsFindMailboxByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindMailboxByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsMailbox';
+    id: string;
+    rowId: number;
+    name: string;
+    address: string;
+    inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+    inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+    outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+    outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsFindMailboxQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindMailboxQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsMailbox';
+    id: string;
+    rowId: number;
+    name: string;
+    address: string;
+    inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+    inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+    outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+    outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsCreateMailboxMutationVariables = Exact<{
+  payload: ToolsCreateMailboxInput;
+}>;
+
+export type ToolsCreateMailboxMutation = {
+  __typename?: 'Mutation';
+  toolsCreateMailbox?: {
+    __typename?: 'ToolsMailbox';
+    rowId: number;
+    name: string;
+    address: string;
+    inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+    inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+    outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+    outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsUpdateMailboxByIdMutationVariables = Exact<{
+  payload: ToolsUpdateMailboxByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsUpdateMailboxByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateMailboxById?: {
+    __typename?: 'ToolsMailbox';
+    rowId: number;
+    name: string;
+    address: string;
+    inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+    inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+    outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+    outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsDeleteMailboxByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteMailboxByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteMailboxById?: {
+    __typename?: 'ToolsMailbox';
+    rowId: number;
+    name: string;
+    address: string;
+    inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+    inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+    outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+    outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsDeleteMailboxesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteMailboxesMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteMailboxes: Array<{
+    __typename?: 'ToolsMailbox';
+    rowId: number;
+    name: string;
+    address: string;
+    inboundProvider?: ToolsMailboxInboundProviderEnum | null;
+    inboundStatus?: ToolsMailboxInboundStatusEnum | null;
+    outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
+    outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsGetSecretTemplateMailboxQueryVariables = Exact<{
+  direction: ToolsMailboxDirectionEnum;
+  provider: Scalars['GraphQLString']['input'];
+}>;
+
+export type ToolsGetSecretTemplateMailboxQuery = {
+  __typename?: 'Query';
+  toolsGetSecretTemplateMailbox: { __typename?: 'ToolsMailboxSecretTemplate'; template: string };
+};
+
+export type ToolsTestInboundConnectionMailboxMutationVariables = Exact<{
+  payload: ToolsTestInboundConnectionMailboxInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestInboundConnectionMailboxMutation = {
+  __typename?: 'Mutation';
+  toolsTestInboundConnectionMailbox: {
+    __typename?: 'ToolsMailboxConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
+export type ToolsTestOutboundConnectionMailboxMutationVariables = Exact<{
+  payload: ToolsTestOutboundConnectionMailboxInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestOutboundConnectionMailboxMutation = {
+  __typename?: 'Mutation';
+  toolsTestOutboundConnectionMailbox: {
+    __typename?: 'ToolsMailboxConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
 };
 
 export type ToolsMigrationFieldsFragment = {

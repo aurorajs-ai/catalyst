@@ -44,9 +44,6 @@ export const businessPartnerPortalLegalEntityExtractionFieldFields: TypedDocumen
       addressLine2
       city
       postalCode
-      mailboxProvider
-      mailboxAddress
-      isConfigurationComplete
       sendWithUnmatchedTaxes
       rowAmountTolerance
       totalAmountTolerance

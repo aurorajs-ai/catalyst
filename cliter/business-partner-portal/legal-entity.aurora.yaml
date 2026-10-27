@@ -13,7 +13,7 @@ front:
   solidIcon: lucideLandmark
   displayField: name
 description: |
-  Configuration module representing the legal entities (companies of the holding) that receive supplier invoices in the portal. Each legal entity holds its own fiscal identity (TIN, registration), legal address, SAP company code (externalId), and the reception mailbox where the automatic invoice ingestion process reads incoming supplier invoices. It is a configuration table: no tenant, no ERP synchronization beyond the externalId cross-reference. Related modules: purchase-invoice-header (issuing/receiving company), business-partner (counterparty).
+  Configuration module representing the legal entities (companies of the holding) that receive supplier invoices in the portal. Each legal entity holds its own fiscal identity (TIN, registration), legal address, SAP company code (externalId), and the reference to the catalog mailbox (tools/mailbox) where the automatic invoice ingestion process reads incoming supplier invoices. It is a configuration table: no tenant, no ERP synchronization beyond the externalId cross-reference. Related modules: purchase-invoice-header (issuing/receiving company), business-partner (counterparty).
 aggregateProperties:
   - name: id
     type: id
@@ -185,37 +185,23 @@ aggregateProperties:
     widget:
       type: select
       span: 4
-  - name: mailboxProvider
-    type: enum
-    enumOptions:
-      - MICROSOFT_365
-      - IMAP
+  - name: mailboxId
+    type: id
     nullable: true
+    index: unique
+    indexName: bpp_legal_entity_mailbox_id
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsMailbox
+      modulePath: tools/mailbox
+      key: id
+      field: mailbox
+      avoidConstraint: false
+      onDelete: restrict
     description: |
-      Mail provider that hosts mailboxAddress, chosen by the administrator for THIS legal entity. It tells the mailbox port which adapter reads the mailbox and therefore which format mailboxCredentials must follow: MICROSOFT_365 (Microsoft Graph application credentials) or IMAP (host, port and login of an IMAP server). NULL means no provider is configured yet, so the legal entity cannot be read and its configuration is incomplete.
+      Reference to the mailbox of the platform catalog (tools/mailbox) where this legal entity receives supplier invoices. The automatic invoice ingestion reads that mailbox through its inbound direction; the legal entity stores no provider, address or credentials of its own. One mailbox serves at most one legal entity (unique index): the ingestion files every mail of the Inbox under the legal entity that reads it, so a shared mailbox would file the invoices of one legal entity under another. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it. Real foreign key that restricts deletion: a mailbox in use cannot be deleted. Only mailboxes with an inbound provider are offered by the form.
     widget:
-      span: 4
-  - name: mailboxAddress
-    type: varchar
-    maxLength: 128
-    nullable: true
-    description: |
-      E-mail address of the mailbox where this legal entity receives supplier invoices. Read by the automatic invoice ingestion process. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it.
-    widget:
-      span: 8
-  - name: mailboxCredentials
-    type: encrypted
-    maxLength: 1022
-    nullable: true
-    description: |
-      Secret the platform presents to the mail provider (mailboxProvider) to read mailboxAddress. Opaque to this module — its internal format belongs to the mailbox adapter that consumes it. Encrypted at rest, never returned by any read, decrypted only server-side by the ingestion process and by the mailbox connection test.
-  - name: isConfigurationComplete
-    type: boolean
-    nullable: false
-    defaultValue: false
-    readOnly: true
-    description: |
-      True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxProvider, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. It is also set to false by the mailbox ingestion job when the mail provider rejects the stored credentials; it returns to true when the legal entity is saved again (the handler recomputes it) or when a mailbox connection test succeeds. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies.
+      type: async-search-select
   - name: sendWithUnmatchedTaxes
     type: boolean
     nullable: false

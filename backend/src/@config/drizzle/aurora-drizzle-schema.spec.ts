@@ -160,6 +160,7 @@ const CROSS_BC_INVENTORY: {
       { label: 'administrativeAreaLevel2', targetKey: 'commonAdministrativeAreaLevel2' },
       { label: 'administrativeAreaLevel3', targetKey: 'commonAdministrativeAreaLevel3' },
       { label: 'country', targetKey: 'commonCountry' },
+      { label: 'mailbox', targetKey: 'toolsMailbox' },
     ],
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
     tableKey: 'businessPartnerPortalLegalEntity',
@@ -324,12 +325,14 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // `businessPartnerPortalPurchaseInvoiceHeader.stateHistories -> automationStateMachineHistory`
   // (T-144, the timeline of the invoice). 33 -> 35 across 22 -> 24 tables adds
   // `automationStateMachineHistory.account` and `businessPartnerPortalPurchaseInvoiceTrace.account`
-  // -> `iamAccount` (T-242, the author of a timeline row; no foreign key). The count is pinned so a
+  // -> `iamAccount` (T-242, the author of a timeline row; no foreign key). 35 -> 36 across the same
+  // 24 tables adds `businessPartnerPortalLegalEntity.mailbox -> toolsMailbox` (the catalog mailbox
+  // the legal entity reads, with a real foreign key). The count is pinned so a
   // FURTHER change has to be deliberate, not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 35 across 24 tables', () => {
+  it('pins the TOTAL cross-BC entry count at 36 across 24 tables', () => {
     expect(CROSS_BC_INVENTORY).toHaveLength(24);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(35);
+    expect(totalEntries).toBe(36);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

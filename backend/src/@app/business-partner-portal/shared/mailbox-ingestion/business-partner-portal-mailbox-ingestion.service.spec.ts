@@ -1,11 +1,8 @@
 // The collaborators are test doubles, but every assertion is about what the service DECIDES: which
 // attachments become documents, what hash and channel each carries, when the mail is moved, and
-// what a credential failure writes. Real RSA keys and the real Crypt round trip prove the
-// connection reaches the port with the entity's own provider and the DECRYPTED secret.
-import { createHash, generateKeyPairSync } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+// who is told when the catalog mailbox rejects its credentials. The `tools` inbound port is a fake
+// that answers a resolution, so the connection the reader receives is the one the port resolved.
+import { createHash } from 'node:crypto';
 import type { Readable } from 'node:stream';
 
 import {
@@ -14,7 +11,6 @@ import {
   type MailboxAttachment,
   type MailboxMessage,
 } from '@aurora/modules/mailbox/index.js';
-import { Crypt } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 
 import { BusinessPartnerPortalMailboxIngestionService } from './business-partner-portal-mailbox-ingestion.service.js';
@@ -24,8 +20,12 @@ import {
 } from './business-partner-portal-mailbox-ingestion.types.js';
 
 const LEGAL_ENTITY_ID = 'c0a80001-0000-4000-8000-000000000001';
-const SECRET =
-  '{"host":"imap.acme.example","port":993,"secure":true,"username":"u","password":"p"}';
+const MAILBOX_ID = 'c0a80002-0000-4000-8000-000000000002';
+const CONNECTION = {
+  provider: 'IMAP',
+  address: 'invoices@acme.example',
+  secret: 'resolved-secret',
+};
 
 const readStream = async (stream: Readable): Promise<Buffer> => {
   const chunks: Buffer[] = [];
@@ -55,37 +55,6 @@ const message = (overrides: Partial<MailboxMessage> = {}): MailboxMessage => ({
 });
 
 describe('BusinessPartnerPortalMailboxIngestionService', () => {
-  let tmpKeysDir: string;
-  let previousPublicKeyPath: string | undefined;
-  let previousPrivateKeyPath: string | undefined;
-
-  beforeAll(() => {
-    previousPublicKeyPath = process.env.OAUTH_PUBLIC_KEY_PATH;
-    previousPrivateKeyPath = process.env.OAUTH_PRIVATE_KEY_PATH;
-
-    tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-mailbox-ingestion-keys-'));
-    const { publicKey, privateKey } = generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: 'spki', format: 'pem' },
-      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    });
-    writeFileSync(join(tmpKeysDir, 'oauth-public.key'), publicKey);
-    writeFileSync(join(tmpKeysDir, 'oauth-private.key'), privateKey);
-
-    process.env.OAUTH_PUBLIC_KEY_PATH = join(tmpKeysDir, 'oauth-public.key');
-    process.env.OAUTH_PRIVATE_KEY_PATH = join(tmpKeysDir, 'oauth-private.key');
-  });
-
-  afterAll(() => {
-    if (previousPublicKeyPath === undefined) delete process.env.OAUTH_PUBLIC_KEY_PATH;
-    else process.env.OAUTH_PUBLIC_KEY_PATH = previousPublicKeyPath;
-
-    if (previousPrivateKeyPath === undefined) delete process.env.OAUTH_PRIVATE_KEY_PATH;
-    else process.env.OAUTH_PRIVATE_KEY_PATH = previousPrivateKeyPath;
-
-    rmSync(tmpKeysDir, { recursive: true, force: true });
-  });
-
   // Every collaborator call lands here, in order, so "after" assertions compare real positions.
   const calls: string[] = [];
   let legalEntity: Record<string, unknown> | null;
@@ -93,7 +62,7 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
   let existingDocuments: Record<string, unknown>;
 
   const findLegalEntityByIdService = { main: vi.fn() };
-  const updateLegalEntityByIdService = { main: vi.fn() };
+  const getLegalEntitiesService = { main: vi.fn() };
   const findSupplierDocumentService = { main: vi.fn() };
   const receptionService = { main: vi.fn() };
   const noticeNotificationService = { notify: vi.fn() };
@@ -102,6 +71,7 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
     getAttachmentContent: vi.fn(),
     moveMessage: vi.fn(),
   };
+  const mailboxInbound = { resolveConnection: vi.fn(), reportCredentialsRejected: vi.fn() };
   const fileManager = { uploadFiles: vi.fn(), deleteFile: vi.fn() };
   let uploadedStreams: Buffer[];
 
@@ -110,11 +80,8 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
   const buildLegalEntity = (overrides: Record<string, unknown> = {}) => ({
     id: LEGAL_ENTITY_ID,
     isActive: true,
-    isConfigurationComplete: true,
     externalId: '1000',
-    mailboxProvider: 'IMAP',
-    mailboxAddress: 'invoices@acme.example',
-    mailboxCredentials: Crypt.encryptWithAuroraPublicKey(SECRET),
+    mailboxId: MAILBOX_ID,
     ...overrides,
   });
 
@@ -131,12 +98,21 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
     uploadedStreams = [];
 
     findLegalEntityByIdService.main.mockImplementation(async () => legalEntity);
-    updateLegalEntityByIdService.main.mockImplementation(async () => {
-      calls.push('flag-off');
+    mailboxInbound.resolveConnection.mockImplementation(async () => ({
+      status: 'READY',
+      connection: CONNECTION,
+      inboundStatus: 'VERIFIED',
+    }));
+    mailboxInbound.reportCredentialsRejected.mockImplementation(async () => {
+      calls.push('mark-rejected');
+      return true;
     });
-    noticeNotificationService.notify.mockImplementation(async () => {
-      calls.push('notice');
-    });
+    getLegalEntitiesService.main.mockImplementation(async () => [{ id: LEGAL_ENTITY_ID }]);
+    noticeNotificationService.notify.mockImplementation(
+      async ({ legalEntityId }: { legalEntityId: string }) => {
+        calls.push(`notice:${legalEntityId}`);
+      },
+    );
     findSupplierDocumentService.main.mockImplementation(
       async (query: { where: { fileHash: { eq: string } } }) =>
         existingDocuments[query.where.fileHash.eq] ?? null,
@@ -171,33 +147,29 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
 
     service = new BusinessPartnerPortalMailboxIngestionService(
       findLegalEntityByIdService as never,
-      updateLegalEntityByIdService as never,
+      getLegalEntitiesService as never,
       findSupplierDocumentService as never,
       receptionService as never,
       noticeNotificationService as never,
       mailboxReader as never,
+      mailboxInbound as never,
       fileManager as never,
     );
   });
 
-  describe('the connection (BR-BPP-LEGAL-ENTITY-002)', () => {
-    it('reads the Inbox with the entity own provider, address and DECRYPTED secret', async () => {
+  describe('the connection', () => {
+    it('resolves the mailbox the legal entity references and reads the Inbox with the connection the port resolved', async () => {
       await service.ingest(LEGAL_ENTITY_ID);
 
-      expect(mailboxReader.listMessages).toHaveBeenCalledWith(
-        { provider: 'IMAP', address: 'invoices@acme.example', secret: SECRET },
-        'Inbox',
-      );
+      expect(mailboxInbound.resolveConnection).toHaveBeenCalledWith(MAILBOX_ID);
+      expect(mailboxReader.listMessages).toHaveBeenCalledWith(CONNECTION, 'Inbox');
     });
 
-    it('carries MICROSOFT_365 when that is the provider of the entity', async () => {
-      legalEntity = buildLegalEntity({ mailboxProvider: 'MICROSOFT_365' });
-
+    it('downloads attachments and moves the mail with that same connection', async () => {
       await service.ingest(LEGAL_ENTITY_ID);
 
-      expect(mailboxReader.listMessages.mock.calls[0][0]).toMatchObject({
-        provider: 'MICROSOFT_365',
-      });
+      expect(mailboxReader.getAttachmentContent.mock.calls[0][0]).toBe(CONNECTION);
+      expect(mailboxReader.moveMessage.mock.calls[0][0]).toBe(CONNECTION);
     });
   });
 
@@ -547,24 +519,41 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
     });
   });
 
-  describe('credentials (acceptance criterion 4)', () => {
-    const expectConfigurationReportedIncomplete = (): void => {
-      expect(updateLegalEntityByIdService.main).toHaveBeenCalledTimes(1);
-      expect(updateLegalEntityByIdService.main).toHaveBeenCalledWith({
-        id: LEGAL_ENTITY_ID,
-        isConfigurationComplete: false,
+  describe('mailbox that cannot be read', () => {
+    it.each([['NOT_CONFIGURED'], ['CONNECTION_ERROR']])(
+      'skips silently on %s: no mail read, nothing written, nobody notified',
+      async (status) => {
+        mailboxInbound.resolveConnection.mockResolvedValue({ status });
+
+        await expect(service.ingest(LEGAL_ENTITY_ID)).resolves.toBe(
+          BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.SKIPPED,
+        );
+
+        expect(mailboxReader.listMessages).not.toHaveBeenCalled();
+        expect(mailboxInbound.reportCredentialsRejected).not.toHaveBeenCalled();
+        expect(noticeNotificationService.notify).not.toHaveBeenCalled();
+      },
+    );
+  });
+
+  describe('rejected credentials', () => {
+    // The notice goes to the active legal entity of the mailbox (a unique index allows at most one),
+    // and only after the report that made the transition answered true: the mark comes first.
+    const expectTheLegalEntityOfTheMailboxNotified = (): void => {
+      expect(mailboxInbound.reportCredentialsRejected).toHaveBeenCalledTimes(1);
+      expect(mailboxInbound.reportCredentialsRejected).toHaveBeenCalledWith(MAILBOX_ID);
+      expect(getLegalEntitiesService.main).toHaveBeenCalledWith({
+        where: { and: [{ mailboxId: { eq: MAILBOX_ID } }, { isActive: { eq: true } }] },
       });
       expect(noticeNotificationService.notify).toHaveBeenCalledTimes(1);
       expect(noticeNotificationService.notify).toHaveBeenCalledWith({
         legalEntityId: LEGAL_ENTITY_ID,
         noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
       });
-      // The flag is persisted BEFORE the notice: a failed write leaves no notice behind, and the
-      // next tick retries both.
-      expect(calls).toEqual(['flag-off', 'notice']);
+      expect(calls).toEqual(['mark-rejected', `notice:${LEGAL_ENTITY_ID}`]);
     };
 
-    it('persists isConfigurationComplete=false, emits the notice and skips when the mailbox rejects the credentials', async () => {
+    it('reports the mailbox and notifies the legal entity that uses it when the list is rejected', async () => {
       mailboxReader.listMessages.mockRejectedValue(
         new MailboxReaderError(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS, 'rejected'),
       );
@@ -573,7 +562,7 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
         BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.CONFIGURATION_INCOMPLETE,
       );
 
-      expectConfigurationReportedIncomplete();
+      expectTheLegalEntityOfTheMailboxNotified();
       expect(receptionService.main).not.toHaveBeenCalled();
     });
 
@@ -586,41 +575,48 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
         BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.CONFIGURATION_INCOMPLETE,
       );
 
-      expectConfigurationReportedIncomplete();
+      expectTheLegalEntityOfTheMailboxNotified();
       expect(mailboxReader.moveMessage).not.toHaveBeenCalled();
     });
 
-    it.each([
-      ['mailboxCredentials missing', { mailboxCredentials: null }],
-      ['mailboxProvider missing', { mailboxProvider: null }],
-      ['mailboxAddress missing', { mailboxAddress: null }],
-      ['credentials this server cannot decrypt', { mailboxCredentials: 'not-a-ciphertext' }],
-    ])(
-      'reports the configuration incomplete, without touching the mailbox, when the record has %s',
-      async (_label, overrides) => {
-        legalEntity = buildLegalEntity(overrides);
+    it('treats a secret this server cannot decrypt as rejected credentials, without touching the mailbox', async () => {
+      mailboxInbound.resolveConnection.mockResolvedValue({ status: 'UNDECRYPTABLE' });
 
-        await expect(service.ingest(LEGAL_ENTITY_ID)).resolves.toBe(
-          BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.CONFIGURATION_INCOMPLETE,
-        );
+      await expect(service.ingest(LEGAL_ENTITY_ID)).resolves.toBe(
+        BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.CONFIGURATION_INCOMPLETE,
+      );
 
-        expectConfigurationReportedIncomplete();
-        expect(mailboxReader.listMessages).not.toHaveBeenCalled();
-      },
-    );
+      expectTheLegalEntityOfTheMailboxNotified();
+      expect(mailboxReader.listMessages).not.toHaveBeenCalled();
+    });
+
+    it('sends no notice when the report did not make the transition (an earlier job already marked it)', async () => {
+      mailboxInbound.reportCredentialsRejected.mockResolvedValue(false);
+      mailboxReader.listMessages.mockRejectedValue(
+        new MailboxReaderError(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS, 'rejected'),
+      );
+
+      await expect(service.ingest(LEGAL_ENTITY_ID)).resolves.toBe(
+        BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.CONFIGURATION_INCOMPLETE,
+      );
+
+      expect(mailboxInbound.reportCredentialsRejected).toHaveBeenCalledWith(MAILBOX_ID);
+      expect(getLegalEntitiesService.main).not.toHaveBeenCalled();
+      expect(noticeNotificationService.notify).not.toHaveBeenCalled();
+    });
 
     it.each([
       MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE,
       MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
       MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND,
     ])(
-      'fails the job but leaves the flag and the notices alone on a %s error: a transient failure is not a credential failure',
+      'fails the job but writes and notifies nothing on a %s error: a transient failure is not a credential failure',
       async (code) => {
         mailboxReader.listMessages.mockRejectedValue(new MailboxReaderError(code, 'transient'));
 
         await expect(service.ingest(LEGAL_ENTITY_ID)).rejects.toThrow('transient');
 
-        expect(updateLegalEntityByIdService.main).not.toHaveBeenCalled();
+        expect(mailboxInbound.reportCredentialsRejected).not.toHaveBeenCalled();
         expect(noticeNotificationService.notify).not.toHaveBeenCalled();
       },
     );
@@ -629,19 +625,20 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
   describe('legal entities that are not ingested', () => {
     it.each([
       ['does not exist', null],
-      ['is inactive', buildLegalEntityLazily({ isActive: false })],
-      ['is already flagged incomplete', buildLegalEntityLazily({ isConfigurationComplete: false })],
+      ['is inactive', { isActive: false }],
+      ['has no externalId', { externalId: null }],
+      ['references no mailbox', { mailboxId: null }],
     ])(
-      'skips a legal entity that %s without reading, flagging or notifying',
-      async (_label, record) => {
-        legalEntity = record;
+      'skips a legal entity that %s without resolving a mailbox, reading or notifying',
+      async (_label, overrides) => {
+        legalEntity = overrides === null ? null : buildLegalEntity(overrides);
 
         await expect(service.ingest(LEGAL_ENTITY_ID)).resolves.toBe(
           BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME.SKIPPED,
         );
 
+        expect(mailboxInbound.resolveConnection).not.toHaveBeenCalled();
         expect(mailboxReader.listMessages).not.toHaveBeenCalled();
-        expect(updateLegalEntityByIdService.main).not.toHaveBeenCalled();
         expect(noticeNotificationService.notify).not.toHaveBeenCalled();
       },
     );
@@ -658,18 +655,3 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
     expect(mailboxReader.moveMessage).not.toHaveBeenCalled();
   });
 });
-
-// `it.each` rows are evaluated at collection time, before beforeEach has built the record, so the
-// rows carry the overrides and the record is built from them inside the test body.
-function buildLegalEntityLazily(overrides: Record<string, unknown>): Record<string, unknown> {
-  return {
-    id: LEGAL_ENTITY_ID,
-    isActive: true,
-    isConfigurationComplete: true,
-    externalId: '1000',
-    mailboxProvider: 'IMAP',
-    mailboxAddress: 'invoices@acme.example',
-    mailboxCredentials: 'irrelevant — the service must stop before reading it',
-    ...overrides,
-  };
-}

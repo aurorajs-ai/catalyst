@@ -6,11 +6,6 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
-export type {
-  BusinessPartnerPortalCreateLegalEntityPayload,
-  BusinessPartnerPortalUpdateLegalEntitiesPayload,
-  BusinessPartnerPortalUpdateLegalEntityByIdPayload,
-} from './application/business-partner-portal-legal-entity.payload-types.js';
 export { BusinessPartnerPortalDrizzleLegalEntityCustomFieldValueRepository } from './infrastructure/drizzle/business-partner-portal-drizzle-legal-entity-custom-field-value.repository.js';
 export { businessPartnerPortalLegalEntityCustomFieldValueTable } from './infrastructure/drizzle/business-partner-portal-drizzle-legal-entity-custom-field-value.schema.js';
 export { BusinessPartnerPortalDrizzleLegalEntityRepository } from './infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.repository.js';

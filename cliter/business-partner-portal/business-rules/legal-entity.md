@@ -79,7 +79,7 @@ conserva el valor persistido; una clave puesta a `null` lo limpia.
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/legal-entity/shared/functions/business-partner-portal-compute-legal-entity-configuration-complete.function.ts:16` — `businessPartnerPortalComputeLegalEntityConfigurationComplete`: función pura, compartida por ambos handlers.
+- `business-partner-portal-compute-legal-entity-configuration-complete.function.ts` (eliminado por `add-tools-mailbox-catalog`) — `businessPartnerPortalComputeLegalEntityConfigurationComplete`: función pura, compartida por ambos handlers.
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.ts:31-37` — calcula el indicador sobre el payload (ya saneado por `@ApplySchema`) y lo añade al objeto que recibe el service (casos 1, 2, 6).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:46-54` — recalcula sobre la mezcla persistido+payload por clave (`'externalId' in payload ? payload.externalId : legalEntity.externalId`, etc.; casos 3, 4, 5, 6).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:65-67` — `Obj.diffAtomic<...>({ ...payload, isConfigurationComplete }, legalEntity)`: solo escribe el indicador si cambió (caso 5, sin re-escritura espuria).
@@ -87,8 +87,8 @@ conserva el valor persistido; una clave puesta a `null` lo limpia.
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/legal-entity/shared/functions/business-partner-portal-compute-legal-entity-configuration-complete.function.spec.ts:'returns true when externalId, mailboxAddress and mailboxCredentials are all present'` (caso 1).
-- `backend/src/@app/business-partner-portal/legal-entity/shared/functions/business-partner-portal-compute-legal-entity-configuration-complete.function.spec.ts:'returns false when externalId is missing'` (caso 2).
+- `business-partner-portal-compute-legal-entity-configuration-complete.function.spec.ts:'returns true when externalId, mailboxAddress and mailboxCredentials are all present'` (eliminado por `add-tools-mailbox-catalog`) (caso 1).
+- `business-partner-portal-compute-legal-entity-configuration-complete.function.spec.ts:'returns false when externalId is missing'` (eliminado por `add-tools-mailbox-catalog`) (caso 2).
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.spec.ts:'persists isConfigurationComplete=true when externalId, mailboxAddress and mailboxCredentials are all present'` (caso 1).
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.spec.ts:'persists isConfigurationComplete=false when externalId is missing'` (caso 2).
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.spec.ts:'rejects a client payload that carries isConfigurationComplete — readOnly guard, never reaches the service'` (caso 6).
@@ -150,15 +150,15 @@ escribe una clave ausente del payload.
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:65-67` — `Obj.diffAtomic` sobre las claves propias del payload: una `mailboxCredentials` ausente en el payload nunca se incluye en el delta persistido (caso 3).
 - `cliter/business-partner-portal/legal-entity.aurora.yaml` — `mailboxCredentials: type encrypted, maxLength: 1022, nullable: true`.
 - `frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-form.component.ts:492-498` — `submit()` borra `mailboxCredentials` del payload si está vacío en modo `edit` (caso 4).
-- `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-legal-entity-mailbox-connection.function.ts:43` — `businessPartnerPortalBuildLegalEntityMailboxConnection`: único punto que descifra `mailboxCredentials` (`Crypt.decryptWithAuroraPrivateKey`) y construye la conexión del puerto; lo comparten el job de ingesta y la prueba de conexión (caso 5).
+- `business-partner-portal-legal-entity-mailbox-connection.function.ts` (eliminado por `add-tools-mailbox-catalog`) — `businessPartnerPortalBuildLegalEntityMailboxConnection`: único punto que descifra `mailboxCredentials` (`Crypt.decryptWithAuroraPrivateKey`) y construye la conexión del puerto; lo comparten el job de ingesta y la prueba de conexión (caso 5).
 
 ### Tests
 
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.spec.ts:'encrypts mailboxCredentials before it reaches the create service — not the plaintext'` (caso 1).
 - `backend/src/@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.handler.spec.ts:'masks a persisted mailboxCredentials ciphertext to undefined on read'` (caso 2).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.spec.ts:'does not re-encrypt mailboxCredentials when the payload omits it — no needless write'` (caso 3).
-- `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-legal-entity-mailbox-connection.function.spec.ts:'carries the provider, the address and the DECRYPTED secret to the port connection'` (caso 5).
-- `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-legal-entity-mailbox-connection.function.spec.ts:'reports UNDECRYPTABLE — never throws — when the stored secret cannot be decrypted'` (caso 5).
+- `business-partner-portal-legal-entity-mailbox-connection.function.spec.ts:'carries the provider, the address and the DECRYPTED secret to the port connection'` (eliminado por `add-tools-mailbox-catalog`) (caso 5).
+- `business-partner-portal-legal-entity-mailbox-connection.function.spec.ts:'reports UNDECRYPTABLE — never throws — when the stored secret cannot be decrypted'` (eliminado por `add-tools-mailbox-catalog`) (caso 5).
 - `backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.spec.ts:'never returns the secret nor its ciphertext'` (caso 5).
 
 ### Reglas relacionadas
@@ -223,7 +223,7 @@ indicador: solo falla el job de esa sociedad.
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/legal-entity/shared/functions/business-partner-portal-compute-legal-entity-configuration-complete.function.ts:18` — `businessPartnerPortalComputeLegalEntityConfigurationComplete`: función pura, compartida por ambos handlers (casos 1 a 4).
+- `business-partner-portal-compute-legal-entity-configuration-complete.function.ts` (eliminado por `add-tools-mailbox-catalog`) — `businessPartnerPortalComputeLegalEntityConfigurationComplete`: función pura, compartida por ambos handlers (casos 1 a 4).
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.ts:34-35` — calcula el indicador sobre el payload (ya saneado por `@ApplySchema`) y lo añade al objeto que recibe el service (casos 1, 2, 6).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:48-58` — recalcula sobre la mezcla persistido+payload por clave, ahora también `mailboxProvider` (casos 3, 4, 5, 6, 11).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:69-71` — `Obj.diffAtomic<...>({ ...payload, isConfigurationComplete }, legalEntity)`: solo escribe el indicador si cambió (caso 5).
@@ -235,8 +235,8 @@ indicador: solo falla el job de esa sociedad.
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/legal-entity/shared/functions/business-partner-portal-compute-legal-entity-configuration-complete.function.spec.ts:'returns true when externalId, mailboxProvider, mailboxAddress and mailboxCredentials are all present'` (caso 1).
-- `backend/src/@app/business-partner-portal/legal-entity/shared/functions/business-partner-portal-compute-legal-entity-configuration-complete.function.spec.ts:'returns false when mailboxProvider is missing'` (caso 2).
+- `business-partner-portal-compute-legal-entity-configuration-complete.function.spec.ts:'returns true when externalId, mailboxProvider, mailboxAddress and mailboxCredentials are all present'` (eliminado por `add-tools-mailbox-catalog`) (caso 1).
+- `business-partner-portal-compute-legal-entity-configuration-complete.function.spec.ts:'returns false when mailboxProvider is missing'` (eliminado por `add-tools-mailbox-catalog`) (caso 2).
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.spec.ts:'persists isConfigurationComplete=true when externalId, mailboxProvider, mailboxAddress and mailboxCredentials are all present'` (caso 1).
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.spec.ts:'persists isConfigurationComplete=false when mailboxProvider is missing'` (caso 2).
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.spec.ts:'rejects a client payload that carries isConfigurationComplete — readOnly guard, never reaches the service'` (caso 6).

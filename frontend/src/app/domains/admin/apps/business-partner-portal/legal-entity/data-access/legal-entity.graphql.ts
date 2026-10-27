@@ -105,9 +105,17 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       zoom
       mapType
     }
-    mailboxProvider
-    mailboxAddress
-    isConfigurationComplete
+    mailboxId
+    mailbox {
+      id
+      rowId
+      name
+      address
+      inboundProvider
+      inboundStatus
+      outboundProvider
+      outboundStatus
+    }
     sendWithUnmatchedTaxes
     rowAmountTolerance
     totalAmountTolerance
