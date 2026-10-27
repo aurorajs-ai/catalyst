@@ -121,7 +121,7 @@ describe('resolveSupplierDocumentView', () => {
   );
 
   it('prepends the API origin to a root-relative (private) file url', () => {
-    // supplier-document files are ALWAYS private (BR-BPP-SUPPLIER-DOCUMENT-004),
+    // supplier-document files are ALWAYS private (BR-BPP-SUPPLIER-DOCUMENT-022),
     // so the backend persists a ROOT-RELATIVE url and signs it per read. The SPA
     // and the API are different origins (no dev proxy), so handing the raw url to
     // `[href]` resolves it against the SPA origin → 404.

@@ -155,7 +155,7 @@ const supplierDocumentFileQuery: TypedDocumentNode<
 
 /**
  * Reads the supplier document to get its file URL. The backend signs the URL per read with a
- * 10-minute expiration (BR-BPP-SUPPLIER-DOCUMENT-004), so the read bypasses the cache: a cached
+ * 10-minute expiration (BR-BPP-SUPPLIER-DOCUMENT-022), so the read bypasses the cache: a cached
  * answer would hand back an expired signature. The URL is never stored.
  */
 export function readSupplierDocumentFileUrl(supplierDocumentId: string): Observable<string | null> {

@@ -168,7 +168,7 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
   /**
    * Back-office (MANUAL) upload of ONE file for a receiving legal entity.
    *
-   * @rule BR-BPP-SUPPLIER-DOCUMENT-004
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-022
    * @rule BR-BPP-SUPPLIER-DOCUMENT-009
    */
   @ApplySchema({ schema: BusinessPartnerPortalSupplierDocumentFieldSchema, operation: 'create' })
