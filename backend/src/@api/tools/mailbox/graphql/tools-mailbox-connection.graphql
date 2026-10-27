@@ -1,0 +1,47 @@
+# Hand-authored — NOT @aurora-catalyst-generated.
+#
+# Inputs and results of the three `additionalApis` of tools/mailbox. The CLI scaffolds them with a
+# bare `Boolean!` and the update input; a connectivity test needs to say WHY it failed (a refused
+# credential is the ANSWER of the test, not an exception), and the template query needs its own
+# arguments (hand-refined, catalyst-handler-composer additional-apis-workflow Phases 1 and 3).
+
+enum ToolsMailboxDirectionEnum {
+  INBOUND
+  OUTBOUND
+}
+
+input ToolsTestInboundConnectionMailboxInput {
+  """
+  Identifier of the mailbox whose inbound direction is tested.
+  """
+  id: ID!
+}
+
+input ToolsTestOutboundConnectionMailboxInput {
+  """
+  Identifier of the mailbox whose outbound direction is tested.
+  """
+  id: ID!
+  """
+  The single e-mail address the test message is sent to.
+  """
+  recipient: GraphQLString!
+}
+
+type ToolsMailboxConnectionTestResult {
+  """
+  True when the direction works: the inbox was reached, or the test e-mail was accepted by the provider.
+  """
+  success: GraphQLBoolean!
+  """
+  Why the test failed. One of the mailbox port error codes (INVALID_CREDENTIALS, MAILBOX_UNREACHABLE, FOLDER_NOT_FOUND, PROVIDER_UNAVAILABLE, UNEXPECTED_RESPONSE) or MAILER_DISABLED when the platform mailer is off. NULL on success. Never carries provider text.
+  """
+  errorCode: GraphQLString
+}
+
+type ToolsMailboxSecretTemplate {
+  """
+  JSON template of the provider's secret: every field its parser requires, with placeholders that do not pass the parser, so an unedited template is never stored.
+  """
+  template: GraphQLString!
+}

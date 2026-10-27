@@ -10,6 +10,7 @@ import {
   lucideFolderTree,
   lucideList,
   lucideListChecks,
+  lucideMailbox,
   lucideTextCursorInput,
   lucideToolCase,
 } from '@ng-icons/lucide';
@@ -22,6 +23,7 @@ export const toolsIcons = {
   lucideFolderTree,
   lucideList,
   lucideListChecks,
+  lucideMailbox,
   lucideTextCursorInput,
   lucideToolCase,
 };

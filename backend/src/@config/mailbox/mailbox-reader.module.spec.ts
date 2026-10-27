@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { GoogleMailboxReaderService } from '@aurora/modules/mailbox/google/index.js';
 import { ImapMailboxReaderService } from '@aurora/modules/mailbox/imap/index.js';
 import {
   MAILBOX_PROVIDER,
@@ -34,9 +35,10 @@ describe('mailboxReaderProviderBindings', () => {
     );
   });
 
-  it('registers both adapter classes for the dispatcher to receive', () => {
+  it('registers every adapter class for the dispatcher to receive', () => {
     expect(mailboxReaderProviderBindings).toContain(Microsoft365MailboxReaderService);
     expect(mailboxReaderProviderBindings).toContain(ImapMailboxReaderService);
+    expect(mailboxReaderProviderBindings).toContain(GoogleMailboxReaderService);
   });
 
   it('resolves the port to a dispatcher built from the real adapters', async () => {
@@ -60,6 +62,7 @@ describe('mailboxReaderProviderBindings', () => {
   it.each([
     [MAILBOX_PROVIDER.MICROSOFT_365, Microsoft365MailboxReaderService, ImapMailboxReaderService],
     [MAILBOX_PROVIDER.IMAP, ImapMailboxReaderService, Microsoft365MailboxReaderService],
+    [MAILBOX_PROVIDER.GOOGLE, GoogleMailboxReaderService, ImapMailboxReaderService],
   ] as const)(
     'routes %s connections to their real adapter',
     async (provider, expectedAdapter, otherAdapter) => {

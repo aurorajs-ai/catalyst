@@ -11,6 +11,15 @@
     "customFieldValueInvalidType": "El campo personalizado \"{key}\" tiene un tipo de valor inválido",
     "customFieldValueInvalidOption": "El campo personalizado \"{key}\" recibió id(s) de opción que no están en su catálogo de opciones activas: {optionIds}",
     "customFieldValueBulkNotAllowed": "La creación masiva no admite valores de campos personalizados — usa la creación individual generada",
-    "customFieldDefinitionKeyNotFound": "No existe ninguna definición de campo personalizado con la clave \"{key}\""
+    "customFieldDefinitionKeyNotFound": "No existe ninguna definición de campo personalizado con la clave \"{key}\"",
+    "mailboxSecretWithoutProvider": "Se ha enviado un secreto de {direction} sin proveedor de {direction}",
+    "mailboxProviderChangeRequiresSecret": "Cambiar el proveedor de {direction} requiere un nuevo secreto de {direction}",
+    "mailboxSecretInvalid": "El secreto de {direction} no es válido: {detail}",
+    "mailboxProviderNotInDirection": "El proveedor \"{provider}\" no es válido para la dirección {direction}",
+    "mailboxNotFound": "No existe ningún buzón con id \"{id}\"",
+    "mailboxDirectionNotConfigured": "El buzón no tiene configurada la dirección {direction}",
+    "mailboxInvalidRecipient": "El destinatario debe ser una única dirección de correo válida",
+    "mailboxMailerDisabled": "El mailer de la plataforma está desactivado, por lo que no se puede enviar correo a través de un buzón",
+    "mailboxInUse": "El buzón está en uso y no se puede eliminar. Desvincúlalo primero"
   }
 }

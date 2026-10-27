@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, and runtime-defined custom fields. Central hub for cross-cutting technical concerns.
+Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, and a catalog of mailboxes the platform reads and sends from. Central hub for cross-cutting technical concerns.
 
 ## Modules
 
@@ -13,6 +13,7 @@ Cross-cutting platform capabilities offered to every other bounded context: data
 | webhook | Outbound webhook configuration. Defines endpoints, events to trigger, HMAC secrets for signature verification, and service-specific metadata. |
 | webhook-log | Append-only audit log for incoming webhook requests. Records URL, headers, and body of each webhook invocation for debugging and compliance. |
 | key-value | Application-wide configuration store. Supports multiple data types (string, number, boolean, date, object, array, secret) with caching and activation control. |
+| mailbox | Catalog of e-mail addresses the platform logs into: one row per address, usable by any bounded context by id. Each direction (inbound = read, outbound = send) has its own provider (inbound `GOOGLE`/`IMAP`/`MICROSOFT_365`, outbound `GOOGLE`/`MICROSOFT_365`/`SMTP`), encrypted JSON secret and server-maintained status (`CONFIGURED`/`VERIFIED`/`CONNECTION_ERROR`). Not the supplier-portal PRD's "Buzones/Códigos" (destination addresses). |
 | custom-field-group | Visual section rendered on a consuming entity's form and reuse unit for its definitions. Associates to N entities via its own `entityTypes` array (aggregateName strings, array-contains resolution). `sort` orders it among sibling groups (ascending, NULLs last, ties by `rowId`). `isTab` renders it as its own runtime tab instead of a section, in the standalone view-mode form only. `icon` is an image URL (not a Lucide name) rendered as an `<img>` beside the label/tab trigger. `headerClasses` merges Tailwind utility classes over the default section-header style. |
 | custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to exactly one group. Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is fixed at creation (`createOnly`) — an update cannot change it, since existing rows would be left in the old value column, unreadable under a new one. ENCRYPTED is stored as ciphertext (`value_encrypted`), masked on every read, and never searchable/filterable/sortable. `sort` orders it among sibling definitions within its group (same rule as `custom-field-group.sort`). `classes` merges Tailwind utility classes over the field's per-type default width. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
 | custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries an immutable machine `code` plus a translatable label. |
@@ -79,12 +80,35 @@ seeder.
   through these three. Permission-to-role assignment is manual (seeds ship `roleIds: []`); a role
   missing them breaks the list/form for that entity with no generator-side guard against it.
 
+## Mailbox capability
+
+- **A catalog row is an address the platform authenticates against.** A consumer stores only the
+  `mailboxId` (a real foreign key, `ON DELETE RESTRICT`) and never a connection of its own.
+  Deleting an in-use mailbox answers 409 `tools.error.mailboxInUse`; `tools` does not name who uses it.
+- **Secrets.** One JSON per direction, validated on save by the provider adapter's own parser and
+  encrypted at rest; never returned by any read. An empty secret on update leaves the stored one
+  untouched, and the form offers a per-provider template (`toolsGetSecretTemplateMailbox`) with a
+  "reload template" action.
+- **Statuses.** `CONFIGURED` after a valid save, `VERIFIED` / `CONNECTION_ERROR` after a connection
+  test (`toolsTestInboundConnectionMailbox`, `toolsTestOutboundConnectionMailbox`, the latter sends a
+  real e-mail to a given recipient) or after a consumer reports rejected credentials. The list shows
+  the worst of the two directions.
+- **Two ports.** Read: `TOOLS_MAILBOX_INBOUND` resolves a connection the consumer hands to
+  `MailboxReaderService`, and `reportCredentialsRejected` makes the `CONNECTION_ERROR` transition
+  exactly once. Send: `TOOLS_MAILBOX_SENDER.send(mailboxId, mail)`; the secret never leaves `tools`.
+- **Requirements.** Sending needs `MAILER_ENABLED=true` (otherwise `tools.error.mailboxMailerDisabled`).
+  Microsoft 365 outbound needs the Graph `Mail.Send` application permission; Google needs a service
+  account with domain-wide delegation for `https://mail.google.com/`.
+- **Out of scope.** System mail (password reset, notices) stays in `@config/mailer`.
+- Detail: `backend/.claude/skills/catalyst-tools/SKILL.md` § mailbox.
+
 ## Key Business Rules
 
 - **Migration Workflow**: Create migration -> isActive=true to enable -> Run up-script -> isExecuted=true on success.
 - **Procedure Versioning**: Procedures tracked by version; hash comparison detects drift between code and database.
 - **Webhook Signatures**: HMAC-SHA signatures using secret field enable receivers to verify payload authenticity.
 - **Configuration Types**: key-value supports 9 types including SECRET for encrypted sensitive data.
+- **Mailbox Secrets**: validated by the provider's own parser, encrypted at rest, masked on every read; one status per direction.
 - **Append-Only Logs**: webhook-log excludes update operations to ensure audit trail integrity.
 
 ## Main Flows
@@ -97,7 +121,7 @@ seeder.
 
 ## Dependencies
 
-- **Used by**: All bounded contexts (configuration), external systems (webhooks)
+- **Used by**: All bounded contexts (configuration), external systems (webhooks); `business-partner-portal` (legal entity references a mailbox by id)
 
 ## Technical Notes
 
