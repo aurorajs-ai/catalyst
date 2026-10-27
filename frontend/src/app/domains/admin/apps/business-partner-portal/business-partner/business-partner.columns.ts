@@ -13,20 +13,6 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
 
   return [
     {
-      accessorFn: (row) => row.tenant?.name ?? '',
-      id: 'tenant.name',
-      size: 220,
-      minSize: 140,
-      relation: { association: 'tenant' },
-      label: () =>
-        translator?.translate('business-partner-portal.business-partner.Tenant') ?? 'Tenant',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: relationCell<BusinessPartnerPortalBusinessPartner, 'tenant'>('tenant'),
-    },
-    {
       accessorKey: 'rowId',
       id: 'rowId',
       size: 100,
@@ -38,10 +24,22 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorFn: (row) => row.tenant?.name ?? '',
+      id: 'tenant.name',
+      size: 440,
+      relation: { association: 'tenant' },
+      label: () =>
+        translator?.translate('business-partner-portal.business-partner.Tenant') ?? 'Tenant',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: relationCell<BusinessPartnerPortalBusinessPartner, 'tenant'>('tenant'),
+    },
+    {
       accessorKey: 'externalId',
       id: 'externalId',
-      size: 200,
-      minSize: 120,
+      size: 120,
       label: () =>
         translator?.translate('business-partner-portal.business-partner.ExternalId') ??
         'ExternalId',
@@ -54,8 +52,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
     {
       accessorKey: 'type',
       id: 'type',
-      size: 200,
-      minSize: 120,
+      size: 100,
       label: () => translator?.translate('business-partner-portal.business-partner.Type') ?? 'Type',
       sortable: true,
       filterable: true,
@@ -65,8 +62,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
     {
       accessorKey: 'tin',
       id: 'tin',
-      size: 200,
-      minSize: 120,
+      size: 110,
       label: () => translator?.translate('business-partner-portal.business-partner.Tin') ?? 'Tin',
       sortable: true,
       searchable: true,
@@ -78,7 +74,6 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
       accessorFn: (row) => row.purchasesFiscalPosition?.name ?? '',
       id: 'purchasesFiscalPosition.name',
       size: 220,
-      minSize: 140,
       relation: { association: 'purchasesFiscalPosition' },
       label: () =>
         translator?.translate(
@@ -93,8 +88,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
     {
       accessorKey: 'email',
       id: 'email',
-      size: 300,
-      minSize: 160,
+      size: 260,
       label: () =>
         translator?.translate('business-partner-portal.business-partner.Email') ?? 'Email',
       sortable: true,
@@ -106,8 +100,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
     {
       accessorKey: 'website',
       id: 'website',
-      size: 300,
-      minSize: 160,
+      size: 220,
       label: () =>
         translator?.translate('business-partner-portal.business-partner.Website') ?? 'Website',
       sortable: true,
@@ -119,8 +112,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
     {
       accessorKey: 'phone',
       id: 'phone',
-      size: 200,
-      minSize: 120,
+      size: 140,
       label: () =>
         translator?.translate('business-partner-portal.business-partner.Phone') ?? 'Phone',
       sortable: true,
@@ -132,8 +124,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
     {
       accessorKey: 'phoneCountryPrefix',
       id: 'phoneCountryPrefix',
-      size: 200,
-      minSize: 120,
+      size: 160,
       label: () =>
         translator?.translate('business-partner-portal.business-partner.PhoneCountryPrefix') ??
         'PhoneCountryPrefix',
@@ -146,8 +137,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
     {
       accessorKey: 'phoneSanitized',
       id: 'phoneSanitized',
-      size: 200,
-      minSize: 120,
+      size: 190,
       label: () =>
         translator?.translate('business-partner-portal.business-partner.PhoneSanitized') ??
         'PhoneSanitized',
@@ -164,8 +154,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
           .filter(Boolean)
           .join(', '),
       id: 'legalEntities.name',
-      size: 220,
-      minSize: 140,
+      size: 300,
       relation: { association: 'legalEntities' },
       label: () =>
         translator?.translate('business-partner-portal.business-partner.LegalEntities') ??
