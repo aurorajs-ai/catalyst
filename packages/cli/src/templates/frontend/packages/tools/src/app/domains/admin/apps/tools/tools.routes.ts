@@ -28,6 +28,11 @@ import {
   keyValueListResolver,
   keyValueNewResolver,
 } from './key-value/data-access';
+import {
+  mailboxDetailResolver,
+  mailboxListResolver,
+  mailboxNewResolver,
+} from './mailbox/data-access';
 import { migrationDetailResolver, migrationListResolver } from './migration/data-access';
 import { procedureDetailResolver, procedureListResolver } from './procedure/data-access';
 
@@ -191,5 +196,22 @@ export const toolsRoutes: Routes = [
       import('./custom-field-option/features/custom-field-option-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: customFieldOptionDetailResolver },
+  },
+  {
+    path: 'mailbox',
+    loadComponent: () => import('./mailbox/features/mailbox-list.component'),
+    resolve: { pagination: mailboxListResolver },
+  },
+  {
+    path: 'mailbox/new',
+    loadComponent: () => import('./mailbox/features/mailbox-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: mailboxNewResolver },
+  },
+  {
+    path: 'mailbox/edit/:id',
+    loadComponent: () => import('./mailbox/features/mailbox-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: mailboxDetailResolver },
   },
 ];

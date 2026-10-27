@@ -9,6 +9,7 @@ import {
 import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
 import { ToolsHandlers, ToolsRepositories, ToolsServices } from '@app/tools/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
+import { ToolsMailboxSenderService } from '@app/tools/mailbox/shared/services/index.js';
 import {
   ToolsExecuteMigrationService,
   ToolsLoadMigrationsService,
@@ -30,6 +31,11 @@ import {
   ToolsKeyValueConfigAdapter,
   ToolsKeyValueSeederAdapter,
 } from '@bridges/tools/key-value/adapters/index.js';
+import {
+  ToolsMailboxInboundAdapter,
+  ToolsMailboxSenderAdapter,
+} from '@bridges/tools/mailbox/adapters/index.js';
+import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
 import { Module } from '@nestjs/common';
 import {
   ToolsCustomFieldDefinitionApiControllers,
@@ -48,11 +54,15 @@ import {
   ToolsCustomFieldOptionApiResolvers,
 } from './custom-field-option/index.js';
 import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value/index.js';
+import { ToolsMailboxApiControllers, ToolsMailboxApiResolvers } from './mailbox/index.js';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration/index.js';
 import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure/index.js';
 
 @Module({
-  imports: [SharedModule],
+  // The mailbox modules are composition points (HR-PORTS-001): the catalog tests inbound
+  // connections through the reading port and looks provider descriptors up by name, without
+  // importing a single adapter.
+  imports: [SharedModule, MailboxReaderModule, MailboxCatalogProvidersModule],
   controllers: [
     ...ToolsKeyValueApiControllers,
     ...ToolsProcedureApiControllers,
@@ -61,6 +71,7 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ...ToolsCustomFieldDefinitionApiControllers,
     ...ToolsCustomFieldOptionApiControllers,
     ...ToolsCustomFieldEntityApiControllers,
+    ...ToolsMailboxApiControllers,
   ],
   providers: [
     {
@@ -108,12 +119,19 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     // ToolsCustomFieldSeederAdapter wraps the group and definitions create handlers (provided via
     // ...ToolsHandlers above) for boot-time seeding of a custom-field group by consumer BCs.
     ToolsCustomFieldSeederAdapter,
+    // Mailbox catalog (zero-leak): the sender service and both adapters of the inbound and
+    // outbound ports are registered here and only the adapters are exported; BridgesModule wires
+    // the port tokens via useExisting.
+    ToolsMailboxSenderService,
+    ToolsMailboxInboundAdapter,
+    ToolsMailboxSenderAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
     ...ToolsCustomFieldDefinitionApiResolvers,
     ...ToolsCustomFieldOptionApiResolvers,
     ...ToolsCustomFieldEntityApiResolvers,
+    ...ToolsMailboxApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,
@@ -122,6 +140,8 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ToolsCustomFieldEntityRegistrarAdapter,
     ToolsCustomFieldValueStoreAdapter,
     ToolsCustomFieldSeederAdapter,
+    ToolsMailboxInboundAdapter,
+    ToolsMailboxSenderAdapter,
   ],
 })
 export class ToolsModule {}

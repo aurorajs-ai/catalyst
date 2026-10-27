@@ -9,6 +9,7 @@ import { toolsCustomFieldEntityTable } from '@app/tools/custom-field-entity/inde
 import { toolsCustomFieldGroupTable } from '@app/tools/custom-field-group/index.js';
 import { toolsCustomFieldOptionTable } from '@app/tools/custom-field-option/index.js';
 import { toolsKeyValueTable } from '@app/tools/key-value/index.js';
+import { toolsMailboxTable } from '@app/tools/mailbox/index.js';
 import { toolsMigrationTable } from '@app/tools/migration/index.js';
 import { toolsProcedureTable } from '@app/tools/procedure/index.js';
 
@@ -20,6 +21,7 @@ export const toolsSchema = {
   toolsCustomFieldDefinition: toolsCustomFieldDefinitionTable,
   toolsCustomFieldOption: toolsCustomFieldOptionTable,
   toolsCustomFieldEntity: toolsCustomFieldEntityTable,
+  toolsMailbox: toolsMailboxTable,
 };
 
 export const toolsRelations = defineRelations(toolsSchema, (r) => ({
@@ -40,4 +42,5 @@ export const toolsRelations = defineRelations(toolsSchema, (r) => ({
     }),
   },
   toolsCustomFieldEntity: {},
+  toolsMailbox: {},
 }));

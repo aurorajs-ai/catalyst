@@ -488,7 +488,7 @@ export function removeLocalAuthenticationDefaults(sourceFile: SourceFile): void 
   sourceFile.saveSync();
 }
 
-/** The six bridge provider files `tools` ships under `@bridges/providers/`, without extension. */
+/** The eight bridge provider files `tools` ships under `@bridges/providers/`, without extension. */
 const TOOLS_BRIDGE_FILES = [
   'tools-custom-field-definition-reader.bridge',
   'tools-custom-field-entity-registrar.bridge',
@@ -496,10 +496,12 @@ const TOOLS_BRIDGE_FILES = [
   'tools-custom-field-value-store.bridge',
   'tools-key-value-config.bridge',
   'tools-key-value-seeder.bridge',
+  'tools-mailbox-inbound.bridge',
+  'tools-mailbox-sender.bridge',
 ] as const;
 
 /**
- * The seven `tools` aggregates the masked-property field-schema registry needs. Declared here
+ * The eight `tools` aggregates the masked-property field-schema registry needs. Declared here
  * because the package ships no `*.aurora.yaml` the CLI could read them from.
  */
 const TOOLS_AGGREGATES = [
@@ -508,6 +510,7 @@ const TOOLS_AGGREGATES = [
   { aggregateName: 'ToolsCustomFieldGroup', moduleName: 'custom-field-group' },
   { aggregateName: 'ToolsCustomFieldOption', moduleName: 'custom-field-option' },
   { aggregateName: 'ToolsKeyValue', moduleName: 'key-value' },
+  { aggregateName: 'ToolsMailbox', moduleName: 'mailbox' },
   { aggregateName: 'ToolsMigration', moduleName: 'migration' },
   { aggregateName: 'ToolsProcedure', moduleName: 'procedure' },
 ] as const;
@@ -545,6 +548,10 @@ export async function wireToolsBackend(
     '@bridges/tools/custom-field-entity/index.js',
     ['TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR'],
   );
+  ImportDriver.createImportItems(sourceFile, '@bridges/tools/mailbox/index.js', [
+    'TOOLS_MAILBOX_INBOUND',
+    'TOOLS_MAILBOX_SENDER',
+  ]);
   ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [
     'toolsCustomFieldDefinitionReaderBridge',
     'toolsCustomFieldEntityRegistrarBridge',
@@ -552,6 +559,8 @@ export async function wireToolsBackend(
     'toolsCustomFieldValueStoreBridge',
     'toolsKeyValueConfigBridge',
     'toolsKeyValueSeederBridge',
+    'toolsMailboxInboundBridge',
+    'toolsMailboxSenderBridge',
   ]);
 
   const addToModule = (property: 'exports' | 'imports' | 'providers', element: string) =>
@@ -571,6 +580,8 @@ export async function wireToolsBackend(
     'toolsCustomFieldEntityRegistrarBridge',
     'toolsCustomFieldSeederBridge',
     'toolsCustomFieldValueStoreBridge',
+    'toolsMailboxInboundBridge',
+    'toolsMailboxSenderBridge',
   ]) {
     addToModule('providers', bridge);
   }
@@ -582,6 +593,8 @@ export async function wireToolsBackend(
     'TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR',
     'TOOLS_CUSTOM_FIELD_SEEDER',
     'TOOLS_CUSTOM_FIELD_VALUE_STORE',
+    'TOOLS_MAILBOX_INBOUND',
+    'TOOLS_MAILBOX_SENDER',
   ]) {
     addToModule('exports', token);
   }

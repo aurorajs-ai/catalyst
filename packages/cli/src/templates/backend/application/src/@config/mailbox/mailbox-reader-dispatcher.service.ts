@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { GoogleMailboxReaderService } from '@aurora/modules/mailbox/google/index.js';
 import { ImapMailboxReaderService } from '@aurora/modules/mailbox/imap/index.js';
 import {
   MAILBOX_PROVIDER,
@@ -26,11 +27,13 @@ export class MailboxReaderDispatcherService extends MailboxReaderService {
   constructor(
     @Inject(Microsoft365MailboxReaderService) microsoft365: MailboxReaderService,
     @Inject(ImapMailboxReaderService) imap: MailboxReaderService,
+    @Inject(GoogleMailboxReaderService) google: MailboxReaderService,
   ) {
     super();
     this.adapters = {
       [MAILBOX_PROVIDER.MICROSOFT_365]: microsoft365,
       [MAILBOX_PROVIDER.IMAP]: imap,
+      [MAILBOX_PROVIDER.GOOGLE]: google,
     };
   }
 

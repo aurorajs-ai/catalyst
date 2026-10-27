@@ -28,21 +28,13 @@ function readRequiredString(source: Record<string, unknown>, field: string): str
   return value;
 }
 
-/**
- * Parses the opaque secret (JSON with tenantId, clientId, clientSecret) and validates it together
- * with the mailbox address BEFORE any request is built.
- */
-export function parseMicrosoft365Connection(connection: MailboxConnection): Microsoft365Connection {
-  if (!isMailboxAddress(connection.address)) {
-    throw new MailboxReaderError(
-      MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE,
-      'The mailbox address is not a single valid e-mail address',
-    );
-  }
+export type Microsoft365Secret = Omit<Microsoft365Connection, 'address'>;
 
+/** Parses the opaque secret (JSON with tenantId, clientId, clientSecret). */
+export function parseMicrosoft365Secret(secret: string): Microsoft365Secret {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(connection.secret);
+    parsed = JSON.parse(secret);
   } catch {
     // No `cause`: the JSON parser's message can quote a fragment of the secret.
     throw invalidCredentials('the secret is not valid JSON');
@@ -63,5 +55,19 @@ export function parseMicrosoft365Connection(connection: MailboxConnection): Micr
     throw invalidCredentials('"clientId" must be a GUID');
   }
 
-  return { address: connection.address, tenantId, clientId, clientSecret };
+  return { tenantId, clientId, clientSecret };
+}
+
+/** Validates the secret together with the mailbox address BEFORE any request is built. */
+// Generic so an inbound or an outbound connection (each with its own provider set) is accepted.
+export function parseMicrosoft365Connection<
+  T extends Pick<MailboxConnection, 'address' | 'secret'>,
+>(connection: T): Microsoft365Connection {
+  if (!isMailboxAddress(connection.address)) {
+    throw new MailboxReaderError(
+      MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE,
+      'The mailbox address is not a single valid e-mail address',
+    );
+  }
+  return { address: connection.address, ...parseMicrosoft365Secret(connection.secret) };
 }
