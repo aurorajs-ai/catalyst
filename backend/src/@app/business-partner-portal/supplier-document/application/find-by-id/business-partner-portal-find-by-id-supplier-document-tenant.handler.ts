@@ -48,7 +48,7 @@ export class BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler {
     }
 
     // #region customizations
-    // Signs the persisted UNSIGNED `file.url` per-read (BR-BPP-SUPPLIER-DOCUMENT-004). A signing
+    // Signs the persisted UNSIGNED `file.url` per-read (BR-BPP-SUPPLIER-DOCUMENT-022). A signing
     // error propagates (fail-closed): the caller never receives the raw unsigned reference.
     // Internal notes never reach a supplier account (YAML: `notes` "Not visible to supplier").
     return businessPartnerPortalOmitNotesFromSupplierDocument(

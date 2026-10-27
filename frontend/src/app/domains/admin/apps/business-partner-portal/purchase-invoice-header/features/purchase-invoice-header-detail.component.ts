@@ -66,7 +66,7 @@ import { PurchaseInvoiceHeaderTimeline } from './purchase-invoice-header-timelin
 import { buildPurchaseInvoiceTimeline } from './purchase-invoice-header-timeline.view';
 // #endregion
 
-/** The signed url lives 10 minutes (BR-BPP-SUPPLIER-DOCUMENT-004): renew it a minute before. */
+/** The signed url lives 10 minutes (BR-BPP-SUPPLIER-DOCUMENT-022): renew it a minute before. */
 const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
 
 const KEY = 'business-partner-portal.purchase-invoice-header';
