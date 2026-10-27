@@ -198,7 +198,7 @@ describe('business-partner-portal — download the supplier document of an invoi
     }
   }, 60_000);
 
-  it('streams the stored bytes with the file mimetype, a safe disposition and the security headers', async () => {
+  it('returns the stored bytes with the file mimetype, a safe disposition and the security headers', async () => {
     const res = await download(WITH_DOCUMENT_ID, allowedToken).expect(200);
 
     expect(Buffer.isBuffer(res.body)).toBe(true);

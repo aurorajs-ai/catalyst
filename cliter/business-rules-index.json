@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24T20:40:42.662Z",
+  "generatedAt": "2026-10-27T08:19:33.300Z",
   "totalFiles": 36,
   "totalRules": 289,
   "activeRules": 206,
@@ -8497,7 +8497,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-002": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-002",
@@ -8582,7 +8582,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-003": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -8667,7 +8667,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-004": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-004",
@@ -8752,7 +8752,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-005": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-005",
@@ -8837,7 +8837,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-006": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-006",
@@ -8922,7 +8922,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-007": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-007",
@@ -9007,7 +9007,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-008": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-008",
@@ -9092,7 +9092,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-009": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-009",
@@ -9177,7 +9177,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-010": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-010",
@@ -9262,7 +9262,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-011": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-011",
@@ -9347,7 +9347,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-015": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-015",
@@ -9432,7 +9432,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-016": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-016",
@@ -9517,7 +9517,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-017": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-017",
@@ -9602,7 +9602,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-018": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-018",
@@ -9687,7 +9687,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-012": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-012",
@@ -9772,7 +9772,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-013": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-013",
@@ -9857,7 +9857,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-014": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-014",
@@ -9942,7 +9942,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-019": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-019",
@@ -10027,7 +10027,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-020": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-020",
@@ -10112,7 +10112,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-021": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-021",
@@ -10197,7 +10197,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-24"
+      "last_updated": "2026-10-27"
     },
     "BR-COMMON-LANG-001": {
       "id": "BR-COMMON-LANG-001",
