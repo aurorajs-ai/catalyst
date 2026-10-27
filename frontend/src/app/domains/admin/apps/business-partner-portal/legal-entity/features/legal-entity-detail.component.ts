@@ -16,6 +16,7 @@ import {
   getSearchableColumnIds,
   GridSelectMultipleElements,
   useAggregateShell,
+  useAsyncSearchList,
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
@@ -44,8 +45,10 @@ import {
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
+  type ToolsMailbox,
 } from '@src/src/app/aurora.types';
 import { lastValueFrom, of } from 'rxjs';
+import { getMailboxStandaloneColumns, MAILBOX_LIST_CONFIG } from '../../../tools/mailbox';
 import {
   BUSINESS_PARTNER_LIST_CONFIG,
   getBusinessPartnerStandaloneColumns,
@@ -63,6 +66,10 @@ import {
 } from '../data-access/legal-entity-actions.fetcher';
 import { LEGAL_ENTITY_DETAIL_CONFIG } from '../data-access/legal-entity.detail-config';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../data-access/legal-entity.list-config';
+import {
+  LEGAL_ENTITY_MAILBOX_OPTIONS_WHERE,
+  legalEntityConfigurationIssues,
+} from '../legal-entity-configuration';
 import { LegalEntityFormComponent } from './legal-entity-form.component';
 
 // Error codes of the archive connection test that have a translated reason.
@@ -187,10 +194,10 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
         </div>
 
         <!-- #region customizations -->
-        <!-- BR-BPP-LEGAL-ENTITY-003: visible flag when the company is missing
-             what the automatic invoice ingestion flow needs. Edit mode only —
-             a brand-new record is always incomplete and would just be noise. -->
-        @if (showIncompleteConfigurationAlert()) {
+        <!-- Visible flag when the company is missing what the automatic invoice ingestion flow
+             needs, derived from its externalId and its linked mailbox. Edit mode only — a
+             brand-new record is always incomplete and would just be noise. -->
+        @if (configurationIssues().length > 0) {
           <div
             hlmAlert
             variant="destructive"
@@ -203,7 +210,11 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
               {{ t('business-partner-portal.legal-entity.ConfigurationIncomplete') }}
             </h5>
             <p hlmAlertDescription>
-              {{ t('business-partner-portal.legal-entity.ConfigurationIncompleteDescription') }}
+              @for (issue of configurationIssues(); track issue) {
+                <span class="block">
+                  {{ t('business-partner-portal.legal-entity.ConfigurationIssue.' + issue) }}
+                </span>
+              }
             </p>
           </div>
         }
@@ -218,6 +229,10 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
           [administrativeAreaLevel1Options]="administrativeAreaLevel1Options()"
           [administrativeAreaLevel2Options]="administrativeAreaLevel2Options()"
           [administrativeAreaLevel3Options]="administrativeAreaLevel3Options()"
+          [mailboxOptions]="mailbox.options()"
+          [mailboxLoading]="mailbox.loading()"
+          (mailboxSearch)="mailbox.onSearch($event)"
+          (mailboxLoadMore)="mailbox.onLoadMore()"
           (save)="onSave($event)"
           (cancel)="onCancel()"
         />
@@ -403,12 +418,36 @@ export default class LegalEntityDetailComponent {
   readonly administrativeAreaLevel2Options = signal<CommonAdministrativeAreaLevel2[]>([]);
   readonly administrativeAreaLevel3Options = signal<CommonAdministrativeAreaLevel3[]>([]);
 
+  protected readonly mailbox = useAsyncSearchList<ToolsMailbox>({
+    listConfig: MAILBOX_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getMailboxStandaloneColumns({ translator: this.transloco }),
+    ),
+    where: LEGAL_ENTITY_MAILBOX_OPTIONS_WHERE,
+    /* The resolver seeds only the first page of options: prepend the linked record so the select can show it. */
+    initial: (() => {
+      const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
+        | {
+            item?: BusinessPartnerPortalLegalEntity | null;
+            mailboxOptions?: ToolsMailbox[];
+          }
+        | null
+        | undefined;
+      const options = data?.mailboxOptions ?? [];
+      const linked = data?.item?.mailbox;
+      return linked && !options.some((option) => option.id === linked.id)
+        ? [linked, ...options]
+        : options;
+    })(),
+  });
+
   /* #region customizations */
-  // BR-BPP-LEGAL-ENTITY-003: readOnly excludes isConfigurationComplete from
-  // the generated form entirely, so the indicator is hand-written here.
-  readonly showIncompleteConfigurationAlert = computed(
-    () => this.mode() === 'edit' && this.shell.initial()?.isConfigurationComplete === false,
-  );
+  // The record carries its mailbox (the detail read requests the relation), so the banner follows
+  // whatever the shell last loaded.
+  protected readonly configurationIssues = computed(() => {
+    const legalEntity = this.shell.initial();
+    return this.mode() === 'edit' && legalEntity ? legalEntityConfigurationIssues(legalEntity) : [];
+  });
   protected readonly testingMailboxConnection = signal(false);
   protected readonly testingArchiveConnection = signal(false);
   protected readonly archivingEnabled = signal(false);
@@ -428,6 +467,7 @@ export default class LegalEntityDetailComponent {
           administrativeAreaLevel1Options?: CommonAdministrativeAreaLevel1[];
           administrativeAreaLevel2Options?: CommonAdministrativeAreaLevel2[];
           administrativeAreaLevel3Options?: CommonAdministrativeAreaLevel3[];
+          mailboxOptions?: ToolsMailbox[];
         }
       | null
       | undefined;
@@ -481,13 +521,6 @@ export default class LegalEntityDetailComponent {
             'business-partner-portal.legal-entity.TestMailboxConnectionSuccess',
           ),
         );
-        // BR-BPP-LEGAL-ENTITY-003: a successful test recomputes isConfigurationComplete in the
-        // backend; reload the record so the "configuration incomplete" alert follows it. The
-        // button is disabled while the form is dirty, so no unsaved edit is overwritten. The custom
-        // field values load with it, as on the first load, or the form reseeds them empty.
-        await this.shell.fetchForEdit(id, {
-          constraint: { relations: { customFieldValues: true } },
-        });
       } else if (result) {
         toast.error(
           this.transloco.translate(

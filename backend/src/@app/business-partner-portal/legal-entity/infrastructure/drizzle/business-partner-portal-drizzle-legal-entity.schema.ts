@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
+import { toolsMailboxTable } from '@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.schema.js';
 import {
   bigint,
   boolean,
@@ -9,7 +10,6 @@ import {
   jsonb,
   numeric,
   pgTable,
-  text,
   timestamp,
   uniqueIndex,
   uuid,
@@ -35,10 +35,7 @@ export const businessPartnerPortalLegalEntityTable = pgTable(
     administrativeAreaLevel1Id: uuid('administrative_area_level_1_id'),
     administrativeAreaLevel2Id: uuid('administrative_area_level_2_id'),
     administrativeAreaLevel3Id: uuid('administrative_area_level_3_id'),
-    mailboxProvider: varchar('mailbox_provider'),
-    mailboxAddress: varchar('mailbox_address', { length: 128 }),
-    mailboxCredentials: text('mailbox_credentials'),
-    isConfigurationComplete: boolean('is_configuration_complete').notNull().default(false),
+    mailboxId: uuid('mailbox_id').references(() => toolsMailboxTable.id, { onDelete: 'restrict' }),
     sendWithUnmatchedTaxes: boolean('send_with_unmatched_taxes').notNull().default(false),
     rowAmountTolerance: numeric('row_amount_tolerance', { precision: 12, scale: 2 })
       .notNull()
@@ -62,5 +59,6 @@ export const businessPartnerPortalLegalEntityTable = pgTable(
     index('bpp_legal_entity_admin_area_lvl_1_id').on(table.administrativeAreaLevel1Id),
     index('bpp_legal_entity_admin_area_lvl_2_id').on(table.administrativeAreaLevel2Id),
     index('bpp_legal_entity_admin_area_lvl_3_id').on(table.administrativeAreaLevel3Id),
+    uniqueIndex('bpp_legal_entity_mailbox_id').on(table.mailboxId),
   ],
 );

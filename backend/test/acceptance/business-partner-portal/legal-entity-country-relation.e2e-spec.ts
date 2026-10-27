@@ -12,10 +12,12 @@
  *    once, table-scoped, regardless of which BC's query started the traversal. If this were
  *    rejected ("unknown relation"), it would invalidate D2's premise and this change would stop
  *    here.
- * 2. The full read-through-relation contract: `country.name` translated in the request language,
- *    AND `mailboxCredentials` (BR-BPP-LEGAL-ENTITY-002, `type: 'encrypted'`) still masked to
- *    `undefined` on the SAME row — the flatten must run in front of the host's own masking, not
- *    around it.
+ * 2. The full read-through-relation contract: `country.name` translated in the request language.
+ *
+ * The legal entity no longer declares a masked property (its mailbox moved to `tools/mailbox`), so
+ * this spec no longer proves that the i18n flatten runs in front of a host's own masking. No other
+ * aggregate has both a masked field and a relation into a `table`-i18n target, so that coverage is
+ * a known gap (see the evidence of task 9.9 of `add-tools-mailbox-catalog`).
  */
 
 import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
@@ -56,7 +58,6 @@ describe('business-partner-portal/legal-entity — country relation (e2e, cross-
   const LEGAL_ENTITY_ID = randomUUID();
   const SUFFIX = randomUUID().slice(0, 8);
   const COUNTRY_NAME_EN = `E2E Country ${SUFFIX}`;
-  const MAILBOX_CREDENTIALS_CIPHERTEXT = `e2e-ciphertext-${SUFFIX}`;
 
   let readerToken: string;
 
@@ -109,14 +110,12 @@ describe('business-partner-portal/legal-entity — country relation (e2e, cross-
       VALUES (${COUNTRY_I18N_EN_ID}, ${COUNTRY_ID}, ${EN_LANG_ID}, ${COUNTRY_NAME_EN}, ${`e2e-legal-country-en-${SUFFIX}`}, NOW())
     `);
 
-    // `mailboxCredentials` persisted (any ciphertext-shaped string — decryption is out of scope
-    // here): BR-BPP-LEGAL-ENTITY-002 says it must never come back on a read, relation flatten or not.
     await db.execute(sql`
       INSERT INTO business_partner_portal_legal_entity
-        (id, code, name, tin, country_id, mailbox_credentials, is_active, created_at)
+        (id, code, name, tin, country_id, is_active, created_at)
       VALUES (
         ${LEGAL_ENTITY_ID}, ${`E2E-${SUFFIX}`}, 'E2E Legal Entity', ${`TIN-${SUFFIX}`},
-        ${COUNTRY_ID}, ${MAILBOX_CREDENTIALS_CIPHERTEXT}, true, NOW()
+        ${COUNTRY_ID}, true, NOW()
       )
     `);
 
@@ -169,7 +168,7 @@ describe('business-partner-portal/legal-entity — country relation (e2e, cross-
     expect(res.body.errors).toBeUndefined();
   });
 
-  it('businessPartnerPortalPaginateLegalEntities: requested country relation resolves the translated name AND keeps mailboxCredentials masked', async () => {
+  it('businessPartnerPortalPaginateLegalEntities: requested country relation resolves the translated name', async () => {
     const QUERY = `query ($query: QueryStatementInput) {
       businessPartnerPortalPaginateLegalEntities(query: $query) {
         rows
@@ -196,8 +195,6 @@ describe('business-partner-portal/legal-entity — country relation (e2e, cross-
     >;
     expect(rows).toHaveLength(1);
     const [row] = rows;
-
-    expect(row.mailboxCredentials == null).toBe(true);
 
     const country = row.country as { id: string; name: unknown };
     expect(country.id).toBe(COUNTRY_ID);

@@ -2,7 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
-import { BusinessPartnerPortalLegalEntityMailboxProviderEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 import { BusinessPartnerPortalLegalEntityCustomFieldValueInputDto } from './business-partner-portal-legal-entity-custom-field-value.dto.js';
 
@@ -117,25 +116,12 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdDto {
   administrativeAreaLevel3Id?: string;
 
   @ApiProperty({
-    enum: BusinessPartnerPortalLegalEntityMailboxProviderEnum,
-    description:
-      'Mail provider that hosts mailboxAddress, chosen by the administrator for THIS legal entity. It tells the mailbox port which adapter reads the mailbox and therefore which format mailboxCredentials must follow: MICROSOFT_365 (Microsoft Graph application credentials) or IMAP (host, port and login of an IMAP server). NULL means no provider is configured yet, so the legal entity cannot be read and its configuration is incomplete.',
-  })
-  mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum;
-
-  @ApiProperty({
     type: String,
     description:
-      'E-mail address of the mailbox where this legal entity receives supplier invoices. Read by the automatic invoice ingestion process. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it.',
+      'Reference to the mailbox of the platform catalog (tools/mailbox) where this legal entity receives supplier invoices. The automatic invoice ingestion reads that mailbox through its inbound direction; the legal entity stores no provider, address or credentials of its own, and several legal entities may share one mailbox. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it. Real foreign key that restricts deletion: a mailbox in use cannot be deleted. Only mailboxes with an inbound provider are offered by the form.',
+    example: '5bcf93ee-3887-57ac-8ed4-5c918a23ae52',
   })
-  mailboxAddress?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Secret the platform presents to the mail provider (mailboxProvider) to read mailboxAddress. Opaque to this module — its internal format belongs to the mailbox adapter that consumes it. Encrypted at rest, never returned by any read, decrypted only server-side by the ingestion process and by the mailbox connection test.',
-  })
-  mailboxCredentials?: string;
+  mailboxId?: string;
 
   @ApiProperty({
     type: Boolean,

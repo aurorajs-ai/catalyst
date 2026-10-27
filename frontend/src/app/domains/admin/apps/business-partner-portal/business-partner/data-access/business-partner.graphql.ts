@@ -69,8 +69,6 @@ export const businessPartnerPortalBusinessPartnerFields: TypedDocumentNode<
       addressLine2
       city
       postalCode
-      mailboxAddress
-      isConfigurationComplete
       isActive
       meta
     }

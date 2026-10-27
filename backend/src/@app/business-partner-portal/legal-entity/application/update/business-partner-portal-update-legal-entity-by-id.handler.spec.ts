@@ -1,20 +1,13 @@
-// Unit tests for BusinessPartnerPortalUpdateLegalEntityByIdHandler — BR-BPP-LEGAL-ENTITY-003
-// (isConfigurationComplete recomputed from the MERGE of the persisted record and the
-// payload) and BR-BPP-LEGAL-ENTITY-002 (mailboxCredentials stays encrypted, and an
-// unchanged value is never re-encrypted just because the payload omits it).
+// Unit tests for BusinessPartnerPortalUpdateLegalEntityByIdHandler. The legal entity references a
+// catalog mailbox by `mailboxId` and stores no connection, so the handler computes nothing beyond
+// the persistence delta (Obj.diffAtomic) of what the payload changes.
 //
-// Decorators run FOR REAL (no @aurorajs.dev/core-back mock) so the readOnly guard and the
-// real Obj.diffAtomic persistence-delta logic are actually exercised, not assumed.
-import { generateKeyPairSync } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-
+// Decorators run FOR REAL (no @aurorajs.dev/core-back mock) so the real Obj.diffAtomic
+// persistence-delta logic is actually exercised, not assumed.
 import { BusinessPartnerPortalLegalEntityCustomFieldValueService } from '@app/business-partner-portal/legal-entity/application/custom-field-value/business-partner-portal-legal-entity-custom-field-value.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
-import { Crypt, DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { BadRequestException } from '@nestjs/common';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 
@@ -22,6 +15,7 @@ import { BusinessPartnerPortalUpdateLegalEntityByIdHandler } from './business-pa
 
 const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 const LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const MAILBOX_ID = '0b6a8f5e-3f3c-4c1e-9d7a-2b1c3d4e5f60';
 const TX = { marker: 'LEGAL_ENTITY_TX' };
 // The update service runs inside the transaction the handler opens, so it receives the handler
 // meta with that transaction handle merged into its repository options.
@@ -29,10 +23,7 @@ const txMeta = expect.objectContaining({
   repositoryOptions: expect.objectContaining({ auditing: null, transaction: TX }),
 });
 
-// Mirrors what the SERVICE (not the @Format-decorated handler) returns: raw,
-// unmasked persisted values — mailboxCredentials comes back as ciphertext, not
-// undefined, because the update handler calls findByIdService.main() (the
-// service) directly, bypassing @Format.
+// Mirrors what the SERVICE (not the @Format-decorated handler) returns: the raw persisted record.
 const buildPersisted = (overrides: Record<string, unknown> = {}) => ({
   id: LEGAL_ENTITY_ID,
   code: 'ES-MAD-01',
@@ -41,48 +32,11 @@ const buildPersisted = (overrides: Record<string, unknown> = {}) => ({
   countryId: '7be2de38-b26b-5549-ba9e-8d04d32b1e03',
   isActive: true,
   externalId: null,
-  mailboxProvider: null,
-  mailboxAddress: null,
-  mailboxCredentials: null,
-  isConfigurationComplete: false,
+  mailboxId: null,
   ...overrides,
 });
 
 describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
-  let tmpKeysDir: string;
-  let previousPublicKeyPath: string | undefined;
-  let previousPrivateKeyPath: string | undefined;
-
-  beforeAll(() => {
-    previousPublicKeyPath = process.env.OAUTH_PUBLIC_KEY_PATH;
-    previousPrivateKeyPath = process.env.OAUTH_PRIVATE_KEY_PATH;
-
-    tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-legal-entity-update-handler-keys-'));
-    const { publicKey, privateKey } = generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: 'spki', format: 'pem' },
-      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    });
-
-    const publicKeyPath = join(tmpKeysDir, 'oauth-public.key');
-    const privateKeyPath = join(tmpKeysDir, 'oauth-private.key');
-    writeFileSync(publicKeyPath, publicKey);
-    writeFileSync(privateKeyPath, privateKey);
-
-    process.env.OAUTH_PUBLIC_KEY_PATH = publicKeyPath;
-    process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
-  });
-
-  afterAll(() => {
-    if (previousPublicKeyPath === undefined) delete process.env.OAUTH_PUBLIC_KEY_PATH;
-    else process.env.OAUTH_PUBLIC_KEY_PATH = previousPublicKeyPath;
-
-    if (previousPrivateKeyPath === undefined) delete process.env.OAUTH_PRIVATE_KEY_PATH;
-    else process.env.OAUTH_PRIVATE_KEY_PATH = previousPrivateKeyPath;
-
-    rmSync(tmpKeysDir, { recursive: true, force: true });
-  });
-
   let handler: BusinessPartnerPortalUpdateLegalEntityByIdHandler;
   const eventEmitter = { emit: vi.fn() };
   const updateByIdService = { main: vi.fn() };
@@ -113,104 +67,36 @@ describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
     handler = moduleRef.get(BusinessPartnerPortalUpdateLegalEntityByIdHandler);
   });
 
-  it('flips isConfigurationComplete to true when the payload adds the last missing piece', async () => {
-    findByIdService.main.mockResolvedValue(
-      buildPersisted({
-        externalId: '1000',
-        mailboxProvider: 'IMAP',
-        mailboxAddress: 'invoices@acme.example',
-      }),
-    );
+  it('persists only the mailbox reference when it is the only change: no computed mailbox flag', async () => {
+    findByIdService.main.mockResolvedValue(buildPersisted());
 
     await handler.main(
-      { id: LEGAL_ENTITY_ID, mailboxCredentials: 'the-missing-secret' },
+      { id: LEGAL_ENTITY_ID, mailboxId: MAILBOX_ID },
       undefined,
       handlerMeta as any,
     );
 
     expect(updateByIdService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ id: LEGAL_ENTITY_ID, isConfigurationComplete: true }),
+      { id: LEGAL_ENTITY_ID, mailboxId: MAILBOX_ID },
       undefined,
       txMeta,
     );
   });
 
-  it('flips isConfigurationComplete to false when the payload nulls a previously-present field', async () => {
-    findByIdService.main.mockResolvedValue(
-      buildPersisted({
-        externalId: '1000',
-        mailboxProvider: 'IMAP',
-        mailboxAddress: 'invoices@acme.example',
-        mailboxCredentials: 'wrapped:iv:tag:cipher',
-        isConfigurationComplete: true,
-      }),
-    );
+  it('clears the reference when the payload sets mailboxId to null', async () => {
+    findByIdService.main.mockResolvedValue(buildPersisted({ mailboxId: MAILBOX_ID }));
 
-    await handler.main({ id: LEGAL_ENTITY_ID, externalId: null }, undefined, handlerMeta as any);
+    await handler.main({ id: LEGAL_ENTITY_ID, mailboxId: null }, undefined, handlerMeta as any);
 
     expect(updateByIdService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ id: LEGAL_ENTITY_ID, isConfigurationComplete: false }),
+      { id: LEGAL_ENTITY_ID, mailboxId: null },
       undefined,
       txMeta,
     );
   });
 
-  it('flips isConfigurationComplete to true when the payload adds the missing mailboxProvider', async () => {
-    findByIdService.main.mockResolvedValue(
-      buildPersisted({
-        externalId: '1000',
-        mailboxAddress: 'invoices@acme.example',
-        mailboxCredentials: 'wrapped:iv:tag:cipher',
-      }),
-    );
-
-    await handler.main(
-      { id: LEGAL_ENTITY_ID, mailboxProvider: 'MICROSOFT_365' } as any,
-      undefined,
-      handlerMeta as any,
-    );
-
-    expect(updateByIdService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ id: LEGAL_ENTITY_ID, isConfigurationComplete: true }),
-      undefined,
-      txMeta,
-    );
-  });
-
-  it('flips isConfigurationComplete to false when the payload nulls mailboxProvider', async () => {
-    findByIdService.main.mockResolvedValue(
-      buildPersisted({
-        externalId: '1000',
-        mailboxProvider: 'IMAP',
-        mailboxAddress: 'invoices@acme.example',
-        mailboxCredentials: 'wrapped:iv:tag:cipher',
-        isConfigurationComplete: true,
-      }),
-    );
-
-    await handler.main(
-      { id: LEGAL_ENTITY_ID, mailboxProvider: null } as any,
-      undefined,
-      handlerMeta as any,
-    );
-
-    expect(updateByIdService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ id: LEGAL_ENTITY_ID, isConfigurationComplete: false }),
-      undefined,
-      txMeta,
-    );
-  });
-
-  it('keeps the persisted verdict when the payload omits all four completeness fields', async () => {
-    findByIdService.main.mockResolvedValue(
-      buildPersisted({
-        externalId: '1000',
-        mailboxProvider: 'IMAP',
-        mailboxAddress: 'invoices@acme.example',
-        mailboxCredentials: 'wrapped:iv:tag:cipher',
-        isConfigurationComplete: true,
-      }),
-    );
+  it('keeps the persisted reference when the payload omits mailboxId', async () => {
+    findByIdService.main.mockResolvedValue(buildPersisted({ mailboxId: MAILBOX_ID }));
 
     await handler.main(
       { id: LEGAL_ENTITY_ID, name: 'Acme Iberia SLU' },
@@ -219,49 +105,8 @@ describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
     );
 
     const dataToUpdate = updateByIdService.main.mock.calls[0][0];
-    // Unchanged (true === true): Obj.diffAtomic must NOT emit isConfigurationComplete at all —
-    // proves the verdict is kept, not merely recomputed to the same value by coincidence.
-    expect(dataToUpdate).not.toHaveProperty('isConfigurationComplete');
-  });
-
-  it('encrypts mailboxCredentials before it reaches the update service — not the plaintext', async () => {
-    findByIdService.main.mockResolvedValue(
-      buildPersisted({
-        externalId: '1000',
-        mailboxProvider: 'IMAP',
-        mailboxAddress: 'invoices@acme.example',
-        mailboxCredentials: 'wrapped:iv:tag:cipher',
-        isConfigurationComplete: true,
-      }),
-    );
-    const plaintext = 'new-mailbox-secret-plaintext';
-
-    await handler.main(
-      { id: LEGAL_ENTITY_ID, mailboxCredentials: plaintext },
-      undefined,
-      handlerMeta as any,
-    );
-
-    const dataToUpdate = updateByIdService.main.mock.calls[0][0];
-    expect(dataToUpdate.mailboxCredentials).not.toBe(plaintext);
-    // documented ciphertext shape: wrappedKey:iv:authTag:cipherText, each base64.
-    expect(dataToUpdate.mailboxCredentials).toMatch(
-      /^[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$/,
-    );
-    expect(Crypt.decryptWithAuroraPrivateKey(dataToUpdate.mailboxCredentials)).toBe(plaintext);
-  });
-
-  it('rejects a client payload that carries isConfigurationComplete — readOnly guard, never reaches the service', async () => {
-    findByIdService.main.mockResolvedValue(buildPersisted());
-
-    await expect(
-      handler.main(
-        { id: LEGAL_ENTITY_ID, isConfigurationComplete: true } as any,
-        undefined,
-        handlerMeta as any,
-      ),
-    ).rejects.toThrow(BadRequestException);
-    expect(updateByIdService.main).not.toHaveBeenCalled();
+    expect(dataToUpdate).not.toHaveProperty('mailboxId');
+    expect(dataToUpdate).toMatchObject({ id: LEGAL_ENTITY_ID, name: 'Acme Iberia SLU' });
   });
 
   describe('custom field values', () => {

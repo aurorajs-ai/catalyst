@@ -169,6 +169,10 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       from: r.businessPartnerPortalLegalEntity.countryId,
       to: r.commonCountry.id,
     }),
+    mailbox: r.one.toolsMailbox({
+      from: r.businessPartnerPortalLegalEntity.mailboxId,
+      to: r.toolsMailbox.id,
+    }),
   },
   businessPartnerPortalLegalEntityContact: {
     lang: r.one.commonLang({
