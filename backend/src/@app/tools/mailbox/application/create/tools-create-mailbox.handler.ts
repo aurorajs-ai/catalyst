@@ -23,6 +23,9 @@ export class ToolsCreateMailboxHandler {
     // #endregion
   ) {}
 
+  /**
+   * @rule BR-TOOLS-MAILBOX-001
+   */
   @EmitEvent('tools.mailbox.created')
   @ApplySchema({ schema: ToolsMailboxFieldSchema, operation: 'create' })
   async main(payload: ToolsCreateMailboxInput, handlerMeta?: HandlerMeta): Promise<ToolsMailbox> {

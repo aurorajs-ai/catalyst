@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-27T23:19:10.129Z`
-- Reglas totales: **290**
-  - Activas: 206
-  - Derogadas: 84
+- Generado: `2026-10-27T23:58:09.273Z`
+- Reglas totales: **294**
+  - Activas: 208
+  - Derogadas: 86
   - Propuestas: 0
-- Archivos: 36
+- Archivos: 37
 
 ## Catálogo
 
@@ -59,9 +59,10 @@
 | `BR-BPP-EXTRACTION-FIELD-002` | Un campo personalizado nuevo entra con el contexto vacío y uno que deja de estar activo sale del diccionario | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
 | `BR-BPP-EXTRACTION-FIELD-003` | Los campos fijos se siembran una sola vez, con el diccionario sin filas fijas | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
 | `BR-BPP-EXTRACTION-FIELD-004` | Al salir un campo personalizado del diccionario se borran antes, en la misma transacción, sus filas de la plantilla global, de las plantillas de sociedad y de los perfiles de proveedor | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
-| `BR-BPP-LEGAL-ENTITY-001` | isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente | business-partner-portal | legal-entity | `derogated` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
-| `BR-BPP-LEGAL-ENTITY-002` | mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
-| `BR-BPP-LEGAL-ENTITY-003` | isConfigurationComplete exige cuatro piezas, lo calcula el backend y el job de ingesta lo pone a false cuando el buzón rechaza las credenciales | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-LEGAL-ENTITY-001` | isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente | business-partner-portal | legal-entity | `derogated` | `blocking` | 2026-10-28 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-LEGAL-ENTITY-002` | mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve | business-partner-portal | legal-entity | `derogated` | `blocking` | 2026-10-28 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-LEGAL-ENTITY-003` | isConfigurationComplete exige cuatro piezas, lo calcula el backend y el job de ingesta lo pone a false cuando el buzón rechaza las credenciales | business-partner-portal | legal-entity | `derogated` | `blocking` | 2026-10-28 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-LEGAL-ENTITY-004` | La sociedad es elegible para la ingesta si está activa, tiene externalId y buzón vinculado con entrada configurada; el aviso de configuración incompleta salta en la transición del buzón a CONNECTION_ERROR | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-28 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-PARTNER-EXTRACTION-FIELD-001` | El perfil efectivo de una factura se calcula al leer: por cada campo manda entera la fila más concreta (proveedor, sociedad de la factura, global), sin sumar contextos, y el contexto del diccionario se devuelve aparte | business-partner-portal | partner-extraction-field, legal-entity-extraction-field, extraction-template-field | `active` | `blocking` | 2026-10-24 | [link](../../cliter/business-partner-portal/business-rules/partner-extraction-field.md) |
 | `BR-BPP-PARTNER-EXTRACTION-FIELD-002` | Cada nivel tiene como mucho una fila por campo del diccionario, y una fila nueva se precarga con el valor efectivo del nivel superior sin quedar enlazada a él | business-partner-portal | partner-extraction-field, legal-entity-extraction-field, extraction-template-field | `active` | `blocking` | 2026-10-24 | [link](../../cliter/business-partner-portal/business-rules/partner-extraction-field.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-001` | El número interno de la factura lo genera la base de datos con formato `YYYY/NNNNNN` y reinicio anual, y ningún cliente puede escribirlo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-24 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
@@ -303,3 +304,6 @@
 | `BR-TOOLS-CUSTOM-FIELD-008` | El `type` de una definición de campo personalizado es inmutable tras la creación | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-009` | Los grupos, las pestañas-grupo y los campos de un grupo se ordenan por `sort` ascendente, con los nulos al final y el empate resuelto por `rowId` | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `informational` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-010` | Un grupo con `isTab` se pinta en su propia pestaña, después de las pestañas del YAML; los grupos que no son pestaña van en la primera pestaña bajo los campos estáticos; sin pestañas en el YAML la primera pestaña lleva el nombre singular del módulo; en un diálogo el grupo-pestaña se pinta como sección | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `informational` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-MAILBOX-001` | Los secretos de cada dirección se validan con el parser del adaptador, se guardan cifrados y ninguna lectura los devuelve | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-10-28 | [link](../../cliter/tools/business-rules/mailbox.md) |
+| `BR-TOOLS-MAILBOX-002` | El estado de cada dirección lo mantiene el servidor: un secreto nuevo la deja en CONFIGURED, una prueba correcta en VERIFIED, una prueba fallida o credenciales rechazadas por la ingesta en CONNECTION_ERROR, y un cambio de dirección o de proveedor obliga a revalidar | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-10-28 | [link](../../cliter/tools/business-rules/mailbox.md) |
+| `BR-TOOLS-MAILBOX-003` | El envío saliente usa siempre la dirección del buzón como remitente y falla de forma visible si el mailer está deshabilitado | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-10-28 | [link](../../cliter/tools/business-rules/mailbox.md) |

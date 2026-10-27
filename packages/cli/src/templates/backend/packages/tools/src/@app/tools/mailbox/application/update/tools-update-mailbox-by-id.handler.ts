@@ -23,6 +23,9 @@ export class ToolsUpdateMailboxByIdHandler {
     // #endregion
   ) {}
 
+  /**
+   * @rule BR-TOOLS-MAILBOX-001
+   */
   @EmitEvent('tools.mailbox.updated')
   @ApplySchema({ schema: ToolsMailboxFieldSchema, operation: 'update' })
   async main(

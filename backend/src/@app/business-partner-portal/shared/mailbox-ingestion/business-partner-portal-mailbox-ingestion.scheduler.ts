@@ -49,6 +49,8 @@ export interface BusinessPartnerPortalRawSqlConnection {
  * prevented by the per-entity, per-minute job id (BullMQ rejects a repeated id) plus the in-flight
  * check: an entity whose previous job is still waiting or running is skipped, so a slow mailbox is
  * never read twice at once, and a finished or failed job never blocks the next tick.
+ *
+ * @rule BR-BPP-LEGAL-ENTITY-004
  */
 @Injectable()
 export class BusinessPartnerPortalMailboxIngestionScheduler {

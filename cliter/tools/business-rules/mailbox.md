@@ -1,0 +1,286 @@
+---
+bounded_contexts:
+  - tools
+  - business-partner-portal
+aggregates:
+  - tools/mailbox
+last_updated: 2026-10-28
+keywords:
+  - buzón
+  - mailbox
+  - catálogo de buzones
+  - mailbox catalog
+  - secreto cifrado
+  - encrypted secret
+  - estado por dirección
+  - direction status
+  - CONFIGURED
+  - VERIFIED
+  - CONNECTION_ERROR
+  - credenciales rechazadas
+  - rejected credentials
+  - cambio de dirección
+  - address change
+  - remitente
+  - sender address
+  - mailer deshabilitado
+  - mailer disabled
+paths:
+  - cliter/tools/mailbox.aurora.yaml
+  - backend/src/@app/tools/mailbox/**
+  - backend/src/@api/tools/mailbox/**
+  - backend/src/@bridges/tools/mailbox/**
+  - backend/src/@aurora/modules/mailbox/**
+  - frontend/src/app/domains/admin/apps/tools/mailbox/**
+---
+
+# Reglas de Mailbox
+
+> **Glosario**:
+>
+> - **Buzón (`tools/mailbox`)**: dirección de correo con la que la plataforma inicia sesión, para leerla (entrada), enviar desde ella (salida) o ambas. Otros bounded contexts la referencian por `mailboxId` a través de los puertos de `@bridges/tools/mailbox` y nunca guardan una conexión propia.
+> - **Dirección (de comunicación)**: cada una de las dos direcciones de un buzón, `inbound` (lectura) y `outbound` (envío). Cada una tiene su propio proveedor, secreto cifrado y estado. No confundir con la dirección de correo (`address`).
+> - **Secreto**: JSON que la plataforma presenta al proveedor (`inboundSecret`, `outboundSecret`). Su formato depende del proveedor y lo define el descriptor del adaptador (`MailboxCatalogProviders`). Tipo `encrypted`: se guarda cifrado y ninguna lectura de la API lo devuelve.
+> - **Estado por dirección**: `inboundStatus` / `outboundStatus`, de solo lectura para el cliente: `CONFIGURED` (secreto válido guardado, sin probar), `VERIFIED` (la última prueba funcionó), `CONNECTION_ERROR` (la última prueba falló o la ingesta informó credenciales rechazadas). `NULL` mientras la dirección no tiene proveedor.
+> - **Credencial de todo el tenant**: secreto de `GOOGLE` o `MICROSOFT_365`: la dirección del buzón solo elige sobre qué buzón actúa, así que conservarlo al cambiar la dirección permitiría alcanzar otro buzón. Los secretos `IMAP` y `SMTP` llevan su propio usuario y no lo son.
+
+---
+
+## Cascadas que afectan a este agregado
+
+- ← **BR-BPP-LEGAL-ENTITY-004** (la ingesta de la sociedad que lee el buzón informa credenciales rechazadas y provoca la transición a `CONNECTION_ERROR`; vive en
+  `business-partner-portal/business-rules/legal-entity.md`).
+
+---
+
+## BR-TOOLS-MAILBOX-001 — Los secretos de cada dirección se validan con el parser del adaptador, se guardan cifrados y ninguna lectura los devuelve
+
+| Campo      | Valor                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                    |
+| Severidad  | `blocking`                                                                                  |
+| Origen     | openspec/changes/archive/2026-10-28-add-tools-mailbox-catalog/proposal.md                  |
+
+### Enunciado
+
+Al crear o actualizar un buzón, cada secreto nuevo se valida con el parser del descriptor del proveedor resultante (el del propio adaptador) antes de escribir nada, y se persiste cifrado. Ninguna lectura de la API devuelve un secreto, ningún error ni respuesta de prueba lo cita, y solo el servidor lo descifra: el secreto en claro sale de `tools` únicamente dentro de una resolución `READY` del puerto de entrada, para que el consumidor lo entregue al lector de buzones.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                          | Resultado                                                                                                                   |
+| -- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 1  | Crear con proveedor y secreto válido en una dirección                                              | El secreto se parsea con el descriptor del proveedor, se guarda cifrado (el texto cifrado descifra al valor tecleado) y la dirección queda `CONFIGURED` |
+| 2  | Crear o actualizar con un secreto que el parser rechaza                                            | `400` `tools.error.mailboxSecretInvalid` con `direction` y el mensaje del parser (nombra el campo, nunca un valor); no se escribe nada |
+| 3  | Secreto enviado sin proveedor en el registro resultante                                            | `400` `tools.error.mailboxSecretWithoutProvider`; no se escribe nada                                                        |
+| 4  | Proveedor nuevo sin secreto al crear                                                               | `400` (cambio de proveedor exige secreto nuevo); una dirección nueva siempre necesita uno                                   |
+| 5  | Actualizar con secreto vacío u omitido y mismo proveedor                                           | Se conserva el secreto almacenado, sin reescribirlo                                                                         |
+| 6  | Proveedor fuera de la dirección (p. ej. `SMTP` como entrada, `IMAP` como salida)                   | Rechazado nombrando `inboundProvider` / `outboundProvider`; no se escribe nada                                              |
+| 7  | Cualquier lectura de la API (find, get, paginate, y la respuesta de create/update/delete)          | `inboundSecret` y `outboundSecret` no se devuelven: el handler de tipo `encrypted` devuelve `undefined` al formatear la lectura |
+| 8  | Respuesta de una prueba de conexión, con éxito o con fallo                                         | Solo `success` y `errorCode`; nunca el secreto ni el texto del puerto (que podría repetirlo)                                |
+| 9  | El servidor no puede descifrar el secreto almacenado (otro par de claves, valor corrupto)          | El envío falla con `INVALID_CREDENTIALS`; la prueba de entrada lo registra `CONNECTION_ERROR`; el puerto de lectura responde `UNDECRYPTABLE`; el puerto del proveedor no se llama |
+| 10 | El servicio emisor registra el transporte en el mailer de la plataforma                            | El secreto se descifra dentro de `tools` y solo se entrega al descriptor; no sale a ningún otro bounded context             |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]** caso 7: lo garantiza el framework (`encrypted` devuelve `undefined` al leer, `packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md:205`) y el campo está declarado `type: encrypted` en el schema. Ningún test de `tools/mailbox` afirma que una lectura de GraphQL o REST omita el secreto. Los tests de `tools/mailbox` que leen el registro persistido lo hacen por el SERVICIO a propósito (un handler enmascararía el secreto).
+
+### Implementa
+
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:57-122` — `toolsMailboxResolveDirections`: resuelve las reglas por dirección sobre un payload ya pasado por `@ApplySchema` (secreto cifrado); descifra, parsea y marca `CONFIGURED` (casos 1, 3, 4, 5).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:115-118` — descifra el secreto nuevo y lo parsea con el descriptor antes de escribir (casos 1, 2).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:124-147` — `parseWithDescriptor`: el descriptor de entrada o de salida según la dirección; el único texto del secreto que llega a un error es el mensaje del parser (caso 2).
+- `backend/src/@app/tools/mailbox/domain/tools-mailbox.field-schema.ts:44-49` y `:63-68` — `inboundSecret` y `outboundSecret` de tipo `encrypted` (caso 7).
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.ts:31` — aplica la resolución tras `@ApplySchema` en la creación (casos 1-4, 6).
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.ts:46` — la aplica sobre el registro persistido, leído por el servicio (ciphertext crudo) (casos 1-6).
+- `backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.ts:55-71` — secreto no descifrable: `CONNECTION_ERROR` sin llamar al puerto (caso 9); `:116-118` la respuesta solo lleva `success`/`errorCode` (caso 8).
+- `backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.ts:54-86` — la respuesta de la prueba de salida no incluye secreto (caso 8).
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:59-84` — descifra el secreto de salida y lo entrega solo al descriptor; falla con `INVALID_CREDENTIALS` si no puede descifrarlo (casos 9, 10); `:100-114` reduce el error de la librería a una categoría, sin `cause`.
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-inbound.adapter.ts:28-57` — el secreto descifrado sale solo dentro de `READY`; `UNDECRYPTABLE` sin secreto (caso 9).
+
+### Tests
+
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'stores each direction encrypted, validated by its own descriptor, and marks it CONFIGURED'`
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'rejects a malformed secret naming the field and never echoing the value, and writes nothing'`
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'rejects a secret without a provider'`
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'rejects a provider without a secret: a new direction always needs one'`
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'rejects an outbound-only provider as inbound, names inboundProvider, and writes nothing'`
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'rejects an inbound-only provider as outbound, names outboundProvider, and writes nothing'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'parses a new secret in its decrypted form with the descriptor of the resulting provider and marks the direction CONFIGURED'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'rejects a malformed secret with a field-naming error that never echoes the secret, and writes nothing'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'leaves the stored secret and status untouched when the secret is empty'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'rejects a secret that arrives without a provider in the resulting record'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'rejects an outbound-only provider as inbound, names inboundProvider, and writes nothing'`
+- `backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.spec.ts:'never puts the secret in the response, whatever the outcome'`
+- `backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.spec.ts:'reports a secret that cannot be decrypted as invalid credentials without calling the port'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'reports a secret that cannot be decrypted as invalid credentials without sending'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-inbound.adapter.spec.ts:'hands out the connection with the decrypted secret and the %s status'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-inbound.adapter.spec.ts:'answers UNDECRYPTABLE without a secret when this server cannot decrypt it'`
+
+### Reglas relacionadas
+
+- **BR-BPP-LEGAL-ENTITY-002** — derogada: su garantía (secreto cifrado y nunca devuelto en una lectura) sobre `mailboxCredentials` pasa a esta regla, que la aplica a los secretos del catálogo de buzones.
+- **BR-TOOLS-MAILBOX-002** — el estado de cada dirección que deja un secreto nuevo (`CONFIGURED`).
+
+---
+
+## BR-TOOLS-MAILBOX-002 — El estado de cada dirección lo mantiene el servidor: un secreto nuevo la deja en CONFIGURED, una prueba correcta en VERIFIED, una prueba fallida o credenciales rechazadas por la ingesta en CONNECTION_ERROR, y un cambio de dirección o de proveedor obliga a revalidar
+
+| Campo      | Valor                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                    |
+| Severidad  | `blocking`                                                                                  |
+| Origen     | openspec/changes/archive/2026-10-28-add-tools-mailbox-catalog/proposal.md                  |
+| Trigger en | tools/mailbox (create, update-by-id, test de conexión) y business-partner-portal/legal-entity (ingesta, vía `reportCredentialsRejected`) |
+| Efecto en  | tools/mailbox — `inboundStatus`, `outboundStatus`, `inboundSecret`, `outboundSecret`        |
+
+### Enunciado
+
+`inboundStatus` y `outboundStatus` los escribe solo el servidor (`readOnly` para el cliente). Guardar un secreto nuevo deja la dirección en `CONFIGURED`; una prueba de conexión correcta, en `VERIFIED`; una prueba fallida, o credenciales que la ingesta informa como rechazadas, en `CONNECTION_ERROR`. Un cambio de `address` deja en `CONFIGURED` toda dirección que conserve proveedor, y las de `GOOGLE` o `MICROSOFT_365` exigen un secreto nuevo en la misma petición; cambiar de proveedor exige secreto nuevo; un proveedor `null` borra secreto y estado de esa dirección.
+
+### Diagrama de cascada
+
+```
+create / update con secreto nuevo ─────────────────────┐
+update con cambio de address (IMAP, SMTP, sin secreto)─┤──▶ CONFIGURED
+prueba de conexión correcta ───────────────▶ VERIFIED  │
+prueba fallida / secreto indescifrable ──┐             │
+ingesta: credenciales rechazadas ────────┴─▶ CONNECTION_ERROR
+   (entrada; UPDATE condicional: devuelve true solo a la llamada que cambia el estado)
+                     │
+                     ▼ resolveConnection → CONNECTION_ERROR
+      los consumidores no leen hasta que alguien guarde un secreto
+      (CONFIGURED) o la prueba de entrada dé VERIFIED
+```
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                               | Dirección | Resultado                                                                                                              |
+| -- | ------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1  | Crear o actualizar con proveedor y secreto nuevo válido                                                 | ambas     | Estado `CONFIGURED` (también desde `VERIFIED` o `CONNECTION_ERROR`); la otra dirección no se toca                      |
+| 2  | Prueba de conexión de entrada correcta                                                                  | entrada   | `VERIFIED`; respuesta `{ success: true }`                                                                              |
+| 3  | Prueba de entrada: el puerto lanza `MailboxReaderError`                                                 | entrada   | `CONNECTION_ERROR`; respuesta `{ success: false, errorCode }`                                                          |
+| 4  | Prueba de entrada: el secreto almacenado no se puede descifrar                                          | entrada   | `CONNECTION_ERROR` con `INVALID_CREDENTIALS`, sin llamar al puerto                                                     |
+| 5  | Prueba de entrada: error que no es `MailboxReaderError`                                                 | entrada   | El error sube; el estado no se escribe                                                                                 |
+| 6  | Prueba de salida correcta                                                                               | salida    | `VERIFIED`; `{ success: true }`                                                                                        |
+| 7  | Prueba de salida: `MailboxReaderError` (credencial rechazada, proveedor no disponible)                  | salida    | `CONNECTION_ERROR`; `{ success: false, errorCode }`                                                                    |
+| 8  | Prueba de salida con el mailer de la plataforma deshabilitado                                           | salida    | `{ success: false, errorCode: MAILER_DISABLED }`; el estado no cambia (es un estado de la instalación, no del buzón)    |
+| 9  | La ingesta informa credenciales rechazadas y el estado de entrada no era `CONNECTION_ERROR`             | entrada   | `CONNECTION_ERROR` en un único `UPDATE` condicional; la llamada responde `true` (única que ve la transición)           |
+| 10 | La ingesta informa lo mismo cuando ya estaba en `CONNECTION_ERROR`                                      | entrada   | Sin cambio; responde `false`                                                                                           |
+| 11 | Dirección o buzón con entrada en `CONNECTION_ERROR`                                                     | entrada   | `resolveConnection` responde `CONNECTION_ERROR` sin secreto; los consumidores no leen                                  |
+| 12 | Actualizar sin secreto, mismo proveedor y `address` sin cambio                                          | ambas     | Secreto y estado se conservan                                                                                          |
+| 13 | `address` cambia; la dirección conserva proveedor `IMAP` o `SMTP`; sin secreto nuevo                    | cada una  | Se conserva el secreto y el estado pasa a `CONFIGURED` (hay que volver a probar)                                       |
+| 14 | `address` cambia; la dirección conserva proveedor `GOOGLE` o `MICROSOFT_365`; sin secreto nuevo         | cada una  | `400` `tools.error.mailboxAddressChangeRequiresSecret` con `direction`; no se escribe nada, ni siquiera de la otra dirección |
+| 15 | `address` cambia y llega un secreto nuevo en esa dirección                                              | cada una  | Se parsea, se guarda y el estado es `CONFIGURED`                                                                       |
+| 16 | `address` cambia; una dirección sin proveedor                                                           | cada una  | Sigue en `NULL` (secreto y estado `NULL`)                                                                              |
+| 17 | Se cambia el proveedor de una dirección sin enviar secreto nuevo                                        | cada una  | `400` `tools.error.mailboxProviderChangeRequiresSecret`; se conserva la dirección almacenada                           |
+| 18 | Se envía el proveedor de una dirección a `null`                                                         | cada una  | `secret` y `status` de esa dirección pasan a `null`; la otra dirección no se toca                                      |
+| 19 | El cliente envía `inboundStatus` u `outboundStatus` en el payload                                       | ambas     | Rechazado por el guardia `readOnly` de `@ApplySchema`; no llega a escribirse                                           |
+| 20 | Un envío real (no una prueba) falla con `EAUTH`                                                         | salida    | Lanza `MailboxReaderError` `INVALID_CREDENTIALS` al llamante; el estado de salida no se actualiza (solo la prueba lo escribe) |
+
+### Implementa
+
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:57-122` — `toolsMailboxResolveDirections`: reglas por dirección de create y update-by-id (casos 1, 12-18).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:37-40` — `TENANT_WIDE_PROVIDERS`: `GOOGLE` y `MICROSOFT_365` (caso 14).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:66` — `addressChanged`: solo si `address` viaja en el payload y difiere del almacenado.
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:75-91` — proveedor `null`: limpia secreto y estado si se envió a propósito; secreto sin proveedor es `400` (casos 16, 18).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:93-113` — sin secreto nuevo: cambio de proveedor `400`, cambio de dirección con credencial de tenant `400`, resto conserva secreto y pasa a `CONFIGURED` si cambió la dirección (casos 12-14, 17).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-resolve-directions.function.ts:115-118` — secreto nuevo: parsea y marca `CONFIGURED` (casos 1, 15).
+- `backend/src/@app/tools/mailbox/domain/tools-mailbox.field-schema.ts:55` y `:74` — `inboundStatus` / `outboundStatus` `readOnly: true` (caso 19).
+- `backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.ts:40-119` — prueba de entrada y `record()`: escribe el estado por el servicio, que un payload de cliente no alcanza (casos 2-5).
+- `backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.ts:54-86` — prueba de salida (casos 6-8).
+- `backend/src/@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.repository.ts:49-62` — `markInboundCredentialsRejected`: `UPDATE` condicional (`IS DISTINCT FROM 'CONNECTION_ERROR'`), responde si ESTA llamada cambió la fila (casos 9, 10).
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-inbound.adapter.ts:35-37` y `:59-65` — `resolveConnection` responde `NOT_CONFIGURED` / `CONNECTION_ERROR`; `reportCredentialsRejected` delega en el repositorio (casos 9-11).
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:100-114` — un `EAUTH` real se convierte en `INVALID_CREDENTIALS` sin escribir estado (caso 20).
+
+### Tests
+
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'stores each direction encrypted, validated by its own descriptor, and marks it CONFIGURED'`
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'creates a mailbox with no direction and sets no status'`
+- `backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.spec.ts:'rejects a payload that carries a status'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'parses a new secret in its decrypted form with the descriptor of the resulting provider and marks the direction CONFIGURED'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'uses the outbound descriptor for the outbound direction and leaves the inbound status alone'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'rejects a changed provider without a new secret and keeps the stored direction'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'clears the secret and the status of a direction whose provider is set to null, leaving the other untouched'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'rejects a payload that carries a status, whoever sends it'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'resets the verified directions that keep a provider when the address changes'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'keeps the verified directions when the address is sent unchanged'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'leaves a direction without provider null when the address changes'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'rejects a changed address on a %s %s direction without a new secret and writes nothing'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'rejects the whole update when only one of two directions lacks the new secret'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'accepts a changed address when the new secret travels with it and marks CONFIGURED'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'requires no new secret when the address is sent unchanged'`
+- `backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.spec.ts:'keeps the stored IMAP and SMTP secrets and resets them to CONFIGURED on an address change'`
+- `backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.spec.ts:'resolves the Inbox only, with the decrypted secret, and marks the direction VERIFIED'`
+- `backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.spec.ts:'answers a port error with its category and marks the direction CONNECTION_ERROR'`
+- `backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.spec.ts:'reports a secret that cannot be decrypted as invalid credentials without calling the port'`
+- `backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.spec.ts:'lets an unexpected error surface instead of reporting a failed connection'`
+- `backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.spec.ts:'sends one e-mail to the recipient through the mailbox and marks the direction VERIFIED'`
+- `backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.spec.ts:'answers a provider failure with its category and marks the direction CONNECTION_ERROR'`
+- `backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.spec.ts:'says the mailer is disabled and leaves the status unchanged'`
+- `backend/src/@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.repository.spec.ts:'answers true when its statement changed the row'`
+- `backend/src/@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.repository.spec.ts:'answers false when the row was already in CONNECTION_ERROR, so no row matched'`
+- `backend/src/@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.repository.spec.ts:'is ONE conditional statement: the transition is decided by the WHERE, not by a prior read'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-inbound.adapter.spec.ts:'answers CONNECTION_ERROR without the secret when the mailbox is failing'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-inbound.adapter.spec.ts:'answers true only for the call whose conditional update changed the status'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-inbound.adapter.spec.ts:'rejects an unknown id instead of answering false, which would read as "already reported"'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-MAILBOX-001** — validación y cifrado del secreto que provoca la transición a `CONFIGURED`.
+- **BR-BPP-LEGAL-ENTITY-004** — la ingesta que informa credenciales rechazadas (casos 9 y 10) y avisa a la sociedad solo en la transición.
+- **BR-BPP-LEGAL-ENTITY-003** — derogada: `isConfigurationComplete` y su transición a `false` al rechazar credenciales pasan al estado de entrada del buzón (esta regla y la 004).
+
+---
+
+## BR-TOOLS-MAILBOX-003 — El envío saliente usa siempre la dirección del buzón como remitente y falla de forma visible si el mailer está deshabilitado
+
+| Campo      | Valor                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                    |
+| Severidad  | `blocking`                                                                                  |
+| Origen     | openspec/changes/archive/2026-10-28-add-tools-mailbox-catalog/proposal.md                  |
+
+### Enunciado
+
+Todo envío a través de un buzón del catálogo sale con `from` igual a la `address` del buzón, sin tomarlo nunca del llamante; el puerto de salida pasa los campos uno a uno, así que un `from` colado no llega al servicio. Si el mailer de la plataforma está deshabilitado (`MAILER_ENABLED` distinto de `true`), el envío falla con `503` `tools.error.mailboxMailerDisabled` en lugar de descartarse en silencio.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                       | Resultado                                                                                                      |
+| -- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1  | El llamante envía un correo con un `from` propio                                                | Se ignora: `from` es `mailbox.address`                                                                         |
+| 2  | Se envía por el puerto `TOOLS_MAILBOX_SENDER`                                                   | El adaptador copia `to`, `cc`, `bcc`, `replyTo`, `subject`, `text`, `html`, `attachments`; un `from` no llega al servicio |
+| 3  | `MAILER_ENABLED` no es `true` (no hay `MailerService`)                                          | `ToolsMailboxMailerDisabledException` (`503`, `tools.error.mailboxMailerDisabled`); la plataforma arranca igualmente |
+| 4  | El buzón no existe                                                                              | `404` `tools.error.mailboxNotFound`; no se envía                                                               |
+| 5  | El buzón no tiene proveedor o secreto de salida                                                 | `400` `tools.error.mailboxDirectionNotConfigured` con `direction: outbound`; no se envía                       |
+| 6  | Prueba de conexión de salida con el mailer deshabilitado                                        | Respuesta `{ success: false, errorCode: MAILER_DISABLED }`; el estado de salida no cambia (ver BR-TOOLS-MAILBOX-002, caso 8) |
+| 7  | Cambia el proveedor, la dirección o el texto cifrado del buzón                                  | El transporte registrado se reemplaza en el siguiente envío (la huella cubre los tres); el `from` sigue siendo la dirección vigente |
+| 8  | El proveedor falla (credencial rechazada, indisponible)                                         | Se lanza `MailboxReaderError` con solo una categoría (`INVALID_CREDENTIALS` si `EAUTH`, si no `PROVIDER_UNAVAILABLE`); sin `cause` |
+
+### Implementa
+
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:43-115` — `ToolsMailboxSenderService.send`: único emisor del catálogo.
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:86-99` — `sendMail` con `from: mailbox.address` fijo (`:90`), nunca del llamante (casos 1, 2).
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:52` — sin `MailerService`, lanza la excepción de mailer deshabilitado (caso 3); `:36-41` el `MailerService` es `@Optional()` a propósito.
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:46-50` — buzón inexistente o sin dirección de salida (casos 4, 5).
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:54-84` — huella del transporte: proveedor, dirección y texto cifrado (caso 7).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-errors.function.ts:57-66` — `ToolsMailboxMailerDisabledException` (`503`).
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-sender.adapter.ts:16-28` — copia campo a campo; un `from` no llega al servicio (caso 2).
+- `backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.ts:64-66` — responde `MAILER_DISABLED` sin tocar el estado (caso 6).
+
+### Tests
+
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'always sends from the mailbox address, whatever the caller tries'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'forwards recipients, bodies and attachments'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'fails visibly when the platform mailer is absent'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'rejects an unknown mailbox without sending'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'rejects a mailbox with %s without sending'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'replaces the transport when only the mailbox address changed'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-sender.adapter.spec.ts:'accepts no `from` from the caller: it never reaches the service'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-sender.adapter.spec.ts:'delegates the send to ToolsMailboxSenderService with the mailbox id and the mail'`
+- `backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.spec.ts:'says the mailer is disabled and leaves the status unchanged'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-MAILBOX-002** — estado de salida que escribe la prueba (caso 6 no lo cambia con el mailer apagado).
+- **BR-TOOLS-MAILBOX-001** — el secreto de salida se descifra solo dentro de `tools`.

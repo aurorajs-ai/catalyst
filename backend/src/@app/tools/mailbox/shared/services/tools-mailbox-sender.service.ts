@@ -27,6 +27,8 @@ import {
  * process's next send without any invalidation channel.
  *
  * The secret is decrypted here and handed only to the descriptor; it never leaves `tools`.
+ *
+ * @rule BR-TOOLS-MAILBOX-001
  */
 @Injectable()
 export class ToolsMailboxSenderService {
@@ -40,6 +42,12 @@ export class ToolsMailboxSenderService {
     @Optional() private readonly mailerService?: MailerService,
   ) {}
 
+  /**
+   * Always sends from the mailbox address, never from the caller, and fails visibly when the
+   * platform mailer is disabled.
+   *
+   * @rule BR-TOOLS-MAILBOX-003
+   */
   async send(mailboxId: string, mail: ToolsMailboxOutgoingMail): Promise<void> {
     const mailbox = await this.findByIdService.main(mailboxId);
 

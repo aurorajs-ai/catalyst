@@ -37,6 +37,9 @@ export class ToolsTestOutboundConnectionMailboxHandler {
 
   // No @ApplySchema on purpose: the payload is `{ id, recipient }`, not an aggregate, and the
   // status is written through the service, which a client payload never reaches.
+  /**
+   * @rule BR-TOOLS-MAILBOX-002
+   */
   async main(
     payload: ToolsTestOutboundConnectionMailboxInput | ToolsTestOutboundConnectionMailboxDto,
     constraint?: QueryStatement,
