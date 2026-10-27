@@ -102,4 +102,4 @@
 
 ## 13. After archive
 
-- [ ] 13.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-LEGAL-ENTITY-002 and -003 and scaffold the new `tools/mailbox` rules (`cliter/tools/business-rules/mailbox.md`, prefix `BR-TOOLS-MAILBOX`) and the new legal-entity rule; fill their bodies, then add the `@rule` citations to the handlers, sender, bridge adapters and ingestion service written in this change; verify `pnpm br:generate && pnpm br:validate` exits 0
+- [x] 13.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-LEGAL-ENTITY-002 and -003 and scaffold the new `tools/mailbox` rules (`cliter/tools/business-rules/mailbox.md`, prefix `BR-TOOLS-MAILBOX`) and the new legal-entity rule; fill their bodies, then add the `@rule` citations to the handlers, sender, bridge adapters and ingestion service written in this change; verify `pnpm br:generate && pnpm br:validate` exits 0
