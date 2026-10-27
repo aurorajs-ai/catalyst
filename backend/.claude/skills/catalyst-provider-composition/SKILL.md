@@ -154,11 +154,15 @@ env-switched version; it is even less relevant now that only one provider is imp
 Everything above binds ONE implementation per project. That fits a provider that is a property of
 the deployment (where files are stored). It does not fit a provider that is a property of each
 record: one deployment reads a Microsoft 365 mailbox and an IMAP mailbox side by side, because each
-legal entity declares its own. The worked example is `@config/mailbox/`.
+`tools` mailbox row declares its own. The worked example is `@config/mailbox/`.
 
 ```ts
 // @aurora/modules/mailbox/mailbox-reader.types.ts — the PORT names its providers, never a library
-export const MAILBOX_PROVIDER = { MICROSOFT_365: 'MICROSOFT_365', IMAP: 'IMAP' } as const;
+export const MAILBOX_PROVIDER = {
+  MICROSOFT_365: 'MICROSOFT_365',
+  IMAP: 'IMAP',
+  GOOGLE: 'GOOGLE',
+} as const;
 export type MailboxProvider = (typeof MAILBOX_PROVIDER)[keyof typeof MAILBOX_PROVIDER];
 // MailboxConnection carries `provider: MailboxProvider`, so every call declares its own.
 
@@ -166,6 +170,7 @@ export type MailboxProvider = (typeof MAILBOX_PROVIDER)[keyof typeof MAILBOX_PRO
 this.adapters = {
   [MAILBOX_PROVIDER.MICROSOFT_365]: microsoft365,
   [MAILBOX_PROVIDER.IMAP]: imap,
+  [MAILBOX_PROVIDER.GOOGLE]: google,
 }; // Record<MailboxProvider, MailboxReaderService>
 
 listMessages(connection, folder) {
@@ -176,6 +181,7 @@ listMessages(connection, folder) {
 export const mailboxReaderProviderBindings: Provider[] = [
   Microsoft365MailboxReaderService,
   ImapMailboxReaderService,
+  GoogleMailboxReaderService,
   { provide: MailboxReaderService, useClass: MailboxReaderDispatcherService },
 ];
 ```
@@ -198,10 +204,58 @@ Rules of the pattern:
 Barrel isolation changes shape here. The one-adapter rule keeps unwired adapters out of `@config`;
 with a dispatcher every adapter IS wired, so `@config/<bc>` imports each adapter sub-barrel (and
 loads each adapter's SDK at boot). The invariant moves to the PORT: its barrel and source files
-import no adapter and no library, and each adapter sub-barrel exports only its adapter. Guard it by
+import no adapter and no mail library (the one allowed type is the platform mailer's `TransportType`), and each adapter sub-barrel exports only its adapter. Guard it by
 making each SDK throw on load and importing the port barrel (`vi.doMock` + `vi.resetModules()` when
 the same spec also imports the sub-barrel). `@config/<bc>` is the composition seam and stays out of
 that guard.
+
+### Descriptors: the data side of the same pattern
+
+The `tools` mailbox catalog needs more than a reader per provider: for each provider it needs the
+secret's parser and template (and, outbound, a transport factory). Those are descriptor records, one
+per provider, exported beside each adapter:
+
+```ts
+// @aurora/modules/mailbox/mailbox-reader.types.ts
+interface MailboxInboundSecretDescriptor { parse(secret: string): void; template: string }
+interface MailboxOutboundDescriptor {
+  parse(secret: string): void;       // the same function createTransport runs first
+  template: string;
+  createTransport(connection: MailboxOutboundConnection): TransportType; // @nestjs-modules/mailer
+}
+```
+
+`@config/mailbox/mailbox-catalog-providers.service.ts` gathers them in two total records,
+`Record<MailboxProvider, MailboxInboundSecretDescriptor>` and
+`Record<MailboxOutboundProvider, MailboxOutboundDescriptor>`, and exposes them through
+`MailboxCatalogProviders`, an abstract class declared in the port folder and bound in
+`@config/mailbox/mailbox-catalog-providers.module.ts` with a fixed `useClass`. `@app/tools` injects
+the abstract class, so it imports no adapter and no `@config` (HR-PORTS-001). The port surface may
+name `TransportType` because it is the platform mailer's own contract, not a mail-library type;
+nodemailer and Graph types stay inside the adapter sub-barrels.
+
+### The outbound side
+
+Outbound providers are a separate closed set, `MAILBOX_OUTBOUND_PROVIDER` (`SMTP`, `MICROSOFT_365`,
+`GOOGLE`), because SMTP sends but is not read and IMAP reads but does not send. Each lives in its own
+sub-barrel under `@aurora/modules/mailbox/outbound/{smtp,microsoft-365,google}/` and exports only its
+descriptor. `MICROSOFT_365` and `GOOGLE` reuse the inbound parser and template (one secret serves both
+directions); `MICROSOFT_365` sends through a custom nodemailer transport
+(`Microsoft365GraphTransport`) built on the shared Graph request helper and token cache, `GOOGLE`
+through nodemailer SMTP with OAuth2 service-account auth. The sender is not composed here: `tools`'
+`ToolsMailboxSenderService` registers one transporter per mailbox in the platform `MailerService`
+from the descriptor's `createTransport` (see `catalyst-tools`, section mailbox).
+
+### System mail: swapping the global transport
+
+System mail is the ONE-provider-per-project case of this skill, not the dispatcher case.
+`@config/mailer/mailer-transport.module.ts` binds the core-back abstract `MailerTransportService` to
+`MailerSMTPTransportService` with a fixed `useClass`. A company that runs only on Microsoft Graph
+swaps that one `useClass` for a Graph transport service of its own, built on the shared Graph
+transport (`Microsoft365GraphTransport` in `@aurora/modules/mailbox/outbound/microsoft-365/`),
+following the swap recipe in § 3: replace the import and the `useClass`, nothing else. **That Graph
+transport service does not exist yet**: this repository ships only the SMTP one, and the catalog's
+outbound transports serve mailbox rows, not system mail.
 
 ## Available capability ≠ dead code
 
