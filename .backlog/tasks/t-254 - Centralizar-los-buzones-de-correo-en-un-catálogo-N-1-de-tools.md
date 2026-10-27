@@ -4,7 +4,7 @@ title: 'Centralizar los buzones de correo en un catálogo N:1 de tools'
 status: In Progress
 assignee: []
 created_date: '2026-10-09 08:53'
-updated_date: '2026-10-27 23:13'
+updated_date: '2026-10-27 23:20'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,7 +58,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -71,6 +71,8 @@ Evidencia de los criterios de aceptación (2026-10-28, cambio OpenSpec add-tools
 - AC #4: /security-review en contexto fresco (tarea 12.3): 0 hallazgos. judgment-day (12.4): APPROVED tras corregir un BLOCKER (envío sin html), un CRITICAL (buzón compartido entre sociedades) y avisos; /code-review high: 10 hallazgos, 2 corregidos en el generador y el resto INFO.
 - DoD #1: pnpm --filter aurora-back test src/@app/tools/ -> 42 ficheros, 325 tests en verde.
 - DoD #2: Prettier en verde sobre el diff (las snapshot.json de drizzle-kit quedan sin formatear, igual que en main). hr:lint-barrels: los 7 hallazgos manuales están fuera del diff; el diff solo añade un hallazgo informativo de fichero generado (import E4 del schema de tools/mailbox), que no cuenta para el código de salida.
+
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/550
 <!-- SECTION:NOTES:END -->
 
 ## Comments
