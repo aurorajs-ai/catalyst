@@ -4,7 +4,7 @@ title: 'Centralizar los buzones de correo en un catálogo N:1 de tools'
 status: In Progress
 assignee: []
 created_date: '2026-10-09 08:53'
-updated_date: '2026-10-27 10:37'
+updated_date: '2026-10-27 14:35'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -47,7 +47,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un catálogo de buzones en tools guarda buzones de entrada (Microsoft 365, IMAP) y de salida (SMTP), con las credenciales cifradas
+- [ ] #1 Un catálogo de buzones en tools guarda buzones de entrada (Microsoft 365, IMAP, Google) y de salida (SMTP, Microsoft 365, Google), con las credenciales cifradas
 - [ ] #2 La pantalla del catálogo prueba la conectividad de un buzón
 - [ ] #3 Un BC referencia un buzón por id (N:1) y no guarda la conexión
 - [ ] #4 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
