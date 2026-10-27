@@ -57,6 +57,7 @@ const isRejectedCredentials = (error: unknown): boolean =>
  * fails the job.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-009
+ * @rule BR-BPP-LEGAL-ENTITY-004
  */
 @Injectable()
 export class BusinessPartnerPortalMailboxIngestionService {
@@ -273,6 +274,8 @@ export class BusinessPartnerPortalMailboxIngestionService {
    * The catalog marks the mailbox BEFORE any notice, and answers `true` only to the report that
    * made the transition, so overlapping jobs send the notice exactly once. The trade-off: if `notify()` throws, the notice is lost, because the
    * mailbox is already marked and nothing reports it again.
+   *
+   * @rule BR-BPP-LEGAL-ENTITY-004
    */
   private async reportCredentialsRejected(
     legalEntityId: string,

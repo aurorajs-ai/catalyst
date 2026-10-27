@@ -17,6 +17,8 @@ import type { IToolsMailboxInbound, ToolsMailboxInboundResolution } from '../por
  * The record is read through the SERVICE, never a handler: a handler's `@Format` would mask the
  * secret. The decrypted secret leaves `tools` only inside a READY resolution, and only for the
  * consumer to hand to `MailboxReaderService`.
+ *
+ * @rule BR-TOOLS-MAILBOX-001
  */
 @Injectable()
 export class ToolsMailboxInboundAdapter implements IToolsMailboxInbound {
@@ -25,6 +27,11 @@ export class ToolsMailboxInboundAdapter implements IToolsMailboxInbound {
     private readonly repository: ToolsDrizzleMailboxRepository,
   ) {}
 
+  /**
+   * Answers CONNECTION_ERROR without the secret while the inbound direction is failing.
+   *
+   * @rule BR-TOOLS-MAILBOX-002
+   */
   async resolveConnection(mailboxId: string): Promise<ToolsMailboxInboundResolution> {
     const mailbox = await this.findByIdService.main(mailboxId);
 
@@ -56,6 +63,11 @@ export class ToolsMailboxInboundAdapter implements IToolsMailboxInbound {
     };
   }
 
+  /**
+   * Answers `true` only to the call whose conditional update made the CONNECTION_ERROR transition.
+   *
+   * @rule BR-TOOLS-MAILBOX-002
+   */
   async reportCredentialsRejected(mailboxId: string): Promise<boolean> {
     const mailbox = await this.findByIdService.main(mailboxId);
 

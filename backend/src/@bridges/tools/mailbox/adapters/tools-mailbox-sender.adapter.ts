@@ -8,6 +8,8 @@ import type { IToolsMailboxSender, ToolsMailboxOutgoingMail } from '../ports/ind
  * Supplier-side adapter for the `tools/mailbox` outbound port. Registered in `ToolsModule`
  * (zero-leak variant) — not in `BridgesModule`. Pure delegation: the transport, the secret and the
  * sender address all stay inside `ToolsMailboxSenderService`.
+ *
+ * @rule BR-TOOLS-MAILBOX-003
  */
 @Injectable()
 export class ToolsMailboxSenderAdapter implements IToolsMailboxSender {

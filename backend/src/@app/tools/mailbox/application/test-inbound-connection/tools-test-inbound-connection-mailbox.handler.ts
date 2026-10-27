@@ -37,6 +37,9 @@ export class ToolsTestInboundConnectionMailboxHandler {
 
   // No @ApplySchema on purpose: only `payload.id` is read, and the decorator would reject a status
   // this handler writes through the service, not through the payload.
+  /**
+   * @rule BR-TOOLS-MAILBOX-002
+   */
   async main(
     payload: ToolsTestInboundConnectionMailboxInput | ToolsTestInboundConnectionMailboxDto,
     constraint?: QueryStatement,
@@ -106,6 +109,9 @@ export class ToolsTestInboundConnectionMailboxHandler {
 
   // #region customizations
   // The status is server-maintained: written through the service, which a client payload never reaches.
+  /**
+   * @rule BR-TOOLS-MAILBOX-002
+   */
   private async record(
     id: string,
     inboundStatus: ToolsMailboxInboundStatusEnum,

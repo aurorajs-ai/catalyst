@@ -45,6 +45,8 @@ export class ToolsDrizzleMailboxRepository extends DrizzleCatalystRepository<
    * reports from several jobs or processes exactly one gets `true`, with no lock.
    *
    * Manually maintained.
+   *
+   * @rule BR-TOOLS-MAILBOX-002
    */
   async markInboundCredentialsRejected(mailboxId: string): Promise<boolean> {
     const rows = await this.db

@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-27T23:19:10.129Z",
-  "totalFiles": 36,
-  "totalRules": 290,
-  "activeRules": 206,
-  "derogatedRules": 84,
+  "generatedAt": "2026-10-27T23:58:09.273Z",
+  "totalFiles": 37,
+  "totalRules": 294,
+  "activeRules": 208,
+  "derogatedRules": 86,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -1840,7 +1840,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-09"
+      "last_updated": "2026-10-28"
     },
     "BR-BPP-LEGAL-ENTITY-002": {
       "id": "BR-BPP-LEGAL-ENTITY-002",
@@ -1879,9 +1879,9 @@
         "credenciales rechazadas",
         "rejected credentials"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-09"
+      "last_updated": "2026-10-28"
     },
     "BR-BPP-LEGAL-ENTITY-003": {
       "id": "BR-BPP-LEGAL-ENTITY-003",
@@ -1920,9 +1920,50 @@
         "credenciales rechazadas",
         "rejected credentials"
       ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-28"
+    },
+    "BR-BPP-LEGAL-ENTITY-004": {
+      "id": "BR-BPP-LEGAL-ENTITY-004",
+      "title": "La sociedad es elegible para la ingesta si está activa, tiene externalId y buzón vinculado con entrada configurada; el aviso de configuración incompleta salta en la transición del buzón a CONNECTION_ERROR",
+      "filePath": "cliter/business-partner-portal/business-rules/legal-entity.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/legal-entity"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/legal-entity/**",
+        "backend/src/@api/business-partner-portal/legal-entity/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**",
+        "backend/src/@app/business-partner-portal/shared/mailbox-ingestion/**",
+        "cliter/business-partner-portal/legal-entity.aurora.yaml"
+      ],
+      "keywords": [
+        "legal entity",
+        "sociedad",
+        "configuration complete",
+        "configuracion completa",
+        "SAP company code",
+        "codigo de sociedad SAP",
+        "mailbox credentials",
+        "credenciales del buzon",
+        "encrypted",
+        "cifrado",
+        "invoice ingestion",
+        "ingesta de facturas",
+        "mailbox provider",
+        "proveedor de correo",
+        "mailbox ingestion job",
+        "job de ingesta de buzones",
+        "credenciales rechazadas",
+        "rejected credentials"
+      ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-09"
+      "last_updated": "2026-10-28"
     },
     "BR-BPP-003": {
       "id": "BR-BPP-003",
@@ -20565,6 +20606,138 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-08-05"
+    },
+    "BR-TOOLS-MAILBOX-001": {
+      "id": "BR-TOOLS-MAILBOX-001",
+      "title": "Los secretos de cada dirección se validan con el parser del adaptador, se guardan cifrados y ninguna lectura los devuelve",
+      "filePath": "cliter/tools/business-rules/mailbox.md",
+      "bounded_contexts": [
+        "tools",
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "tools/mailbox"
+      ],
+      "paths": [
+        "cliter/tools/mailbox.aurora.yaml",
+        "backend/src/@app/tools/mailbox/**",
+        "backend/src/@api/tools/mailbox/**",
+        "backend/src/@bridges/tools/mailbox/**",
+        "backend/src/@aurora/modules/mailbox/**",
+        "frontend/src/app/domains/admin/apps/tools/mailbox/**"
+      ],
+      "keywords": [
+        "buzón",
+        "mailbox",
+        "catálogo de buzones",
+        "mailbox catalog",
+        "secreto cifrado",
+        "encrypted secret",
+        "estado por dirección",
+        "direction status",
+        "CONFIGURED",
+        "VERIFIED",
+        "CONNECTION_ERROR",
+        "credenciales rechazadas",
+        "rejected credentials",
+        "cambio de dirección",
+        "address change",
+        "remitente",
+        "sender address",
+        "mailer deshabilitado",
+        "mailer disabled"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-28"
+    },
+    "BR-TOOLS-MAILBOX-002": {
+      "id": "BR-TOOLS-MAILBOX-002",
+      "title": "El estado de cada dirección lo mantiene el servidor: un secreto nuevo la deja en CONFIGURED, una prueba correcta en VERIFIED, una prueba fallida o credenciales rechazadas por la ingesta en CONNECTION_ERROR, y un cambio de dirección o de proveedor obliga a revalidar",
+      "filePath": "cliter/tools/business-rules/mailbox.md",
+      "bounded_contexts": [
+        "tools",
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "tools/mailbox"
+      ],
+      "paths": [
+        "cliter/tools/mailbox.aurora.yaml",
+        "backend/src/@app/tools/mailbox/**",
+        "backend/src/@api/tools/mailbox/**",
+        "backend/src/@bridges/tools/mailbox/**",
+        "backend/src/@aurora/modules/mailbox/**",
+        "frontend/src/app/domains/admin/apps/tools/mailbox/**"
+      ],
+      "keywords": [
+        "buzón",
+        "mailbox",
+        "catálogo de buzones",
+        "mailbox catalog",
+        "secreto cifrado",
+        "encrypted secret",
+        "estado por dirección",
+        "direction status",
+        "CONFIGURED",
+        "VERIFIED",
+        "CONNECTION_ERROR",
+        "credenciales rechazadas",
+        "rejected credentials",
+        "cambio de dirección",
+        "address change",
+        "remitente",
+        "sender address",
+        "mailer deshabilitado",
+        "mailer disabled"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-28"
+    },
+    "BR-TOOLS-MAILBOX-003": {
+      "id": "BR-TOOLS-MAILBOX-003",
+      "title": "El envío saliente usa siempre la dirección del buzón como remitente y falla de forma visible si el mailer está deshabilitado",
+      "filePath": "cliter/tools/business-rules/mailbox.md",
+      "bounded_contexts": [
+        "tools",
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "tools/mailbox"
+      ],
+      "paths": [
+        "cliter/tools/mailbox.aurora.yaml",
+        "backend/src/@app/tools/mailbox/**",
+        "backend/src/@api/tools/mailbox/**",
+        "backend/src/@bridges/tools/mailbox/**",
+        "backend/src/@aurora/modules/mailbox/**",
+        "frontend/src/app/domains/admin/apps/tools/mailbox/**"
+      ],
+      "keywords": [
+        "buzón",
+        "mailbox",
+        "catálogo de buzones",
+        "mailbox catalog",
+        "secreto cifrado",
+        "encrypted secret",
+        "estado por dirección",
+        "direction status",
+        "CONFIGURED",
+        "VERIFIED",
+        "CONNECTION_ERROR",
+        "credenciales rechazadas",
+        "rejected credentials",
+        "cambio de dirección",
+        "address change",
+        "remitente",
+        "sender address",
+        "mailer deshabilitado",
+        "mailer disabled"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-28"
     }
   },
   "byBoundedContext": {
@@ -20616,6 +20789,7 @@
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
       "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004",
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005",
@@ -20701,7 +20875,10 @@
       "BR-BPP-SUPPLIER-DOCUMENT-019",
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
-      "BR-BPP-SUPPLIER-DOCUMENT-022"
+      "BR-BPP-SUPPLIER-DOCUMENT-022",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
     ],
     "common": [
       "BR-COMMON-LANG-001",
@@ -20938,7 +21115,10 @@
       "BR-TOOLS-CUSTOM-FIELD-007",
       "BR-TOOLS-CUSTOM-FIELD-008",
       "BR-TOOLS-CUSTOM-FIELD-009",
-      "BR-TOOLS-CUSTOM-FIELD-010"
+      "BR-TOOLS-CUSTOM-FIELD-010",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
     ]
   },
   "byAggregate": {
@@ -21377,7 +21557,8 @@
     "business-partner-portal/legal-entity": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "business-partner-portal/partner-contact": [
       "BR-BPP-003",
@@ -21906,6 +22087,11 @@
       "BR-TOOLS-CUSTOM-FIELD-008",
       "BR-TOOLS-CUSTOM-FIELD-009",
       "BR-TOOLS-CUSTOM-FIELD-010"
+    ],
+    "tools/mailbox": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
     ]
   },
   "byKeyword": {
@@ -22310,7 +22496,10 @@
       "BR-AUTOMATION-RULES-ENGINE-026",
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
-      "BR-AUTOMATION-RULES-ENGINE-029"
+      "BR-AUTOMATION-RULES-ENGINE-029",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
     ],
     "mailbox": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -22341,7 +22530,10 @@
       "BR-AUTOMATION-RULES-ENGINE-026",
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
-      "BR-AUTOMATION-RULES-ENGINE-029"
+      "BR-AUTOMATION-RULES-ENGINE-029",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
     ],
     "máquina de estados": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -22641,6 +22833,7 @@
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
       "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -22668,6 +22861,7 @@
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
       "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -22694,82 +22888,104 @@
     "configuration complete": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "configuracion completa": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "sap company code": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "codigo de sociedad sap": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "mailbox credentials": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "credenciales del buzon": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "encrypted": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "cifrado": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "invoice ingestion": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "ingesta de facturas": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "mailbox provider": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "proveedor de correo": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "mailbox ingestion job": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "job de ingesta de buzones": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004"
     ],
     "credenciales rechazadas": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
     ],
     "rejected credentials": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
-      "BR-BPP-LEGAL-ENTITY-003"
+      "BR-BPP-LEGAL-ENTITY-003",
+      "BR-BPP-LEGAL-ENTITY-004",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
     ],
     "partner contact": [
       "BR-BPP-003",
@@ -34000,6 +34216,81 @@
       "BR-TOOLS-CUSTOM-FIELD-008",
       "BR-TOOLS-CUSTOM-FIELD-009",
       "BR-TOOLS-CUSTOM-FIELD-010"
+    ],
+    "catálogo de buzones": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "mailbox catalog": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "secreto cifrado": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "encrypted secret": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "estado por dirección": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "direction status": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "configured": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "verified": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "connection_error": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "cambio de dirección": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "address change": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "remitente": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "sender address": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "mailer deshabilitado": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
+    ],
+    "mailer disabled": [
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003"
     ]
   },
   "byPath": [
@@ -34255,7 +34546,8 @@
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
         "BR-BPP-LEGAL-ENTITY-002",
-        "BR-BPP-LEGAL-ENTITY-003"
+        "BR-BPP-LEGAL-ENTITY-003",
+        "BR-BPP-LEGAL-ENTITY-004"
       ]
     },
     {
@@ -34263,7 +34555,8 @@
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
         "BR-BPP-LEGAL-ENTITY-002",
-        "BR-BPP-LEGAL-ENTITY-003"
+        "BR-BPP-LEGAL-ENTITY-003",
+        "BR-BPP-LEGAL-ENTITY-004"
       ]
     },
     {
@@ -34271,7 +34564,8 @@
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
         "BR-BPP-LEGAL-ENTITY-002",
-        "BR-BPP-LEGAL-ENTITY-003"
+        "BR-BPP-LEGAL-ENTITY-003",
+        "BR-BPP-LEGAL-ENTITY-004"
       ]
     },
     {
@@ -34279,7 +34573,8 @@
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
         "BR-BPP-LEGAL-ENTITY-002",
-        "BR-BPP-LEGAL-ENTITY-003"
+        "BR-BPP-LEGAL-ENTITY-003",
+        "BR-BPP-LEGAL-ENTITY-004"
       ]
     },
     {
@@ -34287,7 +34582,8 @@
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
         "BR-BPP-LEGAL-ENTITY-002",
-        "BR-BPP-LEGAL-ENTITY-003"
+        "BR-BPP-LEGAL-ENTITY-003",
+        "BR-BPP-LEGAL-ENTITY-004"
       ]
     },
     {
@@ -39404,6 +39700,54 @@
         "BR-TOOLS-CUSTOM-FIELD-008",
         "BR-TOOLS-CUSTOM-FIELD-009",
         "BR-TOOLS-CUSTOM-FIELD-010"
+      ]
+    },
+    {
+      "pattern": "cliter/tools/mailbox.aurora.yaml",
+      "ruleIds": [
+        "BR-TOOLS-MAILBOX-001",
+        "BR-TOOLS-MAILBOX-002",
+        "BR-TOOLS-MAILBOX-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/mailbox/**",
+      "ruleIds": [
+        "BR-TOOLS-MAILBOX-001",
+        "BR-TOOLS-MAILBOX-002",
+        "BR-TOOLS-MAILBOX-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/tools/mailbox/**",
+      "ruleIds": [
+        "BR-TOOLS-MAILBOX-001",
+        "BR-TOOLS-MAILBOX-002",
+        "BR-TOOLS-MAILBOX-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/tools/mailbox/**",
+      "ruleIds": [
+        "BR-TOOLS-MAILBOX-001",
+        "BR-TOOLS-MAILBOX-002",
+        "BR-TOOLS-MAILBOX-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/mailbox/**",
+      "ruleIds": [
+        "BR-TOOLS-MAILBOX-001",
+        "BR-TOOLS-MAILBOX-002",
+        "BR-TOOLS-MAILBOX-003"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/tools/mailbox/**",
+      "ruleIds": [
+        "BR-TOOLS-MAILBOX-001",
+        "BR-TOOLS-MAILBOX-002",
+        "BR-TOOLS-MAILBOX-003"
       ]
     }
   ]

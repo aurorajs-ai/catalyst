@@ -101,11 +101,15 @@ function parseRuleActions(section: string): RuleAction[] {
     const titleMatch = line.match(/—\s*(.+)$/) || line.match(/-\s*(.+)$/);
     const title = titleMatch ? titleMatch[1].trim() : id;
 
+    // The declared action is the FIRST keyword on the line: the explanation after it may name
+    // another one ("mantiene: already derogated by -003" is still a mantiene).
     let kind: 'mantiene' | 'deroga' | 'extiende' = 'mantiene';
+    let firstAt = Infinity;
     for (const k of ACTION_KEYWORDS) {
-      if (k.pattern.test(line)) {
+      const at = line.search(k.pattern);
+      if (at !== -1 && at < firstAt) {
+        firstAt = at;
         kind = k.kind;
-        break;
       }
     }
     actions.push({ kind, id, title });

@@ -54,7 +54,11 @@ export function toolsMailboxTranslateDeleteError(error: unknown): unknown {
   });
 }
 
-/** The platform mailer is off: a send through a mailbox cannot happen and must say so. */
+/**
+ * The platform mailer is off: a send through a mailbox cannot happen and must say so.
+ *
+ * @rule BR-TOOLS-MAILBOX-003
+ */
 export class ToolsMailboxMailerDisabledException extends ServiceUnavailableException {
   constructor() {
     super({
