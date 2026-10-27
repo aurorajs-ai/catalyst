@@ -1,4 +1,4 @@
-// BR-BPP-SUPPLIER-DOCUMENT-004 (case 9): the tenant find-by-id read signs `file.url` per read.
+// BR-BPP-SUPPLIER-DOCUMENT-022 (case 9): the tenant find-by-id read signs `file.url` per read.
 // The tenant scoping itself is NOT decided here — `@TenantConstraint` composes the constraint on
 // the transport (see `business-partner-portal-supplier-document-tenant-isolation.spec.ts`); this
 // handler must hand the constraint it receives to the standard find-by-id service untouched.
