@@ -128,7 +128,9 @@ nodemailer's built-in service-account flow (D4) because that is its public API.
 
 - Create / update-by-id (hand-written logic inside the generated handlers, HR-MODULES-001): build the resulting
   record (persisted ⊕ payload) per direction; reject a secret without provider, a changed provider without a new
-  secret, a provider outside its direction set; a null provider clears secret and status. For each direction with a
+  secret, a changed address on a `GOOGLE` / `MICROSOFT_365` direction without a new secret (their secret is a
+  tenant-wide credential and the address only selects the mailbox it acts on; an `IMAP` / `SMTP` secret carries its
+  own user, so it is kept and the status goes back to `CONFIGURED`), a provider outside its direction set; a null provider clears secret and status. For each direction with a
   non-empty secret in the payload, run the descriptor's `parse` BEFORE `@ApplySchema` encryption reaches the service
   — i.e. the handler validates the raw secret and only then lets the `encrypted` type handler encrypt it — and set
   that status to `CONFIGURED`. The delta is computed with `Obj.diffAtomic` (HR-PERSISTENCE-001). Error responses use

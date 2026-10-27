@@ -417,4 +417,129 @@ describe('ToolsUpdateMailboxByIdHandler', () => {
       inboundStatus: 'CONFIGURED',
     });
   });
+
+  describe('an address change on a tenant-wide credential', () => {
+    it.each([
+      ['inbound', 'GOOGLE', 'inboundProvider', 'inboundSecret', 'inboundStatus'],
+      ['outbound', 'MICROSOFT_365', 'outboundProvider', 'outboundSecret', 'outboundStatus'],
+    ])(
+      'rejects a changed address on a %s %s direction without a new secret and writes nothing',
+      async (direction, provider, providerKey, secretKey, statusKey) => {
+        findByIdService.main.mockResolvedValue(
+          buildPersisted({
+            [providerKey]: provider,
+            [secretKey]: 'wrapped:iv:tag:cipher',
+            [statusKey]: 'VERIFIED',
+          }),
+        );
+
+        await expect(
+          handler.main(
+            { id: MAILBOX_ID, address: 'other@acme.example' } as never,
+            undefined,
+            handlerMeta as never,
+          ),
+        ).rejects.toMatchObject({
+          response: {
+            translation: 'tools.error.mailboxAddressChangeRequiresSecret',
+            placeholders: { direction },
+          },
+        });
+
+        expect(updateByIdService.main).not.toHaveBeenCalled();
+      },
+    );
+
+    it('rejects the whole update when only one of two directions lacks the new secret', async () => {
+      findByIdService.main.mockResolvedValue(
+        buildPersisted({
+          inboundProvider: 'GOOGLE',
+          inboundSecret: 'wrapped:iv:tag:cipher',
+          inboundStatus: 'VERIFIED',
+          outboundProvider: 'SMTP',
+          outboundSecret: 'wrapped:iv:tag:cipher2',
+          outboundStatus: 'VERIFIED',
+        }),
+      );
+
+      await expect(
+        handler.main(
+          { id: MAILBOX_ID, address: 'other@acme.example' } as never,
+          undefined,
+          handlerMeta as never,
+        ),
+      ).rejects.toMatchObject({
+        response: { translation: 'tools.error.mailboxAddressChangeRequiresSecret' },
+      });
+
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('accepts a changed address when the new secret travels with it and marks CONFIGURED', async () => {
+      findByIdService.main.mockResolvedValue(
+        buildPersisted({
+          inboundProvider: 'GOOGLE',
+          inboundSecret: 'wrapped:iv:tag:cipher',
+          inboundStatus: 'VERIFIED',
+        }),
+      );
+
+      await handler.main(
+        { id: MAILBOX_ID, address: 'other@acme.example', inboundSecret: OTHER_SECRET } as never,
+        undefined,
+        handlerMeta as never,
+      );
+
+      const written = updatedPayload();
+      expect(written.address).toBe('other@acme.example');
+      expect(written.inboundStatus).toBe('CONFIGURED');
+      expect(Crypt.decryptWithAuroraPrivateKey(written.inboundSecret as string)).toBe(
+        OTHER_SECRET,
+      );
+    });
+
+    it('requires no new secret when the address is sent unchanged', async () => {
+      findByIdService.main.mockResolvedValue(
+        buildPersisted({
+          inboundProvider: 'GOOGLE',
+          inboundSecret: 'wrapped:iv:tag:cipher',
+          inboundStatus: 'VERIFIED',
+        }),
+      );
+
+      await handler.main(
+        { id: MAILBOX_ID, name: 'Renamed', address: 'invoices@acme.example' } as never,
+        undefined,
+        handlerMeta as never,
+      );
+
+      expect(updatedPayload()).toEqual({ id: MAILBOX_ID, name: 'Renamed' });
+    });
+
+    it('keeps the stored IMAP and SMTP secrets and resets them to CONFIGURED on an address change', async () => {
+      findByIdService.main.mockResolvedValue(
+        buildPersisted({
+          inboundProvider: 'IMAP',
+          inboundSecret: 'wrapped:iv:tag:cipher',
+          inboundStatus: 'VERIFIED',
+          outboundProvider: 'SMTP',
+          outboundSecret: 'wrapped:iv:tag:cipher2',
+          outboundStatus: 'VERIFIED',
+        }),
+      );
+
+      await handler.main(
+        { id: MAILBOX_ID, address: 'other@acme.example' } as never,
+        undefined,
+        handlerMeta as never,
+      );
+
+      expect(updatedPayload()).toEqual({
+        id: MAILBOX_ID,
+        address: 'other@acme.example',
+        inboundStatus: 'CONFIGURED',
+        outboundStatus: 'CONFIGURED',
+      });
+    });
+  });
 });
