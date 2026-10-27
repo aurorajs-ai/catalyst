@@ -13,6 +13,17 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
 
   return [
     {
+      accessorKey: 'rowId',
+      id: 'rowId',
+      size: 100,
+      label: () =>
+        translator?.translate('business-partner-portal.business-partner.RowId') ?? 'RowId',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorFn: (row) => row.tenant?.name ?? '',
       id: 'tenant.name',
       size: 440,
@@ -24,17 +35,6 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: relationCell<BusinessPartnerPortalBusinessPartner, 'tenant'>('tenant'),
-    },
-    {
-      accessorKey: 'rowId',
-      id: 'rowId',
-      size: 100,
-      label: () =>
-        translator?.translate('business-partner-portal.business-partner.RowId') ?? 'RowId',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
       accessorKey: 'externalId',
