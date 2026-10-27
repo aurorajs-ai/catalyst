@@ -24,6 +24,8 @@ export interface BusinessPartnerPortalDownloadedSupplierDocument {
  * read through the file-manager port on every call: no stored or signed address is involved, so
  * nothing in the result can expire. Both an unknown invoice and an invoice without a document
  * answer 404, because the lookup is by the document's `purchaseInvoiceHeaderId`.
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-004
  */
 @Injectable()
 export class BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHandler {

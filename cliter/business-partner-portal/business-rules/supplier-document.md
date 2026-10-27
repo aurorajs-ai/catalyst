@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-10-24
+last_updated: 2026-10-27
 keywords:
   - supplier document
   - documento de proveedor
@@ -271,7 +271,7 @@ que varios documentos sin factura conviven sin conflicto.
 | Estado     | `active`                                                                           |
 | Severidad  | `blocking`                                                                         |
 | Origen     | `openspec/changes/archive/2026-08-03-add-storage-account-private-files/proposal.md` |
-| Trigger en | business-partner-portal/supplier-document (upload-files admin y tenant; find-by-id) |
+| Trigger en | business-partner-portal/supplier-document (upload-files admin y tenant; find-by-id); purchase-invoice-header (download-supplier-document) |
 | Efecto en  | storage-account (escritura al store privado; firma por lectura vía puerto cross-BC) |
 
 ### Enunciado
@@ -283,6 +283,11 @@ expiración corta (10 minutos), a través del puerto cross-BC
 `STORAGE_ACCOUNT_SIGNED_URL`, y nunca se persiste: una firma guardada caducaría y
 las lecturas posteriores serían rechazadas. Si la firma falla, el error se propaga
 y el documento nunca sale con una URL sin firmar (fail-closed).
+
+La descarga REST del archivo a partir del id de la factura de compra no usa ninguna URL:
+lee los bytes del store privado en cada petición, a través del puerto
+`STORAGE_ACCOUNT_FILE_MANAGER`, y los devuelve en la respuesta. Así, ninguna URL guardada
+ni firmada sale del backend por esta vía.
 
 ### Casos exhaustivos
 
@@ -299,6 +304,8 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 | 9   | find-by-id tenant             | `visibility: 'private'` con `url`     | OK — devuelve `file.url` firmada con el mismo gate y TTL que el admin           |
 | 10  | detalle en frontend           | url root-relativa (provider local)    | Enlace de descarga con el ORIGEN de la API prefijado (evita resolver contra el origen de la SPA) |
 | 11  | detalle en frontend           | url absoluta (p. ej. Azure)           | Enlace de descarga con la url tal cual, sin tocar                               |
+| 12  | descarga por id de factura    | documento enlazado con `file`         | OK — devuelve los bytes leídos del store en ese momento, con su mimetype y nombre; la respuesta no lleva ninguna url |
+| 13  | descarga por id de factura    | factura inexistente, sin documento enlazado o documento sin `file` | `NotFoundException` — no se lee el store |
 
 ### Implementa
 
@@ -309,6 +316,7 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts:48` — lectura admin: firma antes de devolver
 - `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:47` — lectura tenant: firma el resultado antes de devolverlo (`NotFoundException` en `:39` sin firmar)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/download-supplier-document/business-partner-portal-download-supplier-document-purchase-invoice-header.handler.ts` — descarga por id de factura: busca el documento por `purchaseInvoiceHeaderId`, lee los bytes con `readFile` y no devuelve ninguna url; `NotFoundException` sin documento o sin `file`
 - `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — `fileUrl` computed: enlace de descarga; prefija el origen de la API solo si la url es root-relativa
 
 ### Tests
@@ -316,6 +324,8 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.spec.ts` — 4 casos: firma una url privada vía el puerto; pasa sin tocar un documento sin `file` (sin invocar el puerto); pasa sin tocar un `file` público (sin invocar el puerto); propaga el error de firma sin devolver url sin firmar.
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.spec.ts` — 4 casos: devuelve `file.url` firmada y nunca la referencia cruda; propaga el error de firma (fail-closed); no intenta firmar si el documento no tiene `file`; lanza `NotFoundException` sin firmar cuando el documento no existe.
 - `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts` — 3 casos: delega en el servicio estándar con el `constraint` recibido y devuelve `file.url` firmada; lanza `NotFoundException` sin firmar cuando el servicio no encuentra nada; propaga el error de firma (fail-closed).
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/download-supplier-document/business-partner-portal-download-supplier-document-purchase-invoice-header.handler.spec.ts` — 3 casos: lee el archivo privado en la petición y devuelve los bytes con su mimetype y nombre reales; lanza `NotFoundException` sin documento enlazado; lanza `NotFoundException` cuando el documento no tiene `file`.
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-download-supplier-document.e2e-spec.ts` — 6 casos e2e: 200 con los bytes y las cabeceras de seguridad; 403 sin el permiso propio; 401 sin token; 404 con factura inexistente; 404 con factura sin documento; 400 con un id que no es UUID.
 
 ### Reglas relacionadas
 
