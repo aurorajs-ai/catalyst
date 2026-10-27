@@ -4,7 +4,7 @@ title: 'Centralizar los buzones de correo en un catálogo N:1 de tools'
 status: In Progress
 assignee: []
 created_date: '2026-10-09 08:53'
-updated_date: '2026-10-27 08:20'
+updated_date: '2026-10-27 10:37'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -50,8 +50,7 @@ Files to touch:
 - [ ] #1 Un catálogo de buzones en tools guarda buzones de entrada (Microsoft 365, IMAP) y de salida (SMTP), con las credenciales cifradas
 - [ ] #2 La pantalla del catálogo prueba la conectividad de un buzón
 - [ ] #3 Un BC referencia un buzón por id (N:1) y no guarda la conexión
-- [ ] #4 Los buzones de las sociedades existentes pasan al catálogo con una migración de datos
-- [ ] #5 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
+- [ ] #4 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
 <!-- AC:END -->
 
 ## Definition of Done
@@ -61,3 +60,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-27 10:37
+---
+Criterio de aceptación #4 (migración de datos de buzones de las sociedades) retirado. Medida 2026-10-27: la base compartida tiene 10 sociedades y 0 con buzón configurado; el propietario confirma que ningún entorno tiene buzones configurados. El cambio solo borra las columnas de buzón de la sociedad y añade mailboxId. Diseño cerrado en /opsx:explore; cambio OpenSpec: add-tools-mailbox-catalog. Artefactos aprobados por el propietario en la Architectural Artifact Gate: módulo tools/mailbox, bridge @bridges/tools/mailbox/ y lado de salida en @aurora/modules/mailbox/.
+---
+<!-- COMMENTS:END -->
