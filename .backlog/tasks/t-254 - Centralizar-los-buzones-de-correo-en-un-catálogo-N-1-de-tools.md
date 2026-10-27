@@ -1,9 +1,10 @@
 ---
 id: T-254
 title: 'Centralizar los buzones de correo en un catálogo N:1 de tools'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-09 08:53'
+updated_date: '2026-10-27 08:20'
 labels:
   - 'tier:complex'
   - 'lane:frontier'

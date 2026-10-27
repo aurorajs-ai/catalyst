@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-26 18:12'
+updated_date: '2026-10-27 08:28'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -33,7 +33,7 @@ LISTAS — sin dependencias abiertas
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
-  T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
+  T-254 [In Progress] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-280 [In Progress] - Servir el PDF de una factura enviada a la app de BTP de ACME
