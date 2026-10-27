@@ -1373,7 +1373,7 @@ Las lecturas `tenant/paginate` y `tenant/find-by-id` de `supplier-document` devu
 
 ---
 
-## BR-BPP-SUPPLIER-DOCUMENT-022 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-004: los archivos de supplier-document se almacenan siempre como privados y solo se leen por dos métodos: una URL firmada acuñada por lectura (nunca persistida) o los bytes leídos en cada petición a través de una API autenticada.
+## BR-BPP-SUPPLIER-DOCUMENT-022 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-004: los archivos de supplier-document se almacenan siempre como privados y llegan al usuario por dos métodos: una URL firmada acuñada por lectura (nunca persistida) o los bytes leídos en cada petición a través de una API autenticada.
 
 | Campo      | Valor                                                                              |
 | ---------- | ---------------------------------------------------------------------------------- |
@@ -1387,7 +1387,10 @@ Las lecturas `tenant/paginate` y `tenant/find-by-id` de `supplier-document` devu
 
 Todo archivo de un `supplier-document` se almacena SIEMPRE como privado — política
 fija, sin toggle por archivo ni conmutador en runtime — y su `file.url` se persiste
-como la referencia canónica SIN firmar. El archivo solo se lee por dos métodos.
+como la referencia canónica SIN firmar. El archivo llega al usuario por dos métodos.
+Los procesos internos del backend (la extracción, el archivado y el reenvío del PDF por
+correo) también leen los bytes con `STORAGE_ACCOUNT_FILE_MANAGER`, pero no son lecturas del
+usuario y esta regla no los cubre.
 
 **Método 1 — URL firmada.** La URL firmada se acuña POR LECTURA, con
 expiración corta (10 minutos), a través del puerto cross-BC
@@ -1421,13 +1424,13 @@ firmada sale del backend por esta vía.
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:190` — subida admin: `uploadFiles([...], { visibility: 'private' })`
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:173` — subida tenant: misma política fija
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:203-205` — subida admin: `uploadFiles([...], { visibility: 'private' })`
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:176` — subida tenant: misma política fija
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:13` — `SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS = 10 * 60 * 1000` (TTL corto)
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:27` — gate: solo firma si `visibility === PRIVATE` **y** hay `url`; en otro caso devuelve el documento intacto
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts:48` — lectura admin: firma antes de devolver
-- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:47` — lectura tenant: firma el resultado antes de devolverlo (`NotFoundException` en `:39` sin firmar)
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:54-60` — lectura tenant: firma el resultado antes de devolverlo (`NotFoundException` en `:44-48` sin firmar)
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/download-supplier-document/business-partner-portal-download-supplier-document-purchase-invoice-header.handler.ts` — descarga por id de factura: busca el documento por `purchaseInvoiceHeaderId`, lee los bytes con `readFile` y no devuelve ninguna url; `NotFoundException` sin documento o sin `file`
 - `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — `fileUrl` computed: enlace de descarga; prefija el origen de la API solo si la url es root-relativa
 
