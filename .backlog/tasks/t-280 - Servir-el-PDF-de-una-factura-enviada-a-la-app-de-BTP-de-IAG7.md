@@ -1,10 +1,10 @@
 ---
 id: T-280
 title: Servir el PDF de una factura enviada a la app de BTP de IAG7
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 18:48'
-updated_date: '2026-10-27 09:01'
+updated_date: '2026-10-27 09:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -94,5 +94,10 @@ DoD #4: PR #548 a main (https://github.com/avvale/aurora-catalyst/pull/548).
 created: 2026-10-26 11:07
 ---
 Espera al arreglo J del generador (additionalApis solo REST): additionalApis[].excludedLayers y excludedOperations[].layers referencian una definición común de capas en aurora-2.0.json. Decidido con el dueño el 2026-10-26: el PDF se sirve con readFile (bytes en la respuesta), no con redirección a URL firmada. J va por SDD en su propia tarea; T-280 se retoma en task/T-280 cuando J esté en main.
+---
+
+created: 2026-10-27 09:31
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
