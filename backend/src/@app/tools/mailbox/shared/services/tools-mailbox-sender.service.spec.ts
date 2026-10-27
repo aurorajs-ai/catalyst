@@ -1,0 +1,330 @@
+// The sender builds one provider transport per mailbox from the PERSISTED outbound secret and
+// registers it in the platform mailer. Encryption runs for real; the mailer, the repository read
+// and the descriptor lookup are fakes.
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { ToolsFindMailboxByIdService } from '@app/tools/mailbox/application/find/tools-find-mailbox-by-id.service.js';
+import {
+  MAILBOX_READER_ERROR_CODE,
+  MailboxCatalogProviders,
+  MailboxReaderError,
+} from '@aurora/modules/mailbox/index.js';
+import { Crypt } from '@aurorajs.dev/core-back';
+import { MailerService } from '@nestjs-modules/mailer';
+import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+
+import { ToolsMailboxMailerDisabledException } from '../functions/index.js';
+import { ToolsMailboxSenderService } from './tools-mailbox-sender.service.js';
+
+const MAILBOX_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const TRANSPORTER = `tools-mailbox-${MAILBOX_ID}`;
+const SECRET = '{"host":"smtp.acme.example","password":"TOP-SECRET-PASSWORD"}';
+const MAIL = { to: 'ops@example.com', subject: 'Hello', text: 'Body', html: '<p>Body</p>' };
+
+describe('ToolsMailboxSenderService', () => {
+  let tmpKeysDir: string;
+  let previousPublicKeyPath: string | undefined;
+  let previousPrivateKeyPath: string | undefined;
+
+  beforeAll(() => {
+    previousPublicKeyPath = process.env.OAUTH_PUBLIC_KEY_PATH;
+    previousPrivateKeyPath = process.env.OAUTH_PRIVATE_KEY_PATH;
+
+    tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-mailbox-sender-keys-'));
+    const { publicKey, privateKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    });
+    writeFileSync(join(tmpKeysDir, 'oauth-public.key'), publicKey);
+    writeFileSync(join(tmpKeysDir, 'oauth-private.key'), privateKey);
+    process.env.OAUTH_PUBLIC_KEY_PATH = join(tmpKeysDir, 'oauth-public.key');
+    process.env.OAUTH_PRIVATE_KEY_PATH = join(tmpKeysDir, 'oauth-private.key');
+  });
+
+  afterAll(() => {
+    if (previousPublicKeyPath === undefined) delete process.env.OAUTH_PUBLIC_KEY_PATH;
+    else process.env.OAUTH_PUBLIC_KEY_PATH = previousPublicKeyPath;
+    if (previousPrivateKeyPath === undefined) delete process.env.OAUTH_PRIVATE_KEY_PATH;
+    else process.env.OAUTH_PRIVATE_KEY_PATH = previousPrivateKeyPath;
+    rmSync(tmpKeysDir, { recursive: true, force: true });
+  });
+
+  const findByIdService = { main: vi.fn() };
+  const mailer = { addTransporter: vi.fn(), removeTransporter: vi.fn(), sendMail: vi.fn() };
+  const createTransport = vi.fn();
+  const providers = { inboundDescriptor: vi.fn(), outboundDescriptor: vi.fn() };
+
+  const persisted = (overrides: Record<string, unknown> = {}) => ({
+    id: MAILBOX_ID,
+    address: 'invoices@acme.example',
+    outboundProvider: 'SMTP',
+    outboundSecret: Crypt.encryptWithAuroraPublicKey(SECRET),
+    ...overrides,
+  });
+
+  const build = async (withMailer = true): Promise<ToolsMailboxSenderService> => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        ToolsMailboxSenderService,
+        { provide: ToolsFindMailboxByIdService, useValue: findByIdService },
+        { provide: MailboxCatalogProviders, useValue: providers },
+        ...(withMailer ? [{ provide: MailerService, useValue: mailer }] : []),
+      ],
+    }).compile();
+
+    return moduleRef.get(ToolsMailboxSenderService);
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    findByIdService.main.mockResolvedValue(persisted());
+    createTransport.mockReturnValue({ transport: 'options' });
+    providers.outboundDescriptor.mockReturnValue({
+      parse: vi.fn(),
+      template: '{}',
+      createTransport,
+    });
+    mailer.sendMail.mockResolvedValue({});
+  });
+
+  it('always sends from the mailbox address, whatever the caller tries', async () => {
+    const sender = await build();
+
+    await sender.send(MAILBOX_ID, { ...MAIL, from: 'ceo@acme.example' } as never);
+
+    expect(mailer.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        transporterName: TRANSPORTER,
+        from: 'invoices@acme.example',
+        to: 'ops@example.com',
+        subject: 'Hello',
+        text: 'Body',
+        html: '<p>Body</p>',
+      }),
+    );
+  });
+
+  it('forwards recipients, bodies and attachments', async () => {
+    const sender = await build();
+    const attachments = [
+      { filename: 'a.pdf', content: Buffer.from('pdf'), contentType: 'application/pdf' },
+    ];
+
+    await sender.send(MAILBOX_ID, {
+      to: ['a@x.com', 'b@x.com'],
+      cc: 'c@x.com',
+      bcc: 'd@x.com',
+      replyTo: 'r@x.com',
+      subject: 'S',
+      html: '<p>h</p>',
+      attachments,
+    });
+
+    expect(mailer.sendMail).toHaveBeenCalledWith({
+      transporterName: TRANSPORTER,
+      from: 'invoices@acme.example',
+      to: ['a@x.com', 'b@x.com'],
+      cc: 'c@x.com',
+      bcc: 'd@x.com',
+      replyTo: 'r@x.com',
+      subject: 'S',
+      html: '<p>h</p>',
+      text: undefined,
+      attachments,
+    });
+  });
+
+  it('builds the transport from the decrypted secret once and reuses it', async () => {
+    const sender = await build();
+
+    await sender.send(MAILBOX_ID, MAIL);
+    await sender.send(MAILBOX_ID, MAIL);
+
+    expect(providers.outboundDescriptor).toHaveBeenCalledWith('SMTP');
+    expect(createTransport).toHaveBeenCalledTimes(1);
+    expect(createTransport).toHaveBeenCalledWith({
+      address: 'invoices@acme.example',
+      provider: 'SMTP',
+      secret: SECRET,
+    });
+    expect(mailer.addTransporter).toHaveBeenCalledTimes(1);
+    expect(mailer.addTransporter).toHaveBeenCalledWith(TRANSPORTER, { transport: 'options' });
+    expect(mailer.removeTransporter).not.toHaveBeenCalled();
+    expect(mailer.sendMail).toHaveBeenCalledTimes(2);
+  });
+
+  it('replaces the transport when the stored ciphertext changed', async () => {
+    const sender = await build();
+    await sender.send(MAILBOX_ID, MAIL);
+
+    findByIdService.main.mockResolvedValue(
+      persisted({ outboundSecret: Crypt.encryptWithAuroraPublicKey('{"host":"other"}') }),
+    );
+    await sender.send(MAILBOX_ID, MAIL);
+
+    expect(mailer.removeTransporter).toHaveBeenCalledWith(TRANSPORTER);
+    expect(mailer.addTransporter).toHaveBeenCalledTimes(2);
+  });
+
+  it('replaces the transport when only the provider changed', async () => {
+    const sender = await build();
+    const outboundSecret = Crypt.encryptWithAuroraPublicKey(SECRET);
+    findByIdService.main.mockResolvedValue(persisted({ outboundSecret }));
+    await sender.send(MAILBOX_ID, MAIL);
+
+    findByIdService.main.mockResolvedValue(
+      persisted({ outboundSecret, outboundProvider: 'GOOGLE' }),
+    );
+    await sender.send(MAILBOX_ID, MAIL);
+
+    expect(mailer.removeTransporter).toHaveBeenCalledWith(TRANSPORTER);
+    expect(providers.outboundDescriptor).toHaveBeenLastCalledWith('GOOGLE');
+    expect(mailer.addTransporter).toHaveBeenCalledTimes(2);
+  });
+
+  it('replaces the transport when only the mailbox address changed', async () => {
+    const sender = await build();
+    const outboundSecret = Crypt.encryptWithAuroraPublicKey(SECRET);
+    findByIdService.main.mockResolvedValue(persisted({ outboundSecret }));
+    await sender.send(MAILBOX_ID, MAIL);
+
+    findByIdService.main.mockResolvedValue(
+      persisted({ outboundSecret, address: 'new@acme.example' }),
+    );
+    await sender.send(MAILBOX_ID, MAIL);
+
+    expect(mailer.removeTransporter).toHaveBeenCalledWith(TRANSPORTER);
+    expect(createTransport).toHaveBeenLastCalledWith(
+      expect.objectContaining({ address: 'new@acme.example' }),
+    );
+    expect(mailer.addTransporter).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects an unknown mailbox without sending', async () => {
+    findByIdService.main.mockResolvedValue(null);
+    const sender = await build();
+
+    await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toMatchObject({
+      response: { translation: 'tools.error.mailboxNotFound' },
+    });
+    await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(mailer.sendMail).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['no provider', { outboundProvider: null }],
+    ['no secret', { outboundSecret: null }],
+  ])('rejects a mailbox with %s without sending', async (_label, overrides) => {
+    findByIdService.main.mockResolvedValue(persisted(overrides));
+    const sender = await build();
+
+    await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(mailer.addTransporter).not.toHaveBeenCalled();
+    expect(mailer.sendMail).not.toHaveBeenCalled();
+  });
+
+  it('fails visibly when the platform mailer is absent', async () => {
+    const sender = await build(false);
+
+    await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toBeInstanceOf(
+      ToolsMailboxMailerDisabledException,
+    );
+    await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toMatchObject({
+      response: { translation: 'tools.error.mailboxMailerDisabled' },
+    });
+  });
+
+  it('reports a secret that cannot be decrypted as invalid credentials without sending', async () => {
+    findByIdService.main.mockResolvedValue(persisted({ outboundSecret: 'not:a:valid:ciphertext' }));
+    const sender = await build();
+
+    await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toMatchObject({
+      code: MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
+    });
+
+    expect(mailer.addTransporter).not.toHaveBeenCalled();
+    expect(mailer.sendMail).not.toHaveBeenCalled();
+  });
+
+  it('lets a port error of the transport through unchanged', async () => {
+    const failure = new MailboxReaderError(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE, 'down');
+    mailer.sendMail.mockRejectedValue(failure);
+    const sender = await build();
+
+    await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toBe(failure);
+  });
+
+  it.each([
+    ['EAUTH', MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS],
+    ['ECONNECTION', MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE],
+  ])(
+    'turns a nodemailer %s failure into a port error that carries no provider text',
+    async (code, expected) => {
+      mailer.sendMail.mockRejectedValue(
+        Object.assign(new Error('535 5.7.8 TOP-SECRET-PASSWORD rejected'), { code }),
+      );
+      const sender = await build();
+
+      const failure = await sender.send(MAILBOX_ID, MAIL).catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(MailboxReaderError);
+      expect((failure as MailboxReaderError).code).toBe(expected);
+      expect((failure as MailboxReaderError).message).not.toContain('TOP-SECRET-PASSWORD');
+      expect((failure as MailboxReaderError).cause).toBeUndefined();
+    },
+  );
+
+  // The platform mailer installs its template compile plugin on every transporter: a mail without
+  // `html` is compiled as a template and fails. The real MailerService proves the send goes through.
+  describe('with the real platform mailer', () => {
+    const buildReal = async (): Promise<ToolsMailboxSenderService> => {
+      const realMailer = new MailerService(
+        {
+          transport: { jsonTransport: true },
+          template: {
+            dir: tmpdir(),
+            adapter: new MjmlAdapter('handlebars', { inlineCssEnabled: false }),
+          },
+        } as never,
+        undefined as never,
+      );
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          ToolsMailboxSenderService,
+          { provide: ToolsFindMailboxByIdService, useValue: findByIdService },
+          { provide: MailboxCatalogProviders, useValue: providers },
+          { provide: MailerService, useValue: realMailer },
+        ],
+      }).compile();
+
+      return moduleRef.get(ToolsMailboxSenderService);
+    };
+
+    beforeEach(() => {
+      createTransport.mockReturnValue({ jsonTransport: true });
+    });
+
+    it('sends a mail that carries an html body', async () => {
+      const sender = await buildReal();
+
+      await expect(sender.send(MAILBOX_ID, MAIL)).resolves.toBeUndefined();
+    });
+
+    it('fails when the html body is missing, which the port type forbids', async () => {
+      const sender = await buildReal();
+      const { html: _html, ...withoutHtml } = MAIL;
+
+      await expect(sender.send(MAILBOX_ID, withoutHtml as never)).rejects.toMatchObject({
+        code: MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
+      });
+    });
+  });
+});

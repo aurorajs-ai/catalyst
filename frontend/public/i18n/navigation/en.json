@@ -166,5 +166,6 @@
   "ExtractionFields": "Extraction dictionary",
   "ExtractionTemplateFields": "Extraction template",
   "LegalEntityExtractionFields": "Legal entity extraction fields",
-  "PartnerExtractionFields": "Partner extraction fields"
+  "PartnerExtractionFields": "Partner extraction fields",
+  "Mailboxes": "Mailboxes"
 }

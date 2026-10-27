@@ -1,0 +1,12 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/mailbox.aurora.yaml
+ */
+import { createMutation, findByIdQuery, updateByIdMutation } from './mailbox.graphql';
+
+export const MAILBOX_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+  mutationCreateObject: createMutation,
+  mutationUpdateObject: updateByIdMutation,
+} as const;

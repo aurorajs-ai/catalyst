@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:1fb68067b3c14965f68125c2f327e3ce7a4fa5cd",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:47488b419c3d57eff6e0c7774ad876110f494fdc",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/mailbox.columns.ts"
+    },
+    {
+      "integrity": "sha1:e4b450c8efb69254d71038a60e82dd94d1c050f5",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:4acad7ffb6ad6b3bfeecd1bc1f06db7a4ebb86b0",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.graphql.ts"
+    },
+    {
+      "integrity": "sha1:dd8321d68f410b6857ad55a0f6282f81c2f3cde9",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.list-config.ts"
+    },
+    {
+      "integrity": "sha1:2a35ab59b44fb00998e022b525fe572216a5ec04",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:f20b9a474cbd5965d73d814949b88b4c923b20a3",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:cbb100f917ec44c1b7ff03817f65a2fedeaa5452",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:c237bbde9245f973c5c9792073e6c6138d10588e",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.ts"
+    },
+    {
+      "integrity": "sha1:9fcfaf11397e73f353b7496032944e286905e298",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:57b1dcf0150534ecd6941d1e24f492685bd1de98",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-list.component.ts"
+    },
+    {
+      "integrity": "sha1:8533f07e78c368bb31a336365be1f56c3795de2c",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/index.ts"
+    },
+    {
+      "integrity": "sha1:a1e768c7c65ca57df5d116b7246615c51f647c62",
+      "path": "frontend/src/app/domains/admin/apps/tools/mailbox/index.ts"
+    },
+    {
+      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

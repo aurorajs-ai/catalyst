@@ -28,3 +28,5 @@ export * from './tools-custom-field-seeder.bridge.js';
 export * from './tools-custom-field-value-store.bridge.js';
 export * from './tools-key-value-config.bridge.js';
 export * from './tools-key-value-seeder.bridge.js';
+export * from './tools-mailbox-inbound.bridge.js';
+export * from './tools-mailbox-sender.bridge.js';
