@@ -34,7 +34,10 @@ const users = pgTable('users', {
 });
 
 const relationsConfig = defineRelations({ roles, users }, (r) => ({
-  users: { role: r.one.roles({ from: r.users.roleId, to: r.roles.id }) },
+  users: {
+    role: r.one.roles({ from: r.users.roleId, to: r.roles.id }),
+    roleMates: r.many.users({ from: r.users.roleId, to: r.users.roleId }),
+  },
   roles: { users: r.many.users() },
 }));
 
@@ -172,7 +175,6 @@ describe('DrizzleRepository — read paths', () => {
         relations: { role: true },
         order: [{ field: 'name', dir: 'asc' }],
         limit: 5,
-        offset: 10,
       };
       const result = await repo.get({ queryStatement });
 
@@ -182,13 +184,114 @@ describe('DrizzleRepository — read paths', () => {
       expect(config.with).toEqual({ role: true });
       expect(config.orderBy).toEqual({ name: 'asc' });
       expect(config.limit).toBe(5);
-      expect(config.offset).toBe(10);
 
       expect(mapper.mapModelsToAggregates).toHaveBeenCalledWith(
         [{ id: '1', name: 'Ana' }],
         undefined,
       );
       expect(result).toEqual([{ mapped: { id: '1', name: 'Ana' } }]);
+    });
+
+    describe('offset read with relations (T-162)', () => {
+      const queryStatement: QueryStatement = {
+        where: { name: { iLike: '%a%' } },
+        relations: { role: true, roleMates: true },
+        order: [{ field: 'name', dir: 'desc' }],
+        limit: 5,
+        offset: 10,
+      };
+
+      it('selects the page without relations, then loads the relations for the page rows only', async () => {
+        const { repo, db } = createRepo();
+        db.query.users.findMany
+          .mockResolvedValueOnce([
+            { id: '2', name: 'Bea', roleId: 'r2' },
+            { id: '1', name: 'Ana', roleId: 'r1' },
+          ])
+          .mockResolvedValueOnce([
+            { id: '1', role: { id: 'r1', name: 'Admin' }, roleMates: [{ id: '3' }] },
+            { id: '2', role: { id: 'r2', name: 'Guest' }, roleMates: [] },
+          ]);
+
+        const result = await repo.get({
+          queryStatement,
+          cQMetadata: { excludeMapModelToAggregate: true },
+        });
+
+        expect(db.query.users.findMany).toHaveBeenCalledTimes(2);
+        const pageConfig = db.query.users.findMany.mock.calls[0][0];
+        expect(pageConfig).toEqual({
+          where: { name: { ilike: '%a%' } },
+          orderBy: { name: 'desc' },
+          limit: 5,
+          offset: 10,
+        });
+        const relationConfig = db.query.users.findMany.mock.calls[1][0];
+        expect(relationConfig).toEqual({
+          where: { id: { in: ['2', '1'] } },
+          with: { role: true, roleMates: true },
+        });
+
+        // step-1 order wins over the order step 2 happens to return
+        expect(result).toEqual([
+          { id: '2', name: 'Bea', roleId: 'r2', role: { id: 'r2', name: 'Guest' }, roleMates: [] },
+          {
+            id: '1',
+            name: 'Ana',
+            roleId: 'r1',
+            role: { id: 'r1', name: 'Admin' },
+            roleMates: [{ id: '3' }],
+          },
+        ]);
+      });
+
+      it('returns a page row missing from the relation step with its parent columns only', async () => {
+        const { repo, db } = createRepo();
+        db.query.users.findMany
+          .mockResolvedValueOnce([
+            { id: '2', name: 'Bea', roleId: 'r2' },
+            { id: '1', name: 'Ana', roleId: 'r1' },
+          ])
+          .mockResolvedValueOnce([{ id: '1', role: { id: 'r1', name: 'Admin' }, roleMates: [] }]);
+
+        const result = await repo.get({
+          queryStatement,
+          cQMetadata: { excludeMapModelToAggregate: true },
+        });
+
+        expect(result).toEqual([
+          { id: '2', name: 'Bea', roleId: 'r2' },
+          { id: '1', name: 'Ana', roleId: 'r1', role: { id: 'r1', name: 'Admin' }, roleMates: [] },
+        ]);
+      });
+
+      it('keeps one query when the offset read requests no relation', async () => {
+        const { repo, db } = createRepo({ rows: [{ id: '1', name: 'Ana' }] });
+        const { relations: _relations, ...withoutRelations } = queryStatement;
+
+        await repo.get({
+          queryStatement: withoutRelations,
+          cQMetadata: { excludeMapModelToAggregate: true },
+        });
+
+        expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+        expect(db.query.users.findMany.mock.calls[0][0].offset).toBe(10);
+      });
+
+      it('keeps one query when the offset is zero', async () => {
+        const { repo, db } = createRepo({ rows: [{ id: '1', name: 'Ana' }] });
+
+        await repo.get({
+          queryStatement: { ...queryStatement, offset: 0 },
+          cQMetadata: { excludeMapModelToAggregate: true },
+        });
+
+        expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+        expect(db.query.users.findMany.mock.calls[0][0].with).toEqual({
+          role: true,
+          roleMates: true,
+        });
+      });
     });
 
     it('routes an order-by-relation-column query to the core builder fallback', async () => {
@@ -1337,9 +1440,9 @@ describe('masked-property query guard — wired through every hook (guard-masked
   it('max() ignores a `relations` block of the caller statement (single synthesized aggregate row)', async () => {
     const { repo } = createRepo({ builderResult: [{ value: '7' }] });
 
-    await expect(
-      repo.max('id', { queryStatement: { relations: { posts: true } } }),
-    ).resolves.toBe(7);
+    await expect(repo.max('id', { queryStatement: { relations: { posts: true } } })).resolves.toBe(
+      7,
+    );
   });
 
   it('max() on a masked column is allowed under an exemption naming it', async () => {
