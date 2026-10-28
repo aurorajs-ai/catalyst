@@ -399,6 +399,18 @@ export abstract class DrizzleRepositoryBase {
       return this.attachRelations(coercedRows, translation.with, connection);
     }
 
+    // RQB runs every `with` subquery for each row the OFFSET then discards: a 10-row page at offset
+    // 60 511 ran them 60 521 times (T-162). Select the page first, then shape only its rows.
+    if (
+      (translation.offset ?? 0) > 0 &&
+      translation.with &&
+      Object.keys(translation.with).length > 0
+    ) {
+      const { with: withClause, ...pageConfig } = this.toRqbFindConfig(translation);
+      const pageRows = await connection.query[this.queryKey].findMany(pageConfig);
+      return this.attachRelations(pageRows, withClause, connection);
+    }
+
     return connection.query[this.queryKey].findMany(this.toRqbFindConfig(translation));
   }
 
@@ -407,7 +419,8 @@ export abstract class DrizzleRepositoryBase {
    * rows the core builder fallback returns. The core builder never joins for
    * shaping (only for filter/order/group column resolution), so a query
    * routed there for `order-by-relation` would otherwise silently drop any
-   * `relations` block the caller also asked for. `aggregation` never reaches
+   * `relations` block the caller also asked for. The RQB path reuses it for
+   * offset reads, so relations are shaped for the page rows only. `aggregation` never reaches
    * here with relations: the DSL validator rejects the combination, since an
    * aggregated row has no row identity to shape onto. A second,
    * targeted RQB `findMany` scoped to the returned parent ids (`{ id: { in:
