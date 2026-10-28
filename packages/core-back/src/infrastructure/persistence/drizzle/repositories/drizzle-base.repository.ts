@@ -37,7 +37,6 @@ export interface DrizzleDatabaseLike {
     string,
     {
       findMany: (config?: LiteralObject) => Promise<LiteralObject[]>;
-      findFirst: (config?: LiteralObject) => Promise<LiteralObject | null | undefined>;
     }
   >;
   $count: (table: unknown, whereSql?: unknown) => Promise<number>;
@@ -384,47 +383,26 @@ export abstract class DrizzleRepositoryBase {
     const connection = this.getConnection(cQMetadata?.repositoryOptions);
     this.assertKnownRelationsInWith(translation.with);
 
-    if (this.needsCoreSelect(translation)) {
-      const rows = await (this.criteria.buildSelect(
-        connection as never,
-        this.table,
-        this.resolveRelationJoins(translation),
-        translation,
-        this.compileWhereSql(translation),
-      ) as unknown as Promise<LiteralObject[]>);
-      const coercedRows = translation.aggregation
-        ? this.coerceAggregationRows(rows, translation.aggregation)
-        : rows;
-      return this.attachRelations(coercedRows, translation.with, connection);
-    }
-
-    // RQB runs every `with` subquery for each row the OFFSET then discards: a 10-row page at offset
-    // 60 511 ran them 60 521 times (T-162). Select the page first, then shape only its rows.
-    if (
-      (translation.offset ?? 0) > 0 &&
-      translation.with &&
-      Object.keys(translation.with).length > 0
-    ) {
-      const { with: withClause, ...pageConfig } = this.toRqbFindConfig(translation);
-      const pageRows = await connection.query[this.queryKey].findMany(pageConfig);
-      return this.attachRelations(pageRows, withClause, connection);
-    }
-
-    return connection.query[this.queryKey].findMany(this.toRqbFindConfig(translation));
+    const rows = await (this.criteria.buildSelect(
+      connection as never,
+      this.table,
+      this.resolveRelationJoins(translation),
+      translation,
+      this.compileWhereSql(translation),
+    ) as unknown as Promise<LiteralObject[]>);
+    const coercedRows = translation.aggregation
+      ? this.coerceAggregationRows(rows, translation.aggregation)
+      : rows;
+    return this.attachRelations(coercedRows, translation.with, connection);
   }
 
   /**
-   * Shapes the requested relations (`translation.with`) onto the FLAT parent
-   * rows the core builder fallback returns. The core builder never joins for
-   * shaping (only for filter/order/group column resolution), so a query
-   * routed there for `order-by-relation` would otherwise silently drop any
-   * `relations` block the caller also asked for. The RQB path reuses it for
-   * offset reads, so relations are shaped for the page rows only. `aggregation` never reaches
-   * here with relations: the DSL validator rejects the combination, since an
-   * aggregated row has no row identity to shape onto. A second,
-   * targeted RQB `findMany` scoped to the returned parent ids (`{ id: { in:
-   * [...] } }`) reuses the SAME `with` shape the RQB-only path would have
-   * used, keeping both engines' row shape and relation semantics identical.
+   * Step 2 of a read: shapes the requested relations (`translation.with`) onto the FLAT parent rows
+   * step 1 returned. A second, targeted RQB `findMany` keyed on the primary keys of those rows
+   * only, so relations are never resolved for rows an offset or a limit discarded. The rows keep
+   * the order step 1 returned: the loaded rows are matched back by key and RQB's own order is
+   * ignored. `aggregation` never reaches here with relations: the DSL validator rejects the
+   * combination, since an aggregated row has no row identity to shape onto.
    */
   private async attachRelations(
     rows: LiteralObject[],
@@ -446,17 +424,8 @@ export abstract class DrizzleRepositoryBase {
     );
     if (completeRows.length === 0) return rows;
 
-    const where =
-      primaryKeyFields.length === 1
-        ? { [primaryKeyFields[0]]: { in: completeRows.map((row) => row[primaryKeyFields[0]]) } }
-        : {
-            OR: completeRows.map((row) =>
-              Object.fromEntries(primaryKeyFields.map((field) => [field, { eq: row[field] }])),
-            ),
-          };
-
     const relatedRows = await connection.query[this.queryKey].findMany({
-      where,
+      where: this.buildKeysFilter(primaryKeyFields, completeRows),
       with: withClause,
     });
 
@@ -475,6 +444,43 @@ export abstract class DrizzleRepositoryBase {
       }
       return attached;
     });
+  }
+
+  /**
+   * Step-2 filter selecting `rows` by primary key through ONE bind parameter per key column, so a
+   * read without `limit` never nears the 65 535 parameters a Postgres Bind message carries (an
+   * `IN` list binds one per row). A single-column key compiles to `pk = any($1)`, a composite key
+   * to `(a, b) in (select * from unnest($1::t1[], $2::t2[]))`, where `unnest` has no comparison to
+   * infer the array types from. Every value is bound; identifiers and column types come from the
+   * table metadata only.
+   */
+  private buildKeysFilter(primaryKeyFields: string[], rows: LiteralObject[]): LiteralObject {
+    const columns = getColumns(this.table as never) as Record<string, { getSQLType: () => string }>;
+    const keysOf = (field: string): unknown[] => rows.map((row) => row[field]);
+
+    if (primaryKeyFields.length === 1) {
+      const [field] = primaryKeyFields;
+      return {
+        RAW: (table: Record<string, unknown>) =>
+          sql`${table[field]} = any(${sql.param(keysOf(field))})`,
+      };
+    }
+
+    return {
+      RAW: (table: Record<string, unknown>) => {
+        const keyColumns = sql.join(
+          primaryKeyFields.map((field) => sql`${table[field]}`),
+          sql`, `,
+        );
+        const keyArrays = sql.join(
+          primaryKeyFields.map(
+            (field) => sql`${sql.param(keysOf(field))}::${sql.raw(columns[field].getSQLType())}[]`,
+          ),
+          sql`, `,
+        );
+        return sql`(${keyColumns}) in (select * from unnest(${keyArrays}))`;
+      },
+    };
   }
 
   /**
@@ -513,23 +519,17 @@ export abstract class DrizzleRepositoryBase {
     const connection = this.getConnection(cQMetadata?.repositoryOptions);
     this.assertKnownRelationsInWith(translation.with);
 
-    if (this.needsCoreSelect(translation)) {
-      // Same core select path as `executeFindMany`, narrowed to limit-1 semantics.
-      const rows = await (this.criteria.buildSelect(
-        connection as never,
-        this.table,
-        this.resolveRelationJoins(translation),
-        { ...translation, limit: 1 },
-        this.compileWhereSql(translation),
-      ) as unknown as Promise<LiteralObject[]>);
-      const coercedRows = translation.aggregation
-        ? this.coerceAggregationRows(rows, translation.aggregation)
-        : rows;
-      const [row] = await this.attachRelations(coercedRows, translation.with, connection);
-      return row ?? null;
-    }
-
-    const row = await connection.query[this.queryKey].findFirst(this.toRqbFindConfig(translation));
+    const rows = await (this.criteria.buildSelect(
+      connection as never,
+      this.table,
+      this.resolveRelationJoins(translation),
+      { ...translation, limit: 1 },
+      this.compileWhereSql(translation),
+    ) as unknown as Promise<LiteralObject[]>);
+    const coercedRows = translation.aggregation
+      ? this.coerceAggregationRows(rows, translation.aggregation)
+      : rows;
+    const [row] = await this.attachRelations(coercedRows, translation.with, connection);
     return row ?? null;
   }
 
@@ -965,31 +965,5 @@ export abstract class DrizzleRepositoryBase {
     }
 
     return error;
-  }
-
-  /**
-   * A read goes through the core select builder when it aggregates or orders by a relation; every
-   * other read still runs through RQB until the two-step read (tasks group 3) makes the core
-   * builder the only step 1.
-   */
-  private needsCoreSelect(translation: DrizzleQueryTranslation): boolean {
-    return (
-      translation.aggregation !== undefined ||
-      (translation.orderPlans ?? []).some((plan) => plan.kind !== 'plain')
-    );
-  }
-
-  private toRqbFindConfig(translation: DrizzleQueryTranslation): LiteralObject {
-    const config: LiteralObject = {};
-    if (translation.where !== undefined) config.where = translation.where;
-    if (translation.with !== undefined) config.with = translation.with;
-    if (translation.orderPlans !== undefined) {
-      config.orderBy = Object.fromEntries(
-        translation.orderPlans.map((plan) => [plan.columnName, plan.clause.dir]),
-      );
-    }
-    if (translation.limit !== undefined) config.limit = translation.limit;
-    if (translation.offset !== undefined) config.offset = translation.offset;
-    return config;
   }
 }

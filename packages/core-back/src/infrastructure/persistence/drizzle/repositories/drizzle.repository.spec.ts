@@ -7,7 +7,7 @@ import {
 import { defineRelations } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { PgDialect, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import type { Mock } from 'vitest';
 import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
 import { unsafeAllowMaskedPropertyQuery } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
@@ -76,6 +76,11 @@ function collectColumnNames(sqlWrapper: unknown): string[] {
   return [...names];
 }
 
+/** Compiles a `where` SQL a read handed to the core builder, as Postgres would receive it. */
+function compileSql(sqlWrapper: unknown): { sql: string; params: unknown[] } {
+  return new PgDialect().sqlToQuery(sqlWrapper as never);
+}
+
 interface MockModel {
   id: string;
   name: string;
@@ -84,8 +89,7 @@ interface MockModel {
 class TestRepository extends DrizzleRepository<MockModel, any> {}
 
 /** Chainable, thenable core-builder mock: records calls, resolves `result` when awaited. */
-function createThenableBuilder(result: unknown) {
-  const calls: Record<string, unknown[][]> = {};
+function createThenableBuilder(result: unknown, calls: Record<string, unknown[][]> = {}) {
   const record = (name: string, args: unknown[]) => {
     (calls[name] ??= []).push(args);
     return builder;
@@ -111,21 +115,28 @@ function createThenableBuilder(result: unknown) {
 }
 
 function createMockDb({
-  rows = [] as unknown[],
-  row = null as unknown,
+  rows = undefined as unknown[] | undefined,
+  row = undefined as unknown,
+  readRows = undefined as unknown[] | undefined,
   countResult = 0,
   builderResult = [] as unknown,
 } = {}) {
   const { builder, calls: builderCalls } = createThenableBuilder(builderResult);
+  // Step 1 of a read (`select` -> core builder) resolves `readRows`; writes (`insert`/`update`/
+  // `delete`) resolve `builderResult`. Both record on the same `builderCalls`. Without `readRows`, a
+  // read resolves the rows a test names through `row`/`rows`, else `builderResult` (aggregation).
+  const readResult =
+    readRows ?? (rows?.length ? rows : row ? [row] : row === null || rows ? [] : builderResult);
+  const { builder: readBuilder } = createThenableBuilder(readResult, builderCalls);
   const db = {
     query: {
       users: {
-        findMany: vi.fn().mockResolvedValue(rows),
-        findFirst: vi.fn().mockResolvedValue(row),
+        findMany: vi.fn().mockResolvedValue(rows ?? []),
+        findFirst: vi.fn().mockResolvedValue(row ?? null),
       },
     },
     $count: vi.fn().mockResolvedValue(countResult),
-    select: builder.select,
+    select: readBuilder.select,
     insert: vi.fn().mockReturnValue(builder),
     update: vi.fn().mockReturnValue(builder),
     delete: vi.fn().mockReturnValue(builder),
@@ -167,8 +178,11 @@ describe('DrizzleRepository — read paths', () => {
   });
 
   describe('get', () => {
-    it('executes the translated DSL via RQB findMany and maps rows to aggregates', async () => {
-      const { repo, db, mapper } = createRepo({ rows: [{ id: '1', name: 'Ana' }] });
+    it('selects with the core builder, shapes the relations in a second step and maps rows to aggregates', async () => {
+      const { repo, db, mapper, builderCalls } = createRepo({
+        readRows: [{ id: '1', name: 'Ana' }],
+        rows: [{ id: '1', role: { id: 'r1' } }],
+      });
 
       const queryStatement: QueryStatement = {
         where: { name: { iLike: '%a%' } },
@@ -178,18 +192,18 @@ describe('DrizzleRepository — read paths', () => {
       };
       const result = await repo.get({ queryStatement });
 
-      expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
-      const config = db.query.users.findMany.mock.calls[0][0];
-      expect(config.where).toEqual({ name: { ilike: '%a%' } });
-      expect(config.with).toEqual({ role: true });
-      expect(config.orderBy).toEqual({ name: 'asc' });
-      expect(config.limit).toBe(5);
+      const whereSql = compileSql(builderCalls.where[0][0]);
+      expect(whereSql.sql).toContain('ilike');
+      expect(whereSql.params).toEqual(['%a%']);
+      expect(builderCalls.orderBy).toHaveLength(1);
+      expect(builderCalls.limit).toEqual([[5]]);
 
-      expect(mapper.mapModelsToAggregates).toHaveBeenCalledWith(
-        [{ id: '1', name: 'Ana' }],
-        undefined,
-      );
-      expect(result).toEqual([{ mapped: { id: '1', name: 'Ana' } }]);
+      expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+      expect(db.query.users.findMany.mock.calls[0][0].with).toEqual({ role: true });
+
+      const attachedRow = { id: '1', name: 'Ana', role: { id: 'r1' } };
+      expect(mapper.mapModelsToAggregates).toHaveBeenCalledWith([attachedRow], undefined);
+      expect(result).toEqual([{ mapped: attachedRow }]);
     });
 
     describe('offset read with relations (T-162)', () => {
@@ -201,36 +215,30 @@ describe('DrizzleRepository — read paths', () => {
         offset: 10,
       };
 
-      it('selects the page without relations, then loads the relations for the page rows only', async () => {
-        const { repo, db } = createRepo();
-        db.query.users.findMany
-          .mockResolvedValueOnce([
+      it('selects the page first, then loads the relations for the page rows only', async () => {
+        const { repo, db, builderCalls } = createRepo({
+          readRows: [
             { id: '2', name: 'Bea', roleId: 'r2' },
             { id: '1', name: 'Ana', roleId: 'r1' },
-          ])
-          .mockResolvedValueOnce([
-            { id: '1', role: { id: 'r1', name: 'Admin' }, roleMates: [{ id: '3' }] },
-            { id: '2', role: { id: 'r2', name: 'Guest' }, roleMates: [] },
-          ]);
+          ],
+        });
+        db.query.users.findMany.mockResolvedValueOnce([
+          { id: '1', role: { id: 'r1', name: 'Admin' }, roleMates: [{ id: '3' }] },
+          { id: '2', role: { id: 'r2', name: 'Guest' }, roleMates: [] },
+        ]);
 
         const result = await repo.get({
           queryStatement,
           cQMetadata: { excludeMapModelToAggregate: true },
         });
 
-        expect(db.query.users.findMany).toHaveBeenCalledTimes(2);
-        const pageConfig = db.query.users.findMany.mock.calls[0][0];
-        expect(pageConfig).toEqual({
-          where: { name: { ilike: '%a%' } },
-          orderBy: { name: 'desc' },
-          limit: 5,
-          offset: 10,
-        });
-        const relationConfig = db.query.users.findMany.mock.calls[1][0];
-        expect(relationConfig).toEqual({
-          where: { id: { in: ['2', '1'] } },
-          with: { role: true, roleMates: true },
-        });
+        expect(builderCalls.limit).toEqual([[5]]);
+        expect(builderCalls.offset).toEqual([[10]]);
+        expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+        const relationConfig = db.query.users.findMany.mock.calls[0][0];
+        expect(Object.keys(relationConfig.where)).toEqual(['RAW']);
+        expect(relationConfig.with).toEqual({ role: true, roleMates: true });
+        expect(compileSql(relationConfig.where.RAW(users, {})).params).toEqual([['2', '1']]);
 
         // step-1 order wins over the order step 2 happens to return
         expect(result).toEqual([
@@ -246,13 +254,15 @@ describe('DrizzleRepository — read paths', () => {
       });
 
       it('returns a page row missing from the relation step with its parent columns only', async () => {
-        const { repo, db } = createRepo();
-        db.query.users.findMany
-          .mockResolvedValueOnce([
+        const { repo, db } = createRepo({
+          readRows: [
             { id: '2', name: 'Bea', roleId: 'r2' },
             { id: '1', name: 'Ana', roleId: 'r1' },
-          ])
-          .mockResolvedValueOnce([{ id: '1', role: { id: 'r1', name: 'Admin' }, roleMates: [] }]);
+          ],
+        });
+        db.query.users.findMany.mockResolvedValueOnce([
+          { id: '1', role: { id: 'r1', name: 'Admin' }, roleMates: [] },
+        ]);
 
         const result = await repo.get({
           queryStatement,
@@ -265,8 +275,8 @@ describe('DrizzleRepository — read paths', () => {
         ]);
       });
 
-      it('keeps one query when the offset read requests no relation', async () => {
-        const { repo, db } = createRepo({ rows: [{ id: '1', name: 'Ana' }] });
+      it('sends one statement when the offset read requests no relation', async () => {
+        const { repo, db, builderCalls } = createRepo({ readRows: [{ id: '1', name: 'Ana' }] });
         const { relations: _relations, ...withoutRelations } = queryStatement;
 
         await repo.get({
@@ -274,18 +284,19 @@ describe('DrizzleRepository — read paths', () => {
           cQMetadata: { excludeMapModelToAggregate: true },
         });
 
-        expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
-        expect(db.query.users.findMany.mock.calls[0][0].offset).toBe(10);
+        expect(db.query.users.findMany).not.toHaveBeenCalled();
+        expect(builderCalls.offset).toEqual([[10]]);
       });
 
-      it('keeps one query when the offset is zero', async () => {
-        const { repo, db } = createRepo({ rows: [{ id: '1', name: 'Ana' }] });
+      it('runs the same two steps when the offset is zero', async () => {
+        const { repo, db, builderCalls } = createRepo({ readRows: [{ id: '1', name: 'Ana' }] });
 
         await repo.get({
           queryStatement: { ...queryStatement, offset: 0 },
           cQMetadata: { excludeMapModelToAggregate: true },
         });
 
+        expect(builderCalls.offset).toEqual([[0]]);
         expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
         expect(db.query.users.findMany.mock.calls[0][0].with).toEqual({
           role: true,
@@ -311,7 +322,7 @@ describe('DrizzleRepository — read paths', () => {
 
     it('attaches requested relations to the flat core-builder rows via a second RQB query keyed by id', async () => {
       const { repo, db } = createRepo({
-        builderResult: [{ id: '1', name: 'Ana', roleId: 'r1' }],
+        readRows: [{ id: '1', name: 'Ana', roleId: 'r1' }],
       });
       db.query.users.findMany.mockResolvedValue([{ id: '1', role: { id: 'r1', name: 'Admin' } }]);
 
@@ -329,7 +340,10 @@ describe('DrizzleRepository — read paths', () => {
       // translated `with` — `translation.with` must not be silently dropped.
       expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
       const config = db.query.users.findMany.mock.calls[0][0];
-      expect(config.where).toEqual({ id: { in: ['1'] } });
+      expect(compileSql(config.where.RAW(users, {}))).toEqual({
+        sql: '"users"."id" = any($1)',
+        params: [['1']],
+      });
       expect(config.with).toEqual({ role: true });
 
       // the merged row keeps the FLAT parent shape (same as the RQB path)
@@ -362,14 +376,17 @@ describe('DrizzleRepository — read paths', () => {
   });
 
   describe('find', () => {
-    it('executes findFirst and maps the row', async () => {
-      const { repo, db, mapper } = createRepo({ row: { id: '1', name: 'Ana' } });
+    it('selects one row with the core builder and maps it', async () => {
+      const { repo, db, mapper, builderCalls } = createRepo({ row: { id: '1', name: 'Ana' } });
 
       const result = await repo.find({ queryStatement: { where: { name: { eq: 'Ana' } } } });
 
-      expect(db.query.users.findFirst).toHaveBeenCalledTimes(1);
-      const config = db.query.users.findFirst.mock.calls[0][0];
-      expect(config.where).toEqual({ name: { eq: 'Ana' } });
+      expect(db.query.users.findFirst).not.toHaveBeenCalled();
+      expect(builderCalls.limit).toEqual([[1]]);
+      expect(compileSql(builderCalls.where[0][0])).toEqual({
+        sql: '"users"."name" = $1',
+        params: ['Ana'],
+      });
       expect(mapper.mapModelToAggregate).toHaveBeenCalledWith({ id: '1', name: 'Ana' }, undefined);
       expect(result).toEqual({ mapped: { id: '1', name: 'Ana' } });
     });
@@ -381,36 +398,42 @@ describe('DrizzleRepository — read paths', () => {
   });
 
   describe('findById', () => {
-    it('builds an eq filter on id and executes findFirst', async () => {
-      const { repo, db } = createRepo({ row: { id: UUID_A } });
+    it('builds an eq filter on id and selects one row', async () => {
+      const { repo, builderCalls } = createRepo({ row: { id: UUID_A } });
 
       await repo.findById(UUID_A, { cQMetadata: { excludeMapModelToAggregate: true } });
 
-      const config = db.query.users.findFirst.mock.calls[0][0];
-      expect(config.where).toEqual({ id: { eq: UUID_A } });
+      expect(compileSql(builderCalls.where[0][0])).toEqual({
+        sql: '"users"."id" = $1',
+        params: [UUID_A],
+      });
+      expect(builderCalls.limit).toEqual([[1]]);
     });
 
     it('accepts a UuidValueObject-like id and uses its value', async () => {
-      const { repo, db } = createRepo({ row: { id: UUID_A } });
+      const { repo, builderCalls } = createRepo({ row: { id: UUID_A } });
 
       await repo.findById({ value: UUID_A } as any, {
         cQMetadata: { excludeMapModelToAggregate: true },
       });
 
-      const config = db.query.users.findFirst.mock.calls[0][0];
-      expect(config.where).toEqual({ id: { eq: UUID_A } });
+      expect(compileSql(builderCalls.where[0][0]).params).toEqual([UUID_A]);
     });
 
     it('uses findArguments as eq filters when id is undefined (composite keys)', async () => {
-      const { repo, db } = createRepo({ row: { id: UUID_A } });
+      const { repo, builderCalls } = createRepo({ row: { id: UUID_A } });
+      const langBook = pgTable('lang_book', { langId: uuid('lang_id'), bookId: uuid('book_id') });
+      Object.assign(repo, { table: langBook });
 
       await repo.findById(undefined, {
         findArguments: { langId: 'l1', bookId: 'b1' },
         cQMetadata: { excludeMapModelToAggregate: true },
       });
 
-      const config = db.query.users.findFirst.mock.calls[0][0];
-      expect(config.where).toEqual({ langId: { eq: 'l1' }, bookId: { eq: 'b1' } });
+      expect(compileSql(builderCalls.where[0][0])).toEqual({
+        sql: '(("lang_book"."lang_id" = $1) and ("lang_book"."book_id" = $2))',
+        params: ['l1', 'b1'],
+      });
     });
   });
 
@@ -491,7 +514,7 @@ describe('DrizzleRepository — paginate', () => {
   });
 
   it('computes total from the constraint-only scope and count from the merged query+constraint scope', async () => {
-    const { repo, db, mapper } = createRepo({ rows: [{ id: '1' }, { id: '2' }] });
+    const { repo, db, mapper, builderCalls } = createRepo({ rows: [{ id: '1' }, { id: '2' }] });
     // DIFFERENT values per call, keyed on call order (total is requested
     // first, count second — see `DrizzleRepository.paginate`), so a
     // regression that swaps/conflates the two scopes cannot hide behind two
@@ -504,7 +527,7 @@ describe('DrizzleRepository — paginate', () => {
     });
 
     expect(db.$count).toHaveBeenCalledTimes(2);
-    expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+    expect(builderCalls.select).toHaveLength(1);
     expect(mapper.mapModelsToAggregates).toHaveBeenCalledTimes(1);
     expect(result.total).toBe(5);
     expect(result.count).toBe(2);
@@ -522,6 +545,7 @@ describe('DrizzleRepository — paginate', () => {
 
   it('counts DISTINCT parent rows via $count on the parent table even when a to-many relation is loaded', async () => {
     const { repo, db } = createRepo({
+      readRows: [{ id: '1' }],
       rows: [{ id: '1', users: [{ id: 'u1' }, { id: 'u2' }] }],
       countResult: 1,
     });
@@ -628,8 +652,11 @@ describe('DrizzleRepository — transaction threading', () => {
 
   it('read methods run on the tx handle passed via repositoryOptions.transaction', async () => {
     const { repo, db } = createRepo();
+    const baseSelect = vi.spyOn(db, 'select');
+    const { builder: txBuilder } = createThenableBuilder([]);
     const tx = {
-      query: { users: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn() } },
+      query: { users: { findMany: vi.fn().mockResolvedValue([]) } },
+      select: vi.fn(txBuilder.select),
       $count: vi.fn().mockResolvedValue(0),
     };
 
@@ -640,8 +667,8 @@ describe('DrizzleRepository — transaction threading', () => {
       },
     });
 
-    expect(tx.query.users.findMany).toHaveBeenCalledTimes(1);
-    expect(db.query.users.findMany).not.toHaveBeenCalled();
+    expect(tx.select).toHaveBeenCalledTimes(1);
+    expect(baseSelect).not.toHaveBeenCalled();
   });
 
   it('write methods run on the tx handle passed via the write options', async () => {
@@ -662,10 +689,11 @@ describe('DrizzleRepository — transaction threading', () => {
 
   it('methods run on the base connection when no transaction is supplied', async () => {
     const { repo, db } = createRepo();
+    const baseSelect = vi.spyOn(db, 'select');
 
     await repo.get({ cQMetadata: { excludeMapModelToAggregate: true } });
 
-    expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
+    expect(baseSelect).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -694,9 +722,12 @@ describe('DrizzleRepository — write paths', () => {
 
       await repo.create(aggregate);
 
-      // duplicate check went through findFirst with an eq filter on id
-      const finderConfig = db.query.users.findFirst.mock.calls[0][0];
-      expect(finderConfig.where).toEqual({ id: { eq: UUID_A } });
+      // duplicate check went through the core select with an eq filter on id
+      expect(db.query.users.findFirst).not.toHaveBeenCalled();
+      expect(compileSql(builderCalls.where[0][0])).toEqual({
+        sql: '"users"."id" = $1',
+        params: [UUID_A],
+      });
 
       expect(db.insert).toHaveBeenCalledWith(users);
       expect(builderCalls.values[0]).toEqual([{ id: UUID_A, name: 'Ana' }]);
@@ -841,8 +872,9 @@ describe('DrizzleRepository — write paths', () => {
       const [payload] = builderCalls.set[0] as [Record<string, unknown>];
       expect(payload).toEqual({ id: UUID_A, name: 'New' });
       expect(payload).not.toHaveProperty('notSet');
-      expect(builderCalls.where).toHaveLength(1);
-      expect(builderCalls.where[0][0]).toBeDefined();
+      // the pre-read select, then the update
+      expect(builderCalls.where).toHaveLength(2);
+      expect(builderCalls.where[1][0]).toBeDefined();
       expect(builderCalls.returning).toHaveLength(1);
     });
 
@@ -1574,6 +1606,10 @@ describe('masked-property query guard — wired through every hook (guard-masked
 
   it('an exemption naming the property lets the read through', async () => {
     const { repo } = createRepo({ row: { id: UUID_A, secretField: 'raw' } });
+    // The exempted property has to be a real column: the where compiles before the select runs.
+    Object.assign(repo, {
+      table: pgTable('users', { id: uuid('id'), secretField: text('secret_field') }),
+    });
     const exemption = unsafeAllowMaskedPropertyQuery({
       aggregate: 'User',
       properties: ['secretField'],

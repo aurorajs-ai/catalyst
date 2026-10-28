@@ -498,7 +498,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     node: RelationNode,
     requestTimezone?: string,
   ): Exclude<DrizzleRqbWith[string], true> {
-    // Emit only defined keys (same convention as `toRqbFindConfig`) — an
+    // Emit only defined keys — an
     // `undefined` `where`/`orderBy`/`with` still travels as an own key
     // otherwise, which changes the RQB v2 config shape unnecessarily.
     const translated: Exclude<DrizzleRqbWith[string], true> = {};
