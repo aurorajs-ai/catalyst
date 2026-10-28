@@ -37,3 +37,15 @@ The engine SHALL make an `ICriteria` to Drizzle-criteria binding available (mirr
 
 - **WHEN** F1 lands
 - **THEN** the consumer's active `ICriteria` binding still resolves to `SequelizeCriteria`, and the Drizzle criteria binding exists as the documented swap point for F2+
+
+### Requirement: Pool connections run with JIT disabled
+
+The pool that `DrizzleConfigModule` builds SHALL open every connection with PostgreSQL JIT
+compilation disabled. Transactional list and detail queries do tens of milliseconds of real work, and
+JIT compilation added 575 to 861 ms to each of them at 60 000 rows. Analytic queries that benefit
+from JIT SHALL use a pool of their own, as the report engine does.
+
+#### Scenario: Every pool connection disables JIT
+
+- **WHEN** the module builds the pool from `ConfigService`
+- **THEN** each connection of that pool starts with the PostgreSQL setting `jit=off`
