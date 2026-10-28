@@ -1,5 +1,5 @@
 {
-  "jsPlugins": ["eslint-plugin-boundaries"],
+  "jsPlugins": ["eslint-plugin-boundaries", "eslint-plugin-sonarjs"],
   "settings": {
     "import/resolver": {
       "typescript": {
@@ -183,6 +183,11 @@
     // `no-useless-default-assignment` needs `strictNullChecks`, which is off in tsconfig.json;
     // turning it on is out of scope for this change (measurements.md, 1.6).
     "typescript/no-useless-default-assignment": "off",
+    // Complexity is a signal to read the function, not a number to lower: `warn`, never `error`,
+    // so nobody splits a readable function just to pass the lint. Cyclomatic = minimum test cases;
+    // cognitive (penalises nesting, not flat branches) = how hard it is to read.
+    "eslint/complexity": ["warn", { "max": 10 }],
+    "sonarjs/cognitive-complexity": ["warn", 15],
     // `ignoreRestSiblings` matches the destructure-to-omit idiom used throughout this codebase
     // (`const { unwanted, ...rest } = x; return rest;`) — already the convention core-back's own
     // former ESLint config declared for the same pattern.
