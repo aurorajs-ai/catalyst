@@ -1,10 +1,10 @@
 ---
 id: T-161
 title: 'Validar pronto el volumen: colas, listado y archivado'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-28 10:32'
+updated_date: '2026-10-28 10:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -88,3 +88,12 @@ Aceptado por el responsable (2026-10-28). Con el volumen mensual todo responde p
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #554
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-28 10:44
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
