@@ -376,6 +376,12 @@ hold that permission in its `dPermissions.all`. `AuthorizationPermissionsGuard` 
 (HTTP 403; over GraphQL the response is 200 with `extensions.code: 'FORBIDDEN'` and
 `extensions.originalError.statusCode: 403`). See `catalyst-nestjs-primitives` for the convention.
 
+## Load measurements
+
+Volume and throughput measurements (p50/p95, queue drain time) live in `backend/test/load/`, run
+with `pnpm test:load` against a throwaway database and Redis, never in CI. They are not behaviour
+tests. Read `backend/test/load/README.md` before adding or running one.
+
 ## Anti-patterns
 
 1. **`handler.execute(...)`.** → Catalyst handlers have `main()`, not `execute()`.
