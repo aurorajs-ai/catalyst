@@ -1,9 +1,10 @@
 ---
 id: T-325
 title: Manual de usuario dentro de la aplicación y su mecanismo de redacción (fase 1)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-28T21:50:00Z'
+updated_date: '2026-10-28T21:51:00Z'
 labels:
   - tier:complex
   - lane:frontier

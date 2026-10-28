@@ -1,10 +1,10 @@
 ---
 id: T-324
 title: Unificar los dos caminos de lectura de Drizzle en core-back
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-28T18:41:00Z'
-updated_date: '2026-10-28T18:41:00Z'
+updated_date: '2026-10-28T21:51:00Z'
 labels:
   - tier:complex
   - lane:frontier
