@@ -59,6 +59,23 @@ describe('the o-auth package ships the bridges the identity install wires', () =
   }
 });
 
+describe('the application template ships no load measurements', () => {
+  // Like test/acceptance: the load specs import bounded contexts the scaffold does not ship, and
+  // their results/ carry the measuring machine's metadata.
+  it('test/load/ is not shipped', () => {
+    assert.ok(!fs.existsSync(path.join(APPLICATION, 'test', 'load')));
+  });
+
+  it('vitest.config.load.ts is not shipped', () => {
+    assert.ok(!fs.existsSync(path.join(APPLICATION, 'vitest.config.load.ts')));
+  });
+
+  it('package.json has no test:load script', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(APPLICATION, 'package.json'), 'utf8'));
+    assert.equal(pkg.scripts['test:load'], undefined);
+  });
+});
+
 describe('the iam package ships the mailer assets password recovery needs', () => {
   // `IamSendPasswordResetEmailService` injects `MailerService`; with the mailer enabled,
   // nestjs-i18n boots from `src/i18n/` and the mailer renders MJML from `src/assets/email/templates/`.
