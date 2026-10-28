@@ -378,9 +378,10 @@ hold that permission in its `dPermissions.all`. `AuthorizationPermissionsGuard` 
 
 ## Load measurements
 
-Volume and throughput measurements (p50/p95, queue drain time) live in `backend/test/load/`, run
-with `pnpm test:load` against a throwaway database and Redis, never in CI. They are not behaviour
-tests. Read `backend/test/load/README.md` before adding or running one.
+Volume and throughput measurements (p50/p95, queue drain time) are not behaviour tests. In the
+Aurora Catalyst reference app they live in `backend/test/load/`, run with `pnpm test:load` against a
+throwaway database and Redis, never in CI; read `backend/test/load/README.md` before adding or
+running one. The CLI scaffold does not ship that directory: a generated project has none.
 
 ## Anti-patterns
 

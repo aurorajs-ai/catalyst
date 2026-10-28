@@ -60,6 +60,9 @@ async function copyApplication() {
       '!src/i18n/**',
       '!.sops.yaml',
       '!test/acceptance/**',
+      // Load measurements are reference-app only: they import bounded contexts that do not ship.
+      '!test/load/**',
+      '!vitest.config.load.ts',
     ],
     { cwd: 'backend', dot: true },
   );
@@ -176,6 +179,9 @@ async function editPackageJson() {
   delete pkg.dependencies['@bull-board/api'];
   delete pkg.dependencies['@nestjs/bullmq'];
   delete pkg.dependencies['bullmq'];
+
+  // test/load and its config do not ship (see the exclusions above)
+  delete pkg.scripts['test:load'];
 
   // Remove auth-related devDependencies
   // delete pkg.devDependencies['****'];
