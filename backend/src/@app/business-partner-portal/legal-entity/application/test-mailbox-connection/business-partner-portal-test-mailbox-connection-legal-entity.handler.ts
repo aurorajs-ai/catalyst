@@ -10,7 +10,6 @@ import {
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BUSINESS_PARTNER_PORTAL_MAILBOX_PROCESSED_FOLDER } from '@app/business-partner-portal/shared/mailbox-ingestion/index.js';
 import {
-  MAILBOX_INBOX_FOLDER,
   MAILBOX_READER_ERROR_CODE,
   MailboxReaderError,
   MailboxReaderService,
@@ -40,10 +39,11 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler {
   // No @ApplySchema on purpose: only `payload.id` is read, so there is nothing to sanitize.
 
   /**
-   * Checks that the Inbox and the processed folder of the linked catalog mailbox exist, with the
-   * connection the `tools` inbound port resolves. It writes nothing: the status of the mailbox
-   * belongs to the catalog's own test, and the processed folder is the only requirement this
-   * test adds because the catalog does not know it.
+   * Checks that the Inbox of the linked catalog mailbox exists and creates the processed folder
+   * when it is missing, with the connection the `tools` inbound port resolves, and reports the
+   * folders it created. Creating that folder is the only write: the status of the mailbox belongs
+   * to the catalog's own test, and the processed folder is the only requirement this test adds
+   * because the catalog does not know it.
    */
   async main(
     payload:
@@ -61,36 +61,47 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler {
       );
     }
 
-    if (!legalEntity.mailboxId) return { success: false, errorCode: MAILBOX_NOT_LINKED };
+    if (!legalEntity.mailboxId) {
+      return { success: false, errorCode: MAILBOX_NOT_LINKED, createdFolders: [] };
+    }
 
     const resolution = await this.mailboxInbound.resolveConnection(legalEntity.mailboxId);
 
     if (resolution.status === 'NOT_CONFIGURED') {
-      return { success: false, errorCode: MAILBOX_NOT_CONFIGURED };
+      return { success: false, errorCode: MAILBOX_NOT_CONFIGURED, createdFolders: [] };
     }
     if (resolution.status === 'CONNECTION_ERROR') {
-      return { success: false, errorCode: MAILBOX_CONNECTION_ERROR };
+      return { success: false, errorCode: MAILBOX_CONNECTION_ERROR, createdFolders: [] };
     }
     // A secret this server cannot decrypt is a credential that cannot work.
     if (resolution.status === 'UNDECRYPTABLE') {
-      return { success: false, errorCode: MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS };
+      return {
+        success: false,
+        errorCode: MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
+        createdFolders: [],
+      };
     }
 
+    let created: boolean;
     try {
-      await this.mailboxReader.testConnection(resolution.connection, [
-        MAILBOX_INBOX_FOLDER,
+      // Resolving the parent Inbox fails with FOLDER_NOT_FOUND before anything is created.
+      created = await this.mailboxReader.ensureFolder(
+        resolution.connection,
         BUSINESS_PARTNER_PORTAL_MAILBOX_PROCESSED_FOLDER,
-      ]);
+      );
     } catch (error) {
       // A rejected credential, an unreachable mailbox or a missing folder is the ANSWER of the
       // test. Anything else is a bug and surfaces as one.
       if (error instanceof MailboxReaderError) {
-        return { success: false, errorCode: error.code };
+        return { success: false, errorCode: error.code, createdFolders: [] };
       }
       throw error;
     }
 
-    return { success: true };
+    return {
+      success: true,
+      createdFolders: created ? [BUSINESS_PARTNER_PORTAL_MAILBOX_PROCESSED_FOLDER] : [],
+    };
     // #endregion
   }
 }

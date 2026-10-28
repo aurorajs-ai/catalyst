@@ -2439,9 +2439,11 @@ export type BusinessPartnerPortalTestArchiveConnectionResult = {
 
 export type BusinessPartnerPortalTestMailboxConnectionResult = {
   __typename?: 'BusinessPartnerPortalTestMailboxConnectionResult';
+  /** Folders this test created because the mailbox lacked them (the processed folder, as a `/`-separated path). Empty when nothing was created or the test failed. */
+  createdFolders: Array<Scalars['GraphQLString']['output']>;
   /** Why the test failed. One of the mailbox port error codes (INVALID_CREDENTIALS, MAILBOX_UNREACHABLE, FOLDER_NOT_FOUND, PROVIDER_UNAVAILABLE, UNEXPECTED_RESPONSE) or CONFIGURATION_INCOMPLETE when the legal entity lacks its provider, address or credentials. NULL on success. */
   errorCode?: Maybe<Scalars['GraphQLString']['output']>;
-  /** True when the mailbox was reached, authenticated and every folder of the ingestion exists. */
+  /** True when the mailbox was reached and authenticated, the Inbox exists, and the processed folder exists or was created by this test. */
   success: Scalars['GraphQLBoolean']['output'];
 };
 
@@ -17152,6 +17154,7 @@ export type BusinessPartnerPortalTestMailboxConnectionLegalEntityMutation = {
     __typename?: 'BusinessPartnerPortalTestMailboxConnectionResult';
     success: boolean;
     errorCode?: string | null;
+    createdFolders: Array<string>;
   };
 };
 

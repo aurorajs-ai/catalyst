@@ -622,8 +622,9 @@ canal `EMAIL`. Esta en `backend/src/@app/business-partner-portal/shared/mailbox-
   job por sociedad activa con `isConfigurationComplete = true`, en la cola
   `business-partner-portal-mailbox-ingestion`. Una sociedad cuyo job anterior sigue esperando o en
   ejecucion no se vuelve a encolar. El fallo de una sociedad no detiene a las demas.
-- **Carpetas**: se lee `Inbox` y un correo tratado se mueve a `Inbox/Processed`, que debe existir en
-  el buzon (la prueba de conexion lo comprueba). No hay columnas de carpeta por sociedad.
+- **Carpetas**: se lee `Inbox` y un correo tratado se mueve a `Inbox/Processed`. La prueba de
+  conexion comprueba `Inbox` y crea `Inbox/Processed` si falta (solo la ultima carpeta; si falta
+  `Inbox` la prueba falla) y avisa al usuario. No hay columnas de carpeta por sociedad.
 - **Adjuntos**: solo PDF, JPG y PNG crean un documento. Una imagen *inline* (un logo de firma) se
   ignora; un PDF *inline* no. Un adjunto declarado `application/octet-stream` toma el tipo de la
   extension de su nombre. Cada adjunto ignorado deja una linea en el log. El

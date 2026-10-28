@@ -26,6 +26,7 @@ interface FakeClient {
   fetchQueries: unknown[];
   downloads: unknown[][];
   moves: unknown[][];
+  creations: string[];
 }
 
 // The library is replaced at the module boundary: no test here touches the network. The fake keeps
@@ -39,6 +40,7 @@ const harness = vi.hoisted(() => {
     downloadBytes: new Map<string, Buffer>(),
     failures: {} as Record<string, unknown>,
     moveResult: {} as unknown,
+    createResult: undefined as unknown,
     logoutFails: false,
     usableAfterMove: true,
   };
@@ -51,6 +53,7 @@ const harness = vi.hoisted(() => {
     fetchQueries: unknown[] = [];
     downloads: unknown[][] = [];
     moves: unknown[][] = [];
+    creations: string[] = [];
     mailbox: any = false;
     usable = true;
 
@@ -138,6 +141,15 @@ const harness = vi.hoisted(() => {
       this.fail('messageMove');
       this.usable = state.usableAfterMove;
       return state.moveResult;
+    }
+
+    async mailboxCreate(path: string): Promise<unknown> {
+      this.calls.push('mailboxCreate');
+      this.creations.push(path);
+      this.fail('mailboxCreate');
+      return 'createResult' in state && state.createResult !== undefined
+        ? state.createResult
+        : { path, created: true };
     }
 
     async logout(): Promise<void> {
@@ -275,6 +287,7 @@ describe('ImapMailboxReaderService', () => {
     state.downloadBytes = new Map();
     state.failures = {};
     state.moveResult = { path: 'INBOX', destination: 'INBOX.Processed' };
+    state.createResult = undefined;
     state.logoutFails = false;
     state.usableAfterMove = true;
     service = new ImapMailboxReaderService();
@@ -736,6 +749,70 @@ describe('ImapMailboxReaderService', () => {
       await service.testConnection(connection, ['Inbox', 'Inbox/Processed']);
 
       expect(client().calls).toEqual(['connect', 'list', 'logout']);
+    });
+  });
+
+  describe('ensureFolder', () => {
+    it('returns false and creates nothing when the folder already exists', async () => {
+      await expect(service.ensureFolder(connection, 'Inbox/Processed')).resolves.toBe(false);
+
+      expect(client().creations).toEqual([]);
+      expect(client().calls).toEqual(['connect', 'list', 'logout']);
+    });
+
+    it('creates the missing last segment under its parent with the server delimiter and returns true', async () => {
+      state.folders = [{ path: 'INBOX', delimiter: '.' }];
+
+      await expect(service.ensureFolder(connection, 'Inbox/Processed')).resolves.toBe(true);
+
+      expect(client().creations).toEqual(['INBOX.Processed']);
+    });
+
+    it('uses a slash delimiter when the server does', async () => {
+      state.folders = [{ path: 'INBOX', delimiter: '/' }];
+
+      await service.ensureFolder(connection, 'Inbox/Processed');
+
+      expect(client().creations).toEqual(['INBOX/Processed']);
+    });
+
+    it('rejects with FOLDER_NOT_FOUND, creating nothing, when the parent is missing', async () => {
+      state.folders = [{ path: 'INBOX', delimiter: '.' }];
+
+      const error = await failureOf(service.ensureFolder(connection, 'Inbox/Archive/Processed'));
+
+      expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND);
+      expect(client().creations).toEqual([]);
+    });
+
+    it('rejects with FOLDER_NOT_FOUND, creating nothing, for a missing single-segment path', async () => {
+      const error = await failureOf(service.ensureFolder(connection, 'Missing'));
+
+      expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND);
+      expect(client().creations).toEqual([]);
+    });
+
+    it('rejects with FOLDER_NOT_FOUND when the server reports the folder as not created', async () => {
+      state.folders = [{ path: 'INBOX', delimiter: '.' }];
+      state.createResult = { path: 'INBOX.Processed', created: false };
+
+      const error = await failureOf(service.ensureFolder(connection, 'Inbox/Processed'));
+
+      expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND);
+    });
+
+    it('maps a refused creation onto the port error without leaking server text', async () => {
+      state.folders = [{ path: 'INBOX', delimiter: '.' }];
+      state.failures['mailboxCreate'] = serverFailure({
+        responseStatus: 'NO',
+        responseText: SERVER_TEXT,
+      });
+
+      const error = await failureOf(service.ensureFolder(connection, 'Inbox/Processed'));
+
+      expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.UNEXPECTED_RESPONSE);
+      expect(error.message).not.toContain(SERVER_TEXT);
+      expect(client().calls.at(-1)).toBe('logout');
     });
   });
 

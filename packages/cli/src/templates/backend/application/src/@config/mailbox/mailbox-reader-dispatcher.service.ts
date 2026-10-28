@@ -68,4 +68,8 @@ export class MailboxReaderDispatcherService extends MailboxReaderService {
   testConnection(connection: MailboxConnection, folders: string[]): Promise<void> {
     return this.adapters[connection.provider].testConnection(connection, folders);
   }
+
+  ensureFolder(connection: MailboxConnection, folder: string): Promise<boolean> {
+    return this.adapters[connection.provider].ensureFolder(connection, folder);
+  }
 }
