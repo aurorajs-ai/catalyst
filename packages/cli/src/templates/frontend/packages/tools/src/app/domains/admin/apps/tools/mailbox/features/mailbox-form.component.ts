@@ -54,6 +54,28 @@ type MailboxDirection = 'inbound' | 'outbound';
       >
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
+            {{ t('tools.mailbox.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="name"
+            aria-required="true"
+            [formField]="signalForm.name"
+            hlmInput
+          />
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
             {{ t('tools.mailbox.Address') }}
             <span
               aria-hidden="true"
@@ -69,6 +91,21 @@ type MailboxDirection = 'inbound' | 'outbound';
             hlmInput
           />
           @for (error of signalForm.address().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('tools.mailbox.SenderName') }}
+          </label>
+          <input
+            id="senderName"
+            [formField]="signalForm.senderName"
+            hlmInput
+          />
+          @for (error of signalForm.senderName().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -238,28 +275,6 @@ type MailboxDirection = 'inbound' | 'outbound';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('tools.mailbox.Name') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="name"
-            aria-required="true"
-            [formField]="signalForm.name"
-            hlmInput
-          />
-          @for (error of signalForm.name().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
       </form>
     </ng-container>
   `,
@@ -292,6 +307,7 @@ export class MailboxFormComponent {
     id: string | null;
     name: string;
     address: string;
+    senderName: string;
     inboundProvider: string | null;
     inboundSecret: string;
     outboundProvider: string | null;
@@ -302,6 +318,7 @@ export class MailboxFormComponent {
       id: init?.id ?? null,
       name: init?.name ?? '',
       address: init?.address ?? '',
+      senderName: init?.senderName ?? '',
       inboundProvider: init?.inboundProvider ?? null,
       // Write-only: the backend never returns a secret, and the form never seeds one.
       inboundSecret: '',
@@ -315,6 +332,7 @@ export class MailboxFormComponent {
     maxLength(path.name, 128);
     required(path.address);
     maxLength(path.address, 128);
+    maxLength(path.senderName, 128);
     maxLength(path.inboundSecret, 4096);
     maxLength(path.outboundSecret, 4096);
   });
