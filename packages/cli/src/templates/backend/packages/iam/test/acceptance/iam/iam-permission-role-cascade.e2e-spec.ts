@@ -147,7 +147,7 @@ describe('iam/permission-role — links follow the permission delete (e2e)', () 
     expect(res.body.errors).toBeUndefined();
     expect(res.body.data.iamDeletePermissionById.id).toBe(PERMISSION_ID);
 
-    const { rows: permissions } = await db.execute(
+    const { rows: permissions } = await db.execute<{ id: string }>(
       sql`SELECT id FROM iam_permission WHERE id = ${PERMISSION_ID}`,
     );
     expect(permissions).toHaveLength(0);

@@ -62,10 +62,10 @@ El `package.json` de `aurora-core-back` SHALL eliminar `sequelize`, `sequelize-t
 - **WHEN** se editan las dependencias del paquete
 - **THEN** `sequelize`, `sequelize-typescript`, `@nestjs/sequelize` y `pg-hstore` desaparecen, y `pg` + `drizzle-orm` permanecen
 
-#### Scenario: `drizzle-orm` se mantiene pineado en `1.0.0-rc.4`
+#### Scenario: `drizzle-orm` se mantiene pineado en `1.0.0-rc.5`
 
 - **WHEN** se revisa la dependencia `drizzle-orm`
-- **THEN** queda pineada en `1.0.0-rc.4` (no hay GA `1.0.0` estable; el `latest` de npm `0.45.2` es RQB v1 no viable), con una nota de re-chequeo de GA en el momento de la release
+- **THEN** queda pineada en `1.0.0-rc.5` (no hay GA `1.0.0` estable; la línea `0.45.x` del `latest` de npm es RQB v1 no viable), con una nota de re-chequeo de GA en el momento de la release
 
 ### Requirement: Release MAJOR de `@aurorajs.dev/core-back` preparada
 

@@ -3,14 +3,15 @@
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
+import { StringChunk } from 'drizzle-orm';
 import type { Mock } from 'vitest';
 import { TokenRetentionService } from './token-retention.service.js';
 
 // Drizzle `sql` tagged templates produce queryChunks mixing StringChunk (static
-// text — its `value` is a string ARRAY) and the interpolated values themselves
-// (raw primitives at construction time; parameterization happens at serialization).
-const isStringChunk = (chunk: unknown): chunk is { value: string[] } =>
-  !!chunk && typeof chunk === 'object' && Array.isArray((chunk as { value?: unknown }).value);
+// text) and the interpolated values themselves (raw primitives at construction
+// time; parameterization happens at serialization). `instanceof` instead of the
+// chunk's shape: the shape of `StringChunk.value` is a drizzle internal.
+const isStringChunk = (chunk: unknown): chunk is StringChunk => chunk instanceof StringChunk;
 
 /** Extract interpolated (to-be-bound) values from a drizzle `sql` tagged-template object. */
 const boundParams = (query: unknown): unknown[] => {
@@ -21,7 +22,7 @@ const boundParams = (query: unknown): unknown[] => {
 /** Flatten a drizzle `sql` object's static text for containment assertions. */
 const sqlText = (query: unknown): string => {
   const chunks = (query as { queryChunks?: unknown[] }).queryChunks ?? [];
-  return chunks.map((chunk) => (isStringChunk(chunk) ? chunk.value.join('') : '?')).join(' ');
+  return chunks.map((chunk) => (isStringChunk(chunk) ? chunk.value : '?')).join(' ');
 };
 
 describe('TokenRetentionService', () => {

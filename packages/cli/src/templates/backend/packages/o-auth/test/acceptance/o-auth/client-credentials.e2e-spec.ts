@@ -153,8 +153,8 @@ describe('o-auth — client credentials grant (e2e)', () => {
     tokenRequest(basic(code, secret), { grant_type: 'client_credentials', ...extra });
 
   const countRows = async (statement: SQL): Promise<number> => {
-    const result = await db.execute(statement);
-    return Number((result.rows[0] as { count: string | number }).count);
+    const result = await db.execute<{ count: string | number }>(statement);
+    return Number(result.rows[0].count);
   };
 
   const credentialRowsOf = (accountIdsToCount: string[]) =>
@@ -194,10 +194,10 @@ describe('o-auth — client credentials grant (e2e)', () => {
 
     // The role carries the only permission the SERVICE accounts hold. The permission row is the
     // seeded one: looked up, never created or removed here.
-    const permission = await db.execute(
+    const permission = await db.execute<{ id: string }>(
       sql`SELECT id FROM iam_permission WHERE name = ${GRANTED_PERMISSION}`,
     );
-    const permissionId = (permission.rows[0] as { id: string } | undefined)?.id;
+    const permissionId = permission.rows[0]?.id;
     if (!permissionId) {
       throw new Error(
         `Seeded permission "${GRANTED_PERMISSION}" not found; boot the seeders first`,
@@ -268,17 +268,17 @@ describe('o-auth — client credentials grant (e2e)', () => {
       expect(claims.client_id).toBe(confidential.code);
       expect(claims.aud).toBe(confidential.code);
 
-      const access = await db.execute(
+      const access = await db.execute<{ account_id: string; client_id: string }>(
         sql`SELECT account_id, client_id FROM o_auth_access_token WHERE id = ${claims.jti}`,
       );
       expect(access.rows).toEqual([{ account_id: serviceId, client_id: confidential.clientId }]);
 
-      const refresh = await db.execute(
+      const refresh = await db.execute<{ id: string }>(
         sql`SELECT id FROM o_auth_refresh_token WHERE access_token_id = ${claims.jti}`,
       );
       expect(refresh.rows).toHaveLength(0);
 
-      const credential = await db.execute(
+      const credential = await db.execute<Record<string, unknown>>(
         sql`SELECT grant_type, account_id, refresh_token_id, impersonator_account_id
             FROM o_auth_credential WHERE access_token_id = ${claims.jti}`,
       );
