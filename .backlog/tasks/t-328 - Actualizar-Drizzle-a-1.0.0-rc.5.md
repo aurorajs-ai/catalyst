@@ -1,10 +1,10 @@
 ---
 id: T-328
 title: Actualizar Drizzle a 1.0.0-rc.5
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-28T22:03:00Z'
-updated_date: '2026-10-28T23:12:00Z'
+updated_date: '2026-10-28T23:21:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -70,4 +70,27 @@ Evidencia (2026-10-28):
 PR: https://github.com/avvale/aurora-catalyst/pull/558. pnpm install --frozen-lockfile pasa. Criterio #2: backend tsc conserva los 55 errores previos de main; ninguno nuevo.
 
 Fallo de CI «Schema drift check» resuelto (commit 8144ef5af): drizzle-kit rc.5 exige snapshots en formato 9 y `drizzle-kit up` rechazaba los 22 snapshots anteriores a 20260722165358_normalize-legacy-index-names por nombres de índice repetidos. Cada nombre repetido toma el nombre real del snapshot de la normalización (1032 cambios); después `drizzle-kit up` convirtió 128 carpetas. Solo cambian snapshot.json. `pnpm db:check` sin drift; los 8 checks del PR #558 pasan.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #558
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-28T23:21:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
