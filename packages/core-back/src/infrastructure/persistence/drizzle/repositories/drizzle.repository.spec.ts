@@ -43,14 +43,14 @@ const relationsConfig = defineRelations({ roles, users }, (r) => ({
 
 /**
  * Extracts the raw SQL text out of a `sql.raw(...)`-produced wrapper (a
- * single `StringChunk` whose `.value` is `[text]`) — used to pin the
+ * single `StringChunk` whose `.value` is the text) — used to pin the
  * EXCLUDED-value semantics of the ON CONFLICT DO UPDATE SET payload (ITEM 3):
  * `set.<field>` must be the drizzle SQL wrapper referencing
  * `excluded."<column>"`, not a literal value lifted from one sample row.
  */
 function rawSqlText(sqlWrapper: unknown): string | undefined {
-  const [firstChunk] = (sqlWrapper as { queryChunks?: { value?: unknown[] }[] }).queryChunks ?? [];
-  return Array.isArray(firstChunk?.value) ? firstChunk.value.join('') : undefined;
+  const [firstChunk] = (sqlWrapper as { queryChunks?: { value?: unknown }[] }).queryChunks ?? [];
+  return typeof firstChunk?.value === 'string' ? firstChunk.value : undefined;
 }
 
 /**

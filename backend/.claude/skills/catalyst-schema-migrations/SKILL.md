@@ -68,7 +68,7 @@ auto-sync. Two independent moments:
    inside `OnModuleInit` — before any `OnApplicationBootstrap` seeder runs. It reads every migration
    folder on disk and decides what's pending by comparing the **folder name** against the `name`
    column of `drizzle.<schema>.__drizzle_migrations` (`getMigrationsToRun` in drizzle-orm
-   `1.0.0-rc.4`, verified) — the sha256 hash is recorded but never consulted to decide. All pending
+   `1.0.0-rc.5`, verified) — the sha256 hash is recorded but never consulted to decide. All pending
    migrations run in **one transaction**, but **without an advisory lock**: two replicas booting
    concurrently can both start applying, and the loser crashes its boot (no data corruption, just a
    failed boot). Gated by `DATABASE_MIGRATE_ON_BOOT` (absent or `'true'` → migrates; `'false'` →

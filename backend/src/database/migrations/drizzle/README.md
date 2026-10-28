@@ -107,7 +107,7 @@ carpeta:
 
 Esto es seguro porque `migrate()` decide qué aplicar comparando el **nombre
 de carpeta** contra la columna `name` de `drizzle.__drizzle_migrations`
-(`getMigrationsToRun`, verificado en drizzle-orm 1.0.0-rc.4) — el hash sha256
+(`getMigrationsToRun`, verificado en drizzle-orm 1.0.0-rc.5) — el hash sha256
 solo se registra, no se usa para decidir. Una BD que YA tiene esa fila la
 salta igual tras el rename; solo se re-ejecutaría en una BD que nunca la
 hubiera aplicado, y el SQL regenerado describe el mismo estado final. Riesgo
