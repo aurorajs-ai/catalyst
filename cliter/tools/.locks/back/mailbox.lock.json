@@ -73,7 +73,7 @@
       "path": "backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.service.ts"
     },
     {
-      "integrity": "sha1:70af6485a296ae7b4f5c507c0df2c8b1819683a2",
+      "integrity": "sha1:56e6ff10a73e3706ce481e9ebd2e21c81f9f1565",
       "path": "backend/src/@app/tools/mailbox/domain/tools-mailbox.field-schema.ts"
     },
     {
@@ -89,7 +89,7 @@
       "path": "backend/src/@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.repository.ts"
     },
     {
-      "integrity": "sha1:37b037cf41f78d1dd1c25942f145c64ed3b45756",
+      "integrity": "sha1:41274af37fe0bdead62dcc70f1b3869d512a271f",
       "path": "backend/src/@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.schema.ts"
     },
     {
@@ -133,19 +133,19 @@
       "path": "backend/src/@api/tools/mailbox/controllers/tools-update-mailbox-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:f100d21c552d1d807ac8ad9b43b0b176c1f118b6",
+      "integrity": "sha1:709f20923aba3ddf535578014b41a8959b954b6c",
       "path": "backend/src/@api/tools/mailbox/dto/tools-mailbox.dto.ts"
     },
     {
-      "integrity": "sha1:8fb31a2b85be68ab864a0d87bd4e9b649d81acf6",
+      "integrity": "sha1:4712721f994cb372d55f07d4ef2a2fc6643996b1",
       "path": "backend/src/@api/tools/mailbox/dto/tools-create-mailbox.dto.ts"
     },
     {
-      "integrity": "sha1:285f078ecb5b56fed8e6d2b911f16cc0f63ae5c5",
+      "integrity": "sha1:65b2582c1435ca0f9b230f792e7064cefdd7865e",
       "path": "backend/src/@api/tools/mailbox/dto/tools-update-mailbox-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:4d6d89b1c1ae87198c2a36eba67bb049e653ac6a",
+      "integrity": "sha1:1623eec0c3405a705215451279db0c047e3f3b1a",
       "path": "backend/src/@api/tools/mailbox/dto/tools-update-mailboxes.dto.ts"
     },
     {
@@ -153,7 +153,7 @@
       "path": "backend/src/@api/tools/mailbox/dto/index.ts"
     },
     {
-      "integrity": "sha1:06ff6ad063256323f2afcf1d5506ff101938abdb",
+      "integrity": "sha1:88bcd7a88e6725e40aaf4a50c041cd628df10909",
       "path": "backend/src/@api/tools/mailbox/graphql/tools-mailbox.graphql"
     },
     {

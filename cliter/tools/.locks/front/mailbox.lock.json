@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:47488b419c3d57eff6e0c7774ad876110f494fdc",
+      "integrity": "sha1:a2181f6970eb54971f9d533c48e9c016d93e10db",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/mailbox.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.detail-config.ts"
     },
     {
-      "integrity": "sha1:4acad7ffb6ad6b3bfeecd1bc1f06db7a4ebb86b0",
+      "integrity": "sha1:9cc8adedced20f1f557d7c3959f07432a9fadbf8",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.graphql.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.ts"
     },
     {
-      "integrity": "sha1:c237bbde9245f973c5c9792073e6c6138d10588e",
+      "integrity": "sha1:f33d9bb7bbe6d6deff034aa333b57f8377907a31",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.ts"
     },
     {

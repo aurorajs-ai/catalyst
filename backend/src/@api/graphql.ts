@@ -3697,6 +3697,7 @@ export interface ToolsCreateMailboxInput {
   id: string;
   name: GraphQLString;
   address: GraphQLString;
+  senderName?: Nullable<GraphQLString>;
   inboundProvider?: Nullable<ToolsMailboxInboundProviderEnum>;
   inboundSecret?: Nullable<GraphQLString>;
   outboundProvider?: Nullable<ToolsMailboxOutboundProviderEnum>;
@@ -3707,6 +3708,7 @@ export interface ToolsUpdateMailboxByIdInput {
   id: string;
   name?: Nullable<GraphQLString>;
   address?: Nullable<GraphQLString>;
+  senderName?: Nullable<GraphQLString>;
   inboundProvider?: Nullable<ToolsMailboxInboundProviderEnum>;
   inboundSecret?: Nullable<GraphQLString>;
   outboundProvider?: Nullable<ToolsMailboxOutboundProviderEnum>;
@@ -3717,6 +3719,7 @@ export interface ToolsUpdateMailboxesInput {
   id?: Nullable<string>;
   name?: Nullable<GraphQLString>;
   address?: Nullable<GraphQLString>;
+  senderName?: Nullable<GraphQLString>;
   inboundProvider?: Nullable<ToolsMailboxInboundProviderEnum>;
   inboundSecret?: Nullable<GraphQLString>;
   outboundProvider?: Nullable<ToolsMailboxOutboundProviderEnum>;
@@ -8904,6 +8907,7 @@ export interface ToolsMailbox {
   rowId: GraphQLInt;
   name: GraphQLString;
   address: GraphQLString;
+  senderName?: Nullable<GraphQLString>;
   inboundProvider?: Nullable<ToolsMailboxInboundProviderEnum>;
   inboundSecret?: Nullable<GraphQLString>;
   inboundStatus?: Nullable<ToolsMailboxInboundStatusEnum>;
