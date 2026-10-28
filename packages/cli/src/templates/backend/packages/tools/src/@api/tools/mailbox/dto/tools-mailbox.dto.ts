@@ -40,6 +40,13 @@ export class ToolsMailboxDto {
   address: string;
 
   @ApiProperty({
+    type: String,
+    description:
+      'Display name shown to recipients in the From header of mails sent through this mailbox; empty means the bare address.',
+  })
+  senderName?: string;
+
+  @ApiProperty({
     enum: ToolsMailboxInboundProviderEnum,
     description:
       'Provider the platform reads this mailbox through. It selects the adapter and therefore the format of inboundSecret. NULL means the mailbox is not read by the platform; setting it to NULL also clears inboundSecret and inboundStatus. Changing it requires a new inboundSecret in the same request.',

@@ -110,6 +110,33 @@ describe('ToolsMailboxSenderService', () => {
     );
   });
 
+  it('sends as "name <address>" when the mailbox has a sender name', async () => {
+    findByIdService.main.mockResolvedValue(persisted({ senderName: 'Acme Invoices' }));
+    const sender = await build();
+
+    await sender.send(MAILBOX_ID, { ...MAIL, from: 'ceo@acme.example' } as never);
+
+    expect(mailer.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: { name: 'Acme Invoices', address: 'invoices@acme.example' },
+      }),
+    );
+  });
+
+  it.each([null, ''])(
+    'sends from the bare address when the sender name is %j',
+    async (senderName) => {
+      findByIdService.main.mockResolvedValue(persisted({ senderName }));
+      const sender = await build();
+
+      await sender.send(MAILBOX_ID, MAIL);
+
+      expect(mailer.sendMail).toHaveBeenCalledWith(
+        expect.objectContaining({ from: 'invoices@acme.example' }),
+      );
+    },
+  );
+
   it('forwards recipients, bodies and attachments', async () => {
     const sender = await build();
     const attachments = [

@@ -43,10 +43,10 @@ export class ToolsMailboxSenderService {
   ) {}
 
   /**
-   * Always sends from the mailbox address, never from the caller, and fails visibly when the
+   * Always sends from the mailbox address (with its sender name when set), never from the caller, and fails visibly when the
    * platform mailer is disabled.
    *
-   * @rule BR-TOOLS-MAILBOX-003
+   * @rule BR-TOOLS-MAILBOX-004
    */
   async send(mailboxId: string, mail: ToolsMailboxOutgoingMail): Promise<void> {
     const mailbox = await this.findByIdService.main(mailboxId);
@@ -94,8 +94,10 @@ export class ToolsMailboxSenderService {
     try {
       await this.mailerService.sendMail({
         transporterName,
-        // Never taken from the caller: a mailbox sends as itself.
-        from: mailbox.address,
+        // Never taken from the caller: a mailbox sends as itself, under its own display name.
+        from: mailbox.senderName
+          ? { name: mailbox.senderName, address: mailbox.address }
+          : mailbox.address,
         to: mail.to,
         cc: mail.cc,
         bcc: mail.bcc,
