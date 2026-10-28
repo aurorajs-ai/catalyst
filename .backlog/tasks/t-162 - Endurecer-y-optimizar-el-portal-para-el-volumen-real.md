@@ -4,7 +4,7 @@ title: Endurecer y optimizar el portal para el volumen real
 status: In Progress
 assignee: []
 created_date: 2026-09-18 20:56
-updated_date: '2026-10-28T21:12:00Z'
+updated_date: '2026-10-28T21:28:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -101,4 +101,15 @@ Fallos del banco sin causa conocida (12 ejecuciones, 9 correctas):
 - Ejecución 2: se rompió en el escenario invoice date range (offset 0, no pasa por la rama nueva). No se guardó el log.
 - Ejecución 13: se paró al arrancar, sin ninguna conexión a Postgres.
 - Ejecuciones 8 y 9: el seed falló porque el contador de purchase_invoice_header_counter_seq pasó de 999 999 y LPAD(..., 6) corta el número a 2026/100000. Solo lo alcanza el banco repetido; en la copia de carga se puso el contador a 200 000.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el cambio toca packages/core-back (SUPERVISED_ONLY_PATHS)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 5 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #556
 <!-- SECTION:NOTES:END -->
