@@ -11,6 +11,7 @@ export const toolsMailboxTable = pgTable(
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     address: varchar('address', { length: 128 }).notNull(),
+    senderName: varchar('sender_name', { length: 128 }),
     inboundProvider: varchar('inbound_provider'),
     inboundSecret: text('inbound_secret'),
     inboundStatus: varchar('inbound_status'),

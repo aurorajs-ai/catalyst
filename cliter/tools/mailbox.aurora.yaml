@@ -32,6 +32,8 @@ aggregateProperties:
     nullable: false
     description: |
       Human-readable name that tells administrators what the mailbox is for (e.g. "Supplier invoices"). Shown in selectors and listings next to the address.
+    widget:
+      detailSort: 10
   - name: address
     type: varchar
     maxLength: 128
@@ -41,6 +43,14 @@ aggregateProperties:
       E-mail address of the mailbox. Unique across the catalog: one row per address, so the status of a mailbox is never split between two rows. It is the sender address of every message sent through the mailbox and the user the inbound provider authenticates as.
     widget:
       detailSort: 20
+  - name: senderName
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Display name shown to recipients in the From header of mails sent through this mailbox; empty means the bare address.
+    widget:
+      detailSort: 25
   - name: inboundProvider
     type: enum
     enumOptions:

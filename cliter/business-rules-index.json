@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-27T23:58:09.273Z",
+  "generatedAt": "2026-10-28T08:24:27.389Z",
   "totalFiles": 37,
-  "totalRules": 294,
+  "totalRules": 295,
   "activeRules": 208,
-  "derogatedRules": 86,
+  "derogatedRules": 87,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -20735,6 +20735,50 @@
         "mailer deshabilitado",
         "mailer disabled"
       ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-28"
+    },
+    "BR-TOOLS-MAILBOX-004": {
+      "id": "BR-TOOLS-MAILBOX-004",
+      "title": "El envío saliente usa siempre la dirección del buzón como remitente, con su nombre de remitente si lo tiene, y falla de forma visible si el mailer está deshabilitado",
+      "filePath": "cliter/tools/business-rules/mailbox.md",
+      "bounded_contexts": [
+        "tools",
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "tools/mailbox"
+      ],
+      "paths": [
+        "cliter/tools/mailbox.aurora.yaml",
+        "backend/src/@app/tools/mailbox/**",
+        "backend/src/@api/tools/mailbox/**",
+        "backend/src/@bridges/tools/mailbox/**",
+        "backend/src/@aurora/modules/mailbox/**",
+        "frontend/src/app/domains/admin/apps/tools/mailbox/**"
+      ],
+      "keywords": [
+        "buzón",
+        "mailbox",
+        "catálogo de buzones",
+        "mailbox catalog",
+        "secreto cifrado",
+        "encrypted secret",
+        "estado por dirección",
+        "direction status",
+        "CONFIGURED",
+        "VERIFIED",
+        "CONNECTION_ERROR",
+        "credenciales rechazadas",
+        "rejected credentials",
+        "cambio de dirección",
+        "address change",
+        "remitente",
+        "sender address",
+        "mailer deshabilitado",
+        "mailer disabled"
+      ],
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-10-28"
@@ -20878,7 +20922,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-022",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "common": [
       "BR-COMMON-LANG-001",
@@ -21118,7 +21163,8 @@
       "BR-TOOLS-CUSTOM-FIELD-010",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ]
   },
   "byAggregate": {
@@ -22091,7 +22137,8 @@
     "tools/mailbox": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ]
   },
   "byKeyword": {
@@ -22499,7 +22546,8 @@
       "BR-AUTOMATION-RULES-ENGINE-029",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "mailbox": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -22533,7 +22581,8 @@
       "BR-AUTOMATION-RULES-ENGINE-029",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "máquina de estados": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -22976,7 +23025,8 @@
       "BR-BPP-LEGAL-ENTITY-004",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "rejected credentials": [
       "BR-BPP-LEGAL-ENTITY-001",
@@ -22985,7 +23035,8 @@
       "BR-BPP-LEGAL-ENTITY-004",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "partner contact": [
       "BR-BPP-003",
@@ -34220,77 +34271,92 @@
     "catálogo de buzones": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "mailbox catalog": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "secreto cifrado": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "encrypted secret": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "estado por dirección": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "direction status": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "configured": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "verified": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "connection_error": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "cambio de dirección": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "address change": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "remitente": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "sender address": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "mailer deshabilitado": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ],
     "mailer disabled": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003"
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004"
     ]
   },
   "byPath": [
@@ -39707,7 +39773,8 @@
       "ruleIds": [
         "BR-TOOLS-MAILBOX-001",
         "BR-TOOLS-MAILBOX-002",
-        "BR-TOOLS-MAILBOX-003"
+        "BR-TOOLS-MAILBOX-003",
+        "BR-TOOLS-MAILBOX-004"
       ]
     },
     {
@@ -39715,7 +39782,8 @@
       "ruleIds": [
         "BR-TOOLS-MAILBOX-001",
         "BR-TOOLS-MAILBOX-002",
-        "BR-TOOLS-MAILBOX-003"
+        "BR-TOOLS-MAILBOX-003",
+        "BR-TOOLS-MAILBOX-004"
       ]
     },
     {
@@ -39723,7 +39791,8 @@
       "ruleIds": [
         "BR-TOOLS-MAILBOX-001",
         "BR-TOOLS-MAILBOX-002",
-        "BR-TOOLS-MAILBOX-003"
+        "BR-TOOLS-MAILBOX-003",
+        "BR-TOOLS-MAILBOX-004"
       ]
     },
     {
@@ -39731,7 +39800,8 @@
       "ruleIds": [
         "BR-TOOLS-MAILBOX-001",
         "BR-TOOLS-MAILBOX-002",
-        "BR-TOOLS-MAILBOX-003"
+        "BR-TOOLS-MAILBOX-003",
+        "BR-TOOLS-MAILBOX-004"
       ]
     },
     {
@@ -39739,7 +39809,8 @@
       "ruleIds": [
         "BR-TOOLS-MAILBOX-001",
         "BR-TOOLS-MAILBOX-002",
-        "BR-TOOLS-MAILBOX-003"
+        "BR-TOOLS-MAILBOX-003",
+        "BR-TOOLS-MAILBOX-004"
       ]
     },
     {
@@ -39747,7 +39818,8 @@
       "ruleIds": [
         "BR-TOOLS-MAILBOX-001",
         "BR-TOOLS-MAILBOX-002",
-        "BR-TOOLS-MAILBOX-003"
+        "BR-TOOLS-MAILBOX-003",
+        "BR-TOOLS-MAILBOX-004"
       ]
     }
   ]
