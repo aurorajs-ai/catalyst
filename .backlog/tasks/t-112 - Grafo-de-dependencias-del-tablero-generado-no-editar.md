@@ -1,17 +1,17 @@
 ---
 id: T-112
-title: 'Grafo de dependencias del tablero (generado, no editar)'
+title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
-created_date: '2026-09-17 10:53'
-updated_date: '2026-10-28 10:49'
+created_date: 2026-09-17 10:53
+updated_date: '2026-10-28T11:34:00Z'
 labels:
-  - 'tier:minor'
-  - 'lane:frontier'
-  - 'path:direct'
-  - 'bc:board'
-  - 'mode:supervised'
-  - 'board:graph'
+  - tier:minor
+  - lane:frontier
+  - path:direct
+  - bc:board
+  - mode:supervised
+  - board:graph
 dependencies: []
 type: chore
 ordinal: 1
@@ -27,7 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-162 [To Do] - Endurecer y optimizar el portal para el volumen real
+  T-162 [In Progress] - Endurecer y optimizar el portal para el volumen real
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración

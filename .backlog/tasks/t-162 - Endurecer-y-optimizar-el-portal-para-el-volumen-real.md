@@ -1,16 +1,16 @@
 ---
 id: T-162
 title: Endurecer y optimizar el portal para el volumen real
-status: To Do
+status: In Progress
 assignee: []
-created_date: '2026-09-18 20:56'
-updated_date: '2026-10-28 10:46'
+created_date: 2026-09-18 20:56
+updated_date: '2026-10-28T11:28:00Z'
 labels:
-  - 'tier:medium'
-  - 'lane:frontier'
-  - 'path:direct'
-  - 'mode:supervised'
-  - 'bc:business-partner-portal'
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:business-partner-portal
 milestone: m-21
 dependencies:
   - T-161
@@ -70,4 +70,13 @@ Si `main` ha avanzado con migraciones, la copia queda desfasada: recréala antes
 docker stop aurora-redis-load
 docker exec aurora-prostgres dropdb -U aurora-user --if-exists aurora-catalyst-dev_load
 ```
+
+## Problemas medidos (criterio #1, 2026-10-28)
+
+Fuente: medición de volumen de T-161 (PR #554), banco `backend/test/load/`, listado de facturas con la consulta del frontend, p50 / p95 en ms, 30 ejecuciones por escenario.
+
+1. **Búsqueda de texto libre del listado.** 160 / 175 con 5000 facturas; 1610 / 1693 con 60 000. Crece de forma lineal con las filas.
+2. **Página profunda del listado.** 98 / 131 con 5000 facturas; 1409 / 1561 con 60 000. Crece de forma lineal con las filas.
+
+Las colas no aportan problemas: el pico de 500 documentos se vacía con 0 fallos y unos 70 ms de sobrecarga propia por documento. No hay mediciones de producción todavía.
 <!-- SECTION:NOTES:END -->
