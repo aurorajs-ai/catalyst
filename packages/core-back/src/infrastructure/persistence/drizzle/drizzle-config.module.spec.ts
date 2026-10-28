@@ -55,6 +55,21 @@ describe('DrizzleConfigModule', () => {
     await db.$client.end();
   });
 
+  it('opens every pool connection with JIT off', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [DrizzleConfigModule.forRoot({ schema: { testTable } })],
+    })
+      .overrideProvider(ConfigService)
+      .useValue({ get: (key: string) => CONFIG_VALUES[key] })
+      .compile();
+
+    const db = moduleRef.get<{ $client: Pool }>(DRIZZLE_CONNECTION);
+
+    expect(db.$client.options.options).toBe('-c jit=off');
+
+    await db.$client.end();
+  });
+
   it('is @Global — a sibling module that does NOT import DrizzleConfigModule can still @Inject(DRIZZLE_CONNECTION)', async () => {
     // Mirrors SequelizeConfigModule's real-world usage: `SequelizeModule.forRootAsync()` is
     // internally @Global (see @nestjs/sequelize's SequelizeCoreModule), so every BC module's

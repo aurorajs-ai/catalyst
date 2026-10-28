@@ -87,6 +87,11 @@ export class DrizzleConfigModule implements OnApplicationShutdown {
               user: configService.get<string>('DATABASE_USER'),
               password: configService.get<string>('DATABASE_PASSWORD'),
               database: configService.get<string>('DATABASE_SCHEMA'),
+              // The relation subqueries inflate the planner's cost estimate far past
+              // jit_above_cost, so JIT compiles plans whose real work is tens of ms: measured on a
+              // 60 000-row list, compiling took 575-861 ms of 969-1510 ms (T-162). Analytic queries
+              // keep JIT through the report engine's own pool.
+              options: '-c jit=off',
             });
 
             return drizzle({
