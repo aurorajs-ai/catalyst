@@ -4,7 +4,7 @@ title: Nombre del remitente en los envíos de un buzón
 status: In Progress
 assignee: []
 created_date: '2026-10-28 08:06'
-updated_date: '2026-10-28 08:09'
+updated_date: '2026-10-28 08:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -64,4 +64,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Ajuste adyacente aprobado por el dueño en sesión: el menú «Mailboxes» se coloca encima de «CustomFields» en frontend/src/app/domains/admin/apps/tools/tools.navigation.ts. El CLI no reordena entradas existentes (code-writer.ts generateFrontNavigation solo añade si falta la URL).
+
+Ajuste adyacente aprobado por el dueño en sesión: en el formulario del buzón (mailbox-form.component.ts) el campo «Nombre» pasa encima de «Dirección».
 <!-- SECTION:NOTES:END -->
