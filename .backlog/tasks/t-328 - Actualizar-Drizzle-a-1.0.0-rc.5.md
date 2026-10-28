@@ -4,7 +4,7 @@ title: Actualizar Drizzle a 1.0.0-rc.5
 status: In Progress
 assignee: []
 created_date: '2026-10-28T22:03:00Z'
-updated_date: '2026-10-28T22:03:00Z'
+updated_date: '2026-10-28T22:36:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -55,3 +55,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (2026-10-28):
+- core-back: tsc sin errores; 1183/1183 tests. Arreglos: drizzle.criteria.ts envuelve con new SQL(...) los chunks de relationsFilterToSQL, relationToSQL y getTableAsAliasSQL; drizzle-base.repository.ts:242 lee relation.sourceColumns[0]._.column (rc.5 guarda el envoltorio RelationsBuilderColumn; sin el arreglo el leftJoin del orden to-one compilaba 'on $1 = $2'). Test nuevo en drizzle-base.repository.spec.ts.
+- backend: tsc 55 errores, los mismos que main con rc.4 (0 nuevos); 6926/6926 tests unitarios. 2 specs leían StringChunk.value como array y 5 e2e necesitan db.execute<Row>.
+- e2e: 3 suites de orden por relación (incluido D5) 119/119. Suite completa con --maxWorkers=4: rc.5 = 13, 2, 0, 1 fallos; rc.4 = 0, 2, 0 fallos. Los fallos son intermitentes, de ficheros distintos, y cada spec pasa solo (revocación 16/16, custom-field 73/73 x2).
+- Breaking changes: undefined en where y filtro {} los rechaza ya el validador del DSL; las 15 lecturas rqb directas filtran por model.id; and/or vacíos no se construyen; no se usan caché de rqb, getSQL/toSQL, withReplicas, postgres-js, bytea, getTableUniqueName ni las exportaciones movidas.
+- Migrador rc.5: getMigrationsToRun compara por nombre, una transacción, sin advisory lock. Versión actualizada en catalyst-schema-migrations/SKILL.md y migrations/drizzle/README.md.
+- Banco T-161 (60 002 filas, p50/p95 ms) rc.4 -> rc.5: página por defecto 17.5/19.1 -> 15.3/17.6; página profunda 30.8/34.2 -> 29.1/32.5; búsqueda libre 264.2/271.4 -> 268.8/272.4. Sin regresión. Línea base de T-324.
+<!-- SECTION:NOTES:END -->
