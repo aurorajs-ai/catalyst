@@ -4,7 +4,7 @@ title: 'Validar pronto el volumen: colas, listado y archivado'
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-28 10:18'
+updated_date: '2026-10-28 10:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,7 +42,7 @@ Test command: pnpm --filter aurora-back test
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -76,4 +76,15 @@ Aceptado por el responsable (2026-10-28). Con el volumen mensual todo responde p
 - Envío y archivado: 0 trabajos, porque los NIF simulados no casan con ningún proveedor y las facturas van a revisión; además el producto enlaza adaptadores vacíos.
 - Capacidad con concurrencia 1: 86 400 / L documentos al día por cola. Con 500 al día no se acumula retraso mientras L < ~120 s (ocupación 0,7). Señal para escalar: el contador `waiting` del Queue Manager no vuelve a 0 antes del siguiente pico. Escalar primero la concurrencia (workers limitados por E/S), no las instancias de PM2.
 - Pendiente fuera de esta tarea: medir la latencia real de Azure y Anthropic con facturas de ACME.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — la tarea lo declaraba y el criterio #2 necesitaba la aceptación del responsable
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #554
 <!-- SECTION:NOTES:END -->
