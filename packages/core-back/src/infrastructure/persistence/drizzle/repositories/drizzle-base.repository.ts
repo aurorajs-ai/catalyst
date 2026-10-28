@@ -17,7 +17,6 @@ import { CQMetadata, LiteralObject } from '../../../../domain/types/index.js';
 import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
 import { assertNoMaskedPropertyReferences } from '../../../../modules/type-handlers/masked-properties/masked-property-query.guard.js';
 import {
-  DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
   DrizzleProcessedRelation,
   DrizzleQueryTranslation,
@@ -179,7 +178,7 @@ export abstract class DrizzleRepositoryBase {
   /**
    * Resolves the join descriptors the core-builder fallback needs to compile
    * an order-by-relation-column or relation-column aggregation/groupBy
-   * (`buildCoreFallbackSelect`/`resolveColumn` in `DrizzleCriteria`).
+   * (`buildSelect`/`resolveColumn` in `DrizzleCriteria`).
    * `relationJoins` defaults to `{}` and was populated by NOTHING in
    * production — any `order: [{ field: 'user.name' }]` routed to the
    * core-builder fallback with an empty map, which made `resolveColumn` throw
@@ -215,7 +214,7 @@ export abstract class DrizzleRepositoryBase {
    * registry present) still wins and skips derivation/assertion entirely.
    */
   protected resolveRelationJoins(
-    translation: DrizzleCoreFallbackTranslation,
+    translation: DrizzleQueryTranslation,
   ): Record<string, DrizzleRelationJoin> {
     const connection = this.db as unknown as {
       _?: { relations?: Record<string, { relations?: Record<string, DrizzleProcessedRelation> }> };
@@ -385,8 +384,8 @@ export abstract class DrizzleRepositoryBase {
     const connection = this.getConnection(cQMetadata?.repositoryOptions);
     this.assertKnownRelationsInWith(translation.with);
 
-    if (translation.engine === 'core') {
-      const rows = await (this.criteria.buildCoreFallbackSelect(
+    if (this.needsCoreSelect(translation)) {
+      const rows = await (this.criteria.buildSelect(
         connection as never,
         this.table,
         this.resolveRelationJoins(translation),
@@ -514,12 +513,9 @@ export abstract class DrizzleRepositoryBase {
     const connection = this.getConnection(cQMetadata?.repositoryOptions);
     this.assertKnownRelationsInWith(translation.with);
 
-    if (translation.engine === 'core') {
-      // Same core-fallback path as `executeFindMany` (order-by-relation /
-      // aggregation cannot be expressed by `db.query`), narrowed to
-      // limit-1 semantics: `toRqbFindConfig` throws for `engine: 'core'`
-      // translations, so `findFirst` cannot fall through to the RQB branch.
-      const rows = await (this.criteria.buildCoreFallbackSelect(
+    if (this.needsCoreSelect(translation)) {
+      // Same core select path as `executeFindMany`, narrowed to limit-1 semantics.
+      const rows = await (this.criteria.buildSelect(
         connection as never,
         this.table,
         this.resolveRelationJoins(translation),
@@ -572,13 +568,10 @@ export abstract class DrizzleRepositoryBase {
     // any SQL is built. Measured cost of not doing it: `max('token')` resolved with the raw stored
     // value reaching `coerceAggregateNumber`, hidden only by `Number(...)` yielding NaN.
     this.assertQueryAvoidsMaskedProperties(statement, exemption);
-    const translation = this.translateStatement(
-      statement,
-      cQMetadata,
-    ) as DrizzleCoreFallbackTranslation;
+    const translation = this.translateStatement(statement, cQMetadata);
     const connection = this.getConnection(cQMetadata?.repositoryOptions);
 
-    const rows = await (this.criteria.buildCoreFallbackSelect(
+    const rows = await (this.criteria.buildSelect(
       connection as never,
       this.table,
       this.resolveRelationJoins(translation),
@@ -974,15 +967,27 @@ export abstract class DrizzleRepositoryBase {
     return error;
   }
 
-  private toRqbFindConfig(translation: DrizzleQueryTranslation): LiteralObject {
-    if (translation.engine === 'core') {
-      throw new Error('Core-fallback translations cannot be executed through db.query');
-    }
+  /**
+   * A read goes through the core select builder when it aggregates or orders by a relation; every
+   * other read still runs through RQB until the two-step read (tasks group 3) makes the core
+   * builder the only step 1.
+   */
+  private needsCoreSelect(translation: DrizzleQueryTranslation): boolean {
+    return (
+      translation.aggregation !== undefined ||
+      (translation.orderPlans ?? []).some((plan) => plan.kind !== 'plain')
+    );
+  }
 
+  private toRqbFindConfig(translation: DrizzleQueryTranslation): LiteralObject {
     const config: LiteralObject = {};
     if (translation.where !== undefined) config.where = translation.where;
     if (translation.with !== undefined) config.with = translation.with;
-    if (translation.orderBy !== undefined) config.orderBy = translation.orderBy;
+    if (translation.orderPlans !== undefined) {
+      config.orderBy = Object.fromEntries(
+        translation.orderPlans.map((plan) => [plan.columnName, plan.clause.dir]),
+      );
+    }
     if (translation.limit !== undefined) config.limit = translation.limit;
     if (translation.offset !== undefined) config.offset = translation.offset;
     return config;
