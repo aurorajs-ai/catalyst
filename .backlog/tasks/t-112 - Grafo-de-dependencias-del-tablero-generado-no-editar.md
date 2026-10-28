@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-28 09:39'
+updated_date: '2026-10-28 10:39'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -35,6 +35,7 @@ LISTAS — sin dependencias abiertas
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
+  T-320 [To Do] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
 EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
 <!-- SECTION:DESCRIPTION:END -->
