@@ -1,10 +1,10 @@
 ---
 id: T-318
 title: Nombre del remitente en los envíos de un buzón
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-28 08:06'
-updated_date: '2026-10-28 08:25'
+updated_date: '2026-10-28 08:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -86,3 +86,12 @@ Revisión: judgment-day con dos jueces (3 hallazgos verificados y corregidos, 1 
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #551
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-28 08:44
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
