@@ -93,13 +93,17 @@ describe('BusinessPartnerPortalMailboxIngestionScheduler', () => {
       });
     });
 
-    it('enqueues ONE job per active, configuration-complete legal entity, each in its own job', async () => {
+    it('enqueues ONE job per active legal entity with a SAP code and a mailbox, each in its own job', async () => {
       await scheduler.run();
 
       expect(getLegalEntitiesService.main).toHaveBeenCalledWith(
         {
           where: {
-            and: [{ isActive: { eq: true } }, { isConfigurationComplete: { eq: true } }],
+            and: [
+              { isActive: { eq: true } },
+              { externalId: { isNull: false } },
+              { mailboxId: { isNull: false } },
+            ],
           },
         },
         undefined,

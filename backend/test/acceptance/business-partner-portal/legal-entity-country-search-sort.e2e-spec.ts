@@ -4,9 +4,8 @@
  * `legalEntity.country` is a CROSS-BC relation (`business-partner-portal` → `common`), declared only
  * in the merged cross-BC relations config (see `legal-entity-country-relation.e2e-spec.ts`, T-182,
  * for the nested-load premise this spec builds on). This spec asserts the FINAL desired behaviour:
- * search and sort by `country.name` in the request language, through the cross-BC relation, with
- * `mailboxCredentials` (BR-BPP-LEGAL-ENTITY-002) still masked on every row. It stays RED until group
- * 7 of `tasks.md` regenerates the read handlers.
+ * search and sort by `country.name` in the request language, through the cross-BC relation. It stays
+ * RED until group 7 of `tasks.md` regenerates the read handlers.
  *
  * The cross-BC probe is the D-C premise applied to a `where` (not a `relations` load, already proven
  * by T-182's own M2 probe): a hand-written companion EXISTS filter
@@ -67,7 +66,6 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
 
   const LEGAL_ENTITY_ALPHA_ID = randomUUID();
   const LEGAL_ENTITY_BETA_ID = randomUUID();
-  const MAILBOX_CREDENTIALS_CIPHERTEXT = `e2e-ciphertext-${SUFFIX}`;
 
   const LEGAL_ENTITY_IDS = [LEGAL_ENTITY_ALPHA_ID, LEGAL_ENTITY_BETA_ID];
   const EN_ORDER = [LEGAL_ENTITY_ALPHA_ID, LEGAL_ENTITY_BETA_ID];
@@ -135,22 +133,20 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
       VALUES (${BETA_I18N_ID_ES}, ${BETA_COUNTRY_ID}, ${FALLBACK_LANG_ID}, ${BETA_COUNTRY_NAME_ES}, ${`e2e-legal-country-beta-es-${SUFFIX}`}, NOW())
     `);
 
-    // `mailboxCredentials` persisted on both rows — BR-BPP-LEGAL-ENTITY-002 says it must never come
-    // back on a read, search/sort-by-relation or not.
     await db.execute(sql`
       INSERT INTO business_partner_portal_legal_entity
-        (id, code, name, tin, country_id, mailbox_credentials, is_active, created_at)
+        (id, code, name, tin, country_id, is_active, created_at)
       VALUES (
         ${LEGAL_ENTITY_ALPHA_ID}, ${`E2E-A-${SUFFIX}`}, 'E2E Legal Entity Alpha', ${`TIN-A-${SUFFIX}`},
-        ${ALPHA_COUNTRY_ID}, ${MAILBOX_CREDENTIALS_CIPHERTEXT}, true, NOW()
+        ${ALPHA_COUNTRY_ID}, true, NOW()
       )
     `);
     await db.execute(sql`
       INSERT INTO business_partner_portal_legal_entity
-        (id, code, name, tin, country_id, mailbox_credentials, is_active, created_at)
+        (id, code, name, tin, country_id, is_active, created_at)
       VALUES (
         ${LEGAL_ENTITY_BETA_ID}, ${`E2E-B-${SUFFIX}`}, 'E2E Legal Entity Beta', ${`TIN-B-${SUFFIX}`},
-        ${BETA_COUNTRY_ID}, ${MAILBOX_CREDENTIALS_CIPHERTEXT}, true, NOW()
+        ${BETA_COUNTRY_ID}, true, NOW()
       )
     `);
 
@@ -196,7 +192,7 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
 
   const idsOf = (rows: unknown) => (rows as Array<{ id: string }>).map((row) => row.id);
 
-  it('search: where country.name iLike the Beta marker, Content-Language: en → only the Beta legal entity, mailboxCredentials masked', async () => {
+  it('search: where country.name iLike the Beta marker, Content-Language: en → only the Beta legal entity', async () => {
     const res = await paginate(
       {
         where: {
@@ -209,13 +205,12 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
     expect(res.body.errors).toBeUndefined();
     const pagination = res.body.data.businessPartnerPortalPaginateLegalEntities;
     expect(pagination.count).toBe(1);
-    const rows = pagination.rows as Array<{ id: string; mailboxCredentials: unknown }>;
+    const rows = pagination.rows as Array<{ id: string }>;
     expect(rows).toHaveLength(1);
     expect(rows[0].id).toBe(LEGAL_ENTITY_BETA_ID);
-    expect(rows[0].mailboxCredentials == null).toBe(true);
   });
 
-  it('sort: relations.country + order by country.name asc, Content-Language: en → Alpha then Beta, mailboxCredentials masked on both', async () => {
+  it('sort: relations.country + order by country.name asc, Content-Language: en → Alpha then Beta', async () => {
     const res = await paginate(
       {
         where: { id: { in: LEGAL_ENTITY_IDS } },
@@ -231,14 +226,11 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
     expect(res.body.errors).toBeUndefined();
     const pagination = res.body.data.businessPartnerPortalPaginateLegalEntities;
     expect(pagination.count).toBe(2);
-    const rows = pagination.rows as Array<{ id: string; mailboxCredentials: unknown }>;
+    const rows = pagination.rows as Array<{ id: string }>;
     expect(idsOf(rows)).toEqual(EN_ORDER);
-    for (const row of rows) {
-      expect(row.mailboxCredentials == null).toBe(true);
-    }
   });
 
-  it('combined: where + order + relations in ONE request, Content-Language: en → language-correct match, order and displayed name, mailboxCredentials masked', async () => {
+  it('combined: where + order + relations in ONE request, Content-Language: en → language-correct match, order and displayed name', async () => {
     // The `where` marker (SUFFIX) appears in BOTH languages' names, so a language-ignoring rewrite
     // would still match both rows — the ES decoy names (reversed alphabetical order vs. EN) is what
     // catches a wrong-language bug: it would flip the order or the displayed `country.name`.
@@ -261,15 +253,11 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
     expect(pagination.count).toBe(2);
     const rows = pagination.rows as Array<{
       id: string;
-      mailboxCredentials: unknown;
       country: { name: unknown };
     }>;
     expect(idsOf(rows)).toEqual(EN_ORDER);
     expect(rows[0].country?.name).toBe(ALPHA_COUNTRY_NAME_EN);
     expect(rows[1].country?.name).toBe(BETA_COUNTRY_NAME_EN);
-    for (const row of rows) {
-      expect(row.mailboxCredentials == null).toBe(true);
-    }
   });
 
   it('cross-BC probe: a hand-written companion EXISTS filter (country.countryI18n) executes with no error', async () => {

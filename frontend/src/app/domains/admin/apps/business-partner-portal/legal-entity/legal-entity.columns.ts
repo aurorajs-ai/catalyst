@@ -2,10 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalLegalEntity } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { legalEntityConfigurationIssues } from './legal-entity-configuration';
 
 export const getLegalEntityStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -212,46 +213,33 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'mailboxProvider',
-      id: 'mailboxProvider',
-      size: 120,
+      accessorFn: (row) => row.mailbox?.name ?? '',
+      id: 'mailbox.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'mailbox' },
       label: () =>
-        translator?.translate('business-partner-portal.legal-entity.MailboxProvider') ??
-        'MailboxProvider',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: () =>
-        flexRenderComponent(EnumCell, {
-          inputs: { prefix: 'business-partner-portal.legal-entity.MailboxProvider' },
-        }),
-    },
-    {
-      accessorKey: 'mailboxAddress',
-      id: 'mailboxAddress',
-      size: 300,
-      minSize: 160,
-      label: () =>
-        translator?.translate('business-partner-portal.legal-entity.MailboxAddress') ??
-        'MailboxAddress',
+        translator?.translate('business-partner-portal.legal-entity.Mailbox') ?? 'Mailbox',
       sortable: true,
       searchable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    /* #region customizations */
     {
-      accessorKey: 'isConfigurationComplete',
+      // Derived from externalId and the linked mailbox (the mailbox.name column above loads the
+      // relation). Not a stored column, so the server can neither sort nor filter by it.
+      accessorFn: (row) => legalEntityConfigurationIssues(row).length === 0,
       id: 'isConfigurationComplete',
       size: 100,
       label: () =>
         translator?.translate('business-partner-portal.legal-entity.IsConfigurationComplete') ??
         'IsConfigurationComplete',
-      sortable: true,
-      filterable: true,
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
+    /* #endregion customizations */
     {
       accessorKey: 'sendWithUnmatchedTaxes',
       id: 'sendWithUnmatchedTaxes',

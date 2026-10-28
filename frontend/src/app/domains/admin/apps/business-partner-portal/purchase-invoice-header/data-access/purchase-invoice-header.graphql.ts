@@ -70,8 +70,6 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       addressLine2
       city
       postalCode
-      mailboxAddress
-      isConfigurationComplete
       sendWithUnmatchedTaxes
       rowAmountTolerance
       totalAmountTolerance

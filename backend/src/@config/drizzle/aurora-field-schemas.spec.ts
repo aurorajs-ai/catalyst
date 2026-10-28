@@ -31,7 +31,7 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 103 registry entries. Additions over time (not exhaustive, so no running total is kept here):
+    // 104 registry entries. Additions over time (not exhaustive, so no running total is kept here):
     // BusinessPartnerPortalLegalEntity (T-129) +
     // the 3 T-180 administrative-area aggregates + the 2 T-163 fixture aggregates
     // (FixtureCustomFieldParent and FixtureCustomFieldChild) + the 2 T-163
@@ -57,11 +57,12 @@ describe('auroraFieldSchemas', () => {
     // aggregates (BusinessPartnerPortalExtractionField, BusinessPartnerPortalExtractionTemplateField,
     // BusinessPartnerPortalLegalEntityExtractionField, BusinessPartnerPortalPartnerExtractionField —
     // T-274/T-275, the extraction field catalog) + the T-168 `hasCustomFields` satellite of the legal
-    // entity (BusinessPartnerPortalLegalEntityCustomFieldValue, the SFTP archive settings).
+    // entity (BusinessPartnerPortalLegalEntityCustomFieldValue, the SFTP archive settings) +
+    // ToolsMailbox (the mailbox catalog of `tools`).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(103);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(104);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
@@ -72,6 +73,8 @@ describe('auroraFieldSchemas', () => {
       'IamAccount',
       'OAuthClient',
       'HubApp',
+      // Reaches the masked secrets of ToolsMailbox through its `mailbox` relation.
+      'BusinessPartnerPortalLegalEntity',
       'OAuthApplicationClient',
     ]) {
       expect(auroraFieldSchemas[parent]).toBeDefined();
@@ -105,13 +108,19 @@ describe('auroraFieldSchemas', () => {
     expect(maskedNames(auroraFieldSchemas.OAuthRefreshToken)).toEqual([]);
   });
 
-  it('registers BusinessPartnerPortalLegalEntity with mailboxCredentials masked', () => {
+  it('registers BusinessPartnerPortalLegalEntity with no masked property: the secrets live on the related ToolsMailbox', () => {
     expect(auroraFieldSchemas.BusinessPartnerPortalLegalEntity).toBe(
       BusinessPartnerPortalLegalEntityFieldSchema,
     );
-    expect(maskedNames(auroraFieldSchemas.BusinessPartnerPortalLegalEntity)).toEqual([
-      'mailboxCredentials',
-    ]);
+    expect(maskedNames(auroraFieldSchemas.BusinessPartnerPortalLegalEntity)).toEqual([]);
+
+    const mailbox = BusinessPartnerPortalLegalEntityFieldSchema.find(
+      (field) => field.name === 'mailbox',
+    );
+    expect(mailbox).toMatchObject({ type: 'relation', cardinality: 'one' });
+    expect((mailbox as Extract<FieldSchema, { type: 'relation' }>).target()).toBe(
+      auroraFieldSchemas.ToolsMailbox,
+    );
   });
 
   it('exactly eight aggregates declare a masked property of their own', () => {
@@ -121,7 +130,6 @@ describe('auroraFieldSchemas', () => {
       .sort();
 
     expect(declaring).toEqual([
-      'BusinessPartnerPortalLegalEntity',
       'BusinessPartnerPortalLegalEntityCustomFieldValue',
       'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue',
       'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue',
@@ -130,6 +138,8 @@ describe('auroraFieldSchemas', () => {
       'FixtureCustomFieldParentCustomFieldValue',
       'IamUser',
       'OAuthApplication',
+      // The mailbox catalog: both direction secrets are `encrypted`.
+      'ToolsMailbox',
     ]);
   });
 });

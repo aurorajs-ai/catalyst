@@ -1,17 +1,22 @@
 ---
 name: catalyst-tools
 description: >
-  Platform tooling provided by the `tools` bounded context — four reusable capabilities you should
+  Platform tooling provided by the `tools` bounded context — five reusable capabilities you should
   reach for instead of reinventing them: key-value (runtime application-wide config / feature flags /
   encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs),
-  migrations (DDL/DML schema evolution with activation + rollback), and custom-fields (runtime-defined
+  migrations (DDL/DML schema evolution with activation + rollback), custom-fields (runtime-defined
   fields captured on ANY consuming aggregate via `hasCustomFields: true`, with a generated write path,
-  required-field enforcement and filtering).
+  required-field enforcement and filtering), and mailbox (a catalog of e-mail addresses the platform
+  reads and/or sends from, with an encrypted secret per direction, consumed by id through two ports).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
   THE DATABASE SCHEMA / run a one-shot data migration, let an ENTITY CAPTURE RUNTIME-DEFINED FIELDS
-  without a schema change — EVEN IF the user does not name the `tools` BC. Also fires when you see
+  without a schema change, READ OR SEND E-MAIL THROUGH A CONFIGURED MAILBOX (Microsoft 365, Google
+  Workspace, IMAP, SMTP) instead of storing a connection on your own aggregate — EVEN IF the user does
+  not name the `tools` BC. Also fires when you see `TOOLS_MAILBOX_INBOUND`, `TOOLS_MAILBOX_SENDER`,
+  `IToolsMailboxInbound`, `IToolsMailboxSender`, `ToolsMailbox`, `mailboxId`, `MailboxCatalogProviders`,
+  `tools.error.mailbox*`, `tools/mailbox/*` endpoints,
   `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`,
   files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
@@ -24,18 +29,19 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.1'
+  version: '1.2'
 ---
 
 ## When to Use
 
 Reach for this skill at **design time**, before hand-rolling infrastructure. The `tools` BC already
-provides four battle-tested capabilities. Ask yourself, while shaping any feature:
+provides five battle-tested capabilities. Ask yourself, while shaping any feature:
 
 - "Does this need a value that changes without a redeploy?" → **key-value**
 - "Does this need DB-side logic (a function, trigger, heavy calc in SQL)?" → **procedures**
 - "Does this change the schema, or backfill/transform existing data?" → **migrations**
 - "Does an entity need operator-defined fields with no YAML change per field?" → **custom-fields**
+- "Does a BC need to read or send e-mail through an address an administrator configures?" → **mailbox**
 
 The decisive difference is **how each is consumed**, and it changes how you design:
 
@@ -45,9 +51,10 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Install / version a Postgres FUNCTION, PROCEDURE or TRIGGER              | **procedures**     | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
 | Add/alter a column, create a table, one-shot data migration             | **migrations**      | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
 | Runtime-defined fields on YOUR aggregate, no schema change per field      | **custom-fields**   | **Declarative (YAML) + generated code** | Set `hasCustomFields: true` on your module's YAML and regenerate         |
+| Read or send e-mail through an administrator-configured address           | **mailbox**         | **Runtime (you call it)**      | Store a `mailboxId`; inject `TOOLS_MAILBOX_INBOUND` or `TOOLS_MAILBOX_SENDER`      |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
-the set of ports it publishes (key-value, custom-fields; see
+the set of ports it publishes (key-value, custom-fields, mailbox; see
 [Critical: cross-BC access](#critical-cross-bc-access)).
 
 > A configurable lifecycle (state machine) or client-edited rules (rules engine) belong to the `automation` BC: see `backend/.claude/skills/catalyst-automation/SKILL.md`.
@@ -474,6 +481,156 @@ consumer; it is the reference implementation the generator produces.
 
 ---
 
+## mailbox — catalog of e-mail addresses the platform logs into
+
+**What it is.** One `ToolsMailbox` row (`cliter/tools/mailbox.aurora.yaml`, table `tools_mailbox`) is
+ONE e-mail address the platform authenticates against, to read it (inbound), to send from it
+(outbound) or both. Each direction has its own provider, encrypted secret and status. A consumer
+stores only the row's `id` (`mailboxId`) and never a connection of its own.
+
+**Not the PRD's "Buzones/Códigos".** The supplier-portal PRD uses that phrase for DESTINATION
+addresses that receive forwarded documents (modelled in the rules engine as an action parameter).
+A `tools/mailbox` row is a mailbox the platform logs into; do not link the two.
+
+**When to choose it.** A BC must read a mailbox (ingest attachments) or send e-mail from a specific
+company address, and an administrator, not a developer, decides which account that is.
+
+**What does NOT belong.** System mail (password reset, notices) stays in `@config/mailer`
+(`MailerTransportModule`, env `MAILER_*`): it is one global transport, not a catalog. The mailbox
+catalog never replaces it.
+
+### Directions, providers and statuses
+
+| Direction  | Providers                                                    | Transport                                                 |
+| ---------- | ------------------------------------------------------------ | --------------------------------------------------------- |
+| `inbound`  | `MICROSOFT_365`, `IMAP`, `GOOGLE` (`MAILBOX_PROVIDER`)        | Graph over `fetch`; `imapflow`; Gmail IMAP with XOAUTH2   |
+| `outbound` | `SMTP`, `MICROSOFT_365`, `GOOGLE` (`MAILBOX_OUTBOUND_PROVIDER`) | nodemailer SMTP; Graph `sendMail`; Gmail SMTP with OAuth2 |
+
+`address` is unique (one row per address). A NULL provider means the direction is off and clears its
+secret and status.
+
+Status per direction (`inboundStatus` / `outboundStatus`, `readOnly`, server-maintained, NULL while
+the direction is off):
+
+- `CONFIGURED` — a valid secret was saved, never tested.
+- `VERIFIED` — the last test succeeded (outbound: a real test e-mail was sent).
+- `CONNECTION_ERROR` — the last test failed, or a consumer reported rejected credentials.
+
+The list shows the worst of the two (`CONNECTION_ERROR` > `CONFIGURED` > `VERIFIED`; an off direction
+takes no part), computed by `worseMailboxStatus` in
+`frontend/src/app/domains/admin/apps/tools/mailbox/mailbox.status.ts`.
+
+### Secrets and templates
+
+- One JSON document per direction, validated on save by the provider's OWN parser (the one the
+  adapter runs at connect time, so format and validator cannot drift). The parser error names the
+  failing field and nothing else.
+- Each provider exports a descriptor: inbound `{ parse, template }`
+  (`MailboxInboundSecretDescriptor`), outbound `{ parse, template, createTransport }`
+  (`MailboxOutboundDescriptor`). `template` lists every required field with placeholders that do NOT
+  pass `parse`, so an unedited template is never stored. `MailboxCatalogProviders` (abstract class,
+  bound in `@config/mailbox`) looks descriptors up by provider; `tools` injects it and imports no
+  adapter.
+- Formats: `IMAP` and `SMTP` `{ host, port, secure, username, password }`; `MICROSOFT_365`
+  `{ tenantId, clientId, clientSecret }`; `GOOGLE` `{ clientEmail, privateKey }`. For Microsoft 365
+  and Google the outbound secret is the inbound one (same descriptor template).
+- `inboundSecret` / `outboundSecret` are `encrypted`: masked on every read, decrypted only
+  server-side. **An empty secret on update is ignored** (the stored one stays). Changing a provider
+  requires a new secret in the same request; a secret without a provider is rejected.
+- The admin form fills the secret with the provider's template when a provider is picked; on edit the
+  secret starts empty and the "reload template" button (`data-action="reload-inbound-template"` /
+  `reload-outbound-template`) refills it. The template comes from the query
+  `toolsGetSecretTemplateMailbox(direction, provider)` /
+  `GET tools/mailbox/get-secret-template`.
+
+### Two ports — pick by direction
+
+Both live in `@bridges/tools/mailbox/` (ports barrel `@bridges/tools/mailbox/index.js`), are
+registered globally through `BridgesModule`, and follow
+`backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`. Inject the token, never
+`ToolsMailbox*Service`.
+
+**Read: `TOOLS_MAILBOX_INBOUND` (`IToolsMailboxInbound`).** The consumer needs the four reader
+operations, so the port hands out the connection:
+
+```ts
+resolveConnection(mailboxId: string): Promise<ToolsMailboxInboundResolution>;
+// { status: 'READY', connection: MailboxConnection, inboundStatus }
+// | { status: 'NOT_CONFIGURED' | 'CONNECTION_ERROR' | 'UNDECRYPTABLE' }
+reportCredentialsRejected(mailboxId: string): Promise<boolean>;
+```
+
+The consumer passes `connection` to `MailboxReaderService` (`@aurora/modules/mailbox`) and never
+logs, persists or returns it (it carries the decrypted secret). When the reader throws
+`INVALID_CREDENTIALS`, call `reportCredentialsRejected`: it sets `CONNECTION_ERROR` with ONE
+conditional update and returns `true` only to the call that made the transition, which is what makes
+a notice exactly-once across concurrent jobs. There is no not-found result: an unknown id throws
+`tools.error.mailboxNotFound` (404).
+
+**Send: `TOOLS_MAILBOX_SENDER` (`IToolsMailboxSender`).** Fully wrapped, the secret never leaves
+`tools`:
+
+```ts
+send(mailboxId: string, mail: ToolsMailboxOutgoingMail): Promise<void>;
+// { to, cc?, bcc?, replyTo?, subject, html, text?, attachments?: { filename, content: Buffer, contentType? }[] }
+```
+
+`html` is required: the platform mailer compiles a template for any mail without it and the send fails.
+No `from`: a mailbox always sends as its own address. A provider failure surfaces as
+`MailboxReaderError` with a category code (`INVALID_CREDENTIALS` or `PROVIDER_UNAVAILABLE`) and never
+carries provider text.
+
+### Prerequisites
+
+- **`MAILER_ENABLED=true`.** Outbound sending registers one transporter per mailbox
+  (`tools-mailbox-<id>`) in the platform `MailerService`, which exists only when `MAILER_ENABLED` is
+  `true` (`MailerCLientModule`). Otherwise the platform boots, and a send fails visibly with
+  `tools.error.mailboxMailerDisabled` (503); the outbound test answers `errorCode: 'MAILER_DISABLED'`
+  without touching the status. Inbound does not need the mailer.
+- **Microsoft 365:** the Graph app registration needs application permissions for the direction used
+  (`Mail.Send` for outbound, which posts to `POST /v1.0/users/{address}/sendMail`).
+- **Google:** a service account with domain-wide delegation granted by a Workspace admin for the scope
+  `https://mail.google.com/`, impersonating the mailbox address. A missing grant fails the connection
+  test as invalid credentials.
+
+### API
+
+- GraphQL: `toolsCreateMailbox`, `toolsUpdateMailboxById`, `toolsDeleteMailboxById`,
+  `toolsDeleteMailboxes`, `toolsFindMailbox`, `toolsFindMailboxById`, `toolsGetMailboxes`,
+  `toolsPaginateMailboxes`; plus `toolsGetSecretTemplateMailbox(direction, provider)` (query),
+  `toolsTestInboundConnectionMailbox({ id })` and
+  `toolsTestOutboundConnectionMailbox({ id, recipient })` (mutations). Both tests return
+  `ToolsMailboxConnectionTestResult { success, errorCode }`: a refused credential is the ANSWER
+  (`success: false`) and updates the status, not an exception.
+- REST: `POST tools/mailbox/test-inbound-connection`, `POST tools/mailbox/test-outbound-connection`,
+  `GET tools/mailbox/get-secret-template`, plus the CRUD routes (`tools/mailbox/create`, `/update`,
+  `/delete/:id`, `/find/:id`, `tools/mailboxes/paginate`).
+- Permissions `tools.mailbox.get | create | update | delete`; the two tests need `update`. Assigning
+  them to roles is manual (seeds ship `roleIds: []`).
+
+### Referencing a mailbox: a real foreign key
+
+A consumer declares `mailboxId` as `relationship: many-to-one` to `ToolsMailbox` with
+`avoidConstraint: false` and `onDelete: restrict` (the business-partner-portal legal entity is the
+reference). The generated Drizzle schema imports `toolsMailboxTable`, which is exception E4 of
+HR-BRIDGES-003 (`cliter/harness-rules/bridges.md`): only for a YAML-declared real FK to a supplier
+always installed with the consumer. Deleting an in-use mailbox makes Postgres raise `23503`;
+`toolsMailboxTranslateDeleteError` turns it into `409` `tools.error.mailboxInUse` (unlink first).
+`tools` never names the consumers.
+
+### Gotchas
+
+- The generated `update` (bulk, without id), `createBatch` and `upsert` are excluded: only
+  `updateById`.
+- Tests write `VERIFIED` / `CONNECTION_ERROR` through the update service; a client payload can never
+  set a status (`readOnly`).
+- Rotating the platform RSA pair makes stored secrets unrecoverable: `resolveConnection` answers
+  `UNDECRYPTABLE`; saving a new secret fixes it.
+- Graph send-mail refuses MIME above ~4 MB; large attachments are not supported (no upload sessions).
+- `nodemailer` is a direct backend dependency because the outbound transports import it.
+
+---
+
 ## Decision summary
 
 | You need…                                                | Use            | Authored where                              | Triggered how                          |
@@ -483,6 +640,8 @@ consumer; it is the reference implementation the generator produces.
 | A schema change or one-shot data migration               | **migrations** | `database/migrations/<NNN>_<slug>.sql`      | Boot seed → activate → `run-scripts`   |
 | Operator-defined fields on your own aggregate             | **custom-fields** | `<bc>/<module>.aurora.yaml` (`hasCustomFields: true`) | `catalyst generate` — write path is generated |
 | Write/read another BC's custom-field values from code    | **custom-fields** | n/a                                         | Inject `TOOLS_CUSTOM_FIELD_VALUE_STORE`, call `saveByKey`/`readByKey` |
+| Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.aurora.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
+| Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
 ## Commands
@@ -494,6 +653,10 @@ POST /tools/procedure/check-script    # recompute live hash, flag drift
 POST /tools/procedure/down-script     # rollback one procedure
 POST /tools/migration/run-scripts     # apply all pending migrations in order (one TX)
 POST /tools/migration/down-script     # rollback one migration
+# Mailbox catalog (auth: tools.mailbox.update for the tests, tools.mailbox.get for the template)
+POST /tools/mailbox/test-inbound-connection   # { id } -> { success, errorCode }
+POST /tools/mailbox/test-outbound-connection  # { id, recipient } -> { success, errorCode }
+GET  /tools/mailbox/get-secret-template       # direction=INBOUND|OUTBOUND, provider
 ```
 
 ## Resources
@@ -506,3 +669,6 @@ POST /tools/migration/down-script     # rollback one migration
 - **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
   `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
 - **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.
+- **Mailbox**: ports in `backend/src/@bridges/tools/mailbox/ports/`; reader port and provider
+  descriptors in `backend/src/@aurora/modules/mailbox/`; composition point
+  `backend/src/@config/mailbox/` (see `catalyst-provider-composition`).

@@ -322,7 +322,7 @@ and sort. The search SHALL NOT need the relation to be requested and SHALL NOT l
 SHALL order by the translation the response shows, so it SHALL require the relation to be requested
 in the query or the constraint; without it the request SHALL fail with an error that names the order
 field, never with a silent order. Cross-BC relations SHALL keep using the declarative persistence
-relations only, with no new cross-BC import (per HR-BRIDGES-002).
+relations only, with no new cross-BC import (per HR-BRIDGES-003).
 
 #### Scenario: search a relation's translated field
 
@@ -350,8 +350,7 @@ relations only, with no new cross-BC import (per HR-BRIDGES-002).
 
 - **WHEN** a client paginates `business-partner-portal/legal-entity` with `relations: { country: true }`,
   `Content-Language: en`, a `where` on `country.name` and an `order` on `country.name`
-- **THEN** the filter and the order use the `en` country name, and `mailboxCredentials` is still
-  absent from every row (per BR-BPP-LEGAL-ENTITY-002)
+- **THEN** the filter and the order use the `en` country name
 
 ### Requirement: The read handlers state the translated fields; the framework rewrites the references
 
@@ -386,8 +385,8 @@ In every generated read path covered above, the translated fields of the related
 exposed as top-level scalars of that sub-record (`country.name`), not nested under the companion
 relation. The companion relation key SHALL NOT appear in the response. This SHALL happen before the
 output formatting step, so the target's field schema formats and masks the translated fields, and the
-host's masking rules (e.g. BR-BPP-LEGAL-ENTITY-002) still apply to the final shape. A null or absent
-related record SHALL be returned unchanged.
+host's masking rules for its own masked-on-read fields (`password`, `secret`, `encrypted`) still apply
+to the final shape. A null or absent related record SHALL be returned unchanged.
 
 #### Scenario: companion key removed and fields flattened
 
@@ -396,8 +395,8 @@ related record SHALL be returned unchanged.
 
 #### Scenario: host masking still applies
 
-- **WHEN** a `legal-entity` with persisted `mailboxCredentials` is read with `country` requested
-- **THEN** `mailboxCredentials` is `undefined` and `country.name` is translated
+- **WHEN** a host aggregate with a persisted masked-on-read field is read with a translated relation requested
+- **THEN** the masked field is `undefined` and the related record's translated fields are present
 
 #### Scenario: null relation untouched
 

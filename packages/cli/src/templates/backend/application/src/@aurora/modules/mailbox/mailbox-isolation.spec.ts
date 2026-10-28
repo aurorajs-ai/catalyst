@@ -13,13 +13,15 @@ describe('@aurora/modules/mailbox isolation', () => {
   });
 
   // Dynamic import, not require(): the `@aurora` path alias only resolves through a real `import()`.
-  it('exports exactly the five public symbols of the port barrel', async () => {
+  it('exports exactly the seven runtime symbols of the port barrel and no adapter', async () => {
     const barrel = await import('@aurora/modules/mailbox/index.js');
 
     expect(Object.keys(barrel).sort()).toEqual([
       'MAILBOX_INBOX_FOLDER',
+      'MAILBOX_OUTBOUND_PROVIDER',
       'MAILBOX_PROVIDER',
       'MAILBOX_READER_ERROR_CODE',
+      'MailboxCatalogProviders',
       'MailboxReaderError',
       'MailboxReaderService',
     ]);
@@ -35,23 +37,50 @@ describe('@aurora/modules/mailbox isolation', () => {
       const text = readFileSync(join(PORT_DIRECTORY, source.name), 'utf8');
 
       expect(text, `${source.name} imports an adapter`).not.toMatch(
-        /(?:from|import)\s*\(?\s*['"]\.\/(?:microsoft-365|imap)\b/,
+        /(?:from|import)\s*\(?\s*['"]\.\/(?:microsoft-365|imap|google|outbound)\b/,
       );
       expect(text, `${source.name} imports the IMAP library`).not.toMatch(/['"]imapflow['"]/);
+      expect(text, `${source.name} imports the SMTP library`).not.toMatch(/['"]nodemailer/);
+      expect(text, `${source.name} imports a bounded context`).not.toMatch(/['"]@app\//);
       expect(text, `${source.name} names a Graph type`).not.toMatch(/graph|odata/i);
     }
   });
 
-  it('exports only the adapter service from the Microsoft 365 sub-barrel', async () => {
+  it('exports only the adapter service and its descriptor from the Microsoft 365 sub-barrel', async () => {
     const subBarrel = await import('@aurora/modules/mailbox/microsoft-365/index.js');
 
-    expect(Object.keys(subBarrel)).toEqual(['Microsoft365MailboxReaderService']);
+    expect(Object.keys(subBarrel).sort()).toEqual([
+      'Microsoft365MailboxReaderService',
+      'microsoft365InboundDescriptor',
+    ]);
   });
 
-  it('exports only the adapter service from the IMAP sub-barrel', async () => {
+  it('exports only the adapter service and its descriptor from the IMAP sub-barrel', async () => {
     const subBarrel = await import('@aurora/modules/mailbox/imap/index.js');
 
-    expect(Object.keys(subBarrel)).toEqual(['ImapMailboxReaderService']);
+    expect(Object.keys(subBarrel).sort()).toEqual([
+      'ImapMailboxReaderService',
+      'imapInboundDescriptor',
+    ]);
+  });
+
+  it('exports only the adapter service and its descriptor from the Google sub-barrel', async () => {
+    const subBarrel = await import('@aurora/modules/mailbox/google/index.js');
+
+    expect(Object.keys(subBarrel).sort()).toEqual([
+      'GoogleMailboxReaderService',
+      'googleInboundDescriptor',
+    ]);
+  });
+
+  it.each([
+    ['smtp', 'smtpOutboundDescriptor'],
+    ['microsoft-365', 'microsoft365OutboundDescriptor'],
+    ['google', 'googleOutboundDescriptor'],
+  ])('exports only the descriptor from the outbound %s sub-barrel', async (folder, descriptor) => {
+    const subBarrel = await import(`@aurora/modules/mailbox/outbound/${folder}/index.js`);
+
+    expect(Object.keys(subBarrel)).toEqual([descriptor]);
   });
 
   it('resolves the port barrel even when the IMAP library throws on load', async () => {

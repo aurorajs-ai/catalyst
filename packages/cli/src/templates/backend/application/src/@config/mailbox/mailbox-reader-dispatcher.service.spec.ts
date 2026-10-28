@@ -23,17 +23,20 @@ function connectionOf(provider: MailboxProvider): MailboxConnection {
 describe('MailboxReaderDispatcherService', () => {
   let microsoft365: FakeAdapter;
   let imap: FakeAdapter;
+  let google: FakeAdapter;
   let dispatcher: MailboxReaderDispatcherService;
 
   const fakes = (): Record<MailboxProvider, FakeAdapter> => ({
     [MAILBOX_PROVIDER.MICROSOFT_365]: microsoft365,
     [MAILBOX_PROVIDER.IMAP]: imap,
+    [MAILBOX_PROVIDER.GOOGLE]: google,
   });
 
   beforeEach(() => {
     microsoft365 = new FakeAdapter();
     imap = new FakeAdapter();
-    dispatcher = new MailboxReaderDispatcherService(microsoft365, imap);
+    google = new FakeAdapter();
+    dispatcher = new MailboxReaderDispatcherService(microsoft365, imap, google);
   });
 
   it('is an implementation of the mailbox port', () => {
@@ -41,7 +44,8 @@ describe('MailboxReaderDispatcherService', () => {
   });
 
   describe.each(Object.values(MAILBOX_PROVIDER))('a connection of provider %s', (provider) => {
-    const other = (): FakeAdapter => (provider === MAILBOX_PROVIDER.IMAP ? microsoft365 : imap);
+    const others = (): FakeAdapter[] =>
+      Object.values(fakes()).filter((adapter) => adapter !== fakes()[provider]);
 
     it('routes listMessages to its adapter with the arguments unchanged', async () => {
       const connection = connectionOf(provider);
@@ -54,7 +58,7 @@ describe('MailboxReaderDispatcherService', () => {
         connection,
         'Inbox/Pending',
       );
-      expect(other().listMessages).not.toHaveBeenCalled();
+      others().forEach((adapter) => expect(adapter.listMessages).not.toHaveBeenCalled());
     });
 
     it('routes getAttachmentContent to its adapter with the arguments unchanged', async () => {
@@ -71,7 +75,7 @@ describe('MailboxReaderDispatcherService', () => {
         'msg-ref',
         'att-ref',
       );
-      expect(other().getAttachmentContent).not.toHaveBeenCalled();
+      others().forEach((adapter) => expect(adapter.getAttachmentContent).not.toHaveBeenCalled());
     });
 
     it('routes moveMessage to its adapter with the arguments unchanged', async () => {
@@ -85,7 +89,7 @@ describe('MailboxReaderDispatcherService', () => {
         'msg-ref',
         'Inbox/Processed',
       );
-      expect(other().moveMessage).not.toHaveBeenCalled();
+      others().forEach((adapter) => expect(adapter.moveMessage).not.toHaveBeenCalled());
     });
 
     it('routes testConnection to its adapter with the arguments unchanged', async () => {
@@ -96,7 +100,7 @@ describe('MailboxReaderDispatcherService', () => {
       await dispatcher.testConnection(connection, folders);
 
       expect(fakes()[provider].testConnection).toHaveBeenCalledExactlyOnceWith(connection, folders);
-      expect(other().testConnection).not.toHaveBeenCalled();
+      others().forEach((adapter) => expect(adapter.testConnection).not.toHaveBeenCalled());
     });
 
     it('rethrows the adapter error as the same instance', async () => {

@@ -1,0 +1,1 @@
+export const TOOLS_MAILBOX_INBOUND = Symbol('TOOLS_MAILBOX_INBOUND');

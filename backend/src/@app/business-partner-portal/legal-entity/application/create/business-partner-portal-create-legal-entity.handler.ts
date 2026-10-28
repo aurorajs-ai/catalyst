@@ -9,7 +9,6 @@ import {
 import { BusinessPartnerPortalCreateLegalEntityService } from '@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
-import { businessPartnerPortalComputeLegalEntityConfigurationComplete } from '@app/business-partner-portal/legal-entity/shared/index.js';
 import {
   ApplySchema,
   DRIZZLE_CONNECTION,
@@ -38,12 +37,6 @@ export class BusinessPartnerPortalCreateLegalEntityHandler {
     payload: BusinessPartnerPortalCreateLegalEntityInput,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalLegalEntity> {
-    // @rule BR-BPP-LEGAL-ENTITY-003 — computed here, AFTER @ApplySchema ran,
-    // because isConfigurationComplete is readOnly: the decorator rejects it
-    // outright if a client ever supplied it.
-    const isConfigurationComplete =
-      businessPartnerPortalComputeLegalEntityConfigurationComplete(payload);
-
     const { customFieldValues, ...basePayload } = payload;
 
     await this.db.transaction!(async (tx) => {
@@ -51,7 +44,7 @@ export class BusinessPartnerPortalCreateLegalEntityHandler {
         ...handlerMeta,
         repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
       };
-      await this.createService.main({ ...basePayload, isConfigurationComplete }, txHandlerMeta);
+      await this.createService.main(basePayload, txHandlerMeta);
       await this.customFieldValueService.save(payload.id, customFieldValues, 'create', {
         transaction: tx,
       });
