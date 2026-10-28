@@ -30,6 +30,10 @@ class TestBaseRepository extends DrizzleRepositoryBase {
     return this.executeCount(queryStatement);
   }
 
+  async aggregate(fn: 'max' | 'min' | 'sum', column: string): Promise<number> {
+    return this.executeAggregate(fn, column);
+  }
+
   exposeResolveRelationJoins(queryStatement: QueryStatement): Record<string, unknown> {
     const translation = this.translateStatement(queryStatement) as never;
     return this.resolveRelationJoins(translation);
@@ -481,6 +485,30 @@ describe('DrizzleRepositoryBase', () => {
 
       expect(result[0].max_status).toBe('shipped');
       expect(result[0].max_status).not.toBeNaN();
+    });
+  });
+
+  describe('max / min / sum over an empty set', () => {
+    const orders = pgTable('orders_empty', { id: uuid('id').primaryKey(), amount: numeric('amount') });
+
+    it.each(['max', 'min', 'sum'] as const)('%s keeps the null of an empty set', async (fn) => {
+      const { repo } = createRepo({
+        table: orders,
+        queryKey: 'orders_empty',
+        builderResult: [{ value: null }],
+      });
+
+      await expect(repo.aggregate(fn, 'amount')).resolves.toBeNull();
+    });
+
+    it('coerces the driver string of a non-empty set to a number', async () => {
+      const { repo } = createRepo({
+        table: orders,
+        queryKey: 'orders_empty',
+        builderResult: [{ value: '42.5' }],
+      });
+
+      await expect(repo.aggregate('max', 'amount')).resolves.toBe(42.5);
     });
   });
 
