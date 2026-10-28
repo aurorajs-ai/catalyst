@@ -1,10 +1,10 @@
 ---
 id: T-254
 title: 'Centralizar los buzones de correo en un catálogo N:1 de tools'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-09 08:53'
-updated_date: '2026-10-27 23:20'
+updated_date: '2026-10-28 07:54'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -73,6 +73,17 @@ Evidencia de los criterios de aceptación (2026-10-28, cambio OpenSpec add-tools
 - DoD #2: Prettier en verde sobre el diff (las snapshot.json de drizzle-kit quedan sin formatear, igual que en main). hr:lint-barrels: los 7 hallazgos manuales están fuera del diff; el diff solo añade un hallazgo informativo de fichero generado (import E4 del schema de tools/mailbox), que no cuenta para el código de salida.
 
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/550
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #550
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -81,5 +92,10 @@ PR abierta: https://github.com/avvale/aurora-catalyst/pull/550
 created: 2026-10-27 10:37
 ---
 Criterio de aceptación #4 (migración de datos de buzones de las sociedades) retirado. Medida 2026-10-27: la base compartida tiene 10 sociedades y 0 con buzón configurado; el propietario confirma que ningún entorno tiene buzones configurados. El cambio solo borra las columnas de buzón de la sociedad y añade mailboxId. Diseño cerrado en /opsx:explore; cambio OpenSpec: add-tools-mailbox-catalog. Artefactos aprobados por el propietario en la Architectural Artifact Gate: módulo tools/mailbox, bridge @bridges/tools/mailbox/ y lado de salida en @aurora/modules/mailbox/.
+---
+
+created: 2026-10-28 07:54
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
