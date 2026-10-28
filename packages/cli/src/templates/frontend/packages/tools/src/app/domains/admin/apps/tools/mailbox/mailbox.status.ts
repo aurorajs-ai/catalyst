@@ -1,3 +1,4 @@
+import { type StatusColor } from '@aurora';
 import { type BadgeVariants } from '@spartan-ng/helm/badge';
 
 export type MailboxStatus = 'CONFIGURED' | 'VERIFIED' | 'CONNECTION_ERROR';
@@ -7,6 +8,13 @@ const SEVERITY: Record<MailboxStatus, number> = {
   VERIFIED: 0,
   CONFIGURED: 1,
   CONNECTION_ERROR: 2,
+};
+
+// Amber for CONFIGURED: saved but never tested, so it asks for attention without being an error.
+export const MAILBOX_STATUS_COLORS: Record<MailboxStatus, StatusColor> = {
+  VERIFIED: 'green',
+  CONFIGURED: 'amber',
+  CONNECTION_ERROR: 'red',
 };
 
 /**
