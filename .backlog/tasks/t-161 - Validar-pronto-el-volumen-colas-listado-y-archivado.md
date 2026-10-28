@@ -1,10 +1,10 @@
 ---
 id: T-161
 title: 'Validar pronto el volumen: colas, listado y archivado'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-20 15:05'
+updated_date: '2026-10-28 08:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
