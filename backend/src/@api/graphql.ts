@@ -4895,6 +4895,7 @@ export interface BusinessPartnerPortalArchivingStatus {
 export interface BusinessPartnerPortalTestMailboxConnectionResult {
     success: GraphQLBoolean;
     errorCode?: Nullable<GraphQLString>;
+    createdFolders: GraphQLString[];
 }
 
 export interface BusinessPartnerPortalLegalEntity {

@@ -8,7 +8,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { CustomFieldCatalogService } from '@aurora';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
 import {
   ToolsMailboxInboundStatusEnum,
   type BusinessPartnerPortalLegalEntity,
@@ -18,6 +19,8 @@ import { of } from 'rxjs';
 import { MAILBOX_LIST_CONFIG } from '../../../tools/mailbox';
 import LegalEntityDetailComponent from './legal-entity-detail.component';
 import { LegalEntityFormComponent } from './legal-entity-form.component';
+
+vi.mock('@spartan-ng/brain/sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const BANNER_TITLE = 'business-partner-portal.legal-entity.ConfigurationIncomplete';
 const ISSUE_PREFIX = 'business-partner-portal.legal-entity.ConfigurationIssue.';
@@ -42,13 +45,19 @@ describe('LegalEntityDetailComponent', () => {
   const apolloQuery = vi.fn();
   let fixture: ComponentFixture<LegalEntityDetailComponent>;
 
-  async function render(item: BusinessPartnerPortalLegalEntity): Promise<void> {
+  async function render(
+    item: BusinessPartnerPortalLegalEntity,
+    mutate: () => unknown = () => of({ data: {} }),
+  ): Promise<void> {
     apolloQuery.mockReturnValue(of({ data: {} }));
     TestBed.configureTestingModule({
       imports: [
         LegalEntityDetailComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {}, es: {} },
+          langs: {
+            en: {},
+            es: {},
+          },
           translocoConfig: { defaultLang: 'en' },
         }),
       ],
@@ -56,7 +65,7 @@ describe('LegalEntityDetailComponent', () => {
         provideRouter([]),
         {
           provide: Apollo,
-          useValue: { query: apolloQuery, mutate: vi.fn(() => of({ data: {} })) },
+          useValue: { query: apolloQuery, mutate: vi.fn(mutate) },
         },
         { provide: CustomFieldCatalogService, useValue: { fetch: () => of({ groups: [] }) } },
         {
@@ -117,5 +126,41 @@ describe('LegalEntityDetailComponent', () => {
       .find((arg) => arg.query === MAILBOX_LIST_CONFIG.queryPagination);
     expect(call).toBeDefined();
     expect(call.variables.query.where).toEqual({ inboundProvider: { isNull: false } });
+  });
+
+  describe('testing the mailbox connection', () => {
+    const KEY = 'business-partner-portal.legal-entity.';
+    const result = (createdFolders: string[]) => () =>
+      of({
+        data: {
+          businessPartnerPortalTestMailboxConnectionLegalEntity: { success: true, createdFolders },
+        },
+      });
+
+    let translate: ReturnType<typeof vi.spyOn>;
+
+    async function runTest(createdFolders: string[]): Promise<void> {
+      await render(legalEntity(ToolsMailboxInboundStatusEnum.VERIFIED), result(createdFolders));
+      translate = vi
+        .spyOn(TestBed.inject(TranslocoService), 'translate')
+        .mockImplementation((key) => String(key));
+      await fixture.componentInstance['onTestMailboxConnection']();
+    }
+
+    it('names the folders the test created in the success message', async () => {
+      await runTest(['Inbox/Processed']);
+
+      expect(toast.success).toHaveBeenCalledTimes(1);
+      expect(translate).toHaveBeenCalledWith(`${KEY}TestMailboxConnectionFolderCreated`, {
+        folders: 'Inbox/Processed',
+      });
+      expect(toast.success).toHaveBeenCalledWith(`${KEY}TestMailboxConnectionFolderCreated`);
+    });
+
+    it('shows the plain success message when nothing was created', async () => {
+      await runTest([]);
+
+      expect(toast.success).toHaveBeenCalledWith(`${KEY}TestMailboxConnectionSuccess`);
+    });
   });
 });

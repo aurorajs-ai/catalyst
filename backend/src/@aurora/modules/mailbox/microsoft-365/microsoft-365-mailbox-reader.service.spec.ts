@@ -831,6 +831,101 @@ describe('Microsoft365MailboxReaderService', () => {
     });
   });
 
+  describe('ensureFolder', () => {
+    const createRoute = (parentId: string, respond: () => Response): Route => ({
+      match: (url, init) =>
+        pathOf(url).endsWith(`/mailFolders/${parentId}/childFolders`) && init.method === 'POST',
+      respond,
+    });
+    // The lookup and the creation share a path: only the method tells them apart.
+    const lookupRoute = (children: Array<{ id: string; displayName: string }>): Route => ({
+      match: (url, init) =>
+        pathOf(url).endsWith('/mailFolders/ID-INBOX/childFolders') && init.method !== 'POST',
+      respond: () => json({ value: children }),
+    });
+
+    function posts(): Array<{ url: URL; method: string; init: RequestInit }> {
+      return graphRequests().filter((request) => request.method === 'POST');
+    }
+
+    it('returns false and posts nothing when the folder already exists', async () => {
+      script(tokenRoute(), inboxRoute, processedRoute);
+
+      await expect(service.ensureFolder(connection, 'Inbox/Processed')).resolves.toBe(false);
+
+      expect(posts()).toEqual([]);
+    });
+
+    it('creates the missing leaf under the resolved parent id and returns true', async () => {
+      script(
+        tokenRoute(),
+        inboxRoute,
+        lookupRoute([]),
+        createRoute('ID-INBOX', () => json({ id: 'ID-NEW', displayName: 'Processed' }, 201)),
+      );
+
+      await expect(service.ensureFolder(connection, 'Inbox/Processed')).resolves.toBe(true);
+
+      const [created] = posts();
+      expect(posts()).toHaveLength(1);
+      expect(pathOf(created.url)).toBe(`/v1.0/users/${ADDRESS}/mailFolders/ID-INBOX/childFolders`);
+      expect(JSON.parse(bodyText(created.init))).toEqual({ displayName: 'Processed' });
+      expect((created.init.headers as Record<string, string>)['Content-Type']).toBe(
+        'application/json',
+      );
+    });
+
+    it('rejects with FOLDER_NOT_FOUND, posting nothing, when the parent is missing', async () => {
+      script(tokenRoute(), inboxRoute, lookupRoute([]));
+
+      const error = await failureOf(service.ensureFolder(connection, 'Inbox/Archive/Processed'));
+
+      expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND);
+      expect(posts()).toEqual([]);
+    });
+
+    it('rejects with FOLDER_NOT_FOUND for a missing single-segment path', async () => {
+      script(tokenRoute(), childFoldersRoute('msgfolderroot', []));
+
+      const error = await failureOf(service.ensureFolder(connection, 'Missing'));
+
+      expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND);
+      expect(posts()).toEqual([]);
+    });
+
+    it('reports a mailbox that refuses the creation as MAILBOX_UNREACHABLE', async () => {
+      script(
+        tokenRoute(),
+        inboxRoute,
+        lookupRoute([]),
+        createRoute('ID-INBOX', () => json({}, 403)),
+      );
+
+      const error = await failureOf(service.ensureFolder(connection, 'Inbox/Processed'));
+
+      expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE);
+    });
+
+    it('cancels the ignored body of a successful creation', async () => {
+      let cancelled = false;
+      const body = new ReadableStream<Uint8Array>({
+        cancel() {
+          cancelled = true;
+        },
+      });
+      script(
+        tokenRoute(),
+        inboxRoute,
+        lookupRoute([]),
+        createRoute('ID-INBOX', () => new Response(body, { status: 201 })),
+      );
+
+      await service.ensureFolder(connection, 'Inbox/Processed');
+
+      expect(cancelled).toBe(true);
+    });
+  });
+
   describe('token refresh on 401', () => {
     it('refreshes the token once and retries the request', async () => {
       let tokenCalls = 0;

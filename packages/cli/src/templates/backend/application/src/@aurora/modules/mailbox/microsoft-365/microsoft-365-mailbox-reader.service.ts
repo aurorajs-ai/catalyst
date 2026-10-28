@@ -132,6 +132,37 @@ export class Microsoft365MailboxReaderService extends MailboxReaderService {
     }
   }
 
+  async ensureFolder(connection: MailboxConnection, folder: string): Promise<boolean> {
+    const parsed = parseMicrosoft365Connection(connection);
+    try {
+      await this.resolveFolderId(parsed, folder);
+      return false;
+    } catch (error) {
+      if (!hasCode(error, MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND)) {
+        throw error;
+      }
+    }
+
+    // A single segment has no parent to resolve, so it is never created.
+    const segments = folder.split('/');
+    const leaf = segments.pop() ?? '';
+    if (segments.length === 0 || leaf === '') {
+      throw folderNotFound(folder);
+    }
+    const parentId = await this.resolveFolderId(parsed, segments.join('/'));
+
+    const response = await this.sendGraph(parsed, {
+      url: `${this.mailboxUrl(parsed)}/mailFolders/${encodeURIComponent(parentId)}/childFolders`,
+      method: 'POST',
+      contentType: 'application/json',
+      body: JSON.stringify({ displayName: leaf }),
+      notFoundCode: MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND,
+    });
+    // The 201 echoes the created folder, which the port does not return.
+    await discardMicrosoftBody(response);
+    return true;
+  }
+
   private mailboxUrl(connection: Microsoft365Connection): string {
     return `${GRAPH_BASE_URL}/users/${encodeURIComponent(connection.address)}`;
   }
