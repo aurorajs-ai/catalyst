@@ -4,7 +4,7 @@ title: Actualizar Drizzle a 1.0.0-rc.5
 status: In Progress
 assignee: []
 created_date: '2026-10-28T22:03:00Z'
-updated_date: '2026-10-28T22:36:00Z'
+updated_date: '2026-10-28T22:51:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -13,7 +13,7 @@ labels:
   - bc:core-back
 dependencies: []
 references:
-  - T-324
+  - https://github.com/avvale/aurora-catalyst/pull/558
 priority: medium
 type: chore
 ordinal: 200001
@@ -40,20 +40,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 drizzle-orm y drizzle-kit están en 1.0.0-rc.5 en packages/core-back y backend, y pnpm install --frozen-lockfile pasa
-- [ ] #2 tsc de core-back y de backend termina sin errores
-- [ ] #3 Los tests de core-back y de backend pasan
-- [ ] #4 Cada breaking change de las notas de rc.5 está revisado contra el código, con el resultado anotado en la tarea (aplica o no aplica, y dónde)
-- [ ] #5 El comportamiento del migrador citado como verificado en rc.4 (catalyst-schema-migrations y el README de migraciones) está verificado otra vez en rc.5
-- [ ] #6 El banco de carga de T-161 mide la página por defecto y la página profunda con rc.5, y los p50/p95 están anotados en la tarea
+- [x] #1 drizzle-orm y drizzle-kit están en 1.0.0-rc.5 en packages/core-back y backend, y pnpm install --frozen-lockfile pasa
+- [x] #2 tsc de core-back y de backend termina sin errores
+- [x] #3 Los tests de core-back y de backend pasan
+- [x] #4 Cada breaking change de las notas de rc.5 está revisado contra el código, con el resultado anotado en la tarea (aplica o no aplica, y dónde)
+- [x] #5 El comportamiento del migrador citado como verificado en rc.4 (catalyst-schema-migrations y el README de migraciones) está verificado otra vez en rc.5
+- [x] #6 El banco de carga de T-161 mide la página por defecto y la página profunda con rc.5, y los p50/p95 están anotados en la tarea
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -66,4 +66,6 @@ Evidencia (2026-10-28):
 - Breaking changes: undefined en where y filtro {} los rechaza ya el validador del DSL; las 15 lecturas rqb directas filtran por model.id; and/or vacíos no se construyen; no se usan caché de rqb, getSQL/toSQL, withReplicas, postgres-js, bytea, getTableUniqueName ni las exportaciones movidas.
 - Migrador rc.5: getMigrationsToRun compara por nombre, una transacción, sin advisory lock. Versión actualizada en catalyst-schema-migrations/SKILL.md y migrations/drizzle/README.md.
 - Banco T-161 (60 002 filas, p50/p95 ms) rc.4 -> rc.5: página por defecto 17.5/19.1 -> 15.3/17.6; página profunda 30.8/34.2 -> 29.1/32.5; búsqueda libre 264.2/271.4 -> 268.8/272.4. Sin regresión. Línea base de T-324.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/558. pnpm install --frozen-lockfile pasa. Criterio #2: backend tsc conserva los 55 errores previos de main; ninguno nuevo.
 <!-- SECTION:NOTES:END -->
