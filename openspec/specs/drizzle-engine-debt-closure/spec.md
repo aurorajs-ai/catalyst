@@ -40,7 +40,7 @@ El motor Drizzle SHALL coercer a número los resultados de agregación (`sum`/`a
 
 ### Requirement: Suite de specs dedicada a `drizzle-base.repository.ts`
 
-El paquete SHALL incorporar una suite de specs dedicada (`drizzle-base.repository.spec.ts`) que ejercite directamente la lógica del base repo — core-fallback, `resolveRelationsContext`, `resolveRelationJoins`, `attachRelations` y el conteo distinct de `paginate()` — en vez de cubrirla solo indirectamente por las subclases. La suite MUST servir de canary de los internals de deep-import (`db._.relations`) que protegen el pin de `drizzle-orm@1.0.0-rc.4`.
+El paquete SHALL incorporar una suite de specs dedicada (`drizzle-base.repository.spec.ts`) que ejercite directamente la lógica del base repo — core-fallback, `resolveRelationsContext`, `resolveRelationJoins`, `attachRelations` y el conteo distinct de `paginate()` — en vez de cubrirla solo indirectamente por las subclases. La suite MUST servir de canary de los internals de deep-import (`db._.relations`) que protegen el pin de `drizzle-orm@1.0.0-rc.5`.
 
 #### Scenario: La base repo se cubre directamente
 

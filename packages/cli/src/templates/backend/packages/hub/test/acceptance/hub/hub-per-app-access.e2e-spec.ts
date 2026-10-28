@@ -51,8 +51,8 @@ import { AppModule } from '../../../src/app.module.js';
 type Row = Record<string, unknown>;
 
 async function selectRows(db: NodePgDatabase, query: ReturnType<typeof sql>): Promise<Row[]> {
-  const { rows } = await db.execute(query);
-  return rows as Row[];
+  const { rows } = await db.execute<Row>(query);
+  return rows;
 }
 
 /** Convenience: provision a HubApp with randomised IDs given only the code prefix. */
@@ -192,7 +192,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     //
     // This INSERT is idempotent: ON CONFLICT (id) DO NOTHING means a second run of
     // this suite (or a DB that already has the canonical role) leaves the row intact.
-    const insertResult = await db.execute(sql`
+    const insertResult = await db.execute<Record<string, unknown>>(sql`
       INSERT INTO iam_role (id, name, is_master, default_redirection, has_hidden_vertical_navigation, created_at, updated_at)
       VALUES (${BOOTSTRAP_ADMIN_ROLE_ID}, 'Administrator (bootstrap)', true, '/dashboard', false, NOW(), NOW())
       ON CONFLICT (id) DO NOTHING

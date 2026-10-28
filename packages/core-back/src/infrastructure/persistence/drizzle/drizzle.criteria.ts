@@ -15,8 +15,9 @@ import {
   getTableAsAliasSQL,
   max,
   min,
-  relationToSQL,
   relationsFilterToSQL,
+  relationToSQL,
+  SQL,
   sql,
   sum,
 } from 'drizzle-orm';
@@ -118,6 +119,10 @@ export interface DrizzleRelationJoin {
   targetColumn: unknown;
 }
 
+export interface DrizzleRelationColumn {
+  _: { column: unknown };
+}
+
 /**
  * Structural shape of a SINGLE entry inside `db._.relations[queryKey].relations`
  * — RQB v2's processed `One`/`Many` relation object (`defineRelations` output).
@@ -130,8 +135,9 @@ export interface DrizzleRelationJoin {
  */
 export interface DrizzleProcessedRelation {
   relationType: 'one' | 'many';
-  sourceColumns: unknown[];
-  targetColumns: unknown[];
+  /** `RelationsBuilderColumn` wrappers; the real table column is `_.column`. */
+  sourceColumns: DrizzleRelationColumn[];
+  targetColumns: DrizzleRelationColumn[];
   targetTable: DrizzleTableLike;
   /** Schema key of the target table — needed to walk NESTED relation validation one level down (`assertKnownRelations`). */
   targetTableName: string;
@@ -447,16 +453,19 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   ): unknown {
     if (!where || Object.keys(where).length === 0) return undefined;
 
-    if (relationsContext) {
-      return relationsFilterToSQL(
-        table as never,
-        where as never,
-        relationsContext.tableRelations as never,
-        relationsContext.tablesRelations as never,
-      );
-    }
+    const built = relationsContext
+      ? relationsFilterToSQL(
+          table as never,
+          where as never,
+          relationsContext.tableRelations as never,
+          relationsContext.tablesRelations as never,
+          undefined,
+        )
+      : relationsFilterToSQL(table as never, where as never);
 
-    return relationsFilterToSQL(table as never, where as never);
+    // The builder returns raw chunks: `new SQL(...)` makes them a query part. Embedded bare, `sql`
+    // would render the chunk array as a value list.
+    return built.sql ? new SQL(built.sql) : undefined;
   }
 
   // ────────────────────────────────────────────────────────────────
@@ -804,7 +813,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
             previousAlias as never,
             aliasedTarget as never,
           );
-          joinConditions.push(filter);
+          joinConditions.push(new SQL(filter));
           aliasedTargets.push(aliasedTarget);
           previousAlias = aliasedTarget;
         }
@@ -812,17 +821,20 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
         const finalAlias = aliasedTargets[aliasedTargets.length - 1];
 
         if (plan.scopeWhere) {
-          const scopeSql = relationsFilterToSQL(
+          const scope = relationsFilterToSQL(
             finalAlias as never,
             plan.scopeWhere as never,
             (plan.scopeTableRelations ?? {}) as never,
             relationsContext.tablesRelations as never,
+            undefined,
           );
-          joinConditions.push(scopeSql);
+          if (scope.sql) joinConditions.push(new SQL(scope.sql));
         }
 
         const fromSql = sql.join(
-          aliasedTargets.map((aliasedTarget) => getTableAsAliasSQL(aliasedTarget as never)),
+          aliasedTargets.map(
+            (aliasedTarget) => new SQL(getTableAsAliasSQL(aliasedTarget as never)),
+          ),
           sql`, `,
         );
         const whereSql = and(...(joinConditions as never[]));
