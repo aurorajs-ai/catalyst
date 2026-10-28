@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-28T11:34:00Z'
+updated_date: '2026-10-28T18:51:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,4 +36,6 @@ LISTAS — sin dependencias abiertas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-320 [To Do] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
+EN ESPERA
+  T-324 [To Do] - Unificar los dos caminos de lectura de Drizzle en core-back  espera a: T-162
 <!-- SECTION:DESCRIPTION:END -->
