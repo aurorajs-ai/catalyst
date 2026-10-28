@@ -883,7 +883,7 @@ Archive = move it to `.backlog/archive/docs/T-nn/`, the folder named after the t
 (capital `T`), with `git mv`. Backlog has no `doc archive` command, and the location is load-bearing:
 `backlog doc list` and the browser panel read `.backlog/docs/` recursively, so a subfolder INSIDE
 `docs/` keeps the document listed; they do not read `.backlog/archive/`. Then rewrite the old path in
-the `.backlog/completed/` tasks that cite it, so their `documentation`/`references` still resolve.
+the `.backlog/archive/tasks/` tasks that cite it, so their `documentation`/`references` still resolve.
 Archived OpenSpec changes that cite the old path stay as they are — a frozen record.
 
 A document written by hand needs the Backlog front matter (`id: doc-N`, `title`, `type`,
