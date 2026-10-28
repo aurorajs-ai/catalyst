@@ -1,5 +1,5 @@
 ---
-id: T-103
+id: T-322
 title: Regenerar el espejo del packager de queue-manager con el cierre de colas
 status: To Do
 assignee: []
