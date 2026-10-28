@@ -4,7 +4,7 @@ title: La prueba de conexión del buzón crea la carpeta de procesados si falta
 status: In Progress
 assignee: []
 created_date: '2026-10-28 08:48'
-updated_date: '2026-10-28 08:48'
+updated_date: '2026-10-28 09:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,6 +13,8 @@ labels:
   - 'bc:business-partner-portal'
 milestone: m-15
 dependencies: []
+references:
+  - 'https://github.com/avvale/aurora-catalyst/pull/552'
 priority: medium
 type: feature
 ordinal: 194001
@@ -43,18 +45,35 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El puerto MailboxReaderService puede crear una carpeta por ruta, con implementación en IMAP (Google hereda) y Microsoft 365, cubierta por tests
-- [ ] #2 La prueba de conexión crea Inbox/Processed cuando falta y devuelve success: true con createdFolders: ["Inbox/Processed"]
-- [ ] #3 Si Inbox no existe, la prueba falla con FOLDER_NOT_FOUND y no crea nada
-- [ ] #4 Con la carpeta ya presente, la prueba no crea nada y createdFolders va vacío
-- [ ] #5 La pantalla de la sociedad muestra un aviso traducido que nombra la carpeta creada
-- [ ] #6 El comentario del handler y CONTEXT.md describen el nuevo comportamiento
+- [x] #1 El puerto MailboxReaderService puede crear una carpeta por ruta, con implementación en IMAP (Google hereda) y Microsoft 365, cubierta por tests
+- [x] #2 La prueba de conexión crea Inbox/Processed cuando falta y devuelve success: true con createdFolders: ["Inbox/Processed"]
+- [x] #3 Si Inbox no existe, la prueba falla con FOLDER_NOT_FOUND y no crea nada
+- [x] #4 Con la carpeta ya presente, la prueba no crea nada y createdFolders va vacío
+- [x] #5 La pantalla de la sociedad muestra un aviso traducido que nombra la carpeta creada
+- [x] #6 El comentario del handler y CONTEXT.md describen el nuevo comportamiento
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios: juez ciego con veredicto de conformidad 6/6 (port mailbox-reader.service.ts, imap/microsoft-365 ensureFolder, handler test-mailbox-connection, legal-entity-detail.component.ts + i18n, CONTEXT.md). Microsoft 365 informa un Inbox inexistente como MAILBOX_UNREACHABLE (mapeo previo, sin cambios).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva con el desarrollador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #552
+<!-- SECTION:NOTES:END -->
