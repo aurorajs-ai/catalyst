@@ -314,13 +314,15 @@ Per-BC catalog at `cliter/<bounded-context>/business-rules/<aggregate>.md` — c
 <!-- catalyst-ai:platform-tools -->
 ## Platform tools (`tools` BC)
 
-The `tools` bounded context ships three reusable capabilities. **When shaping any feature, evaluate whether one of them applies before hand-rolling infrastructure** — this is a design-time checklist, not a precondition:
+The `tools` bounded context ships five reusable capabilities. **When shaping any feature, evaluate whether one of them applies before hand-rolling infrastructure** — this is a design-time checklist, not a precondition:
 
 | Need at design time | Tool | Nature |
 | --- | --- | --- |
 | Config modifiable without redeploy, feature flag, encrypted secret | **key-value** | runtime (inject port `TOOLS_KEY_VALUE_CONFIG`); seed a BC's config keys at boot (inject port `TOOLS_KEY_VALUE_SEEDER`) |
 | Install / version a Postgres FUNCTION, PROCEDURE or TRIGGER | **procedures** | declarative `.sql` at boot + `run-scripts` API |
 | Schema change (column/table) or one-shot data migration | **migrations** | declarative `.sql` at boot + `run-scripts` API |
+| Fields an end user defines at runtime on an entity, without a schema change | **custom-fields** | `hasCustomFields: true` in the YAML; seed definitions at boot (`TOOLS_CUSTOM_FIELD_SEEDER`); read definitions or write/read values from another BC (`TOOLS_CUSTOM_FIELD_DEFINITION_READER`, `TOOLS_CUSTOM_FIELD_VALUE_STORE`) |
+| Read or send e-mail from a configured mailbox | **mailbox** | catalog row referenced by id (`mailboxId`); read with `TOOLS_MAILBOX_INBOUND` + `MailboxReaderService`, send with `TOOLS_MAILBOX_SENDER`; never store a connection on your own aggregate |
 
 Detail (API, firmas, workflow, gotchas) lives in the backend skill `catalyst-tools` (`backend/.claude/skills/catalyst-tools/SKILL.md`) — load it when actually wiring one. The **webhook** module is declared but not yet implemented; do not assume it works.
 <!-- /catalyst-ai:platform-tools -->

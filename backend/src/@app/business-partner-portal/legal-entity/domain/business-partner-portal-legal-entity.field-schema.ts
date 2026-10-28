@@ -9,6 +9,7 @@ import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administr
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
 import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
+import { ToolsMailboxFieldSchema } from '@app/tools/mailbox/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -140,28 +141,16 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     target: () => CommonAdministrativeAreaLevel3FieldSchema,
   },
   {
-    name: 'mailboxProvider',
-    type: 'enum',
+    name: 'mailboxId',
+    type: 'id',
     nullable: true,
-    enumOptions: ['MICROSOFT_365', 'IMAP'],
+    maxLength: 36,
   },
   {
-    name: 'mailboxAddress',
-    type: 'varchar',
-    nullable: true,
-    maxLength: 128,
-  },
-  {
-    name: 'mailboxCredentials',
-    type: 'encrypted',
-    nullable: true,
-    maxLength: 1022,
-  },
-  {
-    name: 'isConfigurationComplete',
-    type: 'boolean',
-    nullable: false,
-    readOnly: true,
+    name: 'mailbox',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ToolsMailboxFieldSchema,
   },
   {
     name: 'sendWithUnmatchedTaxes',

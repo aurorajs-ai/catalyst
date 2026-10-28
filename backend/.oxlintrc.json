@@ -29,6 +29,11 @@
         "category": "app-field-schema",
         "pattern": "src/@app/*/**/domain/**/*.field-schema.ts",
         "capture": ["bc"]
+      },
+      {
+        "category": "app-drizzle-schema",
+        "pattern": "src/@app/*/*/infrastructure/drizzle/*.schema.ts",
+        "capture": ["bc"]
       }
     ],
     // Folder-shaped classifications. Order matters (first match wins, single-match is the
@@ -67,7 +72,11 @@
     //   - E1: a `domain/**/*.field-schema.ts` imports from another `@app/<other-bc>` only its
     //     domain/;
     //   - E2: `@config/drizzle/aurora-drizzle-schema.ts` imports from `@app` only a BC-root
-    //     `*.relations.ts`.
+    //     `*.relations.ts`;
+    //   - E4: a generated `infrastructure/drizzle/*.schema.ts` may also import another BC's
+    //     `infrastructure/drizzle/*.schema.ts` (the table of a declared real foreign key). It is a
+    //     dedicated policy listed BEFORE the generic one because a file can match both and the
+    //     first match wins; the symbol-only restriction is not mechanical (review).
     // Declared limit, NOT an exemption: other files of `@app/<bc>/` (e.g. `shared/`,
     // `<bc>.relations.ts`), all of `@api/**`, any other file outside `@app/**` except the assembly
     // point (e.g. `@bridges/**`, other `@config/` files), and imports whose target is `@api/**` or
@@ -100,8 +109,37 @@
             "message": "Cross-BC import forbidden: a field-schema of \"{{from.file.captured.bc}}\" may import only the domain/ of another BC (HR-BRIDGES-002, E1)."
           },
           {
+            "from": [{ "file": { "categories": "app-drizzle-schema" } }],
+            "disallow": [
+              {
+                "to": {
+                  "file": { "categories": "app-relations", "captured": { "bc": "!{{from.file.captured.bc}}" } }
+                }
+              },
+              {
+                "to": {
+                  "file": { "categories": "app-field-schema", "captured": { "bc": "!{{from.file.captured.bc}}" } }
+                }
+              },
+              {
+                "to": { "element": { "type": "app-domain", "captured": { "bc": "!{{from.file.captured.bc}}" } } }
+              },
+              {
+                "to": {
+                  "element": {
+                    "type": "app-behavioral",
+                    "captured": { "bc": "!{{from.file.captured.bc}}" },
+                    "fileInternalPath": "!drizzle/*.schema.ts"
+                  }
+                }
+              },
+              { "to": { "element": { "type": "app-other", "captured": { "bc": "!{{from.file.captured.bc}}" } } } }
+            ],
+            "message": "Cross-BC import forbidden: a generated Drizzle schema of \"{{from.file.captured.bc}}\" may import only the Drizzle schema file of another BC, to declare a real foreign key (HR-BRIDGES-003, E4)."
+          },
+          {
             "from": [
-              { "element": { "type": "app-behavioral" } },
+              { "element": { "type": "app-behavioral", "fileInternalPath": "!drizzle/*.schema.ts" } },
               { "element": { "type": "app-domain", "fileInternalPath": "!*.field-schema.ts" } }
             ],
             "disallow": [

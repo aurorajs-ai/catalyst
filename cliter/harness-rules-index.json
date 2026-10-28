@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-18T20:16:59.320Z",
+  "generatedAt": "2026-10-27T23:19:24.138Z",
   "totalFiles": 12,
   "totalRules": 18,
   "activeRules": 12,
@@ -240,7 +240,8 @@
       "paths": [
         "backend/src/@bridges/**",
         "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
-        "backend/src/@app/**/domain/**/*.field-schema.ts"
+        "backend/src/@app/**/domain/**/*.field-schema.ts",
+        "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
       ],
       "keywords": [
         "cross-bc",
@@ -257,7 +258,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-12"
+      "last_updated": "2026-10-27"
     },
     "HR-BRIDGES-002": {
       "id": "HR-BRIDGES-002",
@@ -268,7 +269,8 @@
       "paths": [
         "backend/src/@bridges/**",
         "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
-        "backend/src/@app/**/domain/**/*.field-schema.ts"
+        "backend/src/@app/**/domain/**/*.field-schema.ts",
+        "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
       ],
       "keywords": [
         "cross-bc",
@@ -285,7 +287,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-12"
+      "last_updated": "2026-10-27"
     },
     "HR-BRIDGES-003": {
       "id": "HR-BRIDGES-003",
@@ -296,7 +298,8 @@
       "paths": [
         "backend/src/@bridges/**",
         "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
-        "backend/src/@app/**/domain/**/*.field-schema.ts"
+        "backend/src/@app/**/domain/**/*.field-schema.ts",
+        "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
       ],
       "keywords": [
         "cross-bc",
@@ -313,7 +316,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-12"
+      "last_updated": "2026-10-27"
     },
     "HR-MODES-001": {
       "id": "HR-MODES-001",
@@ -1182,6 +1185,14 @@
     },
     {
       "pattern": "backend/src/@app/**/domain/**/*.field-schema.ts",
+      "ruleIds": [
+        "HR-BRIDGES-001",
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/**/infrastructure/drizzle/*.schema.ts",
       "ruleIds": [
         "HR-BRIDGES-001",
         "HR-BRIDGES-002",

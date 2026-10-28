@@ -36,7 +36,7 @@ export interface BusinessPartnerPortalRawSqlConnection {
 
 /**
  * Scheduled entry point of the mailbox ingestion (PRD F1): on every tick it enqueues ONE job per
- * active legal entity whose configuration is complete, and the worker of the queue reads that
+ * active legal entity that has a SAP code (`externalId`) and a catalog mailbox, and the worker of the queue reads that
  * entity's mailbox. The tick itself reads no mailbox, so it is short.
  *
  * Environment (read once, when the application loads — the same constraint every `@Cron` of the
@@ -49,6 +49,8 @@ export interface BusinessPartnerPortalRawSqlConnection {
  * prevented by the per-entity, per-minute job id (BullMQ rejects a repeated id) plus the in-flight
  * check: an entity whose previous job is still waiting or running is skipped, so a slow mailbox is
  * never read twice at once, and a finished or failed job never blocks the next tick.
+ *
+ * @rule BR-BPP-LEGAL-ENTITY-004
  */
 @Injectable()
 export class BusinessPartnerPortalMailboxIngestionScheduler {
@@ -90,7 +92,11 @@ export class BusinessPartnerPortalMailboxIngestionScheduler {
     const legalEntities = await this.getLegalEntitiesService.main(
       {
         where: {
-          and: [{ isActive: { eq: true } }, { isConfigurationComplete: { eq: true } }],
+          and: [
+            { isActive: { eq: true } },
+            { externalId: { isNull: false } },
+            { mailboxId: { isNull: false } },
+          ],
         },
       },
       undefined,

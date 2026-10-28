@@ -3,6 +3,7 @@ import type { DocumentNode } from 'graphql';
 import { firstValueFrom } from 'rxjs';
 import { buildSearchWhere, buildSortOrder, DEFAULT_PAGE_SIZE } from '../components/data-table';
 import { useGraphqlPaginate } from '../composables/atoms/graphql/use-graphql-paginate';
+import type { WhereClause } from '../query-dsl';
 
 export interface UseAsyncSearchListConfig<T> {
   /** GraphQL list config of the target aggregate. */
@@ -16,6 +17,8 @@ export interface UseAsyncSearchListConfig<T> {
   initial?: T[];
   /** Page size for `paginate()` calls. Defaults to `DEFAULT_PAGE_SIZE`. */
   pageSize?: number;
+  /** Filter applied to every request, ANDed with the search text: restricts what can be offered. */
+  where?: WhereClause;
 }
 
 /**
@@ -32,7 +35,7 @@ export interface UseAsyncSearchListConfig<T> {
  * Designed for `<au-async-search-select>` / `<au-async-multiple-search-select>`
  * hosts. Sync variants don't need this — their options are fully preloaded.
  */
-export function useAsyncSearchList<T>(config: UseAsyncSearchListConfig<T>) {
+export function useAsyncSearchList<T extends { id: string }>(config: UseAsyncSearchListConfig<T>) {
   const pageSize = config.pageSize ?? DEFAULT_PAGE_SIZE;
   const initial = config.initial ?? [];
 
@@ -54,7 +57,9 @@ export function useAsyncSearchList<T>(config: UseAsyncSearchListConfig<T>) {
   const loading = signal(false);
 
   async function fetchPage(off: number): Promise<T[]> {
-    const where = query() ? buildSearchWhere(query(), config.searchColumns) : undefined;
+    const search = query() ? buildSearchWhere(query(), config.searchColumns) : undefined;
+    const where =
+      config.where && search ? { and: [config.where, search] } : (config.where ?? search);
     const data = await firstValueFrom(
       paginate.paginate({
         query: { where, offset: off, limit: pageSize, order: buildSortOrder([]) },
@@ -89,7 +94,11 @@ export function useAsyncSearchList<T>(config: UseAsyncSearchListConfig<T>) {
       const rows = await fetchPage(newOffset);
       if (current !== generation) return;
       offset.set(newOffset);
-      options.update((curr) => [...curr, ...rows]);
+      // A seeded row (the record's linked value) can reappear on a later page.
+      options.update((curr) => {
+        const known = new Set(curr.map((option) => option.id));
+        return [...curr, ...rows.filter((row) => !known.has(row.id))];
+      });
       hasMore.set(rows.length >= pageSize);
     } finally {
       if (current === generation) loading.set(false);
@@ -105,4 +114,4 @@ export function useAsyncSearchList<T>(config: UseAsyncSearchListConfig<T>) {
   };
 }
 
-export type AsyncSearchList<T> = ReturnType<typeof useAsyncSearchList<T>>;
+export type AsyncSearchList<T extends { id: string }> = ReturnType<typeof useAsyncSearchList<T>>;

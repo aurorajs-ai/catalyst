@@ -8,13 +8,7 @@ import {
   BusinessPartnerPortalUpdateLegalEntityByIdInput,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
-import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
-import { businessPartnerPortalComputeLegalEntityConfigurationComplete } from '@app/business-partner-portal/legal-entity/shared/functions/business-partner-portal-compute-legal-entity-configuration-complete.function.js';
-import {
-  BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_MAILBOX_CONNECTION_STATUS,
-  BUSINESS_PARTNER_PORTAL_MAILBOX_PROCESSED_FOLDER,
-  businessPartnerPortalBuildLegalEntityMailboxConnection,
-} from '@app/business-partner-portal/shared/mailbox-ingestion/index.js';
+import { BUSINESS_PARTNER_PORTAL_MAILBOX_PROCESSED_FOLDER } from '@app/business-partner-portal/shared/mailbox-ingestion/index.js';
 import {
   MAILBOX_INBOX_FOLDER,
   MAILBOX_READER_ERROR_CODE,
@@ -22,12 +16,15 @@ import {
   MailboxReaderService,
 } from '@aurora/modules/mailbox/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { IToolsMailboxInbound, TOOLS_MAILBOX_INBOUND } from '@bridges/tools/mailbox/index.js';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 // #region customizations
-// Result code of a legal entity that lacks its provider, address or credentials: the test never
-// reaches the mailbox. Not a port code: the port is not called.
-const CONFIGURATION_INCOMPLETE = 'CONFIGURATION_INCOMPLETE';
+// Result codes of a legal entity whose mailbox is not usable: the test never reaches the mailbox.
+// Not port codes: the reader is not called.
+const MAILBOX_NOT_LINKED = 'MAILBOX_NOT_LINKED';
+const MAILBOX_NOT_CONFIGURED = 'MAILBOX_NOT_CONFIGURED';
+const MAILBOX_CONNECTION_ERROR = 'MAILBOX_CONNECTION_ERROR';
 // #endregion
 
 @Injectable()
@@ -35,21 +32,18 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler {
   // #region customizations
   constructor(
     private readonly findByIdService: BusinessPartnerPortalFindLegalEntityByIdService,
-    private readonly updateByIdService: BusinessPartnerPortalUpdateLegalEntityByIdService,
+    @Inject(TOOLS_MAILBOX_INBOUND) private readonly mailboxInbound: IToolsMailboxInbound,
     private readonly mailboxReader: MailboxReaderService,
   ) {}
   // #endregion
 
-  // No @ApplySchema on purpose: only `payload.id` is read, so there is nothing to sanitize, and the
-  // decorator would only reject a payload for carrying a readOnly key this handler ignores anyway.
+  // No @ApplySchema on purpose: only `payload.id` is read, so there is nothing to sanitize.
 
   /**
-   * @rule BR-BPP-LEGAL-ENTITY-003
-   *
-   * A successful test is the way back from `isConfigurationComplete = false`: the flag is
-   * recomputed by presence over the persisted record and written, through the update service
-   * (the field is readOnly, so a handler with @ApplySchema would reject it), only when it changes.
-   * A failed test writes nothing.
+   * Checks that the Inbox and the processed folder of the linked catalog mailbox exist, with the
+   * connection the `tools` inbound port resolves. It writes nothing: the status of the mailbox
+   * belongs to the catalog's own test, and the processed folder is the only requirement this
+   * test adds because the catalog does not know it.
    */
   async main(
     payload:
@@ -59,8 +53,6 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler {
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalTestMailboxConnectionResult> {
     // #region customizations
-    // The PERSISTED record, read through the service (a handler's @Format would mask the
-    // credentials): the test checks what the ingestion would use, never what the client sends.
     const legalEntity = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
     if (!legalEntity) {
@@ -69,23 +61,23 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler {
       );
     }
 
-    const built = businessPartnerPortalBuildLegalEntityMailboxConnection(legalEntity);
+    if (!legalEntity.mailboxId) return { success: false, errorCode: MAILBOX_NOT_LINKED };
 
-    if (
-      built.status === BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_MAILBOX_CONNECTION_STATUS.INCOMPLETE
-    ) {
-      return { success: false, errorCode: CONFIGURATION_INCOMPLETE };
+    const resolution = await this.mailboxInbound.resolveConnection(legalEntity.mailboxId);
+
+    if (resolution.status === 'NOT_CONFIGURED') {
+      return { success: false, errorCode: MAILBOX_NOT_CONFIGURED };
     }
-
-    // Credentials this server cannot decrypt are credentials that cannot work.
-    if (
-      built.status === BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_MAILBOX_CONNECTION_STATUS.UNDECRYPTABLE
-    ) {
+    if (resolution.status === 'CONNECTION_ERROR') {
+      return { success: false, errorCode: MAILBOX_CONNECTION_ERROR };
+    }
+    // A secret this server cannot decrypt is a credential that cannot work.
+    if (resolution.status === 'UNDECRYPTABLE') {
       return { success: false, errorCode: MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS };
     }
 
     try {
-      await this.mailboxReader.testConnection(built.connection, [
+      await this.mailboxReader.testConnection(resolution.connection, [
         MAILBOX_INBOX_FOLDER,
         BUSINESS_PARTNER_PORTAL_MAILBOX_PROCESSED_FOLDER,
       ]);
@@ -96,17 +88,6 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler {
         return { success: false, errorCode: error.code };
       }
       throw error;
-    }
-
-    const isConfigurationComplete =
-      businessPartnerPortalComputeLegalEntityConfigurationComplete(legalEntity);
-
-    if (isConfigurationComplete !== legalEntity.isConfigurationComplete) {
-      await this.updateByIdService.main(
-        { id: legalEntity.id, isConfigurationComplete },
-        constraint,
-        handlerMeta,
-      );
     }
 
     return { success: true };

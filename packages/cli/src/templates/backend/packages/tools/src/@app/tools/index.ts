@@ -24,6 +24,11 @@ import {
   ToolsKeyValueServices,
 } from './key-value/index.js';
 import {
+  ToolsDrizzleMailboxRepository,
+  ToolsMailboxHandlers,
+  ToolsMailboxServices,
+} from './mailbox/index.js';
+import {
   ToolsDrizzleMigrationRepository,
   ToolsMigrationHandlers,
   ToolsMigrationServices,
@@ -46,6 +51,7 @@ export const ToolsHandlers = [
   ...ToolsCustomFieldDefinitionHandlers,
   ...ToolsCustomFieldOptionHandlers,
   ...ToolsCustomFieldEntityHandlers,
+  ...ToolsMailboxHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -55,6 +61,7 @@ export const ToolsServices = [
   ...ToolsCustomFieldDefinitionServices,
   ...ToolsCustomFieldOptionServices,
   ...ToolsCustomFieldEntityServices,
+  ...ToolsMailboxServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -64,4 +71,5 @@ export const ToolsRepositories = [
   ToolsDrizzleCustomFieldDefinitionRepository,
   ToolsDrizzleCustomFieldOptionRepository,
   ToolsDrizzleCustomFieldEntityRepository,
+  ToolsDrizzleMailboxRepository,
 ];

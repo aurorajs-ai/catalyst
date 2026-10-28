@@ -67,6 +67,8 @@ import {
   toolsCustomFieldValueStoreBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
+  toolsMailboxInboundBridge,
+  toolsMailboxSenderBridge,
 } from '@bridges/providers/index.js';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
@@ -77,6 +79,7 @@ import {
   TOOLS_CUSTOM_FIELD_VALUE_STORE,
 } from '@bridges/tools/custom-field/index.js';
 import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value/index.js';
+import { TOOLS_MAILBOX_INBOUND, TOOLS_MAILBOX_SENDER } from '@bridges/tools/mailbox/index.js';
 import { Global, Module } from '@nestjs/common';
 
 /**
@@ -139,6 +142,8 @@ import { Global, Module } from '@nestjs/common';
     toolsCustomFieldEntityRegistrarBridge,
     toolsCustomFieldSeederBridge,
     toolsCustomFieldValueStoreBridge,
+    toolsMailboxInboundBridge,
+    toolsMailboxSenderBridge,
     automationStateMachineRegistrarBridge,
     automationStateMachineTransitionerBridge,
     automationStateMachineReaderBridge,
@@ -170,6 +175,8 @@ import { Global, Module } from '@nestjs/common';
     TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR,
     TOOLS_CUSTOM_FIELD_SEEDER,
     TOOLS_CUSTOM_FIELD_VALUE_STORE,
+    TOOLS_MAILBOX_INBOUND,
+    TOOLS_MAILBOX_SENDER,
     AUTOMATION_STATE_MACHINE_REGISTRAR,
     AUTOMATION_STATE_MACHINE_TRANSITIONER,
     AUTOMATION_STATE_MACHINE_READER,

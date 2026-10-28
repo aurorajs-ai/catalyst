@@ -70,6 +70,13 @@ export const toolsNavigation: NavItem[] = [
           },
         ],
       },
+      {
+        title: 'Mailboxes',
+        translation: 'navigation.Mailboxes',
+        url: '/tools/mailbox',
+        icon: 'lucideMailbox',
+        permission: 'tools.mailbox.access',
+      },
     ],
   },
 ];

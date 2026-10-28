@@ -80,8 +80,6 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       addressLine2
       city
       postalCode
-      mailboxAddress
-      isConfigurationComplete
       isActive
       meta
     }
@@ -280,7 +278,10 @@ export const findByIdSupplierDocumentTenantQuery: TypedDocumentNode<
   BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery,
   BusinessPartnerPortalFindByIdSupplierDocumentTenantQueryVariables
 > = gql`
-  query BusinessPartnerPortalFindByIdSupplierDocumentTenant($id: ID, $constraint: QueryStatementInput) {
+  query BusinessPartnerPortalFindByIdSupplierDocumentTenant(
+    $id: ID
+    $constraint: QueryStatementInput
+  ) {
     businessPartnerPortalFindByIdSupplierDocumentTenant(id: $id, constraint: $constraint) {
       ...BusinessPartnerPortalSupplierDocumentFields
     }

@@ -7,7 +7,7 @@ import { Component, computed, inject, input, linkedSignal, output, signal } from
 import { toSignal } from '@angular/core/rxjs-interop';
 import { applyEach, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import {
-  AuroraPasswordInput,
+  AsyncSearchSelect,
   buildCustomFieldCaptureModel,
   buildCustomFieldSubmission,
   customFieldCaptureEntrySchema,
@@ -17,6 +17,7 @@ import {
   itemLabelOf,
   mergeCustomFieldCaptureModel,
   orderCustomFieldGroups,
+  ToOptionsPipe,
   ValidationMessagePipe,
   type CustomFieldCaptureValue,
 } from '@aurora';
@@ -33,6 +34,7 @@ import {
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
+  type ToolsMailbox,
 } from '@src/src/app/aurora.types';
 
 @Component({
@@ -45,7 +47,8 @@ import {
     HlmInputImports,
     HlmSwitchImports,
     HlmSelectImports,
-    AuroraPasswordInput,
+    AsyncSearchSelect,
+    ToOptionsPipe,
     HlmTabsImports,
     HlmCardImports,
     NgTemplateOutlet,
@@ -342,71 +345,27 @@ import {
             }
           </hlm-field>
 
-          <hlm-field class="col-span-12 md:col-span-4">
+          <hlm-field class="col-span-12 md:col-span-6">
             <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.MailboxProvider') }}
+              {{ t('business-partner-portal.legal-entity.MailboxId') }}
             </label>
-            <hlm-select [formField]="signalForm.mailboxProvider">
-              <hlm-select-trigger
-                class="w-full"
-                buttonId="mailboxProvider"
-              >
-                <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-                <ng-template
-                  hlmSelectValueTemplate
-                  let-value
-                >
-                  {{ t('business-partner-portal.legal-entity.MailboxProvider.' + value) }}
-                </ng-template>
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                <hlm-select-item value="MICROSOFT_365">
-                  {{ t('business-partner-portal.legal-entity.MailboxProvider.MICROSOFT_365') }}
-                </hlm-select-item>
-                <hlm-select-item value="IMAP">
-                  {{ t('business-partner-portal.legal-entity.MailboxProvider.IMAP') }}
-                </hlm-select-item>
-              </hlm-select-content>
-            </hlm-select>
-            @for (error of signalForm.mailboxProvider().errors(); track error.kind) {
+            <au-async-search-select
+              [inputId]="'mailboxId'"
+              [formField]="signalForm.mailboxId"
+              [options]="mailboxOptions() | toOptions: '{name} - {address}'"
+              [loading]="mailboxLoading()"
+              [placeholder]="t('Select')"
+              [emptyMessage]="t('NoResults')"
+              (searchChange)="mailboxSearch.emit($event)"
+              (loadMore)="mailboxLoadMore.emit()"
+            />
+            @for (error of signalForm.mailboxId().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
                 {{ error | validationMessage }}
               </hlm-field-error>
             }
           </hlm-field>
 
-          <hlm-field class="col-span-12 md:col-span-8">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.MailboxAddress') }}
-            </label>
-            <input
-              id="mailboxAddress"
-              [formField]="signalForm.mailboxAddress"
-              hlmInput
-            />
-            @for (error of signalForm.mailboxAddress().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.MailboxCredentials') }}
-            </label>
-            <aurora-password-input
-              [inputId]="'mailboxCredentials'"
-              [formField]="signalForm.mailboxCredentials"
-              [showGenerate]="false"
-              [showPasswordLabel]="t('ShowPassword')"
-              [hidePasswordLabel]="t('HidePassword')"
-            />
-            @for (error of signalForm.mailboxCredentials().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
           <hlm-field class="col-span-12 pt-9 md:col-span-3">
             <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                  reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
@@ -477,7 +436,7 @@ import {
               </hlm-field-error>
             }
           </hlm-field>
-          <hlm-field class="col-span-12 pt-9 md:col-span-12">
+          <hlm-field class="col-span-12 pt-9 md:col-span-4">
             <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                  reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                  it via closest(label). A static 'for' would WIN over that binding and could
@@ -631,10 +590,14 @@ export class LegalEntityFormComponent {
   // outputs
   readonly save = output<BusinessPartnerPortalLegalEntity>();
   readonly cancel = output<void>();
+  readonly mailboxSearch = output<string>();
+  readonly mailboxLoadMore = output<void>();
   readonly countryOptions = input<CommonCountry[]>([]);
   readonly administrativeAreaLevel1Options = input<CommonAdministrativeAreaLevel1[]>([]);
   readonly administrativeAreaLevel2Options = input<CommonAdministrativeAreaLevel2[]>([]);
   readonly administrativeAreaLevel3Options = input<CommonAdministrativeAreaLevel3[]>([]);
+  readonly mailboxOptions = input<ToolsMailbox[]>([]);
+  readonly mailboxLoading = input<boolean>(false);
 
   protected readonly countryItemToString = itemLabelOf(this.countryOptions);
   protected readonly administrativeAreaLevel1ItemToString = itemLabelOf(
@@ -714,9 +677,7 @@ export class LegalEntityFormComponent {
       administrativeAreaLevel1Id: string | null;
       administrativeAreaLevel2Id: string | null;
       administrativeAreaLevel3Id: string | null;
-      mailboxProvider: string | null;
-      mailboxAddress: string;
-      mailboxCredentials: string;
+      mailboxId: string | null;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number | null;
       totalAmountTolerance: number | null;
@@ -755,9 +716,7 @@ export class LegalEntityFormComponent {
         administrativeAreaLevel1Id: init?.administrativeAreaLevel1Id ?? null,
         administrativeAreaLevel2Id: init?.administrativeAreaLevel2Id ?? null,
         administrativeAreaLevel3Id: init?.administrativeAreaLevel3Id ?? null,
-        mailboxProvider: init?.mailboxProvider ?? null,
-        mailboxAddress: init?.mailboxAddress ?? '',
-        mailboxCredentials: init?.mailboxCredentials ?? '',
+        mailboxId: init?.mailboxId ?? null,
         sendWithUnmatchedTaxes: init?.sendWithUnmatchedTaxes ?? false,
         rowAmountTolerance: init?.rowAmountTolerance ?? 0.02,
         totalAmountTolerance: init?.totalAmountTolerance ?? 0.1,
@@ -782,8 +741,6 @@ export class LegalEntityFormComponent {
     maxLength(path.city, 128);
     maxLength(path.postalCode, 64);
     required(path.countryId);
-    maxLength(path.mailboxAddress, 128);
-    maxLength(path.mailboxCredentials, 1022);
     required(path.rowAmountTolerance);
     required(path.totalAmountTolerance);
     applyEach(
@@ -831,9 +788,7 @@ export class LegalEntityFormComponent {
       this.signalForm.administrativeAreaLevel1Id(),
       this.signalForm.administrativeAreaLevel2Id(),
       this.signalForm.administrativeAreaLevel3Id(),
-      this.signalForm.mailboxProvider(),
-      this.signalForm.mailboxAddress(),
-      this.signalForm.mailboxCredentials(),
+      this.signalForm.mailboxId(),
       this.signalForm.sendWithUnmatchedTaxes(),
       this.signalForm.rowAmountTolerance(),
       this.signalForm.totalAmountTolerance(),
@@ -850,18 +805,14 @@ export class LegalEntityFormComponent {
   submit(): void {
     submit(this.signalForm, async () => {
       const { customFieldValues, ...modelRest } = this.model();
-      const payload: Record<string, unknown> = { ...modelRest };
-      Object.assign(payload, {
+      this.save.emit({
+        ...modelRest,
         customFieldValues: buildCustomFieldSubmission(
           this.customFieldDefinitions(),
           customFieldValues,
           this.customFieldSeed(),
         ),
-      });
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['mailboxCredentials']) {
-        delete payload['mailboxCredentials'];
-      }
-      this.save.emit(payload as unknown as BusinessPartnerPortalLegalEntity);
+      } as unknown as BusinessPartnerPortalLegalEntity);
     });
     const firstErroredTab = this.findFirstTabWithErrors();
     if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);

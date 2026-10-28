@@ -1,7 +1,7 @@
-// BR-BPP-LEGAL-ENTITY-002: a persisted ciphertext never reaches an API read.
-// Decorators run FOR REAL (no @aurorajs.dev/core-back mock): @Format is what
-// masks mailboxCredentials, not hand-written code — this proves the real
-// pipeline does it, not an assumption about the schema.
+// Reading the linked mailbox exposes its name, address and inbound status, never its secrets.
+// Decorators run FOR REAL (no @aurorajs.dev/core-back mock): @Format is what masks the secrets of
+// the related mailbox, not hand-written code — this proves the real pipeline does it through the
+// `mailbox` relation of the legal entity schema.
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { CoreAddI18nConstraintService } from '@aurorajs.dev/core-back';
 import { NotFoundException } from '@nestjs/common';
@@ -33,19 +33,31 @@ describe('BusinessPartnerPortalFindLegalEntityByIdHandler', () => {
     handler = moduleRef.get(BusinessPartnerPortalFindLegalEntityByIdHandler);
   });
 
-  it('masks a persisted mailboxCredentials ciphertext to undefined on read', async () => {
+  it('returns the linked mailbox without its secrets', async () => {
     findByIdService.main.mockResolvedValue({
       id: LEGAL_ENTITY_ID,
       code: 'ES-MAD-01',
-      mailboxCredentials: 'wrapped:iv:tag:cipher',
-      isConfigurationComplete: true,
+      mailboxId: 'mailbox-1',
+      mailbox: {
+        id: 'mailbox-1',
+        name: 'Invoices',
+        address: 'invoices@acme.example',
+        inboundProvider: 'IMAP',
+        inboundSecret: 'wrapped:iv:tag:cipher',
+        inboundStatus: 'VERIFIED',
+        outboundSecret: 'wrapped:iv:tag:other',
+      },
     });
 
     const result = await handler.main(LEGAL_ENTITY_ID, undefined, handlerMeta as any);
 
-    expect(result.mailboxCredentials).toBeUndefined();
-    // Unmasked fields pass through untouched.
-    expect(result.isConfigurationComplete).toBe(true);
+    expect(result.mailbox).toMatchObject({
+      name: 'Invoices',
+      address: 'invoices@acme.example',
+      inboundStatus: 'VERIFIED',
+    });
+    expect(result.mailbox?.inboundSecret).toBeUndefined();
+    expect(result.mailbox?.outboundSecret).toBeUndefined();
   });
 
   it('throws NotFoundException when no legal entity is found', async () => {

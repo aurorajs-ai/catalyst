@@ -106,6 +106,8 @@ Which package carries a BC is read from the `PACKAGES` catalog in `packages/cli/
 
 Live example: `@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts`.
 
+A real foreign key between two BCs' tables (YAML relationship without `avoidConstraint: true`) is not a port: the generated `infrastructure/drizzle/*.schema.ts` may import the supplier's table under HR-BRIDGES-003 E4, only when the supplier is always installed with the consumer (otherwise declare `avoidConstraint: true`). Live example: legal entity → `tools` mailbox.
+
 ### 3. Bridge entry
 
 `@bridges/<consumer-bc>-<thing>.bridge.ts`:

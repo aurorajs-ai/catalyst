@@ -15,7 +15,7 @@ export const BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_OUTCOME = {
   COMPLETED: 'COMPLETED',
   // The legal entity is not (or no longer) eligible for ingestion; nothing was read or written.
   SKIPPED: 'SKIPPED',
-  // The mailbox could not be read with the stored configuration; the legal entity was flagged.
+  // The mailbox rejected its credentials (or its secret could not be decrypted) and was reported to the catalog.
   CONFIGURATION_INCOMPLETE: 'CONFIGURATION_INCOMPLETE',
 } as const;
 

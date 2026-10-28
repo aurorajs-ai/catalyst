@@ -1,0 +1,1 @@
+export const TOOLS_MAILBOX_SENDER = Symbol('TOOLS_MAILBOX_SENDER');
