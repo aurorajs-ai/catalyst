@@ -93,10 +93,10 @@ describe('tools/mailbox catalog (e2e)', () => {
     table: 'tools_mailbox' | 'business_partner_portal_legal_entity',
     id: string,
   ) => {
-    const result = await db.execute(
+    const result = await db.execute<{ n: number }>(
       sql`SELECT COUNT(*)::int AS n FROM ${sql.identifier(table)} WHERE id = ${id}`,
     );
-    return (result.rows[0] as { n: number }).n;
+    return result.rows[0].n;
   };
 
   beforeAll(async () => {
@@ -176,7 +176,7 @@ describe('tools/mailbox catalog (e2e)', () => {
     expect(second.res.body.params.value).toBe(first.address);
 
     expect(await countRows('tools_mailbox', second.id)).toBe(0);
-    const stored = await db.execute(
+    const stored = await db.execute<{ id: string; name: string }>(
       sql`SELECT id, name FROM tools_mailbox WHERE address = ${first.address}`,
     );
     expect(stored.rows).toEqual([{ id: first.id, name: `E2E dup-a ${SUFFIX}` }]);
@@ -197,7 +197,7 @@ describe('tools/mailbox catalog (e2e)', () => {
     expect(res.body.translation).toBe('tools.error.mailboxInUse');
 
     expect(await countRows('tools_mailbox', mailbox.id)).toBe(1);
-    const link = await db.execute(
+    const link = await db.execute<{ mailbox_id: string }>(
       sql`SELECT mailbox_id FROM business_partner_portal_legal_entity WHERE id = ${legalEntity.id}`,
     );
     expect(link.rows).toEqual([{ mailbox_id: mailbox.id }]);
@@ -235,7 +235,7 @@ describe('tools/mailbox catalog (e2e)', () => {
     expect(res.body.translation).toBe('Errors.UniqueConstraint');
     expect(res.body.params.field).toBe('mailbox_id');
 
-    const stored = await db.execute(
+    const stored = await db.execute<{ mailbox_id: string | null }>(
       sql`SELECT mailbox_id FROM business_partner_portal_legal_entity WHERE id = ${legalEntityB.id}`,
     );
     expect(stored.rows).toEqual([{ mailbox_id: null }]);
@@ -261,7 +261,7 @@ describe('tools/mailbox catalog (e2e)', () => {
     ).send({ id: legalEntity.id, mailboxId: randomUUID() });
 
     expect(res.status).toBeGreaterThanOrEqual(400);
-    const stored = await db.execute(
+    const stored = await db.execute<{ mailbox_id: string | null }>(
       sql`SELECT mailbox_id FROM business_partner_portal_legal_entity WHERE id = ${legalEntity.id}`,
     );
     expect(stored.rows).toEqual([{ mailbox_id: null }]);

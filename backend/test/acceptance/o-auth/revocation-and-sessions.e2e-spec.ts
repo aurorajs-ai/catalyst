@@ -468,7 +468,9 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
 
       await app.get(TokenRetentionService, { strict: false }).purge();
 
-      const { rows } = await db.execute(sql`SELECT id FROM o_auth_access_token WHERE id = ${jti}`);
+      const { rows } = await db.execute<{ id: string }>(
+        sql`SELECT id FROM o_auth_access_token WHERE id = ${jti}`,
+      );
       expect(rows).toHaveLength(1);
       const refreshed = await refreshGrant(refresh_token);
       expect([200, 201]).toContain(refreshed.status);
@@ -485,7 +487,9 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
 
       await app.get(TokenRetentionService, { strict: false }).purge();
 
-      const { rows } = await db.execute(sql`SELECT id FROM o_auth_access_token WHERE id = ${jti}`);
+      const { rows } = await db.execute<{ id: string }>(
+        sql`SELECT id FROM o_auth_access_token WHERE id = ${jti}`,
+      );
       expect(rows).toHaveLength(0);
     });
   });
@@ -500,7 +504,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       const missing = await signIn(principal.username, PASSWORD, null).expect(403);
       expect(missing.headers['set-cookie']).toBeUndefined();
 
-      const { rows } = await db.execute(
+      const { rows } = await db.execute<{ id: string }>(
         sql`SELECT id FROM o_auth_session WHERE account_id = ${principal.accountId}`,
       );
       expect(rows).toHaveLength(0);
@@ -514,11 +518,11 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       expect(res.headers['cache-control']).toBe('no-store');
       sessionCookieOf(res);
 
-      const sessions = await db.execute(
+      const sessions = await db.execute<{ id: string }>(
         sql`SELECT id FROM o_auth_session WHERE account_id = ${principal.accountId}`,
       );
       expect(sessions.rows).toHaveLength(1);
-      const tokens = await db.execute(
+      const tokens = await db.execute<{ id: string }>(
         sql`SELECT id FROM o_auth_access_token WHERE account_id = ${principal.accountId}`,
       );
       expect(tokens.rows).toHaveLength(0);

@@ -239,8 +239,8 @@ export abstract class DrizzleRepositoryBase {
         }
         derivedJoins[relationName] = {
           table: relation.targetTable,
-          sourceColumn: relation.sourceColumns[0],
-          targetColumn: relation.targetColumns[0],
+          sourceColumn: relation.sourceColumns[0]._.column,
+          targetColumn: relation.targetColumns[0]._.column,
         };
       } else {
         toManyRelationNames.add(relationName);

@@ -1,6 +1,7 @@
 // SYNTHESIZED — no prior precedent for testing a Drizzle schema's index declarations in this
 // codebase; introspects the table via drizzle-orm's `getTableConfig`, the same helper the
 // Drizzle engine uses internally to read a pgTable's index metadata.
+import { StringChunk } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 
 import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.js';
@@ -33,7 +34,7 @@ describe('dashboardLayoutTable — indexes', () => {
     const whereClause = accountUniqueIndex?.config.where;
     expect(whereClause).toBeDefined();
     const whereSql = whereClause?.queryChunks
-      .map((chunk) => ('value' in chunk ? chunk.value.join('') : ''))
+      .map((chunk) => (chunk instanceof StringChunk ? chunk.value : ''))
       .join('');
     expect(whereSql).toContain('role_id IS NULL');
   });

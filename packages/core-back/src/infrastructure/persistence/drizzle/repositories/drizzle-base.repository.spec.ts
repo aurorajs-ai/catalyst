@@ -335,6 +335,20 @@ describe('DrizzleRepositoryBase', () => {
       ).not.toThrow();
     });
 
+    it('derives the join from the real table columns, not from the relations-builder wrappers', () => {
+      const { repo, db } = createRepo({ table: parent, queryKey: 'parent' });
+      Object.assign(db, { _: { relations: processedRelations } });
+
+      // `sourceColumns`/`targetColumns` hold `RelationsBuilderColumn` wrappers; joining on a
+      // wrapper binds it as a parameter (`on $1 = $2`).
+      const joins = repo.exposeResolveRelationJoins({
+        order: [{ field: 'needed.name', dir: 'asc' }],
+      }) as Record<string, { sourceColumn: unknown; targetColumn: unknown }>;
+
+      expect(joins.needed.sourceColumn).toBe(parent.id);
+      expect(joins.needed.targetColumn).toBe(singleColTarget.id);
+    });
+
     it('still rejects when the query DOES need the composite-FK relation', () => {
       const { repo, db } = createRepo({ table: parent, queryKey: 'parent' });
       Object.assign(db, { _: { relations: processedRelations } });
