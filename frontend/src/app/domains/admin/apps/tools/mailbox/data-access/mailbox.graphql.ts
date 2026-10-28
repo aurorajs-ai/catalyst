@@ -35,6 +35,7 @@ export const toolsMailboxFields: TypedDocumentNode<ToolsMailboxFieldsFragment, u
     rowId
     name
     address
+    senderName
     inboundProvider
     inboundStatus
     outboundProvider

@@ -34,6 +34,13 @@ export const toolsNavigation: NavItem[] = [
         permission: 'tools.migration.access',
       },
       {
+        title: 'Mailboxes',
+        translation: 'navigation.Mailboxes',
+        url: '/tools/mailbox',
+        icon: 'lucideMailbox',
+        permission: 'tools.mailbox.access',
+      },
+      {
         title: 'CustomFields',
         translation: 'navigation.CustomFields',
         url: '/tools/custom-field',
@@ -69,13 +76,6 @@ export const toolsNavigation: NavItem[] = [
             permission: 'tools.customFieldEntity.access',
           },
         ],
-      },
-      {
-        title: 'Mailboxes',
-        translation: 'navigation.Mailboxes',
-        url: '/tools/mailbox',
-        icon: 'lucideMailbox',
-        permission: 'tools.mailbox.access',
       },
     ],
   },

@@ -576,7 +576,9 @@ send(mailboxId: string, mail: ToolsMailboxOutgoingMail): Promise<void>;
 ```
 
 `html` is required: the platform mailer compiles a template for any mail without it and the send fails.
-No `from`: a mailbox always sends as its own address. A provider failure surfaces as
+No `from`: a mailbox always sends as its own address, under its `senderName` display name when
+the row has one (`"Acme Invoices" <invoices@acme.example>`). Set the display name on the mailbox,
+never per call. A provider failure surfaces as
 `MailboxReaderError` with a category code (`INVALID_CREDENTIALS` or `PROVIDER_UNAVAILABLE`) and never
 carries provider text.
 

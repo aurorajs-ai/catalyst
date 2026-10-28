@@ -36,6 +36,12 @@ export const ToolsMailboxFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
+    name: 'senderName',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 128,
+  },
+  {
     name: 'inboundProvider',
     type: 'enum',
     nullable: true,

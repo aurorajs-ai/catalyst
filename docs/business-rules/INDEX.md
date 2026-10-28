@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-27T23:58:09.273Z`
-- Reglas totales: **294**
+- Generado: `2026-10-28T08:24:27.389Z`
+- Reglas totales: **295**
   - Activas: 208
-  - Derogadas: 86
+  - Derogadas: 87
   - Propuestas: 0
 - Archivos: 37
 
@@ -306,4 +306,5 @@
 | `BR-TOOLS-CUSTOM-FIELD-010` | Un grupo con `isTab` se pinta en su propia pestaña, después de las pestañas del YAML; los grupos que no son pestaña van en la primera pestaña bajo los campos estáticos; sin pestañas en el YAML la primera pestaña lleva el nombre singular del módulo; en un diálogo el grupo-pestaña se pinta como sección | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `informational` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-MAILBOX-001` | Los secretos de cada dirección se validan con el parser del adaptador, se guardan cifrados y ninguna lectura los devuelve | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-10-28 | [link](../../cliter/tools/business-rules/mailbox.md) |
 | `BR-TOOLS-MAILBOX-002` | El estado de cada dirección lo mantiene el servidor: un secreto nuevo la deja en CONFIGURED, una prueba correcta en VERIFIED, una prueba fallida o credenciales rechazadas por la ingesta en CONNECTION_ERROR, y un cambio de dirección o de proveedor obliga a revalidar | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-10-28 | [link](../../cliter/tools/business-rules/mailbox.md) |
-| `BR-TOOLS-MAILBOX-003` | El envío saliente usa siempre la dirección del buzón como remitente y falla de forma visible si el mailer está deshabilitado | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-10-28 | [link](../../cliter/tools/business-rules/mailbox.md) |
+| `BR-TOOLS-MAILBOX-003` | El envío saliente usa siempre la dirección del buzón como remitente y falla de forma visible si el mailer está deshabilitado | tools, business-partner-portal | mailbox | `derogated` | `blocking` | 2026-10-28 | [link](../../cliter/tools/business-rules/mailbox.md) |
+| `BR-TOOLS-MAILBOX-004` | El envío saliente usa siempre la dirección del buzón como remitente, con su nombre de remitente si lo tiene, y falla de forma visible si el mailer está deshabilitado | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-10-28 | [link](../../cliter/tools/business-rules/mailbox.md) |

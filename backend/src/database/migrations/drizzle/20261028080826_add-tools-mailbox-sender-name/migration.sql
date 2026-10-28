@@ -1,0 +1,1 @@
+ALTER TABLE "tools_mailbox" ADD COLUMN "sender_name" varchar(128);

@@ -11611,6 +11611,7 @@ export type ToolsCreateMailboxInput = {
   name: Scalars['GraphQLString']['input'];
   outboundProvider?: InputMaybe<ToolsMailboxOutboundProviderEnum>;
   outboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  senderName?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsCreateMigrationInput = {
@@ -11817,6 +11818,8 @@ export type ToolsMailbox = {
   outboundStatus?: Maybe<ToolsMailboxOutboundStatusEnum>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all records. */
   rowId: Scalars['GraphQLInt']['output'];
+  /** Display name shown to recipients in the From header of mails sent through this mailbox; empty means the bare address. */
+  senderName?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -12052,6 +12055,7 @@ export type ToolsUpdateMailboxByIdInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   outboundProvider?: InputMaybe<ToolsMailboxOutboundProviderEnum>;
   outboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  senderName?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsUpdateMailboxesInput = {
@@ -12062,6 +12066,7 @@ export type ToolsUpdateMailboxesInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   outboundProvider?: InputMaybe<ToolsMailboxOutboundProviderEnum>;
   outboundSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  senderName?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsUpdateMigrationByIdInput = {
@@ -37035,6 +37040,7 @@ export type ToolsMailboxFieldsFragment = {
   rowId: number;
   name: string;
   address: string;
+  senderName?: string | null;
   inboundProvider?: ToolsMailboxInboundProviderEnum | null;
   inboundStatus?: ToolsMailboxInboundStatusEnum | null;
   outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
@@ -37066,6 +37072,7 @@ export type ToolsGetMailboxesQuery = {
     rowId: number;
     name: string;
     address: string;
+    senderName?: string | null;
     inboundProvider?: ToolsMailboxInboundProviderEnum | null;
     inboundStatus?: ToolsMailboxInboundStatusEnum | null;
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
@@ -37088,6 +37095,7 @@ export type ToolsFindMailboxByIdQuery = {
     rowId: number;
     name: string;
     address: string;
+    senderName?: string | null;
     inboundProvider?: ToolsMailboxInboundProviderEnum | null;
     inboundStatus?: ToolsMailboxInboundStatusEnum | null;
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
@@ -37110,6 +37118,7 @@ export type ToolsFindMailboxQuery = {
     rowId: number;
     name: string;
     address: string;
+    senderName?: string | null;
     inboundProvider?: ToolsMailboxInboundProviderEnum | null;
     inboundStatus?: ToolsMailboxInboundStatusEnum | null;
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
@@ -37130,6 +37139,7 @@ export type ToolsCreateMailboxMutation = {
     rowId: number;
     name: string;
     address: string;
+    senderName?: string | null;
     inboundProvider?: ToolsMailboxInboundProviderEnum | null;
     inboundStatus?: ToolsMailboxInboundStatusEnum | null;
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
@@ -37151,6 +37161,7 @@ export type ToolsUpdateMailboxByIdMutation = {
     rowId: number;
     name: string;
     address: string;
+    senderName?: string | null;
     inboundProvider?: ToolsMailboxInboundProviderEnum | null;
     inboundStatus?: ToolsMailboxInboundStatusEnum | null;
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
@@ -37172,6 +37183,7 @@ export type ToolsDeleteMailboxByIdMutation = {
     rowId: number;
     name: string;
     address: string;
+    senderName?: string | null;
     inboundProvider?: ToolsMailboxInboundProviderEnum | null;
     inboundStatus?: ToolsMailboxInboundStatusEnum | null;
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
@@ -37193,6 +37205,7 @@ export type ToolsDeleteMailboxesMutation = {
     rowId: number;
     name: string;
     address: string;
+    senderName?: string | null;
     inboundProvider?: ToolsMailboxInboundProviderEnum | null;
     inboundStatus?: ToolsMailboxInboundStatusEnum | null;
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;

@@ -42,6 +42,10 @@ type ToolsMailbox {
   """
   address: GraphQLString!
   """
+  Display name shown to recipients in the From header of mails sent through this mailbox; empty means the bare address.
+  """
+  senderName: GraphQLString
+  """
   Provider the platform reads this mailbox through. It selects the adapter and therefore the format of inboundSecret. NULL means the mailbox is not read by the platform; setting it to NULL also clears inboundSecret and inboundStatus. Changing it requires a new inboundSecret in the same request.
   """
   inboundProvider: ToolsMailboxInboundProviderEnum
@@ -83,6 +87,7 @@ input ToolsCreateMailboxInput {
   id: ID!
   name: GraphQLString!
   address: GraphQLString!
+  senderName: GraphQLString
   inboundProvider: ToolsMailboxInboundProviderEnum
   inboundSecret: GraphQLString
   outboundProvider: ToolsMailboxOutboundProviderEnum
@@ -93,6 +98,7 @@ input ToolsUpdateMailboxByIdInput {
   id: ID!
   name: GraphQLString
   address: GraphQLString
+  senderName: GraphQLString
   inboundProvider: ToolsMailboxInboundProviderEnum
   inboundSecret: GraphQLString
   outboundProvider: ToolsMailboxOutboundProviderEnum
@@ -103,6 +109,7 @@ input ToolsUpdateMailboxesInput {
   id: ID
   name: GraphQLString
   address: GraphQLString
+  senderName: GraphQLString
   inboundProvider: ToolsMailboxInboundProviderEnum
   inboundSecret: GraphQLString
   outboundProvider: ToolsMailboxOutboundProviderEnum

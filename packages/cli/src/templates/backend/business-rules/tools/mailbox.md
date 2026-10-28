@@ -208,9 +208,9 @@ ingesta: credenciales rechazadas ────────┴─▶ CONNECTION_ER
 
 | Campo      | Valor                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                    |
+| Estado     | `derogated`                                                                                 |
 | Severidad  | `blocking`                                                                                  |
-| Origen     | openspec/changes/archive/2026-10-28-add-tools-mailbox-catalog/proposal.md                  |
+| Origen     | openspec/changes/archive/2026-10-28-add-tools-mailbox-catalog/proposal.md (derogada por BR-TOOLS-MAILBOX-004) |
 
 ### Enunciado
 
@@ -244,4 +244,57 @@ Todo envío a través de un buzón del catálogo sale con `from` igual a la `add
 ### Reglas relacionadas
 
 - **BR-TOOLS-MAILBOX-002** — estado de salida que escribe la prueba (caso 6 no lo cambia con el mailer apagado).
+- **BR-TOOLS-MAILBOX-001** — el secreto de salida se descifra solo dentro de `tools`.
+
+### Derogación
+
+Derogada el 2026-10-28 por **BR-TOOLS-MAILBOX-004** (T-318). Razón: el remitente incluye el `senderName` del buzón cuando lo tiene, así que `from` ya no es solo la `address`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
+## BR-TOOLS-MAILBOX-004 — El envío saliente usa siempre la dirección del buzón como remitente, con su nombre de remitente si lo tiene, y falla de forma visible si el mailer está deshabilitado
+
+| Campo      | Valor                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                    |
+| Severidad  | `blocking`                                                                                  |
+| Origen     | T-318 (deroga BR-TOOLS-MAILBOX-003)                                                         |
+
+### Enunciado
+
+Todo envío a través de un buzón del catálogo sale con la `address` del buzón como dirección del remitente, sin tomarla nunca del llamante; el puerto de salida pasa los campos uno a uno, así que un `from` colado no llega al servicio. Si el buzón tiene `senderName`, el remitente es `{ name: senderName, address }` y el destinatario ve «senderName <address>»; si no lo tiene (`null` o vacío), el remitente es solo la dirección. Si el mailer de la plataforma está deshabilitado (`MAILER_ENABLED` distinto de `true`), el envío falla con `503` `tools.error.mailboxMailerDisabled` en lugar de descartarse en silencio.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                       | Resultado                                                                                                      |
+| -- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1  | El llamante envía un correo con un `from` propio                                                | Se ignora: el remitente sale del buzón (`address` y, si existe, `senderName`)                                  |
+| 2  | Se envía por el puerto `TOOLS_MAILBOX_SENDER`                                                   | El adaptador copia `to`, `cc`, `bcc`, `replyTo`, `subject`, `text`, `html`, `attachments`; un `from` no llega al servicio |
+| 3  | El buzón tiene `senderName`                                                                     | `from` es `{ name: senderName, address }`: «senderName <address>» con cualquier proveedor de salida             |
+| 4  | El buzón tiene `senderName` `null` o vacío                                                      | `from` es solo `address`                                                                                       |
+| 5  | Se guarda un `senderName` con solo espacios                                                     | El `sanitize` de varchar lo recorta a vacío al crear o actualizar; se envía como en el caso 4                   |
+| 6  | Cambia `senderName` después de un envío                                                         | El siguiente envío usa el nombre nuevo; el transporte no se reconstruye (el nombre no forma parte de la huella) |
+| 7  | `MAILER_ENABLED` no es `true` (no hay `MailerService`)                                          | `ToolsMailboxMailerDisabledException` (`503`, `tools.error.mailboxMailerDisabled`); la plataforma arranca igualmente |
+| 8  | El buzón no existe                                                                              | `404` `tools.error.mailboxNotFound`; no se envía                                                               |
+| 9  | El buzón no tiene proveedor o secreto de salida                                                 | `400` `tools.error.mailboxDirectionNotConfigured` con `direction: outbound`; no se envía                       |
+| 10 | Prueba de conexión de salida con el mailer deshabilitado                                        | Respuesta `{ success: false, errorCode: MAILER_DISABLED }`; el estado de salida no cambia (ver BR-TOOLS-MAILBOX-002, caso 8) |
+| 11 | Cambia el proveedor, la dirección o el texto cifrado del buzón                                  | El transporte registrado se reemplaza en el siguiente envío (la huella cubre los tres); el remitente sigue la dirección vigente |
+| 12 | El proveedor falla (credencial rechazada, indisponible)                                         | Se lanza `MailboxReaderError` con solo una categoría (`INVALID_CREDENTIALS` si `EAUTH`, si no `PROVIDER_UNAVAILABLE`); sin `cause` |
+
+### Tests
+
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'always sends from the mailbox address, whatever the caller tries'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'forwards recipients, bodies and attachments'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'fails visibly when the platform mailer is absent'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'rejects an unknown mailbox without sending'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'rejects a mailbox with %s without sending'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'replaces the transport when only the mailbox address changed'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-sender.adapter.spec.ts:'accepts no `from` from the caller: it never reaches the service'`
+- `backend/src/@bridges/tools/mailbox/adapters/tools-mailbox-sender.adapter.spec.ts:'delegates the send to ToolsMailboxSenderService with the mailbox id and the mail'`
+- `backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.spec.ts:'says the mailer is disabled and leaves the status unchanged'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'sends as "name <address>" when the mailbox has a sender name'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'sends from the bare address when the sender name is %j'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-MAILBOX-003** (derogada por esta regla).
+- **BR-TOOLS-MAILBOX-002** — estado de salida que escribe la prueba (caso 10 no lo cambia con el mailer apagado).
 - **BR-TOOLS-MAILBOX-001** — el secreto de salida se descifra solo dentro de `tools`.
