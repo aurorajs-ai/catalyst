@@ -1,10 +1,10 @@
 ---
 id: T-319
 title: La prueba de conexión del buzón crea la carpeta de procesados si falta
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-28 08:48'
-updated_date: '2026-10-28 09:20'
+updated_date: '2026-10-28 09:34'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -77,3 +77,12 @@ Evidencia de los criterios: juez ciego con veredicto de conformidad 6/6 (port ma
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #552
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-28 09:34
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
