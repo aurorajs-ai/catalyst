@@ -1,10 +1,10 @@
 ---
 id: T-162
 title: Endurecer y optimizar el portal para el volumen real
-status: In Progress
+status: Done
 assignee: []
 created_date: 2026-09-18 20:56
-updated_date: '2026-10-28T21:28:00Z'
+updated_date: '2026-10-28T21:46:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -113,3 +113,15 @@ Fallos del banco sin causa conocida (12 ejecuciones, 9 correctas):
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #556
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-28T21:46:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
