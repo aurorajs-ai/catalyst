@@ -14,6 +14,7 @@ class FakeAdapter extends MailboxReaderService {
   readonly getAttachmentContent = vi.fn<MailboxReaderService['getAttachmentContent']>();
   readonly moveMessage = vi.fn<MailboxReaderService['moveMessage']>();
   readonly testConnection = vi.fn<MailboxReaderService['testConnection']>();
+  readonly ensureFolder = vi.fn<MailboxReaderService['ensureFolder']>();
 }
 
 function connectionOf(provider: MailboxProvider): MailboxConnection {
@@ -101,6 +102,19 @@ describe('MailboxReaderDispatcherService', () => {
 
       expect(fakes()[provider].testConnection).toHaveBeenCalledExactlyOnceWith(connection, folders);
       others().forEach((adapter) => expect(adapter.testConnection).not.toHaveBeenCalled());
+    });
+
+    it('routes ensureFolder to its adapter with the arguments unchanged and returns its answer', async () => {
+      const connection = connectionOf(provider);
+      fakes()[provider].ensureFolder.mockResolvedValue(true);
+
+      await expect(dispatcher.ensureFolder(connection, 'Inbox/Processed')).resolves.toBe(true);
+
+      expect(fakes()[provider].ensureFolder).toHaveBeenCalledExactlyOnceWith(
+        connection,
+        'Inbox/Processed',
+      );
+      others().forEach((adapter) => expect(adapter.ensureFolder).not.toHaveBeenCalled());
     });
 
     it('rethrows the adapter error as the same instance', async () => {

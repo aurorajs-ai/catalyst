@@ -253,8 +253,9 @@ export const deleteByIdMutation: TypedDocumentNode<
 `;
 
 // Mutation additionalApis
-// Selection refined by hand: the backend returns a result object ({ success, errorCode }), not the
-// bare Boolean the scaffold assumes. Only `payload.id` is read by the handler.
+// Selection refined by hand: the backend returns a result object ({ success, errorCode,
+// createdFolders }), not the bare Boolean the scaffold assumes. Only `payload.id` is read by the
+// handler.
 export const testMailboxConnectionLegalEntityMutation: TypedDocumentNode<
   BusinessPartnerPortalTestMailboxConnectionLegalEntityMutation,
   BusinessPartnerPortalTestMailboxConnectionLegalEntityMutationVariables
@@ -269,6 +270,7 @@ export const testMailboxConnectionLegalEntityMutation: TypedDocumentNode<
     ) {
       success
       errorCode
+      createdFolders
     }
   }
 `;

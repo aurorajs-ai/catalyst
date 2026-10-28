@@ -27,4 +27,12 @@ export abstract class MailboxReaderService {
 
   // Authenticates, reaches the mailbox and resolves every named folder; touches no message.
   abstract testConnection(connection: MailboxConnection, folders: string[]): Promise<void>;
+
+  /**
+   * Makes sure the folder exists and answers whether this call created it. An existing folder
+   * answers `false`. When only the LAST segment is missing and its parent exists, that segment is
+   * created and the answer is `true`. A missing parent rejects with `FOLDER_NOT_FOUND`: parents are
+   * never created recursively. It touches no message.
+   */
+  abstract ensureFolder(connection: MailboxConnection, folder: string): Promise<boolean>;
 }

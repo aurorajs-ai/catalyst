@@ -272,6 +272,36 @@ export class ImapMailboxReaderService extends MailboxReaderService {
     });
   }
 
+  async ensureFolder(connection: MailboxConnection, folder: string): Promise<boolean> {
+    const options = await this.resolveClientOptions(connection);
+
+    return this.withClient(options, async (client) => {
+      const entries = await listFolders(client);
+      if (resolveImapFolderPath(folder, entries) !== null) {
+        return false;
+      }
+
+      // The parent is resolved with the same rules as any folder; a single segment has no parent
+      // to resolve, so it is never created.
+      const segments = folder.split('/');
+      const leaf = segments.pop() ?? '';
+      const parentPath = segments.join('/');
+      const parentServerPath = parentPath ? resolveImapFolderPath(parentPath, entries) : null;
+      const delimiter = entries.find((entry) => entry.path === parentServerPath)?.delimiter;
+      if (parentServerPath === null || !delimiter || leaf === '' || leaf.includes(delimiter)) {
+        throw folderNotFound(folder);
+      }
+
+      const result = await client.mailboxCreate(`${parentServerPath}${delimiter}${leaf}`);
+      // `{ created: false }` means the server says the folder exists although the resolver did not
+      // find it, so the ingestion could not use it either: fail instead of reporting a creation.
+      if (result?.created !== true) {
+        throw folderNotFound(folder);
+      }
+      return true;
+    });
+  }
+
   /**
    * Turns the connection into login options before any client exists, so a bad secret never opens
    * a socket. A subclass overrides it to authenticate by another mechanism.
