@@ -1,0 +1,54 @@
+---
+id: T-329
+title: El formulario de key-value no muestra el texto cifrado de un valor SECRET
+status: To Do
+assignee: []
+created_date: '2026-10-28T23:55:00Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:tools
+dependencies: []
+priority: medium
+ordinal: 201001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Al editar una clave-valor de tipo SECRET, el formulario carga el texto cifrado en el campo **Valor**. Con **Mostrar valor**, el usuario ve el texto cifrado, no el valor original.
+
+Hallazgo del piloto del manual de usuario (T-325, capítulo `cliter/tools/manual/es/key-value.md`).
+
+Evidencia:
+- La lectura por id no descifra ni oculta el valor: solo `ToolsKeyValueConfigService` y los handlers de crear/actualizar tocan el cifrado (`backend/src/@app/tools/key-value/shared/services/tools-key-value-config.service.ts:17`).
+- El formulario enlaza el campo al valor leído (`frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-form.component.ts:291-303`).
+- Guardar sin tocar el valor no lo estropea: `Obj.diffAtomic` no detecta cambio (`tools-update-key-value-by-id.handler.ts:51`). Escribir un valor nuevo completo lo cifra bien (`:56`).
+- Los otros secretos del BC siguen otra norma: BR-TOOLS-CUSTOM-FIELD-007 y BR-TOOLS-MAILBOX-001 dicen que ninguna lectura de la API devuelve el secreto (T-177).
+
+Riesgos secundarios que hay que medir en la tarea:
+- Si el usuario añade texto al cifrado mostrado, se cifra una cadena basura.
+- Si el usuario cambia el tipo de SECRET a otro sin escribir valor, el texto cifrado queda guardado como valor del tipo nuevo.
+
+Decisión de diseño pendiente (por eso es supervisada): alinear key-value con la norma de los otros secretos del BC (la API no devuelve el valor SECRET; el formulario de edición lo deja vacío y un valor vacío conserva el actual) u otra opción.
+
+Cuando se corrija, actualizar la sección «Guardar un valor secreto» del capítulo del manual.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Al editar una clave-valor SECRET, el usuario no ve el texto cifrado
+- [ ] #2 Guardar una clave SECRET sin escribir un valor nuevo conserva el secreto actual
+- [ ] #3 Cambiar el tipo desde SECRET no deja el texto cifrado como valor del tipo nuevo
+- [ ] #4 La sección «Guardar un valor secreto» de cliter/tools/manual/es/key-value.md describe el comportamiento corregido
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
