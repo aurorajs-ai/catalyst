@@ -9,7 +9,7 @@ import type { IToolsMailboxSender, ToolsMailboxOutgoingMail } from '../ports/ind
  * (zero-leak variant) — not in `BridgesModule`. Pure delegation: the transport, the secret and the
  * sender address all stay inside `ToolsMailboxSenderService`.
  *
- * @rule BR-TOOLS-MAILBOX-003
+ * @rule BR-TOOLS-MAILBOX-004
  */
 @Injectable()
 export class ToolsMailboxSenderAdapter implements IToolsMailboxSender {

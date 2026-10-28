@@ -225,6 +225,7 @@
     "ConnectionError.FOLDER_NOT_FOUND": "la carpeta de correo no existe",
     "ConnectionError.PROVIDER_UNAVAILABLE": "el proveedor no está disponible",
     "ConnectionError.UNEXPECTED_RESPONSE": "el proveedor respondió de forma inesperada",
-    "ConnectionError.MAILER_DISABLED": "el correo de la plataforma está desactivado"
+    "ConnectionError.MAILER_DISABLED": "el correo de la plataforma está desactivado",
+    "SenderName": "Nombre del remitente"
   }
 }
