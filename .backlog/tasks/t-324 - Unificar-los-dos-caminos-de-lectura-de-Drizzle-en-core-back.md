@@ -4,7 +4,7 @@ title: Unificar los dos caminos de lectura de Drizzle en core-back
 status: In Progress
 assignee: []
 created_date: '2026-10-28T18:41:00Z'
-updated_date: '2026-10-28T21:51:00Z'
+updated_date: '2026-10-28T22:03:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -55,3 +55,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+En pausa hasta que termine T-328 (actualizar Drizzle a 1.0.0-rc.5). La rc.5 cambia relationsFilterToSQL/relationToSQL y la estrategia de rqb, que son la base del diseño, y el banco de T-161 tiene que medirse otra vez con rc.5 para que el criterio #4 compare la misma versión.
+<!-- SECTION:NOTES:END -->
