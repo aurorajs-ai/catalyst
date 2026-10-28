@@ -38,3 +38,17 @@ describe('getMailboxStandaloneColumns — status column (TDD 8.3)', () => {
     expect(statusColumn?.enableSorting).toBe(false);
   });
 });
+
+describe('getMailboxStandaloneColumns — default order', () => {
+  it('shows name, status, address, sender name, inbound and outbound provider first', () => {
+    expect(getMailboxStandaloneColumns().map((c) => c.id)).toEqual([
+      'name',
+      'status',
+      'address',
+      'senderName',
+      'inboundProvider',
+      'outboundProvider',
+      'rowId',
+    ]);
+  });
+});
