@@ -13,10 +13,10 @@
 
 ## 3. Two-step reads (`drizzle-base.repository.ts`)
 
-- [ ] 3.1 RED: in `drizzle-base.repository.spec.ts`, add failing specs: (a) `executeFindMany` with relations and offset 0 calls the core builder for the page and then one `query[...].findMany` with only the page keys, keeping the page order; (b) without relations it sends one statement and never calls `db.query`; (c) `executeFindFirst` with relations selects with `limit 1` then loads relations, and never calls `findFirst`. Verify: the three specs fail.
-- [ ] 3.2 GREEN: make `executeFindMany` and `executeFindFirst` run `buildSelect` then `attachRelations` for every translation; delete the T-162 hybrid branch and `toRqbFindConfig`; remove `findFirst` from `DrizzleDatabaseLike.query` (design D5, D6). Keep the T-162 specs (deep page resolves relations for page rows only) green, widened to offset 0. Verify: specs of 3.1 and the existing base/repository/catalyst specs pass.
-- [ ] 3.3 RED: add failing specs that compile `attachRelations`'s step-2 filter with the real rc.5 `PgDialect`: 70 000 single-column keys produce exactly one bind parameter (`= any($1)`); a two-column composite key produces exactly two (`unnest($1::<t1>[], $2::<t2>[])`, types from `getSQLType()`). Verify: the specs fail (today 70 000 / 140 000 params).
-- [ ] 3.4 GREEN: build the step-2 `where` as an RQB `RAW` filter with `sql.param(keys)` per key column (design D3). Verify: specs of 3.3 pass and the composite-key re-attachment spec still passes.
+- [x] 3.1 RED: in `drizzle-base.repository.spec.ts`, add failing specs: (a) `executeFindMany` with relations and offset 0 calls the core builder for the page and then one `query[...].findMany` with only the page keys, keeping the page order; (b) without relations it sends one statement and never calls `db.query`; (c) `executeFindFirst` with relations selects with `limit 1` then loads relations, and never calls `findFirst`. Verify: the three specs fail.
+- [x] 3.2 GREEN: make `executeFindMany` and `executeFindFirst` run `buildSelect` then `attachRelations` for every translation; delete the T-162 hybrid branch and `toRqbFindConfig`; remove `findFirst` from `DrizzleDatabaseLike.query` (design D5, D6). Keep the T-162 specs (deep page resolves relations for page rows only) green, widened to offset 0. Verify: specs of 3.1 and the existing base/repository/catalyst specs pass.
+- [x] 3.3 RED: add failing specs that compile `attachRelations`'s step-2 filter with the real rc.5 `PgDialect`: 70 000 single-column keys produce exactly one bind parameter (`= any($1)`); a two-column composite key produces exactly two (`unnest($1::<t1>[], $2::<t2>[])`, types from `getSQLType()`). Verify: the specs fail (today 70 000 / 140 000 params).
+- [x] 3.4 GREEN: build the step-2 `where` as an RQB `RAW` filter with `sql.param(keys)` per key column (design D3). Verify: specs of 3.3 pass and the composite-key re-attachment spec still passes.
 
 ## 4. Release note and framework docs
 
