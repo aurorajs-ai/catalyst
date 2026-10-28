@@ -1,0 +1,67 @@
+---
+id: T-318
+title: Nombre del remitente en los envíos de un buzón
+status: In Progress
+assignee: []
+created_date: '2026-10-28 08:06'
+updated_date: '2026-10-28 08:09'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'mode:supervised'
+  - 'bc:tools'
+milestone: m-27
+dependencies: []
+references:
+  - T-254
+priority: medium
+type: feature
+ordinal: 193001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: los correos enviados por un buzón del catálogo salen solo con la dirección (facturas@empresa.com), sin un nombre de remitente visible para el destinatario.
+
+Evidencia: tools-mailbox-sender.service.ts envía con `from: mailbox.address`; el campo `name` del buzón es solo una etiqueta para administradores (cliter/tools/mailbox.aurora.yaml:29). Meter el nombre en el JSON del secreto SMTP se descartó: el secreto no se lee de vuelta y solo cubriría SMTP.
+
+Hecho cuando: el buzón tiene una columna opcional `senderName` y, si tiene valor, los correos salen como «senderName <address>» con cualquier proveedor de salida.
+
+Test command: pnpm --filter aurora-back test src/@app/tools/mailbox/
+
+Files to touch:
+- cliter/tools/mailbox.aurora.yaml
+- cliter/tools/business-rules/mailbox.md
+- backend/src/@app/tools/mailbox/
+- backend/src/@api/tools/mailbox/
+- backend/src/@api/graphql.ts
+- backend/src/database/migrations/drizzle/
+- frontend/src/app/domains/admin/apps/tools/mailbox/
+- frontend/src/app/aurora.types.ts
+- frontend/public/i18n/tools/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 El buzón tiene una columna opcional senderName (varchar) declarada en cliter/tools/mailbox.aurora.yaml, con su migración generada
+- [ ] #2 Si senderName tiene valor, el correo sale con el remitente «senderName <address>»; si está vacío, el remitente es solo la dirección
+- [ ] #3 El llamante del puerto TOOLS_MAILBOX_SENDER sigue sin poder elegir el remitente (BR-TOOLS-MAILBOX-003 sigue vigente)
+- [ ] #4 El formulario del buzón permite ver y editar el nombre del remitente, con su traducción en en y es
+- [ ] #5 Tests unitarios del servicio de envío cubren el remitente con nombre y sin nombre
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Ajuste adyacente aprobado por el dueño en sesión: el menú «Mailboxes» se coloca encima de «CustomFields» en frontend/src/app/domains/admin/apps/tools/tools.navigation.ts. El CLI no reordena entradas existentes (code-writer.ts generateFrontNavigation solo añade si falta la URL).
+<!-- SECTION:NOTES:END -->
