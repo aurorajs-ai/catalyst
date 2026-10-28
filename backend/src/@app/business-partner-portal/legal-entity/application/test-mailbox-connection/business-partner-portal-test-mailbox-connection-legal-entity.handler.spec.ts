@@ -1,6 +1,7 @@
 // The handler resolves the linked catalog mailbox through the `tools` inbound port and checks the
 // two folders the ingestion needs. A failure is an outcome of the test, never an exception, and
-// the test writes nothing: the mailbox status belongs to the catalog's own test.
+// the test creates the processed folder when it is missing and writes nothing else: the mailbox
+// status belongs to the catalog's own test.
 import { MAILBOX_READER_ERROR_CODE, MailboxReaderError } from '@aurora/modules/mailbox/index.js';
 import { NotFoundException } from '@nestjs/common';
 
@@ -14,7 +15,7 @@ const CONNECTION = { provider: 'MICROSOFT_365', address: 'invoices@acme.example'
 describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
   const findByIdService = { main: vi.fn() };
   const mailboxInbound = { resolveConnection: vi.fn(), reportCredentialsRejected: vi.fn() };
-  const mailboxReader = { testConnection: vi.fn() };
+  const mailboxReader = { ensureFolder: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
   let handler: BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler;
 
@@ -26,7 +27,7 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
       connection: CONNECTION,
       inboundStatus: 'VERIFIED',
     });
-    mailboxReader.testConnection.mockResolvedValue(undefined);
+    mailboxReader.ensureFolder.mockResolvedValue(false);
 
     handler = new BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler(
       findByIdService as never,
@@ -35,21 +36,60 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
     );
   });
 
-  it('resolves the mailbox the legal entity references and tests the Inbox and the processed folder with that connection', async () => {
+  it('resolves the mailbox the legal entity references, ensures the processed folder with that connection, on one connection', async () => {
     await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
       success: true,
+      createdFolders: [],
     });
 
     expect(findByIdService.main).toHaveBeenCalledWith(LEGAL_ENTITY_ID, undefined, handlerMeta);
     expect(mailboxInbound.resolveConnection).toHaveBeenCalledWith(MAILBOX_ID);
-    expect(mailboxReader.testConnection).toHaveBeenCalledWith(CONNECTION, [
-      'Inbox',
-      'Inbox/Processed',
-    ]);
+    expect(mailboxReader.ensureFolder).toHaveBeenCalledWith(CONNECTION, 'Inbox/Processed');
+  });
+
+  it('names the processed folder in createdFolders when the test had to create it', async () => {
+    mailboxReader.ensureFolder.mockResolvedValue(true);
+
+    await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
+      success: true,
+      createdFolders: ['Inbox/Processed'],
+    });
+  });
+
+  it('answers FOLDER_NOT_FOUND, creating nothing, when ensuring the folder finds no Inbox', async () => {
+    mailboxReader.ensureFolder.mockRejectedValue(
+      new MailboxReaderError(MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND, 'no inbox'),
+    );
+
+    await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
+      success: false,
+      errorCode: 'FOLDER_NOT_FOUND',
+      createdFolders: [],
+    });
+  });
+
+  it('answers with the port code, and no created folder, when ensuring the processed folder fails', async () => {
+    mailboxReader.ensureFolder.mockRejectedValue(
+      new MailboxReaderError(MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE, 'refused'),
+    );
+
+    await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
+      success: false,
+      errorCode: 'MAILBOX_UNREACHABLE',
+      createdFolders: [],
+    });
+  });
+
+  it('lets a failure that is not a mailbox error surface from ensuring the processed folder', async () => {
+    mailboxReader.ensureFolder.mockRejectedValue(new TypeError('a bug'));
+
+    await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).rejects.toThrow(
+      TypeError,
+    );
   });
 
   it('writes nothing, not even the credential rejection of a failed test', async () => {
-    mailboxReader.testConnection.mockRejectedValue(
+    mailboxReader.ensureFolder.mockRejectedValue(
       new MailboxReaderError(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS, 'rejected'),
     );
 
@@ -61,25 +101,30 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
   it('never returns the secret, nor the port message that echoes it, on success or failure', async () => {
     const portMessage = 'auth failed for clientSecret very-secret-value';
     const succeeded = await handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta);
-    mailboxReader.testConnection.mockRejectedValue(
+    mailboxReader.ensureFolder.mockRejectedValue(
       new MailboxReaderError(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS, portMessage),
     );
     const failed = await handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta);
 
     const serialized = JSON.stringify([succeeded, failed]);
-    expect(failed).toEqual({ success: false, errorCode: 'INVALID_CREDENTIALS' });
+    expect(failed).toEqual({
+      success: false,
+      errorCode: 'INVALID_CREDENTIALS',
+      createdFolders: [],
+    });
     expect(serialized).not.toContain('very-secret-value');
     expect(serialized).not.toContain(portMessage);
   });
 
   it('answers with the error code, and does not throw, when the mailbox rejects the credentials', async () => {
-    mailboxReader.testConnection.mockRejectedValue(
+    mailboxReader.ensureFolder.mockRejectedValue(
       new MailboxReaderError(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS, 'rejected'),
     );
 
     await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
       success: false,
       errorCode: 'INVALID_CREDENTIALS',
+      createdFolders: [],
     });
   });
 
@@ -88,11 +133,12 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
     MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND,
     MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
   ])('answers with the %s code the port reported', async (code) => {
-    mailboxReader.testConnection.mockRejectedValue(new MailboxReaderError(code, 'failed'));
+    mailboxReader.ensureFolder.mockRejectedValue(new MailboxReaderError(code, 'failed'));
 
     await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
       success: false,
       errorCode: code,
+      createdFolders: [],
     });
   });
 
@@ -102,9 +148,10 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
     await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
       success: false,
       errorCode: 'MAILBOX_NOT_LINKED',
+      createdFolders: [],
     });
     expect(mailboxInbound.resolveConnection).not.toHaveBeenCalled();
-    expect(mailboxReader.testConnection).not.toHaveBeenCalled();
+    expect(mailboxReader.ensureFolder).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -117,8 +164,9 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
     await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
       success: false,
       errorCode,
+      createdFolders: [],
     });
-    expect(mailboxReader.testConnection).not.toHaveBeenCalled();
+    expect(mailboxReader.ensureFolder).not.toHaveBeenCalled();
   });
 
   it('throws NotFoundException for an unknown legal entity', async () => {
@@ -128,13 +176,5 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
       NotFoundException,
     );
     expect(mailboxInbound.resolveConnection).not.toHaveBeenCalled();
-  });
-
-  it('lets a failure that is not a mailbox error surface instead of reporting it as a test result', async () => {
-    mailboxReader.testConnection.mockRejectedValue(new TypeError('a bug'));
-
-    await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).rejects.toThrow(
-      TypeError,
-    );
   });
 });

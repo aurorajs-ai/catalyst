@@ -516,10 +516,16 @@ export default class LegalEntityDetailComponent {
       );
 
       if (result?.success) {
+        // The test creates the processed folder when the mailbox lacks it: say so, by name.
         toast.success(
-          this.transloco.translate(
-            'business-partner-portal.legal-entity.TestMailboxConnectionSuccess',
-          ),
+          result.createdFolders.length > 0
+            ? this.transloco.translate(
+                'business-partner-portal.legal-entity.TestMailboxConnectionFolderCreated',
+                { folders: result.createdFolders.join(', ') },
+              )
+            : this.transloco.translate(
+                'business-partner-portal.legal-entity.TestMailboxConnectionSuccess',
+              ),
         );
       } else if (result) {
         toast.error(
