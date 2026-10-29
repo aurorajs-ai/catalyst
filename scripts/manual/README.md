@@ -27,7 +27,7 @@ A chapter marks a video with `<!-- video: <slug> -->`. Its steps live in
    5. Converts the recording to MP4 (H.264) at `cliter/<bc>/manual/media/<slug>.mp4`.
    6. Stops the backend and drops the database.
 
-It never uses the shared database nor the `pnpm dev` servers. A failed step stops the run and names
+It never uses the shared database, and its queues live in their own Redis database. A failed step stops the run and names
 the video and the step.
 
 `pnpm manual:compile` then replaces each marker with
@@ -41,6 +41,8 @@ without its marker, so record before compiling. The MP4 files are versioned in g
 - `ffmpeg` and `psql` on the `PATH`.
 - `backend/.env` with the `DATABASE_*` connection of a role that can `CREATE DATABASE`.
 - Ports 9480 and 9481 free.
+- No `pnpm dev` running in the same checkout: the recorder rebuilds `backend/dist`, which that
+  backend runs from.
 
 A fresh install seeds default configuration rows (for example key-values); they may appear in a
 recording. Everything the steps type is invented demonstration data.
