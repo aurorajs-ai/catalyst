@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, type Signal } from '@angular/core';
 import { CurrentAccountService } from '../current-account.service';
 
 /**
@@ -65,6 +65,19 @@ export class AnonymousCurrentAccountAdapter extends CurrentAccountService {
    */
   hasPermission(_permission: string): boolean {
     return false;
+  }
+
+  /** Always empty: an anonymous session has no `meta`. */
+  metaList(_key: string): Signal<readonly unknown[]> {
+    return signal<readonly unknown[]>([]);
+  }
+
+  addMetaItems(_key: string, _items: unknown): void {
+    // No-op: an anonymous session has nowhere to persist it.
+  }
+
+  removeMetaItems(_key: string, _items: unknown): void {
+    // No-op: an anonymous session has nowhere to persist it.
   }
 
   load(): void {

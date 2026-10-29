@@ -119,15 +119,28 @@ the cap by a few calls, which is acceptable for a cost cap.
 A shared contract suite (about 50 real questions with their expected cited sections) runs against
 each adapter. It needs a key and spends money, so it runs on demand, not in CI.
 
-### D7. Tour state: one narrow self-service mutation
+### D7. Tour state: generic add/remove on a catalog of owner-writable `meta` lists
 
-`iamUpdateMeTourState(tourId)` resolves the account from the principal (BR-IAM-ACCOUNT-009), reads
-the user's `meta`, adds `tourId` to `meta.tours` when absent, and writes the merged `meta` with its
-delta computed by `Obj.diffAtomic` (HR-PERSISTENCE-001). The input type declares only `tourId`
-(pattern `^[a-z0-9-]+(\.[a-z0-9-]+){1,3}$`, at most 120 characters). `iamMeAccount` already returns
-the user; its selection set adds `meta.tours`. The handler lives in `@api/iam/account/` with one
-handler per operation (HR-FLOWS-001).
+`iamAddMeMetaItems(key, items)` and `iamRemoveMeMetaItems(key, items)` resolve the account from the
+principal (BR-IAM-ACCOUNT-009), read the user's `meta`, add or remove the items in the list under
+`key`, and write the merged `meta` with its delta computed by `Obj.diffAtomic` (HR-PERSISTENCE-001).
+`items` is one item or a list (GraphQL `JSON`). A constant catalog in `@app/iam/account/` declares
+every owner-writable key: its item validator and an optional identity path (a dot path such as
+`person.id`); without one, items compare by value. A key outside the catalog is refused, and one
+invalid item refuses the whole request. Adding an existing identity keeps the stored item, so the
+operation is idempotent. The first entry is `tours` (identifiers matching
+`^[a-z0-9-]+(\.[a-z0-9-]+){1,3}$`, at most 120 characters, compared by value). After a write the
+handler evicts the cached principal, because `iamMeAccount` returns it with `user.meta`. Each
+operation has one handler (HR-FLOWS-001) and hand-written transports in `@api/iam/account/`. Both
+operations return the resulting list, so the client never merges.
 
+- Alternative: one narrow mutation per feature (`iamUpdateMeTourState`). Rejected: a second `meta`
+  list (object items with add and remove) is already planned, and each feature would add its own
+  handler and transports.
+- Alternative: a generic `set(key, value)`. Rejected: the client would read, merge and send the whole
+  list, so two devices lose each other's writes; add and remove run the merge on the server.
+- Alternative: the identity path in each call. Rejected: two callers of one key with different paths
+  would store duplicates with no error; the path is a property of the data, so the catalog holds it.
 - Alternative: widen `IamUpdateMeUserInput` with `meta`. Rejected: the owner could then write any key
   of `meta`, including `managedBy`-style markers that other rules read.
 - Alternative: `localStorage`. Rejected: the spec requires the state to follow the user across
@@ -180,7 +193,7 @@ TDD on every hand-written piece, red before green:
 - Recording script (`record.ts`): the same runner covers the steps-file parser, the step-to-locator
   mapping and the marker resolution in `compile.ts`. The browser recording itself is verified by
   recording the pilot video and watching it, not by a unit test.
-- Backend (`@aurora/modules/manual`, `iamUpdateMeTourState`): `pnpm --filter aurora-back test`, scoped
+- Backend (`@aurora/modules/manual`, `iamAddMeMetaItems`, `iamRemoveMeMetaItems`): `pnpm --filter aurora-back test`, scoped
   to the file under test; one e2e per new operation for 401 and permission filtering.
 - Frontend (reader, panel, pipe, tour runner): `pnpm --filter aurora-front test` with
   `--include` on the spec.

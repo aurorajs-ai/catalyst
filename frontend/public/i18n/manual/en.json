@@ -1,6 +1,7 @@
 {
   "help": {
     "Description": "Help for this screen.",
+    "ReplayTour": "Replay the tour",
     "Title": "Help"
   },
   "notFound": {

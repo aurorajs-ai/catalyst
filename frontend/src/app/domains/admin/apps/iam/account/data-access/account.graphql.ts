@@ -202,6 +202,7 @@ export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQu
         surname
         mobile
         langId
+        meta
       }
       roles {
         id
@@ -210,6 +211,29 @@ export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQu
       }
     }
     iamMeAvatarAccount
+  }
+`;
+type MetaItemsVariables = { payload: { key: string; items: unknown } };
+
+/**
+ * Adds items to a catalogued owner-writable list of the user's `meta` and returns the list now
+ * stored under `key`. Typed by hand: `items` and the result are the `JSON` scalar.
+ */
+export const addMeMetaItemsMutation: TypedDocumentNode<
+  { iamAddMeMetaItems: unknown },
+  MetaItemsVariables
+> = gql`
+  mutation IamAddMeMetaItems($payload: IamMeMetaItemsInput!) {
+    iamAddMeMetaItems(payload: $payload)
+  }
+`;
+/** Removes items from the list; returns the list now stored under `key`. */
+export const removeMeMetaItemsMutation: TypedDocumentNode<
+  { iamRemoveMeMetaItems: unknown },
+  MetaItemsVariables
+> = gql`
+  mutation IamRemoveMeMetaItems($payload: IamMeMetaItemsInput!) {
+    iamRemoveMeMetaItems(payload: $payload)
   }
 `;
 export const meAvatarAccountQuery: TypedDocumentNode<

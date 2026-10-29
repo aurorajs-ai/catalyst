@@ -1,6 +1,7 @@
 {
   "help": {
     "Description": "Ayuda de esta pantalla.",
+    "ReplayTour": "Repetir el recorrido",
     "Title": "Ayuda"
   },
   "notFound": {
