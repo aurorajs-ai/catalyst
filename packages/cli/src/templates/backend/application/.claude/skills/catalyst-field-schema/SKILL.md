@@ -4,21 +4,20 @@ description: >
   Teach the declarative data-access layer of the Aurora Catalyst backend: the `FieldSchema`
   interface and 21 type handlers, the three decorators `@ApplySchema` / `@Format` / `@Sanitize`
   (with decision tree and `payloadIndex` option), the `Obj.diffAtomic` / `Obj.diff` pair, and the
-  BACKEND APPLICATION
-  of the Aurora Query DSL — `queryStatement` vs `constraint` in handlers, Drizzle translation
-  gotchas (unknown-relation crashes, per-BC relation declarations, core-builder fallback
-  constraints), and the `FieldSchema` formatting pipeline over eager-loaded relations. The DSL
-  LANGUAGE ITSELF (the `QueryStatement` shape, the 13-value `WHERE_OPERATOR` vocabulary,
-  `LOGICAL_OPERATOR`, the `relations` block, ORM-neutral and shared with the frontend) is taught by
-  `catalyst-query-dsl` (monorepo root) — read that first, this skill covers backend-only mechanics
-  on top of it. The skill is CLI-first: `*.field-schema.ts` files are generated from the module's
-  YAML `aggregateProperties`. Trigger: wiring `@ApplySchema` / `@Format` / `@Sanitize` on any
-  `*.handler.ts`; composing a `QueryStatement` (`where` / `relations` / `order` / `limit` / `offset`
-  / `aggregation`) INSIDE a backend handler; reaching for an operator (`iLike`, `in`, `between`,
-  `eq`, `and`, `or`, …) in backend code; reasoning about a `*.field-schema.ts` file; understanding
-  what `type: 'password'` / `type: 'timestamp'` / `type: 'enum'` does at runtime; computing a
-  persistence delta with `Obj.diffAtomic` inside an update handler (per `HR-PERSISTENCE-001`,
-  never `Obj.diff`). Fires even if the user says only "add a field to tag" or
+  BACKEND APPLICATION of the Aurora Query DSL — `queryStatement` vs `constraint` in handlers,
+  Drizzle translation gotchas (unknown-relation crashes, per-BC relation declarations, the two-step
+  read and its order/aggregation join constraints), and the `FieldSchema` formatting pipeline over
+  eager-loaded relations. The DSL LANGUAGE ITSELF (the `QueryStatement` shape, the 13-value
+  `WHERE_OPERATOR` vocabulary, `LOGICAL_OPERATOR`, the `relations` block, ORM-neutral and shared
+  with the frontend) is taught by `catalyst-query-dsl` (monorepo root) — read that first, this skill
+  covers backend-only mechanics on top of it. The skill is CLI-first: `*.field-schema.ts` files are
+  generated from the module's YAML `aggregateProperties`. Trigger: wiring `@ApplySchema` / `@Format`
+  / `@Sanitize` on any `*.handler.ts`; composing a `QueryStatement` (`where` / `relations` / `order`
+  / `limit` / `offset` / `aggregation`) INSIDE a backend handler; reaching for an operator (`iLike`,
+  `in`, `between`, `eq`, `and`, `or`, …) in backend code; reasoning about a `*.field-schema.ts`
+  file; understanding what `type: 'password'` / `type: 'timestamp'` / `type: 'enum'` does at
+  runtime; computing a persistence delta with `Obj.diffAtomic` inside an update handler (per
+  `HR-PERSISTENCE-001`, never `Obj.diff`). Fires even if the user says only "add a field to tag" or
   "filter accounts by email pattern" — Step 0 of this skill routes the YAML + regenerate case and
   the query side respectively. Does NOT apply to YAML authoring itself (use `catalyst-schema` for
   that), does NOT replace full-module audits (use `catalyst-review-module`), and does NOT own the
@@ -95,9 +94,9 @@ pre-flight checklist below.
 - Reaching for an operator (`iLike`, `in`, `between`, …) or a logical connector (`and`, `or`, `not`)
   to express a filter predicate in a custom handler.
 - Computing a persistence delta between an incoming payload and the persisted record via
-  `Obj.diffAtomic` (the shallow-emission, deep-comparison sibling of `Obj.diff` — `HR-PERSISTENCE-001`
-  requires it for any object handed to an update/upsert service; `Obj.diff` stays correct for change
-  detection or a structural/positional report).
+  `Obj.diffAtomic` (the shallow-emission, deep-comparison sibling of `Obj.diff` —
+  `HR-PERSISTENCE-001` requires it for any object handed to an update/upsert service; `Obj.diff`
+  stays correct for change detection or a structural/positional report).
 
 This skill is **COMPOSE / REFERENCE** — it teaches how to use the declarative layer. For full-module
 audit see `catalyst-review-module`; for YAML authoring itself see `catalyst-schema` (monorepo root
@@ -197,9 +196,9 @@ file is written. Full reference: `TYPE-HANDLERS.md` in `@aurorajs.dev/core-back`
    already does it.
 
 6. **Calling `formatRecord` or `sanitizeRecord` directly instead of via a decorator.** → The
-   decorator resolves the options from `handlerMeta` and picks the direction for you. A direct
-   call duplicates that wiring and drifts away from it. No exceptions remain — the
-   pre-1.1.0 "manual format on included relation" workaround is obsolete (see anti-pattern #3).
+   decorator resolves the options from `handlerMeta` and picks the direction for you. A direct call
+   duplicates that wiring and drifts away from it. No exceptions remain — the pre-1.1.0 "manual
+   format on included relation" workaround is obsolete (see anti-pattern #3).
 
 ## Naming Conventions
 

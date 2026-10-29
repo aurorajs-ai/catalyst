@@ -6,7 +6,15 @@ import {
 } from '@nestjs/common';
 import { defineRelations } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { pgTable, primaryKey, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  PgDialect,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
 import type { Mock } from 'vitest';
 import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
@@ -34,7 +42,7 @@ const bare = pgTable('bare', {
   name: text('name'),
 });
 
-/** Join target for the core-builder fallback tests (ITEM 1 / ITEM 7). */
+/** Join target for the core select builder tests (ITEM 1 / ITEM 7). */
 const roles = pgTable('roles', {
   id: uuid('id').primaryKey(),
   name: text('name'),
@@ -47,8 +55,7 @@ interface MockModel {
 
 class TestRepository extends DrizzleCatalystRepository<MockModel> {}
 
-function createThenableBuilder(result: unknown) {
-  const calls: Record<string, unknown[][]> = {};
+function createThenableBuilder(result: unknown, calls: Record<string, unknown[][]> = {}) {
   const record = (name: string, args: unknown[]) => {
     (calls[name] ??= []).push(args);
     return builder;
@@ -76,21 +83,28 @@ function createThenableBuilder(result: unknown) {
 function createRepo({
   table = stamped as unknown,
   queryKey = 'stamped',
-  rows = [] as unknown[],
-  row = null as unknown,
+  rows = undefined as unknown[] | undefined,
+  row = undefined as unknown,
+  readRows = undefined as unknown[] | undefined,
   countResult = 0,
   builderResult = [] as unknown,
 } = {}) {
   const { builder, calls: builderCalls } = createThenableBuilder(builderResult);
+  // Step 1 of a read (`select` -> core builder) resolves `readRows`; writes (`insert`/`update`/
+  // `delete`) resolve `builderResult`. Both record on the same `builderCalls`. Without `readRows`, a
+  // read resolves the rows a test names through `row`/`rows`, else `builderResult` (aggregation).
+  const readResult =
+    readRows ?? (rows?.length ? rows : row ? [row] : row === null || rows ? [] : builderResult);
+  const { builder: readBuilder } = createThenableBuilder(readResult, builderCalls);
   const db = {
     query: {
       [queryKey]: {
-        findMany: vi.fn().mockResolvedValue(rows),
-        findFirst: vi.fn().mockResolvedValue(row),
+        findMany: vi.fn().mockResolvedValue(rows ?? []),
+        findFirst: vi.fn().mockResolvedValue(row ?? null),
       },
     },
     $count: vi.fn().mockResolvedValue(countResult),
-    select: builder.select,
+    select: readBuilder.select,
     insert: vi.fn().mockReturnValue(builder),
     update: vi.fn().mockReturnValue(builder),
     delete: vi.fn().mockReturnValue(builder),
@@ -501,7 +515,7 @@ describe('attachRelations resolves the primary key from table metadata (limitati
       table: coded,
       queryKey: 'coded',
       rows: relatedRows,
-      builderResult: flatRows,
+      readRows: flatRows,
     });
     Object.assign(repo, {
       relationJoins: {
@@ -517,9 +531,11 @@ describe('attachRelations resolves the primary key from table metadata (limitati
 
     // the shaping query MUST have run, keyed by the REAL pk column (code)
     expect(db.query.coded.findMany).toHaveBeenCalledTimes(1);
-    expect(db.query.coded.findMany).toHaveBeenCalledWith({
-      where: { code: { in: ['A', 'B'] } },
-      with: { role: true },
+    const config = (db.query.coded.findMany as Mock).mock.calls[0][0];
+    expect(config.with).toEqual({ role: true });
+    expect(new PgDialect().sqlToQuery(config.where.RAW(coded, {}))).toEqual({
+      sql: '"coded"."code" = any($1)',
+      params: [['A', 'B']],
     });
     expect(result).toEqual([
       { code: 'A', name: 'Ana', roleId: UUID_A, role: { id: UUID_A, name: 'admin' } },
@@ -535,7 +551,7 @@ describe('attachRelations resolves the primary key from table metadata (limitati
       table: membership,
       queryKey: 'membership',
       rows: relatedRows,
-      builderResult: flatRows,
+      readRows: flatRows,
     });
     Object.assign(repo, {
       relationJoins: {
@@ -551,10 +567,13 @@ describe('attachRelations resolves the primary key from table metadata (limitati
 
     expect(db.query.membership.findMany).toHaveBeenCalledTimes(1);
     const findManyConfig = (db.query.membership.findMany as Mock).mock.calls[0][0];
-    // composite key: one OR branch per parent row, matching BOTH pk columns
+    // composite key: one array parameter per pk column, matched row-wise through unnest
     expect(findManyConfig.with).toEqual({ role: true });
-    expect(findManyConfig.where).toEqual({
-      OR: [{ userId: { eq: UUID_A }, roleId: { eq: UUID_B } }],
+    expect(new PgDialect().sqlToQuery(findManyConfig.where.RAW(membership, {}))).toEqual({
+      sql:
+        '("membership"."user_id", "membership"."role_id") in ' +
+        '(select * from unnest($1::uuid[], $2::uuid[]))',
+      params: [[UUID_A], [UUID_B]],
     });
     expect(result).toEqual([
       { userId: UUID_A, roleId: UUID_B, note: 'x', role: { id: UUID_B, name: 'admin' } },
@@ -564,7 +583,7 @@ describe('attachRelations resolves the primary key from table metadata (limitati
   it('still works for the conventional id PK (regression guard)', async () => {
     const flatRows = [{ id: UUID_A, name: 'Ana', roleId: UUID_A }];
     const relatedRows = [{ id: UUID_A, role: { id: UUID_A, name: 'admin' } }];
-    const { repo, db } = createRepo({ rows: relatedRows, builderResult: flatRows });
+    const { repo, db } = createRepo({ rows: relatedRows, readRows: flatRows });
     Object.assign(repo, {
       relationJoins: {
         role: { table: roles, sourceColumn: stamped.roleId, targetColumn: roles.id },
@@ -577,9 +596,11 @@ describe('attachRelations resolves the primary key from table metadata (limitati
     };
     const result = await repo.get({ queryStatement: statement });
 
-    expect(db.query.stamped.findMany).toHaveBeenCalledWith({
-      where: { id: { in: [UUID_A] } },
-      with: { role: true },
+    const config = (db.query.stamped.findMany as Mock).mock.calls[0][0];
+    expect(config.with).toEqual({ role: true });
+    expect(new PgDialect().sqlToQuery(config.where.RAW(stamped, {}))).toEqual({
+      sql: '"stamped"."id" = any($1)',
+      params: [[UUID_A]],
     });
     expect(result).toEqual([
       { id: UUID_A, name: 'Ana', roleId: UUID_A, role: { id: UUID_A, name: 'admin' } },
@@ -679,8 +700,8 @@ describe('relation-key where on the $count path (relations context derivation)',
 // ────────────────────────────────────────────────────────────────────
 // Order-by-relation dot-path join derivation (F4 round1, MERGE-BLOCKING).
 //
-// `relationJoins` (consumed by `buildCoreFallbackSelect`/`resolveColumn` for
-// the order-by-relation / aggregation core-builder fallback) defaults to `{}`
+// `relationJoins` (consumed by `buildSelect`/`resolveColumn` for
+// the order-by-relation / aggregation core select builder) defaults to `{}`
 // and is populated by NOTHING in production — `order: [{ field: 'role.name' }]`
 // used to throw the OPAQUE `Unknown relation "role"...` at query time, on
 // every generated module with a sortable to-one relation column (the
@@ -738,6 +759,10 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     expect(joinedTable).toBe(roles);
     expect(joinCondition).toBeDefined();
     expect(builderCalls.orderBy).toHaveLength(1);
+    expect(builderCalls.orderBy[0].map((e) => new PgDialect().sqlToQuery(e as never).sql)).toEqual([
+      '"roles"."name" asc',
+      '"stamped"."id" desc',
+    ]);
   });
 
   it('rejects a dot-path naming a to-MANY relation with a descriptive error, not the opaque "Unknown relation"', async () => {
@@ -746,7 +771,7 @@ describe('order-by-relation dot-path resolves a join from the relations registry
 
     // `DrizzleCriteria` classifies every dot-path order against the relations context passed by
     // `translateStatement` and rejects an unscoped to-many hop itself, so an order never reaches the
-    // core-builder fallback's `assertJoinableRelations`. That guard covers a to-many
+    // core select builder's `assertJoinableRelations`. That guard covers a to-many
     // `groupBy`/aggregation field, which the order classification never sees.
     await expect(
       repo.get({
@@ -783,8 +808,8 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     ).rejects.toThrow(/historyEntries\.note/);
   });
 
-  it('column-only order (no dot-path) still resolves via RQB without touching the relations registry', async () => {
-    const { repo, db } = createRepo({ rows: [{ id: UUID_A, name: 'Ana' }] });
+  it('column-only order (no dot-path) resolves through the core select without touching the relations registry', async () => {
+    const { repo, db, builderCalls } = createRepo({ rows: [{ id: UUID_A, name: 'Ana' }] });
     // NO db._ at all — plain mock connection.
 
     const result = await repo.get({
@@ -792,7 +817,12 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     });
 
     expect(result).toEqual([{ id: UUID_A, name: 'Ana' }]);
-    expect(db.query.stamped.findMany).toHaveBeenCalledWith({ orderBy: { name: 'asc' } });
+    expect(builderCalls.orderBy).toHaveLength(1);
+    expect(builderCalls.orderBy[0].map((e) => new PgDialect().sqlToQuery(e as never).sql)).toEqual([
+      '"stamped"."name" asc',
+    ]);
+    expect(builderCalls.leftJoin).toBeUndefined();
+    expect(db.query.stamped.findMany).not.toHaveBeenCalled();
   });
 
   it('derives relationJoins ONCE and caches it on the repository (reference identity, F4 round1 ITEM 5c)', async () => {
@@ -817,7 +847,7 @@ describe('order-by-relation dot-path resolves a join from the relations registry
 
   // An order-by to-many dot-path is rejected by `DrizzleCriteria`'s classification (see the two
   // tests above), so `assertJoinableRelations` is reached only through an AGGREGATION `groupBy` on a
-  // to-many relation: aggregation always routes to the core-builder fallback. This test pins the
+  // to-many relation: aggregation always routes to the core select builder. This test pins the
   // guard's OWN message on that path.
   it('assertJoinableRelations still rejects an aggregation groupBy on a to-MANY relation, with its own message', async () => {
     const { repo, db } = createRepo({ builderResult: [] });
@@ -1161,6 +1191,10 @@ describe('masked-property query guard — wired through every hook (guard-masked
 
   it('an exemption naming the property lets the read through', async () => {
     const { repo } = createRepo({ row: { id: UUID_A, secretField: 'raw' } });
+    // The exempted property has to be a real column: the where compiles before the select runs.
+    Object.assign(repo, {
+      table: pgTable('stamped', { id: uuid('id'), secretField: text('secret_field') }),
+    });
     const exemption = unsafeAllowMaskedPropertyQuery({
       aggregate: 'TestAggregate',
       properties: ['secretField'],

@@ -20,7 +20,7 @@ import { DrizzleRepositoryBase } from './drizzle-base.repository.js';
  * Drizzle successor of `SequelizeRepository`: the aggregate-flavored base
  * repository (CQMetadata + mapper) implementing the `IRepository` port
  * unchanged behind the same abstractions (HR-PORTS-001 COMPLY). Reads run
- * through RQB v2 (`db.query`) with the core-builder fallback; writes use
+ * in two steps (core select builder for the parent rows, RQB v2 for the relations); writes use
  * explicit `.returning()`; the Drizzle `tx` handle threads through
  * `repositoryOptions.transaction`.
  */

@@ -3,12 +3,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { integer, numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
 import { QueryDslError, QueryStatement } from '../../../domain/persistence/query-dsl/index.js';
-import {
-  DrizzleCoreFallbackTranslation,
-  DrizzleCriteria,
-  DrizzleRelationsContext,
-  DrizzleRqbTranslation,
-} from './drizzle.criteria.js';
+import { DrizzleCriteria, DrizzleRelationsContext } from './drizzle.criteria.js';
 
 // ────────────────────────────────────────────────────────────────────
 // Fixtures — real (unconnected) pg-core table definitions, so eq/asc/desc/
@@ -186,9 +181,8 @@ describe('DrizzleCriteria', () => {
         },
       };
 
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
 
-      expect(translated.engine).toBe('rqb');
       // RQB v2 RelationsFieldFilter grammar: `in`/`notIn` (not inArray), no
       // `between` leaf (decomposed to gte+lte), arrayContains/arrayOverlaps.
       expect(translated.where).toEqual({
@@ -210,7 +204,7 @@ describe('DrizzleCriteria', () => {
 
     it('maps isNull: false to the RQB isNotNull operator', () => {
       const dsl: QueryStatement = { where: { active: { isNull: false } } };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       expect(translated.where).toEqual({ active: { isNotNull: true } });
     });
 
@@ -221,7 +215,7 @@ describe('DrizzleCriteria', () => {
           or: [{ name: { eq: 'y' } }],
         },
       };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       // RQB v2 RelationsFilterCommons declares AND/OR/NOT in uppercase;
       // lowercase keys are rejected at runtime by relationsFilterToSQL.
       expect(translated.where).toEqual({
@@ -236,7 +230,7 @@ describe('DrizzleCriteria', () => {
       const dsl: QueryStatement = {
         where: { role: { name: { iLike: '%admin%' } } },
       };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       // The relation key ("role") is preserved as-is: RQB v2 treats a relation
       // key inside `where` as an EXISTS filter natively (verified in the SPIKE).
       expect(translated.where).toEqual({ role: { name: { ilike: '%admin%' } } });
@@ -258,7 +252,7 @@ describe('DrizzleCriteria', () => {
         },
       };
 
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
 
       expect(translated.with).toEqual({
         role: {
@@ -370,38 +364,45 @@ describe('DrizzleCriteria', () => {
     });
   });
 
-  describe('core select builder fallback — routing decision', () => {
-    it('routes to the core engine when order references a relation column', () => {
+  describe('translation — order and aggregation planning', () => {
+    it('plans an order dot-path without a relations context as a to-one join by its first segment', () => {
       const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
-      const translated = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
-      expect(translated.engine).toBe('core');
-      expect(translated.reason).toBe('order-by-relation');
+      const translated = criteria.translate(dsl);
+      expect(translated.orderPlans).toEqual([
+        {
+          clause: { field: 'role.name', dir: 'asc' },
+          kind: 'to-one',
+          hops: [],
+          columnName: 'name',
+        },
+      ]);
     });
 
-    it('routes to the core engine when an aggregation block is present', () => {
+    it('carries the aggregation block on the same translation as any other read', () => {
       const dsl: QueryStatement = {
         aggregation: { fields: [{ fn: 'avg', field: 'salary' }] },
       };
-      const translated = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
-      expect(translated.engine).toBe('core');
-      expect(translated.reason).toBe('aggregation');
+      const translated = criteria.translate(dsl);
+      expect(translated.aggregation).toEqual(dsl.aggregation);
+      expect(translated.orderPlans).toBeUndefined();
     });
 
-    it('stays on the rqb engine for a plain own-field order', () => {
+    it('plans a plain own-field order as a plain clause', () => {
       const dsl: QueryStatement = { order: [{ field: 'name', dir: 'desc' }] };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
-      expect(translated.engine).toBe('rqb');
-      expect(translated.orderBy).toEqual({ name: 'desc' });
+      const translated = criteria.translate(dsl);
+      expect(translated.orderPlans).toEqual([
+        { clause: { field: 'name', dir: 'desc' }, kind: 'plain', hops: [], columnName: 'name' },
+      ]);
     });
   });
 
-  describe('core select builder fallback — join + orderBy execution', () => {
+  describe('core select builder — join + orderBy execution', () => {
     it('joins the relation and orders by its column via the core builder', () => {
       const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
-      const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
+      const translation = criteria.translate(dsl);
 
       const { builder, calls } = createMockCoreBuilder();
-      criteria.buildCoreFallbackSelect(
+      criteria.buildSelect(
         builder,
         users,
         {
@@ -430,10 +431,10 @@ describe('DrizzleCriteria', () => {
 
     it('selects explicit flat parent-table columns instead of a bare whole-row select', () => {
       const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
-      const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
+      const translation = criteria.translate(dsl);
 
       const { builder, calls } = createMockCoreBuilder();
-      criteria.buildCoreFallbackSelect(
+      criteria.buildSelect(
         builder,
         users,
         { role: { table: roles, sourceColumn: users.roleId, targetColumn: roles.id } },
@@ -456,16 +457,14 @@ describe('DrizzleCriteria', () => {
 
     it('throws when the fallback needs a relation join that was not supplied', () => {
       const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
-      const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
+      const translation = criteria.translate(dsl);
       const { builder } = createMockCoreBuilder();
 
-      expect(() => criteria.buildCoreFallbackSelect(builder, users, {}, translation)).toThrow(
-        /role/,
-      );
+      expect(() => criteria.buildSelect(builder, users, {}, translation)).toThrow(/role/);
     });
   });
 
-  describe('core select builder fallback — aggregation execution', () => {
+  describe('core select builder — aggregation execution', () => {
     it('groups by the requested field and selects the aggregate function over the target column', () => {
       const dsl: QueryStatement = {
         aggregation: {
@@ -473,10 +472,10 @@ describe('DrizzleCriteria', () => {
           groupBy: ['id'],
         },
       };
-      const translation = criteria.translate({ ...dsl }) as DrizzleCoreFallbackTranslation;
+      const translation = criteria.translate({ ...dsl });
 
       const { builder, calls } = createMockCoreBuilder();
-      criteria.buildCoreFallbackSelect(builder, roles, {}, translation);
+      criteria.buildSelect(builder, roles, {}, translation);
 
       expect(calls.select).toHaveLength(1);
       const [selection] = calls.select[0] as [Record<string, unknown>];
@@ -490,6 +489,74 @@ describe('DrizzleCriteria', () => {
     });
   });
 
+  // Regression pins for the aggregation path (unify-drizzle-read-paths task 1.2): the SQL text is
+  // compiled by the real rc.5 PgDialect through a real (unconnected) select builder, so a change
+  // of the SQL shape — not just of the call sequence — fails here.
+  describe('aggregation — compiled SQL shape (real PgDialect)', () => {
+    const sales = pgTable('sales', {
+      id: uuid('id').primaryKey(),
+      category: text('category'),
+      amount: numeric('amount'),
+    });
+    const sqlDb = drizzle({ client: new Pool({ host: 'localhost', port: 1 }) } as never);
+
+    const compile = (dsl: QueryStatement) => {
+      const translation = criteria.translate(dsl);
+      return (
+        criteria.buildSelect(
+          sqlDb as never,
+          sales,
+          {},
+          translation as never,
+          criteria.whereToSql(sales, translation.where),
+        ) as unknown as { toSQL: () => { sql: string; params: unknown[] } }
+      ).toSQL();
+    };
+
+    it('grouped aggregation selects the group column and the aggregates, filters, then groups', () => {
+      const compiled = compile({
+        where: { category: { eq: 'A' } },
+        aggregation: {
+          groupBy: ['category'],
+          fields: [
+            { fn: 'sum', field: 'amount', as: 'sum_amount' },
+            { fn: 'max', field: 'amount', as: 'max_amount' },
+          ],
+        },
+      });
+
+      expect(compiled.sql).toBe(
+        'select "category", sum("amount"), max("amount") from "sales" ' +
+          'where "sales"."category" = $1 group by "sales"."category"',
+      );
+      expect(compiled.params).toEqual(['A']);
+    });
+
+    it.each(['max', 'min', 'sum'] as const)(
+      '%s over a filtered column is one aggregate select with no order, limit or group by',
+      (fn) => {
+        const compiled = compile({
+          where: { category: { eq: 'A' } },
+          aggregation: { fields: [{ fn, field: 'amount', as: 'value' }] },
+        });
+
+        expect(compiled.sql).toBe(
+          `select ${fn}("amount") from "sales" where "sales"."category" = $1`,
+        );
+        expect(compiled.params).toEqual(['A']);
+      },
+    );
+
+    it('rejects an aggregation combined with relations before any SQL is built', () => {
+      expect(() =>
+        criteria.implements({
+          aggregation: { fields: [{ fn: 'max', field: 'amount' }] },
+          relations: { account: true },
+        }),
+      ).toThrow(QueryDslError);
+    });
+  });
+
   describe('contains/overlap operators compile through the real RQB v2 grammar (FIX 4 verification)', () => {
     // `arrayContains`/`arrayOverlaps` were suspected of being invalid RQB v2
     // filter leaf keys (like `inArray`, which IS rejected — RQB v2 uses `in`/
@@ -498,10 +565,10 @@ describe('DrizzleCriteria', () => {
     // (declares `arrayContains`/`arrayOverlaps`) and empirically here: these
     // tests compile the translated `where` through the REAL grammar
     // (`relationsFilterToSQL`, the same function `whereToSql`/`$count`/the
-    // core-builder fallback use), not just asserting object shape equality.
+    // core select builder use), not just asserting object shape equality.
     it('compiles `contains` to a real `@>` SQL condition against a native Postgres array column', () => {
       const dsl: QueryStatement = { where: { tags: { contains: ['vip'] } } };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       expect(translated.where).toEqual({ tags: { arrayContains: ['vip'] } });
 
       const whereSql = criteria.whereToSql(products, translated.where);
@@ -511,7 +578,7 @@ describe('DrizzleCriteria', () => {
 
     it('compiles `overlap` to a real `&&` SQL condition against a native Postgres array column', () => {
       const dsl: QueryStatement = { where: { tags: { overlap: ['eu', 'us'] } } };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       expect(translated.where).toEqual({ tags: { arrayOverlaps: ['eu', 'us'] } });
 
       const whereSql = criteria.whereToSql(products, translated.where);
@@ -523,7 +590,7 @@ describe('DrizzleCriteria', () => {
   describe('contains/overlap scalar RHS normalization (ITEM 2)', () => {
     it('normalizes a scalar `contains` RHS to a single-element array before compiling to real SQL', () => {
       const dsl: QueryStatement = { where: { tags: { contains: 'vip' } } };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       expect(translated.where).toEqual({ tags: { arrayContains: ['vip'] } });
 
       // Compiles through the REAL RQB v2 grammar, same as the array case —
@@ -541,7 +608,7 @@ describe('DrizzleCriteria', () => {
     // proof is the `implements()` test right below.
     it('normalizes a scalar `overlap` RHS to a single-element array before compiling to real SQL (translate() only — see implements() test below for the reachable proof)', () => {
       const dsl = { where: { tags: { overlap: 'eu' } } } as unknown as QueryStatement;
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       expect(translated.where).toEqual({ tags: { arrayOverlaps: ['eu'] } });
 
       const whereSql = criteria.whereToSql(products, translated.where);
@@ -558,7 +625,7 @@ describe('DrizzleCriteria', () => {
     it('validates AND compiles a scalar `overlap` RHS through implements() — mirrors the already-accepted scalar `contains`', () => {
       const dsl: QueryStatement = { where: { tags: { overlap: 'eu' } } };
 
-      const translated = criteria.implements(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.implements(dsl);
       expect(translated.where).toEqual({ tags: { arrayOverlaps: ['eu'] } });
 
       const whereSql = criteria.whereToSql(products, translated.where);
@@ -570,7 +637,7 @@ describe('DrizzleCriteria', () => {
       const dsl: QueryStatement = {
         where: { tags: { contains: ['vip', 'eu'] }, otherTags: { overlap: ['us', 'ca'] } },
       };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       expect(translated.where).toEqual({
         tags: { arrayContains: ['vip', 'eu'] },
         otherTags: { arrayOverlaps: ['us', 'ca'] },
@@ -583,7 +650,7 @@ describe('DrizzleCriteria', () => {
       const dsl: QueryStatement = {
         relations: { role: { where: { active: { eq: true } } } },
       };
-      const translated = criteria.translate(dsl) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl);
       const roleNode = translated.with!.role as Record<string, unknown>;
 
       // A naive object-literal translation would emit `orderBy`/`limit`/
@@ -625,17 +692,17 @@ describe('DrizzleCriteria', () => {
     });
   });
 
-  describe('core select builder fallback — where application', () => {
+  describe('core select builder — where application', () => {
     it('applies the supplied where SQL to the builder chain', () => {
       const dsl: QueryStatement = {
         where: { name: { eq: 'x' } },
         order: [{ field: 'role.name', dir: 'asc' }],
       };
-      const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
+      const translation = criteria.translate(dsl);
       const whereSql = criteria.whereToSql(users, translation.where);
 
       const { builder, calls } = createMockCoreBuilder();
-      criteria.buildCoreFallbackSelect(
+      criteria.buildSelect(
         builder,
         users,
         { role: { table: roles, sourceColumn: users.roleId, targetColumn: roles.id } },
@@ -649,10 +716,10 @@ describe('DrizzleCriteria', () => {
 
     it('does not call where on the builder when no where SQL is supplied', () => {
       const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
-      const translation = criteria.translate(dsl) as DrizzleCoreFallbackTranslation;
+      const translation = criteria.translate(dsl);
 
       const { builder, calls } = createMockCoreBuilder();
-      criteria.buildCoreFallbackSelect(
+      criteria.buildSelect(
         builder,
         users,
         { role: { table: roles, sourceColumn: users.roleId, targetColumn: roles.id } },
@@ -666,7 +733,7 @@ describe('DrizzleCriteria', () => {
   // Design D5 — classification. Every case must fail if the classification
   // logic breaks: no mock of `translate()` itself.
   describe('scoped to-many order — classification (design D5)', () => {
-    it('a to-one dot-path over a REAL relation only stays on the core engine, unchanged from today', () => {
+    it('a to-one dot-path over a REAL relation is planned as a to-one join with one hop', () => {
       // `administrativeAreaLevel1.country` is a genuine to-one relation in the fixture registry —
       // exercises `classifyOrderClause`'s RESOLVED `to-one` branch (`hops.length === 1`), not the
       // unknown-relation branch (see the dedicated case right below for that one).
@@ -676,34 +743,26 @@ describe('DrizzleCriteria', () => {
         undefined,
         relationsContextFor('administrativeAreaLevel1'),
       );
-      expect(translated.engine).toBe('core');
+      expect(translated.orderPlans).toHaveLength(1);
+      expect(translated.orderPlans![0]).toMatchObject({ kind: 'to-one', columnName: 'name' });
+      expect(translated.orderPlans![0].hops.map((hop) => hop.name)).toEqual(['country']);
     });
 
-    it('a dot-path naming an UNKNOWN relation, alone (no to-many clause in the list), also stays on the core engine', () => {
-      // `country` has no `role` relation in the fixture registry — exercises
-      // `classifyOrderClause`'s unknown-relation branch (`kind: 'to-one'`, `hops: []`). Distinct
-      // from the mixed-list case below: here the list has NO to-many clause at all, so the plan is
-      // computed but discarded — routing never touches `assertScopedOrderPlansAreSafe`.
-      const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
-      const translated = criteria.translate(dsl, undefined, relationsContextFor('country'));
-      expect(translated.engine).toBe('core');
-    });
-
-    it('a scoped to-many dot-path routes to rqb with an orderBy function', () => {
+    it('a scoped to-many dot-path is planned as to-many with its scoping where', () => {
       const dsl: QueryStatement = {
         relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
         order: [{ field: 'countryI18n.name', dir: 'asc' }],
       };
-      const translated = criteria.translate(
-        dsl,
-        undefined,
-        relationsContextFor('country'),
-      ) as DrizzleRqbTranslation;
-      expect(translated.engine).toBe('rqb');
-      expect(typeof translated.orderBy).toBe('function');
+      const translated = criteria.translate(dsl, undefined, relationsContextFor('country'));
+      expect(translated.orderPlans).toHaveLength(1);
+      expect(translated.orderPlans![0]).toMatchObject({
+        kind: 'to-many',
+        columnName: 'name',
+        scopeWhere: { langId: { eq: EN_LANG_ID } },
+      });
     });
 
-    it('a mixed list [countryI18n.name, rowId] compiles as ONE callback', () => {
+    it('a mixed list [countryI18n.name, rowId] keeps one plan per clause, in list order', () => {
       const dsl: QueryStatement = {
         relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
         order: [
@@ -711,16 +770,11 @@ describe('DrizzleCriteria', () => {
           { field: 'rowId', dir: 'desc' },
         ],
       };
-      const translated = criteria.translate(
-        dsl,
-        undefined,
-        relationsContextFor('country'),
-      ) as DrizzleRqbTranslation;
-      expect(translated.engine).toBe('rqb');
-      expect(typeof translated.orderBy).toBe('function');
+      const translated = criteria.translate(dsl, undefined, relationsContextFor('country'));
+      expect(translated.orderPlans!.map((plan) => plan.kind)).toEqual(['to-many', 'plain']);
     });
 
-    it('a nested through-relation path (country.countryI18n.name) routes to rqb', () => {
+    it('a nested through-relation path (country.countryI18n.name) is planned as to-many over two hops', () => {
       const dsl: QueryStatement = {
         relations: {
           country: { relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } } },
@@ -731,9 +785,13 @@ describe('DrizzleCriteria', () => {
         dsl,
         undefined,
         relationsContextFor('administrativeAreaLevel1'),
-      ) as DrizzleRqbTranslation;
-      expect(translated.engine).toBe('rqb');
-      expect(typeof translated.orderBy).toBe('function');
+      );
+      expect(translated.orderPlans).toHaveLength(1);
+      expect(translated.orderPlans![0].kind).toBe('to-many');
+      expect(translated.orderPlans![0].hops.map((hop) => hop.name)).toEqual([
+        'country',
+        'countryI18n',
+      ]);
     });
 
     it('rejects an order-by to-many relation whose node is absent from relations', () => {
@@ -812,19 +870,14 @@ describe('DrizzleCriteria', () => {
       );
     });
 
-    it("no relations context — today's behaviour (routes to core, no classification)", () => {
+    it('no relations context — nothing to classify against, the dot-path is a to-one join by first segment', () => {
       const dsl: QueryStatement = { order: [{ field: 'countryI18n.name', dir: 'asc' }] };
       const translated = criteria.translate(dsl);
-      expect(translated.engine).toBe('core');
+      expect(translated.orderPlans![0]).toMatchObject({ kind: 'to-one', hops: [] });
     });
 
     // A MIXED list (a real scoped to-many clause alongside a dot-path naming an UNKNOWN relation)
-    // must reject the unknown relation by name: `classifyOrderClause`'s unknown-relation branch
-    // returns `{ kind: 'to-one', hops: [] }`, indistinguishable from a genuinely PLAIN column once
-    // inside `buildScopedOrderByCallback` — `assertScopedOrderPlansAreSafe` closes that gap. A
-    // to-one-only list (no to-many clause at all) still routes to the core-builder fallback, whose
-    // OWN "Unknown relation" error already names the field (see the `order-by-relation dot-path`
-    // repository spec).
+    // rejects the unknown relation by name, exactly as the same clause does alone.
     it('rejects an unknown relation in a dot-path when the list also contains a scoped to-many clause', () => {
       const dsl: QueryStatement = {
         relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
@@ -839,16 +892,19 @@ describe('DrizzleCriteria', () => {
     });
 
     // A to-one chain longer than one relation hop, sharing an `order` list with a genuine scoped
-    // to-many clause, must be rejected by name instead of compiling into
-    // `buildScopedOrderByCallback`'s unbounded hop loop (masked-property exposure via an unbounded
-    // correlated join, e.g. a cycle in the relations registry). A single-hop to-one clause in the
-    // SAME list must still compile — the cap is "more than one hop", not "any hop at all".
+    // to-many clause, is rejected by name (masked-property exposure via an unbounded chain, e.g. a
+    // cycle in the relations registry). A single-hop to-one clause in the SAME list must still
+    // plan — the cap is "more than one hop", not "any hop at all".
     it('rejects a to-one dot-path longer than one relation hop when the list also contains a scoped to-many clause', () => {
       // A two-hop cycle: `oneA` and `oneB` point at each other, so the dot-path can be made
       // arbitrarily long — the cap must reject it by LENGTH, not by detecting the cycle.
       const relationsContext: DrizzleRelationsContext = {
         tableRelations: {
-          countryI18n: { relationType: 'many', targetTableName: 'countryI18n' } as never,
+          countryI18n: {
+            relationType: 'many',
+            targetTableName: 'countryI18n',
+            targetTable: countryI18n,
+          } as never,
           oneA: { relationType: 'one', targetTableName: 'a' } as never,
         },
         tablesRelations: {
@@ -869,7 +925,7 @@ describe('DrizzleCriteria', () => {
       );
     });
 
-    it('keeps a single-hop to-one clause in a mixed list on the scoped path (the cap is "more than one hop")', () => {
+    it('keeps a single-hop to-one clause in a mixed list (the cap is "more than one hop")', () => {
       const dsl: QueryStatement = {
         relations: {
           country: { relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } } },
@@ -883,9 +939,8 @@ describe('DrizzleCriteria', () => {
         dsl,
         undefined,
         relationsContextFor('administrativeAreaLevel1'),
-      ) as DrizzleRqbTranslation;
-      expect(translated.engine).toBe('rqb');
-      expect(typeof translated.orderBy).toBe('function');
+      );
+      expect(translated.orderPlans!.map((plan) => plan.kind)).toEqual(['to-many', 'to-one']);
     });
 
     it('rejects a dot-path crossing a many-to-many ("through"/pivot) relation', () => {
@@ -895,7 +950,11 @@ describe('DrizzleCriteria', () => {
       // `throughTable` guard, not a coincidental "no scoping where" match on the same field name.
       const relationsContext: DrizzleRelationsContext = {
         tableRelations: {
-          countryI18n: { relationType: 'many', targetTableName: 'countryI18n' } as never,
+          countryI18n: {
+            relationType: 'many',
+            targetTableName: 'countryI18n',
+            targetTable: countryI18n,
+          } as never,
           tags: {
             relationType: 'many',
             targetTableName: 'tags',
@@ -921,87 +980,134 @@ describe('DrizzleCriteria', () => {
     });
   });
 
-  // Design D5 — SQL-level proof: the real drizzle query builder over a lazy
-  // `Pool` (pattern of `drizzle-base.repository.spec.ts:127-175`). No live
-  // Postgres — `.toSQL()` compiles without connecting.
-  describe('scoped to-many order — SQL compilation (design D5)', () => {
-    it('own list: one correlated scalar subquery in order by, langId bound as a parameter, no extra join', () => {
-      const dsl: QueryStatement = {
-        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
-        order: [
-          { field: 'countryI18n.name', dir: 'asc' },
-          { field: 'rowId', dir: 'desc' },
-        ],
+  // Every order dot-path is classified and rejected by the same rule, whatever else the list holds.
+  describe('order classification does not depend on the other clauses of the list', () => {
+    it('rejects a two-hop to-one dot-path on its own, naming the field', () => {
+      // A to-one cycle: the cap must reject it by length.
+      const relationsContext: DrizzleRelationsContext = {
+        tableRelations: { oneA: { relationType: 'one', targetTableName: 'a' } as never },
+        tablesRelations: {
+          a: { relations: { oneB: { relationType: 'one', targetTableName: 'b' } as never } },
+          b: { relations: { oneA: { relationType: 'one', targetTableName: 'a' } as never } },
+        },
       };
-      const translated = criteria.translate(
-        dsl,
-        undefined,
-        relationsContextFor('country'),
-      ) as DrizzleRqbTranslation;
+      const dsl: QueryStatement = { order: [{ field: 'oneA.oneB.secret', dir: 'asc' }] };
 
-      const compiled = i18nQuery.country.findMany({ orderBy: translated.orderBy as never }).toSQL();
-
-      expect(compiled.sql).toContain('order by');
-      // One correlated scalar subquery, no extra JOIN on the root query itself.
-      expect(compiled.sql).not.toMatch(/^select .* join /i);
-      expect(compiled.sql).toMatch(/\(select .*from "common_country_i18n"/);
-      // The language id travels as a bound parameter, never inlined into the SQL text.
-      expect(compiled.sql).not.toContain(EN_LANG_ID);
-      expect(compiled.params).toContain(EN_LANG_ID);
-      // `row_id desc` after the subquery clause.
-      expect(compiled.sql).toMatch(/\).*asc.*"row_id" desc/);
-      // No duplicates by construction (the companion's unique (country_id, lang_id) index) — a
-      // `limit 1` would turn a genuine multi-row bug into a silent arbitrary pick instead of
-      // letting Postgres fail loudly (golden rule 2, design D-D).
-      expect(compiled.sql).not.toMatch(/limit/i);
+      expect(() => criteria.translate(dsl, undefined, relationsContext)).toThrow(
+        /oneA\.oneB\.secret/,
+      );
     });
 
-    it('through relation: correlated subquery joins country then the companion, language id bound', () => {
-      const dsl: QueryStatement = {
-        relations: {
-          country: { relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } } },
-        },
-        order: [{ field: 'country.countryI18n.name', dir: 'asc' }],
-      };
-      const translated = criteria.translate(
-        dsl,
-        undefined,
-        relationsContextFor('administrativeAreaLevel1'),
-      ) as DrizzleRqbTranslation;
+    it('rejects an unknown relation on its own, naming the field', () => {
+      const dsl: QueryStatement = { order: [{ field: 'bogusRel.name', dir: 'asc' }] };
 
-      const compiled = i18nQuery.administrativeAreaLevel1
-        .findMany({ orderBy: translated.orderBy as never })
-        .toSQL();
+      expect(() => criteria.translate(dsl, undefined, relationsContextFor('country'))).toThrow(
+        /bogusRel\.name/,
+      );
+    });
 
-      expect(compiled.sql).toContain('order by');
-      expect(compiled.sql).not.toMatch(/^select .* join /i);
-      expect(compiled.sql).toMatch(/"common_country".*"common_country_i18n"/);
-      expect(compiled.sql).not.toContain(EN_LANG_ID);
-      expect(compiled.params).toContain(EN_LANG_ID);
-      // Same D-D guarantee through a relation: no `limit 1` safety net over a multi-row bug.
-      expect(compiled.sql).not.toMatch(/limit/i);
+    it('rejects an unknown column after a valid to-one hop, naming the field', () => {
+      const dsl: QueryStatement = { order: [{ field: 'country.bogusColumn', dir: 'asc' }] };
+
+      expect(() =>
+        criteria.translate(dsl, undefined, relationsContextFor('administrativeAreaLevel1')),
+      ).toThrow(/country\.bogusColumn/);
     });
   });
 
-  // An unknown column at the end of a scoped path, or an unknown plain root column in a mixed
-  // list, must throw BEFORE any SQL reaches the database — naming the field — rather than compile
-  // into a syntactically-broken (companion case, Postgres 42601) or column-less (root case, empty
-  // identifier) `order by`.
-  describe('scoped to-many order — unknown column is rejected before SQL is built (design D5)', () => {
+  // The core builder compiles a scoped to-many order as a correlated subquery and a to-one order as a
+  // join, in one statement; the SQL text and parameters come from the real rc.5 PgDialect.
+  describe('buildSelect — order compilation (real PgDialect)', () => {
+    const compile = (
+      dsl: QueryStatement,
+      table: typeof country | typeof administrativeAreaLevel1,
+      queryKey: string,
+      relationJoins: Record<string, never> = {},
+    ) => {
+      const translation = criteria.translate(dsl, undefined, relationsContextFor(queryKey));
+      return (
+        criteria.buildSelect(
+          i18nHarvestDb as never,
+          table,
+          relationJoins,
+          translation,
+          criteria.whereToSql(table, translation.where, relationsContextFor(queryKey)),
+        ) as unknown as { toSQL: () => { sql: string; params: unknown[] } }
+      ).toSQL();
+    };
+
+    it('scoped to-many then plain: subquery over oi0 correlated to the root table, scope bound, no limit', () => {
+      const compiled = compile(
+        {
+          relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+          order: [
+            { field: 'countryI18n.name', dir: 'asc' },
+            { field: 'rowId', dir: 'desc' },
+          ],
+        },
+        country,
+        'country',
+      );
+
+      expect(compiled.sql).toContain(
+        'order by (select "oi0"."name" from "common_country_i18n" as "oi0" ' +
+          'where (("common_country"."id" = "oi0"."country_id") and ("oi0"."lang_id" = $1))) asc, ' +
+          '"common_country"."row_id" desc',
+      );
+      expect(compiled.sql).not.toContain(EN_LANG_ID);
+      expect(compiled.params).toEqual([EN_LANG_ID]);
+      expect(compiled.sql).not.toMatch(/limit/i);
+    });
+
+    it('to-one then to-many through the same relation: one left join plus one subquery', () => {
+      const compiled = compile(
+        {
+          relations: {
+            country: { relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } } },
+          },
+          order: [
+            { field: 'country.name', dir: 'asc' },
+            { field: 'country.countryI18n.name', dir: 'asc' },
+          ],
+        },
+        administrativeAreaLevel1,
+        'administrativeAreaLevel1',
+        {
+          country: {
+            table: country,
+            sourceColumn: administrativeAreaLevel1.countryId,
+            targetColumn: country.id,
+          },
+        } as never,
+      );
+
+      expect(compiled.sql.match(/left join/g)).toHaveLength(1);
+      expect(compiled.sql.match(/\(select /g)).toHaveLength(1);
+      expect(compiled.sql).toContain(
+        'order by "common_country"."name" asc, (select "oi1"."name" from "common_country" as "oi0", ' +
+          '"common_country_i18n" as "oi1" where ' +
+          '(("common_administrative_area_level_1"."country_id" = "oi0"."id") ' +
+          'and ("oi0"."id" = "oi1"."country_id") and ("oi1"."lang_id" = $1))) asc',
+      );
+      expect(compiled.sql).not.toContain(EN_LANG_ID);
+      expect(compiled.params).toEqual([EN_LANG_ID]);
+    });
+  });
+
+  // An unknown column at the end of a scoped to-many path is rejected at translation; an unknown
+  // plain root column only `buildSelect` can see (it alone knows the root table). Both fail before
+  // any SQL reaches the database, naming the field, instead of compiling a syntactically-broken
+  // (companion case, Postgres 42601) or column-less (root case) `order by`.
+  describe('unknown order column is rejected before SQL is built', () => {
     it('rejects an unknown column at the end of a scoped to-many path', () => {
       const dsl: QueryStatement = {
         relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
         order: [{ field: 'countryI18n.bogusColumn', dir: 'asc' }],
       };
-      const translated = criteria.translate(
-        dsl,
-        undefined,
-        relationsContextFor('country'),
-      ) as DrizzleRqbTranslation;
 
-      expect(() =>
-        i18nQuery.country.findMany({ orderBy: translated.orderBy as never }).toSQL(),
-      ).toThrow(/bogusColumn/);
+      expect(() => criteria.translate(dsl, undefined, relationsContextFor('country'))).toThrow(
+        /countryI18n\.bogusColumn/,
+      );
     });
 
     it('rejects an unknown plain root column in a mixed list', () => {
@@ -1012,15 +1118,10 @@ describe('DrizzleCriteria', () => {
           { field: 'bogusColumn', dir: 'desc' },
         ],
       };
-      const translated = criteria.translate(
-        dsl,
-        undefined,
-        relationsContextFor('country'),
-      ) as DrizzleRqbTranslation;
+      const translated = criteria.translate(dsl, undefined, relationsContextFor('country'));
+      const { builder } = createMockCoreBuilder();
 
-      expect(() =>
-        i18nQuery.country.findMany({ orderBy: translated.orderBy as never }).toSQL(),
-      ).toThrow(/bogusColumn/);
+      expect(() => criteria.buildSelect(builder, country, {}, translated)).toThrow(/bogusColumn/);
     });
   });
 });

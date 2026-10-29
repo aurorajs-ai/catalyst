@@ -227,18 +227,16 @@ describe('QueryDslValidator', () => {
       expect(() => QueryDslValidator.validate({ limit: 500 }, { maxLimit: 100 })).toThrow(
         QueryDslError,
       );
-      expect(() =>
-        QueryDslValidator.validate({ limit: 100 }, { maxLimit: 100 }),
-      ).not.toThrow();
+      expect(() => QueryDslValidator.validate({ limit: 100 }, { maxLimit: 100 })).not.toThrow();
     });
 
     it('applies the same bounds inside relation nodes', () => {
-      expect(() =>
-        QueryDslValidator.validate({ relations: { role: { limit: -5 } } }),
-      ).toThrow(QueryDslError);
-      expect(() =>
-        QueryDslValidator.validate({ relations: { role: { limit: 1e12 } } }),
-      ).toThrow(QueryDslError);
+      expect(() => QueryDslValidator.validate({ relations: { role: { limit: -5 } } })).toThrow(
+        QueryDslError,
+      );
+      expect(() => QueryDslValidator.validate({ relations: { role: { limit: 1e12 } } })).toThrow(
+        QueryDslError,
+      );
     });
   });
 
@@ -246,9 +244,9 @@ describe('QueryDslValidator', () => {
     it.each(['RAW', 'AND', 'OR', 'NOT'])(
       'rejects "%s" used as a field key in where',
       (reservedKey) => {
-        expect(() =>
-          QueryDslValidator.validate({ where: { [reservedKey]: { eq: 1 } } }),
-        ).toThrow(QueryDslError);
+        expect(() => QueryDslValidator.validate({ where: { [reservedKey]: { eq: 1 } } })).toThrow(
+          QueryDslError,
+        );
       },
     );
 
@@ -261,9 +259,7 @@ describe('QueryDslValidator', () => {
     });
 
     it('rejects a reserved key as a relation name in the relations block', () => {
-      expect(() => QueryDslValidator.validate({ relations: { RAW: true } })).toThrow(
-        QueryDslError,
-      );
+      expect(() => QueryDslValidator.validate({ relations: { RAW: true } })).toThrow(QueryDslError);
     });
 
     it('rejects a reserved key inside a relation node where', () => {
@@ -285,9 +281,7 @@ describe('QueryDslValidator', () => {
 
   describe('empty operator objects are rejected (ITEM 4)', () => {
     it('rejects `{ name: {} }` at the top level instead of silently passing as a relation where', () => {
-      expect(() => QueryDslValidator.validate({ where: { name: {} } })).toThrow(
-        QueryDslError,
-      );
+      expect(() => QueryDslValidator.validate({ where: { name: {} } })).toThrow(QueryDslError);
     });
 
     it('rejects an empty operator object nested inside a relation where', () => {
@@ -300,7 +294,7 @@ describe('QueryDslValidator', () => {
   });
 
   describe('dot-path order inside a relation node is rejected (ITEM 6)', () => {
-    it('still accepts a dot-path order at the TOP level (routed to the core-builder fallback)', () => {
+    it('still accepts a dot-path order at the TOP level (routed to the core select builder)', () => {
       expect(() =>
         QueryDslValidator.validate({ order: [{ field: 'role.name', dir: 'asc' }] }),
       ).not.toThrow();
@@ -368,9 +362,7 @@ describe('QueryDslValidator', () => {
 
     it('accepts a where tree at the default max depth (10) and rejects one level deeper', () => {
       expect(() => QueryDslValidator.validate({ where: nestWhere(9) })).not.toThrow();
-      expect(() => QueryDslValidator.validate({ where: nestWhere(10) })).toThrow(
-        QueryDslError,
-      );
+      expect(() => QueryDslValidator.validate({ where: nestWhere(10) })).toThrow(QueryDslError);
     });
 
     it('rejects a deeply nested relations block instead of recursing to a RangeError', () => {
@@ -380,18 +372,16 @@ describe('QueryDslValidator', () => {
     });
 
     it('honors a custom maxDepth via validator options', () => {
-      expect(() =>
-        QueryDslValidator.validate({ where: nestWhere(3) }, { maxDepth: 3 }),
-      ).toThrow(QueryDslError);
+      expect(() => QueryDslValidator.validate({ where: nestWhere(3) }, { maxDepth: 3 })).toThrow(
+        QueryDslError,
+      );
       expect(() =>
         QueryDslValidator.validate({ where: nestWhere(2) }, { maxDepth: 3 }),
       ).not.toThrow();
     });
 
     it('never surfaces a RangeError for extreme depths — always the validation error', () => {
-      expect(() => QueryDslValidator.validate({ where: nestWhere(5000) })).toThrow(
-        QueryDslError,
-      );
+      expect(() => QueryDslValidator.validate({ where: nestWhere(5000) })).toThrow(QueryDslError);
     });
   });
 });

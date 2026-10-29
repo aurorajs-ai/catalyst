@@ -59,49 +59,19 @@ export type DrizzleRqbWith = Record<
     }
 >;
 
-/** The subset of RQB v2's `OrderByOperators` the scoped to-many order callback needs. */
-export interface DrizzleOrderByOperators {
-  asc: (column: unknown) => unknown;
-  desc: (column: unknown) => unknown;
-}
-
 /**
- * RQB v2's `orderBy` callback form (`DBQueryConfigOrderByCallback`) — called with the ALIASED root
- * table (`d0`) and returns one or more `asc`/`desc`-wrapped expressions, each either a plain column
- * or a correlated scalar subquery `SQL` fragment (design D5).
+ * The one translation every read compiles from: the filter and the relations shape in RQB v2
+ * syntax (`with` feeds step 2, `attachRelations`), plus the classified `order` and the aggregation
+ * the core select builder compiles in step 1.
  */
-export type DrizzleOrderByCallback = (
-  table: DrizzleTableLike,
-  operators: DrizzleOrderByOperators,
-) => unknown[];
-
-/** Translation result served natively by Drizzle's RQB v2 `db.query.<table>.findMany`. */
-export interface DrizzleRqbTranslation {
-  engine: 'rqb';
+export interface DrizzleQueryTranslation {
   where?: DrizzleRqbWhere;
   with?: DrizzleRqbWith;
-  orderBy?: Record<string, 'asc' | 'desc'> | DrizzleOrderByCallback;
-  limit?: number;
-  offset?: number;
-}
-
-/**
- * Translation result that RQB v2 cannot express (order-by-relation-column, or
- * any aggregation) — routed to Drizzle's core select builder with an explicit
- * join, per the SPIKE finding (a) and the aggregation requirement.
- */
-export interface DrizzleCoreFallbackTranslation {
-  engine: 'core';
-  reason: 'order-by-relation' | 'aggregation';
-  where?: DrizzleRqbWhere;
-  with?: DrizzleRqbWith;
-  orderBy?: OrderClause[];
+  orderPlans?: OrderClausePlan[];
   aggregation?: AggregationBlock;
   limit?: number;
   offset?: number;
 }
-
-export type DrizzleQueryTranslation = DrizzleRqbTranslation | DrizzleCoreFallbackTranslation;
 
 /**
  * A Drizzle pg-core table (or any object exposing its columns as properties).
@@ -112,7 +82,7 @@ export type DrizzleQueryTranslation = DrizzleRqbTranslation | DrizzleCoreFallbac
  */
 export type DrizzleTableLike = object;
 
-/** A relation join descriptor supplied by the caller (repository) for the core builder fallback. */
+/** A relation join descriptor supplied by the caller (repository) for the core select builder. */
 export interface DrizzleRelationJoin {
   table: DrizzleTableLike;
   sourceColumn: unknown;
@@ -153,7 +123,7 @@ export interface DrizzleProcessedRelation {
 /**
  * The RQB v2 relational config a repository holds so relation filters
  * (EXISTS-on-parent) can be compiled to SQL outside `db.query` — i.e. for
- * `$count` and the core builder fallback. Both values come from the
+ * `$count` and the core select builder. Both values come from the
  * `defineRelations(...)` output: `relationsConfig[key].relations` and the
  * config object itself.
  */
@@ -163,7 +133,7 @@ export interface DrizzleRelationsContext {
 }
 
 /**
- * Minimal shape of Drizzle's chainable core select builder that the fallback
+ * Minimal shape of Drizzle's chainable core select builder that `buildSelect`
  * needs — kept narrow and structural so it can be exercised with a mocked
  * builder in unit tests (no live Postgres).
  */
@@ -219,23 +189,26 @@ const WHERE_LEAF_OPERATOR_KEYS = new Set<string>(Object.values(WHERE_OPERATOR));
 const SUBQUERY_ALIAS_PREFIX = 'oi';
 
 /** One relation hop of a classified `order` dot-path (design D5). */
-interface OrderHopPlan {
+export interface OrderHopPlan {
   name: string;
   relation: DrizzleProcessedRelation;
 }
 
 /**
  * The classification of a single `order` clause (design D5): `plain` reads a root column, `to-one`
- * is left to today's core-builder fallback unchanged, `to-many` compiles to a correlated scalar
- * subquery scoped by `scopeWhere` (the terminal to-many hop's relation-node `where`).
+ * orders through a join to the relation, `to-many` compiles to a correlated scalar subquery scoped
+ * by `scopeWhere` (the terminal to-many hop's relation-node `where`). `hops` is empty for a `plain`
+ * clause, and for a dot-path classified WITHOUT a relations context (nothing to resolve it
+ * against: the join is then looked up by the first segment of the field).
  */
-interface OrderClausePlan {
+export interface OrderClausePlan {
   clause: OrderClause;
   kind: 'plain' | 'to-one' | 'to-many';
   hops: OrderHopPlan[];
   columnName: string;
   scopeWhere?: DrizzleRqbWhere;
   scopeTableRelations?: Record<string, DrizzleProcessedRelation>;
+  scopeTablesRelations?: Record<string, unknown>;
 }
 
 const AGGREGATE_FUNCTION_BUILDERS: Record<AggregateFunction, (column: unknown) => unknown> = {
@@ -261,9 +234,9 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
    * `relationsContext` (design D5, task 3.3) is an optional THIRD argument, assignable in place of
    * the `ICriteria` port's two-argument signature (an extra optional parameter never breaks a
    * caller with fewer arguments). It is the relations registry `DrizzleRepositoryBase` already
-   * resolves (`resolveRelationsContext()`), needed only to classify a dot-path `order` clause that
-   * ends in a to-many relation — a caller with no relations context keeps today's behaviour
-   * unchanged (classification is skipped entirely, never a silent no-op that LOOKS like it ran).
+   * resolves (`resolveRelationsContext()`), needed to classify and validate the dot-paths of
+   * `order`. A caller with no relations context gets its dot-paths planned as to-one joins looked up
+   * by the first segment, unvalidated, because there is no registry to validate against.
    */
   implements(
     queryStatement?: QueryStatement,
@@ -297,11 +270,11 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   }
 
   /**
-   * Translates a validated Aurora DSL statement into either an RQB v2 query
-   * shape or a core-builder fallback descriptor. `implements()` above (the
-   * `ICriteria` port method) is validate-then-translate; this method is the
-   * raw translation step, public for callers that already hold a validated
-   * statement.
+   * Translates a validated Aurora DSL statement into the one `DrizzleQueryTranslation` every read
+   * compiles from. `implements()` above (the `ICriteria` port method) is validate-then-translate;
+   * this method is the raw translation step, public for callers that already hold a validated
+   * statement. Every `order` dot-path is classified here (see `classifyOrderClauses`), so a
+   * malformed order fails before any SQL is built.
    */
   translate(
     queryStatement: QueryStatement,
@@ -312,79 +285,28 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     const where = this.translateWhereClause(queryStatement.where, requestTimezone);
     const withClause = this.translateRelationsBlock(queryStatement.relations, requestTimezone);
 
-    const needsAggregationFallback = queryStatement.aggregation !== undefined;
-
-    // Design D5: classification only runs when a relations context is available AND the order
-    // has at least one dot-path clause — a bare/no-dot order list is never a to-many candidate.
-    // Aggregation always wins the routing decision: D5 only widens the ORDER routing, never the
-    // aggregation one.
-    const scopedOrderPlans =
-      !needsAggregationFallback &&
-      relationsContext &&
-      this.hasRelationOrderColumn(queryStatement.order)
-        ? this.classifyOrderClauses(queryStatement.order!, relationsContext, withClause)
-        : undefined;
-    const needsScopedToManyOrder = (scopedOrderPlans ?? []).some((plan) => plan.kind === 'to-many');
-
-    if (needsScopedToManyOrder) {
-      // A mixed list commits its WHOLE `order` to this RQB callback (D5): an unresolved dot-path
-      // (unknown relation, classified `to-one` with `hops: []` — never possible for a genuine
-      // `to-one` match, see `classifyOrderClause`) or a resolved `to-one` chain longer than one
-      // relation hop must be rejected here, before `buildScopedOrderByCallback` compiles any SQL —
-      // otherwise an unresolved plan is silently misread as a PLAIN root column, and an unbounded
-      // to-one chain (a cycle in the relations registry included) compiles an unbounded correlated
-      // join. A to-one-only list (no to-many clause at all) never reaches here — it keeps routing
-      // to the core-builder fallback, whose own "Unknown relation" error already names the field
-      // and whose `resolveColumn` only ever reads one relation hop.
-      this.assertScopedOrderPlansAreSafe(scopedOrderPlans!);
-      return {
-        engine: 'rqb',
-        where,
-        with: withClause,
-        orderBy: this.buildScopedOrderByCallback(scopedOrderPlans!, relationsContext!),
-        limit: queryStatement.limit,
-        offset: queryStatement.offset,
-      };
-    }
-
-    const needsOrderFallback = this.hasRelationOrderColumn(queryStatement.order);
-
-    if (needsAggregationFallback || needsOrderFallback) {
-      return {
-        engine: 'core',
-        reason: needsAggregationFallback ? 'aggregation' : 'order-by-relation',
-        where,
-        with: withClause,
-        orderBy: queryStatement.order,
-        aggregation: queryStatement.aggregation,
-        limit: queryStatement.limit,
-        offset: queryStatement.offset,
-      };
-    }
-
     return {
-      engine: 'rqb',
       where,
       with: withClause,
-      orderBy: this.toRqbOrderBy(queryStatement.order),
+      orderPlans: this.classifyOrderClauses(queryStatement.order, relationsContext, withClause),
+      aggregation: queryStatement.aggregation,
       limit: queryStatement.limit,
       offset: queryStatement.offset,
     };
   }
 
   /**
-   * Executes the core select builder fallback for a translation that RQB v2
-   * cannot express: joins every relation the `order`/aggregation reference,
-   * applies ordering/grouping against the resolved columns, and returns the
-   * chainable builder (the caller executes/awaits it). Concentrates the ONLY
-   * core-builder knowledge the engine needs, alongside the RQB translation
-   * above (D3).
+   * Step 1 of every read: builds the parent-row select with Drizzle's core select builder — joins
+   * every to-one relation the `order`/aggregation reference, applies filter, ordering (a join
+   * column, or a correlated subquery for a scoped to-many relation), grouping, limit and offset —
+   * and returns the chainable builder (the caller executes/awaits it). Concentrates the ONLY
+   * core-builder knowledge the read path needs, alongside the RQB translation above (D3).
    */
-  buildCoreFallbackSelect(
+  buildSelect(
     db: DrizzleCoreBuilder,
     baseTable: DrizzleTableLike,
     relationJoins: Record<string, DrizzleRelationJoin>,
-    translation: DrizzleCoreFallbackTranslation,
+    translation: DrizzleQueryTranslation,
     whereSql?: unknown,
   ): DrizzleCoreBuilder {
     const aggregation = translation.aggregation;
@@ -392,11 +314,11 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     // ALWAYS select explicit columns — never a bare `db.select()`. Combined
     // with the `leftJoin`s below, a bare select makes real Drizzle return the
     // table-keyed nested shape (`{ users: {...}, roles: {...} }`) instead of
-    // the flat parent row shape the RQB path returns, which breaks
-    // `mapper.mapModelsToAggregates`. `translation.with` (relation SHAPING,
-    // as opposed to the joins above which only resolve filter/order/group
-    // columns) is handled separately by the repository via a second RQB
-    // query keyed on the returned parent ids (see `attachRelations`).
+    // the flat parent row shape, which breaks `mapper.mapModelsToAggregates`.
+    // `translation.with` (relation SHAPING, as opposed to the joins above
+    // which only resolve filter/order/group columns) is handled separately by
+    // the repository via a second RQB query keyed on the returned parent ids
+    // (see `attachRelations`).
     let query = aggregation
       ? db.select(this.buildAggregationSelection(baseTable, relationJoins, aggregation))
       : db.select(getColumns(baseTable as never));
@@ -406,7 +328,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     for (const relationName of this.collectNeededRelations(translation)) {
       const join = relationJoins[relationName];
       if (!join) {
-        throw new Error(`Unknown relation "${relationName}" required by the core builder fallback`);
+        throw new Error(`Unknown relation "${relationName}" required by the core select builder`);
       }
       query = query.leftJoin(
         join.table,
@@ -418,12 +340,9 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
       query = query.where(whereSql);
     }
 
-    if (translation.orderBy && translation.orderBy.length > 0) {
-      const orderColumns = translation.orderBy.map((clause) => {
-        const column = this.resolveColumn(baseTable, relationJoins, clause.field);
-        return clause.dir === 'desc' ? desc(column as never) : asc(column as never);
-      });
-      query = query.orderBy(...orderColumns);
+    const orderPlans = translation.orderPlans ?? [];
+    if (orderPlans.length > 0) {
+      query = query.orderBy(...this.buildOrderExpressions(baseTable, relationJoins, orderPlans));
     }
 
     if (aggregation?.groupBy && aggregation.groupBy.length > 0) {
@@ -442,7 +361,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   /**
    * Compiles a translated RQB v2 `where` object into a drizzle SQL condition,
    * usable outside `db.query` — for `db.$count(table, sql)` and the core
-   * builder fallback. Relation keys (EXISTS-on-parent) require the
+   * select builder. Relation keys (EXISTS-on-parent) require the
    * `relationsContext` (from `defineRelations` output); column-only filters
    * work without it. Returns `undefined` for an empty filter.
    */
@@ -579,7 +498,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     node: RelationNode,
     requestTimezone?: string,
   ): Exclude<DrizzleRqbWith[string], true> {
-    // Emit only defined keys (same convention as `toRqbFindConfig`) — an
+    // Emit only defined keys — an
     // `undefined` `where`/`orderBy`/`with` still travels as an own key
     // otherwise, which changes the RQB v2 config shape unnecessarily.
     const translated: Exclude<DrizzleRqbWith[string], true> = {};
@@ -596,10 +515,6 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     return translated;
   }
 
-  private hasRelationOrderColumn(order?: OrderClause[]): boolean {
-    return (order ?? []).some((clause) => clause.field.includes('.'));
-  }
-
   private toRqbOrderBy(order?: OrderClause[]): Record<string, 'asc' | 'desc'> | undefined {
     if (!order || order.length === 0) return undefined;
     return order.reduce<Record<string, 'asc' | 'desc'>>((acc, clause) => {
@@ -609,29 +524,46 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   }
 
   // ────────────────────────────────────────────────────────────────
-  // scoped to-many order (design D5) — classification + subquery builder
+  // order classification and compilation (design D1, D5)
   // ────────────────────────────────────────────────────────────────
 
+  /**
+   * Classifies every clause of an `order` list. With a relations context each dot-path is resolved
+   * and validated against the registry; without one a dot-path is planned as a to-one join looked
+   * up by its first segment, because there is nothing to resolve it against.
+   */
   private classifyOrderClauses(
-    order: OrderClause[],
-    relationsContext: DrizzleRelationsContext,
+    order: OrderClause[] | undefined,
+    relationsContext: DrizzleRelationsContext | undefined,
     withClause: DrizzleRqbWith | undefined,
-  ): OrderClausePlan[] {
-    return order.map((clause) => this.classifyOrderClause(clause, relationsContext, withClause));
+  ): OrderClausePlan[] | undefined {
+    if (!order || order.length === 0) return undefined;
+
+    return order.map((clause) =>
+      relationsContext
+        ? this.classifyOrderClause(clause, relationsContext, withClause)
+        : this.planWithoutRelationsContext(clause),
+    );
+  }
+
+  private planWithoutRelationsContext(clause: OrderClause): OrderClausePlan {
+    const dotIndex = clause.field.indexOf('.');
+    return dotIndex === -1
+      ? { clause, kind: 'plain', hops: [], columnName: clause.field }
+      : { clause, kind: 'to-one', hops: [], columnName: clause.field.slice(dotIndex + 1) };
   }
 
   /**
-   * Walks a single `order` dot-path over the relations registry (design D5): a bare field stays
-   * `plain`; a to-one-only chain stays `to-one` (today's core-builder fallback, unchanged — an
-   * unknown relation name is left for that existing path to reject, not this classifier, and
-   * `assertScopedOrderPlansAreSafe` below caps a RESOLVED to-one chain at one relation hop once the
-   * list has committed to the scoped path); a chain ending in EXACTLY one to-many hop, at index 0 or
-   * 1, becomes `to-many` — scoped by the `where` of the SAME relation node
-   * `add()`/`rewriteI18nFieldReferences` already write into the statement's `relations` (D4). Any
-   * other shape crossing a to-many hop (two to-many hops, or a to-one hop AFTER one) fails loudly,
-   * naming the field. A hop through a many-to-many ("through"/pivot) relation always fails loudly
-   * too: `relationToSQL` needs the pivot table as a fourth argument this classifier's caller never
-   * supplies, so compiling one would silently drop the pivot join condition.
+   * Walks a single `order` dot-path over the relations registry (design D5): a bare field is
+   * `plain`; a chain of exactly one to-one hop is `to-one` (a join to that relation); a chain ending
+   * in EXACTLY one to-many hop, at index 0 or 1, is `to-many` — scoped by the `where` of the SAME
+   * relation node `add()`/`rewriteI18nFieldReferences` already write into the statement's
+   * `relations` (D4). Every other shape fails loudly, naming the field: an unknown relation, a
+   * to-one chain of more than one hop (a cycle in the registry included), an unknown column on the
+   * target table, two to-many hops, a to-one hop AFTER a to-many one, and any hop through a
+   * many-to-many ("through"/pivot) relation, which `relationToSQL` could only compile by silently
+   * dropping the pivot join condition. The verdict depends on this clause alone, never on the rest
+   * of the list.
    */
   private classifyOrderClause(
     clause: OrderClause,
@@ -654,10 +586,9 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
       const segment = relationSegments[index];
       const relation = currentTableRelations?.[segment];
       if (!relation) {
-        // Unknown relation name — not this classifier's concern. Falls through as `to-one` so
-        // today's core-builder fallback (and its own "Unknown relation" error) still handles it,
-        // unchanged.
-        return { clause, kind: 'to-one', hops: [], columnName };
+        throw new InternalServerErrorException(
+          `Cannot order by "${clause.field}" — unknown relation "${segment}" in the order field.`,
+        );
       }
       hops.push({ name: segment, relation });
 
@@ -696,6 +627,13 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     }
 
     if (manyHopIndex === -1) {
+      if (hops.length > 1) {
+        throw new InternalServerErrorException(
+          `Cannot order by "${clause.field}" — a to-one relation dot-path accepts at most one ` +
+            'relation hop.',
+        );
+      }
+      this.assertOrderColumnExists(clause, hops, columnName);
       return { clause, kind: 'to-one', hops, columnName };
     }
 
@@ -714,6 +652,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
           'by it).',
       );
     }
+    this.assertOrderColumnExists(clause, hops, columnName);
 
     const scopeTableRelations = (
       relationsContext.tablesRelations as Record<
@@ -729,151 +668,128 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
       columnName,
       scopeWhere: node.where,
       scopeTableRelations,
+      scopeTablesRelations: relationsContext.tablesRelations,
     };
   }
 
   /**
-   * Rejects, naming the field, any `to-one` plan `buildScopedOrderByCallback` cannot safely
-   * compile: an unresolved dot-path (`kind: 'to-one'` with `hops: []` — unambiguous, since a
-   * genuinely resolved `to-one` chain always pushes at least one hop before returning), or a
-   * resolved `to-one` chain of MORE than one relation hop. The hop cap matches the core-builder
-   * fallback's own `to-one` resolution, which only ever reads ONE relation hop
-   * (`relationNameFromField` / `resolveColumn`) — without it, a `to-one` clause sharing an `order`
-   * list with a genuine scoped to-many clause would compile through
-   * `buildScopedOrderByCallback`'s unbounded hop loop, joining as many aliased subquery tables as
-   * the dot-path names (a cycle in the relations registry included), before any SQL is built. Only
-   * called when the list has already committed to the RQB scoped-to-many path (D5): a to-one-only
-   * list never runs this check and keeps failing through the core-builder fallback's own "Unknown
-   * relation" error.
+   * An unknown column would compile to an empty identifier (`order by  asc`) or to
+   * `select  from ...` (Postgres 42601) in the correlated subquery — reject it, naming the field,
+   * before any SQL is built.
    */
-  private assertScopedOrderPlansAreSafe(plans: OrderClausePlan[]): void {
-    for (const plan of plans) {
-      if (plan.kind !== 'to-one') continue;
-
-      if (plan.hops.length === 0) {
-        throw new InternalServerErrorException(
-          `Cannot order by "${plan.clause.field}" — unknown relation in the order field.`,
-        );
-      }
-
-      if (plan.hops.length > 1) {
-        throw new InternalServerErrorException(
-          `Cannot order by "${plan.clause.field}" — a to-one relation dot-path accepts at most one ` +
-            'relation hop.',
-        );
-      }
+  private assertOrderColumnExists(
+    clause: OrderClause,
+    hops: OrderHopPlan[],
+    columnName: string,
+  ): void {
+    const targetTable = hops[hops.length - 1].relation.targetTable as Record<string, unknown>;
+    if (targetTable[columnName] === undefined) {
+      throw new InternalServerErrorException(
+        `Cannot order by "${clause.field}" — unknown column "${columnName}" on the related table.`,
+      );
     }
   }
 
   /**
-   * Builds the RQB v2 `orderBy` callback for a list that contains at least one scoped to-many
-   * clause (design D5): the WHOLE list compiles inside ONE callback, called once with the ALIASED
-   * root table (`d0`, S3) — a `plain` clause reads its column directly off that table; a `to-one`
-   * or `to-many` clause compiles to a correlated scalar subquery, built hop by hop with
-   * `relationToSQL` (join conditions) and, for the terminal to-many hop only, `relationsFilterToSQL`
-   * (the scoping `where`, every value bound as a parameter — never interpolated). Subquery aliases
-   * use their own `oi<n>` prefix, never colliding with RQB's own `d<n>`/`f<n>` aliases.
+   * Compiles the classified `order` list into the expressions of ONE `orderBy` call, in list order:
+   * a `plain` clause reads its root column, a `to-one` clause reads the joined column
+   * (`buildSelect` joined it), a `to-many` clause is a correlated scalar subquery built hop by hop
+   * with `relationToSQL` (join conditions, the first one correlated to the REAL root table) and,
+   * for the terminal to-many hop only, `relationsFilterToSQL` (the scoping `where`, every value
+   * bound as a parameter — never interpolated). Subquery aliases use their own `oi<n>` prefix: the
+   * to-one joins carry their table names, so the two never collide, nor do two subqueries.
    */
-  private buildScopedOrderByCallback(
+  private buildOrderExpressions(
+    baseTable: DrizzleTableLike,
+    relationJoins: Record<string, DrizzleRelationJoin>,
     plans: OrderClausePlan[],
-    relationsContext: DrizzleRelationsContext,
-  ): DrizzleOrderByCallback {
-    return (table, operators) => {
-      let aliasIndex = 0;
+  ): unknown[] {
+    let aliasIndex = 0;
 
-      return plans.map((plan) => {
-        const direction = plan.clause.dir === 'desc' ? operators.desc : operators.asc;
+    return plans.map((plan) => {
+      const direction = plan.clause.dir === 'desc' ? desc : asc;
 
-        if (plan.kind === 'plain') {
-          // A `plain` plan's column must exist on the root table before it is handed to
-          // `asc`/`desc` — an unknown column would otherwise compile to an empty identifier
-          // (`order by  asc`) instead of failing loudly.
-          const column = (table as Record<string, unknown>)[plan.columnName];
-          if (column === undefined) {
-            throw new InternalServerErrorException(
-              `Cannot order by "${plan.clause.field}" — unknown column "${plan.columnName}".`,
-            );
-          }
-          return direction(column);
-        }
-
-        const aliasedTargets: DrizzleTableLike[] = [];
-        let previousAlias: DrizzleTableLike = table;
-        const joinConditions: unknown[] = [];
-
-        for (const hop of plan.hops) {
-          const aliasedTarget = aliasedTable(
-            hop.relation.targetTable as never,
-            `${SUBQUERY_ALIAS_PREFIX}${aliasIndex}`,
-          ) as unknown as DrizzleTableLike;
-          aliasIndex += 1;
-
-          const { filter } = relationToSQL(
-            hop.relation as never,
-            previousAlias as never,
-            aliasedTarget as never,
-          );
-          joinConditions.push(new SQL(filter));
-          aliasedTargets.push(aliasedTarget);
-          previousAlias = aliasedTarget;
-        }
-
-        const finalAlias = aliasedTargets[aliasedTargets.length - 1];
-
-        if (plan.scopeWhere) {
-          const scope = relationsFilterToSQL(
-            finalAlias as never,
-            plan.scopeWhere as never,
-            (plan.scopeTableRelations ?? {}) as never,
-            relationsContext.tablesRelations as never,
-            undefined,
-          );
-          if (scope.sql) joinConditions.push(new SQL(scope.sql));
-        }
-
-        const fromSql = sql.join(
-          aliasedTargets.map(
-            (aliasedTarget) => new SQL(getTableAsAliasSQL(aliasedTarget as never)),
-          ),
-          sql`, `,
-        );
-        const whereSql = and(...(joinConditions as never[]));
-        // No `limit 1`: the companion's unique (country_id, lang_id) index makes this one row by
-        // construction (design D-D). A `limit 1` here would turn a genuine multi-row bug into a
-        // silent arbitrary pick instead of letting Postgres fail loudly (golden rule 2).
-        const columnRef = (finalAlias as Record<string, unknown>)[plan.columnName];
-        // An unknown column compiles to `select  from ...` (Postgres 42601) unless rejected here,
-        // before any SQL is built — fail loudly, naming the field.
-        if (columnRef === undefined) {
+      if (plan.kind === 'plain') {
+        // Checked here because only `buildSelect` knows the root table: an unknown column would
+        // otherwise compile to an empty identifier (`order by  asc`).
+        const column = (baseTable as Record<string, unknown>)[plan.columnName];
+        if (column === undefined) {
           throw new InternalServerErrorException(
-            `Cannot order by "${plan.clause.field}" — unknown column "${plan.columnName}" on the ` +
-              'related table.',
+            `Cannot order by "${plan.clause.field}" — unknown column "${plan.columnName}".`,
           );
         }
-        const subquery = sql`(select ${columnRef} from ${fromSql} where ${whereSql})`;
+        return direction(column as never);
+      }
 
-        return direction(subquery);
-      });
-    };
+      if (plan.kind === 'to-one') {
+        return direction(this.resolveColumn(baseTable, relationJoins, plan.clause.field) as never);
+      }
+
+      const aliasedTargets: DrizzleTableLike[] = [];
+      let previousAlias: DrizzleTableLike = baseTable;
+      const joinConditions: unknown[] = [];
+
+      for (const hop of plan.hops) {
+        const aliasedTarget = aliasedTable(
+          hop.relation.targetTable as never,
+          `${SUBQUERY_ALIAS_PREFIX}${aliasIndex}`,
+        ) as unknown as DrizzleTableLike;
+        aliasIndex += 1;
+
+        const { filter } = relationToSQL(
+          hop.relation as never,
+          previousAlias as never,
+          aliasedTarget as never,
+        );
+        joinConditions.push(new SQL(filter));
+        aliasedTargets.push(aliasedTarget);
+        previousAlias = aliasedTarget;
+      }
+
+      const finalAlias = aliasedTargets[aliasedTargets.length - 1];
+
+      if (plan.scopeWhere) {
+        const scope = relationsFilterToSQL(
+          finalAlias as never,
+          plan.scopeWhere as never,
+          (plan.scopeTableRelations ?? {}) as never,
+          plan.scopeTablesRelations as never,
+          undefined,
+        );
+        if (scope.sql) joinConditions.push(new SQL(scope.sql));
+      }
+
+      const fromSql = sql.join(
+        aliasedTargets.map((aliasedTarget) => new SQL(getTableAsAliasSQL(aliasedTarget as never))),
+        sql`, `,
+      );
+      const whereSql = and(...(joinConditions as never[]));
+      // No `limit 1`: the companion's unique (country_id, lang_id) index makes this one row by
+      // construction (design D-D). A `limit 1` here would turn a genuine multi-row bug into a
+      // silent arbitrary pick instead of letting Postgres fail loudly (golden rule 2).
+      const columnRef = (finalAlias as Record<string, unknown>)[plan.columnName];
+      return direction(sql`(select ${columnRef} from ${fromSql} where ${whereSql})` as never);
+    });
   }
 
   // ────────────────────────────────────────────────────────────────
-  // core select builder fallback helpers
+  // core select builder helpers
   // ────────────────────────────────────────────────────────────────
 
   /**
-   * Public (beyond the fallback-select internals) so a repository can
-   * pre-validate, BEFORE calling `buildCoreFallbackSelect`, which relation
-   * names a translation's order/aggregation dot-paths actually need — e.g. to
-   * reject a to-MANY relation with a descriptive error instead of letting the
-   * generic "Unknown relation" throw below surface for a relation the
-   * core-builder fallback can never join (see `DrizzleRepositoryBase.resolveRelationJoins`).
+   * Public so a repository can pre-validate, BEFORE calling `buildSelect`, which relation names a
+   * translation's to-one order clauses and aggregation dot-paths actually need — e.g. to reject a
+   * to-MANY relation with a descriptive error instead of letting the generic "Unknown relation"
+   * throw surface for a relation the core builder can never join (see
+   * `DrizzleRepositoryBase.resolveRelationJoins`). A scoped to-many order is a subquery, never a
+   * join, so it contributes none.
    */
-  collectNeededRelations(translation: DrizzleCoreFallbackTranslation): string[] {
+  collectNeededRelations(translation: DrizzleQueryTranslation): string[] {
     const relationNames = new Set<string>();
 
-    for (const clause of translation.orderBy ?? []) {
-      const relationName = this.relationNameFromField(clause.field);
+    for (const plan of translation.orderPlans ?? []) {
+      if (plan.kind !== 'to-one') continue;
+      const relationName = this.relationNameFromField(plan.clause.field);
       if (relationName) relationNames.add(relationName);
     }
 

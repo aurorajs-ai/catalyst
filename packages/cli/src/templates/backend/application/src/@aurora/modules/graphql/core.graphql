@@ -250,7 +250,7 @@ This differs from the report-engine's cube query builder
 (`ReportServerMode.buildOrderBy`), which sidesteps the problem entirely by
 re-expanding the full aggregate expression (e.g. `COUNT(o.amount) DESC`)
 instead of referencing the alias — that path has no equivalent limitation.
-Until the DSL/`DrizzleCriteria` core-builder fallback gains the same
+Until the DSL/`DrizzleCriteria` core select builder gains the same
 re-expansion, order by one of the `groupBy` fields (a real column) instead of
 an aggregation alias.
 
