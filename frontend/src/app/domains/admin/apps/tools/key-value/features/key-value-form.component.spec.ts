@@ -205,4 +205,99 @@ describe('KeyValueFormComponent — rich per-type form (TDD)', () => {
   it('isCached defaults to false in new mode (YAML defaultValue: false)', () => {
     expect(component.signalForm.isCached().value()).toBe(false);
   });
+
+  // ── SECRET edit (T-329): the API never returns the secret ───────────────────
+
+  describe('editing a stored SECRET', () => {
+    const stored = (type: ToolsKeyValueTypeEnum, value: string | null = null) =>
+      ({
+        id: 'a1',
+        key: 'k',
+        type,
+        value,
+        isCached: false,
+        isActive: true,
+        description: null,
+      }) as never;
+
+    const edit = (type: ToolsKeyValueTypeEnum, value: string | null = null) => {
+      fixture.componentRef.setInput('mode', 'edit');
+      fixture.componentRef.setInput('initial', stored(type, value));
+    };
+
+    it('starts with an empty value even if a SECRET row carries one', () => {
+      edit(ToolsKeyValueTypeEnum.SECRET, 'leaked-ciphertext');
+
+      expect(component.signalForm.value().value()).toBe('');
+    });
+
+    it('keeps the stored value of a non-SECRET row', () => {
+      edit(ToolsKeyValueTypeEnum.STRING, 'plain');
+
+      expect(component.signalForm.value().value()).toBe('plain');
+    });
+
+    it('does not send value when it is empty and the type stays SECRET', () => {
+      edit(ToolsKeyValueTypeEnum.SECRET);
+      const saved: Record<string, unknown>[] = [];
+      component.save.subscribe((v) => saved.push(v as never));
+
+      component.submit();
+
+      expect(saved).toHaveLength(1);
+      expect(saved[0]).not.toHaveProperty('value');
+    });
+
+    it('sends the new value when the user types one and the type stays SECRET', () => {
+      edit(ToolsKeyValueTypeEnum.SECRET);
+      const saved: Record<string, unknown>[] = [];
+      component.save.subscribe((v) => saved.push(v as never));
+
+      component.signalForm.value().value.set('new-secret');
+      component.submit();
+
+      expect(saved[0]['value']).toBe('new-secret');
+    });
+
+    it('requires a value when the type leaves SECRET and blocks save while empty', () => {
+      edit(ToolsKeyValueTypeEnum.SECRET);
+      const saved: unknown[] = [];
+      component.save.subscribe((v) => saved.push(v));
+
+      component.signalForm.type().value.set(ToolsKeyValueTypeEnum.STRING);
+      component.submit();
+
+      expect(component.signalForm.value().invalid()).toBe(true);
+      expect(saved).toHaveLength(0);
+
+      component.signalForm.value().value.set('plain');
+      expect(component.signalForm.value().invalid()).toBe(false);
+    });
+
+    it('requires a value when the type enters SECRET', () => {
+      edit(ToolsKeyValueTypeEnum.STRING, 'plain');
+
+      component.signalForm.type().value.set(ToolsKeyValueTypeEnum.SECRET);
+      component.signalForm.value().value.set('');
+
+      expect(component.signalForm.value().invalid()).toBe(true);
+    });
+
+    it('does not require a value for a type change that does not involve SECRET', () => {
+      edit(ToolsKeyValueTypeEnum.STRING, 'plain');
+
+      component.signalForm.type().value.set(ToolsKeyValueTypeEnum.NUMBER);
+      component.signalForm.value().value.set('');
+
+      expect(component.signalForm.value().invalid()).toBe(false);
+    });
+
+    it('shows the keep-secret hint only while an edited SECRET keeps its type', () => {
+      edit(ToolsKeyValueTypeEnum.SECRET);
+      expect(component.keepsStoredSecret()).toBe(true);
+
+      component.signalForm.type().value.set(ToolsKeyValueTypeEnum.STRING);
+      expect(component.keepsStoredSecret()).toBe(false);
+    });
+  });
 });

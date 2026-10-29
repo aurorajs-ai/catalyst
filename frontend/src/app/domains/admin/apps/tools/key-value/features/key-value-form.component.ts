@@ -300,6 +300,9 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
                   class="pr-10"
                   [class.secret-masked]="!showValue()"
                   [formField]="signalForm.value"
+                  [placeholder]="
+                    keepsStoredSecret() ? t('tools.key-value.KeepSecretPlaceholder') : ''
+                  "
                   autocomplete="off"
                   hlmInput
                 />
@@ -317,6 +320,11 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
                   <ng-icon [name]="showValue() ? 'lucideEyeOff' : 'lucideEye'" />
                 </button>
               </div>
+              @if (keepsStoredSecret()) {
+                <p class="text-muted-foreground text-xs">
+                  {{ t('tools.key-value.KeepSecretHint') }}
+                </p>
+              }
               @for (error of signalForm.value().errors(); track error.kind) {
                 <hlm-field-error [validator]="error.kind">
                   {{ error | validationMessage }}
@@ -419,7 +427,8 @@ export class KeyValueFormComponent {
       id: init?.id ?? null,
       key: init?.key ?? '',
       type: init?.type ?? null,
-      value: init?.value ?? '',
+      // The API never returns a SECRET value; start empty even if a row carried one.
+      value: init?.type === ToolsKeyValueTypeEnum.SECRET ? '' : (init?.value ?? ''),
       isCached: init?.isCached ?? false,
       isActive: init?.isActive ?? true,
       description: init?.description ?? '',
@@ -430,7 +439,33 @@ export class KeyValueFormComponent {
     required(path.key);
     maxLength(path.key, 64);
     required(path.type);
+    // Entering or leaving SECRET needs a new value: the stored one cannot be reused.
+    required(path.value, { when: () => this.secretBoundaryCrossed() });
   });
+
+  // #region customizations
+  /** Type of the stored record in edit mode, null in new mode. */
+  private readonly storedType = computed(() =>
+    this.mode() === 'edit' ? (this.initial()?.type ?? null) : null,
+  );
+
+  /** The edited type enters or leaves SECRET compared with the stored one. */
+  readonly secretBoundaryCrossed = computed(() => {
+    const stored = this.storedType();
+    if (stored === null) return false;
+    return (
+      (stored === ToolsKeyValueTypeEnum.SECRET) !==
+      (this.signalForm.type().value() === ToolsKeyValueTypeEnum.SECRET)
+    );
+  });
+
+  /** Edited record is a stored SECRET that keeps its type: an empty value keeps the secret. */
+  readonly keepsStoredSecret = computed(
+    () =>
+      this.storedType() === ToolsKeyValueTypeEnum.SECRET &&
+      this.signalForm.type().value() === ToolsKeyValueTypeEnum.SECRET,
+  );
+  // #endregion customizations
 
   // ── Rich per-type value form ────────────────────────────────────────────────
 
@@ -476,7 +511,10 @@ export class KeyValueFormComponent {
   submit(): void {
     if (this.isJsonInvalid()) return;
     submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as ToolsKeyValue);
+      // An empty value on a kept SECRET means "keep the stored secret": do not send it.
+      const { value, ...rest } = this.model();
+      const payload = this.keepsStoredSecret() && value === '' ? rest : { ...rest, value };
+      this.save.emit(payload as unknown as ToolsKeyValue);
     });
   }
 }
