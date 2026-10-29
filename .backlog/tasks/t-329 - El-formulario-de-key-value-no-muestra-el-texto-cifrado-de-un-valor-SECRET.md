@@ -1,10 +1,10 @@
 ---
 id: T-329
 title: El formulario de key-value no muestra el texto cifrado de un valor SECRET
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-28T23:55:00Z'
-updated_date: '2026-10-29T07:53:00Z'
+updated_date: '2026-10-29T08:21:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -55,6 +55,21 @@ Cuando se corrija, actualizar la sección «Guardar un valor secreto» del capí
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — decisión de diseño pendiente sobre cómo tratar el secreto (norma de los otros secretos del BC u otra opción)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #561
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -68,6 +83,14 @@ Evidencia (PR #561, rama task/T-329):
 - AC3: cruzar el límite SECRET sin valor nuevo devuelve 400 (tools.error.keyValueSecretTypeChangeRequiresValue); con valor, se escribe siempre. Tests en ambas direcciones en el spec del handler de update; error visible en el formulario para todos los tipos.
 - AC4: comentario añadido en T-325 (opción A aprobada por el propietario).
 - DoD: vitest key-value + bridges 133/133; ng test del formulario 34/34; test:packager 366/366; Prettier OK en el diff; hr:lint-barrels sin violaciones.
+
+---
+
+created: 2026-10-29T08:21:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->

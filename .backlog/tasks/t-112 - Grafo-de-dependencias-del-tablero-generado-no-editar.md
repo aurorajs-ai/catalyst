@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-29T08:16:00Z'
+updated_date: '2026-10-29T08:26:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,9 +36,7 @@ LISTAS — sin dependencias abiertas
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-320 [To Do] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
   T-325 [In Progress] - Manual de usuario dentro de la aplicación y su mecanismo de redacción (fase 1)
-  T-329 [In Progress] - El formulario de key-value no muestra el texto cifrado de un valor SECRET
   T-330 [To Do] - Corregir los errores de tipos de los tests del backend
-  T-331 [In Progress] - Separar los dos refresh de loadById en métodos propios
 EN ESPERA
   T-326 [To Do] - Búsqueda léxica sobre el manual de usuario (fase 2)  espera a: T-325
   T-327 [To Do] - Asistente y recorridos guiados sobre el manual de usuario (fase 3)  espera a: T-326
