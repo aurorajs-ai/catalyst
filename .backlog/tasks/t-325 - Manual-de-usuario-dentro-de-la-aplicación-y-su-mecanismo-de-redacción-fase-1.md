@@ -1,10 +1,10 @@
 ---
 id: T-325
 title: Manual de usuario dentro de la aplicación y su mecanismo de redacción (fase 1)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-28T21:50:00Z'
-updated_date: '2026-10-29T10:33:00Z'
+updated_date: '2026-10-29T10:56:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -81,6 +81,17 @@ Evidencia de los criterios (rama task/T-325, rebasada sobre main):
 Puertas: conformidad de spec (10.1), /security-review sin hallazgos (10.2), judgment-day APPROVED y /code-review high con 3 arreglos verificados (10.3). Prettier limpio en el diff; backend/src/@api/graphql.ts ya incumplía en main (generado).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/567
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `.claude/` y `scripts/packager/`, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #567
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -96,6 +107,14 @@ T-329 corrige el comportamiento de los valores SECRET de key-value. Cuando T-329
 - Para cambiar el tipo de SECRET a otro tipo, o de otro tipo a SECRET, hay que escribir un valor nuevo en la misma petición. Sin valor, el formulario no deja guardar y la API rechaza la petición.
 - No hay forma de vaciar un secreto: para cambiarlo, se escribe un valor nuevo.
 El capítulo solo existe en el worktree de T-325, por eso T-329 no lo edita.
+
+---
+
+created: 2026-10-29T10:51:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
