@@ -98,6 +98,7 @@
     "drizzle-kit": "1.0.0-rc.5",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-boundaries": "^7.2.0",
+    "eslint-plugin-sonarjs": "^4.2.2",
     "husky": "^9.1.7",
     "oxlint": "^1.83.0",
     "oxlint-tsgolint": "^7.0.2002",
