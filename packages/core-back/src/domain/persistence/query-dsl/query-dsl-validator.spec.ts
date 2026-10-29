@@ -300,7 +300,7 @@ describe('QueryDslValidator', () => {
   });
 
   describe('dot-path order inside a relation node is rejected (ITEM 6)', () => {
-    it('still accepts a dot-path order at the TOP level (routed to the core-builder fallback)', () => {
+    it('still accepts a dot-path order at the TOP level (routed to the core select builder)', () => {
       expect(() =>
         QueryDslValidator.validate({ order: [{ field: 'role.name', dir: 'asc' }] }),
       ).not.toThrow();

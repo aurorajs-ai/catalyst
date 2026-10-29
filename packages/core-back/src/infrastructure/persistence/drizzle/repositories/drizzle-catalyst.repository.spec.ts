@@ -42,7 +42,7 @@ const bare = pgTable('bare', {
   name: text('name'),
 });
 
-/** Join target for the core-builder fallback tests (ITEM 1 / ITEM 7). */
+/** Join target for the core select builder tests (ITEM 1 / ITEM 7). */
 const roles = pgTable('roles', {
   id: uuid('id').primaryKey(),
   name: text('name'),
@@ -700,8 +700,8 @@ describe('relation-key where on the $count path (relations context derivation)',
 // ────────────────────────────────────────────────────────────────────
 // Order-by-relation dot-path join derivation (F4 round1, MERGE-BLOCKING).
 //
-// `relationJoins` (consumed by `buildCoreFallbackSelect`/`resolveColumn` for
-// the order-by-relation / aggregation core-builder fallback) defaults to `{}`
+// `relationJoins` (consumed by `buildSelect`/`resolveColumn` for
+// the order-by-relation / aggregation core select builder) defaults to `{}`
 // and is populated by NOTHING in production — `order: [{ field: 'role.name' }]`
 // used to throw the OPAQUE `Unknown relation "role"...` at query time, on
 // every generated module with a sortable to-one relation column (the
@@ -767,7 +767,7 @@ describe('order-by-relation dot-path resolves a join from the relations registry
 
     // `DrizzleCriteria` classifies every dot-path order against the relations context passed by
     // `translateStatement` and rejects an unscoped to-many hop itself, so an order never reaches the
-    // core-builder fallback's `assertJoinableRelations`. That guard covers a to-many
+    // core select builder's `assertJoinableRelations`. That guard covers a to-many
     // `groupBy`/aggregation field, which the order classification never sees.
     await expect(
       repo.get({
@@ -840,7 +840,7 @@ describe('order-by-relation dot-path resolves a join from the relations registry
 
   // An order-by to-many dot-path is rejected by `DrizzleCriteria`'s classification (see the two
   // tests above), so `assertJoinableRelations` is reached only through an AGGREGATION `groupBy` on a
-  // to-many relation: aggregation always routes to the core-builder fallback. This test pins the
+  // to-many relation: aggregation always routes to the core select builder. This test pins the
   // guard's OWN message on that path.
   it('assertJoinableRelations still rejects an aggregation groupBy on a to-MANY relation, with its own message', async () => {
     const { repo, db } = createRepo({ builderResult: [] });

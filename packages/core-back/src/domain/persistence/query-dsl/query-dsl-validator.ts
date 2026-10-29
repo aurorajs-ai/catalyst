@@ -324,10 +324,10 @@ export class QueryDslValidator {
       this.validateWhereClause(value.where, `${path}.where`, context, depth + 1);
     }
     // `allowRelationPath: false` — a dot-path order field at the TOP level
-    // routes the whole query to the core-builder fallback (join resolves the
-    // column); inside a relation node there is no such fallback (RQB's
-    // `orderBy` for a relation is scoped to that relation's own columns), so
-    // a dot-path here would pass validation and only fail at RQB runtime.
+    // compiles in the core select builder (join or scoped subquery); inside a
+    // relation node there is no such path (RQB's `orderBy` for a relation is
+    // scoped to that relation's own columns), so a dot-path here would pass
+    // validation and only fail at RQB runtime.
     if ('order' in value) this.validateOrder(value.order, `${path}.order`, false);
     if ('limit' in value) this.validateLimit(value.limit, `${path}.limit`, context);
     if ('offset' in value) this.validateOffset(value.offset, `${path}.offset`);

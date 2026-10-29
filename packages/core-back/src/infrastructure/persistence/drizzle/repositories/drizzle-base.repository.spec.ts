@@ -348,7 +348,7 @@ describe('DrizzleRepositoryBase', () => {
       Object.assign(db, { _: { relations: processedRelations } });
 
       // order-by-relation on "needed" (single-column) routes to the
-      // core-builder fallback — "unused" (composite FK) is never mentioned.
+      // core select builder — "unused" (composite FK) is never mentioned.
       expect(() =>
         repo.exposeResolveRelationJoins({ order: [{ field: 'needed.name', dir: 'asc' }] }),
       ).not.toThrow();
