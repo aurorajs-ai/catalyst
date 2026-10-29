@@ -1,10 +1,10 @@
 ---
 id: T-332
-title: provision crea la base de datos de Coolify con PostgreSQL 18
+title: provision crea PostgreSQL 18 y Redis 8 en Coolify
 status: To Do
 assignee: []
 created_date: '2026-10-29T10:14:00Z'
-updated_date: '2026-10-29T10:16:00Z'
+updated_date: '2026-10-29T11:06:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -21,13 +21,13 @@ ordinal: 204001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: `catalyst provision` crea la base de datos de Coolify sin indicar la imagen, así que la versión de PostgreSQL es la que Coolify usa por defecto. No hay forma de alinear los entornos desplegados con la versión de desarrollo (decidido: PostgreSQL 18).
+Problema: `catalyst provision` crea PostgreSQL y Redis en Coolify sin indicar la imagen, así que las versiones son las que Coolify usa por defecto. No hay forma de alinear los entornos desplegados con desarrollo (decidido: `postgres:18-alpine` y `redis:8-alpine`).
 
-Evidencia: `postgresBody` (packages/cli/src/deploy/domain/coolify-desired-state.ts:65) envía solo nombre, base de datos, usuario y contraseña. Desarrollo local corre `postgres:14.10-alpine`, que pierde soporte en noviembre de 2026.
+Evidencia: `postgresBody` y `redisBody` (packages/cli/src/deploy/domain/coolify-desired-state.ts:55-90) no envían `image`. Medido el 2026-10-29 en el servidor de QA de globex: `postgres:16-alpine` (16.15), la imagen por defecto de Coolify. Desarrollo local ya corre PostgreSQL 18.6.
 
-Hecho cuando: una base de datos creada por `provision` usa la imagen `postgres:18-alpine`.
+Hecho cuando: una base de datos PostgreSQL creada por `provision` usa `postgres:18-alpine` y un Redis creado por `provision` usa `redis:8-alpine`.
 
-Fuera de alcance: una base de datos que ya existe no se toca (provision solo la lee, coolify-application.adapter.ts:296). Migrar la de QA es un paso manual de volcado y restauración.
+Fuera de alcance: un recurso que ya existe no se toca (provision solo lo lee, coolify-application.adapter.ts:296). La migración de la base de datos de QA es T-336.
 
 Test command: pnpm --dir packages/cli test
 
@@ -39,8 +39,9 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 postgresBody incluye image: 'postgres:18-alpine' en el cuerpo de creación, cubierto por un test que falla si se quita
-- [ ] #2 Se comprueba en la documentación o el código de la API de Coolify que POST databases/postgresql acepta el campo image, y la evidencia queda en las notas
-- [ ] #3 La base de datos que ya existe en un entorno no se modifica: el flujo de lectura de coolify-application.adapter.ts queda igual
+- [ ] #2 La base de datos que ya existe en un entorno no se modifica: el flujo de lectura de coolify-application.adapter.ts queda igual
+- [ ] #3 redisBody incluye image: 'redis:8-alpine' en el cuerpo de creación, cubierto por un test que falla si se quita
+- [ ] #4 Se comprueba en la documentación o el código de la API de Coolify que POST databases/postgresql y POST databases/redis aceptan el campo image, y la evidencia queda en las notas
 <!-- AC:END -->
 
 ## Definition of Done
