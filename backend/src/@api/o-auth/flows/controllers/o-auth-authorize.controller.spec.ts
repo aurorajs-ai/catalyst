@@ -12,7 +12,7 @@
  */
 import type { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import type { Request, Response } from 'express';
-import type { Mocked } from 'vitest';
+import type { Mock, Mocked } from 'vitest';
 import { OAuthAuthorizeController } from './o-auth-authorize.controller.js';
 
 // ---------------------------------------------------------------------------
@@ -24,7 +24,12 @@ describe('OAuthAuthorizeController', () => {
   let mockHandler: Mocked<Pick<OAuthAuthorizeHandler, 'main'>>;
   let mockSessionService: Mocked<Pick<OAuthHubSessionService, 'findLiveSession'>>;
 
-  const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
+  // The controller calls only the `redirect(url)` overload; a mock of the overloaded signature
+  // does not type-check.
+  const makeRes = (): {
+    setHeader: Mock<Response['setHeader']>;
+    redirect: Mock<(url: string) => void>;
+  } => ({
     setHeader: vi.fn(),
     redirect: vi.fn(),
   });
