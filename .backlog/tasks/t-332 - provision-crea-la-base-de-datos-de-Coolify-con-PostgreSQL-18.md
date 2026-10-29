@@ -4,7 +4,7 @@ title: provision crea PostgreSQL 18 y Redis 8 en Coolify
 status: In Progress
 assignee: []
 created_date: '2026-10-29T10:14:00Z'
-updated_date: '2026-10-29T11:32:00Z'
+updated_date: '2026-10-29T11:41:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -63,4 +63,15 @@ Evidencia (2026-10-29):
 - DoD: pnpm --dir packages/cli test → 4983 passing, lint 0 errores; ESLint (con Prettier) limpio en los dos ficheros. hr:lint-barrels: 30 hallazgos preexistentes, todos en backend/, ninguno en el diff.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/572
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva abierta con /task T-332
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #572
 <!-- SECTION:NOTES:END -->

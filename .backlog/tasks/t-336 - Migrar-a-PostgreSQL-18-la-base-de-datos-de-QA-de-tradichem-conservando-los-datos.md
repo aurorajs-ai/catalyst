@@ -3,9 +3,10 @@ id: T-336
 title: >-
   Migrar a PostgreSQL 18 la base de datos de QA de tradichem conservando los
   datos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-29T11:04:00Z'
+updated_date: '2026-10-29T11:44:00Z'
 labels:
   - tier:medium
   - lane:frontier
