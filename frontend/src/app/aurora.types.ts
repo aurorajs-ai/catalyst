@@ -4884,6 +4884,29 @@ export type LacremUpdateShipmentsInput = {
   status?: InputMaybe<LacremShipmentStatusEnum>;
 };
 
+export type ManualChapter = {
+  __typename?: 'ManualChapter';
+  id: Scalars['ID']['output'];
+  sections: Array<ManualSection>;
+  title: Scalars['String']['output'];
+};
+
+export type ManualIndexChapter = {
+  __typename?: 'ManualIndexChapter';
+  id: Scalars['ID']['output'];
+  /** Route of the screen the chapter documents; null for a general chapter. */
+  route?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+};
+
+export type ManualSection = {
+  __typename?: 'ManualSection';
+  /** HTML sanitized at build time by the manual compiler. */
+  html: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  title: Scalars['String']['output'];
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   automationCreateStateMachineState?: Maybe<AutomationStateMachineState>;
@@ -8326,6 +8349,16 @@ export type Query = {
   lacremFindShipmentById?: Maybe<LacremShipment>;
   lacremGetShipments: Array<Maybe<LacremShipment>>;
   lacremPaginateShipments: Pagination;
+  /**
+   * One chapter with its sections. A chapter that does not exist and a chapter the caller may not
+   * read return the same not-found response.
+   */
+  manualChapter: ManualChapter;
+  /**
+   * Ordered chapters of the manual in `lang`, without the ones whose screen permission the caller
+   * does not hold. Empty when that language has no manual.
+   */
+  manualIndex: Array<ManualIndexChapter>;
   oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
   oAuthFindApplicationById?: Maybe<OAuthApplication>;
   oAuthFindAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
@@ -9655,6 +9688,15 @@ export type QueryLacremGetShipmentsArgs = {
 export type QueryLacremPaginateShipmentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryManualChapterArgs = {
+  id: Scalars['String']['input'];
+  lang: Scalars['String']['input'];
+};
+
+export type QueryManualIndexArgs = {
+  lang: Scalars['String']['input'];
 };
 
 export type QueryOAuthCountAccessTokenArgs = {
@@ -12148,6 +12190,35 @@ export type CoreGetLangsQuery = {
     sort?: number | null;
     isActive: boolean;
   } | null>;
+};
+
+export type ManualIndexQueryVariables = Exact<{
+  lang: Scalars['String']['input'];
+}>;
+
+export type ManualIndexQuery = {
+  __typename?: 'Query';
+  manualIndex: Array<{
+    __typename?: 'ManualIndexChapter';
+    id: string;
+    title: string;
+    route?: string | null;
+  }>;
+};
+
+export type ManualChapterQueryVariables = Exact<{
+  lang: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type ManualChapterQuery = {
+  __typename?: 'Query';
+  manualChapter: {
+    __typename?: 'ManualChapter';
+    id: string;
+    title: string;
+    sections: Array<{ __typename?: 'ManualSection'; id: string; title: string; html: string }>;
+  };
 };
 
 export type AutomationRulesEngineActionTypeFieldsFragment = {
