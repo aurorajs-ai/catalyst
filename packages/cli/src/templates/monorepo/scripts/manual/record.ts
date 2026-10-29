@@ -374,9 +374,9 @@ const recordVideo = async (video: VideoSource, context: RecordContext): Promise<
   const videoDir = join(context.workDir, `${video.lang}-${video.slug}`);
   const output = mediaFile(context.boundedContextsDir, video.bc, video.slug);
 
+  const browser = await chromium.launch();
   psql(context.backendEnv, `CREATE DATABASE "${database}"`);
   let backend: RunningBackend | undefined;
-  const browser = await chromium.launch();
   try {
     backend = await startBackend(join(context.repoRoot, 'backend'), {
       ...process.env,
