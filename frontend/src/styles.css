@@ -875,3 +875,68 @@
     opacity: 1;
   }
 }
+
+/* Guided tour popover (driver.js, `popoverClass: 'au-tour-popover'`): the same theme tokens as the
+   Spartan popover, so it follows the light and dark themes. */
+.driver-popover.au-tour-popover {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.au-tour-popover .driver-popover-title {
+  font-size: 1rem;
+}
+
+.au-tour-popover .driver-popover-description,
+.au-tour-popover .driver-popover-progress-text,
+.au-tour-popover .driver-popover-close-btn {
+  color: var(--muted-foreground);
+}
+
+.au-tour-popover .driver-popover-close-btn:hover,
+.au-tour-popover .driver-popover-close-btn:focus-visible {
+  color: var(--popover-foreground);
+}
+
+.au-tour-popover .driver-popover-footer-btn {
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.au-tour-popover .driver-popover-footer-btn:hover,
+.au-tour-popover .driver-popover-footer-btn:focus-visible {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.au-tour-popover .driver-popover-arrow {
+  border-color: var(--popover);
+}
+
+.au-tour-popover .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.au-tour-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-top-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.au-tour-popover .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+}
+
+.au-tour-popover .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}

@@ -7,9 +7,17 @@ skill `.claude/skills/catalyst-user-manual/SKILL.md`.
 | --- | --- | --- |
 | `dossier.ts` | `pnpm manual:dossier <bc> [<vA>..<vB>]` | Lists the evidence of a bounded context, grouped by module |
 | `record.ts` | `pnpm manual:record <bc> [<lang>]` | Records the videos declared by the steps files |
-| `compile.ts` | `pnpm manual:compile` | Compiles chapters to the JSON the backend serves and publishes the videos |
+| `compile.ts` | `pnpm manual:compile` | Compiles chapters and tours to the JSON the backend serves and publishes the videos |
 
 Tests: `pnpm test:manual`.
+
+## Tour files
+
+A chapter may have a guided tour: `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml`, with a single
+`steps` list of `{ target, title, text }` (format in the skill). `pnpm manual:compile` attaches it to
+the chapter as `tour` in `manual-index.<lang>.json`, with the chapter id as tour id, and fails on a
+tour file without its chapter, on a top-level key other than `steps`, and on a step with a missing,
+empty or unknown field, naming the file and the step. A chapter without a tour file has `tour: null`.
 
 ## Recording cycle
 

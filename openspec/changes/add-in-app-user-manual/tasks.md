@@ -60,8 +60,10 @@
 - [x] 9.2 Implement the catalog of owner-writable `meta` keys in `@app/iam/account/` (first entry `tours`), the input types, one handler per operation with `Obj.diffAtomic` (HR-PERSISTENCE-001), the GraphQL and REST transports in `@api/iam/account/` (HR-FLOWS-001), and remove `iamUpdateMeTourState`; verify the tests pass and an e2e in `backend/test/acceptance/iam/` passes
 - [x] 9.3 Write failing template tests asserting `data-tour="<bc>.<module>.<role>"` on header, help action, header main action, filter, table and save action; verify `pnpm cli:test` fails
 - [x] 9.4 Change the `.eta` partials to emit the attributes; verify `pnpm cli:test` passes and a regeneration of `iam/account` reconciles through `.origin`
-- [ ] 9.5 Add `driver.js` 1.10.2 to the frontend; write failing specs for the tour runner (steps in order, missing target skipped, starts once, records the tour, replay from the help action); verify they fail
-- [ ] 9.6 Implement the runner and one tour for the `iam` account list; verify the specs pass
+- [x] 9.5 Add `driver.js` 1.10.2 to the frontend; write failing specs for the source-agnostic tour runner (steps in order, missing target skipped, starts once, records the tour through the generic `CurrentAccountService` meta members, replay from the help panel); implement it; verify the specs pass
+- [x] 9.6 Write failing tests in `compile.test.ts` for tour files (`cliter/<bc>/manual/<lang>/tours/<chapter>.yaml` attached to its chapter as `tour: { id, steps }`; a tour file without its chapter fails; a missing or unknown step field fails naming the file and the step); implement them in `compile.ts` and its packager mirror; expose `tour` in the manual GraphQL index; verify `pnpm test:manual` and the backend manual tests pass
+- [x] 9.7 Write failing specs for `ManualService.tourForRoute` and for the runner starting the tour of the screen on navigation; implement them; regenerate the `tools/key-value` frontend module so its screens carry `data-tour` (reconcile through `.origin`); write `cliter/tools/manual/es/tours/key-value.yaml`; verify the specs pass and the tour runs on `/tools/key-value`
+- [x] 9.8 Update the skill `catalyst-user-manual` (tour file format, targets are `data-tour` values) and `/manual:write` (sub-agents write the tour file beside the chapter); run `catalyst-update-skill-registry` and regenerate the packager mirror; verify `pnpm test:packager` passes
 
 ## 10. Verification
 

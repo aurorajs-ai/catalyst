@@ -6564,10 +6564,22 @@ export interface Pagination {
     rows: Nullable<JSON>[];
 }
 
+export interface ManualTourStep {
+    target: string;
+    title: string;
+    text: string;
+}
+
+export interface ManualTour {
+    id: string;
+    steps: ManualTourStep[];
+}
+
 export interface ManualIndexChapter {
     id: string;
     title: string;
     route?: Nullable<string>;
+    tour?: Nullable<ManualTour>;
 }
 
 export interface ManualSection {

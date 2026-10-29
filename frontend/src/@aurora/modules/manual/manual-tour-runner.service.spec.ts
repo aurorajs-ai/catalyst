@@ -1,10 +1,18 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CurrentAccountService } from '@aurora/modules/authentication';
+import { provideTransloco, TranslocoService, type TranslocoLoader } from '@jsverse/transloco';
 import { type Config, type DriveStep } from 'driver.js';
+import { firstValueFrom, of } from 'rxjs';
 import { vi } from 'vitest';
 import type { Tour } from './manual-tour';
 import { TOUR_DRIVER_FACTORY, TourRunnerService } from './manual-tour-runner.service';
+
+class LabelsLoader implements TranslocoLoader {
+  getTranslation() {
+    return of({ tour: { Previous: 'Anterior', Next: 'Siguiente', Done: 'Hecho' } });
+  }
+}
 
 const TOUR: Tour = {
   id: 'iam.account.list',
@@ -47,6 +55,10 @@ function setup(options: { seen?: string[]; accountId?: string | null } = {}) {
           addMetaItems,
         },
       },
+      provideTransloco({
+        config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
+        loader: LabelsLoader,
+      }),
       {
         provide: TOUR_DRIVER_FACTORY,
         useValue: (config: Config) => {
@@ -85,6 +97,18 @@ describe('TourRunnerService', () => {
       'The table',
     ]);
     expect(drive).toHaveBeenCalledTimes(1);
+  });
+
+  it('hands translated button labels from the manual scope to the driver', async () => {
+    mount('iam.account.header');
+    const { runner, configs } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+
+    runner.replay(TOUR);
+
+    expect(configs[0].prevBtnText).toBe('Anterior');
+    expect(configs[0].nextBtnText).toBe('Siguiente');
+    expect(configs[0].doneBtnText).toBe('Hecho');
   });
 
   it('skips a step whose target is absent and keeps the rest', () => {

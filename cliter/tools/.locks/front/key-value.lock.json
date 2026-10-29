@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/index.ts"
     },
     {
-      "integrity": "sha1:a7d222d56c3b82a2363bdd7eddcf7096c610cffa",
+      "integrity": "sha1:28802464dc2ae0601ccdbb01dea8e5c4067f484f",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-detail.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:418b01b8bc762234df19499577b5fe83e18b1be2",
+      "integrity": "sha1:5b32a609c46c02cef1f7df46ef7a4fd6b51661a7",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list.component.ts"
     },
     {

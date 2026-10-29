@@ -1,6 +1,16 @@
-import { inject, InjectionToken, Service, signal, type Signal } from '@angular/core';
+import {
+  afterNextRender,
+  inject,
+  InjectionToken,
+  Injector,
+  Service,
+  signal,
+  type Signal,
+} from '@angular/core';
 import { CurrentAccountService } from '@aurora/modules/authentication';
+import { TranslocoService } from '@jsverse/transloco';
 import { driver, type Config, type Driver } from 'driver.js';
+import { take, type Subscription } from 'rxjs';
 import type { Tour } from './manual-tour';
 
 /** Builds the driver.js instance; a token so specs can inspect the config it receives. */
@@ -20,6 +30,10 @@ export class TourRunnerService {
   private readonly createDriver = inject(TOUR_DRIVER_FACTORY);
   private readonly _currentTour = signal<Tour | null>(null);
   private readonly seenTours = this.account.metaList(TOURS_META_KEY);
+  private readonly injector = inject(Injector);
+  private readonly transloco = inject(TranslocoService);
+  private pendingScreen: MutationObserver | null = null;
+  private pendingScope: Subscription | null = null;
   private running = false;
 
   /** Tour of the screen on display, `null` when it has none. Offered by the help action. */
@@ -27,15 +41,45 @@ export class TourRunnerService {
 
   /** A screen's loader declares its tour on enter and clears it (`null`) on leave. */
   register(tour: Tour | null): void {
+    this.stopWaiting();
     this._currentTour.set(tour);
+  }
+
+  /**
+   * First-visit trigger for the tour of the screen on display: starts it (`startIfUnseen`) once
+   * the screen has its targets in the DOM. A screen's content can arrive after the render that
+   * followed the navigation (e.g. behind `*transloco`, which waits for the scope file), so when no
+   * target is there yet this observes the DOM until one appears. `register` cancels the wait.
+   */
+  startWhenRendered(tour: Tour): void {
+    this.stopWaiting();
+    if (!this.isUnseen(tour)) return;
+    // The popover buttons are translated, so the `manual` scope must be loaded before the driver is.
+    this.pendingScope = this.transloco
+      .selectTranslation('manual')
+      .pipe(take(1))
+      .subscribe(() =>
+        afterNextRender(
+          () => {
+            if (hasAnyTarget(tour)) {
+              this.startIfUnseen(tour);
+              return;
+            }
+            this.pendingScreen = new MutationObserver(() => {
+              if (!hasAnyTarget(tour)) return;
+              this.stopWaiting();
+              this.startIfUnseen(tour);
+            });
+            this.pendingScreen.observe(document.body, { childList: true, subtree: true });
+          },
+          { injector: this.injector },
+        ),
+      );
   }
 
   /** Starts the tour on the user's first visit; `false` when it did not start. */
   startIfUnseen(tour: Tour): boolean {
-    // No account (not loaded yet, or anonymous): the seen list is unknown, so never guess.
-    if (this.account.accountId() === null) return false;
-    if (this.seen().includes(tour.id)) return false;
-    return this.run(tour, true);
+    return this.isUnseen(tour) && this.run(tour, true);
   }
 
   /** Starts the tour from its first step whatever the user has seen; records nothing. */
@@ -47,6 +91,18 @@ export class TourRunnerService {
   replayCurrent(): boolean {
     const tour = this._currentTour();
     return tour ? this.replay(tour) : false;
+  }
+
+  private isUnseen(tour: Tour): boolean {
+    // No account (not loaded yet, or anonymous): the seen list is unknown, so never guess.
+    return this.account.accountId() !== null && !this.seen().includes(tour.id);
+  }
+
+  private stopWaiting(): void {
+    this.pendingScope?.unsubscribe();
+    this.pendingScope = null;
+    this.pendingScreen?.disconnect();
+    this.pendingScreen = null;
   }
 
   private seen(): readonly string[] {
@@ -68,6 +124,10 @@ export class TourRunnerService {
     let recorded = false;
     this.createDriver({
       steps,
+      prevBtnText: this.transloco.translate('manual.tour.Previous'),
+      nextBtnText: this.transloco.translate('manual.tour.Next'),
+      doneBtnText: this.transloco.translate('manual.tour.Done'),
+      popoverClass: 'au-tour-popover',
       // driver.js calls this on finish AND on close.
       onDestroyed: () => {
         this.running = false;
@@ -82,5 +142,8 @@ export class TourRunnerService {
 
 /** Owner-writable `meta` list that holds the ids of the tours the user already saw. */
 const TOURS_META_KEY = 'tours';
+
+const hasAnyTarget = (tour: Tour): boolean =>
+  tour.steps.some((step) => document.querySelector(selectorOf(step.target)) !== null);
 
 const selectorOf = (target: string): string => `[data-tour="${target}"]`;

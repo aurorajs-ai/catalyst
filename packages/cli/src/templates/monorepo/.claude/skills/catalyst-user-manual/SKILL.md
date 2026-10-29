@@ -2,11 +2,11 @@
 name: catalyst-user-manual
 description: >
   Writes and maintains the END-USER manual of an Aurora application: one Markdown chapter per screen
-  and language under `cliter/<bc>/manual/<lang>/`, a release log per bounded context, and the PRD
+  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), a release log per bounded context, and the PRD
   reconciliation that precedes the first manual. Holds the content rules (user-visible behavior only,
   never internals), the chapter template, the release-log format and the four authoring stages run
   by the `/manual:*` commands. Trigger: `/manual:reconcile-prd`, `/manual:write`, `/manual:release`;
-  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; "manual de
+  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; "manual de
   usuario", "user manual", "help chapter", "release notes", "novedades de la versión", "changelog
   for users", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
   Does NOT cover the manual reader, search or assistant code (see the change
@@ -182,6 +182,32 @@ Recording needs `npx playwright install chromium` once, `ffmpeg` and `psql` on t
 recorder rebuilds `backend/dist`, which that backend runs from. The cycle is in
 `scripts/manual/README.md`.
 
+## Guided tours
+
+A screen may open a short guided tour of its main elements on the user's first visit. The tour is
+authored beside its chapter, never in the frontend code: `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml`,
+where `<chapter>` is the base name of the chapter that documents the screen (`key-value.yaml` for
+`key-value.md`). The tour id is the chapter id (`tools.key-value`). A tour file without its chapter
+fails the compile.
+
+```yaml
+steps:
+  - { target: tools.key-value.header, title: Claves-valor, text: Aquí ves todas las claves de configuración. }
+  - { target: tools.key-value.new, title: Crear una clave, text: Pulsa aquí para añadir una clave nueva. }
+```
+
+- Only the top-level key `steps`, a non-empty list in tour order. Each step has exactly `target`,
+  `title` and `text`, all non-empty strings; a missing or unknown field fails the compile naming the
+  file and the step.
+- `target` is the FULL value of a `data-tour` attribute that the screen's template already carries
+  (`data-tour="tools.key-value.new"`). Read it from the frontend module under
+  `frontend/src/app/domains/admin/apps/<bc>/<module>/`; never invent a target the template lacks.
+  A target missing on screen (for example hidden by a permission) is skipped at runtime.
+- `title` and `text` are end-user words in the language of the folder, with the labels the screen
+  shows, and follow the same content rules as the chapter. Keep a tour to the handful of elements that
+  explain the screen: a short title and one or two sentences each.
+- Quote a `title` or `text` that contains `: ` or starts with a YAML symbol.
+
 ## Release log format
 
 One file per bounded context and language: `cliter/<bc>/manual/<lang>/releases.md`. Its `route` is
@@ -230,7 +256,7 @@ dossier and this skill's path. Sub-agents write files; a person reviews them in 
 | Stage | Command | Writes |
 | --- | --- | --- |
 | 1. Align the PRD | `/manual:reconcile-prd <prd-path>` | The PRD: what was built, what changed, what was not built |
-| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md` |
+| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files |
 | 3. Release log | (part of stage 4) | `cliter/<bc>/manual/<lang>/releases.md` |
 | 4. Later releases | `/manual:release <vA>..<vB> [lang]` | Changed chapters + one release log entry per changed bounded context |
 
@@ -243,7 +269,7 @@ targets; their evidence still informs the chapters of the real modules.
 pnpm manual:dossier tools               # first release: all sources of the bounded context
 pnpm manual:dossier tools v1.0.0..v1.1.0 # later release: only what changed
 pnpm manual:record tools es             # record the videos of a bounded context, before the compile
-pnpm manual:compile                     # validate: routes, structure, sanitizing, markers and MP4 files
+pnpm manual:compile                     # validate: routes, structure, sanitizing, markers, MP4 files and tours
 pnpm test:manual                        # tests of the compile, dossier and record scripts
 ```
 
@@ -252,6 +278,6 @@ pnpm test:manual                        # tests of the compile, dossier and reco
 - Content structure and readability: the `cognitive-doc-design` skill, when the session has it (it
   is a user-level skill, not part of the repository).
 - Design and specs: `openspec/changes/add-in-app-user-manual/` (while active) or `openspec/specs/`
-  (`user-manual-authoring`, `in-app-user-manual`).
+  (`user-manual-authoring`, `in-app-user-manual`, `guided-tours`).
 - Scripts: `scripts/manual/dossier.ts`, `scripts/manual/compile.ts`, `scripts/manual/record.ts`
   (recording cycle in `scripts/manual/README.md`).

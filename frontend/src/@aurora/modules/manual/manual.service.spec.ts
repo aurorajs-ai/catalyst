@@ -8,10 +8,22 @@ import { BehaviorSubject, firstValueFrom, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { ManualService } from './manual.service';
 
-const INDEX_BY_LANG: Record<string, { id: string; title: string; route: string | null }[]> = {
+const TOUR = {
+  __typename: 'ManualTour',
+  id: 'iam.users',
+  steps: [
+    { __typename: 'ManualTourStep', target: 'iam.users.table', title: 'Table', text: 'The table' },
+  ],
+};
+
+const INDEX_BY_LANG: Record<
+  string,
+  { id: string; title: string; route: string | null; tour?: typeof TOUR | null }[]
+> = {
   en: [
-    { id: 'general.welcome', title: 'Welcome', route: null },
-    { id: 'iam.users', title: 'Users', route: '/iam/users' },
+    { id: 'general.welcome', title: 'Welcome', route: null, tour: null },
+    { id: 'iam.users', title: 'Users', route: '/iam/users', tour: TOUR },
+    { id: 'iam.roles', title: 'Roles', route: '/iam/roles', tour: null },
   ],
   es: [
     { id: 'general.welcome', title: 'Bienvenida', route: null },
@@ -66,13 +78,49 @@ describe('ManualService', () => {
       const { service, start } = setup();
       start();
 
-      expect(service.chapterForRoute('/iam/roles')).toBeNull();
+      expect(service.chapterForRoute('/hr/payroll')).toBeNull();
     });
 
     it('returns null before the index has loaded', () => {
       const { service } = setup();
 
       expect(service.chapterForRoute('/iam/users')).toBeNull();
+    });
+  });
+
+  describe('tourForRoute', () => {
+    it('returns the tour of the chapter whose route is the screen, without GraphQL typenames', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.tourForRoute('/iam/users')).toEqual({
+        id: 'iam.users',
+        steps: [{ target: 'iam.users.table', title: 'Table', text: 'The table' }],
+      });
+    });
+
+    it('returns null for a documented screen whose chapter has no tour', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.tourForRoute('/iam/roles')).toBeNull();
+    });
+
+    it('returns null for a route no chapter documents and before the index has loaded', () => {
+      const { service, start } = setup();
+      expect(service.tourForRoute('/iam/users')).toBeNull();
+
+      start();
+      expect(service.tourForRoute('/hr/payroll')).toBeNull();
+    });
+
+    it('asks the index for the tour', () => {
+      const { query, start } = setup();
+      start();
+
+      const document = JSON.stringify(query.mock.calls[0][0].query);
+      expect(document).toContain('tour');
+      expect(document).toContain('target');
     });
   });
 
@@ -83,7 +131,11 @@ describe('ManualService', () => {
 
       expect(query).toHaveBeenCalledTimes(1);
       expect(query.mock.calls[0][0].variables).toEqual({ lang: 'en' });
-      expect(service.index().map((chapter) => chapter.title)).toEqual(['Welcome', 'Users']);
+      expect(service.index().map((chapter) => chapter.title)).toEqual([
+        'Welcome',
+        'Users',
+        'Roles',
+      ]);
     });
 
     it('reloads the index when the language changes', () => {
@@ -126,7 +178,11 @@ describe('ManualService', () => {
 
       lang$.next('es');
 
-      expect(service.index().map((chapter) => chapter.title)).toEqual(['Welcome', 'Users']);
+      expect(service.index().map((chapter) => chapter.title)).toEqual([
+        'Welcome',
+        'Users',
+        'Roles',
+      ]);
       expect(service.indexLoaded()).toBe(true);
     });
 
