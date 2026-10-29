@@ -1,10 +1,10 @@
 ---
 id: T-335
 title: Traducir «Key Values» al español
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T10:57:00Z'
-updated_date: '2026-10-29T11:44:00Z'
+updated_date: '2026-10-29T11:51:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -98,6 +98,14 @@ created: 2026-10-29T11:31:00Z
 ---
 
 Cambio pedido por el usuario: navigation.KeyValues vale «Clave-Valor» en lugar de «Valores de configuración». El título de la pantalla (tools/es.json) sigue en «Valores de configuración». Commit empujado a la PR #571.
+
+---
+
+created: 2026-10-29T11:51:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->

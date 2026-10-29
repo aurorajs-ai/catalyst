@@ -1,10 +1,10 @@
 ---
 id: T-332
 title: provision crea PostgreSQL 18 y Redis 8 en Coolify
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T10:14:00Z'
-updated_date: '2026-10-29T11:41:00Z'
+updated_date: '2026-10-29T11:51:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -75,3 +75,15 @@ PR: https://github.com/avvale/aurora-catalyst/pull/572
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #572
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T11:51:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
