@@ -1,10 +1,10 @@
 ---
 id: T-334
 title: Decidir el marcador de vídeo de «Editar una clave-valor»
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T10:56:00Z'
-updated_date: '2026-10-29T11:10:00Z'
+updated_date: '2026-10-29T11:26:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -53,4 +53,27 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Decisión del dueño (2026-10-29): quitar el marcador. Evidencia: commit en task/T-334 elimina la línea 76 de cliter/tools/manual/es/key-value.md y su espejo; pnpm test:manual 21/21 en verde; Prettier no aplica a cliter/ y el diff no toca barrels; PR #569.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el primer criterio exige una decisión del dueño
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #569
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T11:26:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
