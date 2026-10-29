@@ -25,11 +25,11 @@
 
 ## 5. Verification against Postgres
 
-- [ ] 5.1 Run the full core-back suite and build: `pnpm --filter @aurorajs.dev/core-back test` and `pnpm --filter @aurorajs.dev/core-back build`. Verify: both green.
-- [ ] 5.2 Run the relation-order e2e suites: `pnpm --filter aurora-back test:e2e -- test/acceptance/business-partner-portal/legal-entity-country-search-sort.e2e-spec.ts test/acceptance/common/administrative-area-level-1-country-search-sort.e2e-spec.ts test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts`. Verify: all pass.
-- [ ] 5.3 Run the backend unit suite and type check (`pnpm --filter aurora-back test`, `pnpm --filter aurora-back build`) to catch consumers of the removed types. Verify: green.
+- [x] 5.1 Run the full core-back suite and build: `pnpm --filter @aurorajs.dev/core-back test` and `pnpm --filter @aurorajs.dev/core-back build`. Verify: both green.
+- [x] 5.2 Run the relation-order e2e suites: `pnpm --filter aurora-back test:e2e -- test/acceptance/business-partner-portal/legal-entity-country-search-sort.e2e-spec.ts test/acceptance/common/administrative-area-level-1-country-search-sort.e2e-spec.ts test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts`. Verify: all pass.
+- [x] 5.3 Run the backend unit suite and type check (`pnpm --filter aurora-back test`, `pnpm --filter aurora-back build`) to catch consumers of the removed types. Verify: green.
 - [ ] 5.4 Re-run the T-161 bench on this branch, same machine and `_load` database as 1.1. Verify: no scenario's p50 exceeds its 1.1 p50 by more than 10 % after one re-run; record both tables in the PR. On a regression, stop and report with the bench's EXPLAIN output (design Risks) — no mitigation without the owner.
-- [ ] 5.5 Packager mirror: if `git diff --name-only origin/main` lists any file under `backend/` or `frontend/` that the packager mirrors, run `node scripts/packager/publish.mjs` and `pnpm test:packager`. Verify: either no mirrored file changed (state it), or both commands succeed and the regenerated mirror is committed.
+- [x] 5.5 Packager mirror: if `git diff --name-only origin/main` lists any file under `backend/` or `frontend/` that the packager mirrors, run `node scripts/packager/publish.mjs` and `pnpm test:packager`. Verify: either no mirrored file changed (state it), or both commands succeed and the regenerated mirror is committed.
 
 ## 6. Gates
 
