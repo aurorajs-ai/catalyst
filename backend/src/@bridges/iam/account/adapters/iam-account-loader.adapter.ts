@@ -81,6 +81,8 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
    * Opt-in recompute path (D1): load roles WITH permissions in a separate decoupled
    * query, recompute dPermissions, persist only if changed (D2), fail-soft on any
    * error (D3). Returns the override to apply, or an empty object when nothing changed.
+   *
+   * @rule BR-IAM-ACCOUNT-007
    */
   private async refreshPermissions(
     account: IamAccount,
@@ -160,6 +162,8 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
    * try/catch (not nested inside it) so the two refreshes are independent in failure
    * (design D2): one throwing must never suppress the other. Returns the override to apply,
    * or an empty object when nothing changed.
+   *
+   * @rule BR-IAM-ACCOUNT-015
    */
   private async refreshTenants(
     account: IamAccount,
