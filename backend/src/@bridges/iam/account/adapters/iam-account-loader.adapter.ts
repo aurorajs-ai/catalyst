@@ -43,12 +43,6 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     accountId: string,
     options?: IAccountLoaderOptions,
   ): Promise<AuthenticatedAccount | null> {
-    const refreshPermissions =
-      options?.refreshPermissions === true || options?.refreshPermissions === 'strict';
-    const strict = options?.refreshPermissions === 'strict';
-    const refreshTenants = options?.refreshTenants === true || options?.refreshTenants === 'strict';
-    const strictTenants = options?.refreshTenants === 'strict';
-
     // Main query: always shallow roles (no nested permissions include).
     // Sibling collection includes (roles × tenants) produce a cartesian product;
     // pulling permissions here multiplied to 511 perms × 15 tenants = 7 665 rows
@@ -61,141 +55,14 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
 
     if (!account) return null;
 
-    // Both refresh blocks below accumulate their result here instead of returning early,
+    // Both refreshes below accumulate their result here instead of returning early,
     // so a failure in one NEVER short-circuits the other — the two denormalizations are
     // independent by design (dPermissions costs a roles query, dTenants costs a full
     // tenant-table read; a caller may want either without paying for both).
-    const overrides: Partial<IamAccount> = {};
-
-    // Opt-in recompute path (D1): load roles WITH permissions in a separate decoupled
-    // query, recompute dPermissions, persist only if changed (D2), fail-soft on any
-    // error (D3).
-    if (refreshPermissions) {
-      try {
-        const shallowRoles = (account.roles ?? []).filter(
-          (role): role is IamRole => role !== null && role !== undefined,
-        );
-
-        // Load roles with permissions only when there are roles to query.
-        // Skipping the query when roleIds is empty avoids a `WHERE id IN ()` which
-        // is invalid on some databases and semantically wrong in all of them.
-        let rolesWithPermissions: IamRole[] = [];
-        if (shallowRoles.length > 0) {
-          const roleIds = shallowRoles.map((role) => role.id);
-
-          rolesWithPermissions = await this.getRoles.main({
-            where: { id: { in: roleIds } },
-            relations: { permissions: true },
-          } satisfies QueryStatement);
-        }
-
-        const recomputed = iamCreatePermissionsFromRoles(rolesWithPermissions);
-
-        // Stays on `Obj.diff`, not `Obj.diffAtomic`: this is change DETECTION, not an update
-        // payload, so HR-PERSISTENCE-001 does not apply. The result is never written — only
-        // its key count is read.
-        //
-        // D2: write-only-if-changed. Use symmetric key comparison: Obj.diff only iterates
-        // keys present in `recomputed`, so an orphan key that exists only in `stored` (e.g. a
-        // detached role's [roleId] entry) would produce an empty diff → false negative.
-        // Checking key counts first catches that case. Tradeoff: array element reorder still
-        // triggers a redundant idempotent write — accepted, it's correct and rare.
-        const stored = (account.dPermissions ?? {}) as Record<string, string[]>;
-        const valueDiff = Obj.diff(recomputed, stored);
-        const hasChanges =
-          Object.keys(recomputed).length !== Object.keys(stored).length ||
-          Object.keys(valueDiff).length > 0;
-
-        if (hasChanges) {
-          await this.updateAccountById.main(
-            { id: accountId, dPermissions: recomputed },
-            undefined,
-            undefined,
-          );
-          overrides.dPermissions = recomputed;
-          // This write bypasses IamUpdateAccountByIdHandler (it goes straight through the
-          // service), so `@EmitEvent('iam.account.updated')` never fires for it — evict the
-          // authentication cache directly, or a role-permission drift corrected here would stay
-          // masked in an already-cached session for up to CACHE_TTL_MS.
-          await this.invalidateAuthenticationCache(accountId);
-        }
-      } catch (error) {
-        this.logger.error(
-          strict
-            ? `[IamAccountLoaderAdapter] dPermissions refresh failed for account ${accountId} — 'strict' mode: rejecting instead of serving a possibly-stale snapshot`
-            : `[IamAccountLoaderAdapter] dPermissions refresh failed for account ${accountId} — falling back to stored snapshot`,
-          error instanceof Error ? error.stack : String(error),
-        );
-
-        // 'strict': the caller demanded proof the refresh happened (e.g. a security veto about
-        // to read dPermissions). Rethrow rather than risk evaluating stale data.
-        if (strict) throw error;
-
-        // D3: fail-soft (the default `true` mode). Fall through to return the stored snapshot.
-        // Token issuance MUST NOT fail because the denormalization refresh failed.
-      }
-    }
-
-    // Opt-in recompute path for dTenants — same shape as the permission block above, kept
-    // as its own try/catch (not nested inside it) so the two refreshes are independent in
-    // failure (design D2): one throwing must never suppress the other.
-    if (refreshTenants) {
-      try {
-        // `account.tenants` is the account's DIRECT tenant assignment (the m2m pivot), not
-        // the denormalized `dTenants` snapshot being refreshed here — the same distinction
-        // the create/update handlers make between `payload.tenantIds` and the derived value.
-        const directTenantIds = (account.tenants ?? [])
-          .filter((tenant): tenant is IamTenant => tenant !== null && tenant !== undefined)
-          .map((tenant) => tenant.id);
-
-        // The whole tenant table is only needed to walk descendants, so skip the read
-        // entirely when the account cannot widen its scope or has nothing to widen from.
-        let tenantRows: IamTenant[] = [];
-        if (account.hasAddChildTenants && directTenantIds.length > 0) {
-          tenantRows = await this.getTenants.main();
-        }
-
-        const recomputed = iamResolveAccountTenants(
-          directTenantIds,
-          tenantRows,
-          Boolean(account.hasAddChildTenants),
-        );
-
-        // Same reasoning as the permission block: this is change DETECTION, its result is
-        // never written, so HR-PERSISTENCE-001 does not apply — Obj.diff stays correct here.
-        // Unlike dPermissions above, NEITHER side here has a stable order: `directTenantIds`
-        // comes from a relation load and `stored` from whatever order a previous save
-        // persisted. Obj.diff compares arrays index by index, so it must run against SORTED
-        // copies — comparing the raw arrays would report a change (and write) on every token
-        // issuance for a same-membership reorder.
-        const stored = (account.dTenants ?? []) as string[];
-        const sortedRecomputed = [...recomputed].sort();
-        const sortedStored = [...stored].sort();
-        const valueDiff = Obj.diff(sortedRecomputed, sortedStored);
-        const hasChanges = recomputed.length !== stored.length || Object.keys(valueDiff).length > 0;
-
-        if (hasChanges) {
-          await this.updateAccountById.main(
-            { id: accountId, dTenants: recomputed },
-            undefined,
-            undefined,
-          );
-          overrides.dTenants = recomputed;
-          // Same reasoning as the dPermissions branch above: this write never emits
-          // `iam.account.updated`, so the authentication cache needs an explicit evict here.
-          await this.invalidateAuthenticationCache(accountId);
-        }
-      } catch (error) {
-        this.logger.error(
-          strictTenants
-            ? `[IamAccountLoaderAdapter] dTenants refresh failed for account ${accountId} — 'strict' mode: rejecting instead of serving a possibly-stale snapshot`
-            : `[IamAccountLoaderAdapter] dTenants refresh failed for account ${accountId} — falling back to stored snapshot`,
-          error instanceof Error ? error.stack : String(error),
-        );
-
-        if (strictTenants) throw error;
-      }
-    }
+    const overrides: Partial<IamAccount> = {
+      ...(await this.refreshPermissions(account, options?.refreshPermissions)),
+      ...(await this.refreshTenants(account, options?.refreshTenants)),
+    };
 
     if (Object.keys(overrides).length === 0) {
       return mapToAuthenticatedAccount(account);
@@ -208,6 +75,155 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     // plain object before applying whichever refresh(es) actually changed something.
     const plain = JSON.parse(JSON.stringify(account)) as IamAccount;
     return mapToAuthenticatedAccount({ ...plain, ...overrides });
+  }
+
+  /**
+   * Opt-in recompute path (D1): load roles WITH permissions in a separate decoupled
+   * query, recompute dPermissions, persist only if changed (D2), fail-soft on any
+   * error (D3). Returns the override to apply, or an empty object when nothing changed.
+   */
+  private async refreshPermissions(
+    account: IamAccount,
+    mode: IAccountLoaderOptions['refreshPermissions'],
+  ): Promise<Partial<IamAccount>> {
+    if (mode !== true && mode !== 'strict') return {};
+
+    try {
+      const shallowRoles = (account.roles ?? []).filter(
+        (role): role is IamRole => role !== null && role !== undefined,
+      );
+
+      // Load roles with permissions only when there are roles to query.
+      // Skipping the query when roleIds is empty avoids a `WHERE id IN ()` which
+      // is invalid on some databases and semantically wrong in all of them.
+      let rolesWithPermissions: IamRole[] = [];
+      if (shallowRoles.length > 0) {
+        const roleIds = shallowRoles.map((role) => role.id);
+
+        rolesWithPermissions = await this.getRoles.main({
+          where: { id: { in: roleIds } },
+          relations: { permissions: true },
+        } satisfies QueryStatement);
+      }
+
+      const recomputed = iamCreatePermissionsFromRoles(rolesWithPermissions);
+
+      // Stays on `Obj.diff`, not `Obj.diffAtomic`: this is change DETECTION, not an update
+      // payload, so HR-PERSISTENCE-001 does not apply. The result is never written — only
+      // its key count is read.
+      //
+      // D2: write-only-if-changed. Use symmetric key comparison: Obj.diff only iterates
+      // keys present in `recomputed`, so an orphan key that exists only in `stored` (e.g. a
+      // detached role's [roleId] entry) would produce an empty diff → false negative.
+      // Checking key counts first catches that case. Tradeoff: array element reorder still
+      // triggers a redundant idempotent write — accepted, it's correct and rare.
+      const stored = (account.dPermissions ?? {}) as Record<string, string[]>;
+      const valueDiff = Obj.diff(recomputed, stored);
+      const hasChanges =
+        Object.keys(recomputed).length !== Object.keys(stored).length ||
+        Object.keys(valueDiff).length > 0;
+
+      if (!hasChanges) return {};
+
+      await this.updateAccountById.main(
+        { id: account.id, dPermissions: recomputed },
+        undefined,
+        undefined,
+      );
+      // This write bypasses IamUpdateAccountByIdHandler (it goes straight through the
+      // service), so `@EmitEvent('iam.account.updated')` never fires for it — evict the
+      // authentication cache directly, or a role-permission drift corrected here would stay
+      // masked in an already-cached session for up to CACHE_TTL_MS.
+      await this.invalidateAuthenticationCache(account.id);
+      return { dPermissions: recomputed };
+    } catch (error) {
+      const strict = mode === 'strict';
+      this.logger.error(
+        strict
+          ? `[IamAccountLoaderAdapter] dPermissions refresh failed for account ${account.id} — 'strict' mode: rejecting instead of serving a possibly-stale snapshot`
+          : `[IamAccountLoaderAdapter] dPermissions refresh failed for account ${account.id} — falling back to stored snapshot`,
+        error instanceof Error ? error.stack : String(error),
+      );
+
+      // 'strict': the caller demanded proof the refresh happened (e.g. a security veto about
+      // to read dPermissions). Rethrow rather than risk evaluating stale data.
+      if (strict) throw error;
+
+      // D3: fail-soft (the default `true` mode). Fall through to return the stored snapshot.
+      // Token issuance MUST NOT fail because the denormalization refresh failed.
+      return {};
+    }
+  }
+
+  /**
+   * Opt-in recompute path for dTenants — same shape as `refreshPermissions`, kept as its own
+   * try/catch (not nested inside it) so the two refreshes are independent in failure
+   * (design D2): one throwing must never suppress the other. Returns the override to apply,
+   * or an empty object when nothing changed.
+   */
+  private async refreshTenants(
+    account: IamAccount,
+    mode: IAccountLoaderOptions['refreshTenants'],
+  ): Promise<Partial<IamAccount>> {
+    if (mode !== true && mode !== 'strict') return {};
+
+    try {
+      // `account.tenants` is the account's DIRECT tenant assignment (the m2m pivot), not
+      // the denormalized `dTenants` snapshot being refreshed here — the same distinction
+      // the create/update handlers make between `payload.tenantIds` and the derived value.
+      const directTenantIds = (account.tenants ?? [])
+        .filter((tenant): tenant is IamTenant => tenant !== null && tenant !== undefined)
+        .map((tenant) => tenant.id);
+
+      // The whole tenant table is only needed to walk descendants, so skip the read
+      // entirely when the account cannot widen its scope or has nothing to widen from.
+      let tenantRows: IamTenant[] = [];
+      if (account.hasAddChildTenants && directTenantIds.length > 0) {
+        tenantRows = await this.getTenants.main();
+      }
+
+      const recomputed = iamResolveAccountTenants(
+        directTenantIds,
+        tenantRows,
+        Boolean(account.hasAddChildTenants),
+      );
+
+      // Same reasoning as the permission refresh: this is change DETECTION, its result is
+      // never written, so HR-PERSISTENCE-001 does not apply — Obj.diff stays correct here.
+      // Unlike dPermissions, NEITHER side here has a stable order: `directTenantIds`
+      // comes from a relation load and `stored` from whatever order a previous save
+      // persisted. Obj.diff compares arrays index by index, so it must run against SORTED
+      // copies — comparing the raw arrays would report a change (and write) on every token
+      // issuance for a same-membership reorder.
+      const stored = (account.dTenants ?? []) as string[];
+      const sortedRecomputed = [...recomputed].sort();
+      const sortedStored = [...stored].sort();
+      const valueDiff = Obj.diff(sortedRecomputed, sortedStored);
+      const hasChanges = recomputed.length !== stored.length || Object.keys(valueDiff).length > 0;
+
+      if (!hasChanges) return {};
+
+      await this.updateAccountById.main(
+        { id: account.id, dTenants: recomputed },
+        undefined,
+        undefined,
+      );
+      // Same reasoning as the dPermissions refresh: this write never emits
+      // `iam.account.updated`, so the authentication cache needs an explicit evict here.
+      await this.invalidateAuthenticationCache(account.id);
+      return { dTenants: recomputed };
+    } catch (error) {
+      const strict = mode === 'strict';
+      this.logger.error(
+        strict
+          ? `[IamAccountLoaderAdapter] dTenants refresh failed for account ${account.id} — 'strict' mode: rejecting instead of serving a possibly-stale snapshot`
+          : `[IamAccountLoaderAdapter] dTenants refresh failed for account ${account.id} — falling back to stored snapshot`,
+        error instanceof Error ? error.stack : String(error),
+      );
+
+      if (strict) throw error;
+      return {};
+    }
   }
 
   /**
