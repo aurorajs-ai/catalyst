@@ -6,6 +6,8 @@ import {
   AuthenticationService,
   BreadcrumbService,
   LangService,
+  ManualHelpService,
+  ManualService,
   ThemePaletteService,
   TokenStore,
 } from '@aurora';
@@ -13,6 +15,7 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCheck,
+  lucideCircleHelp,
   lucideLanguages,
   lucideMaximize,
   lucideMinimize,
@@ -50,6 +53,7 @@ type Theme = 'light' | 'dark' | 'system';
     provideTranslocoScope('navigation'),
     provideIcons({
       lucideCheck,
+      lucideCircleHelp,
       lucideLanguages,
       lucideMaximize,
       lucideMinimize,
@@ -120,6 +124,24 @@ type Theme = 'light' | 'dark' | 'system';
                 class="border-background absolute -top-0.5 -right-0.5 inline-block size-2 rounded-full border bg-amber-500"
               ></span>
               <span class="sr-only">{{ t('navigation.Impersonation.Tooltip') }}</span>
+            </button>
+          </ng-container>
+        }
+
+        <!-- Global help: opens the manual panel for searching, from any screen -->
+        @if (manual.index().length) {
+          <ng-container *transloco="let t">
+            <button
+              data-testid="site-header-help"
+              [hlmTooltip]="t('navigation.Help')"
+              position="bottom"
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              (click)="manualHelp.openSearch()"
+            >
+              <ng-icon name="lucideCircleHelp" />
+              <span class="sr-only">{{ t('navigation.Help') }}</span>
             </button>
           </ng-container>
         }
@@ -258,6 +280,8 @@ export class SiteHeader {
   private readonly tokenStore = inject(TokenStore);
   private readonly authentication = inject(AuthenticationService);
   private readonly router = inject(Router);
+  protected readonly manual = inject(ManualService);
+  protected readonly manualHelp = inject(ManualHelpService);
 
   // signals
   // Derived from Transloco so a language set elsewhere (e.g. the profile preference) shows up.

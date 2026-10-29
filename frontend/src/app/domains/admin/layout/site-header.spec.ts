@@ -13,6 +13,8 @@ import {
   AuthenticationService,
   BreadcrumbService,
   LangService,
+  ManualHelpService,
+  ManualService,
   ThemePaletteService,
   TokenStore,
 } from '@aurora';
@@ -39,6 +41,7 @@ afterEach(() => {
 function configureTestBed(
   isImpersonating: boolean,
   overrides: {
+    manualIndex?: { id: string }[];
     stopImpersonation?: ReturnType<typeof vi.fn>;
     signOut?: ReturnType<typeof vi.fn>;
     navigate?: ReturnType<typeof vi.fn>;
@@ -77,6 +80,7 @@ function configureTestBed(
       { provide: TokenStore, useValue: { isImpersonating: signal(isImpersonating) } },
       { provide: AuthenticationService, useValue: { stopImpersonation, signOut } },
       { provide: Router, useValue: { navigate } },
+      { provide: ManualService, useValue: { index: signal(overrides.manualIndex ?? []) } },
     ],
   });
 
@@ -172,5 +176,35 @@ describe('SiteHeader — selected language', () => {
 
     expect(TestBed.inject(TranslocoService).getActiveLang()).toBe('es');
     expect(fixture.componentInstance.currentLang()).toBe('es');
+  });
+});
+
+describe('SiteHeader — global help action', () => {
+  const helpButton = (fixture: ReturnType<typeof configureTestBed>['fixture']) =>
+    fixture.nativeElement.querySelector(
+      '[data-testid="site-header-help"]',
+    ) as HTMLButtonElement | null;
+
+  it('does not render the help button when the manual has no chapters', () => {
+    const { fixture } = configureTestBed(false, { manualIndex: [] });
+
+    expect(helpButton(fixture)).toBeNull();
+  });
+
+  it('renders the help button when the manual has chapters', () => {
+    const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
+
+    expect(helpButton(fixture)).not.toBeNull();
+  });
+
+  it('opens the help panel with no chapter when the button is clicked', () => {
+    const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
+    const help = TestBed.inject(ManualHelpService);
+    expect(help.isOpen()).toBe(false);
+
+    helpButton(fixture)!.click();
+
+    expect(help.isOpen()).toBe(true);
+    expect(help.chapterId()).toBeNull();
   });
 });

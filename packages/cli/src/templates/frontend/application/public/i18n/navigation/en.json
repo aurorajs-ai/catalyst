@@ -1,5 +1,6 @@
 {
   "Account": "Account",
+  "Help": "Help",
   "Impersonation": {
     "Tooltip": "You are impersonating this account — click to return to your own session",
     "EndedNotice": "Impersonation ended. You are back in your own session.",
