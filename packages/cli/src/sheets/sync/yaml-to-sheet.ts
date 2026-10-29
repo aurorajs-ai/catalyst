@@ -1,5 +1,5 @@
 import { sheets_v4 } from 'googleapis';
-import jsYaml from 'js-yaml';
+import * as jsYaml from 'js-yaml';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
