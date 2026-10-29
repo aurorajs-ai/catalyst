@@ -1,4 +1,5 @@
-Backlog: T-325 (phase 1), T-326 (phase 2), T-327 (phase 3) — milestone m-30.
+Backlog: T-325 (phase 1), T-326 (phase 2), T-327 (phase 3), T-340 (phase 3, recorded examples) —
+milestone m-30.
 
 ## Why
 
