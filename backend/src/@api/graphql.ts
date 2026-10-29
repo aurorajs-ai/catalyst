@@ -4202,6 +4202,8 @@ export interface IQuery {
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
     coreGetBase64FromFile(relativePathSegments: GraphQLString[], filename: GraphQLString): Nullable<GraphQLString> | Promise<Nullable<GraphQLString>>;
     hello(): Nullable<string> | Promise<Nullable<string>>;
+    manualIndex(lang: string): ManualIndexChapter[] | Promise<ManualIndexChapter[]>;
+    manualChapter(lang: string, id: string): ManualChapter | Promise<ManualChapter>;
 }
 
 export interface IMutation {
@@ -6551,6 +6553,24 @@ export interface Pagination {
     total: GraphQLInt;
     count: GraphQLInt;
     rows: Nullable<JSON>[];
+}
+
+export interface ManualIndexChapter {
+    id: string;
+    title: string;
+    route?: Nullable<string>;
+}
+
+export interface ManualSection {
+    id: string;
+    title: string;
+    html: string;
+}
+
+export interface ManualChapter {
+    id: string;
+    title: string;
+    sections: ManualSection[];
 }
 
 export type JSON = any;
