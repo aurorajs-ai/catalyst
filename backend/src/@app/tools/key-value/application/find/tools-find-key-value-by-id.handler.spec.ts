@@ -1,5 +1,6 @@
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service.js';
+import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ToolsFindKeyValueByIdHandler } from './tools-find-key-value-by-id.handler.js';
 
@@ -19,6 +20,15 @@ describe('ToolsFindKeyValueByIdHandler — SECRET masking', () => {
       ],
     }).compile();
     handler = module.get(ToolsFindKeyValueByIdHandler);
+  });
+
+  it('rejects a secret-column aggregation in the constraint without calling the service', async () => {
+    const aggregation = { fields: [{ fn: 'max', field: 'value', as: 'x' }], groupBy: ['key'] };
+
+    await expect(handler.main('1', { aggregation } as never)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(service.main).not.toHaveBeenCalled();
   });
 
   it('returns a SECRET row with a null value and a plain row untouched', async () => {

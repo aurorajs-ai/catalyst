@@ -57,6 +57,18 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
     handler = module.get(ToolsUpdateKeyValueByIdHandler);
   });
 
+  it('rejects a secret-column aggregation in the constraint before reading or persisting anything', async () => {
+    const aggregation = { fields: [{ fn: 'max', field: 'value', as: 'x' }], groupBy: ['key'] };
+
+    await expect(
+      handler.main({ id: KV_ID, value: 'new' } as never, { aggregation } as never),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(findByIdService.main).not.toHaveBeenCalled();
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+    expect(configService.invalidateCache).not.toHaveBeenCalled();
+    expect(eventEmitter.emit).not.toHaveBeenCalled();
+  });
+
   it('encrypts value via configService when type changes to SECRET in the update payload', async () => {
     // GOTCHA (catalyst-backend-testing): @ApplySchema/@Format fire in TestingModule.
     // The handler uses @ApplySchema({ schema: ToolsKeyValueFieldSchema, operation: 'update' }).
