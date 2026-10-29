@@ -11,6 +11,7 @@ import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/f
 import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import {
+  toolsKeyValueAssertNoSecretAggregation,
   toolsKeyValueMaskSecret,
   toolsKeyValueResolveSecretUpdate,
 } from '@app/tools/key-value/shared/functions/index.js';
@@ -36,6 +37,10 @@ export class ToolsUpdateKeyValueByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsKeyValue> {
+    // #region customizations
+    toolsKeyValueAssertNoSecretAggregation(undefined, constraint);
+    // #endregion customizations
+
     const keyValue = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
     if (!keyValue) {

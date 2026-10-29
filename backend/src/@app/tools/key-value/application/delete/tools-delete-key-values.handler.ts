@@ -6,7 +6,10 @@ import { ToolsKeyValue } from '@api/graphql.js';
 import { ToolsDeleteKeyValuesService } from '@app/tools/key-value/application/delete/tools-delete-key-values.service.js';
 import { ToolsGetKeyValuesService } from '@app/tools/key-value/application/get/tools-get-key-values.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
-import { toolsKeyValueMaskSecrets } from '@app/tools/key-value/shared/functions/index.js';
+import {
+  toolsKeyValueAssertNoSecretAggregation,
+  toolsKeyValueMaskSecrets,
+} from '@app/tools/key-value/shared/functions/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -29,6 +32,10 @@ export class ToolsDeleteKeyValuesHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsKeyValue[]> {
+    // #region customizations
+    toolsKeyValueAssertNoSecretAggregation(queryStatement, constraint);
+    // #endregion customizations
+
     const keyValues = await this.getService.main(queryStatement, constraint, handlerMeta);
 
     await this.deleteService.main(queryStatement, constraint, handlerMeta);
