@@ -37,13 +37,30 @@ created), and optionally `<lang>`.
    Each sub-agent also returns, in its report, the user-visible items for the release log:
    new, changed and removed behavior, one line each.
 
+   When a changed chapter has a video, the same sub-agent updates its steps file
+   (`cliter/<bc>/manual/<lang>/videos/<slug>.yaml`) and marker to match the new screen.
+
 3. **Append the release log entries**
 
    For each changed bounded context and language, add one entry for `<vB>` at the top of
    `cliter/<bc>/manual/<lang>/releases.md` with the items its sub-agents returned, in the format of
    the skill. Create the file with its frontmatter (`route: /<bc>`) when it does not exist.
 
-4. **Validate and review**
+4. **Run every video as a check**
+
+   ```bash
+   pnpm manual:record <bc> [<lang>]
+   ```
+
+   Run it for every bounded context that has steps files, changed or not: a step that fails names
+   the video and the step, and means a screen changed under a video. Send a failure to the
+   sub-agent of that module.
+
+   Keep the new MP4 only for a bounded context with changes in the release or with a changed steps
+   file. For any other bounded context, discard the new files with
+   `git checkout -- cliter/<bc>/manual/media/`, so the pull request carries no MP4 noise.
+
+5. **Validate and review**
 
    ```bash
    pnpm manual:compile
@@ -52,5 +69,6 @@ created), and optionally `<lang>`.
    Then show the user the entries and the changed chapters.
 
 **Guardrails**
-- A bounded context with an empty dossier gets no entry and no chapter change.
+- A bounded context with an empty dossier gets no entry and no chapter change, and keeps its MP4
+  files unless one of its steps files changed.
 - Release log items describe behavior the user sees, never internals or task ids.

@@ -40,9 +40,24 @@ the folders of `frontend/public/i18n/`).
    - the module's navigation url (the chapter `route`);
    - the target file `cliter/<bc>/manual/<lang>/<module>.md` for each language.
 
+   Where a task of several steps gains from a process example, the sub-agent also places the marker
+   `<!-- video: <slug> -->` in the chapter and writes its steps file
+   `cliter/<bc>/manual/<lang>/videos/<slug>.yaml` (format in the skill, "Recorded examples").
+
    Sub-agents run in parallel; each writes only its own files.
 
-4. **Validate**
+4. **Record the videos**
+
+   Skip when no chapter has a marker.
+
+   ```bash
+   pnpm manual:record <bc> [<lang>]
+   ```
+
+   A failed step names the video and the step; send it back to the sub-agent of that module. Run it
+   before the compile: the compile fails on a marker without its MP4.
+
+5. **Validate**
 
    ```bash
    pnpm manual:compile
@@ -50,11 +65,12 @@ the folders of `frontend/public/i18n/`).
 
    A failure names the file; send it back to that module's sub-agent.
 
-5. **Review with the user**
+6. **Review with the user**
 
    Show the list of chapters written and the sections of each. The user reads them in `/manual`
-   (`pnpm dev`) before the pull request.
+   (`pnpm dev`), and watches the MP4 files in `cliter/<bc>/manual/media/`, before the pull request.
 
 **Guardrails**
 - Internal names, thresholds and permission keys never reach a chapter (see the skill's table).
+- Demonstration data only in the steps files (see the skill).
 - Do not write `releases.md` here: the first release has no log entry; stage 4 starts it.
