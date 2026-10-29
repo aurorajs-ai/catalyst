@@ -9,4 +9,5 @@
 .backlog
 .claude
 openspec
-docs
+docs/*
+!docs/manual

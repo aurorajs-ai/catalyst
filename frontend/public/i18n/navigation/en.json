@@ -167,5 +167,6 @@
   "ExtractionTemplateFields": "Extraction template",
   "LegalEntityExtractionFields": "Legal entity extraction fields",
   "PartnerExtractionFields": "Partner extraction fields",
-  "Mailboxes": "Mailboxes"
+  "Mailboxes": "Mailboxes",
+  "UserManual": "User manual"
 }

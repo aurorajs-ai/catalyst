@@ -261,8 +261,8 @@ describe('the emitted package.json', () => {
     assert.ok(packageJson.devDependencies['fast-glob']);
   });
 
-  it('still strips the packager-only dependencies, which do not travel', () => {
+  it('still strips fs-extra, which only the packager uses, and keeps ts-morph for the manual compile', () => {
     assert.equal(packageJson.devDependencies['fs-extra'], undefined);
-    assert.equal(packageJson.devDependencies['ts-morph'], undefined);
+    assert.ok(packageJson.devDependencies['ts-morph']);
   });
 });

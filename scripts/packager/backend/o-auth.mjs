@@ -10,6 +10,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -45,6 +46,7 @@ cleanSourceDirectory();
 await copyOAuth();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'o-auth' });
+writeManualSidecar({ boundedContext: 'o-auth' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend OAuth package published successfully');

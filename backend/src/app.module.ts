@@ -21,6 +21,7 @@ import {
   HandlerRegistryModule,
   HealthModule,
 } from '@aurora/modules/index.js';
+import { ManualModule } from '@aurora/modules/manual/index.js';
 import { BridgesModule } from '@bridges/bridges.module.js';
 import {
   auroraDrizzleRelations,
@@ -53,6 +54,7 @@ import { AppService } from './app.service.js';
     BridgesModule,
     HandlerRegistryModule,
     HealthModule,
+    ManualModule,
     QueueManagerModule,
     IamModule,
     AuthorizationCodeModule,

@@ -165,6 +165,10 @@
   if (hasCustomFields && !supportsEmbed) {
     angularCoreItems.push('computed');
   }
+  /* The help action's helpChapterId is a computed (help-action-members.eta). */
+  if (!angularCoreItems.includes('computed')) {
+    angularCoreItems.push('computed');
+  }
 
   // @aurora barrel: drop pre-composable helpers (buildSortOrder/Search/Filter,
   // useDataTable) and add the canonical preset (usePaginatedDataTable) plus the
@@ -179,6 +183,8 @@
     'getToggleableColumns',
     'HeadSelection',
     'listContainerClass',
+    'ManualHelpService',
+    'ManualService',
     'RowSelection',
     'TableExport',
     'TableFilters',
@@ -222,6 +228,8 @@
     // lucidePlus is only used by the "New" button — dropped entirely when
     // create is excluded (no New affordance to render).
     ...(!createExcluded ? [{ items: ['lucidePlus'], path: '@ng-icons/lucide' }] : []),
+    { items: ['lucideCircleHelp'], path: '@ng-icons/lucide' },
+    { items: ['HlmTooltipImports'], path: '@spartan-ng/helm/tooltip' },
     // toast: needed for onDialogSave (dialog mode) and onConfirmDelete (delete).
     // Remove it only when both are absent (delete excluded AND not dialog mode).
     ...(!deleteByIdExcluded || dialogEmitted ? [{ items: ['toast'], path: '@spartan-ng/brain/sonner' }] : []),
@@ -351,6 +359,7 @@
     // HlmAlertDialogImports is only used by the delete confirmation dialog.
     ...(!deleteByIdExcluded ? ['HlmAlertDialogImports'] : []),
     'HlmButtonImports',
+    'HlmTooltipImports',
   ];
   if (dialogEmitted) {
     componentImports.push('HlmDialogImports');
@@ -366,6 +375,7 @@
   const provideIconsList = [];
   if (!createExcluded) provideIconsList.push('lucidePlus');
   if (moduleIcon) provideIconsList.push(moduleIcon);
+  provideIconsList.push('lucideCircleHelp');
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -396,6 +406,9 @@ _%>
 <% } -%>
             {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
           </h1>
+          <div class="flex shrink-0 items-center gap-2">
+<%~ include('/partials/form/help-action', { ...it, indent: '            ' }) -%>
+          </div>
         </div>
       }
 <% } else { -%>
@@ -409,6 +422,9 @@ _%>
 <% } -%>
           {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
         </h1>
+        <div class="flex shrink-0 items-center gap-2">
+<%~ include('/partials/form/help-action', { ...it, indent: '          ' }) -%>
+        </div>
       </div>
 <% } -%>
 
@@ -531,6 +547,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   private readonly router = inject(Router);
 <% } -%>
   private readonly transloco = inject(TranslocoService);
+<%~ include('/partials/form/help-action-members', { ...it }) -%>
 <% if (embedLoadsOptions) { -%>
   private readonly injector = inject(Injector);
 <% } -%>

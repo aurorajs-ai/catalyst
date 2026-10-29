@@ -35,6 +35,7 @@
       "@aurora/modules/graphql": ["./src/@aurora/modules/graphql/index.ts"],
       "@aurora/modules/health": ["./src/@aurora/modules/health/index.ts"],
       "@aurora/modules/lang": ["./src/@aurora/modules/lang/index.ts"],
+      "@aurora/modules/manual": ["./src/@aurora/modules/manual/index.ts"],
       "@aurora/modules/report-viewer": ["./src/@aurora/modules/report-viewer/index.ts"],
       "@aurora/modules/session": ["./src/@aurora/modules/session/index.ts"],
       "@aurora/modules/theme": ["./src/@aurora/modules/theme/index.ts"],

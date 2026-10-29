@@ -157,7 +157,7 @@ describe('the package.json the packager emits into the CLI template', () => {
 
     assert.ok(packageJson.devDependencies['fast-glob']);
     assert.equal(packageJson.devDependencies['fs-extra'], undefined);
-    assert.equal(packageJson.devDependencies['ts-morph'], undefined);
+    assert.ok(packageJson.devDependencies['ts-morph']);
   });
 });
 

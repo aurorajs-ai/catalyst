@@ -7,10 +7,12 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
+    "prebuild": "pnpm --workspace-root manual:compile",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:repl": "nest start --entryFile repl",
+    "prestart:dev": "pnpm --workspace-root manual:compile",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main.js",

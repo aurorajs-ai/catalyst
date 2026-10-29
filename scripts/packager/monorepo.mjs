@@ -38,6 +38,8 @@ async function copyMonorepo() {
       'scripts/business-rules/**',
       'scripts/catalyst/**',
       'scripts/harness-rules/**',
+      // The backend `prebuild` and `start:dev` call `manual:compile`, so the compiler must travel with it.
+      'scripts/manual/**',
       '.envrc',
       '.gitignore',
       '.mcp.json',
@@ -124,13 +126,13 @@ function normalizeGeneratedTimestamps() {
 export async function editPackageJson(publishDir = PUBLISH) {
   const pkg = await fse.readJson(`${publishDir}/package.json`);
 
-  // Only the packager itself uses these two, and the packager does not travel. `fast-glob` is NOT
+  // Only the packager itself uses this one, and the packager does not travel. `fast-glob` is NOT
   // in this list: the copied `scripts/` tree imports it (`_catalog-runtime`, `harness-rules` and
   // `business-rules` all do), so a scaffolded app needs it declared. It used to be stripped while
   // `scripts/business-rules/**` already shipped and already imported it — resolving only by
   // accident, through `shamefully-hoist=true` plus some other package's transitive dependency.
   delete pkg.devDependencies['fs-extra'];
-  delete pkg.devDependencies['ts-morph'];
+  // `ts-morph` is NOT stripped either: `scripts/manual/compile.ts` reads the navigation tree with it.
 
   // A scaffolded app is backend + frontend. It has no `packages/*` workspace packages and none of
   // this repository's guard or release scripts, and the failure would be SILENT: `pnpm --filter`

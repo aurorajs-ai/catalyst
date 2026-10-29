@@ -16,6 +16,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -40,6 +41,7 @@ cleanSourceDirectory();
 await copyReporting();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'reporting' });
+writeManualSidecar({ boundedContext: 'reporting' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend reporting package published successfully');
