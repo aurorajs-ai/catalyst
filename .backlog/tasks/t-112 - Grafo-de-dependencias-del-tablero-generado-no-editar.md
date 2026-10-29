@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-29T10:56:00Z'
+updated_date: '2026-10-29T11:04:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -37,6 +37,9 @@ LISTAS — sin dependencias abiertas
   T-320 [To Do] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
   T-326 [To Do] - Búsqueda léxica sobre el manual de usuario (fase 2)
   T-332 [To Do] - provision crea la base de datos de Coolify con PostgreSQL 18
+  T-333 [To Do] - El índice del manual no se vacía al cerrar sesión
+  T-334 [To Do] - Decidir el marcador de vídeo de «Editar una clave-valor»
+  T-335 [Queued] - Traducir «Key Values» al español
 EN ESPERA
   T-327 [To Do] - Asistente y recorridos guiados sobre el manual de usuario (fase 3)  espera a: T-326
 <!-- SECTION:DESCRIPTION:END -->
