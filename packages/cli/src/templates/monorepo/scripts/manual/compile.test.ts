@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -63,6 +63,7 @@ describe('compileManual', () => {
       boundedContextsDir: join(root, 'cliter'),
       generalDir: join(root, 'docs/manual'),
       navigationFile: join(root, 'frontend/navigation-data.ts'),
+      publicManualDir: join(root, 'frontend/public/manual'),
     };
   });
 
@@ -201,5 +202,57 @@ describe('compileManual', () => {
     assert.equal(es[0].text, 'hola');
     assert.equal(en[0].text, 'hello');
     assert.equal(enIndex[0].id, 'alpha.widget');
+  });
+
+  describe('video markers', () => {
+    const chapterWithMarker = (slug: string): string =>
+      chapter('/alpha/widget', `# Widgets\n\n## Create\n\nText\n\n<!-- video: ${slug} -->\n`);
+
+    it('replaces the marker with a silent looping video and copies the MP4 to the public folder', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapterWithMarker('create-widget'));
+      write('cliter/alpha/manual/media/create-widget.mp4', 'mp4-bytes');
+
+      const html = (await compileManual(roots)).es.sections[0].html;
+
+      assert.match(html, /<video[^>]*src="\/manual\/alpha\/create-widget\.mp4"/);
+      for (const attribute of ['autoplay', 'muted', 'loop', 'playsinline']) {
+        assert.ok(html.includes(attribute), `missing ${attribute} in ${html}`);
+      }
+      assert.doesNotMatch(html, /video:/);
+      assert.equal(
+        readFileSync(join(root, 'frontend/public/manual/alpha/create-widget.mp4'), 'utf8'),
+        'mp4-bytes',
+      );
+    });
+
+    it('fails naming the chapter and the slug when the MP4 does not exist', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapterWithMarker('create-widget'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /alpha[/\\]manual[/\\]es[/\\]widget\.md/.test(error.message) && error.message.includes('create-widget'),
+      );
+    });
+
+    it('fails naming the steps file when no chapter of its language has the marker', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('cliter/alpha/manual/es/videos/orphan.yaml', 'route: /alpha/widget\n');
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /videos[/\\]orphan\.yaml/.test(error.message) && error.message.includes('orphan'),
+      );
+    });
+
+    it('accepts a steps file whose marker sits in another chapter of the same language', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\n<!-- video: demo -->\n'));
+      write('cliter/alpha/manual/es/videos/demo.yaml', 'route: /alpha/gadget\n');
+      write('cliter/alpha/manual/media/demo.mp4', 'x');
+
+      await compileManual(roots);
+
+      assert.ok(existsSync(join(root, 'frontend/public/manual/alpha/demo.mp4')));
+    });
   });
 });
