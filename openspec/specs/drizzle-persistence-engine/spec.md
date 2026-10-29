@@ -57,42 +57,6 @@ The `paginate()` method SHALL return a `Pagination<Aggregate>` whose total is co
 - **WHEN** `paginate()` runs a query that loads a to-many relation
 - **THEN** the returned `total` counts distinct parent rows, not the joined row product
 
-### Requirement: Core select builder fallback for order and aggregation
-
-The engine SHALL route to Drizzle's core select builder the queries RQB v2 cannot express: ordering the parent by a TO-ONE relation column, and any aggregation. The routing is transparent to the caller and produces the same DSL result shape. When re-attaching relations onto the flat core-fallback rows, the engine MUST resolve the primary key from the table metadata rather than assuming a column named `id` (closes F1 limitation (b): tables with a composite or non-`id` primary key no longer silently skip the relation on the core-fallback path).
-
-An order list that contains a dot-path ending in a scoped to-many relation (per the `aurora-query-dsl`
-requirement "Order supports dot-path relation columns") SHALL NOT be routed to the core select
-builder. It SHALL stay on the RQB v2 path, and every clause of that list SHALL compile inside the RQB
-v2 order callback: a plain column as that column, and a relation dot-path as a correlated scalar
-subquery correlated to the parent row and filtered by the relation node's `where`. Every value of
-that `where` SHALL reach the database as a bound parameter, never as interpolated SQL text. The
-pagination count SHALL be unaffected by the order. The core select builder SHALL keep rejecting a
-to-many join, so it never duplicates parent rows.
-
-#### Scenario: Order-by-relation-column falls back to a join
-
-- **WHEN** a query orders the parent by a to-one relation column that RQB v2 cannot express
-- **THEN** the engine executes it via the core select builder with a join and returns the normal DSL result
-
-#### Scenario: Relation re-attachment resolves the primary key from metadata
-
-- **WHEN** the core-fallback path re-attaches relations onto flat rows for a table whose primary key is composite or not named `id`
-- **THEN** the engine resolves the primary key from the table metadata and attaches the relation correctly, instead of silently skipping it
-
-#### Scenario: Scoped to-many order stays on RQB
-
-- **WHEN** a query orders by `countryI18n.name`, scoped by `relations.countryI18n.where`, followed by
-  a plain `rowId` clause
-- **THEN** the engine serves it through RQB v2 with both clauses in the order callback, the scope
-  value is a bound parameter, and each parent row appears once
-
-#### Scenario: To-many join still rejected on the core path
-
-- **WHEN** a query aggregates or groups by a column of a to-many relation
-- **THEN** the core select builder rejects it with a message naming the relation, as before this
-  change
-
 ### Requirement: Unique-constraint error maps to ConflictException
 
 The engine SHALL map a Postgres unique-violation to a `ConflictException` with the same translation payload the Sequelize repositories emit today, by inspecting `DrizzleQueryError.cause` for PostgresError code `23505`.
@@ -111,42 +75,107 @@ The Drizzle engine SHALL be added alongside the Sequelize engine under `src/infr
 - **WHEN** F1 lands
 - **THEN** both `drizzle/` and `sequelize/` are exported from the persistence barrel, the Sequelize code is unchanged, and no consumer's `ICriteria` binding is switched to Drizzle
 
-### Requirement: Offset reads load relations only for the returned page
+### Requirement: One read path for order and aggregation
 
-When a multi-row read (`paginate`, `get`) served by the RQB v2 path carries an `offset` greater than
-zero and requests at least one relation, the engine SHALL resolve the relations only for the parent rows that the page returns, not
-for the rows the `offset` skips. The engine SHALL first select the page's parent rows with the same
-filter, order, `limit` and `offset`, and then load the requested relations for those rows only. The
-result SHALL keep the order of the page and SHALL have the same shape as a single-query read: every
-parent column, and every requested relation under its relation name. A read without an `offset`, or
-with an `offset` of zero, or without relations, SHALL keep running as one query. Reads routed to the
-core select builder SHALL keep their current behavior.
+The engine SHALL select the parent rows of every multi-row and single-row read (`paginate`, `get`, `find`, `findById`, and the pre-reads of the write methods) with Drizzle's core select builder, whatever the `order` contains. The result SHALL have the same DSL shape for every query. When re-attaching relations onto the parent rows, the engine MUST resolve the primary key from the table metadata rather than assuming a column named `id` (closes F1 limitation (b)).
+
+Every `order` dot-path SHALL be classified by one rule, the same for every read:
+
+- a path with one to-one relation hop and a column SHALL order through a join to that relation;
+- a path whose relation chain ends in a scoped to-many relation (per the `aurora-query-dsl` requirement "Order supports dot-path relation columns") SHALL order by a correlated scalar subquery correlated to the parent row and filtered by the relation node's `where`. Every value of that `where` SHALL reach the database as a bound parameter, never as interpolated SQL text. If the `where` selects more than one row for a parent, the database SHALL fail the read; the engine SHALL NOT pick one row;
+- an unknown relation, an unknown column, a to-one chain of more than one hop, or a many-to-many (pivot) relation SHALL be rejected before any SQL is sent, with an error that names the order field.
+
+The classification SHALL NOT depend on the other clauses of the same `order` list. The pagination count SHALL be unaffected by the order. A to-many relation SHALL never be joined, so a parent row is never duplicated; an aggregation or `groupBy` over a to-many relation column SHALL keep being rejected with a message naming the relation.
+
+Aggregation (the `aggregation` block, and `max`/`min`/`sum`) SHALL keep its current behavior: same SQL shape, same numeric coercion of aggregate values, same rejection of `aggregation` combined with `relations`.
+
+#### Scenario: Order by a to-one relation column uses a join
+
+- **WHEN** a query orders the parent by `country.name`, a to-one relation column
+- **THEN** the engine joins the relation once, returns each parent row once in that order, and returns the normal DSL result
+
+#### Scenario: Scoped to-many order compiles as a subquery on the same path
+
+- **WHEN** a query orders by `countryI18n.name`, scoped by `relations.countryI18n.where`, followed by a plain `rowId` clause
+- **THEN** the engine serves it with the same read path as any other query, orders by the scoped child column and then by `rowId`, the scope value is a bound parameter, and each parent row appears once
+
+#### Scenario: To-one and scoped to-many clauses in one list
+
+- **WHEN** an `order` list carries `country.name` and `country.countryI18n.name` with its scoping `where`
+- **THEN** both clauses apply in list order, and each parent row appears once
+
+#### Scenario: A two-hop to-one order is rejected on its own
+
+- **WHEN** an `order` list carries only a to-one dot-path with two relation hops, and no to-many clause
+- **THEN** the read fails before any SQL is sent, with an error that names that order field
+
+#### Scenario: An unknown relation in an order is rejected on its own
+
+- **WHEN** an `order` list carries only `unknownRelation.name`
+- **THEN** the read fails before any SQL is sent, with an error that names that order field, and never orders by a root column instead
+
+#### Scenario: Relation re-attachment resolves the primary key from metadata
+
+- **WHEN** the engine attaches relations onto parent rows of a table whose primary key is composite or not named `id`
+- **THEN** it resolves the primary key from the table metadata and attaches the relations correctly, instead of silently skipping them
+
+#### Scenario: To-many join still rejected for aggregation
+
+- **WHEN** a query aggregates or groups by a column of a to-many relation
+- **THEN** the read fails with a message naming the relation, as before this change
+
+#### Scenario: Grouped aggregation keeps its result
+
+- **WHEN** a query carries an `aggregation` block with `groupBy` and a `sum` over a numeric column
+- **THEN** it returns one row per group with the aggregate value coerced to a number and the group column unchanged, as before this change
+
+#### Scenario: max/min/sum keep their result
+
+- **WHEN** `max`, `min` or `sum` runs over a column with a `where` filter
+- **THEN** it returns the same value as before this change, and `null` over an empty result set
+
+### Requirement: Reads with relations run in two steps
+
+Every read that requests at least one relation SHALL run in two steps: first it SHALL select the parent rows with the filter, order, `limit` and `offset`; then it SHALL load the requested relations for those parent rows only. The result SHALL keep the order of the first step and SHALL have the same shape as before this change: every parent column, and every requested relation under its relation name, with the relation node's own `where`, `order`, `limit`, `offset` and nested relations applied. A read that requests no relation, or whose first step returns no row, SHALL run one statement.
+
+The second step SHALL send a fixed number of bind parameters for the parent keys, independent of how many parent rows the first step returned, so a read without `limit` never exceeds the bind-parameter limit of the Postgres protocol (65 535).
 
 #### Scenario: Deep page resolves relations for the page rows only
 
-- **WHEN** a paginated read with `offset` 60 511, `limit` 10 and two relations runs over 60 521
-  parent rows
-- **THEN** the engine resolves the relations for the 10 returned parent rows only, and returns those
-  10 rows in the requested order with both relations attached
+- **WHEN** a paginated read with `offset` 60 511, `limit` 10 and two relations runs over 60 521 parent rows
+- **THEN** the engine resolves the relations for the 10 returned parent rows only, and returns those 10 rows in the requested order with both relations attached
+
+#### Scenario: First page runs the same two steps
+
+- **WHEN** a read requests relations with no `offset`, or an `offset` of zero
+- **THEN** the engine selects the parent rows first and loads the relations for those rows in a second statement
 
 #### Scenario: Page order is preserved across the two steps
 
-- **WHEN** an offset read with relations orders the parent rows by a column in descending order
+- **WHEN** a read with relations orders the parent rows by a column in descending order
 - **THEN** the returned rows keep that descending order, each with its own relations
 
-#### Scenario: A read without offset keeps one query
+#### Scenario: A read without relations keeps one statement
 
-- **WHEN** a read requests relations and has no `offset`, or an `offset` of zero
-- **THEN** the engine runs one query that loads the parent rows and their relations together
+- **WHEN** a read requests no relation
+- **THEN** the engine runs one statement
 
-#### Scenario: An offset read without relations keeps one query
+#### Scenario: A single-row read with relations
 
-- **WHEN** a read has an `offset` greater than zero and requests no relation
-- **THEN** the engine runs one query, as before this change
+- **WHEN** `find` or `findById` requests a relation
+- **THEN** the engine selects at most one parent row and loads its relations in a second statement, returning the same shape as a multi-row read
+
+#### Scenario: Relations for more parent rows than the bind-parameter limit
+
+- **WHEN** a read without `limit` requests a relation and its first step returns 70 000 parent rows of a single-column primary key table
+- **THEN** the second step sends one bind parameter for the parent keys, and every row comes back with its relation attached
+
+#### Scenario: Composite primary key keys are bound as arrays
+
+- **WHEN** a read requests a relation on a table whose primary key has two columns
+- **THEN** the second step sends one bind parameter per key column, whatever the number of parent rows
 
 #### Scenario: A parent row removed between the two steps
 
-- **WHEN** a parent row returned by the first step no longer exists when the relations are loaded,
-  and the caller did not pass a transaction
-- **THEN** the engine returns that row with its parent columns and without the relation properties,
-  the same outcome the core select builder path gives today
+- **WHEN** a parent row returned by the first step no longer exists when the relations are loaded, and the caller did not pass a transaction
+- **THEN** the engine returns that row with its parent columns and without the relation properties
