@@ -1,6 +1,6 @@
 ## 1. Baseline
 
-- [ ] 1.1 Run the T-161 bench on `origin/main` (before any code change) with `pnpm --filter aurora-back test:load -- business-partner-portal/purchase-invoice-list.load-spec.ts` against the `_load` database and a throwaway Redis (`backend/test/load/README.md`); record the p50/p95 of the seven scenarios and keep the result JSON path. Verify: the result file exists under `backend/test/load/results/` and its numbers sit near the task baseline (default page 15.3/17.6, deep page 29.1/32.5).
+- [x] 1.1 Run the T-161 bench on `origin/main` (before any code change) with `pnpm --filter aurora-back test:load -- business-partner-portal/purchase-invoice-list.load-spec.ts` against the `_load` database and a throwaway Redis (`backend/test/load/README.md`); record the p50/p95 of the seven scenarios and keep the result JSON path. Verify: the result file exists under `backend/test/load/results/` and its numbers sit near the task baseline (default page 15.3/17.6, deep page 29.1/32.5).
 
 - [x] 1.2 Before touching code, add aggregation regression specs in `drizzle-base.repository.spec.ts` / `drizzle.criteria.spec.ts`: grouped aggregation SQL shape (real rc.5 `PgDialect`) and numeric coercion of aggregate fields, `max`/`min`/`sum` SQL shape and `null` over an empty set, and `aggregation` + `relations` rejected by the validator. Verify: they pass on the unchanged code, and each fails when its subject is broken (break `buildAggregationSelection` / `coerceAggregationRows` once locally, see red, revert).
 
@@ -28,7 +28,7 @@
 - [x] 5.1 Run the full core-back suite and build: `pnpm --filter @aurorajs.dev/core-back test` and `pnpm --filter @aurorajs.dev/core-back build`. Verify: both green.
 - [x] 5.2 Run the relation-order e2e suites: `pnpm --filter aurora-back test:e2e -- test/acceptance/business-partner-portal/legal-entity-country-search-sort.e2e-spec.ts test/acceptance/common/administrative-area-level-1-country-search-sort.e2e-spec.ts test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts`. Verify: all pass.
 - [x] 5.3 Run the backend unit suite and type check (`pnpm --filter aurora-back test`, `pnpm --filter aurora-back build`) to catch consumers of the removed types. Verify: green.
-- [ ] 5.4 Re-run the T-161 bench on this branch, same machine and `_load` database as 1.1. Verify: no scenario's p50 exceeds its 1.1 p50 by more than 10 % after one re-run; record both tables in the PR. On a regression, stop and report with the bench's EXPLAIN output (design Risks) — no mitigation without the owner.
+- [x] 5.4 Re-run the T-161 bench on this branch, same machine and `_load` database as 1.1. Verify: no scenario's p50 exceeds its 1.1 p50 by more than 10 % after one re-run; record both tables in the PR. On a regression, stop and report with the bench's EXPLAIN output (design Risks) — no mitigation without the owner.
 - [x] 5.5 Packager mirror: if `git diff --name-only origin/main` lists any file under `backend/` or `frontend/` that the packager mirrors, run `node scripts/packager/publish.mjs` and `pnpm test:packager`. Verify: either no mirrored file changed (state it), or both commands succeed and the regenerated mirror is committed.
 
 ## 6. Gates
