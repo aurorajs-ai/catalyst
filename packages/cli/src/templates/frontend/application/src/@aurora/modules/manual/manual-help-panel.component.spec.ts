@@ -5,7 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { provideTransloco, type TranslocoLoader } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { map, of, Subject, take } from 'rxjs';
 import { vi } from 'vitest';
 import { ManualHelpPanel } from './manual-help-panel.component';
 import { ManualHelpService } from './manual-help.service';
@@ -35,6 +35,20 @@ class EmptyLoader implements TranslocoLoader {
   }
 }
 
+const SEARCH_LABEL = 'Search the manual';
+
+// Resolves only when `release` emits, like the HTTP loader whose scope file arrives after the sheet opened.
+const release = new Subject<void>();
+
+class DeferredLoader implements TranslocoLoader {
+  getTranslation() {
+    return release.pipe(
+      take(1),
+      map(() => ({ search: { Label: SEARCH_LABEL } })),
+    );
+  }
+}
+
 @Component({
   imports: [ManualHelpPanel],
   template: `
@@ -46,7 +60,7 @@ class ScreenHost {}
 @Component({ template: '' })
 class Blank {}
 
-async function setup() {
+async function setup(loader: new () => TranslocoLoader = EmptyLoader) {
   const query = vi.fn((options: { variables: { id?: string } }) => {
     const chapter = CHAPTERS[options.variables.id ?? ''];
     return chapter
@@ -60,7 +74,7 @@ async function setup() {
       { provide: CurrentAccountService, useValue: { accountId: signal('account-1') } },
       provideTransloco({
         config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
-        loader: EmptyLoader,
+        loader,
       }),
       provideRouter([{ path: 'iam/users', component: Blank }]),
     ],
@@ -94,6 +108,48 @@ describe('ManualHelpPanel', () => {
 
     expect(overlay()?.querySelector('[data-testid="manual-help-panel"]') ?? null).toBeNull();
     expect(query).not.toHaveBeenCalled();
+  });
+
+  it('opens without a chapter for a search: search box focused, no chapter content', async () => {
+    const { fixture, help, query } = await setup();
+
+    help.openSearch();
+    await settle(fixture);
+
+    const panel = overlay().querySelector('[data-testid="manual-help-panel"]');
+    const input = panel?.querySelector('[data-testid="manual-search-input"]');
+    expect(panel).not.toBeNull();
+    expect(input).not.toBeNull();
+    expect(document.activeElement).toBe(input);
+    expect(panel?.querySelector('[data-testid="manual-not-found"]')).toBeNull();
+    expect(panel?.querySelector('section')).toBeNull();
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('focuses the search box even when the translation scope arrives after the sheet opened', async () => {
+    const { fixture, help } = await setup(DeferredLoader);
+
+    help.openSearch();
+    await settle(fixture);
+    release.next();
+    await settle(fixture);
+
+    const input = overlay().querySelector('[data-testid="manual-search-input"]');
+    expect(input).not.toBeNull();
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('has the search label ready when the panel opens after the scope arrived at startup', async () => {
+    const { fixture, help } = await setup(DeferredLoader);
+
+    release.next();
+    await settle(fixture);
+    help.openSearch();
+    await settle(fixture);
+
+    const input = overlay().querySelector('[data-testid="manual-search-input"]');
+    expect(document.activeElement).toBe(input);
+    expect(input?.getAttribute('aria-label')).toBe(SEARCH_LABEL);
   });
 
   it('opens with the chapter of the given id, in a side panel', async () => {
