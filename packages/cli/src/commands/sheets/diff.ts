@@ -1,6 +1,6 @@
 import select from '@inquirer/select';
 import { Command, Flags } from '@oclif/core';
-import jsYaml from 'js-yaml';
+import * as jsYaml from 'js-yaml';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ora from 'ora';
