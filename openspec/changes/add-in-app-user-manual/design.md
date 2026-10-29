@@ -109,7 +109,11 @@ operation family.
 
 The assistant operation takes `{ question, sectionIds }`. The handler resolves the ids against its
 own compiled copy (D1), drops forbidden sections, and calls the `ManualAssistantModel` port
-(`{ question, sections: { id, title, text }[] }` → `{ answer, citedSectionIds }`). One adapter per
+(`{ question, sections: { id, title, text }[] }` → `{ answer, citedSectionIds }`). The panel offers
+the guided tour of a cited section's screen by following declarations (section → chapter → route →
+the tour of that screen), never by letting the model name a tour, so the port does not grow and the
+model cannot point at a tour that does not exist. That offer needs the tours of phase 3, so the
+assistant is built after them. One adapter per
 provider lives under `@config/manual/`, and the installation binds one. The switch, the monthly cap
 and the encrypted key are key-value entries, seeded at boot with `TOOLS_KEY_VALUE_SEEDER` and read
 with `TOOLS_KEY_VALUE_CONFIG` through `@bridges/` (HR-BRIDGES-003). The monthly counter is a

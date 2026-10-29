@@ -35,6 +35,25 @@ so instead of answering from outside the manual.
 - **THEN** the response includes at least one cited section id
 - **AND** the panel shows a link to each cited section
 
+### Requirement: A cited section offers the guided tour of its screen
+
+When a cited section belongs to a chapter whose screen declares a guided tour, the help panel SHALL
+offer, beside that citation, an action that opens the screen and starts its tour from the first step.
+The link from a citation to a tour SHALL follow what is already declared (section, chapter, chapter
+route, the tour of the screen at that route); the model SHALL NOT name a tour, and the assistant port
+SHALL NOT change for it.
+
+#### Scenario: The answer offers the tour of the screen it cites
+
+- **WHEN** the assistant cites a section of the `iam` account chapter and the account list declares a tour
+- **THEN** the panel offers to show the tour beside that citation
+- **AND** choosing it opens the account list and starts its tour from the first step
+
+#### Scenario: No tour, no offer
+
+- **WHEN** the assistant cites a section of a chapter whose screen declares no tour
+- **THEN** the panel shows the citation link only
+
 ### Requirement: The provider sits behind a neutral port chosen per installation
 
 The model SHALL be reached through a neutral port (question and sections in, answer and cited section
