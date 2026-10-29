@@ -4,7 +4,7 @@ title: Manual de usuario dentro de la aplicación y su mecanismo de redacción (
 status: In Progress
 assignee: []
 created_date: '2026-10-28T21:50:00Z'
-updated_date: '2026-10-28T21:51:00Z'
+updated_date: '2026-10-29T07:44:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -64,3 +64,20 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T07:44:00Z
+
+---
+
+T-329 corrige el comportamiento de los valores SECRET de key-value. Cuando T-329 llegue a main, la sección «Guardar un valor secreto» de cliter/tools/manual/es/key-value.md debe describir este comportamiento:
+- La API nunca devuelve el valor de una clave SECRET. Al editarla, el campo Valor aparece vacío, con un aviso.
+- Guardar con el campo Valor vacío conserva el secreto actual.
+- Para cambiar el tipo de SECRET a otro tipo, o de otro tipo a SECRET, hay que escribir un valor nuevo en la misma petición. Sin valor, el formulario no deja guardar y la API rechaza la petición.
+- No hay forma de vaciar un secreto: para cambiarlo, se escribe un valor nuevo.
+El capítulo solo existe en el worktree de T-325, por eso T-329 no lo edita.
+
+---
+<!-- COMMENTS:END -->
