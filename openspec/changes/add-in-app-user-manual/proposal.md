@@ -29,9 +29,13 @@ lexical search, (3) assistant and guided tours.
   through a single pipe, because Angular's sanitizer strips `playsinline` and the HTML is already
   sanitized at build time.
 - **Animated examples without a player.** Process examples are MP4 (H.264) videos rendered as
-  `<video autoplay muted loop playsinline>`, paused when the user prefers reduced motion. They MAY be
-  recorded by scripts (Playwright `recordVideo` + `ffmpeg`) so that they can be re-recorded when a
-  screen changes.
+  `<video autoplay muted loop playsinline>`, paused when the user prefers reduced motion.
+- **Recorded examples (phase 3).** No video is recorded by hand. A chapter declares a video with a
+  marker, and the steps of the video live beside the chapter, in its language, as a declarative file
+  that names each control by its visible label. A recording script (Playwright `recordVideo` +
+  `ffmpeg`) runs those steps against an empty database, so a video shows demonstration data only and
+  a renamed label fails the recording. `/manual:write` and `/manual:release` run it as one more
+  stage; the compile script turns each marker into its video and fails when the video is missing.
 - **Authoring mechanism (phase 1).** Writing the manual by hand from scattered sources is the reason
   the PDF drifts. Three parts write it, in four stages:
   - A script in `scripts/manual/` (tested with `node --test`) builds an evidence dossier per bounded
@@ -85,7 +89,7 @@ lexical search, (3) assistant and guided tours.
 
 - `in-app-user-manual`: manual source layout and frontmatter, build-time compilation and its derived
   outputs, the `/manual` route, the contextual help panel, the navigation-ordered index and the
-  animated examples.
+  animated examples with their recording from declared steps.
 - `user-manual-search`: the lexical search endpoint over manual sections, its port and Orama adapter,
   and the record of failed searches.
 - `user-manual-assistant`: the neutral assistant port, the per-provider adapters, the ids-only request
@@ -118,23 +122,6 @@ lexical search, (3) assistant and guided tours.
   `el PRD del proyecto`) belongs to its installed project, which continues its own line of
   development. Separate change; entry point: the `PACKAGES` catalog in
   `packages/cli/src/generator/domain/config.ts`.
-- Video delivery. Trigger: the first recorded video. The chosen approach serves videos as static
-  frontend assets, like images:
-  - source: the MP4 lives beside its chapter, in `cliter/<bc>/manual/media/`;
-  - copy: `scripts/manual/compile.ts` copies it to `frontend/public/manual/<bc>/` (git-ignored),
-    and the Angular build publishes it with the other static files;
-  - reference: the chapter embeds it by a site-relative path, e.g.
-    `/manual/tools/crear-una-clave-valor.mp4`;
-  - packages: the packager sidecar carries `media/` to installed projects with the chapters.
-
-  A video has no permission check, and that is deliberate. The frontend already publishes the code of
-  every screen without a session, so a video adds only the screen's shape. The real risk is the data
-  on screen: a video is recorded with demonstration data only, never with a client's real data. The
-  `catalyst-user-manual` skill gets this rule in the same change that builds the delivery. Neither `storage-account` nor a signed URL nor a
-  backend route is needed, so it works the same with the Local and the Azure provider.
-
-  Still missing: a recording script (Playwright `recordVideo` + `ffmpeg` is the intended tool). The
-  MP4 files are versioned in git; Git LFS enters only if their weight becomes a measured problem.
 
 ## Business rules affected
 
@@ -171,7 +158,8 @@ None.
 - **Backend:** manual loader at boot, search endpoint (Orama, `@orama/stemmers`), assistant endpoint
   and provider adapters, one self-service mutation in `iam`.
 - **Tooling:** a compile script in `scripts/` (`unified`, `remark-*`, `rehype-*`), run by both builds;
-  the dossier script in `scripts/manual/`.
+  the dossier script in `scripts/manual/`; the recording script in `scripts/manual/` with the root
+  dev dependency `playwright` (plus its Chromium) and `ffmpeg` on the machine that records.
 - **Harness:** new skill `catalyst-user-manual` and `/manual:*` commands, shipped in the scaffold
   mirror; `REGISTRY.md` is regenerated.
 - **CLI:** `catalyst add` copies the manual sidecar; the packager builds it from `cliter/<bc>/manual/`;
