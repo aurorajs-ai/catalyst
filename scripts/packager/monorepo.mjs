@@ -57,6 +57,9 @@ async function copyMonorepo() {
       // `publish/` (measured: 17 GB and still climbing before the run was killed). They are
       // per-developer workspaces, so they must never reach the scaffold either way.
       //
+      // `.claude/.cache/**`: gitignored session state written by hooks (`br-injected.json`). A
+      // checkout that ran a hook mirrors it, CI does not, and the mirror drift check fails.
+      //
       // `.husky/_/**`: `husky install` output, kept out of git by its own gitignore, which the
       // mirror stores undotted and so would no longer hide it.
       //
@@ -64,6 +67,7 @@ async function copyMonorepo() {
       // holds, and the template ships none of them. `catalyst new` and `catalyst add` generate it
       // (and the machine index) in the project, outside the scaffold commit.
       ignore: [
+        '.claude/.cache/**',
         '.claude/settings.local.json',
         '.claude/worktrees/**',
         '.husky/_/**',
