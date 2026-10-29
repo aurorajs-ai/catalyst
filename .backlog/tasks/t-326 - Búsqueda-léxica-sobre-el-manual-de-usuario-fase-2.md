@@ -1,10 +1,10 @@
 ---
 id: T-326
 title: Búsqueda léxica sobre el manual de usuario (fase 2)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-28T21:50:00Z'
-updated_date: '2026-10-29T12:16:00Z'
+updated_date: '2026-10-29T12:32:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -84,6 +84,14 @@ Evidencia de los criterios de aceptación (PR #573):
 - #4: application/manual-search-log.ts (event, reason, query, lang, at; sin principal); no-result en manual-search.handler.ts; no-click en manual-report-search-no-click.handler.ts, disparado por frontend/src/@aurora/modules/manual/manual-search.service.ts antes de la siguiente búsqueda o al cerrar el panel.
 - #5: caja de búsqueda en frontend/src/@aurora/modules/manual/manual-help-panel.component.ts; spec manual-help-panel-search.component.spec.ts.
 Tests: unit backend 9 ficheros/47 tests; frontend 7 ficheros/51 tests; e2e 2 ficheros/15 tests. Prettier limpio; barrels lint sin avisos en manual. /security-review sin hallazgos altos; judgment-day APPROVED en la ronda 3.
+
+---
+
+created: 2026-10-29T12:32:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
