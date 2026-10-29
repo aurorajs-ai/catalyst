@@ -68,3 +68,14 @@
 - [x] 10.1 SPEC CONFORMITY: in fresh context, a read-only verifier walks every requirement and scenario of the eight delta specs and classifies each as implemented, partial or missing with file:line and the covering test; any partial or missing item returns to implementation before 10.2
 - [x] 10.2 `/security-review` over the change's diff in fresh context (new endpoints, `iam` self-service mutation, `bypassSecurityTrustHtml`, provider key handling); fix confirmed findings
 - [x] 10.3 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; fix verified findings and confirm every new test would fail if its logic broke
+
+## 11. Phase 3 — Recorded examples
+
+Needs a baseline migration that builds an empty database (PR #578).
+
+- [ ] 11.1 Add `playwright` as a root dev dependency (Chromium through `npx playwright install chromium`); write failing tests in `scripts/manual/record.test.ts` for the steps-file parser (`route`, `setup`, `steps`; `click`, `fill`, `select`, `expect` by role and visible label; an unknown step kind fails naming the file); verify `pnpm test:manual` fails
+- [ ] 11.2 Implement `scripts/manual/record.ts` and `pnpm manual:record <bc> [<lang>]`: build once, empty database and built backend per video on their own port, sign-in and `setup` without video, `steps` with `recordVideo`, MP4 H.264 with `ffmpeg` into `cliter/<bc>/manual/media/<slug>.mp4`, a failed step names the video and the step; verify `pnpm test:manual` passes
+- [ ] 11.3 Write failing tests in `compile.test.ts`: a marker becomes `<video src="/manual/<bc>/<slug>.mp4" autoplay muted loop playsinline>`, the MP4 is copied to `frontend/public/manual/<bc>/`, a marker without its MP4 fails naming the chapter and the slug, a steps file without its marker fails; verify `pnpm test:manual` fails
+- [ ] 11.4 Implement the marker resolution and the copy in `compile.ts`, and git-ignore `frontend/public/manual/`; verify `pnpm test:manual` passes
+- [ ] 11.5 Write `cliter/tools/manual/es/videos/crear-una-clave-valor.yaml` and record it; verify the MP4 shows only demonstration data and plays in the help panel of `/tools/key-value`, and `pnpm --filter aurora-back build` succeeds
+- [ ] 11.6 Update the skill `catalyst-user-manual` (steps-file format and vocabulary, when to place a marker, demonstration data only), `/manual:write` (sub-agents write the steps files; `manual:record` runs before the compile) and `/manual:release` (every video runs as a check; a new MP4 only for bounded contexts with changes or a changed steps file); add `scripts/manual/README.md` with the recording cycle; run `catalyst-update-skill-registry` and regenerate the packager mirror; verify `pnpm test:packager` passes

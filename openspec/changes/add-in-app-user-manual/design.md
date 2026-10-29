@@ -177,12 +177,61 @@ TDD on every hand-written piece, red before green:
 
 - Scripts (`compile.ts`, `dossier.ts`): `node --import tsx --test "scripts/manual/**/*.test.ts"`,
   exposed as `pnpm test:manual`. Fixtures are small Markdown trees and a temporary git repository.
+- Recording script (`record.ts`): the same runner covers the steps-file parser, the step-to-locator
+  mapping and the marker resolution in `compile.ts`. The browser recording itself is verified by
+  recording the pilot video and watching it, not by a unit test.
 - Backend (`@aurora/modules/manual`, `iamUpdateMeTourState`): `pnpm --filter aurora-back test`, scoped
   to the file under test; one e2e per new operation for 401 and permission filtering.
 - Frontend (reader, panel, pipe, tour runner): `pnpm --filter aurora-front test` with
   `--include` on the spec.
 - CLI (packager sidecar, `catalyst add` manual runner, `.eta` output): `pnpm cli:test` and
   `pnpm test:packager`. The `.eta` change is tested at template level, never on regenerated files.
+
+### D12. Videos: recorded from declared steps, served as static assets
+
+A video is recorded by a script, never by hand, so that it can be recorded again when its screen
+changes.
+
+- **Declaration.** The chapter marks the video with `<!-- video: <slug> -->`. The steps live in
+  `cliter/<bc>/manual/<lang>/videos/<slug>.yaml`, one file per language, beside the chapter they
+  illustrate: `route`, `setup` (run without recording) and `steps` (recorded). A step is `click`,
+  `fill`, `select` or `expect`, and it finds its control by role and visible label (Playwright
+  `getByRole`/`getByLabel`), the same words the chapter uses. The sub-agent that writes a chapter
+  writes its steps files too.
+- **Recording.** `pnpm manual:record <bc> [<lang>]` (`scripts/manual/record.ts`) builds the backend
+  and the frontend once and starts the frontend. For each steps file it creates an empty database,
+  starts the built backend against it on its own port (migrations and seeders at boot, including the
+  bootstrap administrator), signs in and runs `setup` in a context without video, passes the session
+  (`localStorage`, through `storageState`) to a context with `recordVideo`, opens `route`, runs
+  `steps`, converts the WebM to MP4 H.264 with `ffmpeg` into `cliter/<bc>/manual/media/<slug>.mp4`,
+  and stops the backend. It never touches the shared database or the `pnpm dev` servers.
+- **Delivery.** The compile script replaces each marker with
+  `<video src="/manual/<bc>/<slug>.mp4" autoplay muted loop playsinline>` and copies the MP4 to
+  `frontend/public/manual/<bc>/` (git-ignored); the Angular build publishes it with the other static
+  files. The compile fails when a marker has no MP4 or a steps file has no marker. The MP4 files are
+  versioned in git, and the package sidecar already carries the whole `cliter/<bc>/manual/` folder to
+  installed projects.
+- **Stages.** `/manual:write` runs `manual:record` after the sub-agents and before the compile; a
+  failed step goes back to the sub-agent of that module. `/manual:release` runs the steps of every
+  video as a check, and keeps the new MP4 only for bounded contexts with changes in the release or
+  with a changed steps file.
+- **No permission check.** The frontend already publishes the code of every screen without a session,
+  so a video adds only the screen's shape. The real risk is the data on screen, and an empty database
+  with declared setup removes it by construction. Neither `storage-account` nor a signed URL nor a
+  backend route is needed.
+
+- Alternative: one Playwright script per video. Rejected: code per video is harder for a sub-agent
+  to write and for a person to review, and nothing ties it to the chapter's words.
+- Alternative: reuse the guided tours (D8) as video steps. Rejected: a tour highlights elements, it
+  does not click or type, and its targets do not cover form fields.
+- Alternative: steps with i18n keys in one file for every language. Rejected: the reviewer does not
+  see what is pressed, and the steps can drift from the chapter text without a failure.
+- Alternative: setup through GraphQL or SQL. Rejected: GraphQL is a second vocabulary in the same
+  file; SQL skips the application rules and can show data the application never creates.
+- Alternative: record against the development database or a copy of it. Rejected: the video would
+  show whatever rows it holds, and in an installed project those are client data.
+- Alternative: record every video and keep every MP4 on each release. Rejected: a recording is never
+  byte-identical, so every release would rewrite every MP4 in git.
 
 ## Risks / Trade-offs
 
@@ -197,6 +246,8 @@ TDD on every hand-written piece, red before green:
   adapter in an installation and after a provider model change.
 - [Failed-search logs are only as good as the log retention of the deployment] → Accepted until a
   report on them is requested.
+- [The auto-mode classifier may refuse the recording script's `CREATE DATABASE` inside a Claude
+  session] → The person runs `pnpm manual:record` with `!`; the other stages do not change.
 - [`bypassSecurityTrustHtml` is a trust boundary] → Only the manual pipe uses it, only on HTML
   received from the backend manual operations, and `/security-review` covers it.
 
