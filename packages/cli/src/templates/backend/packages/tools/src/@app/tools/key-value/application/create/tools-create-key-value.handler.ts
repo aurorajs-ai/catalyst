@@ -6,6 +6,7 @@ import { ToolsCreateKeyValueInput, ToolsKeyValue, ToolsKeyValueTypeEnum } from '
 import { ToolsCreateKeyValueService } from '@app/tools/key-value/application/create/tools-create-key-value.service.js';
 import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
+import { toolsKeyValueMaskSecret } from '@app/tools/key-value/shared/functions/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -34,6 +35,7 @@ export class ToolsCreateKeyValueHandler {
 
     await this.createService.main(payload, handlerMeta);
 
-    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+    // The API never returns a SECRET value.
+    return toolsKeyValueMaskSecret(await this.findByIdService.main(payload.id, {}, handlerMeta));
   }
 }

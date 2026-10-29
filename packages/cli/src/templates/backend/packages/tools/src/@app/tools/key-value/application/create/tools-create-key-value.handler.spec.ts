@@ -154,4 +154,25 @@ describe('ToolsCreateKeyValueHandler — SECRET encryption on create', () => {
 
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
+
+  it('returns the created SECRET row with a null value', async () => {
+    configService.serializeValueByType.mockReturnValue('encrypted-ciphertext');
+    findByIdService.main.mockResolvedValue(
+      buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'encrypted-ciphertext' }),
+    );
+
+    const result = await handler.main(
+      {
+        id: KV_ID,
+        key: 'app.my.secret',
+        type: ToolsKeyValueTypeEnum.SECRET,
+        value: 'plaintext-secret',
+        isCached: false,
+        isActive: true,
+      },
+      { timezone: 'UTC', repositoryOptions: { auditing: null } },
+    );
+
+    expect(result.value).toBeNull();
+  });
 });
