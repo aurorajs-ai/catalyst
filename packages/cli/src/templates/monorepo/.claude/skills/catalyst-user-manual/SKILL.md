@@ -193,14 +193,15 @@ fails the compile.
 ```yaml
 steps:
   - { target: tools.key-value.header, title: Claves-valor, text: Aquí ves todas las claves de configuración. }
-  - { target: tools.key-value.new, title: Crear una clave, text: Pulsa aquí para añadir una clave nueva. }
+  - { target: tools.key-value.main-action, title: Crear una clave, text: Pulsa aquí para añadir una clave nueva. }
 ```
 
 - Only the top-level key `steps`, a non-empty list in tour order. Each step has exactly `target`,
   `title` and `text`, all non-empty strings; a missing or unknown field fails the compile naming the
   file and the step.
 - `target` is the FULL value of a `data-tour` attribute that the screen's template already carries
-  (`data-tour="tools.key-value.new"`). Read it from the frontend module under
+  (`data-tour="tools.key-value.main-action"`). The generated templates carry six roles,
+  `<bc>.<module>.<role>`: `header`, `help`, `main-action`, `filter`, `table` and `save`. Read it from the frontend module under
   `frontend/src/app/domains/admin/apps/<bc>/<module>/`; never invent a target the template lacks.
   A target missing on screen (for example hidden by a permission) is skipped at runtime.
 - `title` and `text` are end-user words in the language of the folder, with the labels the screen

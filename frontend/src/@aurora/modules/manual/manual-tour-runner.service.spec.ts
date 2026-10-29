@@ -4,7 +4,7 @@ import { CurrentAccountService } from '@aurora/modules/authentication';
 import { provideTransloco, TranslocoService, type TranslocoLoader } from '@jsverse/transloco';
 import { type Config, type DriveStep } from 'driver.js';
 import { firstValueFrom, of } from 'rxjs';
-import { vi } from 'vitest';
+import { vi, type Mock } from 'vitest';
 import type { Tour } from './manual-tour';
 import { TOUR_DRIVER_FACTORY, TourRunnerService } from './manual-tour-runner.service';
 
@@ -38,6 +38,7 @@ function destroyed(config: Config): void {
 
 function setup(options: { seen?: string[]; accountId?: string | null } = {}) {
   const configs: Config[] = [];
+  const destroys: Mock[] = [];
   const drive = vi.fn();
   const tours = signal<readonly unknown[]>(options.seen ?? []);
   // Like the real port, the list changes only when the server answers; `answer` simulates that.
@@ -63,14 +64,17 @@ function setup(options: { seen?: string[]; accountId?: string | null } = {}) {
         provide: TOUR_DRIVER_FACTORY,
         useValue: (config: Config) => {
           configs.push(config);
-          return { drive, destroy: vi.fn() };
+          // Like driver.js, `destroy` fires `onDestroyed`.
+          const destroy = vi.fn(() => destroyed(config));
+          destroys.push(destroy);
+          return { drive, destroy };
         },
       },
     ],
   });
   const runner = TestBed.inject(TourRunnerService);
   const lastSteps = (): DriveStep[] => configs.at(-1)?.steps ?? [];
-  return { runner, configs, drive, addMetaItems, answer, lastSteps };
+  return { runner, configs, destroys, drive, addMetaItems, answer, lastSteps };
 }
 
 describe('TourRunnerService', () => {
@@ -217,5 +221,18 @@ describe('TourRunnerService', () => {
     expect(runner.currentTour()).toBe(TOUR);
     expect(runner.replayCurrent()).toBe(true);
     expect(drive).toHaveBeenCalledTimes(1);
+  });
+
+  it('register() during a running tour destroys it and frees the runner for the next tour', () => {
+    mount('iam.account.header');
+    const { runner, destroys, drive, addMetaItems } = setup();
+    runner.startIfUnseen(TOUR);
+
+    runner.register(null);
+
+    expect(destroys[0]).toHaveBeenCalledTimes(1);
+    expect(addMetaItems).toHaveBeenCalledWith('tours', TOUR.id);
+    expect(runner.startIfUnseen({ ...TOUR, id: 'iam.role.list' })).toBe(true);
+    expect(drive).toHaveBeenCalledTimes(2);
   });
 });

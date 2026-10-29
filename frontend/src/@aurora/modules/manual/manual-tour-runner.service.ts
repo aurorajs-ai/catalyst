@@ -35,6 +35,7 @@ export class TourRunnerService {
   private pendingScreen: MutationObserver | null = null;
   private pendingScope: Subscription | null = null;
   private running = false;
+  private activeDriver: Pick<Driver, 'destroy'> | null = null;
 
   /** Tour of the screen on display, `null` when it has none. Offered by the help action. */
   readonly currentTour: Signal<Tour | null> = this._currentTour.asReadonly();
@@ -42,6 +43,9 @@ export class TourRunnerService {
   /** A screen's loader declares its tour on enter and clears it (`null`) on leave. */
   register(tour: Tour | null): void {
     this.stopWaiting();
+    // Leaving the screen ends its tour: otherwise the overlay stays over the new screen and
+    // `running` blocks that screen's own tour. Counts as closed (recorded once, like a close).
+    this.activeDriver?.destroy();
     this._currentTour.set(tour);
   }
 
@@ -122,7 +126,7 @@ export class TourRunnerService {
 
     this.running = true;
     let recorded = false;
-    this.createDriver({
+    const activeDriver = this.createDriver({
       steps,
       prevBtnText: this.transloco.translate('manual.tour.Previous'),
       nextBtnText: this.transloco.translate('manual.tour.Next'),
@@ -131,11 +135,14 @@ export class TourRunnerService {
       // driver.js calls this on finish AND on close.
       onDestroyed: () => {
         this.running = false;
+        this.activeDriver = null;
         if (!record || recorded) return;
         recorded = true;
         this.account.addMetaItems(TOURS_META_KEY, tour.id);
       },
-    }).drive();
+    });
+    this.activeDriver = activeDriver;
+    activeDriver.drive();
     return true;
   }
 }
