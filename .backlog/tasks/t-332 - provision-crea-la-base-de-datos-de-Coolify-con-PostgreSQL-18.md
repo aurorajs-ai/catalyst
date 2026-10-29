@@ -1,10 +1,10 @@
 ---
 id: T-332
 title: provision crea PostgreSQL 18 y Redis 8 en Coolify
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-29T10:14:00Z'
-updated_date: '2026-10-29T11:06:00Z'
+updated_date: '2026-10-29T11:17:00Z'
 labels:
   - tier:medium
   - lane:frontier
