@@ -1,9 +1,10 @@
 ---
 id: T-334
 title: Decidir el marcador de vídeo de «Editar una clave-valor»
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-29T10:56:00Z'
+updated_date: '2026-10-29T11:10:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -36,14 +37,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El dueño decide si se conserva o se quita el marcador de vídeo de la sección «Editar una clave-valor»
-- [ ] #2 cliter/tools/manual/es/key-value.md refleja esa decisión y pnpm test:manual pasa
+- [x] #1 El dueño decide si se conserva o se quita el marcador de vídeo de la sección «Editar una clave-valor»
+- [x] #2 cliter/tools/manual/es/key-value.md refleja esa decisión y pnpm test:manual pasa
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión del dueño (2026-10-29): quitar el marcador. Evidencia: commit en task/T-334 elimina la línea 76 de cliter/tools/manual/es/key-value.md y su espejo; pnpm test:manual 21/21 en verde; Prettier no aplica a cliter/ y el diff no toca barrels; PR #569.
+<!-- SECTION:NOTES:END -->
