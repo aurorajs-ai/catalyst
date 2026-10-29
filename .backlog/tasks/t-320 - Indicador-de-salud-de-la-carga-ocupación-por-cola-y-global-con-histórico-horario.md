@@ -3,15 +3,16 @@ id: T-320
 title: >-
   Indicador de salud de la carga: ocupación por cola y global, con histórico
   horario
-status: To Do
+status: In Progress
 assignee: []
-created_date: '2026-10-28 10:28'
+created_date: 2026-10-28 10:28
+updated_date: '2026-10-29T16:36:00Z'
 labels:
-  - 'tier:complex'
-  - 'lane:frontier'
-  - 'path:sdd'
-  - 'mode:supervised'
-  - 'bc:queue-manager'
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:queue-manager
 milestone: m-29
 dependencies: []
 references:
