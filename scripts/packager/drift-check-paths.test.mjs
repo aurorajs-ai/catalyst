@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { BUSINESS_RULES_SOURCE_GLOB } from './lib/index.mjs';
+import { BUSINESS_RULES_SOURCE_GLOB, MANUAL_SOURCE_GLOB } from './lib/index.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const MONOREPO_PACKAGER_PATH = path.join(REPO_ROOT, 'scripts', 'packager', 'monorepo.mjs');
@@ -53,6 +53,16 @@ describe('the drift-check workflow paths: filter covers the business-rules sidec
     assert.ok(
       extractWorkflowPaths().includes(BUSINESS_RULES_SOURCE_GLOB),
       `the sidecar is built from ${BUSINESS_RULES_SOURCE_GLOB}, but the workflow's paths: filter ` +
+        'does not list it',
+    );
+  });
+});
+
+describe('the drift-check workflow covers the manual sidecar', () => {
+  it('lists MANUAL_SOURCE_GLOB in paths:, so a PR that changes only a manual chapter runs the check', () => {
+    assert.ok(
+      extractWorkflowPaths().includes(MANUAL_SOURCE_GLOB),
+      `the manual sidecar is built from ${MANUAL_SOURCE_GLOB}, but the workflow's paths: filter ` +
         'does not list it',
     );
   });

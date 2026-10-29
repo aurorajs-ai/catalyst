@@ -31,11 +31,15 @@ const find = (folder: string): PackageDefinition =>
 // behavior is covered by package-business-rules.test.ts.
 const skipBusinessRules = async (): Promise<string | undefined> => undefined;
 
-// Real halves, no business-rules step: for tests that observe what the halves write on disk.
+// The manual step reads the committed sidecar; its behavior is covered by package-manual.test.ts.
+const skipManual = async (): Promise<string | undefined> => undefined;
+
+// Real halves, no business-rules or manual step: for tests that observe what the halves write on disk.
 const REAL_HALVES = {
   back: addBackPackage,
   businessRules: skipBusinessRules,
   front: addFrontPackage,
+  manual: skipManual,
 };
 
 describe('addPackage', () => {
@@ -145,6 +149,10 @@ describe('addPackage', () => {
             events.push('front:end');
             return 'done';
           },
+          async manual() {
+            events.push('manual:start');
+            return skipManual();
+          },
         },
       );
 
@@ -154,6 +162,7 @@ describe('addPackage', () => {
         'front:start',
         'front:end',
         'businessRules:start',
+        'manual:start',
       ]);
     });
 
@@ -162,6 +171,7 @@ describe('addPackage', () => {
       makeFrontend();
       let frontRan = false;
       let businessRulesRan = false;
+      let manualRan = false;
 
       let thrown: Error | undefined;
       try {
@@ -180,6 +190,10 @@ describe('addPackage', () => {
               frontRan = true;
               return 'done';
             },
+            async manual() {
+              manualRan = true;
+              return skipManual();
+            },
           },
         );
       } catch (error) {
@@ -190,12 +204,14 @@ describe('addPackage', () => {
       expect(frontRan, 'frontend half must not run after a backend failure').to.be.false;
       expect(businessRulesRan, 'business rules must not install after a backend failure').to.be
         .false;
+      expect(manualRan, 'the manual must not install after a backend failure').to.be.false;
     });
 
     it('does not run the business-rules step when the frontend half throws', async () => {
       makeBackend();
       makeFrontend();
       let businessRulesRan = false;
+      let manualRan = false;
 
       let thrown: Error | undefined;
       try {
@@ -213,6 +229,10 @@ describe('addPackage', () => {
             async front() {
               throw new Error('frontend installer failed');
             },
+            async manual() {
+              manualRan = true;
+              return skipManual();
+            },
           },
         );
       } catch (error) {
@@ -222,6 +242,7 @@ describe('addPackage', () => {
       expect(thrown?.message).to.equal('frontend installer failed');
       expect(businessRulesRan, 'business rules must not install after a frontend failure').to.be
         .false;
+      expect(manualRan, 'the manual must not install after a frontend failure').to.be.false;
     });
 
     it('forwards --force and --verbose to both halves', async () => {
@@ -246,6 +267,11 @@ describe('addPackage', () => {
             seen.front = flags;
             return 'done';
           },
+          async manual(definition, flags) {
+            seen.manual = flags;
+            seen.manualDefinition = definition.packageFolder;
+            return skipManual();
+          },
         },
       );
 
@@ -253,6 +279,8 @@ describe('addPackage', () => {
       expect(seen.front).to.deep.equal({ force: true, verbose: true });
       expect(seen.businessRules).to.deep.equal({ force: true, verbose: true });
       expect(seen.businessRulesDefinition).to.equal('tools');
+      expect(seen.manual).to.deep.equal({ force: true, verbose: true });
+      expect(seen.manualDefinition).to.equal('tools');
     });
 
     it('joins the post-install messages of both halves, backend first', async () => {
@@ -272,10 +300,13 @@ describe('addPackage', () => {
           async front() {
             return 'front message';
           },
+          async manual() {
+            return 'manual message';
+          },
         },
       );
 
-      expect(message).to.equal('back message\nfront message\nrules message');
+      expect(message).to.equal('back message\nfront message\nrules message\nmanual message');
     });
   });
 

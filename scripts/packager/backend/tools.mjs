@@ -14,6 +14,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -47,6 +48,7 @@ cleanSourceDirectory();
 await copyTools();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'tools' });
+writeManualSidecar({ boundedContext: 'tools' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend tools package published successfully');
