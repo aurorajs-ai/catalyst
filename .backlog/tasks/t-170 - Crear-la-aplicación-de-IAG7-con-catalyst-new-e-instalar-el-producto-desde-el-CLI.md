@@ -3,16 +3,16 @@ id: T-170
 title: >-
   Paquetizar el portal de proveedores e instalarlo con catalyst add en la
   aplicación de IAG7
-status: To Do
+status: In Progress
 assignee: []
-created_date: '2026-09-18 21:31'
-updated_date: '2026-10-26 10:05'
+created_date: 2026-09-18 21:31
+updated_date: '2026-10-29T09:26:00Z'
 labels:
-  - 'tier:medium'
-  - 'lane:frontier'
-  - 'path:direct'
-  - 'mode:supervised'
-  - 'bc:infra'
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:infra
 milestone: m-21
 dependencies:
   - T-143
