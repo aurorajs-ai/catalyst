@@ -5,7 +5,10 @@
 import { ToolsKeyValue } from '@api/graphql.js';
 import { ToolsGetKeyValuesService } from '@app/tools/key-value/application/get/tools-get-key-values.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
-import { toolsKeyValueMaskSecrets } from '@app/tools/key-value/shared/functions/index.js';
+import {
+  toolsKeyValueAssertNoSecretAggregation,
+  toolsKeyValueMaskSecrets,
+} from '@app/tools/key-value/shared/functions/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -19,6 +22,10 @@ export class ToolsGetKeyValuesHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsKeyValue[]> {
+    // #region customizations
+    toolsKeyValueAssertNoSecretAggregation(queryStatement, constraint);
+    // #endregion customizations
+
     // The API never returns a SECRET value.
     return toolsKeyValueMaskSecrets(
       await this.getService.main(queryStatement, constraint, handlerMeta),

@@ -1,5 +1,6 @@
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { ToolsPaginateKeyValuesService } from '@app/tools/key-value/application/paginate/tools-paginate-key-values.service.js';
+import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ToolsPaginateKeyValuesHandler } from './tools-paginate-key-values.handler.js';
 
@@ -28,5 +29,17 @@ describe('ToolsPaginateKeyValuesHandler — SECRET masking', () => {
 
     expect(page.total).toBe(2);
     expect(page.rows.map((r: { value: string }) => r.value)).toEqual([null, 'plain']);
+  });
+
+  it('rejects a secret-column aggregation without calling the service', async () => {
+    const aggregation = { fields: [{ fn: 'max', field: 'value', as: 'x' }], groupBy: ['key'] };
+
+    await expect(handler.main({ aggregation } as never)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(handler.main(undefined, { aggregation } as never)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(service.main).not.toHaveBeenCalled();
   });
 });

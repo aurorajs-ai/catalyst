@@ -5,7 +5,10 @@
 import { ToolsKeyValue } from '@api/graphql.js';
 import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
-import { toolsKeyValueMaskSecret } from '@app/tools/key-value/shared/functions/index.js';
+import {
+  toolsKeyValueAssertNoSecretAggregation,
+  toolsKeyValueMaskSecret,
+} from '@app/tools/key-value/shared/functions/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -19,6 +22,10 @@ export class ToolsFindKeyValueHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsKeyValue> {
+    // #region customizations
+    toolsKeyValueAssertNoSecretAggregation(queryStatement, constraint);
+    // #endregion customizations
+
     const keyValue = await this.findService.main(queryStatement, constraint, handlerMeta);
 
     if (!keyValue) {
