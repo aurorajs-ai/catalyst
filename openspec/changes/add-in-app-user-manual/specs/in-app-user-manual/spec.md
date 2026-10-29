@@ -116,6 +116,25 @@ chapter SHALL NOT show the help action.
 - **WHEN** a screen has no manual chapter
 - **THEN** its page header shows no help action
 
+### Requirement: A global help action opens the panel from any screen
+
+The site header of the application layout SHALL offer a help action on every screen when the user's
+manual index lists at least one chapter. That action SHALL open the help panel without a chapter,
+with the search box focused, so a user who does not know which screen holds the answer can search the
+manual and ask the assistant without leaving the current screen. The help action of a screen's page
+header SHALL keep opening the chapter of that screen.
+
+#### Scenario: Help from a screen without a chapter
+
+- **WHEN** the user presses the global help action on a screen that has no manual chapter
+- **THEN** the help panel opens with no chapter and the search box focused
+- **AND** the screen keeps its state behind the panel
+
+#### Scenario: Empty index, no global help action
+
+- **WHEN** the user's manual index is empty
+- **THEN** the site header shows no global help action
+
 ### Requirement: Process examples are silent looping videos without a player
 
 A manual section MAY embed MP4 (H.264) examples. The application SHALL render them muted, looping,
