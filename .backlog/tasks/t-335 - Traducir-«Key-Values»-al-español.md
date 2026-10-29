@@ -4,7 +4,7 @@ title: Traducir «Key Values» al español
 status: In Progress
 assignee: []
 created_date: '2026-10-29T10:57:00Z'
-updated_date: '2026-10-29T11:31:00Z'
+updated_date: '2026-10-29T11:44:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -50,6 +50,21 @@ Files to touch:
 - [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — el despachador headless no arrancó por un fallo de entorno y el usuario pidió terminarla en sesión
+- **Resultado del intento 1:** Blocked (LM Studio sin el modelo qwen/qwen3.8-27b cargado)
+- **Rondas de corrección:** 2 — revisor: humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: respuesta a Blocked
+- **Fallos de entorno:** LM Studio
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #571
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
