@@ -51,7 +51,7 @@
 - [ ] 8.1 Write failing tests for the assistant handler: free-text context rejected, forbidden ids dropped, switch off refuses without calling the port, cap reached refuses, the answer carries cited ids, the key never appears in a response; verify `pnpm --filter aurora-back test -- manual` fails
 - [ ] 8.2 Implement the `ManualAssistantModel` port, the handler, the key-value seeding (`TOOLS_KEY_VALUE_SEEDER`) and reads (`TOOLS_KEY_VALUE_CONFIG`) through `@bridges/` (HR-BRIDGES-003), and the monthly counter; verify the tests pass
 - [ ] 8.3 Write the shared adapter contract suite (about 50 real questions with expected cited sections) as an on-demand script, and the first adapter under `@config/manual/`; verify the adapter passes the suite with a real key in a manual run
-- [ ] 8.4 Let the help panel open with no chapter, and add the global help action to the site header (shown only when the manual index is not empty; opens the panel with the search box focused); write its specs first and verify they fail, then pass
+- [x] 8.4 Let the help panel open with no chapter, and add the global help action to the site header (shown only when the manual index is not empty; opens the panel with the search box focused); write its specs first and verify they fail, then pass
 - [ ] 8.5 Add the conversation box to the help panel with citation links and the hidden state when the switch is off; write its spec first and verify it fails, then passes
 
 ## 9. Phase 3 — Tour state and guided tours
