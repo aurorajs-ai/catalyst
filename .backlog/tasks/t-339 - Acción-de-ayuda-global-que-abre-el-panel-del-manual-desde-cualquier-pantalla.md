@@ -1,10 +1,10 @@
 ---
 id: T-339
 title: Acción de ayuda global que abre el panel del manual desde cualquier pantalla
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T13:03:00Z'
-updated_date: '2026-10-29T17:21:00Z'
+updated_date: '2026-10-29T21:12:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -60,4 +60,27 @@ Evidencia de los criterios (commit ef1ddf410):
 Tests acotados: 13 ficheros, 113 tests en verde. judgment-day: 3 rondas, APPROVED.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/579
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #579
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T21:12:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
