@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-29T11:56:00Z'
+updated_date: '2026-10-29T12:17:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,7 +36,7 @@ LISTAS — sin dependencias abiertas
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-320 [To Do] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
   T-326 [In Progress] - Búsqueda léxica sobre el manual de usuario (fase 2)
-  T-336 [In Progress] - Migrar a PostgreSQL 18 la base de datos de QA de tradichem conservando los datos
+  T-337 [To Do] - provision deja de marcar como cambiadas las variables que no cambian
 EN ESPERA
   T-327 [To Do] - Asistente y recorridos guiados sobre el manual de usuario (fase 3)  espera a: T-326
 <!-- SECTION:DESCRIPTION:END -->

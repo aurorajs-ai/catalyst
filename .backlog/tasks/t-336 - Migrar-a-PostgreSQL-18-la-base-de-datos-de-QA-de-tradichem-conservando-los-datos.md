@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-10-29T11:04:00Z'
-updated_date: '2026-10-29T12:06:00Z'
+updated_date: '2026-10-29T12:07:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -90,6 +90,14 @@ created: 2026-10-29T12:06:00Z
 ---
 
 2026-10-29: borrado el recurso quality-postgres-pg16 (l1tk7mctt9kxptc0j8v51wdl) con DeleteResourceJob de Coolify; su volumen postgres-data-l1tk7mctt9kxptc0j8v51wdl ya no existe. QA sigue sana: quality-postgres (18) healthy y /api/health 200. Queda /root/qa-pg16.dump en el servidor.
+
+---
+
+created: 2026-10-29T12:07:00Z
+
+---
+
+2026-10-29: borrado /root/qa-pg16.dump del servidor y la copia /tmp/qa-pg16.dump del contenedor de la 18. La única copia del volcado de la 16 queda en el portátil (scratchpad de la sesión).
 
 ---
 <!-- COMMENTS:END -->
