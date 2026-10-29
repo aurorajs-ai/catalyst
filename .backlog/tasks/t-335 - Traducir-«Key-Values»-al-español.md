@@ -40,7 +40,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [x] #1 El título de la pantalla en tools/es.json vale «Valores de configuración»
 - [x] #2 Los ficheros en inglés no cambian
-- [ ] #3 navigation.KeyValues en es.json vale «Clave-Valor»
+- [x] #3 navigation.KeyValues en es.json vale «Clave-Valor»
 <!-- AC:END -->
 
 ## Definition of Done
