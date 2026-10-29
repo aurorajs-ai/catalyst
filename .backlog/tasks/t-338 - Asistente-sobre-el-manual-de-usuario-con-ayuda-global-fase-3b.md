@@ -1,10 +1,10 @@
 ---
 id: T-338
 title: Asistente sobre el manual de usuario (fase 3b)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-29T12:54:00Z'
-updated_date: '2026-10-29T13:03:00Z'
+updated_date: '2026-10-29T23:34:00Z'
 labels:
   - tier:complex
   - lane:frontier
