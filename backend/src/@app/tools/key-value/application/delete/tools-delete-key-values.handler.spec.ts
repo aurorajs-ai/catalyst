@@ -69,6 +69,22 @@ describe('ToolsDeleteKeyValuesHandler — cache invalidation (T-207)', () => {
     expect(configService.invalidateCache).toHaveBeenCalledTimes(2);
   });
 
+  it('returns SECRET rows with a null value and leaves the others untouched', async () => {
+    getService.main.mockResolvedValue([
+      buildFakeKeyValue({
+        id: 'kv-1',
+        key: 'app.one',
+        type: ToolsKeyValueTypeEnum.SECRET,
+        value: 'cipher',
+      }),
+      buildFakeKeyValue({ id: 'kv-2', key: 'app.two', value: 'true' }),
+    ]);
+
+    const result = await handler.main(undefined, undefined, undefined);
+
+    expect(result.map((r) => r.value)).toEqual([null, 'true']);
+  });
+
   it('sentinel: invalidates nothing when no record matches the query', async () => {
     getService.main.mockResolvedValue([]);
 

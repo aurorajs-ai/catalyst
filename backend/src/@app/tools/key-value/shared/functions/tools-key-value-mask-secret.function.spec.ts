@@ -28,6 +28,18 @@ describe('toolsKeyValueMaskSecret', () => {
     expect(toolsKeyValueMaskSecret(input)).toEqual(input);
   });
 
+  it('hides the value of a row that carries a value but no type (a groupBy projection must not leak ciphertext)', () => {
+    const projected = { key: 'k', value: 'ciphertext' };
+
+    expect(toolsKeyValueMaskSecret(projected)).toEqual({ key: 'k', value: null });
+  });
+
+  it('leaves a row without a value key untouched', () => {
+    const projected = { key: 'k' };
+
+    expect(toolsKeyValueMaskSecret(projected)).toEqual({ key: 'k' });
+  });
+
   it('passes null and undefined through', () => {
     expect(toolsKeyValueMaskSecret(null)).toBeNull();
     expect(toolsKeyValueMaskSecret(undefined)).toBeUndefined();

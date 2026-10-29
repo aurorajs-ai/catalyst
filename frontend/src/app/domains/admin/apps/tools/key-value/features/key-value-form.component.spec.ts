@@ -299,5 +299,22 @@ describe('KeyValueFormComponent — rich per-type form (TDD)', () => {
       component.signalForm.type().value.set(ToolsKeyValueTypeEnum.STRING);
       expect(component.keepsStoredSecret()).toBe(false);
     });
+
+    // The required error must be visible, or Save silently does nothing.
+    it.each([
+      ToolsKeyValueTypeEnum.BOOLEAN,
+      ToolsKeyValueTypeEnum.OBJECT,
+      ToolsKeyValueTypeEnum.ARRAY,
+    ])(
+      'renders the required error when a stored SECRET changes to %s with an empty value',
+      (next) => {
+        edit(ToolsKeyValueTypeEnum.SECRET);
+        component.signalForm.type().value.set(next);
+        fixture.detectChanges();
+
+        expect(component.signalForm.value().invalid()).toBe(true);
+        expect(fixture.nativeElement.querySelectorAll('hlm-field-error').length).toBeGreaterThan(0);
+      },
+    );
   });
 });

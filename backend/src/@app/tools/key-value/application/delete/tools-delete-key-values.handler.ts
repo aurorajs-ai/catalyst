@@ -6,6 +6,7 @@ import { ToolsKeyValue } from '@api/graphql.js';
 import { ToolsDeleteKeyValuesService } from '@app/tools/key-value/application/delete/tools-delete-key-values.service.js';
 import { ToolsGetKeyValuesService } from '@app/tools/key-value/application/get/tools-get-key-values.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
+import { toolsKeyValueMaskSecrets } from '@app/tools/key-value/shared/functions/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -37,6 +38,9 @@ export class ToolsDeleteKeyValuesHandler {
       keyValues.map((keyValue) => this.configService.invalidateCache(keyValue.key)),
     );
 
-    return keyValues;
+    // #region customizations
+    // The API never returns a SECRET value (the delete event carries the same masked rows).
+    return toolsKeyValueMaskSecrets(keyValues);
+    // #endregion customizations
   }
 }
