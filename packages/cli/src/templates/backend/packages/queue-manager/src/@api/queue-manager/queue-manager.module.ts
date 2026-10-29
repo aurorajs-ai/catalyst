@@ -43,6 +43,9 @@ import { QueueManagerFlowsApiResolvers } from './flows/index.js';
           ...(configService.get<string>('REDIS_PASSWORD')
             ? { password: configService.get<string>('REDIS_PASSWORD') }
             : {}),
+          ...(configService.get<string>('REDIS_DB')
+            ? { db: Number(configService.get<string>('REDIS_DB')) }
+            : {}),
         },
       }),
     }),
@@ -66,6 +69,9 @@ import { QueueManagerFlowsApiResolvers } from './flows/index.js';
         port: configService.get<number>('REDIS_PORT', 6379),
         ...(configService.get<string>('REDIS_PASSWORD')
           ? { password: configService.get<string>('REDIS_PASSWORD') }
+          : {}),
+        ...(configService.get<string>('REDIS_DB')
+          ? { db: Number(configService.get<string>('REDIS_DB')) }
           : {}),
       }),
       inject: [ConfigService],

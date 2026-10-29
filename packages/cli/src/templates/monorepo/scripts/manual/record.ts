@@ -196,6 +196,8 @@ export const stepFailureMessage = (
 
 const BACKEND_PORT = 9480;
 const FRONTEND_PORT = 9481;
+// Its own Redis database, so its queue workers never take the jobs of a running `pnpm dev`.
+const REDIS_DB = 15;
 const VIEWPORT = { width: 1280, height: 720 };
 const STEP_TIMEOUT_MS = 10_000;
 const STEP_PAUSE_MS = 700;
@@ -387,6 +389,7 @@ const recordVideo = async (video: VideoSource, context: RecordContext): Promise<
       BOOTSTRAP_ADMIN_EMAIL: ADMIN_EMAIL,
       BOOTSTRAP_ADMIN_PASSWORD: ADMIN_PASSWORD,
       APP_PORT: String(BACKEND_PORT),
+      REDIS_DB: String(REDIS_DB),
       APP_CORS_ORIGIN: context.frontendOrigin,
       APP_FRONTEND_URL: context.frontendOrigin,
       OAUTH_SIGN_IN_FRONTEND_URL: context.frontendOrigin,
