@@ -93,10 +93,7 @@ function assertKnownKeys(
  * exhaustively unit-testable.
  */
 export class QueryDslValidator {
-  static validate(
-    statement: unknown,
-    options?: QueryDslValidatorOptions,
-  ): QueryStatement {
+  static validate(statement: unknown, options?: QueryDslValidatorOptions): QueryStatement {
     if (!isPlainObject(statement)) {
       throw new QueryDslError('$', 'query statement must be a plain object');
     }

@@ -759,9 +759,10 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     expect(joinedTable).toBe(roles);
     expect(joinCondition).toBeDefined();
     expect(builderCalls.orderBy).toHaveLength(1);
-    expect(
-      builderCalls.orderBy[0].map((e) => new PgDialect().sqlToQuery(e as never).sql),
-    ).toEqual(['"roles"."name" asc', '"stamped"."id" desc']);
+    expect(builderCalls.orderBy[0].map((e) => new PgDialect().sqlToQuery(e as never).sql)).toEqual([
+      '"roles"."name" asc',
+      '"stamped"."id" desc',
+    ]);
   });
 
   it('rejects a dot-path naming a to-MANY relation with a descriptive error, not the opaque "Unknown relation"', async () => {
@@ -817,9 +818,9 @@ describe('order-by-relation dot-path resolves a join from the relations registry
 
     expect(result).toEqual([{ id: UUID_A, name: 'Ana' }]);
     expect(builderCalls.orderBy).toHaveLength(1);
-    expect(
-      builderCalls.orderBy[0].map((e) => new PgDialect().sqlToQuery(e as never).sql),
-    ).toEqual(['"stamped"."name" asc']);
+    expect(builderCalls.orderBy[0].map((e) => new PgDialect().sqlToQuery(e as never).sql)).toEqual([
+      '"stamped"."name" asc',
+    ]);
     expect(builderCalls.leftJoin).toBeUndefined();
     expect(db.query.stamped.findMany).not.toHaveBeenCalled();
   });

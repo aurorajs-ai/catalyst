@@ -369,7 +369,12 @@ describe('DrizzleCriteria', () => {
       const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
       const translated = criteria.translate(dsl);
       expect(translated.orderPlans).toEqual([
-        { clause: { field: 'role.name', dir: 'asc' }, kind: 'to-one', hops: [], columnName: 'name' },
+        {
+          clause: { field: 'role.name', dir: 'asc' },
+          kind: 'to-one',
+          hops: [],
+          columnName: 'name',
+        },
       ]);
     });
 
@@ -455,9 +460,7 @@ describe('DrizzleCriteria', () => {
       const translation = criteria.translate(dsl);
       const { builder } = createMockCoreBuilder();
 
-      expect(() => criteria.buildSelect(builder, users, {}, translation)).toThrow(
-        /role/,
-      );
+      expect(() => criteria.buildSelect(builder, users, {}, translation)).toThrow(/role/);
     });
   });
 
