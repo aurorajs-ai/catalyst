@@ -1,10 +1,10 @@
 ---
 id: T-340
 title: Grabación automática de los vídeos del manual desde pasos declarados (fase 3)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T21:15:00Z'
-updated_date: '2026-10-29T23:06:00Z'
+updated_date: '2026-10-29T23:12:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -90,3 +90,15 @@ PR: https://github.com/avvale/aurora-catalyst/pull/582
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #582
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T23:12:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
