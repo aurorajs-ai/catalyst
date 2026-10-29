@@ -1,0 +1,41 @@
+# Hand-maintained — read operations over the compiled in-app manual. Both are guarded by `@Auth()`
+# with no permission (any authenticated account); the chapters a principal may read are decided by
+# the permission each chapter carries, never by the client.
+
+type ManualIndexChapter {
+  id: ID!
+  title: String!
+  """
+  Route of the screen the chapter documents; null for a general chapter.
+  """
+  route: String
+}
+
+type ManualSection {
+  id: ID!
+  title: String!
+  """
+  HTML sanitized at build time by the manual compiler.
+  """
+  html: String!
+}
+
+type ManualChapter {
+  id: ID!
+  title: String!
+  sections: [ManualSection!]!
+}
+
+type Query {
+  """
+  Ordered chapters of the manual in `lang`, without the ones whose screen permission the caller
+  does not hold. Empty when that language has no manual.
+  """
+  manualIndex(lang: String!): [ManualIndexChapter!]!
+
+  """
+  One chapter with its sections. A chapter that does not exist and a chapter the caller may not
+  read return the same not-found response.
+  """
+  manualChapter(lang: String!, id: String!): ManualChapter!
+}
