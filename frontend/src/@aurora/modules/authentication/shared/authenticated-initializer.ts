@@ -6,6 +6,7 @@ import {
   makeEnvironmentProviders,
   runInInjectionContext,
   Service,
+  untracked,
   type EnvironmentProviders,
 } from '@angular/core';
 import { TokenStore } from './token-store.service';
@@ -53,7 +54,10 @@ export class AuthenticatedInitializerRunner {
       if (this.tokenStore.authenticated()) {
         if (armed) {
           armed = false;
-          this.initializers.forEach((callback) => runInInjectionContext(this.injector, callback));
+          // Outside the reactive context, so a callback may create its own effect (`toObservable`).
+          untracked(() =>
+            this.initializers.forEach((callback) => runInInjectionContext(this.injector, callback)),
+          );
         }
       } else {
         armed = true;
