@@ -1,4 +1,4 @@
-import type { Provider } from '@nestjs/common';
+import type { FactoryProvider } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
 import {
@@ -55,7 +55,7 @@ const noneStrategy: IAuthenticationStrategy = {
   },
 };
 
-export const authenticationStrategyProvider: Provider = {
+export const authenticationStrategyProvider = {
   provide: AUTHENTICATION_STRATEGY,
   useFactory: (
     configService: ConfigService,
@@ -82,4 +82,4 @@ export const authenticationStrategyProvider: Provider = {
     throw new Error(`Unhandled authentication mode: ${String(_exhaustive)}`);
   },
   inject: [ConfigService, AuroraHubConsumerAdapter, LocalProviderAdapter],
-};
+} satisfies FactoryProvider<IAuthenticationStrategy>;

@@ -46,6 +46,7 @@ describe('ToolsCreateCustomFieldGroupHandler', () => {
       id: GROUP_ID,
       code: 'shipping',
       labelI18n: { en: 'Shipping', es: 'Envío' },
+      isTab: false,
     };
 
     await handler.main(payload, handlerMeta);
@@ -63,6 +64,7 @@ describe('ToolsCreateCustomFieldGroupHandler', () => {
       id: GROUP_ID,
       code: 'shipping',
       labelI18n: { en: 'Shipping', es: 'Envío' },
+      isTab: false,
     };
 
     await handler.main(payload, handlerMeta);
@@ -79,7 +81,12 @@ describe('ToolsCreateCustomFieldGroupHandler', () => {
 
     await expect(
       handler.main(
-        { id: GROUP_ID, code: 'shipping', labelI18n: { en: 'Shipping', de: 'Versand' } },
+        {
+          id: GROUP_ID,
+          code: 'shipping',
+          labelI18n: { en: 'Shipping', de: 'Versand' },
+          isTab: false,
+        },
         handlerMeta,
       ),
     ).rejects.toThrow(BadRequestException);
