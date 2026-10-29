@@ -310,10 +310,14 @@ describe('KeyValueFormComponent — rich per-type form (TDD)', () => {
       (next) => {
         edit(ToolsKeyValueTypeEnum.SECRET);
         component.signalForm.type().value.set(next);
+        component.submit();
         fixture.detectChanges();
 
         expect(component.signalForm.value().invalid()).toBe(true);
-        expect(fixture.nativeElement.querySelectorAll('hlm-field-error').length).toBeGreaterThan(0);
+        const visible = Array.from<HTMLElement>(
+          fixture.nativeElement.querySelectorAll('hlm-field-error'),
+        ).filter((el) => !el.hidden && (el.textContent ?? '').trim() !== '');
+        expect(visible.length).toBeGreaterThan(0);
       },
     );
   });
