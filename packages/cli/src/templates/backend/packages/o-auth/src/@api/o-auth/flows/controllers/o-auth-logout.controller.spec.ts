@@ -73,7 +73,12 @@ const buildClient = (redirectOverride?: string | null) => ({
 const makeReq = (cookie?: string): Request =>
   ({ headers: cookie ? { cookie } : {} }) as unknown as Request;
 
-const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
+// The controller calls only the `redirect(url)` overload; a mock of the overloaded signature does
+// not type-check.
+const makeRes = (): {
+  setHeader: Mock<Response['setHeader']>;
+  redirect: Mock<(url: string) => void>;
+} => ({
   setHeader: vi.fn(),
   redirect: vi.fn(),
 });
@@ -171,7 +176,7 @@ describe('OAuthLogoutController', () => {
         res as unknown as Response,
       );
 
-      const redirectUrl = new URL(res.redirect.mock.calls[0][0] as unknown as string);
+      const redirectUrl = new URL(res.redirect.mock.calls[0][0]);
       expect(redirectUrl.searchParams.get('state')).toBe('csrf-state-token');
     });
 
@@ -186,7 +191,7 @@ describe('OAuthLogoutController', () => {
         res as unknown as Response,
       );
 
-      const redirectUrl = new URL(res.redirect.mock.calls[0][0] as unknown as string);
+      const redirectUrl = new URL(res.redirect.mock.calls[0][0]);
       expect(redirectUrl.searchParams.has('state')).toBe(false);
     });
   });
@@ -603,7 +608,7 @@ describe('OAuthLogoutController', () => {
       );
 
       expect(res.redirect).toHaveBeenCalled();
-      const redirectUrl = new URL(res.redirect.mock.calls[0][0] as unknown as string);
+      const redirectUrl = new URL(res.redirect.mock.calls[0][0]);
       expect(redirectUrl.searchParams.get('state')).toBe('state-value');
     });
   });

@@ -25,7 +25,7 @@ import { Reflector } from '@nestjs/core';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 
 // ---------------------------------------------------------------------------
 // Minimal test controllers

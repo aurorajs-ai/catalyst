@@ -66,7 +66,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 import { AppModule } from '../../../src/app.module.js';
 
 const TEST_JWT_SECRET = 'core-back-exception-status-e2e-secret';

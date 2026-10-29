@@ -1,4 +1,7 @@
-import type { BusinessPartnerPortalPurchaseInvoiceSendPayload } from '@bridges/business-partner-portal/purchase-invoice-sending/index.js';
+import type {
+  BusinessPartnerPortalPurchaseInvoiceSendPayload,
+  IBusinessPartnerPortalPurchaseInvoiceSender,
+} from '@bridges/business-partner-portal/purchase-invoice-sending/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceSenderEmptyService } from './business-partner-portal-purchase-invoice-sender-empty.service.js';
 
 const invoice = (id: string): BusinessPartnerPortalPurchaseInvoiceSendPayload => ({
@@ -18,7 +21,9 @@ const invoice = (id: string): BusinessPartnerPortalPurchaseInvoiceSendPayload =>
 });
 
 describe('BusinessPartnerPortalPurchaseInvoiceSenderEmptyService', () => {
-  const service = new BusinessPartnerPortalPurchaseInvoiceSenderEmptyService();
+  // Typed as the port: callers reach the adapter through it, with the invoice as argument.
+  const service: IBusinessPartnerPortalPurchaseInvoiceSender =
+    new BusinessPartnerPortalPurchaseInvoiceSenderEmptyService();
 
   it('acknowledges with a uuid external id', async () => {
     const { externalId } = await service.send(invoice('inv-1'));

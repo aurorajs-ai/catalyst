@@ -17,7 +17,7 @@ import { Test } from '@nestjs/testing';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 
 const backendPackageJson = JSON.parse(
   fs.readFileSync(path.resolve(import.meta.dirname, '../../../package.json'), 'utf-8'),

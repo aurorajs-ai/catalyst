@@ -35,7 +35,7 @@ describe('toolsKeyValueMaskSecret', () => {
   });
 
   it('leaves a row without a value key untouched', () => {
-    const projected = { key: 'k' };
+    const projected: { key: string; value?: string | null } = { key: 'k' };
 
     expect(toolsKeyValueMaskSecret(projected)).toEqual({ key: 'k' });
   });
