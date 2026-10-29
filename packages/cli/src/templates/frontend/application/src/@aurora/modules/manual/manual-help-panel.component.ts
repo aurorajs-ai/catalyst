@@ -1,7 +1,12 @@
 import { Component, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import {
+  provideTranslocoScope,
+  TranslocoDirective,
+  TranslocoPipe,
+  TranslocoService,
+} from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideX } from '@ng-icons/lucide';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
@@ -14,7 +19,8 @@ import { ManualSearchService } from './manual-search.service';
 
 /**
  * Contextual help: the chapter requested through `ManualHelpService.openHelp` in a side sheet, over
- * the current screen (no navigation, so the screen keeps its state). A search box above the chapter
+ * the current screen (no navigation, so the screen keeps its state). Opened without a chapter (the
+ * global help action), it shows only the search box, focused. A search box above the chapter
  * replaces it with the results until one is opened. Mount it once in the layout.
  */
 @Component({
@@ -22,6 +28,7 @@ import { ManualSearchService } from './manual-search.service';
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
+    TranslocoPipe,
     NgIcon,
     HlmEmptyImports,
     HlmInputImports,
@@ -30,8 +37,12 @@ import { ManualSearchService } from './manual-search.service';
   ],
   providers: [provideTranslocoScope('manual'), provideIcons({ lucideSearch, lucideX })],
   template: `
+    <!-- autoFocus is read when the sheet opens: with no chapter, the search box takes the focus. The
+         search form sits outside the scoped *transloco view (it only renders once the scope file
+         arrives) so the input exists when the dialog applies the focus; it uses the pipe instead. -->
     <hlm-sheet
-      [state]="help.chapterId() ? 'open' : 'closed'"
+      [state]="help.isOpen() ? 'open' : 'closed'"
+      [autoFocus]="help.chapterId() ? 'first-tabbable' : '[data-testid=manual-search-input]'"
       side="right"
       (closed)="help.close()"
     >
@@ -45,39 +56,41 @@ import { ManualSearchService } from './manual-search.service';
             <h2 hlmSheetTitle>{{ chapter.value()?.title ?? t('manual.help.Title') }}</h2>
             <p hlmSheetDescription>{{ t('manual.help.Description') }}</p>
           </hlm-sheet-header>
-          <form
-            role="search"
-            class="px-4"
-            (submit)="submit($event)"
-          >
-            <!-- Same look as the list search (au-table-search), which searches as you type instead. -->
-            <div class="relative w-full">
-              <ng-icon
-                name="lucideSearch"
-                class="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 text-sm"
-              />
-              <input
-                #searchInput
-                data-testid="manual-search-input"
-                type="search"
-                class="w-full pr-9 pl-9"
-                [attr.aria-label]="t('manual.search.Label')"
-                [formControl]="query"
-                [placeholder]="t('manual.search.Placeholder')"
-                hlmInput
-              />
-              @if (queryValue()) {
-                <button
-                  type="button"
-                  class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 absolute top-1/2 right-3 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-xs transition-colors"
-                  [attr.aria-label]="t('ClearSearch')"
-                  (click)="clear(searchInput)"
-                >
-                  <ng-icon name="lucideX" />
-                </button>
-              }
-            </div>
-          </form>
+        </ng-container>
+        <form
+          role="search"
+          class="px-4"
+          (submit)="submit($event)"
+        >
+          <!-- Same look as the list search (au-table-search), which searches as you type instead. -->
+          <div class="relative w-full">
+            <ng-icon
+              name="lucideSearch"
+              class="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 text-sm"
+            />
+            <input
+              #searchInput
+              data-testid="manual-search-input"
+              type="search"
+              class="w-full pr-9 pl-9"
+              [attr.aria-label]="'manual.search.Label' | transloco"
+              [formControl]="query"
+              [placeholder]="'manual.search.Placeholder' | transloco"
+              hlmInput
+            />
+            @if (queryValue()) {
+              <button
+                type="button"
+                class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 absolute top-1/2 right-3 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-xs transition-colors"
+                [attr.aria-label]="'ClearSearch' | transloco"
+                (click)="clear(searchInput)"
+              >
+                <ng-icon name="lucideX" />
+              </button>
+            }
+          </div>
+        </form>
+        <ng-container *transloco="let t; scope: 'manual'">
           <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
             @if (search.searching()) {
               <p
@@ -111,7 +124,7 @@ import { ManualSearchService } from './manual-search.service';
                   }
                 </ul>
               }
-            } @else {
+            } @else if (help.chapterId()) {
               <au-manual-chapter-content
                 [chapter]="chapter.value()"
                 [loading]="chapter.isLoading()"
@@ -132,9 +145,13 @@ export class ManualHelpPanel {
   protected readonly queryValue = toSignal(this.query.valueChanges, { initialValue: '' });
 
   constructor() {
+    // The search input is outside the scoped *transloco view, so its pipe labels would be empty on
+    // the first open. Loading the scope now, and on each language change, has them ready by then.
+    inject(TranslocoService).selectTranslation('manual').pipe(takeUntilDestroyed()).subscribe();
+
     // Closing the panel by any path ends the search; one left without a click is reported.
     effect(() => {
-      if (this.help.chapterId() !== null) return;
+      if (this.help.isOpen()) return;
       this.query.reset();
       this.search.reset();
     });

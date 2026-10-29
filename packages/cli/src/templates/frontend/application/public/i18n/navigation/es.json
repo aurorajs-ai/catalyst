@@ -1,5 +1,6 @@
 {
   "Account": "Cuenta",
+  "Help": "Ayuda",
   "Impersonation": {
     "Tooltip": "Estás suplantando esta cuenta — haz clic para volver a tu propia sesión",
     "EndedNotice": "Suplantación finalizada. Has vuelto a tu propia sesión.",
