@@ -1,10 +1,10 @@
 ---
 id: T-331
 title: Separar los dos refresh de loadById en métodos propios
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T08:06:00Z'
-updated_date: '2026-10-29T08:12:00Z'
+updated_date: '2026-10-29T08:21:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -65,3 +65,23 @@ Evidencia de los criterios (commit 30c260cf1): AC1 refreshPermissions en iam-acc
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #563
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T08:21:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-10-29T08:21:00Z
+
+---
+
+rama task/T-331 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+
+---
+<!-- COMMENTS:END -->

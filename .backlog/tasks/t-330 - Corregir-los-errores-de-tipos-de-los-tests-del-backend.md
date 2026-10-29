@@ -1,9 +1,10 @@
 ---
 id: T-330
 title: Corregir los errores de tipos de los tests del backend
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-29T07:55:00Z'
+updated_date: '2026-10-29T08:25:00Z'
 labels:
   - tier:medium
   - lane:frontier
