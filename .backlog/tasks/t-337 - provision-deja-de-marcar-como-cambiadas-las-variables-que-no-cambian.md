@@ -1,10 +1,10 @@
 ---
 id: T-337
 title: provision deja de marcar como cambiadas las variables que no cambian
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T12:09:00Z'
-updated_date: '2026-10-29T12:42:00Z'
+updated_date: '2026-10-29T13:02:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -61,4 +61,27 @@ Evidencia (2026-10-29):
 - Nota de entorno: IONOS_API_KEY del shell (otra cuenta) tapa la del .env del proyecto, porque dotenv no sobrescribe; y GITHUB_TOKEN inválido en el shell rompe gh. Se ejecutó con env -u IONOS_API_KEY GITHUB_TOKEN=.
 
 DoD: suite del CLI 4985 passing; Prettier limpio en las líneas nuevas (los dos ficheros ya incumplían Prettier en main); hr:lint-barrels: 0 hallazgos en packages/cli (21 previos en backend/frontend, ajenos al diff); PR #575 a main. Revisión: juez ciego sin defectos y conformidad completa; /code-review medium: 4 hallazgos sin incidente o con premisa refutada por la medida, sin cambios.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #575
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T13:02:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
