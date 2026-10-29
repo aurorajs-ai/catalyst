@@ -4202,6 +4202,7 @@ export interface IQuery {
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
     coreGetBase64FromFile(relativePathSegments: GraphQLString[], filename: GraphQLString): Nullable<GraphQLString> | Promise<Nullable<GraphQLString>>;
     hello(): Nullable<string> | Promise<Nullable<string>>;
+    manualSearch(lang: string, query: string): ManualSearchResult[] | Promise<ManualSearchResult[]>;
     manualIndex(lang: string): ManualIndexChapter[] | Promise<ManualIndexChapter[]>;
     manualChapter(lang: string, id: string): ManualChapter | Promise<ManualChapter>;
 }
@@ -4558,6 +4559,7 @@ export interface IMutation {
     toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    manualReportSearchNoClick(lang: string, query: string): boolean | Promise<boolean>;
 }
 
 export interface AutomationRulesEngineAction {
@@ -6571,6 +6573,14 @@ export interface ManualChapter {
     id: string;
     title: string;
     sections: ManualSection[];
+}
+
+export interface ManualSearchResult {
+    id: string;
+    chapterId: string;
+    title: string;
+    route?: Nullable<string>;
+    excerpt: string;
 }
 
 export type JSON = any;

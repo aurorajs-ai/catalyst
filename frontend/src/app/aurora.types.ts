@@ -4899,6 +4899,19 @@ export type ManualIndexChapter = {
   title: Scalars['String']['output'];
 };
 
+export type ManualSearchResult = {
+  __typename?: 'ManualSearchResult';
+  /** Id of the chapter that holds the section. */
+  chapterId: Scalars['ID']['output'];
+  /** Short passage of the section around the matched words. */
+  excerpt: Scalars['String']['output'];
+  /** Id of the matching section. */
+  id: Scalars['ID']['output'];
+  /** Route of the screen the section documents; null for a general chapter. */
+  route?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+};
+
 export type ManualSection = {
   __typename?: 'ManualSection';
   /** HTML sanitized at build time by the manual compiler. */
@@ -5105,6 +5118,11 @@ export type Mutation = {
   iamUpdateTagById?: Maybe<IamTag>;
   iamUpdateTenantById?: Maybe<IamTenant>;
   lacremCreateShipment?: Maybe<LacremShipment>;
+  /**
+   * Signal that a search which returned results received no click before the next search or the
+   * panel closing. Written to the log without the caller's identity; always returns true.
+   */
+  manualReportSearchNoClick: Scalars['Boolean']['output'];
   oAuthCreateApplication?: Maybe<OAuthApplication>;
   oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
@@ -6146,6 +6164,11 @@ export type MutationIamUpdateTenantByIdArgs = {
 
 export type MutationLacremCreateShipmentArgs = {
   payload: LacremCreateShipmentInput;
+};
+
+export type MutationManualReportSearchNoClickArgs = {
+  lang: Scalars['String']['input'];
+  query: Scalars['String']['input'];
 };
 
 export type MutationOAuthCreateApplicationArgs = {
@@ -8359,6 +8382,12 @@ export type Query = {
    * does not hold. Empty when that language has no manual.
    */
   manualIndex: Array<ManualIndexChapter>;
+  /**
+   * Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
+   * the sections whose screen permission the caller does not hold. A search with no result is
+   * logged without the caller's identity.
+   */
+  manualSearch: Array<ManualSearchResult>;
   oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
   oAuthFindApplicationById?: Maybe<OAuthApplication>;
   oAuthFindAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
@@ -9699,6 +9728,11 @@ export type QueryManualIndexArgs = {
   lang: Scalars['String']['input'];
 };
 
+export type QueryManualSearchArgs = {
+  lang: Scalars['String']['input'];
+  query: Scalars['String']['input'];
+};
+
 export type QueryOAuthCountAccessTokenArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10589,7 +10623,7 @@ export type QueryToolsPaginateProceduresArgs = {
  * (`ReportServerMode.buildOrderBy`), which sidesteps the problem entirely by
  * re-expanding the full aggregate expression (e.g. `COUNT(o.amount) DESC`)
  * instead of referencing the alias — that path has no equivalent limitation.
- * Until the DSL/`DrizzleCriteria` core-builder fallback gains the same
+ * Until the DSL/`DrizzleCriteria` core select builder gains the same
  * re-expansion, order by one of the `groupBy` fields (a real column) instead of
  * an aggregation alias.
  *
@@ -12204,6 +12238,33 @@ export type ManualIndexQuery = {
     title: string;
     route?: string | null;
   }>;
+};
+
+export type ManualSearchQueryVariables = Exact<{
+  lang: Scalars['String']['input'];
+  query: Scalars['String']['input'];
+}>;
+
+export type ManualSearchQuery = {
+  __typename?: 'Query';
+  manualSearch: Array<{
+    __typename?: 'ManualSearchResult';
+    id: string;
+    chapterId: string;
+    title: string;
+    route?: string | null;
+    excerpt: string;
+  }>;
+};
+
+export type ManualReportSearchNoClickMutationVariables = Exact<{
+  lang: Scalars['String']['input'];
+  query: Scalars['String']['input'];
+}>;
+
+export type ManualReportSearchNoClickMutation = {
+  __typename?: 'Mutation';
+  manualReportSearchNoClick: boolean;
 };
 
 export type ManualChapterQueryVariables = Exact<{

@@ -1,3 +1,4 @@
+import { manualProviderBindings } from '@config/manual/index.js';
 import { Module } from '@nestjs/common';
 import { ManualHandlers } from './application/index.js';
 import {
@@ -16,6 +17,7 @@ import { ManualResolvers } from './resolvers/index.js';
   providers: [
     { provide: MANUAL_ASSETS_DIR, useValue: DEFAULT_MANUAL_ASSETS_DIR },
     ManualCatalogService,
+    ...manualProviderBindings,
     ...ManualHandlers,
     ...ManualResolvers,
   ],

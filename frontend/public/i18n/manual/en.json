@@ -12,5 +12,13 @@
     "Subtitle": "Guides for every screen of the application.",
     "Title": "User manual",
     "TocLabel": "In this chapter"
+  },
+  "search": {
+    "EmptyDescription": "Try different words or browse the chapters.",
+    "EmptyTitle": "No results",
+    "Label": "Search the manual",
+    "Placeholder": "Search the manual",
+    "Searching": "Searching...",
+    "Submit": "Search"
   }
 }
