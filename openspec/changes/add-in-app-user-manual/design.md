@@ -85,6 +85,12 @@ backend operations. All layout goes through Spartan primitives. The detailed lay
 (manual, search results and conversation together) is designed before phase 2; phase 1 ships the
 panel with the chapter only.
 
+The panel has two entries. The help action of a screen's page header opens it on that screen's
+chapter. A global help action in the site header opens it with no chapter and the search box focused,
+on any screen. Without the global entry, searching and asking would need the user to already know
+which screen holds the answer, which defeats both. The search box and the assistant's conversation
+live in the panel in both modes.
+
 ### D5. Search behind a port, Orama as the first adapter
 
 The search handler depends on a `ManualSearchEngine` port (index sections, query with language). The
