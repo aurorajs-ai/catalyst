@@ -20,17 +20,16 @@
  *     result that puts an `application: {...}` object on the response) is
  *     built ONLY from `QueryStatement.relations` — exactly the key
  *     `hubSanitizeEagerLoads` deletes.
- *   - A dot-path `order`/`where` field (e.g. `application.name`) triggers
- *     `hasRelationOrderColumn` and falls back to the CORE BUILDER path
- *     (`engine: 'core', reason: 'order-by-relation'`), which `leftJoin`s the
- *     related table SOLELY to resolve the ORDER BY/WHERE column. The join is
- *     a SQL-level dependency for sorting/filtering; it never shapes the
- *     response.
+ *   - A dot-path `order`/`where` field (e.g. `application.name`) is classified
+ *     as a to-one order plan (`orderPlans[0].kind === 'to-one'`), which the
+ *     core select builder compiles as a `leftJoin` of the related table
+ *     SOLELY to resolve the ORDER BY/WHERE column. The join is a SQL-level
+ *     dependency for sorting/filtering; it never shapes the response.
  *
  * CORRECTION (Judgment Day round 2). This header used to claim the core
- * fallback's SELECT list is "always `getColumns(baseTable)` … never the
+ * select builder's SELECT list is "always `getColumns(baseTable)` … never the
  * joined table's". Measured, that is false when the statement carries an
- * `aggregation` block: `buildCoreFallbackSelect` then calls
+ * `aggregation` block: `buildSelect` then calls
  * `buildAggregationSelection`, which does
  * `selection[groupField] = this.resolveColumn(baseTable, relationJoins, groupField)`
  * — a dot-path `groupBy` entry resolves to the JOINED table's column and
@@ -71,7 +70,7 @@ import { getTableColumns } from 'drizzle-orm';
 
 /**
  * Minimal chainable recorder standing in for the Drizzle core builder — the
- * only way to observe the SELECT list `buildCoreFallbackSelect` composes
+ * only way to observe the SELECT list `buildSelect` composes
  * without a live database. Mirrors `core-back`'s own
  * `drizzle.criteria.spec.ts::createMockCoreBuilder`.
  */
@@ -130,9 +129,8 @@ describe('MEASUREMENT — BR-HUB-APP-003 vs application.name sortable/filterable
 
     const translation = new DrizzleCriteria().implements(statement);
 
-    // the sort still resolves (falls back to the join-only core builder)...
-    expect(translation.engine).toBe('core');
-    expect((translation as { reason?: string }).reason).toBe('order-by-relation');
+    // the sort still resolves (a to-one plan the core builder joins)...
+    expect(translation.orderPlans?.map((plan) => plan.kind)).toEqual(['to-one']);
     // ...but relation SHAPING was never requested — `with` only ever comes
     // from `queryStatement.relations`, which this statement never declared.
     expect(translation.with).toBeUndefined();
@@ -152,18 +150,17 @@ describe('MEASUREMENT — BR-HUB-APP-003 vs application.name sortable/filterable
 
     // `where`/`order` referencing the cross-BC column survive and translate.
     expect(translation.where).toBeDefined();
-    expect(translation.engine).toBe('core');
-    expect((translation as { reason?: string }).reason).toBe('order-by-relation');
+    expect(translation.orderPlans?.map((plan) => plan.kind)).toEqual(['to-one']);
     // relation shaping is gone: sanitisation removed the ONLY key that could
     // have produced it. No `OAuthApplication` row is ever hydrated by this
     // translation, however the resulting query is filtered or ordered.
     expect(translation.with).toBeUndefined();
   });
 
-  it('the core fallback SELECTs only the base table\'s own columns — the joined OAuthApplication columns never enter the projection', () => {
+  it("the core select builder SELECTs only the base table's own columns — the joined OAuthApplication columns never enter the projection", () => {
     // The assertion this suite was missing. Without it, deleting
-    // `getColumns(baseTable)` from `buildCoreFallbackSelect` left every test
-    // above green: they only ever inspected `with`, `engine`, `reason` and
+    // `getColumns(baseTable)` from `buildSelect` left every test
+    // above green: they only ever inspected `with`, `orderPlans` and
     // `where`, never the projection the join could have widened.
     const statement: QueryStatement = {
       order: [{ dir: 'asc', field: 'application.name' }],
@@ -171,7 +168,7 @@ describe('MEASUREMENT — BR-HUB-APP-003 vs application.name sortable/filterable
     const translation = new DrizzleCriteria().implements(statement);
 
     const { builder, calls } = createMockCoreBuilder();
-    new DrizzleCriteria().buildCoreFallbackSelect(
+    new DrizzleCriteria().buildSelect(
       builder as never,
       hubAppTable as never,
       APPLICATION_JOIN as never,
@@ -193,7 +190,7 @@ describe('MEASUREMENT — BR-HUB-APP-003 vs application.name sortable/filterable
   });
 
   it('WITH an aggregation block the projection DOES carry a joined column — the narrow, measured limit of the statement above', () => {
-    // `buildCoreFallbackSelect` swaps `getColumns(baseTable)` for
+    // `buildSelect` swaps `getColumns(baseTable)` for
     // `buildAggregationSelection`, whose `groupBy` entries resolve through
     // `relationJoins`. `hubSanitizeEagerLoads` never strips `aggregation`, so
     // this reaches the criteria layer intact. What stops it being a hole for
@@ -212,7 +209,7 @@ describe('MEASUREMENT — BR-HUB-APP-003 vs application.name sortable/filterable
     const translation = new DrizzleCriteria().implements(sanitized);
 
     const { builder, calls } = createMockCoreBuilder();
-    new DrizzleCriteria().buildCoreFallbackSelect(
+    new DrizzleCriteria().buildSelect(
       builder as never,
       hubAppTable as never,
       APPLICATION_JOIN as never,

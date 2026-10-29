@@ -1,7 +1,15 @@
 import { InternalServerErrorException } from '@nestjs/common';
 import { defineRelations } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { numeric, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  numeric,
+  PgDialect,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
 import type { Mock } from 'vitest';
 import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
@@ -30,6 +38,10 @@ class TestBaseRepository extends DrizzleRepositoryBase {
     return this.executeCount(queryStatement);
   }
 
+  async aggregate(fn: 'max' | 'min' | 'sum', column: string): Promise<number> {
+    return this.executeAggregate(fn, column);
+  }
+
   exposeResolveRelationJoins(queryStatement: QueryStatement): Record<string, unknown> {
     const translation = this.translateStatement(queryStatement) as never;
     return this.resolveRelationJoins(translation);
@@ -40,8 +52,7 @@ class TestBaseRepository extends DrizzleRepositoryBase {
   }
 }
 
-function createThenableBuilder(result: unknown) {
-  const calls: Record<string, unknown[][]> = {};
+function createThenableBuilder(result: unknown, calls: Record<string, unknown[][]> = {}) {
   const record = (name: string, args: unknown[]) => {
     (calls[name] ??= []).push(args);
     return builder;
@@ -64,8 +75,9 @@ function createThenableBuilder(result: unknown) {
 function createRepo({
   table,
   queryKey,
-  rows = [] as unknown[],
-  row = null as unknown,
+  rows = undefined as unknown[] | undefined,
+  row = undefined as unknown,
+  readRows = undefined as unknown[] | undefined,
   countResult = 0,
   builderResult = [] as unknown,
 }: {
@@ -73,19 +85,26 @@ function createRepo({
   queryKey: string;
   rows?: unknown[];
   row?: unknown;
+  readRows?: unknown[];
   countResult?: number;
   builderResult?: unknown;
 }) {
   const { builder, calls: builderCalls } = createThenableBuilder(builderResult);
+  // Step 1 of a read (`select` -> core builder) resolves `readRows`; writes (`insert`/`update`/
+  // `delete`) resolve `builderResult`. Both record on the same `builderCalls`. Without `readRows`, a
+  // read resolves the rows a test names through `row`/`rows`, else `builderResult` (aggregation).
+  const readResult =
+    readRows ?? (rows?.length ? rows : row ? [row] : row === null || rows ? [] : builderResult);
+  const { builder: readBuilder } = createThenableBuilder(readResult, builderCalls);
   const db = {
     query: {
       [queryKey]: {
-        findMany: vi.fn().mockResolvedValue(rows),
-        findFirst: vi.fn().mockResolvedValue(row),
+        findMany: vi.fn().mockResolvedValue(rows ?? []),
+        findFirst: vi.fn().mockResolvedValue(row ?? null),
       },
     },
     $count: vi.fn().mockResolvedValue(countResult),
-    select: builder.select,
+    select: readBuilder.select,
     insert: vi.fn().mockReturnValue(builder),
     update: vi.fn().mockReturnValue(builder),
     delete: vi.fn().mockReturnValue(builder),
@@ -329,7 +348,7 @@ describe('DrizzleRepositoryBase', () => {
       Object.assign(db, { _: { relations: processedRelations } });
 
       // order-by-relation on "needed" (single-column) routes to the
-      // core-builder fallback — "unused" (composite FK) is never mentioned.
+      // core select builder — "unused" (composite FK) is never mentioned.
       expect(() =>
         repo.exposeResolveRelationJoins({ order: [{ field: 'needed.name', dir: 'asc' }] }),
       ).not.toThrow();
@@ -484,6 +503,33 @@ describe('DrizzleRepositoryBase', () => {
     });
   });
 
+  describe('max / min / sum over an empty set', () => {
+    const orders = pgTable('orders_empty', {
+      id: uuid('id').primaryKey(),
+      amount: numeric('amount'),
+    });
+
+    it.each(['max', 'min', 'sum'] as const)('%s keeps the null of an empty set', async (fn) => {
+      const { repo } = createRepo({
+        table: orders,
+        queryKey: 'orders_empty',
+        builderResult: [{ value: null }],
+      });
+
+      await expect(repo.aggregate(fn, 'amount')).resolves.toBeNull();
+    });
+
+    it('coerces the driver string of a non-empty set to a number', async () => {
+      const { repo } = createRepo({
+        table: orders,
+        queryKey: 'orders_empty',
+        builderResult: [{ value: '42.5' }],
+      });
+
+      await expect(repo.aggregate('max', 'amount')).resolves.toBe(42.5);
+    });
+  });
+
   // ────────────────────────────────────────────────────────────────
   // `resolvePrimaryKeyFields` — lifted coverage (composite + single-column),
   // exercised indirectly via `attachRelations` in the catalyst spec today.
@@ -549,6 +595,174 @@ describe('DrizzleRepositoryBase', () => {
       const [table, whereSql] = (db.$count as Mock).mock.calls[0];
       expect(table).toBe(accountTable);
       expect(whereSql).toBeDefined();
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────
+  // Two-step reads: step 1 selects the parent rows with the core builder, step 2 (RQB, only when
+  // relations are requested) shapes those rows. Step 2 keys the page with a bounded number of bind
+  // parameters, proven by compiling its filter with the real PgDialect.
+  // ────────────────────────────────────────────────────────────────
+  describe('two-step reads', () => {
+    const parentTable = pgTable('two_step_parent', {
+      id: uuid('id').primaryKey(),
+      name: text('name'),
+    });
+    const UUID_B = '22222222-2222-4222-8222-222222222222';
+    const dialect = new PgDialect();
+
+    /** Compiles the `RAW` filter step 2 handed to RQB, exactly as RQB would render it. */
+    function compileStepTwoFilter(
+      findMany: Mock,
+      table: unknown,
+    ): { sql: string; params: unknown[] } {
+      const [config] = findMany.mock.calls[0];
+      expect(Object.keys(config.where)).toEqual(['RAW']);
+      return dialect.sqlToQuery(config.where.RAW(table, {}) as never);
+    }
+
+    it('selects the page with the core builder, then loads relations for the page keys only, keeping the page order', async () => {
+      const { repo, db, builderCalls } = createRepo({
+        table: parentTable,
+        queryKey: 'twoStepParent',
+        // Step 1 returns B before A: the page order the caller asked for.
+        readRows: [
+          { id: UUID_B, name: 'b' },
+          { id: UUID_A, name: 'a' },
+        ],
+        // RQB gives no order guarantee for step 2.
+        rows: [
+          { id: UUID_A, name: 'a', role: { id: 'role-a' } },
+          { id: UUID_B, name: 'b', role: { id: 'role-b' } },
+        ],
+      });
+
+      const result = await repo.get({
+        relations: { role: true },
+        order: [{ field: 'name', dir: 'desc' }],
+        limit: 2,
+        offset: 0,
+      });
+
+      expect(builderCalls.limit).toEqual([[2]]);
+      expect(builderCalls.offset).toEqual([[0]]);
+      expect(db.query.twoStepParent.findMany).toHaveBeenCalledTimes(1);
+      expect(db.query.twoStepParent.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ with: { role: true } }),
+      );
+      const { params } = compileStepTwoFilter(db.query.twoStepParent.findMany as Mock, parentTable);
+      expect(params).toEqual([[UUID_B, UUID_A]]);
+      expect(result).toEqual([
+        { id: UUID_B, name: 'b', role: { id: 'role-b' } },
+        { id: UUID_A, name: 'a', role: { id: 'role-a' } },
+      ]);
+    });
+
+    it('sends one statement and never touches db.query when no relation is requested', async () => {
+      const { repo, db } = createRepo({
+        table: parentTable,
+        queryKey: 'twoStepParent',
+        readRows: [{ id: UUID_A, name: 'a' }],
+      });
+      const selectSpy = vi.spyOn(db, 'select');
+
+      const result = await repo.get({ limit: 1 });
+
+      expect(result).toEqual([{ id: UUID_A, name: 'a' }]);
+      expect(selectSpy).toHaveBeenCalledTimes(1);
+      expect(db.query.twoStepParent.findMany).not.toHaveBeenCalled();
+      expect(db.query.twoStepParent.findFirst).not.toHaveBeenCalled();
+    });
+
+    it('skips step 2 when step 1 returns no row', async () => {
+      const { repo, db } = createRepo({
+        table: parentTable,
+        queryKey: 'twoStepParent',
+        readRows: [],
+      });
+
+      await expect(repo.get({ relations: { role: true } })).resolves.toEqual([]);
+      expect(db.query.twoStepParent.findMany).not.toHaveBeenCalled();
+    });
+
+    it('executeFindFirst selects with limit 1, loads relations, and never calls findFirst', async () => {
+      const { repo, db, builderCalls } = createRepo({
+        table: parentTable,
+        queryKey: 'twoStepParent',
+        readRows: [{ id: UUID_A, name: 'a' }],
+        rows: [{ id: UUID_A, name: 'a', role: { id: 'role-a' } }],
+      });
+
+      const result = await repo.getFirst({ relations: { role: true } });
+
+      expect(builderCalls.limit).toEqual([[1]]);
+      expect(db.query.twoStepParent.findFirst).not.toHaveBeenCalled();
+      expect(db.query.twoStepParent.findMany).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({ id: UUID_A, name: 'a', role: { id: 'role-a' } });
+    });
+
+    it('executeFindFirst returns null when step 1 returns no row', async () => {
+      const { repo, db } = createRepo({
+        table: parentTable,
+        queryKey: 'twoStepParent',
+        readRows: [],
+      });
+
+      await expect(repo.getFirst({ relations: { role: true } })).resolves.toBeNull();
+      expect(db.query.twoStepParent.findFirst).not.toHaveBeenCalled();
+    });
+
+    it('binds 70 000 single-column keys as ONE array parameter (= any($1))', async () => {
+      const ids = Array.from({ length: 70_000 }, (_, index) => `id-${index}`);
+      const { repo, db } = createRepo({
+        table: parentTable,
+        queryKey: 'twoStepParent',
+        readRows: ids.map((id) => ({ id })),
+        rows: [],
+      });
+
+      await repo.get({ relations: { role: true } });
+
+      const compiled = compileStepTwoFilter(db.query.twoStepParent.findMany as Mock, parentTable);
+      expect(compiled.sql).toBe('"two_step_parent"."id" = any($1)');
+      expect(compiled.params).toHaveLength(1);
+      expect(compiled.params[0]).toHaveLength(70_000);
+    });
+
+    it('binds a two-column composite key as two typed array parameters (unnest)', async () => {
+      const pivot = pgTable(
+        'two_step_pivot',
+        { partA: uuid('part_a'), partB: text('part_b') },
+        (table) => [primaryKey({ columns: [table.partA, table.partB] })],
+      );
+      const { repo, db } = createRepo({
+        table: pivot,
+        queryKey: 'twoStepPivot',
+        readRows: [
+          { partA: UUID_A, partB: 'x' },
+          { partA: UUID_B, partB: 'y' },
+        ],
+        rows: [
+          { partA: UUID_B, partB: 'y', link: { id: 2 } },
+          { partA: UUID_A, partB: 'x', link: { id: 1 } },
+        ],
+      });
+
+      const result = await repo.get({ relations: { link: true } });
+
+      const compiled = compileStepTwoFilter(db.query.twoStepPivot.findMany as Mock, pivot);
+      expect(compiled.sql).toBe(
+        '("two_step_pivot"."part_a", "two_step_pivot"."part_b") in ' +
+          '(select * from unnest($1::uuid[], $2::text[]))',
+      );
+      expect(compiled.params).toEqual([
+        [UUID_A, UUID_B],
+        ['x', 'y'],
+      ]);
+      expect(result).toEqual([
+        { partA: UUID_A, partB: 'x', link: { id: 1 } },
+        { partA: UUID_B, partB: 'y', link: { id: 2 } },
+      ]);
     });
   });
 });

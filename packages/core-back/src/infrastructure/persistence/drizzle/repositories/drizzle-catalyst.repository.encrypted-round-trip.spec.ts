@@ -1,8 +1,8 @@
+import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { Crypt } from '../../../../domain/shared/crypt.js';
 import { ApplySchema } from '../../../../modules/type-handlers/decorators/apply-schema.decorator.js';
 import { FieldSchema } from '../../../../modules/type-handlers/shared/type-handler.types.js';
@@ -41,8 +41,7 @@ interface SecretModel {
 
 class TestRepository extends DrizzleCatalystRepository<SecretModel> {}
 
-function createThenableBuilder(result: unknown) {
-  const calls: Record<string, unknown[][]> = {};
+function createThenableBuilder(result: unknown, calls: Record<string, unknown[][]> = {}) {
   const record = (name: string, args: unknown[]) => {
     (calls[name] ??= []).push(args);
     return builder;
@@ -66,17 +65,12 @@ function createThenableBuilder(result: unknown) {
   return { builder, calls };
 }
 
-function createRepo({
-  row = null as unknown,
-  builderResult = [] as unknown,
-} = {}) {
+function createRepo({ row = null as unknown, builderResult = [] as unknown } = {}) {
   const { builder, calls: builderCalls } = createThenableBuilder(builderResult);
+  // The pre-read is a core select; `row` is what it finds, `builderResult` what a write returns.
+  const { builder: readBuilder } = createThenableBuilder(row ? [row] : [], builderCalls);
   const db = {
-    query: {
-      secrets: {
-        findFirst: vi.fn().mockResolvedValue(row),
-      },
-    },
+    select: readBuilder.select,
     insert: vi.fn().mockReturnValue(builder),
     update: vi.fn().mockReturnValue(builder),
   };
@@ -232,7 +226,10 @@ describe('DrizzleCatalystRepository — encrypted field round trip', () => {
       row: { id: RECORD_ID, name: 'Ana', mailboxPassword: originalCiphertext },
       builderResult: [{ id: RECORD_ID }],
     });
-    await new UpdateHandler(updateRepoInstance).main({ id: RECORD_ID, mailboxPassword: newPlaintext });
+    await new UpdateHandler(updateRepoInstance).main({
+      id: RECORD_ID,
+      mailboxPassword: newPlaintext,
+    });
 
     const [updateSet] = updateCalls.set[0] as [Record<string, unknown>];
     const persistedCiphertext = updateSet.mailboxPassword as string;
