@@ -1,0 +1,48 @@
+# Manual scripts
+
+Build tools of the user manual (`cliter/<bc>/manual/`, `docs/manual/`). Authoring rules live in the
+skill `.claude/skills/catalyst-user-manual/SKILL.md`.
+
+| Script | Command | Does |
+| --- | --- | --- |
+| `dossier.ts` | `pnpm manual:dossier <bc> [<vA>..<vB>]` | Lists the evidence of a bounded context, grouped by module |
+| `record.ts` | `pnpm manual:record <bc> [<lang>]` | Records the videos declared by the steps files |
+| `compile.ts` | `pnpm manual:compile` | Compiles chapters to the JSON the backend serves and publishes the videos |
+
+Tests: `pnpm test:manual`.
+
+## Recording cycle
+
+A chapter marks a video with `<!-- video: <slug> -->`. Its steps live in
+`cliter/<bc>/manual/<lang>/videos/<slug>.yaml` (format in the skill). `pnpm manual:record`:
+
+1. Builds the backend (`nest build`, without the compile hook) and the frontend once. The frontend is
+   built for backend port 9480 and served on 9481: both ports are fixed, so nothing else may use them.
+2. For each steps file:
+   1. Creates an empty database `aurora_manual_<slug>_<pid>` with the connection of `backend/.env`.
+   2. Starts the built backend on 9480 against it (migrations and seeders at boot, bootstrap
+      administrator `admin@aurora.dev`), with Redis database 15 (`REDIS_DB`) for its queues.
+   3. Signs in and runs `setup` in a context without video.
+   4. Opens `route` in a context with video and the same session, and runs `steps`.
+   5. Converts the recording to MP4 (H.264) at `cliter/<bc>/manual/media/<slug>.mp4`.
+   6. Stops the backend and drops the database.
+
+It never uses the shared database, and its queues live in their own Redis database. A failed step stops the run and names
+the video and the step.
+
+`pnpm manual:compile` then replaces each marker with
+`<video src="/manual/<bc>/<slug>.mp4" autoplay muted loop playsinline>` and copies the MP4 to
+`frontend/public/manual/<bc>/` (git-ignored). It fails on a marker without its MP4 and on a steps file
+without its marker, so record before compiling. The MP4 files are versioned in git.
+
+## Requirements
+
+- `npx playwright install chromium`, once per machine.
+- `ffmpeg` and `psql` on the `PATH`.
+- `backend/.env` with the `DATABASE_*` connection of a role that can `CREATE DATABASE`.
+- Ports 9480 and 9481 free.
+- No `pnpm dev` running in the same checkout: the recorder rebuilds `backend/dist`, which that
+  backend runs from.
+
+A fresh install seeds default configuration rows (for example key-values); they may appear in a
+recording. Everything the steps type is invented demonstration data.

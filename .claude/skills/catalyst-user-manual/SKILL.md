@@ -121,15 +121,66 @@ La cuenta aparece en la lista y recibe un correo para elegir su contraseña.
   H2 only when the task really changes: links and search results point to it.
 - Steps are numbered, one action each, with the screen label in bold. Close with the visible result.
 - A table is welcome when the user chooses between options (types, states); keep steps as a list.
-- Mark where a process example fits with `<!-- video: <slug> -->`, only on tasks of several steps
-  where seeing the screen move helps. Recorded examples are embedded as
-  `<video src="..." autoplay muted loop playsinline></video>` — no player controls.
+- Mark where a process example fits with `<!-- video: <slug> -->` on its own line, after the steps
+  and the visible result, only on tasks of several steps where seeing the screen move helps (see
+  "Recorded examples"). The compile replaces the marker with a silent looping video, no player
+  controls.
 - Leave out controls that do nothing on this screen (a selection checkbox with no bulk action).
 - Write in the language of the folder (`es/` in Spanish, `en/` in English), with the terms the
   screen uses in that language.
 
 General chapters (getting started, concepts) live in `docs/manual/<lang>/`, carry no frontmatter,
 and are listed first in file-name order (`01-primeros-pasos.md`).
+
+## Recorded examples
+
+A video is recorded by a script from a steps file, never by hand. The chapter holds the marker, the
+steps file holds what the recording does, and `pnpm manual:record` turns it into
+`cliter/<bc>/manual/media/<slug>.mp4` (versioned in git).
+
+One steps file per video and language: `cliter/<bc>/manual/<lang>/videos/<slug>.yaml`. The slug is
+lowercase letters, digits and hyphens, and matches the marker `<!-- video: <slug> -->` of a chapter in
+the same bounded context and language.
+
+```yaml
+route: /tools/key-value        # where the recording starts, session already open
+setup:                         # optional: runs before recording, never shown
+  - click: { role: link, name: Nueva Clave-valor }
+steps:                         # required: recorded
+  - click: { role: link, name: Nueva Clave-valor }
+  - fill: { label: Clave, value: demo.mensaje.bienvenida }
+  - select: { label: Tipo, option: Texto }
+  - click: { role: button, name: Crear }
+  - fill: { role: textbox, name: Filtrar por todas las columnas..., value: demo.mensaje }
+  - expect: { role: cell, name: demo.mensaje.bienvenida }
+```
+
+| Step | Does | Extra property |
+| --- | --- | --- |
+| `click` | Clicks the control | none |
+| `fill` | Types into the field | `value` |
+| `select` | Picks an option of a select | `option` |
+| `expect` | Waits until the control is visible; use it to end on the visible result | none |
+
+- A step has exactly one kind. The target is `role` plus `name`, or `label`; nothing else.
+- Use the words of the chapter and the screen, in the language of the folder. Matching is exact; a
+  trailing required marker (`*`) in a label is tolerated.
+- Quote any value YAML would read as a number or a boolean: `value` and `option` must be strings.
+- Pick the role by what the control is: a button that navigates is often `role: link` («Nueva
+  Clave-valor»); a field with no label, only a placeholder, is `role: textbox` with the placeholder
+  as `name`.
+- `setup` holds what the viewer does not need to see (a record the task edits or deletes). The
+  recording starts from the default configuration of a fresh install, plus `setup`; those seeded rows
+  may appear on screen.
+- Demonstration data only: invent every value the steps type (`demo.mensaje.bienvenida`, «Hola desde
+  la demostración»). Never a real name, host, address, secret or customer.
+- A failed step stops the run and names the video and the step: fix the steps file, or the chapter
+  and the steps together if a label changed.
+
+Recording needs `npx playwright install chromium` once, `ffmpeg` and `psql` on the machine, and a
+`backend/.env` with the database connection. Stop `pnpm dev` in the same checkout first: the
+recorder rebuilds `backend/dist`, which that backend runs from. The cycle is in
+`scripts/manual/README.md`.
 
 ## Release log format
 
@@ -191,8 +242,9 @@ targets; their evidence still informs the chapters of the real modules.
 ```bash
 pnpm manual:dossier tools               # first release: all sources of the bounded context
 pnpm manual:dossier tools v1.0.0..v1.1.0 # later release: only what changed
-pnpm manual:compile                     # validate: routes, structure, sanitizing
-pnpm test:manual                        # tests of the compile and dossier scripts
+pnpm manual:record tools es             # record the videos of a bounded context, before the compile
+pnpm manual:compile                     # validate: routes, structure, sanitizing, markers and MP4 files
+pnpm test:manual                        # tests of the compile, dossier and record scripts
 ```
 
 ## Resources
@@ -201,4 +253,5 @@ pnpm test:manual                        # tests of the compile and dossier scrip
   is a user-level skill, not part of the repository).
 - Design and specs: `openspec/changes/add-in-app-user-manual/` (while active) or `openspec/specs/`
   (`user-manual-authoring`, `in-app-user-manual`).
-- Scripts: `scripts/manual/dossier.ts`, `scripts/manual/compile.ts`.
+- Scripts: `scripts/manual/dossier.ts`, `scripts/manual/compile.ts`, `scripts/manual/record.ts`
+  (recording cycle in `scripts/manual/README.md`).
