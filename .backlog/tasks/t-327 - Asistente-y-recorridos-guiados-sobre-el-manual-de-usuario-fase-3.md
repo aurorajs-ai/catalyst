@@ -1,10 +1,10 @@
 ---
 id: T-327
 title: Recorridos guiados sobre el manual de usuario (fase 3a)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-28T21:50:00Z'
-updated_date: '2026-10-29T12:54:00Z'
+updated_date: '2026-10-29T21:17:00Z'
 labels:
   - tier:complex
   - lane:frontier

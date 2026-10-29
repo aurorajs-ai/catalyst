@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-29T16:49:00Z'
+updated_date: '2026-10-29T21:18:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,7 +36,6 @@ LISTAS — sin dependencias abiertas
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-320 [In Progress] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
   T-327 [To Do] - Recorridos guiados sobre el manual de usuario (fase 3a)
-  T-339 [In Progress] - Acción de ayuda global que abre el panel del manual desde cualquier pantalla
 EN ESPERA
-  T-338 [To Do] - Asistente sobre el manual de usuario (fase 3b)  espera a: T-327, T-339
+  T-338 [To Do] - Asistente sobre el manual de usuario (fase 3b)  espera a: T-327
 <!-- SECTION:DESCRIPTION:END -->
