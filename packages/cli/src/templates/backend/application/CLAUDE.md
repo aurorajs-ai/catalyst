@@ -10,7 +10,9 @@
 - Test runner: Vitest (`pnpm --filter aurora-back test`, config in `vitest.config.ts` /
   `vitest.config.e2e.ts`). See `.claude/skills/catalyst-backend-testing/SKILL.md`.
 - Linter: oxlint (`pnpm back:lint`, config in `.oxlintrc.json`), carrying the cross-BC boundary
-  rules (HR-BRIDGES-002) via `eslint-plugin-boundaries` loaded as an oxlint `jsPlugin`. Prettier
+  rules (HR-BRIDGES-002) via `eslint-plugin-boundaries` loaded as an oxlint `jsPlugin`, and two
+  complexity warnings (`eslint/complexity`, `sonarjs/cognitive-complexity` via
+  `eslint-plugin-sonarjs`) that `judgment-day` feeds to its judges for the functions a diff touches. Prettier
   formats separately (`pnpm --filter aurora-back format`) and does not run through the linter.
 - Import convention: every relative or aliased specifier is explicit — a file target ends in
   `.js`, a barrel directory target (one carrying an `index.ts`) ends in `/index.js`. A bare
