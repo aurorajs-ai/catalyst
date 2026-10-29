@@ -1,10 +1,11 @@
 import { Component, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideSearch } from '@ng-icons/lucide';
+import { lucideSearch, lucideX } from '@ng-icons/lucide';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
-import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { ManualChapterContent, type ManualChapterLink } from './manual-chapter-content.component';
 import { injectManualChapter } from './manual-chapter.resource';
@@ -23,11 +24,11 @@ import { ManualSearchService } from './manual-search.service';
     TranslocoDirective,
     NgIcon,
     HlmEmptyImports,
-    HlmInputGroupImports,
+    HlmInputImports,
     HlmSheetImports,
     ManualChapterContent,
   ],
-  providers: [provideTranslocoScope('manual'), provideIcons({ lucideSearch })],
+  providers: [provideTranslocoScope('manual'), provideIcons({ lucideSearch, lucideX })],
   template: `
     <hlm-sheet
       [state]="help.chapterId() ? 'open' : 'closed'"
@@ -49,26 +50,33 @@ import { ManualSearchService } from './manual-search.service';
             class="px-4"
             (submit)="submit($event)"
           >
-            <hlm-input-group>
+            <!-- Same look as the list search (au-table-search), which searches as you type instead. -->
+            <div class="relative w-full">
+              <ng-icon
+                name="lucideSearch"
+                class="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 text-sm"
+              />
               <input
+                #searchInput
                 data-testid="manual-search-input"
                 type="search"
+                class="w-full pr-9 pl-9"
                 [attr.aria-label]="t('manual.search.Label')"
                 [formControl]="query"
                 [placeholder]="t('manual.search.Placeholder')"
-                hlmInputGroupInput
+                hlmInput
               />
-              <hlm-input-group-addon align="inline-end">
+              @if (queryValue()) {
                 <button
-                  type="submit"
-                  [attr.aria-label]="t('manual.search.Submit')"
-                  hlmInputGroupButton
-                  size="icon-xs"
+                  type="button"
+                  class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 absolute top-1/2 right-3 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-xs transition-colors"
+                  [attr.aria-label]="t('ClearSearch')"
+                  (click)="clear(searchInput)"
                 >
-                  <ng-icon name="lucideSearch" />
+                  <ng-icon name="lucideX" />
                 </button>
-              </hlm-input-group-addon>
-            </hlm-input-group>
+              }
+            </div>
           </form>
           <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
             @if (search.searching()) {
@@ -121,6 +129,7 @@ export class ManualHelpPanel {
   protected readonly search = inject(ManualSearchService);
   protected readonly chapter = injectManualChapter(this.help.chapterId);
   protected readonly query = new FormControl('', { nonNullable: true });
+  protected readonly queryValue = toSignal(this.query.valueChanges, { initialValue: '' });
 
   constructor() {
     // Closing the panel by any path ends the search; one left without a click is reported.
@@ -129,6 +138,11 @@ export class ManualHelpPanel {
       this.query.reset();
       this.search.reset();
     });
+  }
+
+  protected clear(input: HTMLInputElement): void {
+    this.query.setValue('');
+    input.focus();
   }
 
   protected submit(event: Event): void {
