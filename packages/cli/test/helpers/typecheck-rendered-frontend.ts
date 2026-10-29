@@ -309,7 +309,7 @@ declare module '@angular/forms/signals' {
 /** Static ambient for `@jsverse/transloco` — cosmetic directive/scope helpers. */
 const TRANSLOCO_AMBIENT = `
 declare module '@jsverse/transloco' {
-  export declare function provideTranslocoScope(scope: string): unknown;
+  export declare function provideTranslocoScope(...scopes: string[]): unknown;
   export declare class TranslocoDirective {}
   export declare class TranslocoService {
     translate(key: string, params?: Record<string, unknown>): string;
@@ -395,6 +395,10 @@ declare module '@ng-icons/core' {
 }
 declare module '@ng-icons/lucide' {
   export declare const lucideLanguages: unknown;
+  export declare const lucideCircleHelp: unknown;
+}
+declare module '@spartan-ng/helm/tooltip' {
+  export declare const HlmTooltipImports: unknown[];
 }
 declare module '@spartan-ng/helm/button' {
   export declare const HlmButtonImports: unknown[];
@@ -482,6 +486,13 @@ declare module '@aurora' {
     error: () => Error | null;
   };
   export declare function useBreadcrumbs(items: unknown[]): unknown;
+
+  export declare class ManualService {
+    chapterForRoute(route: string): string | null;
+  }
+  export declare class ManualHelpService {
+    openHelp(chapterId: string): void;
+  }
 
   export declare function buildSortOrder(order: unknown[]): unknown;
   export declare const DEFAULT_PAGE_SIZE: number;

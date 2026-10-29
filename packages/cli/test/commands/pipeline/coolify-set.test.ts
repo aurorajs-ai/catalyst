@@ -69,6 +69,15 @@ describe('github/coolify pipeline set', () => {
         expect(ignore.split('\n')).to.include(pattern);
       }
     });
+
+    it('keeps docs/manual in the image: the manual compiler reads the general chapters from it', () => {
+      const lines = read('backend/Dockerfile.dockerignore').split('\n');
+
+      expect(lines).to.include('docs/*');
+      expect(lines).to.include('!docs/manual');
+      expect(lines.indexOf('!docs/manual')).to.be.greaterThan(lines.indexOf('docs/*'));
+      expect(lines).not.to.include('docs');
+    });
   });
 
   describe('frontend Dockerfile', () => {

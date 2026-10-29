@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ManualHelpPanel } from '@aurora/modules/manual';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 
@@ -8,7 +9,14 @@ import { SiteHeader } from './site-header';
 
 @Component({
   selector: 'admin-layout',
-  imports: [RouterOutlet, HlmSidebarImports, HlmToasterImports, AppSidebar, SiteHeader],
+  imports: [
+    RouterOutlet,
+    HlmSidebarImports,
+    HlmToasterImports,
+    ManualHelpPanel,
+    AppSidebar,
+    SiteHeader,
+  ],
   template: `
     <app-sidebar>
       <main
@@ -21,6 +29,7 @@ import { SiteHeader } from './site-header';
         </div>
       </main>
     </app-sidebar>
+    <au-manual-help-panel />
     <hlm-toaster />
   `,
 })

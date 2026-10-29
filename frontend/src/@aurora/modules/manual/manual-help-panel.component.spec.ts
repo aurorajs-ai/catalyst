@@ -1,0 +1,157 @@
+import '@angular/compiler';
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { CurrentAccountService } from '@aurora/modules/authentication';
+import { provideTransloco, type TranslocoLoader } from '@jsverse/transloco';
+import { Apollo } from 'apollo-angular';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
+import { ManualHelpPanel } from './manual-help-panel.component';
+import { ManualHelpService } from './manual-help.service';
+
+const CHAPTERS: Record<string, unknown> = {
+  'iam.users': {
+    id: 'iam.users',
+    title: 'Users',
+    sections: [
+      {
+        id: 'iam.users--create',
+        title: 'Create a user',
+        html: '<p>Press the button</p><p><a href="/manual/iam.roles">roles</a></p>',
+      },
+    ],
+  },
+  'iam.roles': {
+    id: 'iam.roles',
+    title: 'Roles',
+    sections: [{ id: 'iam.roles--list', title: 'List', html: '<p>Roles list</p>' }],
+  },
+};
+
+class EmptyLoader implements TranslocoLoader {
+  getTranslation() {
+    return of({});
+  }
+}
+
+@Component({
+  imports: [ManualHelpPanel],
+  template: `
+    <au-manual-help-panel />
+  `,
+})
+class ScreenHost {}
+
+@Component({ template: '' })
+class Blank {}
+
+async function setup() {
+  const query = vi.fn((options: { variables: { id?: string } }) => {
+    const chapter = CHAPTERS[options.variables.id ?? ''];
+    return chapter
+      ? of({ data: { manualChapter: chapter } })
+      : of({ data: undefined, error: new Error('not found') });
+  });
+
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: Apollo, useValue: { query } },
+      { provide: CurrentAccountService, useValue: { accountId: signal('account-1') } },
+      provideTransloco({
+        config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
+        loader: EmptyLoader,
+      }),
+      provideRouter([{ path: 'iam/users', component: Blank }]),
+    ],
+  });
+
+  const router = TestBed.inject(Router);
+  await router.navigateByUrl('/iam/users');
+  const fixture = TestBed.createComponent(ScreenHost);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  return { fixture, router, help: TestBed.inject(ManualHelpService), query };
+}
+
+async function settle(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  await fixture.whenStable();
+}
+
+const overlay = () => document.body.querySelector('.cdk-overlay-container') as HTMLElement;
+
+describe('ManualHelpPanel', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.body.querySelectorAll('.cdk-overlay-container').forEach((node) => node.remove());
+  });
+
+  it('renders nothing until a chapter is requested', async () => {
+    const { query } = await setup();
+
+    expect(overlay()?.querySelector('[data-testid="manual-help-panel"]') ?? null).toBeNull();
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('opens with the chapter of the given id, in a side panel', async () => {
+    const { fixture, help, query } = await setup();
+
+    help.openHelp('iam.users');
+    await settle(fixture);
+
+    const panel = overlay().querySelector('[data-testid="manual-help-panel"]');
+    expect(panel).not.toBeNull();
+    expect(panel?.textContent).toContain('Users');
+    expect(panel?.querySelector('#iam\\.users--create p')?.textContent).toBe('Press the button');
+    expect(query.mock.calls[0][0].variables.id).toBe('iam.users');
+  });
+
+  it('does not leave the current screen', async () => {
+    const { fixture, router, help } = await setup();
+
+    help.openHelp('iam.users');
+    await settle(fixture);
+
+    expect(router.url).toBe('/iam/users');
+  });
+
+  it('opens the chapter of an internal link in the same panel, never leaving the screen', async () => {
+    const { fixture, router, help } = await setup();
+    help.openHelp('iam.users');
+    await settle(fixture);
+
+    overlay().querySelector<HTMLAnchorElement>('[data-testid="manual-help-panel"] a')!.click();
+    await settle(fixture);
+
+    const panel = overlay().querySelector('[data-testid="manual-help-panel"]');
+    expect(help.chapterId()).toBe('iam.roles');
+    expect(panel?.textContent).toContain('Roles list');
+    expect(router.url).toBe('/iam/users');
+  });
+
+  it('shows the not-found state and no content for a chapter the backend refuses', async () => {
+    const { fixture, help } = await setup();
+
+    help.openHelp('hr.payroll');
+    await settle(fixture);
+
+    const panel = overlay().querySelector('[data-testid="manual-help-panel"]');
+    expect(panel?.querySelector('[data-testid="manual-not-found"]')).not.toBeNull();
+    expect(panel?.querySelector('section')).toBeNull();
+  });
+
+  it('closes when close() is called', async () => {
+    const { fixture, help } = await setup();
+    help.openHelp('iam.users');
+    await settle(fixture);
+
+    help.close();
+    await settle(fixture);
+
+    expect(help.chapterId()).toBeNull();
+    expect(overlay().querySelector('[data-testid="manual-help-panel"]')).toBeNull();
+  });
+});

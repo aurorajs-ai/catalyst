@@ -9,6 +9,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, type UrlTree } from '@angular/router';
 import { avatarColorClass, CurrentAccountService } from '@aurora';
+import { ManualService } from '@aurora/modules/manual';
 import { TRANSLOCO_LOADER, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { HlmAvatar } from '@spartan-ng/helm/avatar';
 import { of, throwError } from 'rxjs';
@@ -27,16 +28,25 @@ function makeAccount(
   };
 }
 
+const MANUAL_INDEX = [{ id: 'tools.key-value', title: 'Key Values', route: '/tools/key-value' }];
+
 function render(
   account: ReturnType<typeof makeAccount>,
   extraProviders: Provider[] = [],
+  manualIndex: typeof MANUAL_INDEX = [],
 ): ComponentFixture<NavUser> {
   TestBed.configureTestingModule({
     imports: [
       NavUser,
       TranslocoTestingModule.forRoot({
         langs: {
-          es: { navigation: { Account: 'Cuenta', LogOut: 'Cerrar sesión' } },
+          es: {
+            navigation: {
+              Account: 'Cuenta',
+              LogOut: 'Cerrar sesión',
+              UserManual: 'Manual de usuario',
+            },
+          },
         },
         translocoConfig: { defaultLang: 'es', availableLangs: ['es'] },
       }),
@@ -44,6 +54,7 @@ function render(
     providers: [
       provideRouter([]),
       { provide: CurrentAccountService, useValue: account },
+      { provide: ManualService, useValue: { index: signal(manualIndex) } },
       ...extraProviders,
     ],
   });
@@ -144,7 +155,7 @@ describe('NavUser', () => {
       expect(account.openProfile).toHaveBeenCalledOnce();
     });
 
-    it('offers only "Account" and "Log out"', async () => {
+    it('offers only "Account" and "Log out" when the user may read no manual chapter', async () => {
       const fixture = render(makeAccount());
       const root = await openMenu(fixture);
 
@@ -152,6 +163,28 @@ describe('NavUser', () => {
         item.getAttribute('data-testid'),
       );
       expect(items).toEqual(['account', 'log-out']);
+    });
+
+    it('offers "User manual" between "Account" and "Log out" when the user may read a chapter', async () => {
+      const fixture = render(makeAccount(), [], MANUAL_INDEX);
+      const root = await openMenu(fixture);
+
+      const items = [...root.querySelectorAll('[hlmDropdownMenuItem]')].map((item) =>
+        item.getAttribute('data-testid'),
+      );
+      expect(items).toEqual(['account', 'user-manual', 'log-out']);
+      expect(itemByTestId(root, 'user-manual').textContent).toContain('Manual de usuario');
+    });
+
+    it('opens the manual when "User manual" is selected', async () => {
+      const fixture = render(makeAccount(), [], MANUAL_INDEX);
+      const router = TestBed.inject(Router);
+      const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+      const root = await openMenu(fixture);
+
+      itemByTestId(root, 'user-manual').click();
+
+      expect(router.serializeUrl(navigate.mock.calls[0][0] as UrlTree)).toBe('/manual');
     });
 
     it('translates the "Account" and "Log out" labels', async () => {

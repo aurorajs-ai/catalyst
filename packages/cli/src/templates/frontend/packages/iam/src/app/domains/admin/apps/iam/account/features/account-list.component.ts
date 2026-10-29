@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AuthenticationService,
@@ -16,6 +16,8 @@ import {
   getToggleableColumns,
   HeadSelection,
   listContainerClass,
+  ManualHelpService,
+  ManualService,
   RowSelection,
   TableExport,
   TableFilters,
@@ -31,6 +33,7 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBuilding2,
+  lucideCircleHelp,
   lucidePlus,
   lucideTag,
   lucideTarget,
@@ -39,6 +42,7 @@ import {
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type IamAccount } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -59,11 +63,19 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
+    HlmTooltipImports,
   ],
   providers: [
     // lucideBuilding2 / lucideTag / lucideTarget back the HlmBadgeIconCell columns in account.columns.ts;
     // flexRenderComponent resolves icons from THIS injector, not from the sidebar icon set.
-    provideIcons({ lucideBuilding2, lucidePlus, lucideTag, lucideTarget, lucideUserCog2 }),
+    provideIcons({
+      lucideBuilding2,
+      lucidePlus,
+      lucideTag,
+      lucideTarget,
+      lucideUserCog2,
+      lucideCircleHelp,
+    }),
     provideTranslocoScope('iam'),
   ],
   host: { class: 'block' },
@@ -80,6 +92,22 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
           />
           {{ t('iam.account.Title') }}
         </h1>
+        <div class="flex shrink-0 items-center gap-2">
+          @if (helpChapterId(); as helpId) {
+            <button
+              type="button"
+              [attr.aria-label]="t('Help')"
+              [hlmTooltip]="t('Help')"
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              position="bottom"
+              (click)="manualHelp.openHelp(helpId)"
+            >
+              <ng-icon name="lucideCircleHelp" />
+            </button>
+          }
+        </div>
       </div>
 
       <!-- Toolbar -->
@@ -161,6 +189,9 @@ export default class AccountListComponent {
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly authentication = inject(AuthenticationService);
+  private readonly manual = inject(ManualService);
+  protected readonly manualHelp = inject(ManualHelpService);
+  protected readonly helpChapterId = computed(() => this.manual.chapterForRoute('/iam/account'));
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);

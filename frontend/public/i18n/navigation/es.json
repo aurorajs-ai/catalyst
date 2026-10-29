@@ -167,5 +167,6 @@
   "ExtractionTemplateFields": "Plantilla de extracción",
   "LegalEntityExtractionFields": "Campos de extracción de la sociedad",
   "PartnerExtractionFields": "Campos de extracción del partner",
-  "Mailboxes": "Mailboxes"
+  "Mailboxes": "Mailboxes",
+  "UserManual": "Manual de usuario"
 }

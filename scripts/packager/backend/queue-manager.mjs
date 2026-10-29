@@ -27,6 +27,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -106,6 +107,7 @@ await copyQueueManager();
 await neutralizeSapCoupling();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'queue-manager' });
+writeManualSidecar({ boundedContext: 'queue-manager' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend queue-manager package published successfully');

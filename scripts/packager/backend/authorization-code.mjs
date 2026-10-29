@@ -10,6 +10,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -36,6 +37,7 @@ cleanSourceDirectory();
 await copyAuthorizationCode();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'authorization-code' });
+writeManualSidecar({ boundedContext: 'authorization-code' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Authorization-code package published successfully');
