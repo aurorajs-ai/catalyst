@@ -31,6 +31,11 @@ const APPLICATIONS = {
 export const POSTGRES_PORT = '5432';
 export const REDIS_PORT = '6379';
 
+// The versions local development runs. Without an image Coolify picks its own
+// default; only a create sends it, so an existing database keeps its image.
+const POSTGRES_IMAGE = 'postgres:18-alpine';
+const REDIS_IMAGE = 'redis:8-alpine';
+
 /** Persistent volumes of the backend (`StorageService` writes under both). */
 export const UPLOAD_VOLUMES: UploadVolume[] = [
   { mountPath: '/app/backend/public', name: 'uploads-public' },
@@ -65,6 +70,7 @@ export function postgresBody(
 
   return {
     environment_name: target.name,
+    image: POSTGRES_IMAGE,
     instant_deploy: true,
     name: databaseResourceNames(target.name).postgres,
     postgres_db: database.name,
@@ -82,6 +88,7 @@ export function redisBody(
 ): Record<string, unknown> {
   return {
     environment_name: target.name,
+    image: REDIS_IMAGE,
     instant_deploy: true,
     name: databaseResourceNames(target.name).redis,
     project_uuid: ids.projectUuid,

@@ -129,6 +129,7 @@ describe('coolify desired state', () => {
     it('creates PostgreSQL with the given password and the declared user and database', () => {
       expect(postgresBody(makeTarget(), IDS, 'GENERATED-PG')).to.deep.equal({
         environment_name: 'prod',
+        image: 'postgres:18-alpine',
         instant_deploy: true,
         name: 'prod-postgres',
         postgres_db: 'prod_db',
@@ -142,6 +143,7 @@ describe('coolify desired state', () => {
     it('creates Redis with the given password', () => {
       expect(redisBody(makeTarget(), IDS, 'GENERATED-REDIS')).to.deep.equal({
         environment_name: 'prod',
+        image: 'redis:8-alpine',
         instant_deploy: true,
         name: 'prod-redis',
         project_uuid: 'project-uuid',
