@@ -4,6 +4,7 @@ import {
   ToolsUpdateKeyValueByIdService,
 } from '@app/tools/key-value/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
+import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
@@ -102,7 +103,8 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
       handlerMeta,
     );
 
-    expect(result).toEqual(updatedRecord);
+    // SECRET rows are returned masked: the API never exposes the ciphertext.
+    expect(result).toEqual({ ...updatedRecord, value: null });
   });
 
   it('does not call serializeValueByType when type is not SECRET (non-secret update is untouched)', async () => {
@@ -165,6 +167,111 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
       'new-plaintext',
       ToolsKeyValueTypeEnum.SECRET,
     );
+  });
+
+  // ─── SECRET masking and type-change rules (T-329) ─────────────────────────
+
+  describe('SECRET value handling', () => {
+    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+    it.each([undefined, null, ''])(
+      'keeps the stored ciphertext when the value is %j and the type stays SECRET',
+      async (value) => {
+        findByIdService.main
+          .mockResolvedValueOnce(
+            buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'stored-cipher' }),
+          )
+          .mockResolvedValueOnce(
+            buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'stored-cipher' }),
+          );
+
+        await handler.main(
+          { id: KV_ID, description: 'changed', value } as never,
+          undefined,
+          handlerMeta,
+        );
+
+        expect(configService.serializeValueByType).not.toHaveBeenCalled();
+        const persisted = updateByIdService.main.mock.calls[0][0];
+        expect(persisted).not.toHaveProperty('value');
+        expect(persisted.description).toBe('changed');
+      },
+    );
+
+    it.each([
+      ['SECRET to STRING', ToolsKeyValueTypeEnum.SECRET, ToolsKeyValueTypeEnum.STRING],
+      ['STRING to SECRET', ToolsKeyValueTypeEnum.STRING, ToolsKeyValueTypeEnum.SECRET],
+    ])('rejects %s without a value and writes nothing', async (_label, stored, next) => {
+      findByIdService.main.mockResolvedValueOnce(buildFakeKeyValue({ type: stored }));
+
+      await expect(handler.main({ id: KV_ID, type: next }, undefined, handlerMeta)).rejects.toThrow(
+        BadRequestException,
+      );
+
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+      expect(configService.invalidateCache).not.toHaveBeenCalled();
+    });
+
+    it('persists a SECRET to STRING change as plaintext (not encrypted) even when it equals the stored value', async () => {
+      // The raw stored value equals the new one, so the diff alone would drop it.
+      findByIdService.main
+        .mockResolvedValueOnce(
+          buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'plain' }),
+        )
+        .mockResolvedValueOnce(
+          buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.STRING, value: 'plain' }),
+        );
+
+      const result = await handler.main(
+        { id: KV_ID, type: ToolsKeyValueTypeEnum.STRING, value: 'plain' },
+        undefined,
+        handlerMeta,
+      );
+
+      expect(configService.serializeValueByType).not.toHaveBeenCalled();
+      expect(updateByIdService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ type: ToolsKeyValueTypeEnum.STRING, value: 'plain' }),
+        undefined,
+        handlerMeta,
+      );
+      expect(result.value).toBe('plain');
+    });
+
+    it('encrypts the value of a STRING to SECRET change even when it equals the stored plaintext', async () => {
+      findByIdService.main
+        .mockResolvedValueOnce(
+          buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.STRING, value: 'same' }),
+        )
+        .mockResolvedValueOnce(buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET }));
+      configService.serializeValueByType.mockReturnValue('cipher-of-same');
+
+      await handler.main(
+        { id: KV_ID, type: ToolsKeyValueTypeEnum.SECRET, value: 'same' },
+        undefined,
+        handlerMeta,
+      );
+
+      expect(updateByIdService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 'cipher-of-same' }),
+        undefined,
+        handlerMeta,
+      );
+    });
+
+    it('returns the updated SECRET row with a null value', async () => {
+      findByIdService.main
+        .mockResolvedValueOnce(
+          buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'old-cipher' }),
+        )
+        .mockResolvedValueOnce(
+          buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'new-cipher' }),
+        );
+      configService.serializeValueByType.mockReturnValue('new-cipher');
+
+      const result = await handler.main({ id: KV_ID, value: 'plain' }, undefined, handlerMeta);
+
+      expect(result.value).toBeNull();
+    });
   });
 
   // ─── Cache invalidation (T-207) ───────────────────────────────────────────

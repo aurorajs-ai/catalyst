@@ -5,6 +5,7 @@
 import { ToolsKeyValue } from '@api/graphql.js';
 import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
+import { toolsKeyValueMaskSecret } from '@app/tools/key-value/shared/functions/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -24,6 +25,7 @@ export class ToolsFindKeyValueByIdHandler {
       throw new NotFoundException(`ToolsKeyValue with id: ${id}, not found`);
     }
 
-    return keyValue;
+    // The API never returns a SECRET value.
+    return toolsKeyValueMaskSecret(keyValue);
   }
 }
