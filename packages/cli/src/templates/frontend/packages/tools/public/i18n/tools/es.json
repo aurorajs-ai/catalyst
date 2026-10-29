@@ -80,6 +80,8 @@
     "IsActive": "Activo",
     "IsCached": "Caché habilitada",
     "JsonEditorPlaceholder": "Introduce JSON válido…",
+    "KeepSecretHint": "Déjalo vacío para conservar el secreto actual.",
+    "KeepSecretPlaceholder": "Sin cambios",
     "Key": "Clave",
     "KeyValue": "Clave-valor",
     "KeyValueDetails": "Detalles de clave-valor",

@@ -1,6 +1,7 @@
 import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { ToolsGetKeyValuesService } from '@app/tools/key-value/application/get/tools-get-key-values.service.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
+import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
@@ -52,6 +53,21 @@ describe('ToolsDeleteKeyValuesHandler — cache invalidation (T-207)', () => {
     handler = module.get(ToolsDeleteKeyValuesHandler);
   });
 
+  it('rejects a secret-column aggregation in the queryStatement or the constraint before reading or deleting anything', async () => {
+    const aggregation = { fields: [{ fn: 'max', field: 'value', as: 'x' }], groupBy: ['key'] };
+
+    await expect(handler.main({ aggregation } as never)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(handler.main(undefined, { aggregation } as never)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(getService.main).not.toHaveBeenCalled();
+    expect(deleteService.main).not.toHaveBeenCalled();
+    expect(configService.invalidateCache).not.toHaveBeenCalled();
+    expect(eventEmitter.emit).not.toHaveBeenCalled();
+  });
+
   it('invalidates the cache entry for every deleted key', async () => {
     const keyValues = [
       buildFakeKeyValue({ id: 'kv-1', key: 'app.one' }),
@@ -67,6 +83,22 @@ describe('ToolsDeleteKeyValuesHandler — cache invalidation (T-207)', () => {
     expect(configService.invalidateCache).toHaveBeenCalledWith('app.one');
     expect(configService.invalidateCache).toHaveBeenCalledWith('app.two');
     expect(configService.invalidateCache).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns SECRET rows with a null value and leaves the others untouched', async () => {
+    getService.main.mockResolvedValue([
+      buildFakeKeyValue({
+        id: 'kv-1',
+        key: 'app.one',
+        type: ToolsKeyValueTypeEnum.SECRET,
+        value: 'cipher',
+      }),
+      buildFakeKeyValue({ id: 'kv-2', key: 'app.two', value: 'true' }),
+    ]);
+
+    const result = await handler.main(undefined, undefined, undefined);
+
+    expect(result.map((r) => r.value)).toEqual([null, 'true']);
   });
 
   it('sentinel: invalidates nothing when no record matches the query', async () => {

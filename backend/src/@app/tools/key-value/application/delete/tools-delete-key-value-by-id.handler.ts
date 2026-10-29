@@ -6,6 +6,10 @@ import { ToolsKeyValue } from '@api/graphql.js';
 import { ToolsDeleteKeyValueByIdService } from '@app/tools/key-value/application/delete/tools-delete-key-value-by-id.service.js';
 import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
+import {
+  toolsKeyValueAssertNoSecretAggregation,
+  toolsKeyValueMaskSecret,
+} from '@app/tools/key-value/shared/functions/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -28,6 +32,10 @@ export class ToolsDeleteKeyValueByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsKeyValue> {
+    // #region customizations
+    toolsKeyValueAssertNoSecretAggregation(undefined, constraint);
+    // #endregion customizations
+
     const keyValue = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!keyValue) {
@@ -40,6 +48,9 @@ export class ToolsDeleteKeyValueByIdHandler {
     // not survive the row it was cached from.
     await this.configService.invalidateCache(keyValue.key);
 
-    return keyValue;
+    // #region customizations
+    // The API never returns a SECRET value (the delete event carries the same masked row).
+    return toolsKeyValueMaskSecret(keyValue);
+    // #endregion customizations
   }
 }

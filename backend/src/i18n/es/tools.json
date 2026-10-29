@@ -21,6 +21,8 @@
     "mailboxDirectionNotConfigured": "El buzón no tiene configurada la dirección {direction}",
     "mailboxInvalidRecipient": "El destinatario debe ser una única dirección de correo válida",
     "mailboxMailerDisabled": "El mailer de la plataforma está desactivado, por lo que no se puede enviar correo a través de un buzón",
-    "mailboxInUse": "El buzón está en uso y no se puede eliminar. Desvincúlalo primero"
+    "mailboxInUse": "El buzón está en uso y no se puede eliminar. Desvincúlalo primero",
+    "keyValueSecretTypeChangeRequiresValue": "Cambiar el tipo desde o hacia SECRET requiere un nuevo valor en la misma petición",
+    "keyValueSecretAggregationNotAllowed": "No se permite agregar la columna value ni nombrar un agregado como value o type"
   }
 }

@@ -10,6 +10,11 @@ import {
 import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service.js';
 import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
+import {
+  toolsKeyValueAssertNoSecretAggregation,
+  toolsKeyValueMaskSecret,
+  toolsKeyValueResolveSecretUpdate,
+} from '@app/tools/key-value/shared/functions/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -32,6 +37,10 @@ export class ToolsUpdateKeyValueByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsKeyValue> {
+    // #region customizations
+    toolsKeyValueAssertNoSecretAggregation(undefined, constraint);
+    // #endregion customizations
+
     const keyValue = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
     if (!keyValue) {
@@ -48,7 +57,22 @@ export class ToolsUpdateKeyValueByIdHandler {
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
-    const dataToUpdate = Obj.diffAtomic(payload, keyValue);
+    // #region customizations
+    // SECRET rules: an empty value keeps the stored ciphertext, and a type change into or out of
+    // SECRET must carry a new value. `keyValue` here is the RAW row (find service, not handler),
+    // so `keyValue.type` and the stored ciphertext are real.
+    const resolvedPayload = toolsKeyValueResolveSecretUpdate(keyValue.type, payload);
+    const dataToUpdate = Obj.diffAtomic(resolvedPayload, keyValue);
+
+    // The diff drops a value equal to the stored one; across the SECRET boundary the stored value
+    // is ciphertext (or plaintext) of the other kind, so the new value must always be written.
+    if (
+      (keyValue.type === ToolsKeyValueTypeEnum.SECRET) !==
+      (effectiveType === ToolsKeyValueTypeEnum.SECRET)
+    ) {
+      dataToUpdate.value = resolvedPayload.value;
+    }
+    // #endregion customizations
 
     // When value is present in the diff AND the effective type is SECRET, encrypt it centrally.
     // This fixes the legacy edge case where type+value changed together toward SECRET and
@@ -75,6 +99,9 @@ export class ToolsUpdateKeyValueByIdHandler {
     // getKeyValue() call falls through to the DB and repopulates if isCached.
     await this.configService.invalidateCache(keyValue.key);
 
-    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+    // The API never returns a SECRET value: mask the row sent back to the transport.
+    return toolsKeyValueMaskSecret(
+      await this.findByIdService.main(payload.id, constraint, handlerMeta),
+    );
   }
 }
