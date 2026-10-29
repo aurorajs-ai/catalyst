@@ -4,7 +4,7 @@ title: provision crea PostgreSQL 18 y Redis 8 en Coolify
 status: In Progress
 assignee: []
 created_date: '2026-10-29T10:14:00Z'
-updated_date: '2026-10-29T11:17:00Z'
+updated_date: '2026-10-29T11:32:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -38,16 +38,29 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 postgresBody incluye image: 'postgres:18-alpine' en el cuerpo de creación, cubierto por un test que falla si se quita
-- [ ] #2 La base de datos que ya existe en un entorno no se modifica: el flujo de lectura de coolify-application.adapter.ts queda igual
-- [ ] #3 redisBody incluye image: 'redis:8-alpine' en el cuerpo de creación, cubierto por un test que falla si se quita
-- [ ] #4 Se comprueba en la documentación o el código de la API de Coolify que POST databases/postgresql y POST databases/redis aceptan el campo image, y la evidencia queda en las notas
+- [x] #1 postgresBody incluye image: 'postgres:18-alpine' en el cuerpo de creación, cubierto por un test que falla si se quita
+- [x] #2 La base de datos que ya existe en un entorno no se modifica: el flujo de lectura de coolify-application.adapter.ts queda igual
+- [x] #3 redisBody incluye image: 'redis:8-alpine' en el cuerpo de creación, cubierto por un test que falla si se quita
+- [x] #4 Se comprueba en la documentación o el código de la API de Coolify que POST databases/postgresql y POST databases/redis aceptan el campo image, y la evidencia queda en las notas
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (2026-10-29):
+- AC1/AC3: coolify-desired-state.ts envía image POSTGRES_IMAGE ('postgres:18-alpine') en postgresBody y REDIS_IMAGE ('redis:8-alpine') en redisBody. Los tests de coolify-desired-state.test.ts usan deep.equal con image; fallaron (2 failing) antes de la implementación y pasan después.
+- AC2: coolify-application.adapter.ts no cambia. postgresBody/redisBody solo se usan en la rama POST (uuid === undefined); un recurso existente solo se lee (GET databases/{uuid}). coolify-diff.ts no compara los cuerpos de base de datos. Confirmado por el juez ciego (judgment-day, 0 hallazgos).
+- AC4: Coolify v4.4.6 (la versión fijada en aurora.yaml), app/Http/Controllers/Api/DatabasesController.php: 'image' está en $allowedFields de las ramas POSTGRESQL y REDIS, que llaman a create_standalone_postgresql/redis con $request->only($allowedFields); regla de validación 'image' => 'string'. 'image' está en $fillable de StandalonePostgresql y StandaloneRedis. bootstrap/helpers/databases.php: la imagen por defecto es 'postgres:16-alpine' y fill() se aplica después, así que la del request la sustituye.
+- Volumen de PG18: StandalonePostgresql::booted (v4.4.6) monta '/var/lib/postgresql' cuando la versión mayor de la imagen es >= 18 y '/var/lib/postgresql/data' en otro caso, así que el entrypoint de postgres:18 no encuentra el montaje antiguo.
+- DoD: pnpm --dir packages/cli test → 4983 passing, lint 0 errores; ESLint (con Prettier) limpio en los dos ficheros. hr:lint-barrels: 30 hallazgos preexistentes, todos en backend/, ninguno en el diff.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/572
+<!-- SECTION:NOTES:END -->

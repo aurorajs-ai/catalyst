@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-29T11:31:00Z'
+updated_date: '2026-10-29T11:39:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -35,10 +35,9 @@ LISTAS — sin dependencias abiertas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-320 [To Do] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
-  T-326 [To Do] - Búsqueda léxica sobre el manual de usuario (fase 2)
+  T-326 [In Progress] - Búsqueda léxica sobre el manual de usuario (fase 2)
   T-332 [In Progress] - provision crea PostgreSQL 18 y Redis 8 en Coolify
-  T-333 [In Progress] - El índice del manual no se vacía al cerrar sesión
-  T-335 [Blocked] - Traducir «Key Values» al español
+  T-335 [In Progress] - Traducir «Key Values» al español
   T-336 [To Do] - Migrar a PostgreSQL 18 la base de datos de QA de tradichem conservando los datos
 EN ESPERA
   T-327 [To Do] - Asistente y recorridos guiados sobre el manual de usuario (fase 3)  espera a: T-326

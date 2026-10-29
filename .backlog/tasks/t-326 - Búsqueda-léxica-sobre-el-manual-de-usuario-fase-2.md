@@ -1,10 +1,10 @@
 ---
 id: T-326
 title: Búsqueda léxica sobre el manual de usuario (fase 2)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-28T21:50:00Z'
-updated_date: '2026-10-28T21:50:00Z'
+updated_date: '2026-10-29T11:33:00Z'
 labels:
   - tier:complex
   - lane:frontier
