@@ -1,32 +1,13 @@
 import type { TypedDocumentNode } from '@apollo/client/core';
 import type {
-  ManualIndexChapter as GeneratedManualIndexChapter,
   ManualChapter,
+  ManualIndexChapter,
   ManualSearchResult,
   ManualSection,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-/** One step of a guided tour, already translated (`ManualTourStep` of the backend). */
-export interface ManualTourStep {
-  target: string;
-  title: string;
-  text: string;
-}
-
-/** Guided tour of a chapter; `id` is the chapter id (`ManualTour` of the backend). */
-export interface ManualTour {
-  id: string;
-  steps: ManualTourStep[];
-}
-
-/**
- * Index entry with its tour. Declared here until the generated `aurora.types.ts` carries
- * `ManualIndexChapter.tour`; the intersection stays valid after that regeneration.
- */
-export type ManualIndexChapter = GeneratedManualIndexChapter & { tour?: ManualTour | null };
-
-export type { ManualChapter, ManualSearchResult, ManualSection };
+export type { ManualChapter, ManualIndexChapter, ManualSearchResult, ManualSection };
 
 /**
  * The text before a chapter's first H2. The compile gives it the id `<chapter>.intro` and the

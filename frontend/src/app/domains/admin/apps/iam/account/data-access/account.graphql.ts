@@ -7,6 +7,8 @@ import {
   type IamAccountFieldsFragment,
   type IamActivateTwoFactorMeAccountMutation,
   type IamActivateTwoFactorMeAccountMutationVariables,
+  type IamAddMeMetaItemsMutation,
+  type IamAddMeMetaItemsMutationVariables,
   type IamChangePasswordMeAccountMutation,
   type IamChangePasswordMeAccountMutationVariables,
   type IamCheckUniqueEmailAccountQuery,
@@ -35,6 +37,8 @@ import {
   type IamPaginateAccountsQueryVariables,
   type IamRegenerateTwoFactorRecoveryCodesMeAccountMutation,
   type IamRegenerateTwoFactorRecoveryCodesMeAccountMutationVariables,
+  type IamRemoveMeMetaItemsMutation,
+  type IamRemoveMeMetaItemsMutationVariables,
   type IamResetTwoFactorAccountMutation,
   type IamResetTwoFactorAccountMutationVariables,
   type IamUpdateAccountByIdMutation,
@@ -213,15 +217,14 @@ export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQu
     iamMeAvatarAccount
   }
 `;
-type MetaItemsVariables = { payload: { key: string; items: unknown } };
 
 /**
  * Adds items to a catalogued owner-writable list of the user's `meta` and returns the list now
- * stored under `key`. Typed by hand: `items` and the result are the `JSON` scalar.
+ * stored under `key`.
  */
 export const addMeMetaItemsMutation: TypedDocumentNode<
-  { iamAddMeMetaItems: unknown },
-  MetaItemsVariables
+  IamAddMeMetaItemsMutation,
+  IamAddMeMetaItemsMutationVariables
 > = gql`
   mutation IamAddMeMetaItems($payload: IamMeMetaItemsInput!) {
     iamAddMeMetaItems(payload: $payload)
@@ -229,8 +232,8 @@ export const addMeMetaItemsMutation: TypedDocumentNode<
 `;
 /** Removes items from the list; returns the list now stored under `key`. */
 export const removeMeMetaItemsMutation: TypedDocumentNode<
-  { iamRemoveMeMetaItems: unknown },
-  MetaItemsVariables
+  IamRemoveMeMetaItemsMutation,
+  IamRemoveMeMetaItemsMutationVariables
 > = gql`
   mutation IamRemoveMeMetaItems($payload: IamMeMetaItemsInput!) {
     iamRemoveMeMetaItems(payload: $payload)

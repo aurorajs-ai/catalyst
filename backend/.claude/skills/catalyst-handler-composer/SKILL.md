@@ -323,9 +323,10 @@ A feature that stores per-user UI state or preferences as a list (seen tours, pi
 get its own mutation. It adds one entry to `IAM_ACCOUNT_OWNER_META_LISTS`
 (`@app/iam/account/domain/iam-account-owner-meta-lists.constant.ts`): a validator for its items and,
 for object items, the dot path that identifies them (`id`, `person.id`). The client then calls
-`iamAddMeMetaItems` / `iamRemoveMeMetaItems` with that key; the server merges, so two devices never
-overwrite each other. A key that other rules read or that only an administrator may write never goes
-in the catalog. The merge itself (`iamAddListItems`, `iamRemoveListItems` in `@app/iam/shared`) is
+`iamAddMeMetaItems` / `iamRemoveMeMetaItems` with that key; the server merges, so a client never sends
+a whole list built from a stale copy. The read and the write are not locked: two writes at the same
+instant can still lose one, which is accepted for UI state. A key that other rules read or that
+only an administrator may write never goes in the catalog. The merge itself (`iamAddListItems`, `iamRemoveListItems` in `@app/iam/shared`) is
 pure: reuse it, do not re-implement it, if another entity needs list items in a jsonb column.
 
 ## Anti-patterns

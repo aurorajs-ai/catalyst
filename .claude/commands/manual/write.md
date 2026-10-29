@@ -45,7 +45,7 @@ the folders of `frontend/public/i18n/`).
    `cliter/<bc>/manual/<lang>/videos/<slug>.yaml` (format in the skill, "Recorded examples").
 
    Where the screen's template carries `data-tour` attributes, the sub-agent also writes the tour file
-   `cliter/<bc>/manual/<lang>/tours/<module>.yaml` beside the chapter (format in the skill, "Guided
+   `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml` beside the chapter (format in the skill, "Guided
    tours"); every `target` is the full value of a `data-tour` attribute it found in the frontend
    module. A screen with no `data-tour` attribute gets no tour file.
 

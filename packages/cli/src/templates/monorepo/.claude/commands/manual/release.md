@@ -40,7 +40,7 @@ created), and optionally `<lang>`.
    When a changed chapter has a video, the same sub-agent updates its steps file
    (`cliter/<bc>/manual/<lang>/videos/<slug>.yaml`) and marker to match the new screen.
 
-   When a changed chapter has a tour file (`cliter/<bc>/manual/<lang>/tours/<module>.yaml`), the same
+   When a changed chapter has a tour file (`cliter/<bc>/manual/<lang>/tours/<chapter>.yaml`), the same
    sub-agent updates it to match the new screen: every `target` must still be a `data-tour` value of
    the frontend module, because the runner skips a missing target without an error. A screen that
    gained `data-tour` attributes and has no tour file gets one, as in `/manual:write`.
