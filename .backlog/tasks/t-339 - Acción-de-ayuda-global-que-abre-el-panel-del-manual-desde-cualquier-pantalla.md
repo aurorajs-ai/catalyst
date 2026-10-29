@@ -4,7 +4,7 @@ title: Acción de ayuda global que abre el panel del manual desde cualquier pant
 status: In Progress
 assignee: []
 created_date: '2026-10-29T13:03:00Z'
-updated_date: '2026-10-29T16:29:00Z'
+updated_date: '2026-10-29T17:21:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -37,15 +37,27 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El panel de ayuda se abre sin capítulo, con la caja de búsqueda enfocada
-- [ ] #2 La cabecera del sitio muestra la acción de ayuda global en cualquier pantalla y no la muestra si el índice del manual está vacío
-- [ ] #3 El botón de ayuda de cada pantalla sigue abriendo su capítulo
+- [x] #1 El panel de ayuda se abre sin capítulo, con la caja de búsqueda enfocada
+- [x] #2 La cabecera del sitio muestra la acción de ayuda global en cualquier pantalla y no la muestra si el índice del manual está vacío
+- [x] #3 El botón de ayuda de cada pantalla sigue abriendo su capítulo
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (commit ef1ddf410):
+- #1: ManualHelpService.openSearch() abre el panel sin capítulo; el panel enfoca la caja de búsqueda con [autoFocus] y la caja está fuera de la vista *transloco del scope; el panel precarga el scope manual. Tests: manual-help-panel.component.spec.ts (foco síncrono, scope que llega tarde, etiqueta lista en la primera apertura).
+- #2: site-header.ts muestra el botón data-testid=site-header-help solo si manual.index().length > 0. Tests: site-header.spec.ts, describe 'SiteHeader — global help action' (índice vacío, con capítulo, clic abre sin capítulo).
+- #3: openHelp(chapterId) no cambia de comportamiento; los botones de key-value-list, key-value-detail y account-list siguen igual. Tests: manual-help.service.spec.ts y manual-help-panel.component.spec.ts.
+Tests acotados: 13 ficheros, 113 tests en verde. judgment-day: 3 rondas, APPROVED.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/579
+<!-- SECTION:NOTES:END -->
