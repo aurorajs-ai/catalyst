@@ -22,6 +22,7 @@
     "mailboxInvalidRecipient": "The recipient must be one valid e-mail address",
     "mailboxMailerDisabled": "The platform mailer is disabled, so no e-mail can be sent through a mailbox",
     "mailboxInUse": "The mailbox is in use and cannot be deleted. Unlink it first",
-    "keyValueSecretTypeChangeRequiresValue": "Changing the type from or to SECRET requires a new value in the same request"
+    "keyValueSecretTypeChangeRequiresValue": "Changing the type from or to SECRET requires a new value in the same request",
+    "keyValueSecretAggregationNotAllowed": "Aggregating the value column or aliasing an aggregate as value or type is not allowed"
   }
 }
