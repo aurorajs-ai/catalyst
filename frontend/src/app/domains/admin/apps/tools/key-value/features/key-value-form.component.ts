@@ -163,8 +163,13 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
                 />
                 {{ t('tools.key-value.Value') }}
               </label>
+              <!-- The switch is not bound through [formField] (boolean vs string value), so the
+                   field has no control and the error is shown explicitly once the user acted. -->
               @for (error of signalForm.value().errors(); track error.kind) {
-                <hlm-field-error [validator]="error.kind">
+                <hlm-field-error
+                  [forceShow]="signalForm.value().touched()"
+                  [validator]="error.kind"
+                >
                   {{ error | validationMessage }}
                 </hlm-field-error>
               }
