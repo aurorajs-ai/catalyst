@@ -23,6 +23,7 @@ describe('manual search wiring', () => {
           route: '/accounts',
           permission: 'iam.account.get',
           sectionIds: ['accounts#a'],
+          tour: null,
         },
       ]),
     );

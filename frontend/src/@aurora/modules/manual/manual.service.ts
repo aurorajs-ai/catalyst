@@ -13,6 +13,7 @@ import {
   type Observable,
   type Subscription,
 } from 'rxjs';
+import type { Tour } from './manual-tour';
 import {
   manualChapterQuery,
   manualIndexQuery,
@@ -92,6 +93,20 @@ export class ManualService {
    */
   chapterForRoute(route: string): string | null {
     return this._index().find((chapter) => chapter.route === route)?.id ?? null;
+  }
+
+  /**
+   * Guided tour of the screen at `route`: the tour of the chapter that documents it, `null` when
+   * there is no such chapter, it has no tour, or the index has not loaded. Reactive like
+   * `chapterForRoute`. The GraphQL `__typename`s are dropped, so the runner gets a plain `Tour`.
+   */
+  tourForRoute(route: string): Tour | null {
+    const tour = this._index().find((chapter) => chapter.route === route)?.tour;
+    if (!tour) return null;
+    return {
+      id: tour.id,
+      steps: tour.steps.map(({ target, title, text }) => ({ target, title, text })),
+    };
   }
 
   /**

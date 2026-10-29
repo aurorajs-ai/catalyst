@@ -20,5 +20,10 @@
     "Label": "Search the manual",
     "Placeholder": "Search the manual",
     "Searching": "Searching..."
+  },
+  "tour": {
+    "Done": "Done",
+    "Next": "Next",
+    "Previous": "Previous"
   }
 }

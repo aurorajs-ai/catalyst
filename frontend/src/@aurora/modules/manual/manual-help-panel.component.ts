@@ -1,6 +1,7 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NavigationEnd, Router } from '@angular/router';
 import {
   provideTranslocoScope,
   TranslocoDirective,
@@ -13,18 +14,22 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { filter, map, startWith } from 'rxjs';
 import { ManualChapterContent, type ManualChapterLink } from './manual-chapter-content.component';
 import { injectManualChapter } from './manual-chapter.resource';
 import { ManualHelpService } from './manual-help.service';
 import { ManualSearchService } from './manual-search.service';
 import { TourRunnerService } from './manual-tour-runner.service';
+import { ManualService } from './manual.service';
 
 /**
  * Contextual help: the chapter requested through `ManualHelpService.openHelp` in a side sheet, over
  * the current screen (no navigation, so the screen keeps its state). Opened without a chapter (the
  * global help action), it shows only the search box, focused. A search box above the chapter
  * replaces it with the results until one is opened. When the screen has a guided tour
- * (`TourRunnerService.currentTour`), it offers to replay it. Mount it once in the layout.
+ * (`TourRunnerService.currentTour`), it offers to replay it. It is also where the tour of the
+ * screen on display is registered and started, since it is the one manual piece mounted once in
+ * the layout. Mount it once in the layout.
  */
 @Component({
   selector: 'au-manual-help-panel',
@@ -158,6 +163,18 @@ export class ManualHelpPanel {
   protected readonly help = inject(ManualHelpService);
   protected readonly search = inject(ManualSearchService);
   protected readonly tours = inject(TourRunnerService);
+  private readonly manual = inject(ManualService);
+  private readonly router = inject(Router);
+  /** Path of the screen on display, without query string or fragment (the manual's `route`). */
+  private readonly screenRoute = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(this.router.url),
+      map((url) => url.split(/[?#]/)[0]),
+    ),
+    { requireSync: true },
+  );
   protected readonly chapter = injectManualChapter(this.help.chapterId);
   protected readonly query = new FormControl('', { nonNullable: true });
   protected readonly queryValue = toSignal(this.query.valueChanges, { initialValue: '' });
@@ -166,6 +183,18 @@ export class ManualHelpPanel {
     // The search input is outside the scoped *transloco view, so its pipe labels would be empty on
     // the first open. Loading the scope now, and on each language change, has them ready by then.
     inject(TranslocoService).selectTranslation('manual').pipe(takeUntilDestroyed()).subscribe();
+
+    // The tour of the screen on display: registered for the replay button, and started on the
+    // user's first visit. The index may arrive after the navigation, so this re-runs when it does.
+    effect(() => {
+      const tour = this.manual.tourForRoute(this.screenRoute());
+      untracked(() => {
+        this.tours.register(tour);
+        if (!tour) return;
+        // The driver highlights elements that must already be in the DOM.
+        this.tours.startWhenRendered(tour);
+      });
+    });
 
     // Closing the panel by any path ends the search; one left without a click is reported.
     effect(() => {

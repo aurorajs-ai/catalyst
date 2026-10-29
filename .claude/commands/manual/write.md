@@ -44,6 +44,11 @@ the folders of `frontend/public/i18n/`).
    `<!-- video: <slug> -->` in the chapter and writes its steps file
    `cliter/<bc>/manual/<lang>/videos/<slug>.yaml` (format in the skill, "Recorded examples").
 
+   Where the screen's template carries `data-tour` attributes, the sub-agent also writes the tour file
+   `cliter/<bc>/manual/<lang>/tours/<module>.yaml` beside the chapter (format in the skill, "Guided
+   tours"); every `target` is the full value of a `data-tour` attribute it found in the frontend
+   module. A screen with no `data-tour` attribute gets no tour file.
+
    Sub-agents run in parallel; each writes only its own files.
 
 4. **Record the videos**
@@ -63,7 +68,7 @@ the folders of `frontend/public/i18n/`).
    pnpm manual:compile
    ```
 
-   A failure names the file; send it back to that module's sub-agent.
+   A failure names the file (chapter, steps file or tour file); send it back to that module's sub-agent.
 
 6. **Review with the user**
 

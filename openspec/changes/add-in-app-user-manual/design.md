@@ -146,14 +146,30 @@ operations return the resulting list, so the client never merges.
 - Alternative: `localStorage`. Rejected: the spec requires the state to follow the user across
   devices.
 
-### D8. Tours with driver.js on `data-tour` targets
+### D8. Tours with driver.js on `data-tour` targets, authored with the manual
 
-driver.js 1.10.2 (MIT) runs the tours. Shepherd.js and Intro.js are AGPL-3.0 and are rejected. A tour
-is a typed constant beside its screen (steps with `data-tour` target and i18n keys). The generator
-emits `data-tour="<bc>.<module>.<role>"` on header, help action, header main action, filter, table
-and save action, through the `.eta` partials; existing files get them through `.origin`
-reconciliation (HR-CODEGEN-001). The help action of the header also offers «replay the tour» when the
-screen has a tour.
+driver.js 1.10.2 (MIT) runs the tours. Shepherd.js and Intro.js are AGPL-3.0 and are rejected. The
+generator emits `data-tour="<bc>.<module>.<role>"` on header, help action, header main action, filter,
+table and save action, through the `.eta` partials; existing files get them through `.origin`
+reconciliation (HR-CODEGEN-001).
+
+A tour is a file of the manual authoring channel, one per language:
+`cliter/<bc>/manual/<lang>/tours/<chapter>.yaml`, named after the chapter of the screen, with
+`steps: [{ target, title, text }]`. `target` is the full `data-tour` value; title and text are
+written in the language of the folder. The compile attaches `tour: { id, steps }` to the chapter in
+`manual-index.<lang>.json` (the tour id is the chapter id) and fails when a tour file has no chapter
+of the same name or a step has a missing or unknown field. The manual GraphQL index exposes `tour`.
+In the frontend, `ManualService.tourForRoute(route)` returns the tour of the chapter of the screen;
+on navigation the runner registers it and starts it when the user has not seen it. The runner is
+source-agnostic and reads and records seen tours through the generic `CurrentAccountService` meta
+members. The help panel offers «replay the tour» when the screen has a tour. The `/manual:write`
+sub-agents write the tour file beside the chapter.
+
+- Alternative: a typed TypeScript constant beside each screen with i18n keys. Rejected: the reviewer
+  does not see the text, and it drifts from the chapter without a failure (the same reason D12
+  rejects i18n keys for video steps).
+- Alternative: one steps vocabulary for tours and videos. Rejected: a tour highlights and explains,
+  a video clicks and types; they share the channel, not the vocabulary.
 
 ### D9. Authoring: deterministic dossier, rules in a skill, sub-agents per module
 
