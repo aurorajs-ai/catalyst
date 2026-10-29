@@ -178,7 +178,9 @@ steps:                         # required: recorded
   and the steps together if a label changed.
 
 Recording needs `npx playwright install chromium` once, `ffmpeg` and `psql` on the machine, and a
-`backend/.env` with the database connection. The cycle is in `scripts/manual/README.md`.
+`backend/.env` with the database connection. Stop `pnpm dev` in the same checkout first: the
+recorder rebuilds `backend/dist`, which that backend runs from. The cycle is in
+`scripts/manual/README.md`.
 
 ## Release log format
 

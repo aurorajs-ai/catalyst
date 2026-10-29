@@ -5,8 +5,9 @@
  * runs outside the video and the recorded `steps`. For each file the recorder creates an empty
  * database, starts the BUILT backend against it, signs in as the bootstrap administrator, runs
  * `setup` without video, then records `steps` and converts the WebM to MP4 (H.264) at
- * `cliter/<bc>/manual/media/<slug>.mp4`. It never touches the shared database nor the
- * `pnpm dev` servers: the backend and the frontend listen on their own ports.
+ * `cliter/<bc>/manual/media/<slug>.mp4`. It never touches the shared database: the backend and
+ * the frontend listen on their own ports and the queues use their own Redis database. It rebuilds
+ * `backend/dist`, so a `pnpm dev` of the same checkout must be stopped first.
  *
  * The frontend takes its backend URL at build time (`AURORA_BACKEND_PORT`), so it is built once
  * for a fixed recorder backend port and the backends of the videos run on it one after another.
