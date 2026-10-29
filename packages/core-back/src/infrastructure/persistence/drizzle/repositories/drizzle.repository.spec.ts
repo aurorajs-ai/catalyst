@@ -81,6 +81,11 @@ function compileSql(sqlWrapper: unknown): { sql: string; params: unknown[] } {
   return new PgDialect().sqlToQuery(sqlWrapper as never);
 }
 
+/** Compiles every expression a read handed to the core builder's `orderBy`, in call order. */
+function compileOrderBy(orderByCalls: unknown[][]): string[] {
+  return orderByCalls[0].map((expression) => compileSql(expression).sql);
+}
+
 interface MockModel {
   id: string;
   name: string;
@@ -196,6 +201,7 @@ describe('DrizzleRepository — read paths', () => {
       expect(whereSql.sql).toContain('ilike');
       expect(whereSql.params).toEqual(['%a%']);
       expect(builderCalls.orderBy).toHaveLength(1);
+      expect(compileOrderBy(builderCalls.orderBy)).toEqual(['"users"."name" asc']);
       expect(builderCalls.limit).toEqual([[5]]);
 
       expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
@@ -232,6 +238,10 @@ describe('DrizzleRepository — read paths', () => {
           cQMetadata: { excludeMapModelToAggregate: true },
         });
 
+        const pageWhere = compileSql(builderCalls.where[0][0]);
+        expect(pageWhere.sql).toContain('ilike');
+        expect(pageWhere.params).toEqual(['%a%']);
+        expect(compileOrderBy(builderCalls.orderBy)).toEqual(['"users"."name" desc']);
         expect(builderCalls.limit).toEqual([[5]]);
         expect(builderCalls.offset).toEqual([[10]]);
         expect(db.query.users.findMany).toHaveBeenCalledTimes(1);
@@ -305,7 +315,7 @@ describe('DrizzleRepository — read paths', () => {
       });
     });
 
-    it('routes an order-by-relation-column query to the core builder fallback', async () => {
+    it('routes an order-by-relation-column query to the core select builder', async () => {
       const { repo, db, builderCalls } = createRepo({ builderResult: [{ id: '1' }] });
 
       const result = await repo.get({
@@ -317,6 +327,7 @@ describe('DrizzleRepository — read paths', () => {
       expect(builderCalls.from[0]).toEqual([users]);
       expect(builderCalls.leftJoin).toHaveLength(1);
       expect(builderCalls.orderBy).toHaveLength(1);
+      expect(compileOrderBy(builderCalls.orderBy)).toEqual(['"roles"."name" asc']);
       expect(result).toEqual([{ id: '1' }]);
     });
 
