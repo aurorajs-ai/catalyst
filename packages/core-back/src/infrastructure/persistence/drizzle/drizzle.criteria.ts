@@ -300,7 +300,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
    * every to-one relation the `order`/aggregation reference, applies filter, ordering (a join
    * column, or a correlated subquery for a scoped to-many relation), grouping, limit and offset —
    * and returns the chainable builder (the caller executes/awaits it). Concentrates the ONLY
-   * core-builder knowledge the engine needs, alongside the RQB translation above (D3).
+   * core-builder knowledge the read path needs, alongside the RQB translation above (D3).
    */
   buildSelect(
     db: DrizzleCoreBuilder,
@@ -361,7 +361,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   /**
    * Compiles a translated RQB v2 `where` object into a drizzle SQL condition,
    * usable outside `db.query` — for `db.$count(table, sql)` and the core
-   * builder fallback. Relation keys (EXISTS-on-parent) require the
+   * select builder. Relation keys (EXISTS-on-parent) require the
    * `relationsContext` (from `defineRelations` output); column-only filters
    * work without it. Returns `undefined` for an empty filter.
    */

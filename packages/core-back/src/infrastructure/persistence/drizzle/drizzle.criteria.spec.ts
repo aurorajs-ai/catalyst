@@ -562,7 +562,7 @@ describe('DrizzleCriteria', () => {
     // (declares `arrayContains`/`arrayOverlaps`) and empirically here: these
     // tests compile the translated `where` through the REAL grammar
     // (`relationsFilterToSQL`, the same function `whereToSql`/`$count`/the
-    // core-builder fallback use), not just asserting object shape equality.
+    // core select builder use), not just asserting object shape equality.
     it('compiles `contains` to a real `@>` SQL condition against a native Postgres array column', () => {
       const dsl: QueryStatement = { where: { tags: { contains: ['vip'] } } };
       const translated = criteria.translate(dsl);

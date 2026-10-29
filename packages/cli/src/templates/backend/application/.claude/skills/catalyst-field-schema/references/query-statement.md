@@ -17,12 +17,13 @@
 
 ## When it applies
 
-You are composing a `where`, `relations`, `order`, `aggregation`, `limit`, or `offset` clause
-inside a handler or service; you are deciding what to pass as `queryStatement` vs `constraint`;
-you hit an opaque relation-loading crash; or you are reasoning about when a query silently routes
-through Drizzle's core select builder instead of the Relational Query Builder (RQB v2).
+You are composing a `where`, `relations`, `order`, `aggregation`, `limit`, or `offset` clause inside
+a handler or service; you are deciding what to pass as `queryStatement` vs `constraint`; you hit an
+opaque relation-loading crash; or you are reasoning about how a read executes (the core select
+builder for the parent rows, then RQB v2 for the relations — see "One read path" below).
 
-Normative source: `packages/core-back/src/domain/persistence/query-dsl/{query-statement,operator,query-dsl-validator}.ts`,
+Normative source:
+`packages/core-back/src/domain/persistence/query-dsl/{query-statement,operator,query-dsl-validator}.ts`,
 `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`, and
 `openspec/specs/aurora-query-dsl/spec.md`.
 
@@ -67,17 +68,17 @@ build a NEW one; the service layer expects unchanged inputs for its own merging 
 
 ## Drizzle translation gotchas
 
-These are the backend-specific failure modes and fallback constraints you will actually run into
-when a `QueryStatement` gets translated to Drizzle. The DSL shape you write is portable; these
-mechanics are not.
+These are the backend-specific failure modes and constraints you will actually run into when a
+`QueryStatement` gets translated to Drizzle. The DSL shape you write is portable; these mechanics
+are not.
 
 ### Unknown relation name → pre-validated, not an opaque crash
 
 A relation key you pass in `where` or `relations` (`items`, `roles`, `category`, …) must exist in
 the target table's Drizzle relations configuration. If it doesn't, raw RQB throws an opaque
-`targetTable` error at runtime. The repository layer pre-validates relation names before hitting
-RQB (`assertKnownRelationsInWith`), so an unknown name fails with a clear error instead — but the
-name still has to be a REAL declared relation; the DSL does not let you invent one.
+`targetTable` error at runtime. The repository layer pre-validates relation names before hitting RQB
+(`assertKnownRelationsInWith`), so an unknown name fails with a clear error instead — but the name
+still has to be a REAL declared relation; the DSL does not let you invent one.
 
 ### Where relations get declared
 
@@ -87,60 +88,55 @@ Relations are declared per-BC in the generated `<bc>.relations.ts` files, plus h
 merged into each table's own `relations` key). If you add a new cross-BC relationship, it goes in
 `crossBcRelations`, not in a generated per-BC file.
 
-### Core-builder fallback — when and what it can't do
+### One read path — two steps, and what step 1 can't do
 
-RQB v2 cannot express two things the DSL allows: ordering the parent by a joined column, and any
-aggregation. When `DrizzleCriteria` detects either case, it transparently routes the whole query
-to Drizzle's **core select builder** (explicit join + `select` + `groupBy`) instead of RQB v2 —
-same DSL input, same result shape, different execution path. Two fallback-specific constraints to
-know before you rely on this path:
+Every read runs the same two steps. Step 1 selects the parent rows with Drizzle's **core select
+builder** (`DrizzleCriteria.buildSelect`: filter, explicit `leftJoin` for a to-one `order`/
+aggregation column, `groupBy`, order, limit, offset). Step 2 (`attachRelations`) loads the requested
+`relations` for those rows only, through RQB v2, and a read without `relations` runs step 1 alone. A
+read with relations therefore sends two statements. Constraints of step 1 to know before you rely on
+it:
 
 - **Dot-path order/aggregation addressing is to-one only, via a single-column FK join.** The core
   builder resolves `role.name` by joining on the FK column pair declared for that relation. It
-  cannot address a to-many relation's column this way, and it cannot join on a composite key. A
-  dot-path `order` whose chain ends in a to-many relation never reaches this fallback: `DrizzleCriteria`
-  classifies it before routing (see "Scoped to-many order" below) and either compiles it as a
-  correlated subquery on the RQB path or rejects it — the core-builder fallback still sees only
-  to-one chains, unchanged.
-- **You cannot order by an aggregate's `as` alias.** The core-builder fallback only accepts
-  `OrderClause[]` referencing real columns, not synthesized aggregate aliases — if you need to
-  sort by a computed aggregate value, that is a report-engine cube concern, not a handler-local
-  `aggregation` block.
+  cannot join on a composite key. A dot-path `order` whose chain ends in a to-many relation is
+  compiled as a correlated subquery instead (see "Scoped to-many order" below) or rejected.
+- **You cannot order by an aggregate's `as` alias.** The core builder only accepts `OrderClause[]`
+  referencing real columns, not synthesized aggregate aliases — if you need to sort by a computed
+  aggregate value, that is a report-engine cube concern, not a handler-local `aggregation` block.
 
-### Scoped to-many order — a correlated subquery on the RQB path
+### Scoped to-many order — a correlated subquery in the same select
 
-A top-level `order` dot-path whose relation chain is at most one to-one hop then exactly one
-to-many hop then a column (e.g. `country.countryI18n.name`) does NOT route to the core-builder
-fallback above. `DrizzleCriteria.classifyOrderClause` walks the chain over the relations registry
-and, for this shape, compiles the WHOLE `order` list into one RQB v2 `orderBy` callback: a plain
-field reads the aliased root column directly, and the to-many clause becomes a correlated scalar
-subquery built hop by hop with `relationToSQL` (join conditions) and `relationsFilterToSQL` (the
-scoping filter, every value bound as a parameter, never interpolated) — no extra `join` on the
-root query, no `limit` on the subquery (`drizzle.criteria.ts`, `buildScopedOrderByCallback`).
+`DrizzleCriteria.classifyOrderClause` walks every `order` dot-path over the relations registry. A
+path of at most one to-one hop then exactly one to-many hop then a column (e.g.
+`country.countryI18n.name`) compiles in the core builder as a correlated scalar subquery built hop
+by hop with `relationToSQL` (join conditions) and `relationsFilterToSQL` (the scoping filter, every
+value bound as a parameter, never interpolated) — no extra `join` on the root query, no `limit` on
+the subquery (`drizzle.criteria.ts`, `buildOrderExpressions`). A to-one path compiles as a
+`leftJoin`.
 
 The subquery is scoped by the `where` of the SAME relation node the caller already wrote into
 `relations` to select the displayed row (the node `CoreAddI18nConstraintService.add()` or
 `rewriteI18nFieldReferences()` writes for a `table`-i18n companion). That is not incidental: a
-to-many order with no such node, or a node with no `where`, fails loudly naming the field —
-there is no single row to sort by, and the classifier refuses to guess one. Two to-many hops, or a
-to-one hop after the to-many one, fail the same way. Once the `order` list has committed to this
-scoped path, every OTHER `to-one` clause in the SAME list is also capped at ONE relation hop —
-matching the core-builder fallback's own one-hop resolution. Independently of that, whenever the
-order is classified (a relations context is present and there is no aggregation), a many-to-many
-(`through`/pivot) relation anywhere in the dot-path is rejected outright: `relationToSQL`
-needs the pivot table as a fourth argument neither classification path supplies, so compiling one
-would silently drop the pivot join condition. This is the mechanism behind the query DSL's
-"order — dot-path rules" scoped to-many shape (`.claude/skills/catalyst-query-dsl/SKILL.md`); read
-it first for the wire-level contract, this section only adds the execution path.
+to-many order with no such node, or a node with no `where`, fails loudly naming the field — there is
+no single row to sort by, and the classifier refuses to guess one. Two to-many hops, or a to-one hop
+after the to-many one, fail the same way. These checks apply to EVERY `order` list, not only to one
+that carries a to-many clause: a to-one dot-path with more than one hop, an unknown relation or an
+unknown column is rejected with an error naming the field instead of ordering by nothing. A
+many-to-many (`through`/pivot) relation anywhere in the dot-path is rejected outright:
+`relationToSQL` needs the pivot table as a fourth argument the classifier never supplies, so
+compiling one would silently drop the pivot join condition. This is the mechanism behind the query
+DSL's "order — dot-path rules" scoped to-many shape (`.claude/skills/catalyst-query-dsl/SKILL.md`);
+read it first for the wire-level contract, this section only adds the execution path.
 
 ## Relation formatting — recursive pipeline (requires core-back@>=1.1.0)
 
 **Since `@aurorajs.dev/core-back@1.1.0`** (capability `schema-pipeline`), `formatRecord` and
-`sanitizeRecord` recurse through relation entries automatically. The `FieldSchema` contract became
-a discriminated union `scalar | relation`, and the CLI-generated schemas emit `relation` entries
-for every declared `relationship` block in the YAML. The pipeline resolves each relation target
-through a `target: () => <Target>FieldSchema` thunk at request-time, applying every handler
-(including `PasswordTypeHandler.format()` → `undefined`) to nested sub-records.
+`sanitizeRecord` recurse through relation entries automatically. The `FieldSchema` contract became a
+discriminated union `scalar | relation`, and the CLI-generated schemas emit `relation` entries for
+every declared `relationship` block in the YAML. The pipeline resolves each relation target through
+a `target: () => <Target>FieldSchema` thunk at request-time, applying every handler (including
+`PasswordTypeHandler.format()` → `undefined`) to nested sub-records.
 
 **Concrete behaviour after the fix:**
 
@@ -174,17 +170,18 @@ limitation still applies: relations come back unformatted. Upgrade both ends and
 
 #### Historical note
 
-Before `core-back@1.1.0`, `formatRecord` iterated only top-level schema fields, so sensitive
-fields in eager-loaded relations (e.g., `account.user.password`) leaked raw bcrypt hashes to the
-client. The canonical workaround was a direct `formatRecord()` call on the related record inside
-the handler. That workaround is no longer needed — if you find one in the codebase, delete it and
-verify the generated `*.field-schema.ts` now declares the corresponding `relation` entry. See
+Before `core-back@1.1.0`, `formatRecord` iterated only top-level schema fields, so sensitive fields
+in eager-loaded relations (e.g., `account.user.password`) leaked raw bcrypt hashes to the client.
+The canonical workaround was a direct `formatRecord()` call on the related record inside the
+handler. That workaround is no longer needed — if you find one in the codebase, delete it and verify
+the generated `*.field-schema.ts` now declares the corresponding `relation` entry. See
 `openspec/changes/archive/2026-04-24-emit-relation-field-schema-entries/` for the closure of
 SPEC-07.
 
 ## Real backend usage examples
 
-Simple load, `true` — `backend/src/@app/dashboard/layout/application/my-layout/dashboard-my-layout-layout.handler.ts`:
+Simple load, `true` —
+`backend/src/@app/dashboard/layout/application/my-layout/dashboard-my-layout-layout.handler.ts`:
 
 ```typescript
 const layout = await this.findLayoutService.main(
@@ -200,7 +197,8 @@ const layout = await this.findLayoutService.main(
 );
 ```
 
-Multiple relations, mixed `true` — `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`:
+Multiple relations, mixed `true` —
+`backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`:
 
 ```typescript
 const account = await this.findAccount.main({
@@ -209,8 +207,8 @@ const account = await this.findAccount.main({
 } satisfies QueryStatement);
 ```
 
-Nested relation shaping (a relation of a relation), same file — loading `permissions` only for
-the roles already selected:
+Nested relation shaping (a relation of a relation), same file — loading `permissions` only for the
+roles already selected:
 
 ```typescript
 rolesWithPermissions = await this.getRoles.main({
@@ -230,7 +228,8 @@ const CATALOG_CONSTRAINT = {
 } satisfies QueryStatement;
 ```
 
-`and`/`or` composition, `backend/src/@app/tools/procedure/application/run-scripts/tools-run-scripts-procedure.handler.ts`
+`and`/`or` composition,
+`backend/src/@app/tools/procedure/application/run-scripts/tools-run-scripts-procedure.handler.ts`
 (shape: `isActive=true AND (isExecuted=false OR isUpdated=true)`):
 
 ```typescript
@@ -248,8 +247,9 @@ const pendingQuery: QueryStatement = {
 };
 ```
 
-Dynamically-built `or`, `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts`
-(uniqueness check across three optional fields):
+Dynamically-built `or`,
+`backend/src/@app/iam/account/application/create/iam-create-account.handler.ts` (uniqueness check
+across three optional fields):
 
 ```typescript
 import type { WhereClause } from '@aurorajs.dev/core-back';
@@ -266,26 +266,25 @@ const existingAccounts = await this.getAccountsService.main({
 ## Backend-specific anti-patterns
 
 - **Leaking `constraint` back to the client.** `constraint` encodes server-side security scope
-  (tenant id, permission filter). Do not echo it in responses or error messages — it can reveal
-  the multi-tenant structure or permission boundaries.
-- **Mutating `queryStatement` or `constraint` inside the handler.** Treat both as read-only
-  inputs. If the handler needs to build a merged criteria object, build a NEW object; don't
-  reassign keys on the incoming ones. The service layer expects unchanged inputs for its own
-  merging logic (`DrizzleCriteria.mergeQueryConstraintStatement`).
-- **Using a query-level key to mask a sensitive field.** There is no `attributes` projection key
-  in the DSL to begin with — field masking is exclusively the field schema's `format` (via
-  `@Format` / `@ApplySchema`), enforced on every read regardless of how the query is constructed.
+  (tenant id, permission filter). Do not echo it in responses or error messages — it can reveal the
+  multi-tenant structure or permission boundaries.
+- **Mutating `queryStatement` or `constraint` inside the handler.** Treat both as read-only inputs.
+  If the handler needs to build a merged criteria object, build a NEW object; don't reassign keys on
+  the incoming ones. The service layer expects unchanged inputs for its own merging logic
+  (`DrizzleCriteria.mergeQueryConstraintStatement`).
+- **Using a query-level key to mask a sensitive field.** There is no `attributes` projection key in
+  the DSL to begin with — field masking is exclusively the field schema's `format` (via `@Format` /
+  `@ApplySchema`), enforced on every read regardless of how the query is constructed.
 - **Adding a manual `formatRecord()` call on a relation loaded via `relations`.** With
-  `core-back@>=1.1.0`, the pipeline recurses automatically via the `relation` entries emitted by
-  the CLI. A manual `formatRecord(account.user, IamUserFieldSchema, ...)` was the pre-fix
-  workaround; it now double-formats (harmless for most handlers, but it hides real bugs in your
-  generated schema — the fact that it is "working" may be masking a missing `relation` entry).
-  Delete the manual call and verify the generated `IamAccountFieldSchema` declares the `user`
-  relation entry.
-- **Calling `formatRecord` or `sanitizeRecord` directly instead of via a decorator.** The
-  decorator resolves the options from `handlerMeta` and picks the direction for you. A direct
-  call duplicates that wiring and drifts away from it. No exceptions remain — the
-  pre-1.1.0 "manual format on included relation" workaround is obsolete.
+  `core-back@>=1.1.0`, the pipeline recurses automatically via the `relation` entries emitted by the
+  CLI. A manual `formatRecord(account.user, IamUserFieldSchema, ...)` was the pre-fix workaround; it
+  now double-formats (harmless for most handlers, but it hides real bugs in your generated schema —
+  the fact that it is "working" may be masking a missing `relation` entry). Delete the manual call
+  and verify the generated `IamAccountFieldSchema` declares the `user` relation entry.
+- **Calling `formatRecord` or `sanitizeRecord` directly instead of via a decorator.** The decorator
+  resolves the options from `handlerMeta` and picks the direction for you. A direct call duplicates
+  that wiring and drifts away from it. No exceptions remain — the pre-1.1.0 "manual format on
+  included relation" workaround is obsolete.
 
 ## Cross-references
 
@@ -294,12 +293,14 @@ const existingAccounts = await this.getAccountsService.main({
   `.claude/skills/catalyst-query-dsl/references/query-language.md`.
 - **`@aurora/query-dsl`** (frontend) re-exports `WHERE_OPERATOR`/`LOGICAL_OPERATOR` for building
   `where`/`order` objects client-side; see `frontend/.claude/skills/catalyst-data-layer/SKILL.md`
-  for the frontend builders (`buildSearchWhere`, `buildFilterWhere`, `buildSortOrder`) that
-  produce this exact DSL shape.
+  for the frontend builders (`buildSearchWhere`, `buildFilterWhere`, `buildSortOrder`) that produce
+  this exact DSL shape.
 - **Normative spec**: `openspec/specs/aurora-query-dsl/spec.md`.
-- **Translation seam**: `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`
-  (`DrizzleCriteria`) — the ONLY place that knows about RQB v2 vs core-builder fallback; read it
-  if you need to understand exactly when a query routes to the fallback.
+- **Translation seam**:
+  `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`
+  (`DrizzleCriteria`) — the ONLY place that knows about the RQB v2 `where`/`with` shapes and the
+  core select builder; read it if you need to understand exactly how an `order` dot-path is
+  classified and compiled.
 - **Validator**: `packages/core-back/src/domain/persistence/query-dsl/query-dsl-validator.ts` — the
   default-deny whitelist walker; read it if you hit an unexpected validation rejection and need to
   see exactly which shape is accepted.

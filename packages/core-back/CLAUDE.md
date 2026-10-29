@@ -89,8 +89,11 @@ pnpm run lint
 - **CQMetadata**: Carries timezone, content language, and auditing context through the CQRS
   pipeline.
 - **Query DSL translation**: `DrizzleCriteria` translates an Aurora `QueryStatement` (`where`,
-  `relations`, `order`, `aggregation`, `limit`, `offset`) into Drizzle's RQB v2 `where` and `with`
-  shapes. `setDrizzleIncrementFunction` rewrites numeric payload values into `"column" + value` SQL
+  `relations`, `order`, `aggregation`, `limit`, `offset`) into one `DrizzleQueryTranslation`: RQB v2
+  `where` and `with` shapes plus the classified `order`. Every read runs two steps: the core select
+  builder (`buildSelect`) selects the parent rows (filter, order, limit, offset), then
+  `attachRelations` loads the requested relations for those rows through RQB v2.
+  `setDrizzleIncrementFunction` rewrites numeric payload values into `"column" + value` SQL
   expressions, so `updateAndIncrement` adds to the current value instead of overwriting it.
 
 ## TypeScript

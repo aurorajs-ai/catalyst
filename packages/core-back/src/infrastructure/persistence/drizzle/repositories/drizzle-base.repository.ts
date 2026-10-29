@@ -49,8 +49,8 @@ export interface DrizzleDatabaseLike {
 
 /**
  * Shared plumbing of the two Drizzle repositories (base + catalyst): field
- * contract, connection resolution (transaction threading), DSL execution via
- * RQB v2 / core-builder fallback, `.returning()` write paths, and the
+ * contract, connection resolution (transaction threading), DSL execution in two steps (core select
+ * builder for the parent rows, RQB v2 for relation shaping), `.returning()` write paths, and the
  * `23505`→`ConflictException` mapping. It deliberately declares NO
  * `IRepository` method — each concrete repository implements its own flavor
  * (CQMetadata + mapper vs HandlerMeta + timestamps), mirroring the Sequelize
@@ -65,9 +65,9 @@ export abstract class DrizzleRepositoryBase {
   public table!: DrizzleTableLike;
   /** Key of this table inside `db.query` (RQB v2 registry). */
   public queryKey!: string;
-  /** RQB v2 relational config, needed to compile relation filters to SQL for `$count`/core builder. */
+  /** RQB v2 relational config, needed to compile relation filters to SQL for `$count` and the core select builder. */
   public relationsContext?: DrizzleRelationsContext;
-  /** Join descriptors for the core-builder fallback (order-by-relation, aggregation). */
+  /** Join descriptors for the core select builder (order-by-relation, aggregation). */
   public relationJoins: Record<string, DrizzleRelationJoin> = {};
   /** The single DSL→RQB v2 translation seam. */
   public criteria!: DrizzleCriteria;
@@ -128,7 +128,7 @@ export abstract class DrizzleRepositoryBase {
   }
 
   // ────────────────────────────────────────────────────────────────
-  // DSL execution — RQB v2 with core-builder fallback
+  // DSL execution — core select builder (step 1) + relation shaping (step 2)
   // ────────────────────────────────────────────────────────────────
 
   protected translateStatement(
@@ -150,7 +150,7 @@ export abstract class DrizzleRepositoryBase {
   /**
    * Resolves the RQB v2 relational context needed to compile relation-key
    * `where` filters (EXISTS-on-parent) OUTSIDE `db.query` — i.e. for `$count`
-   * and the core-builder fallback. Derived lazily from the connection's
+   * and the core select builder. Derived lazily from the connection's
    * processed relations registry (`db._.relations`, keyed by `queryKey` —
    * the same TablesRelationalConfig RQB itself consults) and cached; an
    * explicitly assigned `relationsContext` takes precedence. Returns
@@ -175,15 +175,13 @@ export abstract class DrizzleRepositoryBase {
   }
 
   /**
-   * Resolves the join descriptors the core-builder fallback needs to compile
+   * Resolves the join descriptors the core select builder needs to compile
    * an order-by-relation-column or relation-column aggregation/groupBy
    * (`buildSelect`/`resolveColumn` in `DrizzleCriteria`).
-   * `relationJoins` defaults to `{}` and was populated by NOTHING in
-   * production — any `order: [{ field: 'user.name' }]` routed to the
-   * core-builder fallback with an empty map, which made `resolveColumn` throw
-   * the opaque `Unknown relation "user"...` (F4 round1, MERGE-BLOCKING —
-   * every generated module with a sortable to-one relation column hit this on
-   * the FIRST header click). Mirrors `resolveRelationsContext()`: derives
+   * `relationJoins` defaults to `{}` and nothing else populates it in
+   * production: without this derivation any `order: [{ field: 'user.name' }]`
+   * reaches `resolveColumn` with an empty map, which throws the opaque
+   * `Unknown relation "user"...`. Mirrors `resolveRelationsContext()`: derives
    * lazily from the connection's processed relations registry
    * (`db._.relations[queryKey].relations`, keyed by `queryKey`) and caches on
    * `relationJoins` itself — an explicit assignment with NO relations
@@ -199,16 +197,11 @@ export abstract class DrizzleRepositoryBase {
    * the limitation, instead of letting the generic "Unknown relation" throw
    * from deep inside the criteria layer once the join lookup misses.
    *
-   * F4 round2 (ITEM 1): the derivation loop + `assertJoinableRelations` run on
-   * EVERY call when the relations registry is available (cheap — a handful of
-   * object entries), NOT only on the first, cache-populating call. The
-   * previous shape short-circuited on `Object.keys(this.relationJoins).length
-   * > 0` BEFORE ever reaching the assertion — so a repository instance that
-   * had already served ONE to-ONE order/aggregation query (warming the cache)
-   * would let a LATER to-MANY dot-path skip validation entirely and fall
-   * through to the opaque core-fallback "Unknown relation" error instead of
-   * this method's descriptive one. Only the DERIVED JOIN MAP itself is
-   * cached (assigned once, reused by reference after) — an explicit
+   * The derivation loop + `assertJoinableRelations` run on EVERY call when
+   * the relations registry is available (cheap — a handful of object
+   * entries), NOT only on the first, cache-populating call: a warm cache must
+   * not let a later to-MANY dot-path skip validation. Only the DERIVED JOIN
+   * MAP itself is cached (assigned once, reused by reference after) — an explicit
    * assignment (unit tests wire fixtures this way, with no relations
    * registry present) still wins and skips derivation/assertion entirely.
    */
@@ -276,7 +269,7 @@ export abstract class DrizzleRepositoryBase {
 
     throw new InternalServerErrorException(
       `Cannot join the relation "${relationName}" on "${this.aggregateName}" — it has a ` +
-        'composite (multi-column) foreign key, and the core-builder fallback join only ' +
+        'composite (multi-column) foreign key, and the core select builder join only ' +
         'supports a SINGLE source/target column pair per to-ONE relation.',
     );
   }
@@ -284,7 +277,7 @@ export abstract class DrizzleRepositoryBase {
   /**
    * Rejects, with a message naming the F1 limitation, any relation name a
    * translation's order/aggregation dot-paths need that resolves to a
-   * to-MANY relation — the core-builder fallback can only express a to-ONE
+   * to-MANY relation — the core select builder can only express a to-ONE
    * join (see `resolveRelationJoins`).
    */
   private assertJoinableRelations(
@@ -299,7 +292,7 @@ export abstract class DrizzleRepositoryBase {
     throw new InternalServerErrorException(
       `Cannot order/aggregate by the to-MANY relation(s) "${unjoinableRelationNames.join(
         ', ',
-      )}" on "${this.aggregateName}" — the core-builder fallback can only join to-ONE relations ` +
+      )}" on "${this.aggregateName}" — the core select builder can only join to-ONE relations ` +
         '(a to-MANY join would duplicate the parent row per child, the documented F1 limitation). ' +
         'Filter or select through the relation instead of ordering/grouping by it.',
     );
@@ -309,9 +302,8 @@ export abstract class DrizzleRepositoryBase {
    * F5 D7 (task 2.1/2.2) — validates every relation name a `with`/`relations`
    * clause references, at EVERY nesting level, against the schema's
    * processed relations registry, BEFORE the clause reaches RQB v2's
-   * `db.query...findMany` or the core-builder fallback's `attachRelations`
-   * second query. Both paths pass the SAME `translation.with` straight
-   * through with no existence check.
+   * `db.query...findMany` inside `attachRelations` (step 2), which passes
+   * `translation.with` straight through with no existence check.
    *
    * Root cause (verified empirically against real drizzle-orm 1.0.0-rc.4,
    * standalone repro outside core-back): a schema with N GENUINELY
@@ -415,7 +407,7 @@ export abstract class DrizzleRepositoryBase {
     // METADATA (single-column .primaryKey() or table-level composite
     // primaryKey({ columns })), not assumed to be a column named `id` —
     // tables with a different or composite PK no longer silently skip the
-    // relation shaping on the core-fallback path.
+    // relation shaping.
     const primaryKeyFields = this.resolvePrimaryKeyFields();
     if (primaryKeyFields.length === 0) return rows;
 
@@ -597,7 +589,7 @@ export abstract class DrizzleRepositoryBase {
    * above only ran on `executeAggregate`'s single synthesized row (the
    * port's `max`/`min`/`sum`). A caller-composed `aggregation` block WITH
    * `groupBy` (the general DSL aggregation path — e.g. a reporting cube's
-   * grouped stat) returns MULTIPLE rows from the core-builder fallback, each
+   * grouped stat) returns MULTIPLE rows from the core select builder, each
    * carrying node-postgres's raw STRING for `sum`/`avg` (and `max`/`min` on
    * numeric columns), untouched. Only the AGGREGATE FIELD keys are coerced —
    * `groupBy` columns are left as-is, they are not aggregate values and may

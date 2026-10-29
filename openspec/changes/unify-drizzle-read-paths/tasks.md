@@ -20,8 +20,8 @@
 
 ## 4. Release note and framework docs
 
-- [ ] 4.1 Add a BREAKING entry to `packages/core-back/RELEASE_NOTES-5.0.0.md`: removed/renamed exported types and `buildSelect`; two statements per read with relations; to-one order dot-path checks now apply to every list. Verify: the entry names every removed symbol listed in proposal.md.
-- [ ] 4.2 Update comments that describe the removed routing (class JSDoc of `DrizzleRepositoryBase`, `attachRelations`, `translate`, `packages/core-back/CLAUDE.md` "Query DSL translation") and the "Drizzle translation internals / core-builder fallback" wording of `backend/.claude/skills/catalyst-field-schema/` if it describes the RQB root path; run `catalyst-update-skill-registry` only if a SKILL.md changed. Verify: `rg -n "buildCoreFallbackSelect|engine: 'rqb'|DrizzleRqbTranslation" packages backend/.claude .claude` returns nothing.
+- [x] 4.1 Add a BREAKING entry to `packages/core-back/RELEASE_NOTES-5.0.0.md`: removed/renamed exported types and `buildSelect`; two statements per read with relations; to-one order dot-path checks now apply to every list. Verify: the entry names every removed symbol listed in proposal.md.
+- [x] 4.2 Update comments that describe the removed routing (class JSDoc of `DrizzleRepositoryBase`, `attachRelations`, `translate`, `packages/core-back/CLAUDE.md` "Query DSL translation") and the "Drizzle translation internals / core-builder fallback" wording of `backend/.claude/skills/catalyst-field-schema/` if it describes the RQB root path; run `catalyst-update-skill-registry` only if a SKILL.md changed. Verify: `rg -n "buildCoreFallbackSelect|engine: 'rqb'|DrizzleRqbTranslation" packages backend/.claude .claude` returns nothing.
 
 ## 5. Verification against Postgres
 

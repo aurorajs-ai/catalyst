@@ -145,7 +145,7 @@ function assertPropertyNotMasked(
  * the code did not honour. At most `DEFAULT_MAX_DEPTH + 1` segments are ever read.
  *
  * The cap is not a fail-open: the criteria layer resolves a dot-path order clause of at most TWO
- * relation hops. The core-builder fallback still resolves exactly ONE to-one hop
+ * relation hops. A to-one order path resolves exactly ONE hop in the core builder
  * (`relationNameFromField` takes everything before the FIRST dot as the relation name and
  * `resolveColumn` treats the remainder as a bare column on the joined table); `DrizzleCriteria`'s
  * scoped to-many order path (design `i18n-table-search-and-sort` D5) additionally accepts the shape
