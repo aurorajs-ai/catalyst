@@ -23,5 +23,6 @@
     "ExpiredNotice": "Your session has expired. Please sign in again.",
     "OperationNotCompletedNotice": "This action could not be completed. Please try again."
   },
-  "Tags": "Tags"
+  "Tags": "Tags",
+  "UserManual": "User manual"
 }

@@ -13,7 +13,15 @@ export default [
       {
         path: '',
         loadComponent: () => import('./home/home.component'),
-      }
+      },
+      {
+        path: 'manual',
+        loadComponent: () => import('../../../@aurora/modules/manual/manual.page'),
+      },
+      {
+        path: 'manual/:chapterId',
+        loadComponent: () => import('../../../@aurora/modules/manual/manual.page'),
+      },
     ],
   },
 ] satisfies Routes;
