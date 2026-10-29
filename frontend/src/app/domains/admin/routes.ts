@@ -88,6 +88,14 @@ export default [
         loadChildren: () =>
           import('./apps/automation/automation.routes').then((m) => m.automationRoutes),
       },
+      {
+        path: 'manual',
+        loadComponent: () => import('../../../@aurora/modules/manual/manual.page'),
+      },
+      {
+        path: 'manual/:chapterId',
+        loadComponent: () => import('../../../@aurora/modules/manual/manual.page'),
+      },
     ],
   },
 ] satisfies Routes;
