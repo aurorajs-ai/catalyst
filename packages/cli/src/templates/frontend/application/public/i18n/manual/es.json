@@ -1,0 +1,16 @@
+{
+  "help": {
+    "Description": "Ayuda de esta pantalla.",
+    "Title": "Ayuda"
+  },
+  "notFound": {
+    "Description": "Este capítulo no existe o no tienes acceso a él.",
+    "Title": "Capítulo no disponible"
+  },
+  "page": {
+    "IndexLabel": "Capítulos del manual",
+    "Subtitle": "Guías de cada pantalla de la aplicación.",
+    "Title": "Manual de usuario",
+    "TocLabel": "En este capítulo"
+  }
+}
