@@ -73,8 +73,6 @@ Aparece el aviso «Guardada correctamente» y vuelves a la lista.
 
 Los cambios se aplican en la aplicación al guardar, también si el valor tenía la **Caché habilitada**.
 
-<!-- video: editar-una-clave-valor -->
-
 ## Eliminar una clave-valor
 
 1. En la lista, pulsa el menú de la fila (los tres puntos) y elige **Eliminar**.
