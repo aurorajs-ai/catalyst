@@ -4,7 +4,7 @@ title: Recorridos guiados sobre el manual de usuario (fase 3a)
 status: In Progress
 assignee: []
 created_date: '2026-10-28T21:50:00Z'
-updated_date: '2026-10-29T21:17:00Z'
+updated_date: '2026-10-29T22:06:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -44,7 +44,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 iamUpdateMeTourState escribe solo meta.tours de la cuenta del token, es idempotente y valida el id
+- [ ] #1 iamAddMeMetaItems e iamRemoveMeMetaItems escriben solo la lista de su clave en meta de la cuenta del token, rechazan claves fuera del catálogo de iam y elementos inválidos, y son idempotentes
 - [ ] #2 Las pantallas generadas llevan data-tour=<bc>.<module>.<role> en sus elementos estables
 - [ ] #3 Un recorrido arranca una vez por usuario, en cualquier dispositivo, y se puede repetir desde la ayuda
 - [ ] #4 Pasan /security-review y judgment-day con /code-review high
