@@ -1,6 +1,7 @@
 import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
+import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
@@ -54,6 +55,18 @@ describe('ToolsDeleteKeyValueByIdHandler — cache invalidation (T-207)', () => 
     handler = module.get(ToolsDeleteKeyValueByIdHandler);
   });
 
+  it('rejects a secret-column aggregation in the constraint before reading or deleting anything', async () => {
+    const aggregation = { fields: [{ fn: 'max', field: 'value', as: 'x' }], groupBy: ['key'] };
+
+    await expect(handler.main(KV_ID, { aggregation } as never)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(findByIdService.main).not.toHaveBeenCalled();
+    expect(deleteByIdService.main).not.toHaveBeenCalled();
+    expect(configService.invalidateCache).not.toHaveBeenCalled();
+    expect(eventEmitter.emit).not.toHaveBeenCalled();
+  });
+
   it('invalidates the cache entry for the deleted key after a successful delete', async () => {
     const existingRecord = buildFakeKeyValue({ key: 'app.feature.enabled' });
     findByIdService.main.mockResolvedValue(existingRecord);
@@ -63,6 +76,17 @@ describe('ToolsDeleteKeyValueByIdHandler — cache invalidation (T-207)', () => 
     await handler.main(KV_ID, undefined, handlerMeta);
 
     expect(deleteByIdService.main).toHaveBeenCalledWith(KV_ID, undefined, handlerMeta);
+    expect(configService.invalidateCache).toHaveBeenCalledWith('app.feature.enabled');
+  });
+
+  it('returns a SECRET row with a null value so the ciphertext never reaches the client', async () => {
+    findByIdService.main.mockResolvedValue(
+      buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'cipher' }),
+    );
+
+    const result = await handler.main(KV_ID, undefined, undefined);
+
+    expect(result.value).toBeNull();
     expect(configService.invalidateCache).toHaveBeenCalledWith('app.feature.enabled');
   });
 
