@@ -1,10 +1,10 @@
 ---
 id: T-324
 title: Unificar los dos caminos de lectura de Drizzle en core-back
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-28T18:41:00Z'
-updated_date: '2026-10-29T07:55:00Z'
+updated_date: '2026-10-29T08:01:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -82,3 +82,15 @@ PR: https://github.com/avvale/aurora-catalyst/pull/560
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #560
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T08:01:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
