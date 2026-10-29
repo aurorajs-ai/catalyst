@@ -38,7 +38,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 
 const TEST_SIGNING_SECRET = 'storage-account-e2e-signing-secret';
 const KNOWN_FILE_RELATIVE_PATH = 'documents/report.txt';

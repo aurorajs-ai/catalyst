@@ -70,7 +70,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 
 const TEST_JWT_SECRET = 'storage-account-e2e-jwt-secret';
 

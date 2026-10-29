@@ -59,7 +59,7 @@ describe('toolsKeyValueAssertNoSecretAggregation', () => {
   it('allows queries without aggregation', () => {
     expect(() => toolsKeyValueAssertNoSecretAggregation()).not.toThrow();
     expect(() =>
-      toolsKeyValueAssertNoSecretAggregation({ limit: 1 }, { where: { key: 'a' } }),
+      toolsKeyValueAssertNoSecretAggregation({ limit: 1 }, { where: { key: { eq: 'a' } } }),
     ).not.toThrow();
   });
 });

@@ -45,7 +45,7 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import request from 'supertest';
-import type { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------

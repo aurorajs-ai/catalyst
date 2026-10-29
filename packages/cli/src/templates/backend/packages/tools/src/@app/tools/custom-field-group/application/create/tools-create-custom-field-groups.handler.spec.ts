@@ -47,8 +47,13 @@ describe('ToolsCreateCustomFieldGroupsHandler', () => {
 
   it('validates every item locale and persists computed translatedLocales/searchText per item', async () => {
     const payload = [
-      { id: GROUP_ID_1, code: 'shipping', labelI18n: { en: 'Shipping', es: 'Envío' } },
-      { id: GROUP_ID_2, code: 'billing', labelI18n: { en: 'Billing' } },
+      {
+        id: GROUP_ID_1,
+        code: 'shipping',
+        labelI18n: { en: 'Shipping', es: 'Envío' },
+        isTab: false,
+      },
+      { id: GROUP_ID_2, code: 'billing', labelI18n: { en: 'Billing' }, isTab: false },
     ];
 
     await handler.main(payload, handlerMeta);
@@ -83,8 +88,8 @@ describe('ToolsCreateCustomFieldGroupsHandler', () => {
     await expect(
       handler.main(
         [
-          { id: GROUP_ID_1, code: 'shipping', labelI18n: { en: 'Shipping' } },
-          { id: GROUP_ID_2, code: 'billing', labelI18n: { de: 'Rechnung' } },
+          { id: GROUP_ID_1, code: 'shipping', labelI18n: { en: 'Shipping' }, isTab: false },
+          { id: GROUP_ID_2, code: 'billing', labelI18n: { de: 'Rechnung' }, isTab: false },
         ],
         handlerMeta,
       ),

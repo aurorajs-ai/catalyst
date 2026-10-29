@@ -243,7 +243,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
       const { adapter: localAdapter, queues } = buildAdapter();
       const reason = new Error('redis went away');
       queues[0].close.mockRejectedValue(reason);
-      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation();
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
       // NestJS walks the shutdown hooks module by module with no try/catch, so letting this
       // rejection escape would skip the teardown of every module after this one.

@@ -52,8 +52,10 @@ describe('Microsoft365TokenCache', () => {
   it('sends a single request for two calls with the same tenant, client and secret', async () => {
     fetchMock.mockResolvedValue(tokenResponse('token-1'));
 
+    const otherMailbox: Microsoft365Connection = { ...connection, address: 'other@acme.example' };
+
     const first = await cache.getToken(connection);
-    const second = await cache.getToken({ ...connection, address: 'other@acme.example' });
+    const second = await cache.getToken(otherMailbox);
 
     expect(first).toBe('token-1');
     expect(second).toBe('token-1');

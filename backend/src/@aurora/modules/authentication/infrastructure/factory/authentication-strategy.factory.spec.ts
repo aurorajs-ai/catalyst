@@ -177,7 +177,7 @@ describe('authenticationStrategyProvider — none mode (direct factory call)', (
         if (key === 'OAUTH_STRATEGY') return 'none';
         return undefined;
       }),
-    };
+    } as unknown as ConfigService;
 
     // Minimal stub adapters — not used when mode=none
     const stubAuroraHub = {} as never;
@@ -193,7 +193,7 @@ describe('authenticationStrategyProvider — none mode (direct factory call)', (
 
     expect(options).toBeDefined();
     expect(options.jwtFromRequest).toBeDefined();
-    expect(options.secretOrKey).toBeDefined();
+    expect(options).toMatchObject({ secretOrKey: expect.any(String) });
   });
 
   it('validate() throws a clear error if invoked in none mode (should never happen)', () => {
@@ -202,13 +202,19 @@ describe('authenticationStrategyProvider — none mode (direct factory call)', (
         if (key === 'OAUTH_STRATEGY') return 'none';
         return undefined;
       }),
-    };
+    } as unknown as ConfigService;
 
-    const strategy = authenticationStrategyProvider.useFactory(configService, {}, {});
+    const strategy = authenticationStrategyProvider.useFactory(
+      configService,
+      {} as never,
+      {} as never,
+    );
 
     // validate() throws synchronously (never returns a Promise) because it must
     // never be invoked — the guard short-circuits before passport in none mode.
-    expect(() => strategy.validate()).toThrow('noneStrategy.validate() must never be invoked');
+    expect(() => strategy.validate({} as never, {} as never)).toThrow(
+      'noneStrategy.validate() must never be invoked',
+    );
   });
 
   it('returns the aurora-hub adapter stub when mode is aurora-hub', () => {
@@ -217,7 +223,7 @@ describe('authenticationStrategyProvider — none mode (direct factory call)', (
         if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
         return undefined;
       }),
-    };
+    } as unknown as ConfigService;
 
     const stubAuroraHub = { getPassportOptions: vi.fn() } as never;
     const stubLocalProvider = {} as never;
@@ -237,7 +243,7 @@ describe('authenticationStrategyProvider — none mode (direct factory call)', (
         if (key === 'OAUTH_STRATEGY') return 'local-provider';
         return undefined;
       }),
-    };
+    } as unknown as ConfigService;
 
     const stubAuroraHub = {} as never;
     const stubLocalProvider = { getPassportOptions: vi.fn() } as never;
