@@ -33,6 +33,6 @@
 
 ## 6. Gates
 
-- [ ] 6.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of `specs/drizzle-persistence-engine/spec.md` and `specs/aurora-query-dsl/spec.md`, classify each implemented/partial/missing with file:line and covering test. Verify: no partial or missing item remains (any goes back to groups 2-3).
-- [ ] 6.2 `/security-review` over the change's diff (fresh context): raw SQL fragments (`RAW` filter, correlated subquery) — confirm every value is a bound parameter and identifiers come only from schema metadata. Verify: confirmed findings fixed.
+- [x] 6.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of `specs/drizzle-persistence-engine/spec.md` and `specs/aurora-query-dsl/spec.md`, classify each implemented/partial/missing with file:line and covering test. Verify: no partial or missing item remains (any goes back to groups 2-3).
+- [x] 6.2 `/security-review` over the change's diff (fresh context): raw SQL fragments (`RAW` filter, correlated subquery) — confirm every value is a bound parameter and identifiers come only from schema metadata. Verify: confirmed findings fixed.
 - [ ] 6.3 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high` (the diff touches `packages/`), judging test quality ("would this test fail if the logic broke?"). Verify: verified findings fixed and re-judged clean.
