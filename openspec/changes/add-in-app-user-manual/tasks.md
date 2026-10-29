@@ -41,10 +41,10 @@
 
 ## 7. Phase 2 — Search
 
-- [ ] 7.1 Add `@orama/orama` 3.1.18 and `@orama/stemmers` to the backend; write failing tests for the search handler against the port (inflected word found, forbidden sections dropped, relevance order, excerpt present) and for the Orama adapter; verify `pnpm --filter aurora-back test -- manual` fails
-- [ ] 7.2 Implement the `ManualSearchEngine` port, the Orama adapter bound in `@config/manual/manual.providers.ts` (HR-PORTS-001, HR-ACL-001), the search operation and the failed-search log line without user identifier; verify the tests pass
-- [ ] 7.3 Add the search box to the help panel and send the no-click signal; write its spec first and verify it fails, then passes
-- [ ] 7.4 Add an e2e for search 401 and permission filtering; verify it passes
+- [x] 7.1 Add `@orama/orama` 3.1.18 and `@orama/stemmers` to the backend; write failing tests for the search handler against the port (inflected word found, forbidden sections dropped, relevance order, excerpt present) and for the Orama adapter; verify `pnpm --filter aurora-back test -- manual` fails
+- [x] 7.2 Implement the `ManualSearchEngine` port, the Orama adapter bound in `@config/manual/manual.providers.ts` (HR-PORTS-001, HR-ACL-001), the search operation and the failed-search log line without user identifier; verify the tests pass
+- [x] 7.3 Add the search box to the help panel and send the no-click signal; write its spec first and verify it fails, then passes
+- [x] 7.4 Add an e2e for search 401 and permission filtering; verify it passes
 
 ## 8. Phase 3 — Assistant
 
