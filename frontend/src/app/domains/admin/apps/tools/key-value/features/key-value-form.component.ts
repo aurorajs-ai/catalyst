@@ -163,6 +163,11 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
                 />
                 {{ t('tools.key-value.Value') }}
               </label>
+              @for (error of signalForm.value().errors(); track error.kind) {
+                <hlm-field-error [validator]="error.kind">
+                  {{ error | validationMessage }}
+                </hlm-field-error>
+              }
             </hlm-field>
           }
 
@@ -204,6 +209,11 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
                   {{ t('tools.key-value.InvalidJson') }}
                 </hlm-field-error>
               }
+              @for (error of signalForm.value().errors(); track error.kind) {
+                <hlm-field-error [validator]="error.kind">
+                  {{ error | validationMessage }}
+                </hlm-field-error>
+              }
             </hlm-field>
           }
 
@@ -222,6 +232,11 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
               @if (isJsonInvalid()) {
                 <hlm-field-error>
                   {{ t('tools.key-value.InvalidJson') }}
+                </hlm-field-error>
+              }
+              @for (error of signalForm.value().errors(); track error.kind) {
+                <hlm-field-error [validator]="error.kind">
+                  {{ error | validationMessage }}
                 </hlm-field-error>
               }
             </hlm-field>

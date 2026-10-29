@@ -66,6 +66,17 @@ describe('ToolsDeleteKeyValueByIdHandler — cache invalidation (T-207)', () => 
     expect(configService.invalidateCache).toHaveBeenCalledWith('app.feature.enabled');
   });
 
+  it('returns a SECRET row with a null value so the ciphertext never reaches the client', async () => {
+    findByIdService.main.mockResolvedValue(
+      buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'cipher' }),
+    );
+
+    const result = await handler.main(KV_ID, undefined, undefined);
+
+    expect(result.value).toBeNull();
+    expect(configService.invalidateCache).toHaveBeenCalledWith('app.feature.enabled');
+  });
+
   it('sentinel: throws NotFoundException and does NOT invalidate the cache when the record does not exist', async () => {
     findByIdService.main.mockResolvedValue(null);
 

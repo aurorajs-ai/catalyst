@@ -212,6 +212,31 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
       expect(configService.invalidateCache).not.toHaveBeenCalled();
     });
 
+    it('persists a SECRET to STRING change as plaintext (not encrypted) even when it equals the stored value', async () => {
+      // The raw stored value equals the new one, so the diff alone would drop it.
+      findByIdService.main
+        .mockResolvedValueOnce(
+          buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'plain' }),
+        )
+        .mockResolvedValueOnce(
+          buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.STRING, value: 'plain' }),
+        );
+
+      const result = await handler.main(
+        { id: KV_ID, type: ToolsKeyValueTypeEnum.STRING, value: 'plain' },
+        undefined,
+        handlerMeta,
+      );
+
+      expect(configService.serializeValueByType).not.toHaveBeenCalled();
+      expect(updateByIdService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ type: ToolsKeyValueTypeEnum.STRING, value: 'plain' }),
+        undefined,
+        handlerMeta,
+      );
+      expect(result.value).toBe('plain');
+    });
+
     it('encrypts the value of a STRING to SECRET change even when it equals the stored plaintext', async () => {
       findByIdService.main
         .mockResolvedValueOnce(

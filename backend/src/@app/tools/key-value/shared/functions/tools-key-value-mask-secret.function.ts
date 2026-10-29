@@ -18,7 +18,11 @@ export function toolsKeyValueMaskSecret<T extends MaskableRow>(
 export function toolsKeyValueMaskSecret<T extends MaskableRow>(
   row: T | null | undefined,
 ): T | null | undefined {
-  if (!row || row.type !== ToolsKeyValueTypeEnum.SECRET) return row;
+  if (!row || !('value' in row)) return row;
+
+  // Fail closed: a projection (e.g. `aggregation.groupBy: ['key', 'value']`) can return `value`
+  // without `type`, so a missing type is treated as SECRET. Only a present non-SECRET type passes.
+  if (row.type != null && row.type !== ToolsKeyValueTypeEnum.SECRET) return row;
 
   return { ...row, value: null };
 }
