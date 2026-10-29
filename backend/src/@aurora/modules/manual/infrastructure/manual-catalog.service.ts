@@ -32,6 +32,10 @@ export class ManualCatalogService implements OnModuleInit {
     this.catalog = loadManualCatalog(this.assetsDir);
   }
 
+  languages(): string[] {
+    return [...this.catalog.keys()];
+  }
+
   /** The manual of `lang`; empty when that language has no manual. */
   get(lang: string): ManualLanguage {
     return this.catalog.get(lang) ?? EMPTY_LANGUAGE;
