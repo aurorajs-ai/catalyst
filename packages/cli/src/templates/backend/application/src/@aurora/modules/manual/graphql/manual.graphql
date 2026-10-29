@@ -26,7 +26,42 @@ type ManualChapter {
   sections: [ManualSection!]!
 }
 
+type ManualSearchResult {
+  """
+  Id of the matching section.
+  """
+  id: ID!
+  """
+  Id of the chapter that holds the section.
+  """
+  chapterId: ID!
+  title: String!
+  """
+  Route of the screen the section documents; null for a general chapter.
+  """
+  route: String
+  """
+  Short passage of the section around the matched words.
+  """
+  excerpt: String!
+}
+
+type Mutation {
+  """
+  Signal that a search which returned results received no click before the next search or the
+  panel closing. Written to the log without the caller's identity; always returns true.
+  """
+  manualReportSearchNoClick(lang: String!, query: String!): Boolean!
+}
+
 type Query {
+  """
+  Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
+  the sections whose screen permission the caller does not hold. A search with no result is
+  logged without the caller's identity.
+  """
+  manualSearch(lang: String!, query: String!): [ManualSearchResult!]!
+
   """
   Ordered chapters of the manual in `lang`, without the ones whose screen permission the caller
   does not hold. Empty when that language has no manual.

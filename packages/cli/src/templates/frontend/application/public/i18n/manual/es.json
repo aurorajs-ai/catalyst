@@ -12,5 +12,13 @@
     "Subtitle": "Guías de cada pantalla de la aplicación.",
     "Title": "Manual de usuario",
     "TocLabel": "En este capítulo"
+  },
+  "search": {
+    "EmptyDescription": "Prueba con otras palabras o consulta los capítulos.",
+    "EmptyTitle": "Sin resultados",
+    "Label": "Buscar en el manual",
+    "Placeholder": "Buscar en el manual",
+    "Searching": "Buscando...",
+    "Submit": "Buscar"
   }
 }
