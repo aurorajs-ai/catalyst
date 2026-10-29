@@ -2410,6 +2410,11 @@ export interface IamUpdateMeAccountInput {
     user?: Nullable<IamUpdateMeUserInput>;
 }
 
+export interface IamMeMetaItemsInput {
+    key: GraphQLString;
+    items: JSON;
+}
+
 export interface IamUpdateAccountsInput {
     id?: Nullable<string>;
     type?: Nullable<IamAccountTypeEnum>;
@@ -4369,6 +4374,8 @@ export interface IMutation {
     iamDeleteAccountById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamUpdateMeAccount(payload: IamUpdateMeAccountInput): IamAccount | Promise<IamAccount>;
     iamChangePasswordMeAccount(currentPassword: string, newPassword: string): boolean | Promise<boolean>;
+    iamAddMeMetaItems(payload: IamMeMetaItemsInput): JSON | Promise<JSON>;
+    iamRemoveMeMetaItems(payload: IamMeMetaItemsInput): JSON | Promise<JSON>;
     iamEnrollTwoFactorMeAccount(): IamTwoFactorEnrollment | Promise<IamTwoFactorEnrollment>;
     iamActivateTwoFactorMeAccount(code: string): IamTwoFactorRecoveryCodes | Promise<IamTwoFactorRecoveryCodes>;
     iamDisableTwoFactorMeAccount(code?: Nullable<string>, recoveryCode?: Nullable<string>): boolean | Promise<boolean>;

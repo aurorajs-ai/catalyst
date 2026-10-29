@@ -56,10 +56,10 @@
 
 ## 9. Phase 3 — Tour state and guided tours
 
-- [ ] 9.1 Write failing tests for `iamUpdateMeTourState`: token account only, id in REST body ignored, other `meta` keys unchanged, idempotent, malformed id refused, 401 without token; cite BR-IAM-ACCOUNT-009 with `@rule` in the handler JSDoc; verify `pnpm --filter aurora-back test -- iam` fails
-- [ ] 9.2 Implement the input type, the handler with `Obj.diffAtomic` (HR-PERSISTENCE-001), the GraphQL and REST transports in `@api/iam/account/` (HR-FLOWS-001), and add `meta.tours` to the `iamMeAccount` selection; verify the tests pass and an e2e in `backend/test/acceptance/iam/` passes
-- [ ] 9.3 Write failing template tests asserting `data-tour="<bc>.<module>.<role>"` on header, help action, header main action, filter, table and save action; verify `pnpm cli:test` fails
-- [ ] 9.4 Change the `.eta` partials to emit the attributes; verify `pnpm cli:test` passes and a regeneration of `iam/account` reconciles through `.origin`
+- [x] 9.1 Write failing tests for `iamAddMeMetaItems` and `iamRemoveMeMetaItems`: token account only, id in REST body ignored, other `meta` keys unchanged, key outside the catalog refused, one invalid item refuses the request, add idempotent by value and by identity path, remove by identity, the `tours` entry, 401 without token; cite BR-IAM-ACCOUNT-009 with `@rule` in the handler JSDoc; verify the tests fail
+- [x] 9.2 Implement the catalog of owner-writable `meta` keys in `@app/iam/account/` (first entry `tours`), the input types, one handler per operation with `Obj.diffAtomic` (HR-PERSISTENCE-001), the GraphQL and REST transports in `@api/iam/account/` (HR-FLOWS-001), and remove `iamUpdateMeTourState`; verify the tests pass and an e2e in `backend/test/acceptance/iam/` passes
+- [x] 9.3 Write failing template tests asserting `data-tour="<bc>.<module>.<role>"` on header, help action, header main action, filter, table and save action; verify `pnpm cli:test` fails
+- [x] 9.4 Change the `.eta` partials to emit the attributes; verify `pnpm cli:test` passes and a regeneration of `iam/account` reconciles through `.origin`
 - [ ] 9.5 Add `driver.js` 1.10.2 to the frontend; write failing specs for the tour runner (steps in order, missing target skipped, starts once, records the tour, replay from the help action); verify they fail
 - [ ] 9.6 Implement the runner and one tour for the `iam` account list; verify the specs pass
 

@@ -9,6 +9,7 @@ import {
 } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideX } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
@@ -16,12 +17,14 @@ import { ManualChapterContent, type ManualChapterLink } from './manual-chapter-c
 import { injectManualChapter } from './manual-chapter.resource';
 import { ManualHelpService } from './manual-help.service';
 import { ManualSearchService } from './manual-search.service';
+import { TourRunnerService } from './manual-tour-runner.service';
 
 /**
  * Contextual help: the chapter requested through `ManualHelpService.openHelp` in a side sheet, over
  * the current screen (no navigation, so the screen keeps its state). Opened without a chapter (the
  * global help action), it shows only the search box, focused. A search box above the chapter
- * replaces it with the results until one is opened. Mount it once in the layout.
+ * replaces it with the results until one is opened. When the screen has a guided tour
+ * (`TourRunnerService.currentTour`), it offers to replay it. Mount it once in the layout.
  */
 @Component({
   selector: 'au-manual-help-panel',
@@ -30,6 +33,7 @@ import { ManualSearchService } from './manual-search.service';
     TranslocoDirective,
     TranslocoPipe,
     NgIcon,
+    HlmButtonImports,
     HlmEmptyImports,
     HlmInputImports,
     HlmSheetImports,
@@ -55,6 +59,19 @@ import { ManualSearchService } from './manual-search.service';
           <hlm-sheet-header>
             <h2 hlmSheetTitle>{{ chapter.value()?.title ?? t('manual.help.Title') }}</h2>
             <p hlmSheetDescription>{{ t('manual.help.Description') }}</p>
+            @if (tours.currentTour()) {
+              <button
+                data-testid="manual-replay-tour"
+                type="button"
+                class="self-start"
+                hlmBtn
+                variant="outline"
+                size="sm"
+                (click)="replayTour()"
+              >
+                {{ t('manual.help.ReplayTour') }}
+              </button>
+            }
           </hlm-sheet-header>
         </ng-container>
         <form
@@ -140,6 +157,7 @@ import { ManualSearchService } from './manual-search.service';
 export class ManualHelpPanel {
   protected readonly help = inject(ManualHelpService);
   protected readonly search = inject(ManualSearchService);
+  protected readonly tours = inject(TourRunnerService);
   protected readonly chapter = injectManualChapter(this.help.chapterId);
   protected readonly query = new FormControl('', { nonNullable: true });
   protected readonly queryValue = toSignal(this.query.valueChanges, { initialValue: '' });
@@ -155,6 +173,12 @@ export class ManualHelpPanel {
       this.query.reset();
       this.search.reset();
     });
+  }
+
+  /** Closes the panel first: the tour highlights elements of the screen the sheet is covering. */
+  protected replayTour(): void {
+    this.help.close();
+    this.tours.replayCurrent();
   }
 
   protected clear(input: HTMLInputElement): void {

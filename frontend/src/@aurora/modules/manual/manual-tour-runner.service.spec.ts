@@ -1,0 +1,197 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { CurrentAccountService } from '@aurora/modules/authentication';
+import { type Config, type DriveStep } from 'driver.js';
+import { vi } from 'vitest';
+import type { Tour } from './manual-tour';
+import { TOUR_DRIVER_FACTORY, TourRunnerService } from './manual-tour-runner.service';
+
+const TOUR: Tour = {
+  id: 'iam.account.list',
+  steps: [
+    { target: 'iam.account.header', title: 'Header', text: 'The header' },
+    { target: 'iam.account.filter', title: 'Filter', text: 'The filter' },
+    { target: 'iam.account.table', title: 'Table', text: 'The table' },
+  ],
+};
+
+function mount(...targets: string[]): void {
+  for (const target of targets) {
+    const element = document.createElement('div');
+    element.setAttribute('data-tour', target);
+    document.body.append(element);
+  }
+}
+
+/** Fires the driver's `onDestroyed` hook, which it calls on finish AND on close. */
+function destroyed(config: Config): void {
+  config.onDestroyed?.(undefined, {} as DriveStep, {} as never);
+}
+
+function setup(options: { seen?: string[]; accountId?: string | null } = {}) {
+  const configs: Config[] = [];
+  const drive = vi.fn();
+  const tours = signal<readonly unknown[]>(options.seen ?? []);
+  // Like the real port, the list changes only when the server answers; `answer` simulates that.
+  const addMetaItems = vi.fn();
+  const answer = (list: string[]) => tours.set(list);
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: CurrentAccountService,
+        useValue: {
+          accountId: signal<string | null>(
+            options.accountId === undefined ? 'a1' : options.accountId,
+          ),
+          metaList: (key: string) => (key === 'tours' ? tours : signal([])),
+          addMetaItems,
+        },
+      },
+      {
+        provide: TOUR_DRIVER_FACTORY,
+        useValue: (config: Config) => {
+          configs.push(config);
+          return { drive, destroy: vi.fn() };
+        },
+      },
+    ],
+  });
+  const runner = TestBed.inject(TourRunnerService);
+  const lastSteps = (): DriveStep[] => configs.at(-1)?.steps ?? [];
+  return { runner, configs, drive, addMetaItems, answer, lastSteps };
+}
+
+describe('TourRunnerService', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.body.replaceChildren();
+  });
+
+  it('hands the steps to the driver in the declared order, with translated title and text', () => {
+    mount('iam.account.table', 'iam.account.header', 'iam.account.filter');
+    const { runner, lastSteps, drive } = setup();
+
+    runner.replay(TOUR);
+
+    expect(lastSteps().map((step) => step.element)).toEqual([
+      '[data-tour="iam.account.header"]',
+      '[data-tour="iam.account.filter"]',
+      '[data-tour="iam.account.table"]',
+    ]);
+    expect(lastSteps().map((step) => step.popover?.title)).toEqual(['Header', 'Filter', 'Table']);
+    expect(lastSteps().map((step) => step.popover?.description)).toEqual([
+      'The header',
+      'The filter',
+      'The table',
+    ]);
+    expect(drive).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips a step whose target is absent and keeps the rest', () => {
+    mount('iam.account.header', 'iam.account.table');
+    const { runner, lastSteps } = setup();
+
+    runner.replay(TOUR);
+
+    expect(lastSteps().map((step) => step.element)).toEqual([
+      '[data-tour="iam.account.header"]',
+      '[data-tour="iam.account.table"]',
+    ]);
+  });
+
+  it('does not start a tour with no visible target', () => {
+    const { runner, drive } = setup();
+
+    expect(runner.replay(TOUR)).toBe(false);
+    expect(drive).not.toHaveBeenCalled();
+  });
+
+  it('startIfUnseen starts when the tour id is not in the account meta', () => {
+    mount('iam.account.header');
+    const { runner, drive } = setup({ seen: ['other.screen.list'] });
+
+    expect(runner.startIfUnseen(TOUR)).toBe(true);
+    expect(drive).toHaveBeenCalledTimes(1);
+  });
+
+  it('startIfUnseen does not start a tour the user already saw', () => {
+    mount('iam.account.header');
+    const { runner, drive } = setup({ seen: [TOUR.id] });
+
+    expect(runner.startIfUnseen(TOUR)).toBe(false);
+    expect(drive).not.toHaveBeenCalled();
+  });
+
+  it('startIfUnseen does not start without a loaded account', () => {
+    mount('iam.account.header');
+    const { runner, drive } = setup({ accountId: null });
+
+    expect(runner.startIfUnseen(TOUR)).toBe(false);
+    expect(drive).not.toHaveBeenCalled();
+  });
+
+  it('records the tour once when it is closed or finished, even if the driver reports it twice', () => {
+    mount('iam.account.header');
+    const { runner, configs, addMetaItems } = setup();
+    runner.startIfUnseen(TOUR);
+    expect(addMetaItems).not.toHaveBeenCalled();
+
+    destroyed(configs[0]);
+    destroyed(configs[0]);
+
+    expect(addMetaItems).toHaveBeenCalledTimes(1);
+    expect(addMetaItems).toHaveBeenCalledWith('tours', TOUR.id);
+  });
+
+  it('does not start the same tour again once the server answered with it in the list', () => {
+    mount('iam.account.header');
+    const { runner, configs, drive, answer } = setup();
+    runner.startIfUnseen(TOUR);
+    destroyed(configs[0]);
+    answer([TOUR.id]);
+
+    expect(runner.startIfUnseen(TOUR)).toBe(false);
+    expect(drive).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores non-string entries of the stored list', () => {
+    mount('iam.account.header');
+    const { runner } = setup({ seen: [42 as unknown as string] });
+
+    expect(runner.startIfUnseen(TOUR)).toBe(true);
+  });
+
+  it('does not start a second tour while one is running', () => {
+    mount('iam.account.header');
+    const { runner, drive } = setup();
+
+    runner.startIfUnseen(TOUR);
+
+    expect(runner.startIfUnseen({ ...TOUR, id: 'iam.role.list' })).toBe(false);
+    expect(drive).toHaveBeenCalledTimes(1);
+  });
+
+  it('replay starts from the first step regardless of meta.tours and records nothing', () => {
+    mount('iam.account.header', 'iam.account.table');
+    const { runner, configs, lastSteps, addMetaItems } = setup({ seen: [TOUR.id] });
+
+    expect(runner.replay(TOUR)).toBe(true);
+    destroyed(configs[0]);
+
+    expect(lastSteps()[0].element).toBe('[data-tour="iam.account.header"]');
+    expect(addMetaItems).not.toHaveBeenCalled();
+  });
+
+  it('replayCurrent replays the tour registered for the current screen', () => {
+    mount('iam.account.header');
+    const { runner, drive } = setup();
+
+    expect(runner.currentTour()).toBeNull();
+    expect(runner.replayCurrent()).toBe(false);
+
+    runner.register(TOUR);
+    expect(runner.currentTour()).toBe(TOUR);
+    expect(runner.replayCurrent()).toBe(true);
+    expect(drive).toHaveBeenCalledTimes(1);
+  });
+});
