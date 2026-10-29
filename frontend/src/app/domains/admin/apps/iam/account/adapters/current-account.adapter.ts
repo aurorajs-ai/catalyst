@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { avatarInitials } from '@aurora/lib';
-import { CurrentAccountService } from '@aurora/modules/authentication';
+import { CurrentAccountService, TokenStore } from '@aurora/modules/authentication';
 import { LangService } from '@aurora/modules/lang';
 import { TranslocoService } from '@jsverse/transloco';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
@@ -27,6 +27,7 @@ import { meAccountQuery } from '../data-access/account.graphql';
 @Injectable()
 export class CurrentAccountIamAdapter extends CurrentAccountService {
   private readonly apollo = inject(Apollo);
+  private readonly tokenStore = inject(TokenStore);
   private readonly dialog = inject(HlmDialogService);
   private readonly transloco = inject(TranslocoService);
   private readonly langService = inject(LangService);
@@ -101,6 +102,15 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
         this.loadedSig.set(true);
         if (account) this.preferProfileLang(account.user?.langId ?? null);
       });
+
+    // Sign-out only clears the token store; without this the previous account would linger and
+    // consumers keyed on `accountId()` (the manual index) would never see the session end.
+    effect(() => {
+      if (this.tokenStore.authenticated()) return;
+      this.account.set(null);
+      this.avatarSig.set(null);
+      this.permissionsSig.set([]);
+    });
 
     // Resolves the pending profile language against the panel langs, which may arrive after the
     // account: the effect re-runs when they do. Unknown ids stay pending and change nothing.
