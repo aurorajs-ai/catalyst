@@ -58,3 +58,6 @@ backend/test/load/results/
 
 # compiled in-app manual (build output)
 backend/src/assets/manual/
+
+# manual videos copied by manual:compile
+frontend/public/manual/

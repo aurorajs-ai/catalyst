@@ -7,7 +7,7 @@
  *
  * Run: pnpm manual:compile
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
@@ -28,6 +28,8 @@ export interface ManualCompileRoots {
   generalDir: string;
   /** The `navigation-data.ts` whose arrays define order and permissions. */
   navigationFile: string;
+  /** Directory the frontend publishes as `/manual`; video MP4 files are copied to `<bc>/<slug>.mp4`. */
+  publicManualDir: string;
 }
 
 export interface ManualSection {
@@ -170,6 +172,8 @@ export const readNavigationTree = (navigationFile: string): NavigationEntry[] =>
 
 const INTRO_SLUG = 'intro';
 
+const VIDEO_MARKER = /^<!--\s*video:\s*([a-z0-9-]+)\s*-->$/;
+
 const slugify = (text: string): string =>
   text
     .normalize('NFD')
@@ -201,16 +205,41 @@ interface ChapterSource {
   file: string;
   route: string | null;
   baseName: string;
+  /** Null for general chapters, which have no recorded videos. */
+  boundedContext: string | null;
+  lang: string;
+}
+
+interface VideoLocations {
+  /** Holds `<bc>/manual/media/<slug>.mp4`, where `manual:record` writes the MP4 files. */
+  boundedContextsDir: string;
+  publicManualDir: string;
 }
 
 const compileChapter = async (
   source: ChapterSource,
   permission: string | null,
   displayPath: string,
-): Promise<{ sections: ManualSection[]; entry: ManualIndexEntry }> => {
+  locations: VideoLocations,
+): Promise<{ sections: ManualSection[]; entry: ManualIndexEntry; videoSlugs: string[] }> => {
   const { content } = matter(readFileSync(source.file, 'utf8'));
   const tree = markdownParser.parse(content) as unknown as MdastNode;
-  const body = tree.children?.filter((node) => node.type !== 'yaml') ?? [];
+  const videoSlugs: string[] = [];
+  const body = (tree.children?.filter((node) => node.type !== 'yaml') ?? []).map((node) => {
+    const slug = source.boundedContext && node.type === 'html' ? VIDEO_MARKER.exec(node.value ?? '')?.[1] : undefined;
+    if (!slug || !source.boundedContext) return node;
+
+    const mp4 = join(locations.boundedContextsDir, source.boundedContext, 'manual', 'media', `${slug}.mp4`);
+    if (!existsSync(mp4)) {
+      throw new Error(`Manual chapter ${displayPath} declares video "${slug}" but ${source.boundedContext}/manual/media/${slug}.mp4 does not exist; run pnpm manual:record ${source.boundedContext}`);
+    }
+    const publicDir = join(locations.publicManualDir, source.boundedContext);
+    mkdirSync(publicDir, { recursive: true });
+    copyFileSync(mp4, join(publicDir, `${slug}.mp4`));
+    videoSlugs.push(slug);
+    const src = `/manual/${source.boundedContext}/${slug}.mp4`;
+    return { type: 'html', value: `<video src="${src}" autoplay muted loop playsinline></video>` };
+  });
 
   const h1 = body.find((node) => node.type === 'heading' && node.depth === 1);
   if (!h1) throw new Error(`Manual chapter has no H1 title: ${displayPath}`);
@@ -262,6 +291,7 @@ const compileChapter = async (
       permission,
       sectionIds: sections.map((section) => section.id),
     },
+    videoSlugs,
   };
 };
 
@@ -287,7 +317,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       lang,
       listMarkdown(langDir).map((name) => {
         const baseName = basename(name, '.md');
-        return { id: `general.${baseName}`, file: join(langDir, name), route: null, baseName };
+        return { id: `general.${baseName}`, file: join(langDir, name), route: null, baseName, boundedContext: null, lang };
       }),
     );
   }
@@ -307,7 +337,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
         }
         const baseName = basename(name, '.md');
         const list = boundedContextSources.get(lang) ?? [];
-        list.push({ id: `${bc}.${baseName}`, file, route, baseName });
+        list.push({ id: `${bc}.${baseName}`, file, route, baseName, boundedContext: bc, lang });
         boundedContextSources.set(lang, list);
       }
     }
@@ -315,6 +345,9 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
 
   const treePosition = (route: string | null): number =>
     navigation.findIndex((entry) => entry.url === route);
+
+  // `<bc>/<lang>` -> slugs its chapters declare with a marker.
+  const declaredVideos = new Map<string, Set<string>>();
 
   const languages = [...new Set([...generalSources.keys(), ...boundedContextSources.keys()])].sort();
   const compiled: CompiledManual = {};
@@ -333,14 +366,42 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       const permission = source.route
         ? (navigation.find((entry) => entry.url === source.route)?.permission ?? null)
         : null;
-      const chapter = await compileChapter(source, permission, displayPath(source.file));
+      const locations = { boundedContextsDir: roots.boundedContextsDir, publicManualDir: roots.publicManualDir };
+      const chapter = await compileChapter(source, permission, displayPath(source.file), locations);
       sections.push(...chapter.sections);
       index.push(chapter.entry);
+      if (source.boundedContext) {
+        const key = `${source.boundedContext}/${lang}`;
+        declaredVideos.set(key, new Set([...(declaredVideos.get(key) ?? []), ...chapter.videoSlugs]));
+      }
     }
     compiled[lang] = { sections, index };
   }
 
+  assertEveryStepsFileHasMarker(roots, declaredVideos, displayPath);
   return compiled;
+};
+
+const assertEveryStepsFileHasMarker = (
+  roots: ManualCompileRoots,
+  declaredVideos: Map<string, Set<string>>,
+  displayPath: (file: string) => string,
+): void => {
+  for (const bc of listDirectories(roots.boundedContextsDir)) {
+    const manualDir = join(roots.boundedContextsDir, bc, 'manual');
+    for (const lang of listDirectories(manualDir)) {
+      const videosDir = join(manualDir, lang, 'videos');
+      if (!existsSync(videosDir)) continue;
+      for (const name of readdirSync(videosDir).filter((entry) => entry.endsWith('.yaml')).sort()) {
+        const slug = basename(name, '.yaml');
+        if (!declaredVideos.get(`${bc}/${lang}`)?.has(slug)) {
+          throw new Error(
+            `Steps file ${displayPath(join(videosDir, name))} has no marker <!-- video: ${slug} --> in any ${bc} chapter in "${lang}"`,
+          );
+        }
+      }
+    }
+  }
 };
 
 export const writeManual = (compiled: CompiledManual, outDir: string): void => {
@@ -359,6 +420,7 @@ if (isMain) {
     boundedContextsDir: join(repoRoot, 'cliter'),
     generalDir: join(repoRoot, 'docs/manual'),
     navigationFile: join(repoRoot, 'frontend/src/app/domains/admin/navigation-data.ts'),
+    publicManualDir: join(repoRoot, 'frontend/public/manual'),
   })
     .then((compiled) => {
       writeManual(compiled, join(repoRoot, 'backend/src/assets/manual'));
