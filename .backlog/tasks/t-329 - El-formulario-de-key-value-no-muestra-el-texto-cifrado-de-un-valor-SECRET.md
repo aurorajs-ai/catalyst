@@ -1,9 +1,10 @@
 ---
 id: T-329
 title: El formulario de key-value no muestra el texto cifrado de un valor SECRET
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-28T23:55:00Z'
+updated_date: '2026-10-29T00:27:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -12,6 +13,7 @@ labels:
   - bc:tools
 dependencies: []
 priority: medium
+type: bug
 ordinal: 201001
 ---
 
