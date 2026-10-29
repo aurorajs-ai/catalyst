@@ -1,9 +1,10 @@
 ---
 id: T-339
 title: Acción de ayuda global que abre el panel del manual desde cualquier pantalla
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-29T13:03:00Z'
+updated_date: '2026-10-29T16:29:00Z'
 labels:
   - tier:medium
   - lane:frontier
