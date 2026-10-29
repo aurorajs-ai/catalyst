@@ -4,7 +4,7 @@ title: El formulario de key-value no muestra el texto cifrado de un valor SECRET
 status: In Progress
 assignee: []
 created_date: '2026-10-28T23:55:00Z'
-updated_date: '2026-10-29T00:27:00Z'
+updated_date: '2026-10-29T07:53:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -41,16 +41,33 @@ Cuando se corrija, actualizar la sección «Guardar un valor secreto» del capí
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Al editar una clave-valor SECRET, el usuario no ve el texto cifrado
-- [ ] #2 Guardar una clave SECRET sin escribir un valor nuevo conserva el secreto actual
-- [ ] #3 Cambiar el tipo desde SECRET no deja el texto cifrado como valor del tipo nuevo
-- [ ] #4 La sección «Guardar un valor secreto» de cliter/tools/manual/es/key-value.md describe el comportamiento corregido
+- [x] #1 Al editar una clave-valor SECRET, el usuario no ve el texto cifrado
+- [x] #2 Guardar una clave SECRET sin escribir un valor nuevo conserva el secreto actual
+- [x] #3 Cambiar el tipo desde SECRET no deja el texto cifrado como valor del tipo nuevo
+- [x] #4 Un comentario en T-325 indica qué debe describir la sección «Guardar un valor secreto» de cliter/tools/manual/es/key-value.md (el capítulo solo existe en la rama de T-325)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T07:53:00Z
+
+---
+
+Evidencia (PR #561, rama task/T-329):
+- AC1: toolsKeyValueMaskSecret oculta value en find, find-by-id, get, paginate y en las respuestas de create, update y delete; también sin type (agregaciones). El formulario empieza vacío para SECRET. Tests: tools-key-value-mask-secret.function.spec.ts, specs de los handlers de find/get/paginate/delete y key-value-form.component.spec.ts.
+- AC2: toolsKeyValueResolveSecretUpdate quita value vacío si el tipo sigue SECRET; el formulario no lo envía. Test: tools-update-key-value-by-id.handler.spec.ts (no llama a serializeValueByType ni persiste value).
+- AC3: cruzar el límite SECRET sin valor nuevo devuelve 400 (tools.error.keyValueSecretTypeChangeRequiresValue); con valor, se escribe siempre. Tests en ambas direcciones en el spec del handler de update; error visible en el formulario para todos los tipos.
+- AC4: comentario añadido en T-325 (opción A aprobada por el propietario).
+- DoD: vitest key-value + bridges 133/133; ng test del formulario 34/34; test:packager 366/366; Prettier OK en el diff; hr:lint-barrels sin violaciones.
+
+---
+<!-- COMMENTS:END -->
