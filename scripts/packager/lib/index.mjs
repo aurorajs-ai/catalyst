@@ -1,4 +1,5 @@
 export { BUSINESS_RULES_SOURCE_GLOB, writeBusinessRulesSidecar } from './business-rules-sidecar.mjs';
+export { MANUAL_SOURCE_GLOB, writeManualSidecar } from './manual-sidecar.mjs';
 export { cleanPublish } from './clean-publish.mjs';
 export { cleanSourceDirectory } from './clean-source-directory.mjs';
 export { copyIfExists } from './copy-if-exists.mjs';
