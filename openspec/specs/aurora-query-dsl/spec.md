@@ -35,7 +35,7 @@ The `relations` block SHALL declare, per relation, a recursive query node `true 
 
 ### Requirement: Order supports dot-path relation columns
 
-The `order` block SHALL accept dot-path fields to relation columns, e.g. `[{ field: 'role.name', dir: 'asc' }]`. When RQB v2 cannot express ordering the parent by a relation column, the engine routes the query to the core select builder with a join, transparently to the caller.
+The `order` block SHALL accept dot-path fields to relation columns, e.g. `[{ field: 'role.name', dir: 'asc' }]`. The engine orders the parent by the related column transparently to the caller, with the same result shape as any other query. A dot-path through to-one relations SHALL accept exactly one relation hop before the column.
 
 A top-level dot-path whose relation chain ends in a to-many relation SHALL also be accepted when it
 has the shape "at most one to-one relation, then one to-many relation, then a column of that
@@ -47,10 +47,14 @@ path). Such an order SHALL NOT duplicate parent rows. When that relation node is
 more than one child row for a parent, the request SHALL fail rather than pick one. Any other shape
 that crosses a to-many relation SHALL be rejected. The wire shape of `order` does not change.
 
+Every rejection of an order dot-path (unknown relation, unknown column, more than one to-one hop,
+unsupported to-many shape, many-to-many relation) SHALL happen before any SQL is sent, SHALL name the
+order field, and SHALL NOT depend on the other clauses of the same `order` list.
+
 #### Scenario: Ordering the parent by a relation column
 
 - **WHEN** a query sets `order: [{ field: 'role.name', dir: 'asc' }]`
-- **THEN** the parent rows come back ordered by the related `role.name`, and the caller receives the same DSL result shape regardless of whether RQB or the core builder served it
+- **THEN** the parent rows come back ordered by the related `role.name`, with the same DSL result shape as a query without a relation order
 
 #### Scenario: Ordering by a to-many column scoped to one child row
 
@@ -83,6 +87,20 @@ that crosses a to-many relation SHALL be rejected. The wire shape of `order` doe
   more than one to-one relation (for example a to-one cycle `accessToken.refreshToken.accessToken…`)
 - **THEN** the request fails, before any SQL is built, with an error that names that order field,
   so no column beyond the first to-one hop can drive the row order
+
+#### Scenario: A to-one dot-path accepts one hop in every order list
+
+- **WHEN** an `order` list carries no to-many clause and a dot-path that crosses more than one
+  to-one relation
+- **THEN** the request fails, before any SQL is built, with an error that names that order field,
+  so no column beyond the first to-one hop can drive the row order
+
+#### Scenario: An unknown relation in an order dot-path is rejected
+
+- **WHEN** a query orders by a dot-path whose first segment is not a relation of the queried
+  aggregate, with or without other clauses in the same list
+- **THEN** the request fails with an error that names the order field, and the rows are never
+  ordered by a root column instead
 
 #### Scenario: A many-to-many relation in an order dot-path is rejected
 
