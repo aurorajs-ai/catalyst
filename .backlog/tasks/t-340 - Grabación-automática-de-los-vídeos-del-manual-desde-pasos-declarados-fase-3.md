@@ -4,7 +4,7 @@ title: Grabación automática de los vídeos del manual desde pasos declarados (
 status: In Progress
 assignee: []
 created_date: '2026-10-29T21:15:00Z'
-updated_date: '2026-10-29T21:17:00Z'
+updated_date: '2026-10-29T22:43:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -48,18 +48,34 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El fichero de pasos cliter/<bc>/manual/<lang>/videos/<slug>.yaml declara route, setup y steps (click, fill, select, expect por rol y etiqueta visible); un tipo de paso desconocido falla y nombra el fichero
-- [ ] #2 pnpm manual:record <bc> [<lang>] graba cada vídeo en MP4 H.264 en cliter/<bc>/manual/media/<slug>.mp4, con una base vacía y un backend propio por vídeo y el setup fuera del vídeo
-- [ ] #3 Un paso que falla detiene la grabación y nombra el vídeo y el paso
-- [ ] #4 El compile cambia cada marcador por su <video autoplay muted loop playsinline>, copia el MP4 a frontend/public/manual/<bc>/ (en git-ignore) y falla si falta el MP4 o si un fichero de pasos no tiene marcador
-- [ ] #5 El vídeo crear-una-clave-valor muestra solo datos de demostración y se reproduce en el panel de ayuda de /tools/key-value
-- [ ] #6 La skill catalyst-user-manual, /manual:write, /manual:release y scripts/manual/README.md describen el ciclo de grabación; REGISTRY.md y el espejo del packager están al día
+- [x] #1 El fichero de pasos cliter/<bc>/manual/<lang>/videos/<slug>.yaml declara route, setup y steps (click, fill, select, expect por rol y etiqueta visible); un tipo de paso desconocido falla y nombra el fichero
+- [x] #2 pnpm manual:record <bc> [<lang>] graba cada vídeo en MP4 H.264 en cliter/<bc>/manual/media/<slug>.mp4, con una base vacía y un backend propio por vídeo y el setup fuera del vídeo
+- [x] #3 Un paso que falla detiene la grabación y nombra el vídeo y el paso
+- [x] #4 El compile cambia cada marcador por su <video autoplay muted loop playsinline>, copia el MP4 a frontend/public/manual/<bc>/ (en git-ignore) y falla si falta el MP4 o si un fichero de pasos no tiene marcador
+- [x] #5 El vídeo crear-una-clave-valor muestra solo datos de demostración y se reproduce en el panel de ayuda de /tools/key-value
+- [x] #6 La skill catalyst-user-manual, /manual:write, /manual:release y scripts/manual/README.md describen el ciclo de grabación; REGISTRY.md y el espejo del packager están al día
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-340, commits 0bf3a6d05, 8a00801a8, 353add969, 8f98e1e9b):
+- #1 scripts/manual/record.ts parseVideoSteps: route, setup y steps; click/fill/select/expect por role+name o label; un tipo o una propiedad desconocida falla y nombra el fichero y steps[i]. record.test.ts (17 tests).
+- #2 pnpm manual:record tools es grabó cliter/tools/manual/media/crear-una-clave-valor.mp4 (H.264, yuv420p, 1280x720, 7,16 s) con una base aurora_manual_* vacía y un backend propio; el setup corre en un contexto sin vídeo. Puerto fijo 9480 reutilizado en serie (el frontend fija el puerto en el build). Redis propio (REDIS_DB=15) desde 353add969; grabación repetida con éxito.
+- #3 runSteps envuelve cada paso con stepFailureMessage (vídeo + paso); test en record.test.ts.
+- #4 compile.ts: marcador -> <video ... autoplay muted loop playsinline>, copia a frontend/public/manual/<bc>/ (en .gitignore), falla sin MP4 o con fichero de pasos sin marcador. 4 tests en compile.test.ts.
+- #5 Fotogramas revisados: solo el valor inventado demo.mensaje.bienvenida más las filas por defecto que siembra cualquier instalación nueva (aceptado). En el panel de ayuda de /tools/key-value el <video> llega a readyState 4 y currentTime avanza.
+- #6 Skill catalyst-user-manual, /manual:write, /manual:release y scripts/manual/README.md describen el ciclo; REGISTRY.md sin cambios (descripción igual); espejo del packager regenerado, pnpm test:packager 380/380.
+Pruebas: pnpm test:manual 42/42. Revisión de seguridad sin hallazgos; judgment-day APPROVED (1 hallazgo verificado y arreglado: base temporal huérfana); /code-review high: Redis compartido arreglado, rebuild de backend/dist documentado como requisito.
+Pendiente sin código (sin incidente): vídeos de otros idiomas — el frontend ignora el locale del navegador y el MP4 no lleva idioma en la ruta; se resuelve con el primer manual en otro idioma.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/582
+<!-- SECTION:NOTES:END -->
