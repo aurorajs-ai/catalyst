@@ -127,6 +127,7 @@ import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/product
 import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain/index.js';
 import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain/index.js';
 import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain/index.js';
+import { QueueManagerQueueLoadSnapshotFieldSchema } from '@app/queue-manager/queue-load-snapshot/domain/index.js';
 import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain/index.js';
@@ -262,4 +263,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalLegalEntityCustomFieldValue:
     BusinessPartnerPortalLegalEntityCustomFieldValueFieldSchema,
   ToolsMailbox: ToolsMailboxFieldSchema,
+  QueueManagerQueueLoadSnapshot: QueueManagerQueueLoadSnapshotFieldSchema,
 };

@@ -3196,6 +3196,99 @@ export interface ProductionPlanningUpdateRoomsInput {
     productionCenterId?: Nullable<string>;
 }
 
+export interface QueueManagerCreateQueueLoadSnapshotInput {
+    id: string;
+    queueName: GraphQLString;
+    bucketStart: GraphQLISODateTime;
+    bucketEnd: GraphQLISODateTime;
+    completedJobs: GraphQLInt;
+    failedJobs: GraphQLInt;
+    completedBusyMs: GraphQLInt;
+    failedBusyMs: GraphQLInt;
+    maxJobDurationMs?: Nullable<GraphQLInt>;
+    queueWaitMs: GraphQLInt;
+    maxQueueWaitMs?: Nullable<GraphQLInt>;
+    retriedJobs: GraphQLInt;
+    retryAttempts: GraphQLInt;
+    stalledJobs: GraphQLInt;
+    hasPossibleRetentionLoss: GraphQLBoolean;
+    waitingJobs: GraphQLInt;
+    prioritizedJobs: GraphQLInt;
+    activeJobs: GraphQLInt;
+    delayedJobs: GraphQLInt;
+    waitingChildrenJobs: GraphQLInt;
+    pausedJobs: GraphQLInt;
+    retainedCompletedJobs: GraphQLInt;
+    retainedFailedJobs: GraphQLInt;
+    isPaused: GraphQLBoolean;
+    concurrency: GraphQLInt;
+    workers: GraphQLInt;
+    slots: GraphQLInt;
+    capacityMs: GraphQLInt;
+}
+
+export interface QueueManagerUpdateQueueLoadSnapshotByIdInput {
+    id: string;
+    queueName?: Nullable<GraphQLString>;
+    bucketStart?: Nullable<GraphQLISODateTime>;
+    bucketEnd?: Nullable<GraphQLISODateTime>;
+    completedJobs?: Nullable<GraphQLInt>;
+    failedJobs?: Nullable<GraphQLInt>;
+    completedBusyMs?: Nullable<GraphQLInt>;
+    failedBusyMs?: Nullable<GraphQLInt>;
+    maxJobDurationMs?: Nullable<GraphQLInt>;
+    queueWaitMs?: Nullable<GraphQLInt>;
+    maxQueueWaitMs?: Nullable<GraphQLInt>;
+    retriedJobs?: Nullable<GraphQLInt>;
+    retryAttempts?: Nullable<GraphQLInt>;
+    stalledJobs?: Nullable<GraphQLInt>;
+    hasPossibleRetentionLoss?: Nullable<GraphQLBoolean>;
+    waitingJobs?: Nullable<GraphQLInt>;
+    prioritizedJobs?: Nullable<GraphQLInt>;
+    activeJobs?: Nullable<GraphQLInt>;
+    delayedJobs?: Nullable<GraphQLInt>;
+    waitingChildrenJobs?: Nullable<GraphQLInt>;
+    pausedJobs?: Nullable<GraphQLInt>;
+    retainedCompletedJobs?: Nullable<GraphQLInt>;
+    retainedFailedJobs?: Nullable<GraphQLInt>;
+    isPaused?: Nullable<GraphQLBoolean>;
+    concurrency?: Nullable<GraphQLInt>;
+    workers?: Nullable<GraphQLInt>;
+    slots?: Nullable<GraphQLInt>;
+    capacityMs?: Nullable<GraphQLInt>;
+}
+
+export interface QueueManagerUpdateQueueLoadSnapshotsInput {
+    id?: Nullable<string>;
+    queueName?: Nullable<GraphQLString>;
+    bucketStart?: Nullable<GraphQLISODateTime>;
+    bucketEnd?: Nullable<GraphQLISODateTime>;
+    completedJobs?: Nullable<GraphQLInt>;
+    failedJobs?: Nullable<GraphQLInt>;
+    completedBusyMs?: Nullable<GraphQLInt>;
+    failedBusyMs?: Nullable<GraphQLInt>;
+    maxJobDurationMs?: Nullable<GraphQLInt>;
+    queueWaitMs?: Nullable<GraphQLInt>;
+    maxQueueWaitMs?: Nullable<GraphQLInt>;
+    retriedJobs?: Nullable<GraphQLInt>;
+    retryAttempts?: Nullable<GraphQLInt>;
+    stalledJobs?: Nullable<GraphQLInt>;
+    hasPossibleRetentionLoss?: Nullable<GraphQLBoolean>;
+    waitingJobs?: Nullable<GraphQLInt>;
+    prioritizedJobs?: Nullable<GraphQLInt>;
+    activeJobs?: Nullable<GraphQLInt>;
+    delayedJobs?: Nullable<GraphQLInt>;
+    waitingChildrenJobs?: Nullable<GraphQLInt>;
+    pausedJobs?: Nullable<GraphQLInt>;
+    retainedCompletedJobs?: Nullable<GraphQLInt>;
+    retainedFailedJobs?: Nullable<GraphQLInt>;
+    isPaused?: Nullable<GraphQLBoolean>;
+    concurrency?: Nullable<GraphQLInt>;
+    workers?: Nullable<GraphQLInt>;
+    slots?: Nullable<GraphQLInt>;
+    capacityMs?: Nullable<GraphQLInt>;
+}
+
 export interface ReportingCreateReportCategoryInput {
     id: string;
     name: GraphQLString;
@@ -6202,6 +6295,40 @@ export interface QueueManagerMetrics {
     meta: QueueManagerMetricsMeta;
     data: number[];
     count: number;
+}
+
+export interface QueueManagerQueueLoadSnapshot {
+    id: string;
+    rowId: GraphQLInt;
+    queueName: GraphQLString;
+    bucketStart: GraphQLISODateTime;
+    bucketEnd: GraphQLISODateTime;
+    completedJobs: GraphQLInt;
+    failedJobs: GraphQLInt;
+    completedBusyMs: GraphQLInt;
+    failedBusyMs: GraphQLInt;
+    maxJobDurationMs?: Nullable<GraphQLInt>;
+    queueWaitMs: GraphQLInt;
+    maxQueueWaitMs?: Nullable<GraphQLInt>;
+    retriedJobs: GraphQLInt;
+    retryAttempts: GraphQLInt;
+    stalledJobs: GraphQLInt;
+    hasPossibleRetentionLoss: GraphQLBoolean;
+    waitingJobs: GraphQLInt;
+    prioritizedJobs: GraphQLInt;
+    activeJobs: GraphQLInt;
+    delayedJobs: GraphQLInt;
+    waitingChildrenJobs: GraphQLInt;
+    pausedJobs: GraphQLInt;
+    retainedCompletedJobs: GraphQLInt;
+    retainedFailedJobs: GraphQLInt;
+    isPaused: GraphQLBoolean;
+    concurrency: GraphQLInt;
+    workers: GraphQLInt;
+    slots: GraphQLInt;
+    capacityMs: GraphQLInt;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface ReportingReportCategory {
