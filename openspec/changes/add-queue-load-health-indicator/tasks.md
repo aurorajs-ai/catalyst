@@ -69,5 +69,5 @@ Frontend test command: `pnpm --filter aurora-front exec ng test --include='**/qu
 - [x] 8.4 `/security-review` over the diff in fresh context (two new GraphQL read queries, permission wiring, raw SQL read); fix confirmed findings
 - [x] 8.5 `judgment-day` with two blind judges (Complex): orchestrator verifies every severe finding, fix, one scoped re-judge; judges also check test quality (would each new test fail if the logic broke). `/code-review high` is not added: the diff does not touch `packages/`
 - [x] 8.6 Tick every Backlog acceptance criterion of T-320 (#1 to #5) with evidence (#5 points to design D9) before opening the PR
-- [ ] 8.7 Open the PR to `main` from `task/T-320` (conventional commits)
+- [x] 8.7 Open the PR to `main` from `task/T-320` (conventional commits)
 - [ ] 8.8 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new rules declared in the proposal (occupancy and load state; worst queue as global indicator)
