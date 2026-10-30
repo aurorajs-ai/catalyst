@@ -30,11 +30,13 @@ const BULLMQ_MODULES = ['sap-queue.constants', 'sap-queue.module'] as const;
 const QUEUES: readonly QueueRegistration[] = [
   {
     completedRetention: 'SAP_SYNC_COMPLETED_RETENTION',
+    concurrency: 'SAP_SYNC_CONCURRENCY',
     failedRetention: 'SAP_SYNC_FAILED_RETENTION',
     name: 'SAP_SYNC_QUEUE',
   },
   {
     completedRetention: 'SAP_PULL_COMPLETED_RETENTION',
+    concurrency: 'SAP_PULL_CONCURRENCY',
     failedRetention: 'SAP_PULL_FAILED_RETENTION',
     name: 'SAP_PULL_QUEUE',
   },

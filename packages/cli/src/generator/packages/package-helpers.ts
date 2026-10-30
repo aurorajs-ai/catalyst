@@ -668,9 +668,14 @@ export function ensureBarrelExports(barrelPath: string, modules: readonly string
   fs.writeFileSync(barrelPath, `${existing}${separator}${missing.join('\n')}\n`, 'utf8');
 }
 
-/** One BullMQ queue and the constants holding its retention policy, as the registry lists them. */
+/**
+ * One BullMQ queue and the constants holding its retention policy and its worker concurrency, as
+ * the registry lists them.
+ */
 export interface QueueRegistration {
   completedRetention: string;
+  /** The constant the queue's `@Processor` takes its `concurrency` from. */
+  concurrency: string;
   failedRetention: string;
   /** The queue-name constant, e.g. `SAP_SYNC_QUEUE`. */
   name: string;
@@ -693,7 +698,7 @@ function unwrapExpression(node: Node): Node {
 /**
  * Add queues to `@app/queue-manager/queue-registry.providers.ts`: the constants are imported from
  * `constantsImportPath`, each name joins the `QUEUE_NAMES_TOKEN` list and gets an entry in the
- * `QUEUE_RETENTION_TOKEN` map. Additive and idempotent: an entry already present is skipped, so it
+ * `QUEUE_RETENTION_TOKEN` and `QUEUE_CONCURRENCY_TOKEN` maps. Additive and idempotent: an entry already present is skipped, so it
  * works on the empty registry `queue-manager` ships and on one another package extended.
  */
 export function registerQueuesInQueueRegistry(
@@ -727,23 +732,31 @@ export function registerQueuesInQueueRegistry(
 
   const names = useValueOf('QUEUE_NAMES_TOKEN');
   const retention = useValueOf('QUEUE_RETENTION_TOKEN');
-  if (!Node.isArrayLiteralExpression(names) || !Node.isObjectLiteralExpression(retention)) {
-    throw new TypeError('QUEUE_NAMES_TOKEN must hold an array and QUEUE_RETENTION_TOKEN an object');
+  const concurrency = useValueOf('QUEUE_CONCURRENCY_TOKEN');
+  if (
+    !Node.isArrayLiteralExpression(names) ||
+    !Node.isObjectLiteralExpression(retention) ||
+    !Node.isObjectLiteralExpression(concurrency)
+  ) {
+    throw new TypeError(
+      'QUEUE_NAMES_TOKEN must hold an array, QUEUE_RETENTION_TOKEN and QUEUE_CONCURRENCY_TOKEN an object',
+    );
   }
 
   ImportDriver.createImportItems(
     sourceFile,
     options.constantsImportPath,
     options.queues
-      .flatMap(({ completedRetention, failedRetention, name }) => [
-        completedRetention,
-        failedRetention,
-        name,
+      .flatMap((queue) => [
+        queue.completedRetention,
+        queue.concurrency,
+        queue.failedRetention,
+        queue.name,
       ])
       .sort(),
   );
 
-  for (const { completedRetention, failedRetention, name } of options.queues) {
+  for (const { completedRetention, concurrency: concurrencyConstant, failedRetention, name } of options.queues) {
     if (!names.getElements().some((element) => element.getText() === name)) {
       names.addElement(name);
     }
@@ -754,6 +767,10 @@ export function registerQueuesInQueueRegistry(
         initializer: `{ completed: ${completedRetention}, failed: ${failedRetention} }`,
         name: key,
       });
+    }
+
+    if (!concurrency.getProperties().some((property) => property.getText().startsWith(key))) {
+      concurrency.addPropertyAssignment({ initializer: concurrencyConstant, name: key });
     }
   }
 

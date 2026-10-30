@@ -48,6 +48,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
 const EMPTY_REGISTRY = `import { Provider } from '@nestjs/common';
 import type { QueueRetentionPolicy } from './domain/ports/index.js';
 import {
+  QUEUE_CONCURRENCY_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
@@ -63,6 +64,10 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
   {
     provide: QUEUE_RETENTION_TOKEN,
     useValue: {} satisfies Record<string, QueueRetentionPolicy>,
+  },
+  {
+    provide: QUEUE_CONCURRENCY_TOKEN,
+    useValue: {} satisfies Record<string, number>,
   },
 ];
 `;
@@ -156,7 +161,7 @@ describe('backend installer — sap-integration', () => {
     ]);
   });
 
-  it('registers both queues with their retention in the queue-manager registry', async () => {
+  it('registers both queues with their retention and concurrency in the queue-manager registry', async () => {
     await installSapIntegration(buildContext());
 
     const text = read('@app', 'queue-manager', 'queue-registry.providers.ts');
@@ -168,6 +173,9 @@ describe('backend installer — sap-integration', () => {
     );
     expect(squashed).to.include(
       '[SAP_PULL_QUEUE]: { completed: SAP_PULL_COMPLETED_RETENTION, failed: SAP_PULL_FAILED_RETENTION }',
+    );
+    expect(squashed).to.include(
+      '{ [SAP_SYNC_QUEUE]: SAP_SYNC_CONCURRENCY, [SAP_PULL_QUEUE]: SAP_PULL_CONCURRENCY } satisfies Record<string, number>',
     );
   });
 
