@@ -1,0 +1,40 @@
+{
+  "error": {
+    "businessPartnerIdBulkNotAllowed": "businessPartnerId cannot be changed through a bulk update — update the contact individually",
+    "provisioningOwnedPropertyBulkNotAllowed": "{property} cannot be changed through a bulk update — update the contact individually",
+    "foreignAccountNotAllowed": "The account linked to this contact was not provisioned by this portal for this contact's tenant, so it cannot be modified",
+    "tenantReadStatementNotAllowed": "Tenant reads only accept filters and sorts on the document own columns, in the query and the constraint"
+  },
+  "notice": {
+    "subject": {
+      "DUPLICATE_INVOICE": "Duplicate invoice {invoiceNumber}",
+      "BLOCKED_WITHOUT_SUPPLIER": "Invoice {invoiceNumber} blocked: supplier not identified",
+      "INVOICE_IN_REVIEW": "Invoice {invoiceNumber} under review",
+      "SAP_SEND_ERROR": "Error sending invoice {invoiceNumber} to SAP",
+      "HOLD_RELEASED": "Hold released on invoice {invoiceNumber}",
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Incomplete legal entity configuration while processing invoice {invoiceNumber}",
+      "SUPPLIER_TIN_MISMATCH": "Invoice {invoiceNumber}: supplier tax ID does not match"
+    },
+    "body": {
+      "DUPLICATE_INVOICE": "Invoice {invoiceNumber} has been detected as a duplicate.",
+      "BLOCKED_WITHOUT_SUPPLIER": "Invoice {invoiceNumber} has been blocked because the supplier could not be identified.",
+      "INVOICE_IN_REVIEW": "Invoice {invoiceNumber} has been moved to review.",
+      "SAP_SEND_ERROR": "An error occurred while sending invoice {invoiceNumber} to SAP.",
+      "HOLD_RELEASED": "The hold on invoice {invoiceNumber} has been released.",
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Invoice {invoiceNumber} could not be processed because the legal entity configuration is incomplete.",
+      "SUPPLIER_TIN_MISMATCH": "The supplier tax ID read from invoice {invoiceNumber} differs from the tax ID of the supplier registered in the portal."
+    },
+    "subjectWithoutInvoice": {
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Incomplete legal entity configuration: the invoice mailbox cannot be read"
+    },
+    "bodyWithoutInvoice": {
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "The invoice mailbox of the legal entity cannot be read because its configuration is incomplete or the mail provider rejected its credentials. Automatic invoice ingestion is paused until it is fixed and the legal entity is saved or a mailbox connection test succeeds."
+    },
+    "greeting": "Hello {name},",
+    "invoiceNumber": "Invoice number",
+    "supplier": "Supplier",
+    "supplierTin": "Supplier tax ID",
+    "invoiceDate": "Invoice date",
+    "totalAmount": "Total amount"
+  }
+}

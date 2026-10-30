@@ -1,0 +1,28 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ */
+import { Pagination } from '@api/graphql.js';
+import { BusinessPartnerPortalPaginateLegalEntitiesHandler } from '@app/business-partner-portal/legal-entity/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('businessPartnerPortal.legalEntity.get')
+export class BusinessPartnerPortalPaginateLegalEntitiesResolver {
+  constructor(private readonly handler: BusinessPartnerPortalPaginateLegalEntitiesHandler) {}
+
+  @Query('businessPartnerPortalPaginateLegalEntities')
+  async main(
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
+  ): Promise<Pagination> {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+      meta: { contentLanguage },
+    });
+  }
+}

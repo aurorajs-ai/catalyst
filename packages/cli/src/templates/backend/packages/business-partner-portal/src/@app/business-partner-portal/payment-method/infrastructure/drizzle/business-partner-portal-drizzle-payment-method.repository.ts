@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/payment-method.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalCreatePaymentMethodInput,
+  BusinessPartnerPortalPaymentMethod,
+  BusinessPartnerPortalUpdatePaymentMethodByIdInput,
+  BusinessPartnerPortalUpdatePaymentMethodsInput,
+} from '@api/graphql.js';
+import { businessPartnerPortalPaymentMethodTable } from '@app/business-partner-portal/payment-method/infrastructure/drizzle/business-partner-portal-drizzle-payment-method.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalDrizzlePaymentMethodRepository extends DrizzleCatalystRepository<
+  typeof businessPartnerPortalPaymentMethodTable.$inferSelect,
+  BusinessPartnerPortalPaymentMethod,
+  BusinessPartnerPortalCreatePaymentMethodInput,
+  BusinessPartnerPortalUpdatePaymentMethodByIdInput,
+  BusinessPartnerPortalUpdatePaymentMethodsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = businessPartnerPortalPaymentMethodTable;
+    this.queryKey = 'businessPartnerPortalPaymentMethod';
+    this.aggregateName = 'BusinessPartnerPortalPaymentMethod';
+  }
+}

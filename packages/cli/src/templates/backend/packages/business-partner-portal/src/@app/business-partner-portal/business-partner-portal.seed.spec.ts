@@ -1,0 +1,113 @@
+import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { keyValues, permissions } from './business-partner-portal.seed.js';
+
+describe('business-partner-portal seed key-values', () => {
+  const entryOf = (key: string) => keyValues.find((keyValue) => keyValue.key === key);
+
+  it('seeds every key of BusinessPartnerKeysEnum', () => {
+    const seededKeys = keyValues.map((keyValue) => keyValue.key as string);
+
+    for (const key of Object.values(BusinessPartnerKeysEnum)) {
+      expect(seededKeys).toContain(key);
+    }
+  });
+
+  it('keeps every key-value id and key unique', () => {
+    expect(new Set(keyValues.map((keyValue) => keyValue.id)).size).toBe(keyValues.length);
+    expect(new Set(keyValues.map((keyValue) => keyValue.key)).size).toBe(keyValues.length);
+  });
+
+  describe('step 2 keys', () => {
+    it('seeds the confidence threshold as a NUMBER with no value, which turns the trigger off', () => {
+      expect(entryOf('businessPartnerPortal.extractionStepTwo.confidenceThreshold')).toMatchObject({
+        type: ToolsKeyValueTypeEnum.NUMBER,
+        value: null,
+        isActive: true,
+        description: expect.stringContaining('confidence'),
+      });
+    });
+
+    it('seeds the model as a STRING', () => {
+      expect(entryOf('businessPartnerPortal.extractionStepTwo.model')).toMatchObject({
+        type: ToolsKeyValueTypeEnum.STRING,
+        value: 'claude-sonnet-5-5',
+        isActive: true,
+        description: expect.stringContaining('model'),
+      });
+    });
+
+    it('seeds the batch mode as a BOOLEAN seeded "false", the text the key-value parser reads as false', () => {
+      expect(entryOf('businessPartnerPortal.extractionStepTwo.batchMode')).toMatchObject({
+        type: ToolsKeyValueTypeEnum.BOOLEAN,
+        value: 'false',
+        isActive: true,
+        description: expect.stringContaining('Batches'),
+      });
+    });
+
+    it('is reachable through the enum members, not only through literal keys', () => {
+      expect(
+        entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_MODEL),
+      ).toBeDefined();
+      expect(
+        entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_BATCH_MODE),
+      ).toBeDefined();
+      expect(
+        entryOf(
+          BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
+        ),
+      ).toBeDefined();
+    });
+  });
+
+  describe('processing timeout key', () => {
+    it('seeds the timeout in minutes as a NUMBER with no value: the sweep reads 60 when it has none', () => {
+      expect(entryOf('businessPartnerPortal.processing.timeoutMinutes')).toMatchObject({
+        type: ToolsKeyValueTypeEnum.NUMBER,
+        value: null,
+        isActive: true,
+        description: expect.stringContaining('minutes'),
+      });
+    });
+
+    it('is reachable through its enum member', () => {
+      expect(
+        entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PROCESSING_TIMEOUT_MINUTES),
+      ).toBeDefined();
+    });
+  });
+});
+
+describe('business-partner-portal seed permissions', () => {
+  it('seeds the reprocess permission of the purchase invoice, next to forceDuplicate and releaseHold, with no role', () => {
+    const names = permissions.map((permission) => permission.name);
+
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'businessPartnerPortal.purchaseInvoiceHeader.forceDuplicate',
+        'businessPartnerPortal.purchaseInvoiceHeader.releaseHold',
+        'businessPartnerPortal.purchaseInvoiceHeader.reprocess',
+      ]),
+    );
+    expect(
+      permissions.find(
+        (permission) => permission.name === 'businessPartnerPortal.purchaseInvoiceHeader.reprocess',
+      )?.roleIds,
+    ).toEqual([]);
+  });
+
+  it('seeds the downloadSupplierDocument permission of the purchase invoice with no role', () => {
+    const permission = permissions.find(
+      (entry) =>
+        entry.name === 'businessPartnerPortal.purchaseInvoiceHeader.downloadSupplierDocument',
+    );
+
+    expect(permission?.id).toBe('10ece714-ddae-5be7-8ae4-a1882067b9ce');
+    expect(permission?.roleIds).toEqual([]);
+  });
+
+  it('keeps every permission id unique', () => {
+    expect(new Set(permissions.map((permission) => permission.id)).size).toBe(permissions.length);
+  });
+});
