@@ -363,13 +363,15 @@ export enum ToolsAssistantConversationCoverageEnum {
 
 export enum ToolsAssistantConversationFeedbackEnum {
     USEFUL = "USEFUL",
+    NOT_USEFUL = "NOT_USEFUL",
     NOTUSEFUL = "NOTUSEFUL"
 }
 
 export enum ToolsAssistantConversationFeedbackReasonEnum {
-    MISSINGINFO = "MISSINGINFO",
+    MISSING_INFO = "MISSING_INFO",
     INCORRECT = "INCORRECT",
-    UNCLEAR = "UNCLEAR"
+    UNCLEAR = "UNCLEAR",
+    MISSINGINFO = "MISSINGINFO"
 }
 
 export enum ToolsCustomFieldDefinitionTypeEnum {

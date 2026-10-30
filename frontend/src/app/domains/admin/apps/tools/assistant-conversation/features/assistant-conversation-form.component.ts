@@ -125,14 +125,14 @@ import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
               </ng-template>
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="answered">
-                {{ t('tools.assistant-conversation.Coverage.answered') }}
+              <hlm-select-item value="ANSWERED">
+                {{ t('tools.assistant-conversation.Coverage.ANSWERED') }}
               </hlm-select-item>
-              <hlm-select-item value="partial">
-                {{ t('tools.assistant-conversation.Coverage.partial') }}
+              <hlm-select-item value="PARTIAL">
+                {{ t('tools.assistant-conversation.Coverage.PARTIAL') }}
               </hlm-select-item>
-              <hlm-select-item value="not_found">
-                {{ t('tools.assistant-conversation.Coverage.not_found') }}
+              <hlm-select-item value="NOT_FOUND">
+                {{ t('tools.assistant-conversation.Coverage.NOT_FOUND') }}
               </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
@@ -246,11 +246,11 @@ import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
               </ng-template>
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="useful">
-                {{ t('tools.assistant-conversation.Feedback.useful') }}
+              <hlm-select-item value="USEFUL">
+                {{ t('tools.assistant-conversation.Feedback.USEFUL') }}
               </hlm-select-item>
-              <hlm-select-item value="notUseful">
-                {{ t('tools.assistant-conversation.Feedback.notUseful') }}
+              <hlm-select-item value="NOT_USEFUL">
+                {{ t('tools.assistant-conversation.Feedback.NOT_USEFUL') }}
               </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
@@ -279,14 +279,14 @@ import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
               </ng-template>
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="missingInfo">
-                {{ t('tools.assistant-conversation.FeedbackReason.missingInfo') }}
+              <hlm-select-item value="MISSING_INFO">
+                {{ t('tools.assistant-conversation.FeedbackReason.MISSING_INFO') }}
               </hlm-select-item>
-              <hlm-select-item value="incorrect">
-                {{ t('tools.assistant-conversation.FeedbackReason.incorrect') }}
+              <hlm-select-item value="INCORRECT">
+                {{ t('tools.assistant-conversation.FeedbackReason.INCORRECT') }}
               </hlm-select-item>
-              <hlm-select-item value="unclear">
-                {{ t('tools.assistant-conversation.FeedbackReason.unclear') }}
+              <hlm-select-item value="UNCLEAR">
+                {{ t('tools.assistant-conversation.FeedbackReason.UNCLEAR') }}
               </hlm-select-item>
             </hlm-select-content>
           </hlm-select>

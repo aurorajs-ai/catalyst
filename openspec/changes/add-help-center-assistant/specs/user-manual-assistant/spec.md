@@ -20,7 +20,7 @@ the assistant SHALL say so instead of answering from outside the manual.
 ### Requirement: The provider sits behind a neutral port chosen per installation
 
 The model SHALL be reached through a neutral port: the question, the sections and the allowed guided
-actions in; the answer, its declared coverage (`answered`, `partial` or `not_found`), the cited
+actions in; the answer, its declared coverage (`ANSWERED`, `PARTIAL` or `NOT_FOUND`), the cited
 section ids, the chosen actions and the token usage of the call (input and output tokens) out. A
 coverage outside those three values SHALL be treated as a provider error. There SHALL be one adapter per provider. The installation SHALL
 choose its adapter at its composition point in `@config/`. No provider type SHALL appear in the
@@ -39,8 +39,8 @@ handler, the transport or the frontend (HR-PORTS-001, HR-ACL-001).
 #### Scenario: The contract suite separates the failure layers
 
 - **WHEN** the contract suite runs against an adapter
-- **THEN** it reports, apart from each other: out-of-scope questions not declared `not_found`,
-  in-scope questions not declared `answered`, questions whose expected section was not among the
+- **THEN** it reports, apart from each other: out-of-scope questions not declared `NOT_FOUND`,
+  in-scope questions not declared `ANSWERED`, questions whose expected section was not among the
   sent candidates, and the accuracy and input tokens per candidate count compared
 
 #### Scenario: Every call reports its token usage

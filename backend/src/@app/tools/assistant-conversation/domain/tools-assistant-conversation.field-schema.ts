@@ -56,7 +56,7 @@ export const ToolsAssistantConversationFieldSchema: FieldSchema[] = [
     name: 'coverage',
     type: 'enum',
     nullable: false,
-    enumOptions: ['answered', 'partial', 'not_found'],
+    enumOptions: ['ANSWERED', 'PARTIAL', 'NOT_FOUND'],
   },
   {
     name: 'sentSectionIds',
@@ -98,13 +98,13 @@ export const ToolsAssistantConversationFieldSchema: FieldSchema[] = [
     name: 'feedback',
     type: 'enum',
     nullable: true,
-    enumOptions: ['useful', 'notUseful'],
+    enumOptions: ['USEFUL', 'NOT_USEFUL'],
   },
   {
     name: 'feedbackReason',
     type: 'enum',
     nullable: true,
-    enumOptions: ['missingInfo', 'incorrect', 'unclear'],
+    enumOptions: ['MISSING_INFO', 'INCORRECT', 'UNCLEAR'],
   },
   {
     name: 'createdAt',
