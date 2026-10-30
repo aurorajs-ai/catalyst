@@ -157,8 +157,9 @@ read-modify-write (HR-PERSISTENCE-001).
   its usage still recorded. One provider submodule per provider at `@app/tools/<provider>/` (own barrel,
   never re-exported by the `tools` barrels), bound in a new composition point
   `@config/tools-assistant/tools-assistant.providers.ts` spread into the `tools` module. The adapter
-  reads `tools.assistant.providerKey` through its own BC's key-value service, so the key never
-  crosses the handler or a response.
+  reads `tools.assistant.providerKey` and `tools.assistant.model` through its own BC's key-value
+  service on each call, so the key never crosses the handler or a response; an unset or blank value
+  of either is a provider error with no usage, and the code invents no default.
 - **Quota.** Same BC, no port needed: `ToolsAssistantQuotaService` is injected directly.
 - **`tools` → `iam`.** The only coupling is declarative: the E4 foreign key and the generated
   relation and role select of the policy. No `tools` code calls `iam`; if one ever does, it goes
@@ -313,8 +314,9 @@ Declared in `tools.seed.ts` (`#region tools.assistant`) and seeded at boot throu
 `TOOLS_KEY_VALUE_SEEDER` with `conflictUpdateFields` without `value` (precedent `o-auth.seeder.ts`):
 `tools.assistant.isEnabled` (BOOLEAN, `null`), `tools.assistant.monthlyTokenCap` (NUMBER, `null`),
 `tools.assistant.providerKey` (SECRET, `null`), `tools.assistant.conversationRetentionDays`
-(NUMBER, default `90`) and `tools.assistant.maxQuestionLength` (NUMBER, default `2000`; `null` means
-no limit). A `null` switch is off. D6's `manual.assistant.*` names were never used in code.
+(NUMBER, default `90`), `tools.assistant.maxQuestionLength` (NUMBER, default `2000`; `null` means
+no limit) and `tools.assistant.model` (STRING, default `claude-haiku-5-5`, the model id the first
+adapter sends). A `null` switch is off. D6's `manual.assistant.*` names were never used in code.
 
 ### D11. `tools` and `iam`: the standalone `Tools` package requires Identity — RESOLVED
 
