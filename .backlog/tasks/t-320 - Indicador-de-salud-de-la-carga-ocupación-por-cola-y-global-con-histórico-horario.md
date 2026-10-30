@@ -3,10 +3,10 @@ id: T-320
 title: >-
   Indicador de salud de la carga: ocupación por cola y global, con histórico
   horario
-status: In Progress
+status: Done
 assignee: []
 created_date: 2026-10-28 10:28
-updated_date: '2026-10-30T13:13:00Z'
+updated_date: '2026-10-30T16:04:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -69,4 +69,27 @@ Evidencia de los criterios de aceptación (rama task/T-320, cambio OpenSpec add-
 Puertas: tests acotados en verde (backend 150 + e2e 9; frontend 81 + 129), Prettier y lint de barrels sin hallazgos de la rama, conformidad (opus) y /security-review sin hallazgos, judgment-day APPROVED en la ronda 1.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/586
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #586
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-30T16:04:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
