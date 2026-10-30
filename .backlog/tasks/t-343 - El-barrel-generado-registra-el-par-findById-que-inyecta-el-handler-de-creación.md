@@ -1,9 +1,10 @@
 ---
 id: T-343
 title: El barrel generado registra el par findById que inyecta el handler de creación
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-30T16:02:00Z'
+updated_date: '2026-10-30T18:25:00Z'
 labels:
   - tier:medium
   - lane:frontier
