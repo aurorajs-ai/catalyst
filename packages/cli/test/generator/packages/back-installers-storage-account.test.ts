@@ -199,6 +199,8 @@ describe('backend installer — storage-account', () => {
       expect(banner).to.include('storageAccount.fileManager');
       expect(banner).to.match(/IAM panel/);
       expect(banner).to.not.include('db:generate');
+      // Every PRIVATE upload throws without it (`storageAccountResolvePrivatePathWithinRoot`).
+      expect(banner).to.include('STORAGE_ACCOUNT_PRIVATE_PATH');
     });
   });
 });
