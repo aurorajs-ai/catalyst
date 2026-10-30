@@ -14,6 +14,7 @@ export type {
   QueueRetentionPolicy,
 } from './queue-inspector.port.js';
 export {
+  QUEUE_CONCURRENCY_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,

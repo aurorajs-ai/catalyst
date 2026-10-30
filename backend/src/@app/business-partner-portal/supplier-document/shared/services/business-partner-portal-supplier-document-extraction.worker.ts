@@ -25,7 +25,10 @@ import {
   IToolsKeyValueConfig,
   TOOLS_KEY_VALUE_CONFIG,
 } from '@bridges/tools/key-value/ports/index.js';
-import { BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE } from '@config/bullmq/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
+} from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Job, UnrecoverableError } from 'bullmq';
@@ -80,7 +83,9 @@ const isUnitInterval = (value: unknown): value is number =>
  * @rule BR-BPP-SUPPLIER-DOCUMENT-014
  */
 @Injectable()
-@Processor(BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE)
+@Processor(BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE, {
+  concurrency: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
+})
 export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends WorkerHost {
   private readonly logger = new Logger(BusinessPartnerPortalSupplierDocumentExtractionWorker.name);
 
