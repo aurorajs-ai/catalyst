@@ -184,6 +184,9 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
   /** Every response body of the suite, searched for the provider key at the end. */
   const responses: string[] = [];
 
+  // The REST ask is a POST that Nest answers with 201; GraphQL has no status of its own.
+  const askCreatedStatus = (transport: TransportName) => (transport === 'rest' ? 201 : 200);
+
   const period = () => new Date().toISOString().slice(0, 7);
 
   const insertAccount = async (id: string, label: string, permissions: string[]) => {
@@ -513,7 +516,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
 
         const outcome = await ask(transport, tokens.asker);
 
-        expect(outcome.status).toBe(200);
+        expect(outcome.status).toBe(askCreatedStatus(transport));
         expect(fake.calls).toHaveLength(1);
         expect(fake.calls[0].sections.map((section) => section.id)).toEqual([SECTION_OPEN]);
         expect(fake.calls[0].actions.map((action) => action.id)).toEqual([ACTION_OPEN]);
@@ -543,7 +546,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
 
         const outcome = await ask(transport, tokens.privileged);
 
-        expect(outcome.status).toBe(200);
+        expect(outcome.status).toBe(askCreatedStatus(transport));
         expect(fake.calls[0].sections.map((section) => section.id)).toEqual([
           SECTION_OPEN,
           SECTION_RESTRICTED,
@@ -594,7 +597,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
       it('adds the tokens of every call to the account of the month', async () => {
         const before = await usageRow(PRIVILEGED_ID);
 
-        expect((await ask(transport, tokens.privileged)).status).toBe(200);
+        expect((await ask(transport, tokens.privileged)).status).toBe(askCreatedStatus(transport));
 
         const after = await usageRow(PRIVILEGED_ID);
         expect(Number(after.input_tokens) - Number(before.input_tokens)).toBe(USAGE.inputTokens);
