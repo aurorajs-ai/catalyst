@@ -28,8 +28,18 @@ import {
 import { BullBoardQueueInspectorAdapter } from '@app/queue-manager/infrastructure/index.js';
 import { boundedContexts, permissions } from '@app/queue-manager/queue-manager.seed.js';
 import { QUEUE_REGISTRY_PROVIDERS } from '@app/queue-manager/queue-registry.providers.js';
+import {
+  QueueManagerLoadSweepScheduler,
+  QueueManagerLoadSweepService,
+  QueueManagerLoadSweepWorker,
+} from '@app/queue-manager/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
+import {
+  QUEUE_MANAGER_LOAD_SWEEP_COMPLETED_RETENTION,
+  QUEUE_MANAGER_LOAD_SWEEP_FAILED_RETENTION,
+  QUEUE_MANAGER_LOAD_SWEEP_QUEUE,
+} from '@config/bullmq/index.js';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -54,6 +64,14 @@ import { QueueManagerQueueLoadSnapshotApiResolvers } from './queue-load-snapshot
             : {}),
         },
       }),
+    }),
+    // The load sweep queue: the meter, deliberately not in the inspectable registry.
+    BullModule.registerQueue({
+      name: QUEUE_MANAGER_LOAD_SWEEP_QUEUE,
+      defaultJobOptions: {
+        removeOnComplete: QUEUE_MANAGER_LOAD_SWEEP_COMPLETED_RETENTION,
+        removeOnFail: QUEUE_MANAGER_LOAD_SWEEP_FAILED_RETENTION,
+      },
     }),
   ],
   providers: [
@@ -92,6 +110,11 @@ import { QueueManagerQueueLoadSnapshotApiResolvers } from './queue-load-snapshot
       provide: QUEUE_LOAD_READER_PORT,
       useExisting: BullBoardQueueInspectorAdapter,
     },
+
+    // Load sweep (every 5 min): scheduler enqueues, worker runs the service
+    QueueManagerLoadSweepService,
+    QueueManagerLoadSweepScheduler,
+    QueueManagerLoadSweepWorker,
 
     // GraphQL resolvers (barrel-and-spread — HR-FLOWS-001)
     ...QueueManagerFlowsApiResolvers,

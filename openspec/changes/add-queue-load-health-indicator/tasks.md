@@ -37,11 +37,11 @@ Each task: write the spec first, run `pnpm --filter aurora-back test src/@app/qu
 
 ## 5. Sweep (queue, scheduler, worker)
 
-- [ ] 5.1 Create `backend/src/@config/bullmq/queue-manager-queue.constants.ts` (`queue-manager-load-sweep`, retention `{ count: 100 }` for completed and failed, concurrency 1); verify the build passes. The queue is NOT added to `QUEUE_NAMES_TOKEN`
-- [ ] 5.2 TDD red: sweep service spec with a fake reader port and a fake repository covering `bucketEnd = floor(now, 5 min)`, first run (`bucketEnd - 5 min`), cursor from the last row, gap after downtime (one row from cursor to `bucketEnd`), late duplicate skipped, bucket continuity, `capacityMs = slots x duration`, `workers = 0` gives `slots = 0`; run the scoped command and see it fail
-- [ ] 5.3 Implement the sweep service in `backend/src/@app/queue-manager/` (last row via the generated `find` ordered by `bucketStart desc`, measure each registered queue through the port, insert with the generated `create`); verify the 5.2 spec passes
-- [ ] 5.4 TDD red then green: scheduler spec, then the scheduler (`OnApplicationBootstrap`, same shape as `sap-pull.scheduler.ts`) calling `upsertJobScheduler('queue-manager:load-sweep', { pattern: '*/5 * * * *' }, { name: 'load-sweep' })`
-- [ ] 5.5 Add the `@Processor(QUEUE_MANAGER_LOAD_SWEEP_QUEUE, { concurrency })` worker that calls the sweep service and logs failures; register the queue with `BullModule.registerQueue` and the scheduler and worker in `QueueManagerModule`; verify the scoped suite and `pnpm --filter aurora-back build` pass
+- [x] 5.1 Create `backend/src/@config/bullmq/queue-manager-queue.constants.ts` (`queue-manager-load-sweep`, retention `{ count: 100 }` for completed and failed, concurrency 1); verify the build passes. The queue is NOT added to `QUEUE_NAMES_TOKEN`
+- [x] 5.2 TDD red: sweep service spec with a fake reader port and a fake repository covering `bucketEnd = floor(now, 5 min)`, first run (`bucketEnd - 5 min`), cursor from the last row, gap after downtime (one row from cursor to `bucketEnd`), late duplicate skipped, bucket continuity, `capacityMs = slots x duration`, `workers = 0` gives `slots = 0`; run the scoped command and see it fail
+- [x] 5.3 Implement the sweep service in `backend/src/@app/queue-manager/` (last row via the generated `find` ordered by `bucketStart desc`, measure each registered queue through the port, insert with the generated `create`); verify the 5.2 spec passes
+- [x] 5.4 TDD red then green: scheduler spec, then the scheduler (`OnApplicationBootstrap`, same shape as `sap-pull.scheduler.ts`) calling `upsertJobScheduler('queue-manager:load-sweep', { pattern: '*/5 * * * *' }, { name: 'load-sweep' })`
+- [x] 5.5 Add the `@Processor(QUEUE_MANAGER_LOAD_SWEEP_QUEUE, { concurrency })` worker that calls the sweep service and logs failures; register the queue with `BullModule.registerQueue` and the scheduler and worker in `QueueManagerModule`; verify the scoped suite and `pnpm --filter aurora-back build` pass
 
 ## 6. History read, read API and permissions
 
