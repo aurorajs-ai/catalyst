@@ -136,6 +136,25 @@ describe('backend installer — dashboard', () => {
     );
   });
 
+  it('declares the two relations to iam, as the YAML declares them', async () => {
+    await installDashboard(buildContext());
+
+    const text = squash(read('@config', 'drizzle', 'aurora-drizzle-schema.ts'));
+    expect(text).to.include(
+      'account: r.one.iamAccount({ from: r.dashboardLayout.accountId, to: r.iamAccount.id })',
+    );
+    expect(text).to.include('role: r.one.iamRole({ from: r.dashboardLayout.roleId, to: r.iamRole.id })');
+    expect(text.match(/r\.(one|many)\./g)).to.have.length(2);
+  });
+
+  it('merges the cross-BC relations into auroraDrizzleRelations so they take effect', async () => {
+    await installDashboard(buildContext());
+
+    const text = squash(read('@config', 'drizzle', 'aurora-drizzle-schema.ts'));
+    expect(text).to.include('...dashboardRelations.dashboardLayout.relations');
+    expect(text).to.include('...crossBcRelations.dashboardLayout.relations');
+  });
+
   it('leaves every touched file byte-identical on a second run', async () => {
     await installDashboard(buildContext());
     const files = [['app.module.ts'], ['@config', 'drizzle', 'aurora-drizzle-schema.ts'], ['@config', 'drizzle', 'aurora-field-schemas.ts']];

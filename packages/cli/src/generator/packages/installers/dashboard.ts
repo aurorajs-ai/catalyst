@@ -17,6 +17,30 @@ const AGGREGATES = [
 ] as const;
 
 /**
+ * The relations from `dashboard_layout` to `iam_account` and `iam_role`, as `cliter/dashboard/layout.aurora.yaml`
+ * declares them. Each per-BC `defineRelations` sees only its own tables, so they live in
+ * `crossBcRelations`; without them Drizzle crashes eager-loading `account` / `role`.
+ */
+const CROSS_BC_RELATIONS = [
+  {
+    ownerBoundedContextCamelCase: 'dashboard',
+    ownerKey: 'dashboardLayout',
+    relation: {
+      expression: 'r.one.iamAccount({ from: r.dashboardLayout.accountId, to: r.iamAccount.id })',
+      label: 'account',
+    },
+  },
+  {
+    ownerBoundedContextCamelCase: 'dashboard',
+    ownerKey: 'dashboardLayout',
+    relation: {
+      expression: 'r.one.iamRole({ from: r.dashboardLayout.roleId, to: r.iamRole.id })',
+      label: 'role',
+    },
+  },
+] as const;
+
+/**
  * Dashboard BACKEND package installer.
  *
  * Runs after the `dashboard` template tree has been copied by `addBackPackage`. The package
@@ -24,7 +48,8 @@ const AGGREGATES = [
  * installer does not check for it, the banner says so. Responsible for:
  *
  * 1. Declaring `DashboardModule` in `app.module.ts`.
- * 2. Registering the BC in both Drizzle aggregators and in the field-schema registry.
+ * 2. Registering the BC in both Drizzle aggregators and in the field-schema registry, and declaring
+ *    its two relations to IAM (account, role).
  * 3. Formatting the touched files with the consumer's Prettier.
  * 4. Regenerating the GraphQL typings last.
  *
@@ -49,6 +74,10 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
       moduleName,
     });
   }
+
+  // A fresh writer re-reads the file the calls above just saved; `ctx.sourceFile` would hand back
+  // the snapshot preloaded at context creation and overwrite those spreads.
+  await ctx.codeWriterFor('dashboard').upsertCrossBcRelationEntries([...CROSS_BC_RELATIONS]);
 
   await formatWorkspaceFiles(ctx, [
     'src/app.module.ts',
