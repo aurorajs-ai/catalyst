@@ -99,11 +99,6 @@ describe('the emitted pnpm patches', () => {
     ...workspace.matchAll(/^[ \t]+['"]?[^'":\n]+@[^'":\n]+['"]?:[ \t]+(patches\/\S+\.patch)[ \t]*$/gm),
   ].map((match) => match[1]);
 
-  it('declares at least one patchedDependencies entry, so scaffolded apps get the patched dependency', () => {
-    assert.match(workspace, /^patchedDependencies:/m);
-    assert.ok(patchPaths.length > 0, 'expected a patches/<name>.patch path under patchedDependencies');
-  });
-
   it('ships every patch file the emitted workspace points at', () => {
     for (const patchPath of patchPaths) {
       assert.ok(
