@@ -52,7 +52,8 @@ in that order, MUST compile on both stacks with no hand edit after each package,
 backend module graph MUST load. With PostgreSQL and Redis available and only the steps the banners
 list performed, the backend MUST boot, and Bull Board MUST list the two `sap-integration` queues and the
 seven `business-partner-portal` queues. Every manual step the assembly needs MUST be named in a banner
-of `catalyst new` or of one of the installed packages.
+of `catalyst new` or of one of the installed packages, or in the backend README that `catalyst new`
+ships, which documents the `.env` of the scaffold.
 
 #### Scenario: Both stacks compile after each package
 
@@ -69,7 +70,8 @@ of `catalyst new` or of one of the installed packages.
 #### Scenario: No undocumented manual step
 
 - **WHEN** the assembly needs any action besides `catalyst new`, `catalyst add` and the build commands
-- **THEN** that action is named in the banner of `catalyst new` or of an installed package
+- **THEN** that action is named in the banner of `catalyst new` or of an installed package, or in the
+  backend README that `catalyst new` ships
 
 ### Requirement: Each package overlay resolves without the packages that depend on it
 
