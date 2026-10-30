@@ -1,7 +1,15 @@
 import type { ManualLanguage } from '../domain/index.js';
 import { ManualCatalogSectionReader } from './manual-catalog-section-reader.js';
 
-const section = (id: string, permission: string | null) => ({
+const action = (id: string, permission: string | null) => ({
+  id,
+  route: `/${id}`,
+  kind: 'open' as const,
+  label: `Label ${id}`,
+  permission,
+});
+
+const section = (id: string, permission: string | null, actions = [] as ReturnType<typeof action>[]) => ({
   id,
   chapterId: `chapter.${id}`,
   route: permission ? `/${id}` : null,
@@ -9,13 +17,18 @@ const section = (id: string, permission: string | null) => ({
   title: `Title ${id}`,
   html: `<p>${id}</p>`,
   text: `text ${id}`,
+  actions,
 });
 
 const language: ManualLanguage = {
   index: [],
   sections: [
     section('welcome', null),
-    section('accounts', 'iam.account.get'),
+    section('accounts', 'iam.account.get', [
+      action('open-accounts', 'iam.account.get'),
+      action('open-roles', 'iam.role.get'),
+      action('open-help', null),
+    ]),
     section('roles', 'iam.role.get'),
   ],
 };
@@ -37,8 +50,40 @@ describe('ManualCatalogSectionReader', () => {
 
     expect(catalog.get).toHaveBeenCalledWith('es');
     expect(sections).toEqual([
-      { id: 'welcome', chapterId: 'chapter.welcome', title: 'Title welcome', text: 'text welcome' },
+      {
+        id: 'welcome',
+        chapterId: 'chapter.welcome',
+        title: 'Title welcome',
+        text: 'text welcome',
+        actions: [],
+      },
     ]);
+  });
+
+  it('returns with each section the actions of its chapter whose permission the principal holds', async () => {
+    const [accounts] = await reader.read({
+      lang: 'es',
+      sectionIds: ['accounts'],
+      permissions: ['iam.account.get'],
+    });
+
+    expect(accounts.actions.map(({ id }) => id)).toEqual(['open-accounts', 'open-help']);
+    expect(accounts.actions[0]).toEqual({
+      id: 'open-accounts',
+      route: '/open-accounts',
+      kind: 'open',
+      label: 'Label open-accounts',
+    });
+  });
+
+  it('returns the actions of every permission the principal holds, in declaration order', async () => {
+    const [accounts] = await reader.read({
+      lang: 'es',
+      sectionIds: ['accounts'],
+      permissions: ['iam.account.get', 'iam.role.get'],
+    });
+
+    expect(accounts.actions.map(({ id }) => id)).toEqual(['open-accounts', 'open-roles', 'open-help']);
   });
 
   it('drops the sections whose permission the principal does not hold', async () => {
