@@ -33,9 +33,9 @@
 
 ## 6. Verification
 
-- [ ] 6.1 Run `pnpm --dir packages/cli test` and `pnpm test:packager`; both green.
-- [ ] 6.2 Run Prettier and the barrels lint over the diff (`pnpm exec prettier --check <changed files>`, `pnpm hr:lint-barrels`); both clean.
-- [ ] 6.3 Manual measurement (criterion 5): build the CLI (`pnpm cli:build`), create two new apps outside the repo with `catalyst new`; in app A run `add identity`, `add queue-manager`, `add dashboard`; in app B run `add identity`, `add dashboard`, `add queue-manager`. Generate the migrations, boot both, grant `dashboard.layout.access` to the admin role, open `/dashboard` and confirm the widget catalog lists the queue-manager widgets in both. Record the result in the PR.
-- [ ] 6.4 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of `specs/package-installer-cli/spec.md`, classify each as implemented / partial / missing with file:line and covering test. Partial or missing items return to implementation before 6.5.
-- [ ] 6.5 `/security-review` over the diff (fresh context): the package ships the dashboard API endpoints and their `@Auth` permissions into installed apps. Fix confirmed findings before 6.6.
+- [x] 6.1 Run `pnpm --dir packages/cli test` and `pnpm test:packager`; both green.
+- [x] 6.2 Run Prettier and the barrels lint over the diff (`pnpm exec prettier --check <changed files>`, `pnpm hr:lint-barrels`); both clean.
+- [x] 6.3 Manual measurement (criterion 5): build the CLI (`pnpm cli:build`), create two new apps outside the repo with `catalyst new`; in app A run `add identity`, `add queue-manager`, `add dashboard`; in app B run `add identity`, `add dashboard`, `add queue-manager`. Generate the migrations, boot both, grant `dashboard.layout.access` to the admin role, open `/dashboard` and confirm the widget catalog lists the queue-manager widgets in both. Record the result in the PR.
+- [x] 6.4 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of `specs/package-installer-cli/spec.md`, classify each as implemented / partial / missing with file:line and covering test. Partial or missing items return to implementation before 6.5.
+- [x] 6.5 `/security-review` over the diff (fresh context): the package ships the dashboard API endpoints and their `@Auth` permissions into installed apps. Fix confirmed findings before 6.6.
 - [ ] 6.6 Final gate (fresh context, not the implementer): `judgment-day` with two blind judges, orchestrator verifies severe findings, fix, one scoped re-judge; plus `/code-review high` since the diff touches `packages/`.
