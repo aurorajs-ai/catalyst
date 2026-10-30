@@ -1,0 +1,181 @@
+import { ToolsAssistantModelError } from '@app/tools/assistant-usage/domain/index.js';
+import { ToolsAnthropicAssistantModelService } from './tools-anthropic-assistant-model.service.js';
+
+// The SDK is mocked at its boundary only: the client constructor and the call the adapter makes.
+// No network is reached.
+const sdk = vi.hoisted(() => ({ client: vi.fn(), create: vi.fn() }));
+
+vi.mock('@anthropic-ai/sdk', () => ({ default: sdk.client }));
+
+const PROVIDER_KEY = 'tools.assistant.providerKey';
+const FICTITIOUS_API_KEY = 'sk-ant-fictitious-0000';
+
+const ANSWER = {
+  answer: 'Press New.',
+  coverage: 'ANSWERED',
+  citedSectionIds: ['sec-1'],
+  chosenActionIds: ['act-1'],
+};
+
+const message = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  id: 'msg_fictitious',
+  type: 'message',
+  role: 'assistant',
+  content: [{ type: 'text', text: JSON.stringify(ANSWER) }],
+  stop_reason: 'end_turn',
+  usage: { input_tokens: 120, output_tokens: 30 },
+  ...overrides,
+});
+
+const input = {
+  question: 'How do I create an invoice?',
+  lang: 'en',
+  sections: [{ id: 'sec-1', title: 'Invoices', text: 'Press New.' }],
+  actions: [{ id: 'act-1', label: 'Create invoice', kind: 'create' as const }],
+};
+
+describe('ToolsAnthropicAssistantModelService', () => {
+  let values: Record<string, unknown>;
+  const keyValueConfig = {
+    getKeyValue: vi.fn((key: string) => Promise.resolve(values[key])),
+  };
+
+  const service = () => new ToolsAnthropicAssistantModelService(keyValueConfig as never);
+
+  const rejection = async (promise: Promise<unknown>): Promise<ToolsAssistantModelError> => {
+    try {
+      await promise;
+    } catch (error) {
+      return error as ToolsAssistantModelError;
+    }
+    throw new Error('Expected the call to reject');
+  };
+
+  beforeEach(() => {
+    values = { [PROVIDER_KEY]: FICTITIOUS_API_KEY };
+    sdk.client.mockReset();
+    sdk.create.mockReset();
+    keyValueConfig.getKeyValue.mockImplementation((key: string) => Promise.resolve(values[key]));
+    sdk.client.mockImplementation(function () {
+      return { messages: { create: sdk.create } };
+    });
+    sdk.create.mockResolvedValue(message());
+  });
+
+  it('returns the parsed answer with the tokens the provider reported', async () => {
+    await expect(service().ask(input)).resolves.toEqual({
+      answer: 'Press New.',
+      coverage: 'ANSWERED',
+      citedSectionIds: ['sec-1'],
+      chosenActions: [{ actionId: 'act-1' }],
+      usage: { inputTokens: 120, outputTokens: 30 },
+    });
+  });
+
+  it('reports the tokens also when the answer declines the question', async () => {
+    sdk.create.mockResolvedValue(
+      message({
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              ...ANSWER,
+              coverage: 'NOT_FOUND',
+              citedSectionIds: [],
+              chosenActionIds: [],
+            }),
+          },
+        ],
+      }),
+    );
+
+    const output = await service().ask(input);
+
+    expect(output.coverage).toBe('NOT_FOUND');
+    expect(output.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
+  });
+
+  it('reads the provider key from key-value on every call', async () => {
+    const adapter = service();
+
+    await adapter.ask(input);
+    values[PROVIDER_KEY] = 'sk-ant-fictitious-rotated';
+    await adapter.ask(input);
+
+    expect(sdk.client).toHaveBeenNthCalledWith(1, { apiKey: FICTITIOUS_API_KEY });
+    expect(sdk.client).toHaveBeenNthCalledWith(2, { apiKey: 'sk-ant-fictitious-rotated' });
+  });
+
+  it('sends the question, the sections and the actions to the SDK', async () => {
+    await service().ask(input);
+
+    const params = sdk.create.mock.calls[0][0];
+    expect(params.model).toEqual(expect.any(String));
+    expect(JSON.stringify(params.messages)).toContain('How do I create an invoice?');
+    expect(JSON.stringify(params.messages)).toContain('sec-1');
+    expect(JSON.stringify(params.messages)).toContain('act-1');
+  });
+
+  it.each([undefined, null, '', '   ', 42])(
+    'fails without calling the provider when the key is %j',
+    async (value) => {
+      values[PROVIDER_KEY] = value;
+
+      const error = await rejection(service().ask(input));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toBeUndefined();
+      expect(error.message).toContain(PROVIDER_KEY);
+      expect(sdk.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it('maps a failure of the SDK to an error without usage and without the key', async () => {
+    sdk.create.mockRejectedValue(new Error(`401 invalid x-api-key ${FICTITIOUS_API_KEY}`));
+
+    const error = await rejection(service().ask(input));
+
+    expect(error).toBeInstanceOf(ToolsAssistantModelError);
+    expect(error.usage).toBeUndefined();
+    expect(error.message).not.toContain(FICTITIOUS_API_KEY);
+    expect(String(error.cause)).not.toContain(FICTITIOUS_API_KEY);
+  });
+
+  it('maps an unknown coverage to an error that still carries the usage', async () => {
+    sdk.create.mockResolvedValue(
+      message({
+        content: [{ type: 'text', text: JSON.stringify({ ...ANSWER, coverage: 'MAYBE' }) }],
+      }),
+    );
+
+    const error = await rejection(service().ask(input));
+
+    expect(error).toBeInstanceOf(ToolsAssistantModelError);
+    expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
+  });
+
+  it.each([
+    ['text that is not JSON', { content: [{ type: 'text', text: 'oops' }] }],
+    ['an answer without a text block', { content: [] }],
+    ['a refusal', { stop_reason: 'refusal' }],
+    ['a cut-off answer', { stop_reason: 'max_tokens' }],
+  ])('maps %s to an error that carries the usage', async (_name, overrides) => {
+    sdk.create.mockResolvedValue(message(overrides));
+
+    const error = await rejection(service().ask(input));
+
+    expect(error).toBeInstanceOf(ToolsAssistantModelError);
+    expect(error.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
+  });
+
+  it('never puts the question or the answer text in the error message', async () => {
+    sdk.create.mockResolvedValue(
+      message({ content: [{ type: 'text', text: 'secret answer text, not json' }] }),
+    );
+
+    const error = await rejection(service().ask(input));
+
+    expect(error.message).not.toContain('secret answer text');
+    expect(error.message).not.toContain('How do I create an invoice?');
+  });
+});

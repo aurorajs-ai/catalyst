@@ -5,3 +5,4 @@ export * from './mailbox/index.js';
 export * from './mailer/index.js';
 export * from './manual/index.js';
 export * from './pdf/index.js';
+export * from './tools-assistant/index.js';

@@ -63,6 +63,40 @@ input ToolsUpdateAssistantUsagesInput {
   inputTokens: GraphQLInt
   outputTokens: GraphQLInt
 }
+# AI customization: dedicated input and output of the assistant operations
+input ToolsAskAssistantInput {
+  lang: GraphQLString!
+  conversationId: ID!
+  question: GraphQLString!
+  sectionIds: [GraphQLString!]!
+}
+
+type ToolsAssistantCitation {
+  sectionId: GraphQLString!
+  chapterId: GraphQLString!
+  title: GraphQLString!
+}
+
+type ToolsAssistantAction {
+  actionId: GraphQLString!
+  label: GraphQLString!
+  route: GraphQLString!
+  kind: GraphQLString!
+  tourId: GraphQLString
+}
+
+type ToolsAssistantAnswer {
+  turnId: ID!
+  answer: GraphQLString!
+  coverage: ToolsAssistantConversationCoverageEnum!
+  citations: [ToolsAssistantCitation!]!
+  actions: [ToolsAssistantAction!]!
+}
+
+type ToolsAssistantStatus {
+  isAvailable: Boolean!
+}
+
 type Query {
   toolsFindAssistantUsage(
     query: QueryStatementInput
@@ -102,16 +136,10 @@ type Query {
   ): Float
 
   # additionalApis
-  toolsGetAssistantStatusAssistantUsage(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [ToolsAssistantUsage]!
+  toolsGetAssistantStatusAssistantUsage: ToolsAssistantStatus!
 }
 
 type Mutation {
   # additionalApis
-  toolsAskAssistantAssistantUsage(
-    payload: ToolsUpdateAssistantUsageByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  toolsAskAssistantAssistantUsage(payload: ToolsAskAssistantInput!): ToolsAssistantAnswer!
 }
