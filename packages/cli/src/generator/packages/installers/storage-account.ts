@@ -84,7 +84,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
     'Next steps:',
     '',
     '1. Declare STORAGE_ACCOUNT_PRIVATE_PATH in backend/.env: the folder of the private files,',
-    '   relative to the backend workspace. Without it every private upload, read and copy fails.',
+    '   relative to the backend workspace. Without it every private upload, read and delete fails.',
     '',
     '2. Restart the backend (or run pnpm dev). At boot it registers the bounded context and its',
     '   permissions in IAM. The package owns no tables: there is no migration to generate.',
