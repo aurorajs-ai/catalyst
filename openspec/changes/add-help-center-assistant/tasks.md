@@ -94,7 +94,7 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       response; conversations: 403 without `tools.assistantConversation.get` (also when holding
       `tools.assistant.access`), no write route, rating another account's turn refused, a purge
       removes turns older than the retention.
-- [ ] 2.11 Packager and installers: the `tools` composition point and the chat mount are stripped
+- [x] 2.11 Packager and installers: the `tools` composition point and the chat mount are stripped
       from the scaffold and restored by the `tools` / Identity installers; `pnpm cli:test` and
       `pnpm test:packager` green; the scaffold without `tools` has no assistant operation.
 - [ ] 2.12 From `frontend/`, install `ng g @spartan-ng/cli:ui --name=message`, `message-scroller` and
