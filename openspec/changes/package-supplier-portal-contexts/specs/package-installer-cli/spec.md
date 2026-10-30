@@ -111,8 +111,9 @@ GraphQL typings last. The frontend installer SHALL route the bounded context, ad
 register its icons. A second run of either installer SHALL leave every touched file unchanged.
 
 Every banner SHALL list the steps the app owner still performs: the Drizzle migration
-(`pnpm db:generate --name <bc>`), the restart that seeds the bounded context, and the grant of
-`<bcCamelCase>.access` and of its modules' permissions to roles, which the package does not assign.
+(`pnpm db:generate --name <bc>`) when the bounded context owns tables, the restart that seeds the
+bounded context, and the grant to roles of the permissions its seed defines (`<bcCamelCase>.access`
+and its modules' permissions when the seed defines them), which the package does not assign.
 
 #### Scenario: Installing automation wires its ports and its relations to iam
 
@@ -133,8 +134,14 @@ Every banner SHALL list the steps the app owner still performs: the Drizzle migr
 
 #### Scenario: The banner names the owner's remaining steps
 
-- **WHEN** a supplier-portal backend installer finishes
+- **WHEN** a supplier-portal backend installer of a bounded context that owns tables finishes
 - **THEN** its banner contains `pnpm db:generate` and the `<bcCamelCase>.access` permission name
+
+#### Scenario: A bounded context without tables omits the migration step
+
+- **WHEN** `catalyst add storage-account` finishes
+- **THEN** its banner does not contain `pnpm db:generate`
+- **AND** it names the `storageAccount.fileManager.*` permissions its seed defines
 
 ### Requirement: An adapter whose supplier ships in another installable package SHALL ship with the consumer package
 
