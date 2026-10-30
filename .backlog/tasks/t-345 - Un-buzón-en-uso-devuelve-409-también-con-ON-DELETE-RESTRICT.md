@@ -1,10 +1,10 @@
 ---
 id: T-345
 title: Un buzón en uso devuelve 409 también con ON DELETE RESTRICT
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-30T18:25:00Z'
-updated_date: '2026-10-30T18:53:00Z'
+updated_date: '2026-10-30T19:38:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -34,18 +34,28 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 toolsMailboxTranslateDeleteError devuelve el ConflictException 409 «tools.error.mailboxInUse» para SQLSTATE 23503 y para 23001
-- [ ] #2 Cualquier otro error sigue devolviéndose sin cambios
-- [ ] #3 Un test unitario junto a la función cubre 23503, 23001 y un código distinto
+- [x] #1 toolsMailboxTranslateDeleteError devuelve el ConflictException 409 «tools.error.mailboxInUse» para SQLSTATE 23503 y para 23001
+- [x] #2 Cualquier otro error sigue devolviéndose sin cambios
+- [x] #3 Un test unitario junto a la función cubre 23503, 23001 y un código distinto
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (PR #594):
+- AC1: MAILBOX_IN_USE_CODES = ['23503','23001'] en tools-mailbox-errors.function.ts; test it.each de ambos códigos verde.
+- AC2: test 'returns any other error unchanged' (23505) verde.
+- AC3: tools-mailbox-errors.function.spec.ts nuevo, 3 tests; falló con 23001 antes del cambio.
+- DoD: pnpm --filter aurora-back test src/@app/tools/mailbox/ 84/84; Prettier y hr:lint-barrels sin hallazgos en el diff; e2e mailbox-catalog 14/14.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

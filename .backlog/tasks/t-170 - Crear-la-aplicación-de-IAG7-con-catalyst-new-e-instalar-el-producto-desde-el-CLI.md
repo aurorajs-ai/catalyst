@@ -3,10 +3,10 @@ id: T-170
 title: >-
   Paquetizar el portal de proveedores para instalarlo con catalyst add en una
   aplicación creada con catalyst new
-status: In Progress
+status: Done
 assignee: []
 created_date: 2026-09-18 21:31
-updated_date: '2026-10-30T19:14:00Z'
+updated_date: '2026-10-30T19:34:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -90,52 +90,90 @@ Evidencia de los criterios de aceptación (rama task/T-170):
 
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-20 20:48
+
 ---
+
 Se añade la dependencia de T-176: el criterio 3 de esta tarea exige que catalyst new funcione sin pasos manuales, y hoy un backend creado con catalyst new no compila (158 errores de nest build, medido el 2026-09-20 en T-174).
+
 ---
 
 created: 2026-09-30 21:51
+
 ---
+
 Se divide el 2026-09-30: la instancia limpia con catalyst new (criterios de creación, IAM base, migración y arranque) pasa a T-225. T-176 sale de las dependencias porque llega a través de T-225.
+
 ---
 
 created: 2026-10-12 09:26
+
 ---
+
 2026-10-12: T-160 pasa a ser la pieza de despliegue agnóstica. Esta tarea recibe el criterio del ENS y el despliegue en la VM de IAG7, y depende de T-160.
+
 ---
 
 created: 2026-10-22 11:45
+
 ---
+
 2026-10-22: T-169 se divide; las reglas genéricas, los roles y la activación de scripts pasan a T-311. Se añade T-311 a las dependencias porque el criterio 4 (flujo completo con reglas) la necesita.
+
 ---
 
 created: 2026-10-22 20:41
+
 ---
+
 2026-10-22, desde T-311.1 (archivada): la activación de la secuencia y el trigger del número de factura es una necesidad del producto, no de IAG7. Se resuelve como en production-planning: paso manual del operador en el banner del instalador (packages/cli/src/generator/packages/installers/production-planning.ts:96 decide no activar scripts automáticamente, porque dependen de las tablas que crea db:generate). Decisión del propietario en sesión interactiva; criterio añadido a esta tarea.
+
 ---
 
 created: 2026-10-22 20:51
+
 ---
+
 2026-10-22, desde T-311.2 (archivada): los roles de back-office y su asignación a las transiciones manuales son configuración del cliente y ya tienen pantalla. Permisos a roles: a mano desde el panel de IAM (los seeds usan roleIds: [] a propósito). Roles de transición: tarjeta Roles del detalle de transición (state-machine-transition-detail.component.ts:126); el registrador solo los siembra al crear la máquina y respeta las ediciones del cliente (cliter/automation/CONTEXT.md:39-44). Los nombres y permisos de cada rol los acuerda IAG7 en la UAT. Criterio añadido a esta tarea por decisión del propietario.
+
 ---
 
 created: 2026-10-22 22:11
+
 ---
+
 2026-10-23, desde T-311.4 (archivada): el catálogo acordado y los proveedores obligados al código de agencia son datos de IAG7 que ya tienen pantalla. El catálogo genérico (países e impuestos de ES, PT e IT) ya se siembra con datos reales; marcarlo como provisional exigiría un campo nuevo sin incidente que lo pida. El perfil de extracción se edita desde el detalle del proveedor. Criterio añadido a esta tarea por decisión del propietario.
+
 ---
 
 created: 2026-10-22 22:43
+
 ---
+
 2026-10-23: se añade la dependencia de T-314. Sin ella ninguna factura llega a READY_TO_SEND de forma segura, así que el criterio #4 (factura de prueba de punta a punta) no se puede cumplir.
+
 ---
 
 created: 2026-10-26 10:05
+
 ---
+
 2026-10-26: T-256 sale de las dependencias. Se archiva sin código porque el widget de facturas pendientes de revisión no entra en el alcance del PRD IAG7 (decisión del propietario).
+
 ---
 
 created: 2026-10-30 00:05
+
 ---
+
 2026-10-30: se divide y se reclasifica a tier:complex y path:sdd. La exploración midió que catalyst add no tiene paquete para ninguno de los seis contextos del portal, así que esta tarea queda solo con la paquetización en este monorepo y cierra con su PR. La instalación en iag7-business-partner-portal, la factura de prueba, el ENS, el despliegue en Azure y las listas de pasos de roles y catálogo pasan a T-341, que depende de esta. Decisiones del propietario en la exploración: un paquete por contexto (no un metapaquete), queue-manager es requisito del portal y de sap-integration (dueño del único BullModule.forRootAsync), y los instaladores registran sus colas en Bull Board.
+
+---
+
+created: 2026-10-30T19:34:00Z
+
+---
+
+PR mergeado: tarea completada.
+
 ---
 <!-- COMMENTS:END -->
