@@ -1,0 +1,28 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/lang.aurora.yaml
+ */
+import { CommonLang, CommonUpdateLangByIdInput } from '@api/graphql.js';
+import { CommonUpdateLangByIdHandler } from '@app/common/lang/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('common.lang.update')
+export class CommonUpdateLangByIdResolver {
+  constructor(private readonly handler: CommonUpdateLangByIdHandler) {}
+
+  @Mutation('commonUpdateLangById')
+  async main(
+    @Args('payload') payload: CommonUpdateLangByIdInput,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @Auditing() auditing?: AuditingMeta,
+  ): Promise<CommonLang> {
+    return await this.handler.main(payload, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
+  }
+}

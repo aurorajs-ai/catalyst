@@ -1,0 +1,88 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/administrative-area-level-2.aurora.yaml
+ */
+import { CommonAdministrativeAreaLevel2MapTypeEnum } from '@api/graphql.js';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class CommonUpdateAdministrativeAreasLevel2Dto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier for the administrative area level 2. UUID v4 format, generated automatically on creation.',
+  })
+  id?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the country this administrative area belongs to. Denormalized from level 1 for efficient querying without joins.',
+    example: '93b33c5f-a6c7-5a32-9949-a3eb775f9f9f',
+  })
+  countryId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the parent administrative area level 1. Establishes hierarchical relationship (e.g., county belongs to state).',
+    example: '7be2de38-b26b-5549-ba9e-8d04d32b1e03',
+  })
+  administrativeAreaLevel1Id?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Standard code for the administrative area (e.g., "LAC" for Los Angeles County). Must be unique across all level 2 areas. Maximum 8 characters.',
+  })
+  code?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Must be unique if provided.',
+  })
+  externalId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Full name of the administrative area (e.g., "Los Angeles County", "District of Columbia"). Indexed for efficient searching and sorting.',
+  })
+  name?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'URL-friendly identifier derived from the name. Lowercase, hyphenated format (e.g., "los-angeles-county", "king-county"). Used for SEO-friendly URLs and routing.',
+  })
+  slug?: string;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      "Geographical latitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.",
+  })
+  latitude?: number;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      "Geographical longitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.",
+  })
+  longitude?: number;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Default zoom level for map display when viewing this administrative area. Typical range: 1 (world view) to 21 (building level). Usually higher than level 1 for more detailed view.',
+  })
+  zoom?: number;
+
+  @ApiProperty({
+    enum: CommonAdministrativeAreaLevel2MapTypeEnum,
+    description:
+      'Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default.',
+    example: CommonAdministrativeAreaLevel2MapTypeEnum.TERRAIN,
+  })
+  mapType?: CommonAdministrativeAreaLevel2MapTypeEnum;
+}

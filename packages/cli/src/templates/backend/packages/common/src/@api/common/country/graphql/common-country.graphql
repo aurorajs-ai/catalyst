@@ -1,0 +1,196 @@
+# @aurora-catalyst-generated
+# @source cliter/common/country.aurora.yaml
+enum CommonCountryMapTypeEnum {
+  ROADMAP
+  SATELLITE
+  HYBRID
+  TERRAIN
+}
+
+type CommonCountry {
+  """
+  Unique identifier for the country. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier for the country. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations.
+  """
+  rowId: GraphQLInt!
+  """
+  ISO 3166-1 alpha-2 country code (two-letter code, e.g., "US", "GB", "FR"). Standard international identifier for countries. Indexed for efficient lookups.
+  """
+  iso3166Alpha2: GraphQLString!
+  """
+  ISO 3166-1 alpha-3 country code (three-letter code, e.g., "USA", "GBR", "FRA"). Alternative standard identifier. Indexed for efficient lookups.
+  """
+  iso3166Alpha3: GraphQLString!
+  """
+  ISO 3166-1 numeric country code (three-digit code, e.g., "840", "826", "250"). Numeric standard identifier. Stored as char to preserve leading zeros. Indexed for efficient lookups.
+  """
+  iso3166Numeric: GraphQLString!
+  """
+  External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Indexed for efficient lookups.
+  """
+  externalId: GraphQLString
+  """
+  International dialing prefix for phone numbers (e.g., "+1", "+44", "+33"). Used for phone number validation and formatting. Maximum 5 characters.
+  """
+  prefix: GraphQLString
+  """
+  URL or path to country flag image or icon. Used for visual representation in UI. Maximum 1022 characters for long URLs.
+  """
+  image: GraphQLString
+  """
+  Display order for country lists. Lower values appear first. NULL values typically sorted last or alphabetically. Used for prioritizing commonly selected countries.
+  """
+  sort: GraphQLInt
+  """
+  JSON structure defining the administrative divisions hierarchy for this country. Specifies how many levels exist and their names (e.g., state/county/city). Used to configure address forms dynamically.
+  """
+  administrativeAreas: JSON
+  """
+  Geographical latitude coordinate of the country's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and initial map positioning.
+  """
+  latitude: GraphQLFloat
+  """
+  Geographical longitude coordinate of the country's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and initial map positioning.
+  """
+  longitude: GraphQLFloat
+  """
+  Default zoom level for map display when viewing this country. Typical range: 1 (world view) to 21 (building level). Lower values for larger countries. Determines initial map scale in UI.
+  """
+  zoom: GraphQLInt
+  """
+  Preferred map visualization type for this country. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default.
+  """
+  mapType: CommonCountryMapTypeEnum
+  """
+  Timestamp when the record was created. Automatically set on insertion. Part of audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+  """
+  Localized name of the country in the specified language (e.g., "United States" in English, "États-Unis" in French). Indexed for efficient searching and sorting.
+  """
+  name: GraphQLString
+  """
+  Localized URL-friendly identifier derived from the translated name. Lowercase, hyphenated format. Used for SEO-friendly multilingual URLs. Indexed for routing.
+  """
+  slug: GraphQLString
+  """
+  Localized label for administrative area level 1 in this country and language (e.g., "State" in English, "État" in French, "Bundesland" in German). Used for dynamic form labels.
+  """
+  administrativeAreaLevel1: GraphQLString
+  """
+  Localized label for administrative area level 2 in this country and language (e.g., "County" in English, "Comté" in French, "Landkreis" in German). Used for dynamic form labels.
+  """
+  administrativeAreaLevel2: GraphQLString
+  """
+  Localized label for administrative area level 3 in this country and language (e.g., "City" in English, "Ville" in French, "Stadt" in German). Used for dynamic form labels.
+  """
+  administrativeAreaLevel3: GraphQLString
+  translatedLocales: [GraphQLString!]
+}
+
+input CommonCreateCountryInput {
+  id: ID!
+  iso3166Alpha2: GraphQLString!
+  iso3166Alpha3: GraphQLString!
+  iso3166Numeric: GraphQLString!
+  externalId: GraphQLString
+  prefix: GraphQLString
+  image: GraphQLString
+  sort: GraphQLInt
+  administrativeAreas: JSON
+  latitude: GraphQLFloat
+  longitude: GraphQLFloat
+  zoom: GraphQLInt
+  mapType: CommonCountryMapTypeEnum
+  name: GraphQLString!
+  slug: GraphQLString!
+  administrativeAreaLevel1: GraphQLString
+  administrativeAreaLevel2: GraphQLString
+  administrativeAreaLevel3: GraphQLString
+}
+
+input CommonUpdateCountryByIdInput {
+  id: ID!
+  iso3166Alpha2: GraphQLString
+  iso3166Alpha3: GraphQLString
+  iso3166Numeric: GraphQLString
+  externalId: GraphQLString
+  prefix: GraphQLString
+  image: GraphQLString
+  sort: GraphQLInt
+  administrativeAreas: JSON
+  latitude: GraphQLFloat
+  longitude: GraphQLFloat
+  zoom: GraphQLInt
+  mapType: CommonCountryMapTypeEnum
+  name: GraphQLString
+  slug: GraphQLString
+  administrativeAreaLevel1: GraphQLString
+  administrativeAreaLevel2: GraphQLString
+  administrativeAreaLevel3: GraphQLString
+}
+
+input CommonUpdateCountriesInput {
+  id: ID
+  iso3166Alpha2: GraphQLString
+  iso3166Alpha3: GraphQLString
+  iso3166Numeric: GraphQLString
+  externalId: GraphQLString
+  prefix: GraphQLString
+  image: GraphQLString
+  sort: GraphQLInt
+  administrativeAreas: JSON
+  latitude: GraphQLFloat
+  longitude: GraphQLFloat
+  zoom: GraphQLInt
+  mapType: CommonCountryMapTypeEnum
+  name: GraphQLString
+  slug: GraphQLString
+  administrativeAreaLevel1: GraphQLString
+  administrativeAreaLevel2: GraphQLString
+  administrativeAreaLevel3: GraphQLString
+}
+type Query {
+  commonFindCountry(query: QueryStatementInput, constraint: QueryStatementInput): CommonCountry
+
+  commonFindCountryById(id: ID, constraint: QueryStatementInput): CommonCountry
+
+  commonGetCountries(query: QueryStatementInput, constraint: QueryStatementInput): [CommonCountry]!
+
+  commonPaginateCountries(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  commonCreateCountry(payload: CommonCreateCountryInput!): CommonCountry
+
+  commonCreateCountries(payload: [CommonCreateCountryInput]!): Boolean!
+
+  commonUpdateCountryById(
+    payload: CommonUpdateCountryByIdInput!
+    constraint: QueryStatementInput
+  ): CommonCountry
+
+  commonUpdateCountries(
+    payload: CommonUpdateCountriesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [CommonCountry]!
+
+  commonDeleteCountryById(id: ID!, constraint: QueryStatementInput): CommonCountry
+
+  commonDeleteCountries(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [CommonCountry]!
+}

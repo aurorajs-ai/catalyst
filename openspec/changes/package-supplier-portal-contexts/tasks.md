@@ -40,10 +40,10 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 
 ## 5. Package `common`
 
-- [ ] 5.1 Red: `scripts/packager/common-package.test.mjs` (back tree carries `@api/common`, `@app/common`, no `@bridges/common`, business-rules sidecar `common/lang.md`; front tree carries the app and `public/i18n/common`); see it fail
-- [ ] 5.2 Green: `scripts/packager/backend/common.mjs` and `scripts/packager/frontend/common.mjs` (pattern of production-planning); run them and verify 5.1 passes
-- [ ] 5.3 Red: `back-installers-common.test.ts` (declares `CommonModule` from `@api/common/common.module.js`, registers Drizzle with the five aggregates, leaves `@config/lang` and `SharedModule` unchanged, banner names `catalyst add identity`, `pnpm db:generate`, `common.access`, idempotent) and `front-installers-common.test.ts`; see them fail
-- [ ] 5.4 Green: replace `installers/common.ts`; add `installers/front/common.ts`; verify 5.3 passes
+- [x] 5.1 Red: `scripts/packager/common-package.test.mjs` (back tree carries `@api/common`, `@app/common`, no `@bridges/common`, business-rules sidecar `common/lang.md`; front tree carries the app and `public/i18n/common`); see it fail
+- [x] 5.2 Green: `scripts/packager/backend/common.mjs` and `scripts/packager/frontend/common.mjs` (pattern of production-planning); run them and verify 5.1 passes
+- [x] 5.3 Red: `back-installers-common.test.ts` (declares `CommonModule` from `@api/common/common.module.js`, registers Drizzle with the five aggregates, leaves `@config/lang` and `SharedModule` unchanged, banner names `catalyst add identity`, `pnpm db:generate`, `common.access`, idempotent) and `front-installers-common.test.ts`; see them fail
+- [x] 5.4 Green: replace `installers/common.ts`; add `installers/front/common.ts`; verify 5.3 passes
 
 ## 6. Package `storage-account` (backend only)
 
