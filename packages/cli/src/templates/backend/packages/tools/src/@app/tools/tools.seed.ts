@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 
 export const boundedContexts = [
   {
@@ -341,4 +342,129 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.mailbox */
+
+  /* #region tools.assistantUsagePolicy */
+  {
+    id: '162029d8-da41-522b-9a24-ea7f21bc0e5b',
+    name: 'tools.assistantUsagePolicy.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '217770e7-6d97-57c5-9cf7-d47073d5693a',
+    name: 'tools.assistantUsagePolicy.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'e12b1d08-57cf-51ad-8908-0a28b7fd24e2',
+    name: 'tools.assistantUsagePolicy.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'bb092726-f6ea-574b-abef-607adcaa777d',
+    name: 'tools.assistantUsagePolicy.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'a595f363-078c-5e87-844a-276389afe342',
+    name: 'tools.assistantUsagePolicy.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '266f635a-8b07-5d29-8910-e0886dd056cc',
+    name: 'tools.assistantUsagePolicy.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.assistantUsagePolicy */
+
+  /* #region tools.assistantUsage */
+  {
+    id: '4a059709-3452-5172-a1c6-6b1e27a73bd8',
+    name: 'tools.assistantUsage.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '3c3d9ab5-342d-53f4-9ac1-52dcd669ccf1',
+    name: 'tools.assistantUsage.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '503a79ca-6578-52b7-bdd5-6fe8b15f7256',
+    name: 'tools.assistantUsage.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'eda43cf8-398d-50bc-af2b-634e7bb2a79c',
+    name: 'tools.assistantUsage.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'c63e965c-e39a-53c7-aba0-c43004085674',
+    name: 'tools.assistantUsage.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '3118570c-dae6-5974-a066-2fc55a2bc26d',
+    name: 'tools.assistantUsage.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.assistantUsage */
+
+  /* #region tools.assistant */
+  {
+    id: '4207f390-ba65-41cc-be66-095c12abe552',
+    name: 'tools.assistant.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '1b60809f-1022-4fd9-8793-08f9f6cedf7f',
+    name: 'tools.assistant.ask',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.assistant */
 ];
+
+// #region AI customizations — tools.assistant key-values, seeded through TOOLS_KEY_VALUE_SEEDER
+export const keyValues = [
+  {
+    id: '0085182d-a69a-4266-8915-275d9a49061a',
+    key: 'tools.assistant.isEnabled',
+    type: ToolsKeyValueTypeEnum.BOOLEAN,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description: 'Assistant master switch. Null or false keeps the assistant off.',
+  },
+  {
+    id: 'c02c892b-849d-4339-947c-70de277fa5ed',
+    key: 'tools.assistant.monthlyTokenCap',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description: 'Global monthly token cap across all accounts. Null means no global cap.',
+  },
+  {
+    id: '9659ac39-a63e-42b6-8368-858347d8d3f9',
+    key: 'tools.assistant.providerKey',
+    type: ToolsKeyValueTypeEnum.SECRET,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description: 'API key of the assistant model provider.',
+  },
+];
+// #endregion
