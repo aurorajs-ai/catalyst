@@ -16,7 +16,10 @@
  * HR-MODULES-001 COMPLY: real new BC module (not a shadow module).
  * HR-FLOWS-001 COMPLY: providers registered by barrel-and-spread.
  */
-import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports/index.js';
+import {
+  QUEUE_INSPECTOR_PORT,
+  QUEUE_LOAD_READER_PORT,
+} from '@app/queue-manager/domain/ports/index.js';
 import {
   QueueManagerHandlers,
   QueueManagerRepositories,
@@ -83,6 +86,10 @@ import { QueueManagerQueueLoadSnapshotApiResolvers } from './queue-load-snapshot
     // Port → adapter binding
     {
       provide: QUEUE_INSPECTOR_PORT,
+      useExisting: BullBoardQueueInspectorAdapter,
+    },
+    {
+      provide: QUEUE_LOAD_READER_PORT,
       useExisting: BullBoardQueueInspectorAdapter,
     },
 

@@ -13,6 +13,12 @@ export type {
   QueueManagerRetentionWindow,
   QueueRetentionPolicy,
 } from './queue-inspector.port.js';
+export { QUEUE_LOAD_READER_PORT } from './queue-load-reader.port.js';
+export type {
+  IQueueLoadReaderPort,
+  QueueLoadFinishedJob,
+  QueueLoadMeasurement,
+} from './queue-load-reader.port.js';
 export {
   QUEUE_CONCURRENCY_TOKEN,
   QUEUE_NAMES_TOKEN,

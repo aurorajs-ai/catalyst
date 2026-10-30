@@ -258,4 +258,178 @@ describe('BullBoardQueueInspectorAdapter', () => {
       warn.mockRestore();
     });
   });
+  describe('measureQueueLoad — the load reader port', () => {
+    const bucketStart = new Date('2026-10-30T10:00:00.000Z');
+    const bucketEnd = new Date('2026-10-30T10:05:00.000Z');
+
+    // One Queue handle whose raw Redis client and gauges are fully scripted. The adapter must read
+    // the sets by score and the hashes with ONE pipeline, never through Job.fromId.
+    const buildLoadAdapter = () => {
+      const pipeline = { hmget: vi.fn().mockReturnThis(), exec: vi.fn() };
+      const client = { zrangebyscore: vi.fn(), pipeline: vi.fn().mockReturnValue(pipeline) };
+      const fakeQueue = {
+        name: 'sap-sync',
+        client: Promise.resolve(client),
+        keys: { completed: 'bull:sap-sync:completed', failed: 'bull:sap-sync:failed' },
+        toKey: (id: string) => `bull:sap-sync:${id}`,
+        getJobCounts: vi.fn().mockResolvedValue({
+          active: 2,
+          completed: 40,
+          delayed: 1,
+          failed: 3,
+          paused: 0,
+          prioritized: 4,
+          waiting: 5,
+          'waiting-children': 6,
+        }),
+        getWorkersCount: vi.fn().mockResolvedValue(2),
+        isPaused: vi.fn().mockResolvedValue(true),
+        close: vi.fn().mockResolvedValue(undefined),
+      };
+      vi.mocked(Queue).mockImplementationOnce(function () {
+        return fakeQueue as never;
+      });
+      const loadAdapter = new BullBoardQueueInspectorAdapter(
+        ['sap-sync'],
+        { host: '127.0.0.1', port: 6379 },
+        fakeRetention,
+      );
+      return { loadAdapter, client, pipeline, fakeQueue };
+    };
+
+    it('reads completed and failed by score with an exclusive start and an inclusive end', async () => {
+      const { loadAdapter, client, pipeline } = buildLoadAdapter();
+      client.zrangebyscore.mockResolvedValue([]);
+      pipeline.exec.mockResolvedValue([]);
+
+      await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+
+      expect(client.zrangebyscore).toHaveBeenCalledWith(
+        'bull:sap-sync:completed',
+        `(${bucketStart.getTime()}`,
+        `${bucketEnd.getTime()}`,
+      );
+      expect(client.zrangebyscore).toHaveBeenCalledWith(
+        'bull:sap-sync:failed',
+        `(${bucketStart.getTime()}`,
+        `${bucketEnd.getTime()}`,
+      );
+    });
+
+    it('fetches the job hashes with one HMGET pipeline of the six timing fields', async () => {
+      const { loadAdapter, client, pipeline } = buildLoadAdapter();
+      client.zrangebyscore.mockImplementation((key: string) =>
+        Promise.resolve(key.endsWith(':completed') ? ['1', '2'] : ['9']),
+      );
+      pipeline.exec.mockResolvedValue([
+        [null, ['1', '0', '2', '3', '1', '0']],
+        [null, ['1', '0', '2', '3', '1', '0']],
+        [null, ['1', '0', '2', '3', '1', '0']],
+      ]);
+
+      await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+
+      expect(client.pipeline).toHaveBeenCalledTimes(1);
+      expect(pipeline.exec).toHaveBeenCalledTimes(1);
+      const fields = ['timestamp', 'delay', 'processedOn', 'finishedOn', 'atm', 'stc'];
+      expect(pipeline.hmget.mock.calls).toEqual([
+        ['bull:sap-sync:1', ...fields],
+        ['bull:sap-sync:2', ...fields],
+        ['bull:sap-sync:9', ...fields],
+      ]);
+    });
+
+    it('parses the hash fields into finished-job DTOs, completed apart from failed', async () => {
+      const { loadAdapter, client, pipeline } = buildLoadAdapter();
+      client.zrangebyscore.mockImplementation((key: string) =>
+        Promise.resolve(key.endsWith(':completed') ? ['1'] : ['9']),
+      );
+      pipeline.exec.mockResolvedValue([
+        [null, ['1000', '250', '1400', '1900', '1', '0']],
+        [null, ['2000', '0', '2100', '2600', '3', '2']],
+      ]);
+
+      const measurement = await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+
+      expect(measurement.completed).toEqual([
+        {
+          timestamp: 1000,
+          delay: 250,
+          processedOn: 1400,
+          finishedOn: 1900,
+          attemptsMade: 1,
+          stalledCount: 0,
+        },
+      ]);
+      expect(measurement.failed).toEqual([
+        {
+          timestamp: 2000,
+          delay: 0,
+          processedOn: 2100,
+          finishedOn: 2600,
+          attemptsMade: 3,
+          stalledCount: 2,
+        },
+      ]);
+    });
+
+    it('reports the gauges from getJobCounts, getWorkersCount and isPaused', async () => {
+      const { loadAdapter, client, pipeline } = buildLoadAdapter();
+      client.zrangebyscore.mockResolvedValue([]);
+      pipeline.exec.mockResolvedValue([]);
+
+      const measurement = await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+
+      expect(measurement.queueName).toBe('sap-sync');
+      expect(measurement.counts).toEqual({
+        latest: 0,
+        active: 2,
+        waiting: 5,
+        waitingChildren: 6,
+        prioritized: 4,
+        completed: 40,
+        failed: 3,
+        delayed: 1,
+        paused: 0,
+      });
+      expect(measurement.workers).toBe(2);
+      expect(measurement.isPaused).toBe(true);
+    });
+
+    it('counts a missing hash as retention loss and leaves it out of the jobs', async () => {
+      const { loadAdapter, client, pipeline } = buildLoadAdapter();
+      client.zrangebyscore.mockImplementation((key: string) =>
+        Promise.resolve(key.endsWith(':completed') ? ['1', '2'] : []),
+      );
+      pipeline.exec.mockResolvedValue([
+        [null, ['1000', '0', '1100', '1500', '1', '0']],
+        [null, [null, null, null, null, null, null]],
+      ]);
+
+      const measurement = await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+
+      expect(measurement.completed).toHaveLength(1);
+      expect(measurement.missingJobHashes).toBe(1);
+    });
+
+    it('does not open a pipeline when no job finished in the window', async () => {
+      const { loadAdapter, client } = buildLoadAdapter();
+      client.zrangebyscore.mockResolvedValue([]);
+
+      const measurement = await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+
+      expect(client.pipeline).not.toHaveBeenCalled();
+      expect(measurement.completed).toEqual([]);
+      expect(measurement.failed).toEqual([]);
+      expect(measurement.missingJobHashes).toBe(0);
+    });
+
+    it('rejects a queue that is not registered', async () => {
+      const { loadAdapter } = buildLoadAdapter();
+
+      await expect(
+        loadAdapter.measureQueueLoad('phantom-queue', bucketStart, bucketEnd),
+      ).rejects.toThrow('not registered');
+    });
+  });
 });
