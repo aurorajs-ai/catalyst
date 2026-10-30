@@ -1,10 +1,10 @@
 ---
 id: T-345
 title: Un buzón en uso devuelve 409 también con ON DELETE RESTRICT
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-10-30T18:25:00Z'
-updated_date: '2026-10-30T18:39:00Z'
+updated_date: '2026-10-30T18:41:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -51,6 +51,14 @@ Files to touch:
 
 <!-- COMMENTS:BEGIN -->
 created: 2026-10-30T18:31:00Z
+
+---
+
+Bloqueado: servidor local sin el modelo qwen/qwen3.8-27b cargado en http://localhost:1234. Cárgalo en LM Studio y vuelve a poner la tarea en Queued.
+
+---
+
+created: 2026-10-30T18:41:00Z
 
 ---
 
