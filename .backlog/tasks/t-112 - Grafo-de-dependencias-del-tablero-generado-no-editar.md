@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-30T19:49:00Z'
+updated_date: '2026-10-30T19:59:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,8 +36,7 @@ LISTAS — sin dependencias abiertas
   T-338.2 [In Progress] - Asistente, conversaciones y acciones guiadas en el backend de tools
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure
   T-342 [To Do] - Subir bullmq a la versión 6 en el backend de referencia y en el instalador de queue-manager
-  T-343 [In Progress] - El barrel generado registra el par findById que inyecta el handler de creación
-  T-344 [To Do] - Instalar el dashboard como paquete y registrar los widgets de cada BC al instalarlo
+  T-344 [In Progress] - Instalar el dashboard como paquete y registrar los widgets de cada BC al instalarlo
   T-345 [In Progress] - Un buzón en uso devuelve 409 también con ON DELETE RESTRICT
   T-346 [To Do] - Declarar las colas de BullMQ desde cada bounded context para que el orden de catalyst add no importe
 EN ESPERA
