@@ -269,7 +269,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
       const client = { zrangebyscore: vi.fn(), pipeline: vi.fn().mockReturnValue(pipeline) };
       const fakeQueue = {
         name: 'sap-sync',
-        client: Promise.resolve(client),
+        getBackend: () => ({ client: Promise.resolve(client) }),
         keys: { completed: 'bull:sap-sync:completed', failed: 'bull:sap-sync:failed' },
         toKey: (id: string) => `bull:sap-sync:${id}`,
         getJobCounts: vi.fn().mockResolvedValue({
