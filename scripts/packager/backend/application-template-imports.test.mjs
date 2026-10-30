@@ -278,3 +278,115 @@ describe('every relative specifier in the package fragments (iam/o-auth/hub/auth
     );
   });
 });
+
+// ── supplier-portal packages: one overlay per package ──────────────────────────────────────────
+
+/**
+ * Prerequisites of each supplier-portal package in install order (the banner table of the
+ * `package-installer-cli` spec), beside `identity`. An overlay holds the application, the
+ * identity members, the prerequisite trees and the package itself, never a package that lists
+ * it as a prerequisite, so a base package importing its consumer fails here.
+ */
+const SUPPLIER_PORTAL_PREREQUISITES = {
+  common: [],
+  'storage-account': [],
+  automation: [],
+  fiscal: ['common'],
+  'sap-integration': ['queue-manager'],
+  'business-partner-portal': [
+    'queue-manager',
+    'common',
+    'storage-account',
+    'automation',
+    'fiscal',
+    'sap-integration',
+  ],
+};
+
+function packageLayer(packageFolder) {
+  const root = path.join(PACKAGES_DIR, packageFolder, 'src');
+  assert.ok(
+    fs.existsSync(root),
+    `the backend package tree ${path.relative(REPO_ROOT, root)} does not exist: publish it with ` +
+      '`node scripts/packager/publish.mjs`',
+  );
+  return { root, prefix: 'src' };
+}
+
+function overlayLayers(packageFolders) {
+  return [
+    { root: SRC_DIR, prefix: 'src' },
+    ...IDENTITY_MEMBERS.map((member) => packageLayer(member)),
+    ...packageFolders.map((folder) => packageLayer(folder)),
+  ];
+}
+
+describe('every specifier of the application template overlaid with one supplier-portal package resolves', () => {
+  for (const [packageFolder, prerequisites] of Object.entries(SUPPLIER_PORTAL_PREREQUISITES)) {
+    it(`${packageFolder} resolves without the packages that depend on it`, () => {
+      const tree = buildProjectTree(overlayLayers([...prerequisites, packageFolder]));
+      const unresolved = findUnresolvedSpecifiers(tree, loadVirtualAliasMap(TSCONFIG_PATH));
+
+      assert.deepEqual(
+        unresolved,
+        [],
+        `the ${packageFolder} overlay carries specifier(s) that resolve to no file:\n${unresolved.join('\n')}`,
+      );
+    });
+  }
+
+  it('the full supplier-portal overlay (identity, queue-manager and the six packages) resolves', () => {
+    const folders = ['queue-manager', ...Object.keys(SUPPLIER_PORTAL_PREREQUISITES)];
+    const tree = buildProjectTree(overlayLayers(folders));
+    const unresolved = findUnresolvedSpecifiers(tree, loadVirtualAliasMap(TSCONFIG_PATH));
+
+    assert.deepEqual(
+      unresolved,
+      [],
+      `the full overlay carries specifier(s) that resolve to no file:\n${unresolved.join('\n')}`,
+    );
+  });
+});
+
+// ── HR-BRIDGES-003 (E3): a base package never imports its consumer ─────────────────────────────
+
+const REFERENCE_BRIDGES_DIR = path.join(REPO_ROOT, 'backend', 'src', '@bridges');
+
+function specifiersStartingWith(directory, forbiddenPrefix) {
+  if (!fs.existsSync(directory)) return [];
+  const files = [];
+  collectTsFiles(directory, files);
+  const offences = [];
+  for (const file of files) {
+    for (const specifier of extractSpecifiers(fs.readFileSync(file, 'utf8'))) {
+      if (specifier === forbiddenPrefix || specifier.startsWith(`${forbiddenPrefix}/`)) {
+        offences.push(`${path.relative(REPO_ROOT, file)} -> ${specifier}`);
+      }
+    }
+  }
+  return offences;
+}
+
+describe('the reference backend keeps supplier-side adapters out of the base bridges (HR-BRIDGES-003, E3)', () => {
+  it('no file under @bridges/{common,fiscal,sap-integration} imports @bridges/business-partner-portal', () => {
+    const offences = ['common', 'fiscal', 'sap-integration'].flatMap((bc) =>
+      specifiersStartingWith(path.join(REFERENCE_BRIDGES_DIR, bc), '@bridges/business-partner-portal'),
+    );
+
+    assert.deepEqual(
+      offences,
+      [],
+      `a base package must not import the portal, which it can be installed without:\n${offences.join('\n')}`,
+    );
+  });
+
+  it('no file under @bridges/common imports @bridges/fiscal', () => {
+    const offences = specifiersStartingWith(path.join(REFERENCE_BRIDGES_DIR, 'common'), '@bridges/fiscal');
+
+    assert.deepEqual(
+      offences,
+      [],
+      `common must not import fiscal, which depends on it:\n${offences.join('\n')}`,
+    );
+  });
+});
