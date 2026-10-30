@@ -1,7 +1,7 @@
 /**
  * QueueManagerModule — BC composition root for queue-manager.
  *
- * Design D1: no persistence, stateless BC — reads Redis live, issues commands.
+ * Design D1: persists `QueueLoadSnapshot`; everything else reads Redis live.
  * Design D2: owns BullModule.forRootAsync (global Redis connection).
  *   @nestjs/bullmq sets global:true on forRoot so SAP and other BCs consume the
  *   connection WITHOUT importing this module.
@@ -17,6 +17,11 @@
  * HR-FLOWS-001 COMPLY: providers registered by barrel-and-spread.
  */
 import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports/index.js';
+import {
+  QueueManagerHandlers,
+  QueueManagerRepositories,
+  QueueManagerServices,
+} from '@app/queue-manager/index.js';
 import { BullBoardQueueInspectorAdapter } from '@app/queue-manager/infrastructure/index.js';
 import { boundedContexts, permissions } from '@app/queue-manager/queue-manager.seed.js';
 import { QUEUE_REGISTRY_PROVIDERS } from '@app/queue-manager/queue-registry.providers.js';
@@ -26,6 +31,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { QueueManagerFlowsApiResolvers } from './flows/index.js';
+import { QueueManagerQueueLoadSnapshotApiResolvers } from './queue-load-snapshot/index.js';
 
 @Module({
   imports: [
@@ -82,6 +88,10 @@ import { QueueManagerFlowsApiResolvers } from './flows/index.js';
 
     // GraphQL resolvers (barrel-and-spread — HR-FLOWS-001)
     ...QueueManagerFlowsApiResolvers,
+    ...QueueManagerHandlers,
+    ...QueueManagerServices,
+    ...QueueManagerRepositories,
+    ...QueueManagerQueueLoadSnapshotApiResolvers,
   ],
 })
 export class QueueManagerModule {}
