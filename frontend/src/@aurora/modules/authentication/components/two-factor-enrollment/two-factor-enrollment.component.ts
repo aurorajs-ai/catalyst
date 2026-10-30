@@ -127,11 +127,10 @@ const CODE_PATTERN = /^\d{6}$/;
                 {{ t('auth.twoFactor.CodeLabel') }}
               </label>
               <div class="flex justify-center">
-                <brn-input-otp
+                <hlm-input-otp
                   data-testid="code-input"
                   [formField]="codeForm.code"
                   [transformPaste]="digitsOnly"
-                  hlmInputOtp
                   length="6"
                 >
                   <hlm-input-otp-group>
@@ -145,7 +144,7 @@ const CODE_PATTERN = /^\d{6}$/;
                       <hlm-input-otp-slot [index]="index" />
                     }
                   </hlm-input-otp-group>
-                </brn-input-otp>
+                </hlm-input-otp>
               </div>
               @if (error(); as key) {
                 <hlm-field-error
