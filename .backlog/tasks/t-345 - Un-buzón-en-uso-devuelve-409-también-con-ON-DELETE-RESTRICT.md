@@ -1,10 +1,10 @@
 ---
 id: T-345
 title: Un buzón en uso devuelve 409 también con ON DELETE RESTRICT
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-30T18:25:00Z'
-updated_date: '2026-10-30T19:38:00Z'
+updated_date: '2026-10-30T20:04:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -55,6 +55,17 @@ Evidencia (PR #594):
 - AC2: test 'returns any other error unchanged' (23505) verde.
 - AC3: tools-mailbox-errors.function.spec.ts nuevo, 3 tests; falló con 23001 antes del cambio.
 - DoD: pnpm --filter aurora-back test src/@app/tools/mailbox/ 84/84; Prettier y hr:lint-barrels sin hallazgos en el diff; e2e mailbox-catalog 14/14.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #594
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -73,6 +84,14 @@ created: 2026-10-30T18:41:00Z
 ---
 
 Bloqueado: servidor local sin el modelo qwen/qwen3.8-27b cargado en http://localhost:1234. Cárgalo en LM Studio y vuelve a poner la tarea en Queued.
+
+---
+
+created: 2026-10-30T20:04:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
