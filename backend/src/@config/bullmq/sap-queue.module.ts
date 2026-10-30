@@ -5,21 +5,40 @@
  * @nestjs/bullmq marks forRoot global, so this module's registerQueueAsync
  * consumes the connection without importing QueueManagerModule.
  *
- * Design D4 (single-source): queue-manager owns a hardcoded single-source registry
- * (SAP_SYNC_QUEUE, SAP_PULL_QUEUE, ...) via QUEUE_REGISTRY_PROVIDERS in @app/queue-manager/.
- * Queues are NOT "contributed" cross-module; each queue name is declared once in that array.
+ * The two queues are also declared here with QueueDeclarationModule.forFeature, from the same
+ * constants, so queue-manager (when installed) discovers them for the panel and the load sweep
+ * without listing them itself.
  */
+import {
+  QueueDeclarationModule,
+  type QueueDeclaration,
+} from '@aurora/modules/queue-declaration/index.js';
 import { BullModule, RegisterQueueOptions } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import {
   SAP_PULL_COMPLETED_RETENTION,
+  SAP_PULL_CONCURRENCY,
   SAP_PULL_FAILED_RETENTION,
   SAP_PULL_QUEUE,
   SAP_SYNC_COMPLETED_RETENTION,
+  SAP_SYNC_CONCURRENCY,
   SAP_SYNC_FAILED_RETENTION,
   SAP_SYNC_QUEUE,
 } from './sap-queue.constants.js';
+
+export const sapQueueDeclarations: QueueDeclaration[] = [
+  {
+    name: SAP_SYNC_QUEUE,
+    concurrency: SAP_SYNC_CONCURRENCY,
+    retention: { completed: SAP_SYNC_COMPLETED_RETENTION, failed: SAP_SYNC_FAILED_RETENTION },
+  },
+  {
+    name: SAP_PULL_QUEUE,
+    concurrency: SAP_PULL_CONCURRENCY,
+    retention: { completed: SAP_PULL_COMPLETED_RETENTION, failed: SAP_PULL_FAILED_RETENTION },
+  },
+];
 
 export function sapPullQueueOptions(configService: ConfigService): RegisterQueueOptions {
   return {
@@ -37,6 +56,7 @@ export function sapPullQueueOptions(configService: ConfigService): RegisterQueue
 
 @Module({
   imports: [
+    QueueDeclarationModule.forFeature(sapQueueDeclarations),
     BullModule.registerQueueAsync({
       name: SAP_SYNC_QUEUE,
       imports: [ConfigModule],

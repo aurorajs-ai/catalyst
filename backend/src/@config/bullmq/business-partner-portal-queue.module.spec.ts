@@ -1,24 +1,39 @@
+import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release.worker.js';
+import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
+import { BusinessPartnerPortalMailboxIngestionWorker } from '@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.worker.js';
+import { BusinessPartnerPortalPurchaseInvoiceArchiveWorker } from '@app/business-partner-portal/shared/purchase-invoice-archiving/business-partner-portal-purchase-invoice-archive.worker.js';
+import { BusinessPartnerPortalPurchaseInvoiceProcessingWorker } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.worker.js';
+import { BusinessPartnerPortalPurchaseInvoiceSendWorker } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.js';
+import { BusinessPartnerPortalSupplierDocumentExtractionWorker } from '@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.js';
 import { ConfigService } from '@nestjs/config';
 
 import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
 } from './business-partner-portal-queue.constants.js';
@@ -30,6 +45,7 @@ import {
   businessPartnerPortalPurchaseInvoiceArchiveQueueOptions,
   businessPartnerPortalPurchaseInvoiceProcessingQueueOptions,
   businessPartnerPortalPurchaseInvoiceSendQueueOptions,
+  businessPartnerPortalQueueDeclarations,
 } from './business-partner-portal-queue.module.js';
 
 const configWith = (env: Record<string, number>): ConfigService =>
@@ -308,4 +324,102 @@ describe('businessPartnerPortalPurchaseInvoiceArchiveQueueOptions', () => {
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
     );
   });
+});
+
+// `@nestjs/bullmq` neither exports its metadata keys nor its accessor (its package `exports` is
+// "." only), so the keys are spelled as the installed version defines them.
+const PROCESSOR_METADATA = 'bullmq:processor_metadata';
+const WORKER_METADATA = 'bullmq:worker_metadata';
+
+const WORKERS = [
+  BusinessPartnerPortalSupplierDocumentExtractionWorker,
+  BusinessPartnerPortalMailboxIngestionWorker,
+  BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker,
+  BusinessPartnerPortalExtractionStepTwoWorker,
+  BusinessPartnerPortalPurchaseInvoiceProcessingWorker,
+  BusinessPartnerPortalPurchaseInvoiceSendWorker,
+  BusinessPartnerPortalPurchaseInvoiceArchiveWorker,
+];
+
+describe('businessPartnerPortalQueueDeclarations', () => {
+  it('declares the seven queues with their concurrency and completed and failed retention', () => {
+    expect(businessPartnerPortalQueueDeclarations).toEqual([
+      {
+        name: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
+        concurrency: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
+        retention: {
+          completed: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
+          failed: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
+        },
+      },
+      {
+        name: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
+        concurrency: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
+        retention: {
+          completed: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
+          failed: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
+        },
+      },
+      {
+        name: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
+        concurrency: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
+        retention: {
+          completed: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
+          failed: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
+        },
+      },
+      {
+        name: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
+        concurrency: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
+        retention: {
+          completed: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION,
+          failed: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
+        },
+      },
+      {
+        name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
+        concurrency: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
+        retention: {
+          completed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION,
+          failed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION,
+        },
+      },
+      {
+        name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
+        concurrency: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
+        retention: {
+          completed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
+          failed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
+        },
+      },
+      {
+        name: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
+        concurrency: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
+        retention: {
+          completed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
+          failed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
+        },
+      },
+    ]);
+  });
+
+  // Worker and indicator agree: the load indicator divides by the declared concurrency, so each
+  // worker must run with the concurrency its queue declares.
+  it('covers one worker per declared queue', () => {
+    expect(WORKERS).toHaveLength(businessPartnerPortalQueueDeclarations.length);
+  });
+
+  it.each(WORKERS.map((worker) => [worker.name, worker] as const))(
+    '%s runs with the declared concurrency of its queue',
+    (_name, worker) => {
+      const { name: queueName } = Reflect.getMetadata(PROCESSOR_METADATA, worker);
+      const { concurrency } = Reflect.getMetadata(WORKER_METADATA, worker);
+      const declared = businessPartnerPortalQueueDeclarations.find(
+        ({ name }) => name === queueName,
+      );
+
+      expect(declared, `declaration of "${queueName}"`).toBeDefined();
+      expect(concurrency).toBe(declared?.concurrency);
+    },
+  );
 });
