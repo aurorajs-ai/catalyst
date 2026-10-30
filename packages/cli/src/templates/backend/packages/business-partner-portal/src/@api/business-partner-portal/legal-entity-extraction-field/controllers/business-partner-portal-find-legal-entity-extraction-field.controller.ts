@@ -1,0 +1,38 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
+ */
+import { BusinessPartnerPortalLegalEntityExtractionFieldDto } from '@api/business-partner-portal/legal-entity-extraction-field/index.js';
+import { BusinessPartnerPortalFindLegalEntityExtractionFieldHandler } from '@app/business-partner-portal/legal-entity-extraction-field/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[business-partner-portal] legal-entity-extraction-field')
+@Controller('business-partner-portal/legal-entity-extraction-field/find')
+@Auth('businessPartnerPortal.legalEntityExtractionField.get')
+export class BusinessPartnerPortalFindLegalEntityExtractionFieldController {
+  constructor(
+    private readonly handler: BusinessPartnerPortalFindLegalEntityExtractionFieldHandler,
+  ) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Find legal-entity-extraction-field according to query' })
+  @ApiOkResponse({
+    description: 'The record has been successfully created.',
+    type: BusinessPartnerPortalLegalEntityExtractionFieldDto,
+  })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
+  async main(
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}

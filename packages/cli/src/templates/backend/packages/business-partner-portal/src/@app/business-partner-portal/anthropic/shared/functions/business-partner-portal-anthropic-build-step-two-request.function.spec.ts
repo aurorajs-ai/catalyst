@@ -1,0 +1,230 @@
+import { BusinessPartnerPortalExtractionFieldScopeEnum } from '@api/graphql.js';
+import {
+  BusinessPartnerPortalExtractionStepTwoUnrecoverableError,
+  type BusinessPartnerPortalExtractionStepTwoRequest,
+} from '@app/business-partner-portal/shared/index.js';
+
+import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
+import { businessPartnerPortalAnthropicBuildStepTwoRequest } from './business-partner-portal-anthropic-build-step-two-request.function.js';
+
+const CONTENT = Buffer.from('fictitious document bytes');
+const MODEL = 'claude-fictitious-model';
+
+const request = (
+  overrides: Partial<BusinessPartnerPortalExtractionStepTwoRequest> = {},
+  mediaType = 'application/pdf',
+): BusinessPartnerPortalExtractionStepTwoRequest => ({
+  document: { content: CONTENT, mediaType },
+  requestedFields: [
+    {
+      scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
+      code: 'agencyCode',
+      dictionaryContext: 'Code of the issuing travel agency',
+      profileContext: 'Printed top right, next to the logo',
+      admittedValues: ['MAD01', 'BCN02'],
+      choices: null,
+    },
+    {
+      scope: BusinessPartnerPortalExtractionFieldScopeEnum.LINE,
+      code: 'locator',
+      dictionaryContext: 'Booking locator of the line',
+      profileContext: null,
+      admittedValues: [],
+      choices: null,
+    },
+    {
+      scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
+      code: 'supplierTin',
+      dictionaryContext: null,
+      profileContext: null,
+      admittedValues: [],
+      choices: null,
+    },
+  ],
+  positions: [
+    {
+      positionNumber: 1,
+      description: 'Flight MAD-BCN',
+      quantity: 2,
+      unitPrice: 40,
+      positionTotal: 80,
+    },
+    { positionNumber: 2, description: 'Hotel', quantity: 1, unitPrice: 120, positionTotal: 120 },
+  ],
+  ...overrides,
+});
+
+const build = (
+  overrides: Partial<BusinessPartnerPortalExtractionStepTwoRequest> = {},
+  mediaType = 'application/pdf',
+) => businessPartnerPortalAnthropicBuildStepTwoRequest(request(overrides, mediaType), MODEL);
+
+const userContent = (built: ReturnType<typeof build>) => {
+  const [message] = built.messages;
+  if (!message || typeof message.content === 'string') {
+    throw new Error('Expected one user message with content blocks');
+  }
+  return message.content;
+};
+
+const userText = (built: ReturnType<typeof build>): string => {
+  const block = userContent(built)[1];
+  if (!block || block.type !== 'text') {
+    throw new Error('Expected a text block after the document');
+  }
+  return block.text;
+};
+
+describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
+  it('uses the model it receives', () => {
+    expect(build().model).toBe(MODEL);
+  });
+
+  it('sends a PDF as a base64 document block with its media type', () => {
+    expect(userContent(build())[0]).toEqual({
+      type: 'document',
+      source: { type: 'base64', media_type: 'application/pdf', data: CONTENT.toString('base64') },
+    });
+  });
+
+  it.each(['image/png', 'image/jpeg', 'image/webp'] as const)(
+    'sends %s as a base64 image block with the declared media type',
+    (mediaType) => {
+      expect(userContent(build({}, mediaType))[0]).toEqual({
+        type: 'image',
+        source: { type: 'base64', media_type: mediaType, data: CONTENT.toString('base64') },
+      });
+    },
+  );
+
+  it.each(['image/tiff', 'text/plain', ''])(
+    'rejects the media type %j as unrecoverable, naming it',
+    (mediaType) => {
+      expect(() => build({}, mediaType)).toThrow(
+        BusinessPartnerPortalExtractionStepTwoUnrecoverableError,
+      );
+      expect(() => build({}, mediaType)).toThrow(`"${mediaType}"`);
+    },
+  );
+
+  it('lists every requested field with its scope and code', () => {
+    const text = userText(build());
+
+    expect(text).toContain('HEADER agencyCode');
+    expect(text).toContain('LINE locator');
+    expect(text).toContain('HEADER supplierTin');
+  });
+
+  it('carries the dictionary context, the profile context and the admitted values of a field', () => {
+    const text = userText(build());
+
+    expect(text).toContain('Code of the issuing travel agency');
+    expect(text).toContain('Printed top right, next to the logo');
+    expect(text).toContain('MAD01');
+    expect(text).toContain('BCN02');
+    expect(text).toContain('Booking locator of the line');
+  });
+
+  it('writes no context and no admitted values line for a field that has none', () => {
+    const text = userText(
+      build({
+        requestedFields: [
+          {
+            scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
+            code: 'supplierTin',
+            dictionaryContext: null,
+            profileContext: null,
+            admittedValues: [],
+            choices: null,
+          },
+        ],
+      }),
+    );
+
+    expect(text).toContain('HEADER supplierTin');
+    expect(text).not.toContain('Dictionary context');
+    expect(text).not.toContain('Profile context');
+    expect(text).not.toContain('Admitted values');
+  });
+
+  it('lists the active option codes of a SELECT field and asks for exactly one of them', () => {
+    const text = userText(
+      build({
+        requestedFields: [
+          {
+            scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
+            code: 'cabinClass',
+            dictionaryContext: null,
+            profileContext: null,
+            admittedValues: [],
+            choices: { isMultiple: false, codes: ['ECONOMY', 'BUSINESS'] },
+          },
+        ],
+      }),
+    );
+
+    expect(text).toContain('HEADER cabinClass');
+    expect(text).toContain('exactly one of these option codes: ECONOMY, BUSINESS');
+  });
+
+  it('lists the active option codes of a MULTISELECT field and asks for a list', () => {
+    const text = userText(
+      build({
+        requestedFields: [
+          {
+            scope: BusinessPartnerPortalExtractionFieldScopeEnum.LINE,
+            code: 'services',
+            dictionaryContext: null,
+            profileContext: null,
+            admittedValues: [],
+            choices: { isMultiple: true, codes: ['BAGGAGE', 'MEAL'] },
+          },
+        ],
+      }),
+    );
+
+    expect(text).toContain('LINE services');
+    expect(text).toContain(
+      'a list of the option codes that apply, using only these codes: BAGGAGE, MEAL',
+    );
+  });
+
+  it('writes no option line for a field without choices', () => {
+    expect(userText(build())).not.toContain('option codes');
+  });
+
+  it('lists the stored positions as locators for the LINE fields', () => {
+    const text = userText(build());
+
+    expect(text).toContain('Flight MAD-BCN');
+    expect(text).toContain('Hotel');
+    expect(text).toMatch(/1.*Flight MAD-BCN/);
+    expect(text).toMatch(/2.*Hotel/);
+  });
+
+  it('constrains the answer with the JSON schema through output_config.format', () => {
+    expect(build().output_config?.format).toEqual({
+      type: 'json_schema',
+      schema: BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA,
+    });
+  });
+
+  it('describes an answer with header[] and lines[].positionNumber', () => {
+    const schema = BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
+      required: string[];
+      properties: { lines: { items: { required: string[] } } };
+    };
+
+    expect(schema.required).toEqual(['header', 'lines']);
+    expect(schema.properties.lines.items.required).toEqual(['positionNumber', 'fields']);
+  });
+
+  it('does not touch the request it receives', () => {
+    const received = request();
+    const snapshot = structuredClone({ ...received, document: undefined });
+
+    businessPartnerPortalAnthropicBuildStepTwoRequest(received, MODEL);
+
+    expect({ ...received, document: undefined }).toEqual(snapshot);
+  });
+});
