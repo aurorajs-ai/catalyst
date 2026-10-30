@@ -1,3 +1,5 @@
+import { QUEUE_LOAD_STATE, type QueueLoad } from './queue-load.types';
+
 /** Display formatting only: the load arithmetic lives in the backend. */
 
 export const NO_VALUE_TEXT = '—';
@@ -37,4 +39,26 @@ export const QUEUE_LIST_VISIBLE_HEIGHT_PX = QUEUE_LIST_VISIBLE_ROWS * QUEUE_LIST
 /** Bars never get compressed to fit: the chart grows with the queue count, the wrapper scrolls. */
 export function queueListHeightPx(queueCount: number): number {
   return queueCount * QUEUE_LIST_ROW_HEIGHT_PX;
+}
+
+/** Rank of a row: no workers is the most urgent condition, no data the least. */
+function loadRank(queue: QueueLoad): number {
+  if (queue.state === QUEUE_LOAD_STATE.NO_WORKERS) {
+    return 0;
+  }
+  return queue.occupancy === null ? 2 : 1;
+}
+
+/**
+ * Most urgent first: queues without workers, then occupancy descending, then queues with no data.
+ * Ties go to the larger pending, then the name, so the order is stable between refreshes.
+ */
+export function sortQueuesByLoad(queues: QueueLoad[]): QueueLoad[] {
+  return [...queues].sort(
+    (a, b) =>
+      loadRank(a) - loadRank(b) ||
+      (b.occupancy ?? 0) - (a.occupancy ?? 0) ||
+      b.pending - a.pending ||
+      a.queueName.localeCompare(b.queueName),
+  );
 }

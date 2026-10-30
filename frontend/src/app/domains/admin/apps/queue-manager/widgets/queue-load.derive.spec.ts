@@ -4,8 +4,11 @@ import {
   QUEUE_LIST_ROW_HEIGHT_PX,
   QUEUE_LIST_VISIBLE_HEIGHT_PX,
   queueListHeightPx,
+  sortQueuesByLoad,
   toPercent,
 } from './queue-load.derive';
+
+import type { QueueLoad } from './queue-load.types';
 
 describe('toPercent', () => {
   it('turns a ratio into a percentage with one decimal', () => {
@@ -52,5 +55,74 @@ describe('queue list sizing', () => {
 
   it('shows exactly three rows before scrolling', () => {
     expect(QUEUE_LIST_VISIBLE_HEIGHT_PX).toBe(3 * QUEUE_LIST_ROW_HEIGHT_PX);
+  });
+});
+
+function row(overrides: Partial<QueueLoad>): QueueLoad {
+  return {
+    queueName: 'q',
+    measuredAt: null,
+    occupancy: 0.5,
+    state: 'RELAXED',
+    pending: 0,
+    isPendingGrowing: false,
+    timeToDrainMs: null,
+    slots: 1,
+    hasPossibleRetentionLoss: false,
+    ...overrides,
+  };
+}
+
+function names(queues: QueueLoad[]): string[] {
+  return queues.map((queue) => queue.queueName);
+}
+
+describe('sortQueuesByLoad', () => {
+  it('orders by occupancy descending', () => {
+    const sorted = sortQueuesByLoad([
+      row({ queueName: 'low', occupancy: 0.2 }),
+      row({ queueName: 'high', occupancy: 0.9 }),
+      row({ queueName: 'mid', occupancy: 0.5 }),
+    ]);
+
+    expect(names(sorted)).toEqual(['high', 'mid', 'low']);
+  });
+
+  it('puts queues without workers first, whatever their occupancy', () => {
+    const sorted = sortQueuesByLoad([
+      row({ queueName: 'busy', occupancy: 1, state: 'SATURATED' }),
+      row({ queueName: 'none', occupancy: null, state: 'NO_WORKERS' }),
+      row({ queueName: 'stale', occupancy: 0.3, state: 'NO_WORKERS' }),
+    ]);
+
+    expect(names(sorted)).toEqual(['stale', 'none', 'busy']);
+  });
+
+  it('breaks an occupancy tie with the larger pending first', () => {
+    const sorted = sortQueuesByLoad([
+      row({ queueName: 'few', occupancy: 0.8, pending: 1 }),
+      row({ queueName: 'many', occupancy: 0.8, pending: 50 }),
+    ]);
+
+    expect(names(sorted)).toEqual(['many', 'few']);
+  });
+
+  it('breaks a full tie with the queue name ascending', () => {
+    const sorted = sortQueuesByLoad([
+      row({ queueName: 'b', occupancy: 0.8, pending: 5 }),
+      row({ queueName: 'a', occupancy: 0.8, pending: 5 }),
+    ]);
+
+    expect(names(sorted)).toEqual(['a', 'b']);
+  });
+
+  it('puts queues without data last and does not mutate the input', () => {
+    const input = [
+      row({ queueName: 'nodata', occupancy: null, state: null }),
+      row({ queueName: 'low', occupancy: 0.1 }),
+    ];
+
+    expect(names(sortQueuesByLoad(input))).toEqual(['low', 'nodata']);
+    expect(names(input)).toEqual(['nodata', 'low']);
   });
 });

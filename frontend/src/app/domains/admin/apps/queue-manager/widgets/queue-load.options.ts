@@ -1,5 +1,5 @@
 import type { EChartsCoreOption } from 'echarts/core';
-import { NO_VALUE_TEXT, toPercent } from './queue-load.derive';
+import { NO_VALUE_TEXT, sortQueuesByLoad, toPercent } from './queue-load.derive';
 import {
   QUEUE_LOAD_HISTORY_RANGE,
   QUEUE_LOAD_STATE,
@@ -83,15 +83,16 @@ export function buildQueueLoadBarsOptions(
   queues: QueueLoad[],
   labels: QueueLoadStateLabels,
 ): EChartsCoreOption {
+  const sorted = sortQueuesByLoad(queues);
   return {
     grid: { left: 8, right: 130, top: 0, bottom: 0, containLabel: true },
     xAxis: { type: 'value', min: 0, max: 100, show: false },
-    yAxis: { type: 'category', inverse: true, data: queues.map((q) => q.queueName) },
+    yAxis: { type: 'category', inverse: true, data: sorted.map((q) => q.queueName) },
     series: [
       {
         type: 'bar',
         barMaxWidth: 14,
-        data: queues.map((queue) => ({
+        data: sorted.map((queue) => ({
           value: queue.occupancy === null ? 0 : toPercent(queue.occupancy),
           itemStyle: {
             color: queue.state === null ? STATE_COLOR.NO_WORKERS : STATE_COLOR[queue.state],

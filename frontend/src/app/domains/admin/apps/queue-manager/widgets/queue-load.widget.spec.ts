@@ -135,7 +135,7 @@ describe('QueueLoadWidgetComponent', () => {
     };
 
     expect(gauge.series[0].data[0].value).toBe(85);
-    expect(bars.yAxis.data).toEqual(['queue-a', 'queue-b']);
+    expect(bars.yAxis.data).toEqual(['queue-b', 'queue-a']);
   });
 
   it('scrolls the queue list inside a three-row window and keeps one fixed-height row per queue', async () => {
