@@ -1,10 +1,10 @@
 ---
 id: T-327
 title: Recorridos guiados sobre el manual de usuario (fase 3a)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-28T21:50:00Z'
-updated_date: '2026-10-29T23:56:00Z'
+updated_date: '2026-10-30T00:53:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -70,4 +70,27 @@ Desviaciones aprobadas: API genérica de listas de meta en lugar de iamUpdateMeT
 Pendiente fuera de la tarea: actualizar el texto de BR-IAM-ACCOUNT-009 con /business-rules:promote tras el archivo del cambio.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/583
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #583
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-30T00:53:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
