@@ -3,9 +3,10 @@ id: T-342
 title: >-
   Subir bullmq a la versión 6 en el backend de referencia y en el instalador de
   queue-manager
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-30T11:36:00Z'
+updated_date: '2026-10-30T20:07:00Z'
 labels:
   - tier:medium
   - lane:frontier
