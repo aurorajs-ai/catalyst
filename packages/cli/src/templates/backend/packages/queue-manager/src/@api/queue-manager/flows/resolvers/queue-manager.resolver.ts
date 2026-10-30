@@ -21,7 +21,15 @@ import type {
   QueueManagerRedisStats,
 } from '@app/queue-manager/domain/ports/index.js';
 import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports/index.js';
+import {
+  QueueManagerGetQueueLoadHistoryService,
+  QueueManagerGetQueueLoadService,
+  type QueueLoadHistoryRange,
+  type QueueManagerQueueLoadHistorySeries,
+  type QueueManagerQueueLoadOverview,
+} from '@app/queue-manager/shared/index.js';
 import { Auth } from '@aurora/decorators/index.js';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 
@@ -33,7 +41,24 @@ const RETRYABLE_STATES = new Set(['failed', 'completed']);
 @Injectable()
 @Resolver()
 export class QueueManagerReadResolver {
-  constructor(@Inject(QUEUE_INSPECTOR_PORT) private readonly port: IQueueInspectorPort) {}
+  constructor(
+    @Inject(QUEUE_INSPECTOR_PORT) private readonly port: IQueueInspectorPort,
+    private readonly queueLoadService: QueueManagerGetQueueLoadService,
+    private readonly queueLoadHistoryService: QueueManagerGetQueueLoadHistoryService,
+  ) {}
+
+  @Query('queueManagerGetQueueLoad')
+  async getQueueLoad(): Promise<QueueManagerQueueLoadOverview> {
+    return this.queueLoadService.main();
+  }
+
+  @Query('queueManagerGetQueueLoadHistory')
+  async getQueueLoadHistory(
+    @Args('range') range: QueueLoadHistoryRange,
+    @Timezone() timezone: string,
+  ): Promise<QueueManagerQueueLoadHistorySeries[]> {
+    return this.queueLoadHistoryService.main(range, timezone);
+  }
 
   @Query('queueManagerGetQueues')
   async getQueues(): Promise<QueueManagerQueueSummary[]> {

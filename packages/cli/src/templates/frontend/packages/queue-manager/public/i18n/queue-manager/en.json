@@ -88,5 +88,26 @@
     "failed": "Failed",
     "delayed": "Delayed",
     "paused": "Paused"
+  },
+  "load": {
+    "state": {
+      "Relaxed": "Relaxed",
+      "Busy": "Busy",
+      "Saturated": "Saturated",
+      "NoWorkers": "No workers"
+    },
+    "range": {
+      "Day1": "1 d",
+      "Days7": "7 d",
+      "Days15": "15 d",
+      "Days30": "30 d"
+    },
+    "Error": "Could not load the queue load.",
+    "worst": {
+      "Queue": "Busiest queue",
+      "State": "State",
+      "Pending": "Pending",
+      "TimeToDrain": "Time to drain"
+    }
   }
 }
