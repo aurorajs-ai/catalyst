@@ -1,8 +1,7 @@
-/** Shared helpers used by multiple package install scripts. */
-import type { SourceFile } from 'ts-morph';
-
 import * as fs from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+/** Shared helpers used by multiple package install scripts. */
+import { Node, type SourceFile } from 'ts-morph';
 
 import type { PackageInstallerContext } from './package-installer.js';
 
@@ -282,9 +281,16 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
 
 /** One cross-BC adapter, its bridge provider and its port token, as `wireBridgeEntry` registers them. */
 export interface BridgeEntry {
-  adapter: { importPath: string; name: string };
+  /**
+   * Absent when the supplier module registers and exports the adapter itself (canonical pattern:
+   * `AutomationModule`, `StorageAccountModule`, `IamModule`); present for an E3 adapter that lives
+   * in the consumer's `@bridges/`.
+   */
+  adapter?: { importPath: string; name: string };
   /** The `Provider` const exported by the `@bridges/providers/index.js` barrel. */
   bridge: string;
+  /** The supplier module the entry needs in `BridgesModule.imports`, added once. */
+  supplierModule?: { importPath: string; name: string };
   token: { importPath: string; name: string };
 }
 
@@ -292,18 +298,27 @@ export interface BridgeEntry {
  * Idempotently register ONE bridge entry in `@bridges/bridges.module.ts`: the adapter class and its
  * bridge as `providers`, the port token as the only `exports` element (HR-BRIDGES-003: tokens, never
  * adapters). The adapter is a provider of `BridgesModule` itself when its supplier ships in a package
- * the consumer is not part of (E3). The module that supplies the service the adapter injects must
- * already be in `imports`: `wireBridgesModule` adds `IamModule` for the identity package.
+ * the consumer is not part of (E3); without `adapter` the supplier module provides it. A
+ * `supplierModule` is added to `imports` once; otherwise the module that supplies the injected
+ * service must already be there (`wireBridgesModule` adds `IamModule` for the identity package).
  */
 export function wireBridgeEntry(sourceFile: SourceFile, entry: BridgeEntry): void {
-  ImportDriver.createImportItems(sourceFile, entry.adapter.importPath, [entry.adapter.name]);
+  const addToModule = (property: 'exports' | 'imports' | 'providers', element: string) =>
+    DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', property, element);
+
+  if (entry.supplierModule) {
+    ImportDriver.createImportItems(sourceFile, entry.supplierModule.importPath, [entry.supplierModule.name]);
+    addToModule('imports', entry.supplierModule.name);
+  }
+
+  if (entry.adapter) {
+    ImportDriver.createImportItems(sourceFile, entry.adapter.importPath, [entry.adapter.name]);
+    addToModule('providers', entry.adapter.name);
+  }
+
   ImportDriver.createImportItems(sourceFile, entry.token.importPath, [entry.token.name]);
   ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [entry.bridge]);
 
-  const addToModule = (property: 'exports' | 'providers', element: string) =>
-    DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', property, element);
-
-  addToModule('providers', entry.adapter.name);
   addToModule('providers', entry.bridge);
   addToModule('exports', entry.token.name);
 
@@ -630,18 +645,119 @@ export function ensureBridgesProvidersExports(
   workspaceDir: string,
   files: readonly string[],
 ): void {
-  const providersDir = join(workspaceDir, 'src', '@bridges', 'providers');
-  fs.mkdirSync(providersDir, { recursive: true });
-  const barrelPath = join(providersDir, 'index.ts');
+  ensureBarrelExports(join(workspaceDir, 'src', '@bridges', 'providers', 'index.ts'), files);
+}
+
+/**
+ * Append `export * from './<module>.js';` lines to a barrel, only the missing ones, never
+ * rewriting what is there (a stub `export {};` or another package's lines stay). Creates the file
+ * and its directory when absent.
+ *
+ * @param modules sibling file names without extension, e.g. `sap-queue.constants`.
+ */
+export function ensureBarrelExports(barrelPath: string, modules: readonly string[]): void {
+  fs.mkdirSync(dirname(barrelPath), { recursive: true });
 
   const existing = fs.existsSync(barrelPath) ? fs.readFileSync(barrelPath, 'utf8') : '';
-  const missing = files
-    .map((file) => `export * from './${file}.js';`)
+  const missing = modules
+    .map((module) => `export * from './${module}.js';`)
     .filter((line) => !existing.split('\n').some((l) => l.trim() === line));
   if (missing.length === 0) return;
 
   const separator = existing === '' || existing.endsWith('\n') ? '' : '\n';
   fs.writeFileSync(barrelPath, `${existing}${separator}${missing.join('\n')}\n`, 'utf8');
+}
+
+/** One BullMQ queue and the constants holding its retention policy, as the registry lists them. */
+export interface QueueRegistration {
+  completedRetention: string;
+  failedRetention: string;
+  /** The queue-name constant, e.g. `SAP_SYNC_QUEUE`. */
+  name: string;
+}
+
+/** Look through `as` / `satisfies` / parentheses wrappers down to the wrapped expression. */
+function unwrapExpression(node: Node): Node {
+  let current = node;
+  while (
+    Node.isAsExpression(current) ||
+    Node.isSatisfiesExpression(current) ||
+    Node.isParenthesizedExpression(current)
+  ) {
+    current = current.getExpression();
+  }
+
+  return current;
+}
+
+/**
+ * Add queues to `@app/queue-manager/queue-registry.providers.ts`: the constants are imported from
+ * `constantsImportPath`, each name joins the `QUEUE_NAMES_TOKEN` list and gets an entry in the
+ * `QUEUE_RETENTION_TOKEN` map. Additive and idempotent: an entry already present is skipped, so it
+ * works on the empty registry `queue-manager` ships and on one another package extended.
+ */
+export function registerQueuesInQueueRegistry(
+  ctx: PackageInstallerContext,
+  options: { constantsImportPath: string; queues: readonly QueueRegistration[] },
+): void {
+  const sourceFile = ctx.sourceFile('@app', 'queue-manager', 'queue-registry.providers.ts');
+
+  const providers = unwrapExpression(
+    sourceFile.getVariableDeclarationOrThrow('QUEUE_REGISTRY_PROVIDERS').getInitializerOrThrow(),
+  );
+  if (!Node.isArrayLiteralExpression(providers)) {
+    throw new TypeError('QUEUE_REGISTRY_PROVIDERS must be an array literal');
+  }
+
+  const useValueOf = (token: string): Node => {
+    const provider = providers
+      .getElements()
+      .find(
+        (element) =>
+          Node.isObjectLiteralExpression(element) &&
+          element.getProperty('provide')?.getText() === `provide: ${token}`,
+      );
+    const useValue = provider && Node.isObjectLiteralExpression(provider) && provider.getProperty('useValue');
+    if (!useValue || !Node.isPropertyAssignment(useValue)) {
+      throw new TypeError(`QUEUE_REGISTRY_PROVIDERS has no \`${token}\` provider with a useValue`);
+    }
+
+    return unwrapExpression(useValue.getInitializerOrThrow());
+  };
+
+  const names = useValueOf('QUEUE_NAMES_TOKEN');
+  const retention = useValueOf('QUEUE_RETENTION_TOKEN');
+  if (!Node.isArrayLiteralExpression(names) || !Node.isObjectLiteralExpression(retention)) {
+    throw new TypeError('QUEUE_NAMES_TOKEN must hold an array and QUEUE_RETENTION_TOKEN an object');
+  }
+
+  ImportDriver.createImportItems(
+    sourceFile,
+    options.constantsImportPath,
+    options.queues
+      .flatMap(({ completedRetention, failedRetention, name }) => [
+        completedRetention,
+        failedRetention,
+        name,
+      ])
+      .sort(),
+  );
+
+  for (const { completedRetention, failedRetention, name } of options.queues) {
+    if (!names.getElements().some((element) => element.getText() === name)) {
+      names.addElement(name);
+    }
+
+    const key = `[${name}]`;
+    if (!retention.getProperties().some((property) => property.getText().startsWith(key))) {
+      retention.addPropertyAssignment({
+        initializer: `{ completed: ${completedRetention}, failed: ${failedRetention} }`,
+        name: key,
+      });
+    }
+  }
+
+  sourceFile.saveSync();
 }
 
 /**
