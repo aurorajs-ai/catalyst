@@ -1,9 +1,6 @@
 import { ToolsGetAssistantUsagePoliciesService } from '@app/tools/assistant-usage-policy/index.js';
-import {
-  TOOLS_KEY_VALUE_CONFIG,
-  type IToolsKeyValueConfig,
-} from '@bridges/tools/key-value/ports/index.js';
-import { Inject, Injectable } from '@nestjs/common';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
+import { Injectable } from '@nestjs/common';
 import { ToolsFindAssistantUsageService } from '../find/tools-find-assistant-usage.service.js';
 import { ToolsSumAssistantUsageService } from '../sum/tools-sum-assistant-usage.service.js';
 
@@ -28,7 +25,7 @@ const KEY_MONTHLY_TOKEN_CAP = 'tools.assistant.monthlyTokenCap';
 @Injectable()
 export class ToolsAssistantQuotaService {
   constructor(
-    @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
+    private readonly keyValueConfig: ToolsKeyValueConfigService,
     private readonly sumService: ToolsSumAssistantUsageService,
     private readonly findService: ToolsFindAssistantUsageService,
     private readonly policiesService: ToolsGetAssistantUsagePoliciesService,
