@@ -87,7 +87,7 @@ export class SapSyncWorker extends WorkerHost {
   /**
    * BullMQ entry-point — delegates to dispatch() for testability.
    *
-   * BullMQ `attemptsMade` semantics (verified from bullmq@5.79.0 source):
+   * BullMQ `attemptsMade` semantics (verified from bullmq@6.5.1 source):
    * Inside process(job), moveToCompleted has NOT yet run, so attemptsMade reflects
    * prior completed attempts (0 on first attempt, 1 after first retry, etc.).
    * We pass `job.attemptsMade + 1` to capture the current attempt as a 1-indexed

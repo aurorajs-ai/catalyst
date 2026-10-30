@@ -1,7 +1,7 @@
 /**
  * Backend `queue-manager` installer against a temp backend workspace. Pinned here: the
  * dependencies it installs, because the scaffold strips them and the shipped code compiles
- * against bullmq 5 and imports `@bull-board/api`; the `@config/bullmq` barrel line its load sweep
+ * against bullmq 6 and imports `@bull-board/api`; the `@config/bullmq` barrel line its load sweep
  * imports from; and the Drizzle registration of its one aggregate, `queue-load-snapshot`.
  */
 
@@ -118,8 +118,8 @@ describe('backend installer — queue-manager', () => {
 
     expect(installed).to.have.members([
       '@nestjs/bullmq',
-      'bullmq@^5.79.0',
-      '@bull-board/api@^8.0.1',
+      'bullmq@^6.5.1',
+      '@bull-board/api@~9.9.0',
       'ioredis',
     ]);
   });
