@@ -88,7 +88,7 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       questions expected `ANSWERED`; a retrieval check reported apart; a candidate-count comparison
       (accuracy vs input tokens); an instruction-ablation mode. Document the three failure layers and
       the «too much» direction with the fix each signal points at, beside the suite.
-- [ ] 2.10 E2E in `backend/test/acceptance/tools/` with a fake model: 401, 403 without
+- [x] 2.10 E2E in `backend/test/acceptance/tools/` with a fake model: 401, 403 without
       `tools.assistant.ask`, forbidden sections and actions dropped, refusal without provider call
       when disabled or over quota, usage recorded, turn stored, provider key absent from every
       response; conversations: 403 without `tools.assistantConversation.get` (also when holding
