@@ -23,6 +23,10 @@
     "mailboxMailerDisabled": "El mailer de la plataforma está desactivado, por lo que no se puede enviar correo a través de un buzón",
     "mailboxInUse": "El buzón está en uso y no se puede eliminar. Desvincúlalo primero",
     "keyValueSecretTypeChangeRequiresValue": "Cambiar el tipo desde o hacia SECRET requiere un nuevo valor en la misma petición",
-    "keyValueSecretAggregationNotAllowed": "No se permite agregar la columna value ni nombrar un agregado como value o type"
+    "keyValueSecretAggregationNotAllowed": "No se permite agregar la columna value ni nombrar un agregado como value o type",
+    "assistantDisabled": "El asistente no está disponible en este momento",
+    "assistantGlobalCap": "El asistente ha alcanzado su límite mensual de uso. Inténtalo de nuevo el próximo mes",
+    "assistantAccountLimit": "Has alcanzado tu límite mensual de uso del asistente. Inténtalo de nuevo el próximo mes",
+    "assistantProvider": "El asistente no ha podido responder a tu pregunta. Inténtalo de nuevo más tarde"
   }
 }

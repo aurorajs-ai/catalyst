@@ -5277,7 +5277,7 @@ export type Mutation = {
   storageAccountCopyFileManager?: Maybe<StorageAccountFileManagerFile>;
   storageAccountUploadFileFileManager?: Maybe<StorageAccountFileManagerFile>;
   storageAccountUploadFilesFileManager: Array<Maybe<StorageAccountFileManagerFile>>;
-  toolsAskAssistantAssistantUsage: Scalars['Boolean']['output'];
+  toolsAskAssistantAssistantUsage: ToolsAssistantAnswer;
   toolsCheckScriptProcedure: Scalars['Boolean']['output'];
   toolsCreateAssistantUsagePolicies: Scalars['Boolean']['output'];
   toolsCreateAssistantUsagePolicy?: Maybe<ToolsAssistantUsagePolicy>;
@@ -6787,8 +6787,7 @@ export type MutationStorageAccountUploadFilesFileManagerArgs = {
 };
 
 export type MutationToolsAskAssistantAssistantUsageArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateAssistantUsageByIdInput;
+  payload: ToolsAskAssistantInput;
 };
 
 export type MutationToolsCheckScriptProcedureArgs = {
@@ -8616,7 +8615,7 @@ export type Query = {
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
   toolsGetAssistantConversations: Array<Maybe<ToolsAssistantConversation>>;
-  toolsGetAssistantStatusAssistantUsage: Array<Maybe<ToolsAssistantUsage>>;
+  toolsGetAssistantStatusAssistantUsage: ToolsAssistantStatus;
   toolsGetAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
   toolsGetAssistantUsages: Array<Maybe<ToolsAssistantUsage>>;
   toolsGetCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
@@ -10485,11 +10484,6 @@ export type QueryToolsGetAssistantConversationsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryToolsGetAssistantStatusAssistantUsageArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryToolsGetAssistantUsagePoliciesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -12057,6 +12051,38 @@ export type StorageAccountFileManagerFileUploadedInput = {
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsAskAssistantInput = {
+  conversationId: Scalars['ID']['input'];
+  lang: Scalars['GraphQLString']['input'];
+  question: Scalars['GraphQLString']['input'];
+  sectionIds: Array<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsAssistantAction = {
+  __typename?: 'ToolsAssistantAction';
+  actionId: Scalars['GraphQLString']['output'];
+  kind: Scalars['GraphQLString']['output'];
+  label: Scalars['GraphQLString']['output'];
+  route: Scalars['GraphQLString']['output'];
+  tourId?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type ToolsAssistantAnswer = {
+  __typename?: 'ToolsAssistantAnswer';
+  actions: Array<ToolsAssistantAction>;
+  answer: Scalars['GraphQLString']['output'];
+  citations: Array<ToolsAssistantCitation>;
+  coverage: ToolsAssistantConversationCoverageEnum;
+  turnId: Scalars['ID']['output'];
+};
+
+export type ToolsAssistantCitation = {
+  __typename?: 'ToolsAssistantCitation';
+  chapterId: Scalars['GraphQLString']['output'];
+  sectionId: Scalars['GraphQLString']['output'];
+  title: Scalars['GraphQLString']['output'];
+};
+
 export type ToolsAssistantConversation = {
   __typename?: 'ToolsAssistantConversation';
   /** Account that asked the question. A plain identifier with no relationship on purpose, like the usage ledger: `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload, and it scopes the turn updates: a turn of another account is treated as not found. */
@@ -12117,6 +12143,11 @@ export enum ToolsAssistantConversationFeedbackReasonEnum {
   MISSING_INFO = 'MISSING_INFO',
   UNCLEAR = 'UNCLEAR',
 }
+
+export type ToolsAssistantStatus = {
+  __typename?: 'ToolsAssistantStatus';
+  isAvailable: Scalars['Boolean']['output'];
+};
 
 export type ToolsAssistantUsage = {
   __typename?: 'ToolsAssistantUsage';
@@ -37222,33 +37253,42 @@ export type ToolsFindAssistantUsageQuery = {
   } | null;
 };
 
-export type ToolsGetAssistantStatusAssistantUsageQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
+export type ToolsGetAssistantStatusAssistantUsageQueryVariables = Exact<{ [key: string]: never }>;
 
 export type ToolsGetAssistantStatusAssistantUsageQuery = {
   __typename?: 'Query';
-  toolsGetAssistantStatusAssistantUsage: Array<{
-    __typename?: 'ToolsAssistantUsage';
-    rowId: number;
-    accountId: string;
-    period: string;
-    inputTokens: number;
-    outputTokens: number;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
+  toolsGetAssistantStatusAssistantUsage: {
+    __typename?: 'ToolsAssistantStatus';
+    isAvailable: boolean;
+  };
 };
 
 export type ToolsAskAssistantAssistantUsageMutationVariables = Exact<{
-  payload: ToolsUpdateAssistantUsageByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsAskAssistantInput;
 }>;
 
 export type ToolsAskAssistantAssistantUsageMutation = {
   __typename?: 'Mutation';
-  toolsAskAssistantAssistantUsage: boolean;
+  toolsAskAssistantAssistantUsage: {
+    __typename?: 'ToolsAssistantAnswer';
+    turnId: string;
+    answer: string;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    citations: Array<{
+      __typename?: 'ToolsAssistantCitation';
+      sectionId: string;
+      chapterId: string;
+      title: string;
+    }>;
+    actions: Array<{
+      __typename?: 'ToolsAssistantAction';
+      actionId: string;
+      label: string;
+      route: string;
+      kind: string;
+      tourId?: string | null;
+    }>;
+  };
 };
 
 export type ToolsCustomFieldDefinitionFieldsFragment = {
