@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: 2026-09-18 21:31
-updated_date: '2026-10-30T00:05:00Z'
+updated_date: '2026-10-30T17:56:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -47,12 +47,12 @@ Test command: pnpm cli:test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El espejo del empaquetador está regenerado y lleva, backend y frontend, los contextos common, storage-account, fiscal, automation, sap-integration y business-partner-portal
-- [ ] #2 El espejo del empaquetador no lleva @app/iag7
-- [ ] #3 El catálogo de catalyst add tiene un paquete por contexto, y el banner de cada instalador declara los paquetes que deben estar instalados antes (identity, queue-manager y los contextos de los que depende)
-- [ ] #4 catalyst add instala cada contexto, backend y frontend, en una aplicación recién creada con catalyst new; el backend compila y arranca y el frontend compila, sin pasos manuales no documentados
-- [ ] #5 Los instaladores de business-partner-portal y sap-integration registran sus colas y su retención en el registro de queue-manager, para que Bull Board las muestre
-- [ ] #6 El banner de siguientes pasos del instalador del portal indica, como el de production-planning, que el operador activa y ejecuta con run-scripts de tools la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number tras crear las tablas; sin ellos falla todo insert de factura
+- [x] #1 El espejo del empaquetador está regenerado y lleva, backend y frontend, los contextos common, storage-account, fiscal, automation, sap-integration y business-partner-portal
+- [x] #2 El espejo del empaquetador no lleva @app/iag7
+- [x] #3 El catálogo de catalyst add tiene un paquete por contexto, y el banner de cada instalador declara los paquetes que deben estar instalados antes (identity, queue-manager y los contextos de los que depende)
+- [x] #4 catalyst add instala cada contexto, backend y frontend, en una aplicación recién creada con catalyst new; el backend compila y arranca y el frontend compila, sin pasos manuales no documentados
+- [x] #5 Los instaladores de business-partner-portal y sap-integration registran sus colas y su retención en el registro de queue-manager, para que Bull Board las muestre
+- [x] #6 El banner de siguientes pasos del instalador del portal indica, como el de production-planning, que el operador activa y ejecuta con run-scripts de tools la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number tras crear las tablas; sin ellos falla todo insert de factura
 <!-- AC:END -->
 
 ## Definition of Done
@@ -62,6 +62,18 @@ Test command: pnpm cli:test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios de aceptación (rama task/T-170):
+- #1: packages/cli/src/templates/backend/packages/{common,storage-account,fiscal,automation,sap-integration,business-partner-portal} y frontend/packages/{common,fiscal,automation,sap-integration,business-partner-portal}. storage-account no tiene mitad frontend en el monorepo, así que no hay nada que empaquetar en ese lado.
+- #2: no existe templates/backend/application/src/@app/iag7. Las únicas menciones a iag7 son comentarios en @config/business-partner-portal/business-partner-portal.providers.ts y rutas de origen en las reglas de negocio.
+- #3: packages/cli/src/generator/domain/config.ts:473-519 (un paquete por contexto). Cada banner de installers/*.ts declara los paquetes previos.
+- #4: .github/workflows/scaffold-build-check.yml:169-273 instala cada paquete sobre catalyst new, compila el backend, carga su grafo de módulos y compila el frontend. Las variables de .env están en el README del scaffold (spec ampliada) y en los banners (STORAGE_ACCOUNT_PRIVATE_PATH, ANTHROPIC_API_KEY, Redis).
+- #5: installers/sap-integration.ts:72 e installers/business-partner-portal.ts:378 llaman a registerQueuesInQueueRegistry (package-helpers.ts:699).
+- #6: installers/business-partner-portal.ts:440-445 (paso 4 del banner: 0005_create_purchase_invoice_header_invoice_number_sequence y los dos procedimientos con run-scripts).
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
