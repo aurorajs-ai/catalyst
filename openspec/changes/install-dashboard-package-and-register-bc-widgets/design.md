@@ -18,7 +18,7 @@ See proposal.md (Why). Current state that shapes the approach:
   package is not in `PACKAGES`, has no backend template, and its sidebar item is an inline object in the
   monorepo `navigation-data.ts` (`projects` group) that the application packager strips by URL.
 - The dashboard backend imports `@app/iam` (field schemas, current account), so it requires `identity`.
-  Its Drizzle relations stay inside the BC; no cross-BC relation entry is needed.
+  The YAML declares `account` and `role` relations from `dashboard_layout` to IAM, so they need cross-BC entries.
 
 ## Goals / Non-Goals
 
@@ -78,7 +78,8 @@ removes the spreads. HR-BARRELS-005: the navigation is consumed through the BC b
 **D5 — Backend half follows the `reporting` installer and publisher.** `installers/dashboard.ts`:
 `declareBackPackageModule(ctx, 'DashboardModule', '@api/dashboard/dashboard.module.js')`,
 `registerBcInDrizzleAggregation('dashboard')`, `registerModuleInFieldSchemaRegistry` for
-`DashboardLayout`/`layout` and `DashboardLayoutItem`/`layout-item`, format, `runGraphqlTypes` last,
+`DashboardLayout`/`layout` and `DashboardLayoutItem`/`layout-item`, `upsertCrossBcRelationEntries` for
+the YAML-declared relations to iam (`account`, `role`; as `reporting` does), format, `runGraphqlTypes` last,
 banner. `scripts/packager/backend/dashboard.mjs` copies `@api/dashboard`, `@app/dashboard` and the
 optional acceptance/Postman dirs, and writes the business-rules and manual sidecars. The business-rules
 sidecar test drops `dashboard` from its "no package" list and adds it to the shipped list.
