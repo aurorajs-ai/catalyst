@@ -1,0 +1,78 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/state-machine-transition-role.aurora.yaml
+
+type AutomationStateMachineTransitionRole {
+  stateMachineTransitionId: ID!
+  stateMachineTransition: AutomationStateMachineTransition
+  roleId: ID!
+  role: IamRole
+}
+
+input AutomationCreateStateMachineTransitionRoleInput {
+  stateMachineTransitionId: ID!
+  roleId: ID!
+}
+
+input AutomationUpdateStateMachineTransitionRoleByIdInput {
+  stateMachineTransitionId: ID!
+  roleId: ID!
+}
+
+input AutomationUpdateStateMachineTransitionRolesInput {
+  stateMachineTransitionId: ID
+  roleId: ID
+}
+type Query {
+  automationFindStateMachineTransitionRole(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationStateMachineTransitionRole
+
+  automationFindStateMachineTransitionRoleById(
+    stateMachineTransitionId: ID
+    roleId: ID
+    constraint: QueryStatementInput
+  ): AutomationStateMachineTransitionRole
+
+  automationGetStateMachineTransitionRoles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationStateMachineTransitionRole]!
+
+  automationPaginateStateMachineTransitionRoles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  automationCreateStateMachineTransitionRole(
+    payload: AutomationCreateStateMachineTransitionRoleInput!
+  ): AutomationStateMachineTransitionRole
+
+  automationCreateStateMachineTransitionRoles(
+    payload: [AutomationCreateStateMachineTransitionRoleInput]!
+  ): Boolean!
+
+  automationUpdateStateMachineTransitionRoleById(
+    payload: AutomationUpdateStateMachineTransitionRoleByIdInput!
+    constraint: QueryStatementInput
+  ): AutomationStateMachineTransitionRole
+
+  automationUpdateStateMachineTransitionRoles(
+    payload: AutomationUpdateStateMachineTransitionRolesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationStateMachineTransitionRole]!
+
+  automationDeleteStateMachineTransitionRoleById(
+    stateMachineTransitionId: ID!
+    roleId: ID!
+    constraint: QueryStatementInput
+  ): AutomationStateMachineTransitionRole
+
+  automationDeleteStateMachineTransitionRoles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationStateMachineTransitionRole]!
+}

@@ -1,0 +1,32 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-action.aurora.yaml
+ */
+import { AutomationPaginateRulesEngineActionsHandler } from '@app/automation/rules-engine-action/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[automation] rules-engine-action')
+@Controller('automation/rules-engine-actions/paginate')
+@Auth('automation.rulesEngineAction.get')
+export class AutomationPaginateRulesEngineActionsController {
+  constructor(private readonly handler: AutomationPaginateRulesEngineActionsHandler) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Paginate rules-engine-actions' })
+  @ApiOkResponse({ description: 'The records has been paginated successfully.', type: Pagination })
+  @ApiQuery({ name: 'queryStatement', type: Object })
+  @ApiQuery({ name: 'constraint', type: Object })
+  async main(
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}

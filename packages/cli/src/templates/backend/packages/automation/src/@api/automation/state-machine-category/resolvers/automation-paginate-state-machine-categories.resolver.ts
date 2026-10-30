@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/state-machine-category.aurora.yaml
+ */
+import { Pagination } from '@api/graphql.js';
+import { AutomationPaginateStateMachineCategoriesHandler } from '@app/automation/state-machine-category/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('automation.stateMachineCategory.get')
+export class AutomationPaginateStateMachineCategoriesResolver {
+  constructor(private readonly handler: AutomationPaginateStateMachineCategoriesHandler) {}
+
+  @Query('automationPaginateStateMachineCategories')
+  async main(
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<Pagination> {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}
