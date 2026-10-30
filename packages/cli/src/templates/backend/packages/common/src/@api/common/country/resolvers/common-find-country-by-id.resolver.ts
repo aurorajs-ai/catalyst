@@ -1,0 +1,28 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/country.aurora.yaml
+ */
+import { CommonCountry } from '@api/graphql.js';
+import { CommonFindCountryByIdHandler } from '@app/common/country/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('common.country.get')
+export class CommonFindCountryByIdResolver {
+  constructor(private readonly handler: CommonFindCountryByIdHandler) {}
+
+  @Query('commonFindCountryById')
+  async main(
+    @Args('id') id: string,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
+  ): Promise<CommonCountry> {
+    return await this.handler.main(id, constraint, {
+      timezone,
+      meta: { contentLanguage },
+    });
+  }
+}
