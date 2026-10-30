@@ -18,6 +18,7 @@ import { ToolsMaxAssistantConversationService } from './application/max/tools-ma
 import { ToolsMinAssistantConversationService } from './application/min/tools-min-assistant-conversation.service.js';
 import { ToolsPaginateAssistantConversationsService } from './application/paginate/tools-paginate-assistant-conversations.service.js';
 import { ToolsSumAssistantConversationService } from './application/sum/tools-sum-assistant-conversation.service.js';
+import { ToolsUpdateOwnAssistantConversationService } from './application/update-own/tools-update-own-assistant-conversation.service.js';
 
 // 4 - import handlers
 import { ToolsCountAssistantConversationHandler } from './application/count/tools-count-assistant-conversation.handler.js';
@@ -41,6 +42,7 @@ export {
   ToolsMinAssistantConversationService,
   ToolsPaginateAssistantConversationsService,
   ToolsSumAssistantConversationService,
+  ToolsUpdateOwnAssistantConversationService,
 };
 
 // 6 - export handlers
@@ -79,4 +81,5 @@ export const ToolsAssistantConversationServices = [
   ToolsMaxAssistantConversationService,
   ToolsMinAssistantConversationService,
   ToolsSumAssistantConversationService,
+  ToolsUpdateOwnAssistantConversationService,
 ];

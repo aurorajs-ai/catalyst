@@ -4,6 +4,8 @@
  */
 // 1 - export DTOs
 export { ToolsAssistantConversationDto } from './dto/tools-assistant-conversation.dto.js';
+export { ToolsRateAssistantAnswerDto } from './dto/tools-rate-assistant-answer.dto.js';
+export { ToolsReportAssistantActionDto } from './dto/tools-report-assistant-action.dto.js';
 export { ToolsUpdateAssistantConversationByIdDto } from './dto/tools-update-assistant-conversation-by-id.dto.js';
 export { ToolsUpdateAssistantConversationsDto } from './dto/tools-update-assistant-conversations.dto.js';
 

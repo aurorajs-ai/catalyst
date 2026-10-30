@@ -138,6 +138,19 @@ input ToolsUpdateAssistantConversationByIdInput {
   feedbackReason: ToolsAssistantConversationFeedbackReasonEnum
 }
 
+# AI customization: dedicated payloads of the two turn operations, apart from the aggregate-wide update input
+input ToolsRateAssistantAnswerInput {
+  id: ID!
+  feedback: ToolsAssistantConversationFeedbackEnum!
+  feedbackReason: ToolsAssistantConversationFeedbackReasonEnum
+}
+
+input ToolsReportAssistantActionInput {
+  id: ID!
+  openedActionId: GraphQLString!
+  isTourCompleted: Boolean
+}
+
 input ToolsUpdateAssistantConversationsInput {
   id: ID
   accountId: ID
@@ -201,12 +214,10 @@ type Query {
 type Mutation {
   # additionalApis
   toolsRateAssistantAnswerAssistantConversation(
-    payload: ToolsUpdateAssistantConversationByIdInput!
-    constraint: QueryStatementInput
+    payload: ToolsRateAssistantAnswerInput!
   ): Boolean!
 
   toolsReportAssistantActionAssistantConversation(
-    payload: ToolsUpdateAssistantConversationByIdInput!
-    constraint: QueryStatementInput
+    payload: ToolsReportAssistantActionInput!
   ): Boolean!
 }

@@ -113,11 +113,8 @@ export const rateAssistantAnswerAssistantConversationMutation: TypedDocumentNode
   ToolsRateAssistantAnswerAssistantConversationMutation,
   ToolsRateAssistantAnswerAssistantConversationMutationVariables
 > = gql`
-  mutation ToolsRateAssistantAnswerAssistantConversation(
-    $payload: ToolsUpdateAssistantConversationByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    toolsRateAssistantAnswerAssistantConversation(payload: $payload, constraint: $constraint)
+  mutation ToolsRateAssistantAnswerAssistantConversation($payload: ToolsRateAssistantAnswerInput!) {
+    toolsRateAssistantAnswerAssistantConversation(payload: $payload)
   }
 `;
 export const reportAssistantActionAssistantConversationMutation: TypedDocumentNode<
@@ -125,9 +122,8 @@ export const reportAssistantActionAssistantConversationMutation: TypedDocumentNo
   ToolsReportAssistantActionAssistantConversationMutationVariables
 > = gql`
   mutation ToolsReportAssistantActionAssistantConversation(
-    $payload: ToolsUpdateAssistantConversationByIdInput!
-    $constraint: QueryStatementInput
+    $payload: ToolsReportAssistantActionInput!
   ) {
-    toolsReportAssistantActionAssistantConversation(payload: $payload, constraint: $constraint)
+    toolsReportAssistantActionAssistantConversation(payload: $payload)
   }
 `;
