@@ -6,8 +6,6 @@ import {
 } from '@app/queue-manager/queue-load-snapshot/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 
-const DAY_MS = 86_400_000;
-
 /** Range to resolution lives here, not in the widget: 1 and 7 days are hourly, 15 and 30 are daily peaks. */
 export const QUEUE_LOAD_HISTORY_RANGE = {
   DAY_1: { days: 1, resolution: QUEUE_LOAD_HISTORY_RESOLUTION.HOUR },
@@ -44,7 +42,8 @@ export class QueueManagerGetQueueLoadHistoryService {
     const { days, resolution } = QUEUE_LOAD_HISTORY_RANGE[range];
 
     const rows = await this.repository.getOccupancyHistory({
-      from: new Date(now.getTime() - days * DAY_MS),
+      now,
+      days,
       resolution,
       timezone,
     });

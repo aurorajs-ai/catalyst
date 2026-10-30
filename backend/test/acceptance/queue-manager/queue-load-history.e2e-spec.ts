@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { AppModule } from '../../../src/app.module.js';
 
 const BUCKET_MS = 300_000;
-const FROM = new Date('2026-01-01T00:00:00.000Z');
+const NOW = new Date('2026-01-16T10:20:00.000Z');
 
 describe('queue load history — hourly and daily roll-up (e2e)', () => {
   let app: INestApplication;
@@ -33,6 +33,8 @@ describe('queue load history — hourly and daily roll-up (e2e)', () => {
   const GAP_QUEUE = `e2e-load-gap-${RUN}`;
   const NO_WORKERS_QUEUE = `e2e-load-no-workers-${RUN}`;
   const DAILY_QUEUE = `e2e-load-daily-${RUN}`;
+  const WINDOW_QUEUE = `e2e-load-window-${RUN}`;
+  const DST_QUEUE = `e2e-load-dst-${RUN}`;
 
   interface RowInput {
     queueName: string;
@@ -73,8 +75,13 @@ describe('queue load history — hourly and daily roll-up (e2e)', () => {
     }
   };
 
-  const history = async (resolution: 'HOUR' | 'DAY', timezone: string, queueName: string) => {
-    const rows = await repository.getOccupancyHistory({ from: FROM, resolution, timezone });
+  const history = async (
+    resolution: 'HOUR' | 'DAY',
+    timezone: string,
+    queueName: string,
+    { now = NOW, days = 30 }: { now?: Date; days?: number } = {},
+  ) => {
+    const rows = await repository.getOccupancyHistory({ now, days, resolution, timezone });
     return rows.filter((row) => row.queueName === queueName);
   };
 
@@ -115,6 +122,21 @@ describe('queue load history — hourly and daily roll-up (e2e)', () => {
     await insertHour(DAILY_QUEUE, '2026-01-15T10:00:00.000Z', 1_800_000);
     await insertHour(DAILY_QUEUE, '2026-01-15T12:00:00.000Z', 3_240_000);
     await insertHour(DAILY_QUEUE, '2026-01-15T23:00:00.000Z', 720_000);
+    // One row at :30 of every hour from 14 Jan 00:00Z to NOW, so a window that starts mid-hour
+    // would show a partial first hour
+    for (let hour = 0; hour < 59; hour++) {
+      const start = new Date(Date.UTC(2026, 0, 14, hour, 30)).toISOString();
+      await insertRow({ queueName: WINDOW_QUEUE, start, busyMs: BUCKET_MS / 2 });
+    }
+    // Madrid leaves summer time on 25 Oct 2026 (CEST +2 to CET +1): 26 Oct local midnight is
+    // 25 Oct 23:00Z, while 25 Oct itself starts at 24 Oct 22:00Z.
+    for (const start of [
+      '2026-10-24T21:30:00.000Z', // 24 Oct 23:30 CEST: before the window
+      '2026-10-24T22:30:00.000Z', // 25 Oct 00:30 CEST: first local day of the window
+      '2026-10-25T23:30:00.000Z', // 26 Oct 00:30 CET: second local day
+    ]) {
+      await insertRow({ queueName: DST_QUEUE, start, busyMs: BUCKET_MS / 2 });
+    }
   });
 
   afterAll(async () => {
@@ -167,6 +189,36 @@ describe('queue load history — hourly and daily roll-up (e2e)', () => {
     ]);
     expect(points[0].occupancy).toBeCloseTo(0.9, 10);
     expect(points[1].occupancy).toBeCloseTo(0.2, 10);
+  });
+
+  it('1 day yields at most 24 hourly points: the current hour back 23 hours, no partial hour', async () => {
+    // NOW is 10:20Z on 16 Jan, so the window starts at 11:00Z on 15 Jan; the 10:30Z row of
+    // 15 Jan falls before it
+    const points = await history('HOUR', 'UTC', WINDOW_QUEUE, { days: 1 });
+
+    expect(points).toHaveLength(24);
+    expect(points[0].at).toBe('2026-01-15T11:00:00.000Z');
+    expect(points[23].at).toBe('2026-01-16T10:00:00.000Z');
+  });
+
+  it('2 daily periods are the current local day and the one before it, nothing earlier', async () => {
+    const points = await history('DAY', 'UTC', WINDOW_QUEUE, { days: 2 });
+
+    expect(points.map((point) => point.at)).toEqual([
+      '2026-01-15T00:00:00.000Z',
+      '2026-01-16T00:00:00.000Z',
+    ]);
+  });
+
+  it('daily window starts at the local midnight N - 1 days back, across a DST change', async () => {
+    // now is 26 Oct in Madrid: 2 daily periods are 25 Oct (a 25 hour day) and 26 Oct
+    const now = new Date('2026-10-26T10:00:00.000Z');
+    const points = await history('DAY', 'Europe/Madrid', DST_QUEUE, { now, days: 2 });
+
+    expect(points.map((point) => point.at)).toEqual([
+      '2026-10-24T22:00:00.000Z',
+      '2026-10-25T23:00:00.000Z',
+    ]);
   });
 
   it('does not read the timezone as SQL: a hostile value is rejected, not executed', async () => {
