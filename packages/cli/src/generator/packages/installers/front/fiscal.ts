@@ -1,6 +1,6 @@
 import type { FrontPackageInstallerContext } from '../../front-package-installer.js';
 
-import { formatFrontWorkspaceFiles, safeRun } from '../../front-package-helpers.js';
+import { formatFrontWorkspaceFiles } from '../../front-package-helpers.js';
 
 /**
  * Fiscal FRONTEND package installer.
@@ -16,13 +16,9 @@ export default async function install(ctx: FrontPackageInstallerContext): Promis
   const bc = 'fiscal';
   const cw = ctx.codeWriterFor(bc);
 
-  await safeRun(`declareFrontBoundedContext(${bc})`, () => cw.declareFrontBoundedContext());
-
-  await safeRun(`registerFrontNavigation(${bc})`, () => cw.registerFrontNavigation());
-
-  await safeRun(`registerBcAggregatorInNavMain(${bc})`, () =>
-    cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc),
-  );
+  await cw.declareFrontBoundedContext();
+  await cw.registerFrontNavigation();
+  await cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc);
 
   await formatFrontWorkspaceFiles(ctx, [
     'src/app/domains/admin/routes.ts',
