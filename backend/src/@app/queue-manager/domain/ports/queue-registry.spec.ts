@@ -239,6 +239,17 @@ describe('Queue registry — QueueManagerModule wiring', () => {
     }
   });
 
+  it('declares a positive integer concurrency for every registered queue, 1 today', () => {
+    const concurrency = moduleRef.get(QueueConcurrencyReceiver).concurrencyByQueue;
+
+    for (const name of receiver.getNames()) {
+      expect(Number.isInteger(concurrency[name]), `integer concurrency of "${name}"`).toBe(true);
+      expect(concurrency[name], `concurrency of "${name}"`).toBeGreaterThan(0);
+      // Raising a worker's concurrency is a deliberate change: update this expectation with it.
+      expect(concurrency[name], `concurrency of "${name}"`).toBe(1);
+    }
+  });
+
   it('returns a string array', () => {
     expect(Array.isArray(receiver.getNames())).toBe(true);
   });
