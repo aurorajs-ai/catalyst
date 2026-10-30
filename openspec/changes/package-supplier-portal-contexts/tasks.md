@@ -83,10 +83,10 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 
 ## 11. Mirror, CI job and documentation
 
-- [ ] 11.1 Run `pnpm br:generate` if any rule file changed, then `node scripts/packager/publish.mjs`; verify `pnpm test:packager` is fully green (overlays of 1.1, iag7 of 1.2, the six package tests)
-- [ ] 11.2 Extend `.github/workflows/scaffold-build-check.yml` in place (header comment included) with `add queue-manager` and the six packages in install order, each followed by a backend build, a graph load and, when it has a frontend half, a frontend build; verify with `actionlint` if available, else by review against the spec scenario
-- [ ] 11.3 Update `packages/cli/CLAUDE.md` (CI paragraph) and `packages/cli/docs/add.md` (the six packages and their prerequisites); present-state prose only
-- [ ] 11.4 Verify `pnpm cli:test` and `pnpm test:packager` are green end to end
+- [x] 11.1 Run `pnpm br:generate` if any rule file changed, then `node scripts/packager/publish.mjs`; verify `pnpm test:packager` is fully green (overlays of 1.1, iag7 of 1.2, the six package tests)
+- [x] 11.2 Extend `.github/workflows/scaffold-build-check.yml` in place (header comment included) with `add queue-manager` and the six packages in install order, each followed by a backend build, a graph load and, when it has a frontend half, a frontend build; verify with `actionlint` if available, else by review against the spec scenario
+- [x] 11.3 Update `packages/cli/CLAUDE.md` (CI paragraph) and `packages/cli/docs/add.md` (the six packages and their prerequisites); present-state prose only
+- [x] 11.4 Verify `pnpm cli:test` and `pnpm test:packager` are green end to end
 
 ## 12. Boot smoke (local, outside the repository)
 
