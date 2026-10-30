@@ -81,7 +81,7 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       domain, the first provider submodule at `@app/tools/<provider>/` (own barrel), and the
       composition point `backend/src/@config/tools-assistant/tools-assistant.providers.ts` spread
       into the `tools` module, following `catalyst-provider-composition`. The adapter reads the key
-      through key-value and returns token usage and the declared `coverage` (an unknown value is a
+      and the model id (`tools.assistant.model`, STRING, seeded `claude-haiku-5-5`) through key-value and returns token usage and the declared `coverage` (an unknown value is a
       provider error with its usage recorded).
 - [ ] 2.9 On-demand adapter contract suite, outside CI (D13): about 50 real questions with expected
       cited sections, action ids and coverage; out-of-scope questions expected `NOT_FOUND`; in-scope

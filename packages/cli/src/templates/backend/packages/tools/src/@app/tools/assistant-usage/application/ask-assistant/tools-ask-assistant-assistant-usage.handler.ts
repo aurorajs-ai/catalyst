@@ -3,6 +3,7 @@ import {
   ToolsCreateAssistantConversationInput,
 } from '@api/graphql.js';
 import { ToolsCreateAssistantTurnService } from '@app/tools/assistant-conversation/index.js';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ManualSectionReader } from '@aurora/modules/manual/domain/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -23,7 +24,10 @@ import {
   toolsAssistantDisabled,
   toolsAssistantGlobalCap,
   toolsAssistantProvider,
+  toolsAssistantQuestionTooLong,
 } from './tools-assistant-errors.function.js';
+
+const KEY_MAX_QUESTION_LENGTH = 'tools.assistant.maxQuestionLength';
 
 /** Most sections the model receives in one question: input tokens grow with every section. */
 export const MAX_ASSISTANT_SECTIONS = 10;
@@ -75,6 +79,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
     private readonly sectionReader: ManualSectionReader,
     @Inject(TOOLS_ASSISTANT_MODEL) private readonly model: ToolsAssistantModel,
     private readonly turns: ToolsCreateAssistantTurnService,
+    private readonly keyValueConfig: ToolsKeyValueConfigService,
   ) {}
 
   async main(
@@ -84,6 +89,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
   ): Promise<ToolsAskAssistantResult> {
     const turnId = randomUUID();
 
+    await this.assertQuestionLength(payload.question);
     await this.assertAllowed(principal);
 
     const sections = await this.sectionReader.read({
@@ -143,6 +149,16 @@ export class ToolsAskAssistantAssistantUsageHandler {
         tourId: action.tourId ?? null,
       })),
     };
+  }
+
+  // First, before the quota and the provider: a refused question spends and stores nothing. A null
+  // limit means none: the configuration declares it, the framework does not invent one.
+  private async assertQuestionLength(question: string): Promise<void> {
+    const limit = await this.keyValueConfig.getKeyValue(KEY_MAX_QUESTION_LENGTH);
+
+    if (limit !== null && limit !== undefined && question.length > Number(limit)) {
+      throw toolsAssistantQuestionTooLong(Number(limit));
+    }
   }
 
   private async assertAllowed(principal: ToolsAskAssistantPrincipal): Promise<void> {

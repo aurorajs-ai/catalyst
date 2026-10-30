@@ -525,5 +525,15 @@ export const keyValues = [
     description:
       'Maximum characters of a question to the assistant; a longer one is refused before any cost. Null means no limit.',
   },
+  {
+    id: 'e6e29281-8af4-4973-a5b0-41722468d4c2',
+    key: 'tools.assistant.model',
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: 'claude-haiku-5-5',
+    isCached: true,
+    isActive: true,
+    description:
+      'Model id the assistant provider is asked to use. Null or empty makes every question fail until set.',
+  },
 ];
 // #endregion
