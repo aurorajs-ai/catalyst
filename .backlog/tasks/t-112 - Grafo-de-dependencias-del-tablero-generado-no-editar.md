@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-30T18:30:00Z'
+updated_date: '2026-10-30T18:40:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -35,7 +35,9 @@ LISTAS — sin dependencias abiertas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-338.2 [To Do] - Asistente, conversaciones y acciones guiadas en el backend de tools
-  T-343 [To Do] - El barrel generado registra el par findById que inyecta el handler de creación
+  T-343 [In Progress] - El barrel generado registra el par findById que inyecta el handler de creación
+  T-344 [To Do] - Instalar el dashboard como paquete y registrar los widgets de cada BC al instalarlo
+  T-345 [Blocked] - Un buzón en uso devuelve 409 también con ON DELETE RESTRICT
 EN ESPERA
   T-338.3 [To Do] - Chat flotante del asistente y ejecución de acciones guiadas en el front  espera a: T-338.2
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-170
