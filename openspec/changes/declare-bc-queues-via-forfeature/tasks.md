@@ -35,9 +35,9 @@
 
 ## 5. Packager and template mirror
 
-- [ ] 5.1 In `scripts/packager/backend/queue-manager.mjs` delete `NEUTRAL_QUEUE_REGISTRY_PROVIDERS` and `neutralizeSapCoupling()` and rewrite the header comment; verify `pnpm test:packager` passes (its "each QUEUE_*_TOKEN has a provider" test must see `QUEUE_DECLARATIONS_TOKEN` provided)
-- [ ] 5.2 Re-run `node scripts/packager/backend/application.mjs`, `queue-manager.mjs`, `sap-integration.mjs` and `business-partner-portal.mjs`; verify the mirror's `templates/backend/application/src/@aurora/modules/queue-declaration/` exists, `rg "bullmq|ioredis" packages/cli/src/templates/backend/application/src/@aurora` returns nothing, the mirror's application `package.json` lists none of `bullmq`, `@nestjs/bullmq`, `@bull-board/api`, `ioredis`, its `@config/bullmq/index.ts` is `export {};`, and the published `queue-manager` `queue-registry.providers.ts` is byte-identical to `backend/src/@app/queue-manager/queue-registry.providers.ts` (`cmp`)
-- [ ] 5.3 Run `pnpm cli:test` (full suite, includes lint) and `pnpm test:packager`; both green
+- [x] 5.1 In `scripts/packager/backend/queue-manager.mjs` delete `NEUTRAL_QUEUE_REGISTRY_PROVIDERS` and `neutralizeSapCoupling()` and rewrite the header comment; verify `pnpm test:packager` passes (its "each QUEUE_*_TOKEN has a provider" test must see `QUEUE_DECLARATIONS_TOKEN` provided)
+- [x] 5.2 Re-run `node scripts/packager/backend/application.mjs`, `queue-manager.mjs`, `sap-integration.mjs` and `business-partner-portal.mjs`; verify the mirror's `templates/backend/application/src/@aurora/modules/queue-declaration/` exists, `rg "bullmq|ioredis" packages/cli/src/templates/backend/application/src/@aurora` returns nothing, the mirror's application `package.json` lists none of `bullmq`, `@nestjs/bullmq`, `@bull-board/api`, `ioredis`, its `@config/bullmq/index.ts` is `export {};`, and the published `queue-manager` `queue-registry.providers.ts` is byte-identical to `backend/src/@app/queue-manager/queue-registry.providers.ts` (`cmp`)
+- [x] 5.3 Run `pnpm cli:test` (full suite, includes lint) and `pnpm test:packager`; both green
 
 ## 6. Documentation and skills
 
