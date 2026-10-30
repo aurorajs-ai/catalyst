@@ -38,6 +38,14 @@ import {
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
 import { Module } from '@nestjs/common';
 import {
+  ToolsAssistantUsagePolicyApiControllers,
+  ToolsAssistantUsagePolicyApiResolvers,
+} from './assistant-usage-policy/index.js';
+import {
+  ToolsAssistantUsageApiControllers,
+  ToolsAssistantUsageApiResolvers,
+} from './assistant-usage/index.js';
+import {
   ToolsCustomFieldDefinitionApiControllers,
   ToolsCustomFieldDefinitionApiResolvers,
 } from './custom-field-definition/index.js';
@@ -57,6 +65,7 @@ import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-va
 import { ToolsMailboxApiControllers, ToolsMailboxApiResolvers } from './mailbox/index.js';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration/index.js';
 import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure/index.js';
+import { ToolsSeeder } from './tools.seeder.js';
 
 @Module({
   // The mailbox modules are composition points (HR-PORTS-001): the catalog tests inbound
@@ -72,6 +81,8 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ...ToolsCustomFieldOptionApiControllers,
     ...ToolsCustomFieldEntityApiControllers,
     ...ToolsMailboxApiControllers,
+    ...ToolsAssistantUsagePolicyApiControllers,
+    ...ToolsAssistantUsageApiControllers,
   ],
   providers: [
     {
@@ -96,6 +107,8 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     // ToolsKeyValueSeederAdapter wraps ToolsCreateKeyValuesHandler (already provided via
     // ...ToolsHandlers above) for boot-time key-value seeding by consumer BCs.
     ToolsKeyValueSeederAdapter,
+    // Seeds the tools.assistant key-values at boot through TOOLS_KEY_VALUE_SEEDER (global bridge).
+    ToolsSeeder,
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
     // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService
     // (registered below). Zero-leak: only the adapter is exported; BridgesModule wires the port
@@ -132,6 +145,8 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ...ToolsCustomFieldOptionApiResolvers,
     ...ToolsCustomFieldEntityApiResolvers,
     ...ToolsMailboxApiResolvers,
+    ...ToolsAssistantUsagePolicyApiResolvers,
+    ...ToolsAssistantUsageApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,

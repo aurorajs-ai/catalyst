@@ -1,0 +1,16 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/assistant-usage-policy.aurora.yaml
+ */
+import {
+  createMutation,
+  findByIdQuery,
+  updateByIdMutation,
+} from './assistant-usage-policy.graphql';
+
+export const ASSISTANT_USAGE_POLICY_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+  mutationCreateObject: createMutation,
+  mutationUpdateObject: updateByIdMutation,
+} as const;

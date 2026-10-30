@@ -3,6 +3,8 @@
  * @source cliter/tools
  */
 import type { Routes } from '@angular/router';
+import { assistantUsagePolicyListResolver } from './assistant-usage-policy/data-access';
+import { assistantUsageListResolver } from './assistant-usage/data-access';
 import {
   customFieldDefinitionDetailResolver,
   customFieldDefinitionListResolver,
@@ -213,5 +215,16 @@ export const toolsRoutes: Routes = [
     loadComponent: () => import('./mailbox/features/mailbox-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: mailboxDetailResolver },
+  },
+  {
+    path: 'assistant-usage-policy',
+    loadComponent: () =>
+      import('./assistant-usage-policy/features/assistant-usage-policy-list.component'),
+    resolve: { pagination: assistantUsagePolicyListResolver },
+  },
+  {
+    path: 'assistant-usage',
+    loadComponent: () => import('./assistant-usage/features/assistant-usage-list.component'),
+    resolve: { pagination: assistantUsageListResolver },
   },
 ];

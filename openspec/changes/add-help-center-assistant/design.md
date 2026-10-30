@@ -102,8 +102,8 @@ The third module, `assistant-conversation`, is D14.
 
 - `assistant-usage-policy` (`ToolsAssistantUsagePolicy`): `roleId` (many-to-one to `iam/role`,
   unique, real foreign key `onDelete: cascade`, allowed by HR-BRIDGES-003 E4 only while `iam` is
-  always installed with `tools`, D11) and `monthlyTokenLimit` (positive integer).
-  `hasTenant: false`. Admin CRUD screen, `front.detailMode: dialog`, role picked with a select.
+  always installed with `tools`, D11) and `monthlyTokenLimit` (non-negative integer; a limit of 0
+  blocks the role's accounts from the first token). `hasTenant: false`. Admin CRUD screen, `front.detailMode: dialog`, role picked with a select.
 - `assistant-usage` (`ToolsAssistantUsage`): `accountId` (plain `id`, no relationship: a deleted
   account's tokens keep counting toward the month's global total, and no `iam/account` coupling is
   needed), `period` (`YYYY-MM`, UTC), `inputTokens`, `outputTokens` (bigint); unique index on

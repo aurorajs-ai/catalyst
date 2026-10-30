@@ -1,4 +1,7 @@
 {
+  "Assistant": "Assistant",
+  "AssistantUsagePolicies": "Usage policies",
+  "AssistantUsages": "Usage",
   "CustomFieldDefinitions": "Fields",
   "CustomFieldEntities": "Entities",
   "CustomFieldGroups": "Groups",

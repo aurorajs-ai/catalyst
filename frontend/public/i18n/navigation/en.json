@@ -169,5 +169,8 @@
   "LegalEntityExtractionFields": "Legal entity extraction fields",
   "PartnerExtractionFields": "Partner extraction fields",
   "Mailboxes": "Mailboxes",
-  "UserManual": "User manual"
+  "UserManual": "User manual",
+  "AssistantUsagePolicies": "Usage policies",
+  "AssistantUsages": "Usage",
+  "Assistant": "Assistant"
 }

@@ -456,7 +456,9 @@ export interface PackageDefinition {
  * Single catalog behind `catalyst add [PACKAGE]`. `tools` is an identity member because `o-auth`
  * reads its key-value store at runtime. `production-planning` requires `identity` installed first
  * (it reads `iam` accounts and `tools` key-values); its installer banner says so. `reporting` requires
- * `identity` too (its report and favorite aggregates relate to `iam` accounts).
+ * `identity` too (its report and favorite aggregates relate to `iam` accounts). The standalone
+ * `tools` package requires `identity` as well (the assistant usage policy references `iam` roles);
+ * its installer banners say so, the catalog does not enforce it.
  */
 export const PACKAGES: PackageDefinition[] = [
   {

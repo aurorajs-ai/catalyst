@@ -226,6 +226,12 @@ describe('frontend tools wiring', () => {
       expect(message).to.match(/tools/i);
     });
 
+    it('says in its message that the package requires identity', async () => {
+      const message = await installTools(buildContext());
+
+      expect(message).to.match(/requires identity/i);
+    });
+
     it('is a no-op on a second run', async () => {
       await installTools(buildContext());
       await installTools(buildContext());
