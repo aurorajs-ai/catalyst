@@ -29,6 +29,8 @@ export class IamAddMeMetaItemsHandler {
    *
    * @rule BR-IAM-ACCOUNT-009 — acts only on the token's account; an id or a `meta` in the payload
    * is ignored, and only keys of the owner-writable catalog can be written.
+   * @rule BR-IAM-ACCOUNT-019 — catalogued keys and validated items only; the server merges and
+   * returns the resulting list.
    */
   async main(
     payload: IamMeMetaItemsInput,

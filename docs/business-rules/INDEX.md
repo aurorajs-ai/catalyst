@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-30T16:25:38.250Z`
-- Reglas totales: **297**
-  - Activas: 210
+- Generado: `2026-10-30T18:32:43.424Z`
+- Reglas totales: **298**
+  - Activas: 211
   - Derogadas: 87
   - Propuestas: 0
 - Archivos: 38
@@ -187,6 +187,7 @@
 | `BR-IAM-ACCOUNT-016` | Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-21 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ACCOUNT-017` | Al actualizar una cuenta, el llamante solo necesita los permisos de los roles que AÑADE | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-21 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ACCOUNT-018` | Una cuenta con `SUDO` solo la modifica o borra por id un llamante con `SUDO` | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-21 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-019` | El titular solo escribe en su `meta` las listas del catálogo de iam, añadiendo o quitando elementos validados; el servidor fusiona y devuelve la lista resultante | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-21 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ROLE-001` | Precedencia de la ruta de aterrizaje al materializar la sesión | iam | role, permission, account | `active` | `informational` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role, permission, account | `active` | `informational` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-003` | Nadie concede un permiso que no tiene al escribir roles o permisos | iam | role, permission, account | `derogated` | `blocking` | 2026-10-18 | [link](../../cliter/iam/business-rules/role.md) |
