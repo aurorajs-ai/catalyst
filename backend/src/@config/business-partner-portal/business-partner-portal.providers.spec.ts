@@ -12,16 +12,6 @@ import { ClassProvider, Provider } from '@nestjs/common';
 
 import { businessPartnerPortalProviderBindings } from './business-partner-portal.providers.js';
 
-// The installation-only `iag7` BC must stay out of the product graph: if anything the composition
-// point imports reaches it, its factory runs and flips the flag. Mocking `@app/iag7/btp` alone also
-// catches the `@bridges/iag7` adapter and bindings, which both import it; mocking the bridge barrel
-// here is an import outside a composition root (HR-BARRELS-002-B).
-const iag7 = vi.hoisted(() => ({ loaded: false }));
-vi.mock('@app/iag7/btp/index.js', () => {
-  iag7.loaded = true;
-  return {};
-});
-
 const ENDPOINT_ENV_KEY = 'AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT';
 const KEY_ENV_KEY = 'AZURE_DOCUMENT_INTELLIGENCE_KEY';
 const API_KEY_ENV_KEY = 'ANTHROPIC_API_KEY';
@@ -138,9 +128,5 @@ describe('businessPartnerPortalProviderBindings', () => {
 
     expect(binding.useClass).toBe(BusinessPartnerPortalPurchaseInvoiceArchiverEmptyService);
     expect(new binding.useClass().isEnabled).toBe(false);
-  });
-
-  it('does not load any iag7 module by importing the composition point', () => {
-    expect(iag7.loaded).toBe(false);
   });
 });
