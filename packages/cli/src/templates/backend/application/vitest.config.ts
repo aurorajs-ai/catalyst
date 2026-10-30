@@ -17,7 +17,6 @@ export default defineConfig({
       'src/**/*.spec.ts',
       'scripts/**/*.spec.ts',
       'test/load/**/*.spec.ts',
-      'test/assistant-contract/**/*.spec.ts',
     ],
   },
 });
