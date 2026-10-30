@@ -23,7 +23,10 @@ import {
   BusinessPartnerPortalPurchaseInvoiceArchiveError,
   type IBusinessPartnerPortalPurchaseInvoiceArchiver,
 } from '@bridges/business-partner-portal/purchase-invoice-archiving/index.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE } from '@config/bullmq/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
+} from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Job, UnrecoverableError } from 'bullmq';
@@ -62,7 +65,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-058
  */
 @Injectable()
-@Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE)
+@Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE, {
+  concurrency: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
+})
 export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHost {
   private readonly logger = new Logger(BusinessPartnerPortalPurchaseInvoiceArchiveWorker.name);
 
