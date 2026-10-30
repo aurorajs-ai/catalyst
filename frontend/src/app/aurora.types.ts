@@ -8500,6 +8500,8 @@ export type Query = {
   queueManagerFindJob?: Maybe<QueueManagerJob>;
   queueManagerFindQueue?: Maybe<QueueManagerQueueSummary>;
   queueManagerGetMetrics: QueueManagerMetrics;
+  queueManagerGetQueueLoad: QueueManagerQueueLoadOverview;
+  queueManagerGetQueueLoadHistory: Array<QueueManagerQueueLoadHistorySeries>;
   queueManagerGetQueues: Array<QueueManagerQueueSummary>;
   queueManagerGetRedisStats: QueueManagerRedisStats;
   queueManagerPaginateJobs: QueueManagerPaginatedJobs;
@@ -10102,6 +10104,10 @@ export type QueryQueueManagerGetMetricsArgs = {
   type: Scalars['String']['input'];
 };
 
+export type QueryQueueManagerGetQueueLoadHistoryArgs = {
+  range: QueueManagerQueueLoadHistoryRange;
+};
+
 export type QueryQueueManagerPaginateJobsArgs = {
   page: Scalars['Float']['input'];
   pageSize: Scalars['Float']['input'];
@@ -10786,6 +10792,37 @@ export type QueryStatementInput = {
   where?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type QueueManagerCreateQueueLoadSnapshotInput = {
+  activeJobs: Scalars['GraphQLInt']['input'];
+  bucketEnd: Scalars['GraphQLISODateTime']['input'];
+  bucketStart: Scalars['GraphQLISODateTime']['input'];
+  capacityMs: Scalars['GraphQLInt']['input'];
+  completedBusyMs: Scalars['GraphQLInt']['input'];
+  completedJobs: Scalars['GraphQLInt']['input'];
+  concurrency: Scalars['GraphQLInt']['input'];
+  delayedJobs: Scalars['GraphQLInt']['input'];
+  failedBusyMs: Scalars['GraphQLInt']['input'];
+  failedJobs: Scalars['GraphQLInt']['input'];
+  hasPossibleRetentionLoss: Scalars['GraphQLBoolean']['input'];
+  id: Scalars['ID']['input'];
+  isPaused: Scalars['GraphQLBoolean']['input'];
+  maxJobDurationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  maxQueueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  pausedJobs: Scalars['GraphQLInt']['input'];
+  prioritizedJobs: Scalars['GraphQLInt']['input'];
+  queueName: Scalars['GraphQLString']['input'];
+  queueWaitMs: Scalars['GraphQLInt']['input'];
+  retainedCompletedJobs: Scalars['GraphQLInt']['input'];
+  retainedFailedJobs: Scalars['GraphQLInt']['input'];
+  retriedJobs: Scalars['GraphQLInt']['input'];
+  retryAttempts: Scalars['GraphQLInt']['input'];
+  slots: Scalars['GraphQLInt']['input'];
+  stalledJobs: Scalars['GraphQLInt']['input'];
+  waitingChildrenJobs: Scalars['GraphQLInt']['input'];
+  waitingJobs: Scalars['GraphQLInt']['input'];
+  workers: Scalars['GraphQLInt']['input'];
+};
+
 export type QueueManagerJob = {
   __typename?: 'QueueManagerJob';
   json: QueueManagerJobJson;
@@ -10845,6 +10882,117 @@ export type QueueManagerPaginatedJobs = {
   totalCount: Scalars['Float']['output'];
 };
 
+export type QueueManagerQueueLoad = {
+  __typename?: 'QueueManagerQueueLoad';
+  hasPossibleRetentionLoss: Scalars['Boolean']['output'];
+  isPendingGrowing: Scalars['Boolean']['output'];
+  measuredAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  occupancy?: Maybe<Scalars['Float']['output']>;
+  pending: Scalars['Int']['output'];
+  queueName: Scalars['String']['output'];
+  slots: Scalars['Int']['output'];
+  state?: Maybe<QueueManagerQueueLoadState>;
+  timeToDrainMs?: Maybe<Scalars['Float']['output']>;
+};
+
+export type QueueManagerQueueLoadHistoryPoint = {
+  __typename?: 'QueueManagerQueueLoadHistoryPoint';
+  at: Scalars['GraphQLISODateTime']['output'];
+  occupancy?: Maybe<Scalars['Float']['output']>;
+};
+
+export enum QueueManagerQueueLoadHistoryRange {
+  DAYS_7 = 'DAYS_7',
+  DAYS_15 = 'DAYS_15',
+  DAYS_30 = 'DAYS_30',
+  DAY_1 = 'DAY_1',
+}
+
+export type QueueManagerQueueLoadHistorySeries = {
+  __typename?: 'QueueManagerQueueLoadHistorySeries';
+  points: Array<QueueManagerQueueLoadHistoryPoint>;
+  queueName: Scalars['String']['output'];
+};
+
+export type QueueManagerQueueLoadOverview = {
+  __typename?: 'QueueManagerQueueLoadOverview';
+  queues: Array<QueueManagerQueueLoad>;
+  worst?: Maybe<QueueManagerQueueLoad>;
+};
+
+export type QueueManagerQueueLoadSnapshot = {
+  __typename?: 'QueueManagerQueueLoadSnapshot';
+  /** Jobs being processed at sweep time. Gauge. */
+  activeJobs: Scalars['GraphQLInt']['output'];
+  /** Inclusive end of the measured window, aligned to 5 minutes. The bucket duration is derived from bucketStart and bucketEnd, never stored. */
+  bucketEnd: Scalars['GraphQLISODateTime']['output'];
+  /** Exclusive start of the measured window. Equals bucketEnd of the previous row of the same queue, so consecutive rows are contiguous; after a downtime the row spans the whole gap instead of inventing rows for a period with no process running. */
+  bucketStart: Scalars['GraphQLISODateTime']['output'];
+  /** Worker time available during the window in milliseconds: slots times the bucket duration. Denominator of occupancy, kept as a sum so occupancy is a ratio of two sums at any granularity. Uses the real duration of the row, so a gap row after downtime stays arithmetically correct. */
+  capacityMs: Scalars['GraphQLInt']['output'];
+  /** Sum in milliseconds of finishedOn minus processedOn over the completed jobs of the window. Worker time spent on successful jobs; the numerator of occupancy together with failedBusyMs. */
+  completedBusyMs: Scalars['GraphQLInt']['output'];
+  /** Jobs that finished as completed inside the window. A job is attributed whole to the bucket where it finishes, even if it started earlier. Summed to get throughput per hour or day. */
+  completedJobs: Scalars['GraphQLInt']['output'];
+  /** Concurrency declared by the queue worker, from the single declaration in the queue constants. One worker process runs this many jobs at once. */
+  concurrency: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the row was inserted. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Jobs scheduled for later or waiting for a retry backoff at sweep time. Gauge. */
+  delayedJobs: Scalars['GraphQLInt']['output'];
+  /** Sum in milliseconds of finishedOn minus processedOn over the failed jobs of the window. Worker time spent on jobs that ended in failure; the numerator of occupancy together with completedBusyMs. */
+  failedBusyMs: Scalars['GraphQLInt']['output'];
+  /** Jobs that finished as failed inside the window, meaning their attempts were exhausted. Summed to get the failure rate per hour or day. */
+  failedJobs: Scalars['GraphQLInt']['output'];
+  /** True when jobs of the window may have been trimmed from the retained completed or failed sets before the sweep read them: a set at its retention count, a window older than the smaller retention age, or a job hash that no longer exists. It flags the doubt, it does not correct the numbers. */
+  hasPossibleRetentionLoss: Scalars['GraphQLBoolean']['output'];
+  /** Unique identifier for the snapshot row. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Whether the queue was paused at sweep time. Explains zero throughput together with a growing backlog. */
+  isPaused: Scalars['GraphQLBoolean']['output'];
+  /** Longest finishedOn minus processedOn in milliseconds among the jobs finished in the window. Null when no job finished. The maximum of maxima stays exact when rolled up to hours or days. */
+  maxJobDurationMs?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Longest queue wait in milliseconds among the first-attempt jobs finished in the window. Null when the window holds no first-attempt job. */
+  maxQueueWaitMs?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Jobs held by a paused queue at sweep time. Gauge. */
+  pausedJobs: Scalars['GraphQLInt']['output'];
+  /** Prioritized jobs waiting at sweep time. Gauge, summed with waitingJobs to get the pending backlog. */
+  prioritizedJobs: Scalars['GraphQLInt']['output'];
+  /** Registered name of the measured queue. Unique together with bucketStart, so a double sweep of the same bucket fails on insert instead of counting its jobs twice. */
+  queueName: Scalars['GraphQLString']['output'];
+  /** Sum in milliseconds of processedOn minus timestamp minus delay over the first-attempt jobs finished in the window. Retried jobs are excluded because BullMQ overwrites processedOn and delay on every attempt, which would mix retries into the wait. */
+  queueWaitMs: Scalars['GraphQLInt']['output'];
+  /** Size of the retained completed set at sweep time. Shows how close the set is to its retention count, which is when jobs start being evicted before they can be read. */
+  retainedCompletedJobs: Scalars['GraphQLInt']['output'];
+  /** Size of the retained failed set at sweep time. Shows how close the set is to its retention count, which is when jobs start being evicted before they can be read. */
+  retainedFailedJobs: Scalars['GraphQLInt']['output'];
+  /** Finished jobs that needed more than one attempt (atm greater than 1). The wait sample size is completedJobs plus failedJobs minus retriedJobs. */
+  retriedJobs: Scalars['GraphQLInt']['output'];
+  /** Sum of attempts made minus one over the finished jobs. Shows how much busy time of earlier attempts this measurement cannot see, so occupancy of a queue that retries reads low by that amount. */
+  retryAttempts: Scalars['GraphQLInt']['output'];
+  /** Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Jobs the queue can process at once at sweep time: concurrency times workers. Zero when no worker is connected. */
+  slots: Scalars['GraphQLInt']['output'];
+  /** Finished jobs whose stalled counter is greater than zero. Flags crashed or blocked workers. */
+  stalledJobs: Scalars['GraphQLInt']['output'];
+  /** Timestamp stamped by the generated create path. Never changes afterwards because rows are insert-only. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Jobs waiting for their children to finish at sweep time. Gauge. */
+  waitingChildrenJobs: Scalars['GraphQLInt']['output'];
+  /** Jobs waiting at sweep time. Gauge: aggregates by max, min or last. Pending jobs are waitingJobs plus prioritizedJobs, derived at read time. */
+  waitingJobs: Scalars['GraphQLInt']['output'];
+  /** Worker processes connected to the queue at sweep time. Zero means nobody is consuming the queue, which the read model reports as NO_WORKERS instead of dividing by a zero capacity. */
+  workers: Scalars['GraphQLInt']['output'];
+};
+
+export enum QueueManagerQueueLoadState {
+  BUSY = 'BUSY',
+  NO_WORKERS = 'NO_WORKERS',
+  RELAXED = 'RELAXED',
+  SATURATED = 'SATURATED',
+}
+
 export type QueueManagerQueueSummary = {
   __typename?: 'QueueManagerQueueSummary';
   counts: QueueManagerJobCounts;
@@ -10888,6 +11036,68 @@ export type QueueManagerRetentionWindow = {
   __typename?: 'QueueManagerRetentionWindow';
   age?: Maybe<Scalars['Float']['output']>;
   count?: Maybe<Scalars['Float']['output']>;
+};
+
+export type QueueManagerUpdateQueueLoadSnapshotByIdInput = {
+  activeJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  bucketEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  bucketStart?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  capacityMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  completedBusyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  completedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  concurrency?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  delayedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  failedBusyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  failedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  hasPossibleRetentionLoss?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  id: Scalars['ID']['input'];
+  isPaused?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  maxJobDurationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  maxQueueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  pausedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  prioritizedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  queueName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  queueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retainedCompletedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retainedFailedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retriedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retryAttempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  slots?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  stalledJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  waitingChildrenJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  waitingJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  workers?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type QueueManagerUpdateQueueLoadSnapshotsInput = {
+  activeJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  bucketEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  bucketStart?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  capacityMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  completedBusyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  completedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  concurrency?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  delayedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  failedBusyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  failedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  hasPossibleRetentionLoss?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isPaused?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  maxJobDurationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  maxQueueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  pausedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  prioritizedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  queueName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  queueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retainedCompletedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retainedFailedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retriedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retryAttempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  slots?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  stalledJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  waitingChildrenJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  waitingJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  workers?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 /**
@@ -34318,6 +34528,56 @@ export type ProductionPlanningDeleteRoomByIdMutation = {
       name: string;
     } | null;
   } | null;
+};
+
+export type QueueManagerGetQueueLoadQueryVariables = Exact<{ [key: string]: never }>;
+
+export type QueueManagerGetQueueLoadQuery = {
+  __typename?: 'Query';
+  overview: {
+    __typename?: 'QueueManagerQueueLoadOverview';
+    queues: Array<{
+      __typename?: 'QueueManagerQueueLoad';
+      queueName: string;
+      measuredAt?: string | null;
+      occupancy?: number | null;
+      state?: QueueManagerQueueLoadState | null;
+      pending: number;
+      isPendingGrowing: boolean;
+      timeToDrainMs?: number | null;
+      slots: number;
+      hasPossibleRetentionLoss: boolean;
+    }>;
+    worst?: {
+      __typename?: 'QueueManagerQueueLoad';
+      queueName: string;
+      measuredAt?: string | null;
+      occupancy?: number | null;
+      state?: QueueManagerQueueLoadState | null;
+      pending: number;
+      isPendingGrowing: boolean;
+      timeToDrainMs?: number | null;
+      slots: number;
+      hasPossibleRetentionLoss: boolean;
+    } | null;
+  };
+};
+
+export type QueueManagerGetQueueLoadHistoryQueryVariables = Exact<{
+  range: QueueManagerQueueLoadHistoryRange;
+}>;
+
+export type QueueManagerGetQueueLoadHistoryQuery = {
+  __typename?: 'Query';
+  history: Array<{
+    __typename?: 'QueueManagerQueueLoadHistorySeries';
+    queueName: string;
+    points: Array<{
+      __typename?: 'QueueManagerQueueLoadHistoryPoint';
+      at: string;
+      occupancy?: number | null;
+    }>;
+  }>;
 };
 
 export type ReportingExecuteReportMutationVariables = Exact<{

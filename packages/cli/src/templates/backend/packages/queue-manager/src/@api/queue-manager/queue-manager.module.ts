@@ -1,7 +1,7 @@
 /**
  * QueueManagerModule — BC composition root for queue-manager.
  *
- * Design D1: no persistence, stateless BC — reads Redis live, issues commands.
+ * Design D1: persists `QueueLoadSnapshot`; everything else reads Redis live.
  * Design D2: owns BullModule.forRootAsync (global Redis connection).
  *   @nestjs/bullmq sets global:true on forRoot so SAP and other BCs consume the
  *   connection WITHOUT importing this module.
@@ -16,16 +16,37 @@
  * HR-MODULES-001 COMPLY: real new BC module (not a shadow module).
  * HR-FLOWS-001 COMPLY: providers registered by barrel-and-spread.
  */
-import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports/index.js';
+import {
+  QUEUE_INSPECTOR_PORT,
+  QUEUE_LOAD_READER_PORT,
+} from '@app/queue-manager/domain/ports/index.js';
+import {
+  QueueManagerHandlers,
+  QueueManagerRepositories,
+  QueueManagerServices,
+} from '@app/queue-manager/index.js';
 import { BullBoardQueueInspectorAdapter } from '@app/queue-manager/infrastructure/index.js';
 import { boundedContexts, permissions } from '@app/queue-manager/queue-manager.seed.js';
 import { QUEUE_REGISTRY_PROVIDERS } from '@app/queue-manager/queue-registry.providers.js';
+import {
+  QueueManagerGetQueueLoadHistoryService,
+  QueueManagerGetQueueLoadService,
+  QueueManagerLoadSweepScheduler,
+  QueueManagerLoadSweepService,
+  QueueManagerLoadSweepWorker,
+} from '@app/queue-manager/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
+import {
+  QUEUE_MANAGER_LOAD_SWEEP_COMPLETED_RETENTION,
+  QUEUE_MANAGER_LOAD_SWEEP_FAILED_RETENTION,
+  QUEUE_MANAGER_LOAD_SWEEP_QUEUE,
+} from '@config/bullmq/index.js';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { QueueManagerFlowsApiResolvers } from './flows/index.js';
+import { QueueManagerQueueLoadSnapshotApiResolvers } from './queue-load-snapshot/index.js';
 
 @Module({
   imports: [
@@ -48,6 +69,14 @@ import { QueueManagerFlowsApiResolvers } from './flows/index.js';
             : {}),
         },
       }),
+    }),
+    // The load sweep queue: the meter, deliberately not in the inspectable registry.
+    BullModule.registerQueue({
+      name: QUEUE_MANAGER_LOAD_SWEEP_QUEUE,
+      defaultJobOptions: {
+        removeOnComplete: QUEUE_MANAGER_LOAD_SWEEP_COMPLETED_RETENTION,
+        removeOnFail: QUEUE_MANAGER_LOAD_SWEEP_FAILED_RETENTION,
+      },
     }),
   ],
   providers: [
@@ -85,9 +114,26 @@ import { QueueManagerFlowsApiResolvers } from './flows/index.js';
       provide: QUEUE_INSPECTOR_PORT,
       useExisting: BullBoardQueueInspectorAdapter,
     },
+    {
+      provide: QUEUE_LOAD_READER_PORT,
+      useExisting: BullBoardQueueInspectorAdapter,
+    },
+
+    // Load sweep (every 5 min): scheduler enqueues, worker runs the service
+    QueueManagerLoadSweepService,
+    QueueManagerLoadSweepScheduler,
+    QueueManagerLoadSweepWorker,
+
+    // Load read model (current load and hourly history)
+    QueueManagerGetQueueLoadService,
+    QueueManagerGetQueueLoadHistoryService,
 
     // GraphQL resolvers (barrel-and-spread — HR-FLOWS-001)
     ...QueueManagerFlowsApiResolvers,
+    ...QueueManagerHandlers,
+    ...QueueManagerServices,
+    ...QueueManagerRepositories,
+    ...QueueManagerQueueLoadSnapshotApiResolvers,
   ],
 })
 export class QueueManagerModule {}

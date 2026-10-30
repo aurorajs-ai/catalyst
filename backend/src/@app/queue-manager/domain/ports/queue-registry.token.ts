@@ -28,3 +28,11 @@ export const QUEUE_REGISTRY_AGGREGATOR_TOKEN = Symbol('QUEUE_REGISTRY_AGGREGATOR
  * Additive: does NOT replace or modify QUEUE_NAMES_TOKEN / QUEUE_REGISTRY_AGGREGATOR_TOKEN.
  */
 export const QUEUE_RETENTION_TOKEN = Symbol('QUEUE_RETENTION_TOKEN');
+
+/**
+ * QUEUE_CONCURRENCY_TOKEN — DI token for the per-queue worker concurrency map.
+ *
+ * Holds a Record<string, number> keyed by queue name: the `concurrency` each queue's
+ * `@Processor` declares. Slots = concurrency x workers is the denominator of the load measurement.
+ */
+export const QUEUE_CONCURRENCY_TOKEN = Symbol('QUEUE_CONCURRENCY_TOKEN');

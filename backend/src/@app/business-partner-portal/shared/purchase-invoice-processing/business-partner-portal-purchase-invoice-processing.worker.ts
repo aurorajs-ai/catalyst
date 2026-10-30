@@ -1,4 +1,7 @@
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE } from '@config/bullmq/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
+} from '@config/bullmq/index.js';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { Job } from 'bullmq';
@@ -12,7 +15,9 @@ import { BusinessPartnerPortalPurchaseInvoiceProcessingService } from './busines
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-053
  */
 @Injectable()
-@Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE)
+@Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE, {
+  concurrency: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
+})
 export class BusinessPartnerPortalPurchaseInvoiceProcessingWorker extends WorkerHost {
   constructor(private readonly processing: BusinessPartnerPortalPurchaseInvoiceProcessingService) {
     super();
