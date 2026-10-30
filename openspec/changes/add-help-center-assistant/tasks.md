@@ -34,9 +34,9 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 - [x] 1.8 Failing tests, then implementation, of `ManualSectionReader` in
       `backend/src/@aurora/modules/manual/` (sections by id filtered by permission; forbidden ids
       dropped), exported by `ManualModule`; the scaffold binds no assistant (D4).
-- [ ] 1.9 E2E in `backend/test/acceptance/tools/`: policy CRUD under its permissions, duplicate role
+- [x] 1.9 E2E in `backend/test/acceptance/tools/`: policy CRUD under its permissions, duplicate role
       refused, role deletion removes the policy, no write route for usage, section permission seeded.
-- [ ] 1.10 Update `backend/.claude/skills/catalyst-tools/SKILL.md` with the sixth capability
+- [x] 1.10 Update `backend/.claude/skills/catalyst-tools/SKILL.md` with the sixth capability
       (assistant: permission, keys, ports, composition point), then run
       `catalyst-update-skill-registry`.
 - [ ] 1.11 SPEC CONFORMITY against `tools-assistant-usage-policies`; `/security-review` (new
