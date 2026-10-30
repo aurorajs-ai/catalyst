@@ -27,3 +27,14 @@ export function formatTimeToDrain(timeToDrainMs: number | null): string {
   const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
   return `${hours} h ${minutes} min`;
 }
+
+/** The per-queue list shows this many rows; the rest is reached by scrolling inside it. */
+const QUEUE_LIST_VISIBLE_ROWS = 3;
+
+export const QUEUE_LIST_ROW_HEIGHT_PX = 28;
+export const QUEUE_LIST_VISIBLE_HEIGHT_PX = QUEUE_LIST_VISIBLE_ROWS * QUEUE_LIST_ROW_HEIGHT_PX;
+
+/** Bars never get compressed to fit: the chart grows with the queue count, the wrapper scrolls. */
+export function queueListHeightPx(queueCount: number): number {
+  return queueCount * QUEUE_LIST_ROW_HEIGHT_PX;
+}

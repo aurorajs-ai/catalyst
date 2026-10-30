@@ -84,7 +84,7 @@ export function buildQueueLoadBarsOptions(
   labels: QueueLoadStateLabels,
 ): EChartsCoreOption {
   return {
-    grid: { left: 8, right: 130, top: 8, bottom: 8, containLabel: true },
+    grid: { left: 8, right: 130, top: 0, bottom: 0, containLabel: true },
     xAxis: { type: 'value', min: 0, max: 100, show: false },
     yAxis: { type: 'category', inverse: true, data: queues.map((q) => q.queueName) },
     series: [

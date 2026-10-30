@@ -10,6 +10,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { QUEUE_LIST_ROW_HEIGHT_PX, QUEUE_LIST_VISIBLE_HEIGHT_PX } from './queue-load.derive';
 import type { QueueLoad, QueueLoadOverview } from './queue-load.types';
 import { QueueLoadWidgetComponent } from './queue-load.widget';
 
@@ -135,6 +136,19 @@ describe('QueueLoadWidgetComponent', () => {
 
     expect(gauge.series[0].data[0].value).toBe(85);
     expect(bars.yAxis.data).toEqual(['queue-a', 'queue-b']);
+  });
+
+  it('scrolls the queue list inside a three-row window and keeps one fixed-height row per queue', async () => {
+    const { fixture } = setup();
+    await render(fixture);
+
+    const element = fixture.nativeElement as HTMLElement;
+    const list = element.querySelector<HTMLElement>('[data-testid="queue-list"]')!;
+    const bars = element.querySelector<HTMLElement>('[data-testid="queue-bars"]')!;
+
+    expect(list.style.maxHeight).toBe(`${QUEUE_LIST_VISIBLE_HEIGHT_PX}px`);
+    expect(list.classList.contains('overflow-y-auto')).toBe(true);
+    expect(bars.style.height).toBe(`${overview.queues.length * QUEUE_LIST_ROW_HEIGHT_PX}px`);
   });
 
   it('shows the worst queue percentage as text inside the gauge', async () => {

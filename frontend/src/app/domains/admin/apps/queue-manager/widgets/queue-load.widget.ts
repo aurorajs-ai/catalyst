@@ -24,7 +24,12 @@ import { GaugeChart } from 'echarts/charts';
 import type { EChartsCoreOption } from 'echarts/core';
 import { use } from 'echarts/core';
 import { interval, type Subscription } from 'rxjs';
-import { formatPercent, formatTimeToDrain } from './queue-load.derive';
+import {
+  formatPercent,
+  formatTimeToDrain,
+  QUEUE_LIST_VISIBLE_HEIGHT_PX,
+  queueListHeightPx,
+} from './queue-load.derive';
 import { getQueueLoadQuery } from './queue-load.graphql';
 import { buildQueueLoadBarsOptions, buildQueueLoadGaugeOptions } from './queue-load.options';
 import {
@@ -108,10 +113,18 @@ type QueueLoadWidgetState =
                   </dl>
                 </div>
               }
-              <aurora-chart
-                class="block h-72 w-full"
-                [options]="barsOptions(data, t)"
-              />
+              <div
+                data-testid="queue-list"
+                class="overflow-y-auto"
+                [style.max-height.px]="listVisibleHeight"
+              >
+                <aurora-chart
+                  data-testid="queue-bars"
+                  class="block w-full"
+                  [style.height.px]="listHeight(data)"
+                  [options]="barsOptions(data, t)"
+                />
+              </div>
             </div>
           }
         }
@@ -158,6 +171,12 @@ export class QueueLoadWidgetComponent implements OnInit, RefreshableWidget {
 
   protected stateKey(state: QueueLoadState): string {
     return QUEUE_LOAD_STATE_LABEL_KEY[state];
+  }
+
+  protected readonly listVisibleHeight = QUEUE_LIST_VISIBLE_HEIGHT_PX;
+
+  protected listHeight(overview: QueueLoadOverview): number {
+    return queueListHeightPx(overview.queues.length);
   }
 
   protected gaugePercent(occupancy: number | null): string {
