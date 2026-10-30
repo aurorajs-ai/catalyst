@@ -130,12 +130,13 @@ export class QueueLoadHistoryWidgetComponent implements OnInit, RefreshableWidge
   }
 
   private load(): void {
+    const range = this.range();
     this.request?.unsubscribe();
     this._state.set({ kind: 'loading' });
     this.request = runInInjectionContext(this.injector, () =>
       this.apollo.query<{ history: QueueLoadHistorySeries[] }>({
         query: getQueueLoadHistoryQuery,
-        variables: { range: this.range() },
+        variables: { range },
         fetchPolicy: 'network-only',
       }),
     )
@@ -144,7 +145,7 @@ export class QueueLoadHistoryWidgetComponent implements OnInit, RefreshableWidge
         next: ({ data }) => {
           this._state.set(
             data
-              ? { kind: 'data', options: buildQueueLoadHistoryOptions(data.history) }
+              ? { kind: 'data', options: buildQueueLoadHistoryOptions(data.history, range) }
               : { kind: 'error' },
           );
         },

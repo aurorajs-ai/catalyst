@@ -24,7 +24,7 @@ import { GaugeChart } from 'echarts/charts';
 import type { EChartsCoreOption } from 'echarts/core';
 import { use } from 'echarts/core';
 import { interval, type Subscription } from 'rxjs';
-import { formatTimeToDrain } from './queue-load.derive';
+import { formatPercent, formatTimeToDrain } from './queue-load.derive';
 import { getQueueLoadQuery } from './queue-load.graphql';
 import { buildQueueLoadBarsOptions, buildQueueLoadGaugeOptions } from './queue-load.options';
 import {
@@ -69,10 +69,18 @@ type QueueLoadWidgetState =
             <div class="flex flex-col gap-3">
               @if (data.worst; as worst) {
                 <div class="flex items-center gap-4">
-                  <aurora-chart
-                    class="block size-44 shrink-0"
-                    [options]="gaugeOptions(data)"
-                  />
+                  <div class="relative size-44 shrink-0">
+                    <aurora-chart
+                      class="block size-full"
+                      [options]="gaugeOptions(data)"
+                    />
+                    <span
+                      data-testid="gauge-percent"
+                      class="text-foreground absolute inset-0 flex items-center justify-center text-3xl font-semibold"
+                    >
+                      {{ gaugePercent(worst.occupancy) }}
+                    </span>
+                  </div>
                   <dl class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-sm">
                     <dt class="text-muted-foreground">{{ t('queue-manager.load.worst.Queue') }}</dt>
                     <dd class="font-medium">{{ worst.queueName }}</dd>
@@ -150,6 +158,10 @@ export class QueueLoadWidgetComponent implements OnInit, RefreshableWidget {
 
   protected stateKey(state: QueueLoadState): string {
     return QUEUE_LOAD_STATE_LABEL_KEY[state];
+  }
+
+  protected gaugePercent(occupancy: number | null): string {
+    return formatPercent(occupancy);
   }
 
   protected timeToDrain(timeToDrainMs: number | null): string {
