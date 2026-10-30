@@ -1,0 +1,16 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/administrative-area-level-1.aurora.yaml
+ */
+import {
+  createMutation,
+  findByIdQuery,
+  updateByIdMutation,
+} from './administrative-area-level-1.graphql';
+
+export const ADMINISTRATIVE_AREA_LEVEL_1_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+  mutationCreateObject: createMutation,
+  mutationUpdateObject: updateByIdMutation,
+} as const;

@@ -1,0 +1,19 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/lang.aurora.yaml
+ */
+import { CommonCreateLangInput } from '@api/graphql.js';
+import { CommonDrizzleLangRepository } from '@app/common/lang/infrastructure/drizzle/common-drizzle-lang.repository.js';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class CommonCreateLangService {
+  constructor(private readonly repository: CommonDrizzleLangRepository) {}
+
+  async main(payload: CommonCreateLangInput, handlerMeta?: HandlerMeta): Promise<void> {
+    await this.repository.create(payload, {
+      createOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

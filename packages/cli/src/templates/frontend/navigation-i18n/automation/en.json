@@ -1,0 +1,19 @@
+{
+  "Automation": "Automation",
+  "RulesEngine": "Rules engine",
+  "RulesEngineActionTypes": "Rules engine action types",
+  "RulesEngineActionTypesMenu": "Action types",
+  "RulesEngineDefinitions": "Rules",
+  "RulesEngineEntities": "Rules engine entities",
+  "RulesEngineEntitiesMenu": "Entities",
+  "RulesEngineFields": "Rules engine fields",
+  "RulesEngineFieldsMenu": "Fields",
+  "RulesEngineOperators": "Rules engine operators",
+  "RulesEngineOperatorsMenu": "Operators",
+  "StateMachine": "State machine",
+  "StateMachineCategories": "StateMachineCategories",
+  "StateMachineHistories": "StateMachineHistories",
+  "StateMachineMachines": "StateMachineMachines",
+  "StateMachineStates": "StateMachineStates",
+  "StateMachineTransitions": "StateMachineTransitions"
+}

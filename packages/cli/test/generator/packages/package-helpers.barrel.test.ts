@@ -10,7 +10,10 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import { join } from 'node:path';
 
-import { ensureBridgesProvidersExports } from '../../../src/generator/packages/package-helpers.js';
+import {
+  ensureBarrelExports,
+  ensureBridgesProvidersExports,
+} from '../../../src/generator/packages/package-helpers.js';
 
 const IDENTITY_FILES = [
   'account-loader.bridge',
@@ -27,6 +30,10 @@ const TOOLS_FILES = [
 
 function createTmpDir(): string {
   return fs.mkdtempSync(join(os.tmpdir(), 'cli-barrel-test-'));
+}
+
+function bullmqBarrel(dir: string): string {
+  return join(dir, 'src', '@config', 'bullmq', 'index.ts');
 }
 
 function barrelPath(dir: string): string {
@@ -110,4 +117,56 @@ describe('package-helpers — ensureBridgesProvidersExports', () => {
       "export * from './account-loader.bridge.js';",
     ]);
   });
+
+  describe('ensureBarrelExports', () => {
+  const BULLMQ_MODULES = ['sap-queue.constants', 'sap-queue.module'];
+
+  it('creates the barrel, directory included, when it is absent', () => {
+    const dir = createTmpDir();
+
+    ensureBarrelExports(bullmqBarrel(dir), BULLMQ_MODULES);
+
+    expect(fs.readFileSync(bullmqBarrel(dir), 'utf8')).to.equal(
+      "export * from './sap-queue.constants.js';\nexport * from './sap-queue.module.js';\n",
+    );
+  });
+
+  it('appends only the missing lines and keeps an `export {};` stub', () => {
+    const dir = createTmpDir();
+    fs.mkdirSync(join(dir, 'src', '@config', 'bullmq'), { recursive: true });
+    fs.writeFileSync(
+      bullmqBarrel(dir),
+      "export {};\nexport * from './sap-queue.constants.js';\n",
+      'utf8',
+    );
+
+    ensureBarrelExports(bullmqBarrel(dir), BULLMQ_MODULES);
+
+    expect(fs.readFileSync(bullmqBarrel(dir), 'utf8')).to.equal(
+      "export {};\nexport * from './sap-queue.constants.js';\nexport * from './sap-queue.module.js';\n",
+    );
+  });
+
+  it('is idempotent: a second run leaves the file byte-identical', () => {
+    const dir = createTmpDir();
+
+    ensureBarrelExports(bullmqBarrel(dir), BULLMQ_MODULES);
+    const firstRun = fs.readFileSync(bullmqBarrel(dir), 'utf8');
+    ensureBarrelExports(bullmqBarrel(dir), BULLMQ_MODULES);
+
+    expect(fs.readFileSync(bullmqBarrel(dir), 'utf8')).to.equal(firstRun);
+  });
+
+  it('is what ensureBridgesProvidersExports delegates to: both yield the same barrel text', () => {
+    const viaProviders = createTmpDir();
+    const viaBarrel = createTmpDir();
+
+    ensureBridgesProvidersExports(viaProviders, IDENTITY_FILES);
+    ensureBarrelExports(barrelPath(viaBarrel), IDENTITY_FILES);
+
+    expect(fs.readFileSync(barrelPath(viaProviders), 'utf8')).to.equal(
+      fs.readFileSync(barrelPath(viaBarrel), 'utf8'),
+    );
+  });
+});
 });

@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fiscal/position.aurora.yaml
+ */
+import { FiscalPosition } from '@api/graphql.js';
+import { FiscalFindPositionByIdHandler } from '@app/fiscal/position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('fiscal.position.get')
+export class FiscalFindPositionByIdResolver {
+  constructor(private readonly handler: FiscalFindPositionByIdHandler) {}
+
+  @Query('fiscalFindPositionById')
+  async main(
+    @Args('id') id: string,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<FiscalPosition> {
+    return await this.handler.main(id, constraint, {
+      timezone,
+    });
+  }
+}

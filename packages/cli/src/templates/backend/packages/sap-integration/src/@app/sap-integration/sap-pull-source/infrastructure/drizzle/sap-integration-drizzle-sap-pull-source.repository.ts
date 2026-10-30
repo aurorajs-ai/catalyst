@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-pull-source.aurora.yaml
+ */
+import {
+  SapIntegrationCreateSapPullSourceInput,
+  SapIntegrationSapPullSource,
+  SapIntegrationUpdateSapPullSourceByIdInput,
+  SapIntegrationUpdateSapPullSourcesInput,
+} from '@api/graphql.js';
+import { sapIntegrationSapPullSourceTable } from '@app/sap-integration/sap-pull-source/infrastructure/drizzle/sap-integration-drizzle-sap-pull-source.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class SapIntegrationDrizzleSapPullSourceRepository extends DrizzleCatalystRepository<
+  typeof sapIntegrationSapPullSourceTable.$inferSelect,
+  SapIntegrationSapPullSource,
+  SapIntegrationCreateSapPullSourceInput,
+  SapIntegrationUpdateSapPullSourceByIdInput,
+  SapIntegrationUpdateSapPullSourcesInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = sapIntegrationSapPullSourceTable;
+    this.queryKey = 'sapIntegrationSapPullSource';
+    this.aggregateName = 'SapIntegrationSapPullSource';
+  }
+}

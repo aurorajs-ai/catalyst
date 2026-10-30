@@ -1,0 +1,89 @@
+# @aurora-catalyst-generated
+# @source cliter/fiscal/tax-group.aurora.yaml
+
+type FiscalTaxGroup {
+  """
+  Unique identifier for the tax group. UUID v4 format, generated automatically on creation. Used as primary key for referencing this group from the taxes of the catalog.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier for the tax group. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting.
+  """
+  rowId: GraphQLInt!
+  """
+  Unique tax group code used for identification and system integrations. Should be uppercase and alphanumeric (e.g., "IVA", "IVA_RE", "IGIC", "IPSI", "IRPF", "OTHER"). Required and unique across all tax groups because integrations reference the group by this stable key instead of by its display name.
+  """
+  code: GraphQLString!
+  """
+  Human-readable name of the tax group displayed in user interfaces, such as the section titles of the tax selector of an invoice line (e.g., "VAT", "Equivalence surcharge", "Withholdings", "Other"). Required so users can tell the groups apart.
+  """
+  name: GraphQLString!
+  """
+  Indicates whether the tax group is currently available for use. When false, the group should not be offered for new taxes, while taxes that already reference it stay valid. Prefer deactivating over deleting so existing taxes keep their group. Required field, defaults to true.
+  """
+  isActive: GraphQLBoolean!
+  """
+  Timestamp when the tax group was created. Set automatically on record creation. Part of the audit trail of the catalog.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this tax group. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Deletion timestamp required by the module contract of the framework. NULL indicates the tax group has not been deleted. Kept for schema consistency with the rest of the bounded context.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input FiscalCreateTaxGroupInput {
+  id: ID!
+  code: GraphQLString!
+  name: GraphQLString!
+  isActive: GraphQLBoolean!
+}
+
+input FiscalUpdateTaxGroupByIdInput {
+  id: ID!
+  code: GraphQLString
+  name: GraphQLString
+  isActive: GraphQLBoolean
+}
+
+input FiscalUpdateTaxGroupsInput {
+  id: ID
+  code: GraphQLString
+  name: GraphQLString
+  isActive: GraphQLBoolean
+}
+type Query {
+  fiscalFindTaxGroup(query: QueryStatementInput, constraint: QueryStatementInput): FiscalTaxGroup
+
+  fiscalFindTaxGroupById(id: ID, constraint: QueryStatementInput): FiscalTaxGroup
+
+  fiscalGetTaxGroups(query: QueryStatementInput, constraint: QueryStatementInput): [FiscalTaxGroup]!
+
+  fiscalPaginateTaxGroups(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  fiscalCreateTaxGroup(payload: FiscalCreateTaxGroupInput!): FiscalTaxGroup
+
+  fiscalUpdateTaxGroupById(
+    payload: FiscalUpdateTaxGroupByIdInput!
+    constraint: QueryStatementInput
+  ): FiscalTaxGroup
+
+  fiscalUpdateTaxGroups(
+    payload: FiscalUpdateTaxGroupsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FiscalTaxGroup]!
+
+  fiscalDeleteTaxGroupById(id: ID!, constraint: QueryStatementInput): FiscalTaxGroup
+
+  fiscalDeleteTaxGroups(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FiscalTaxGroup]!
+}

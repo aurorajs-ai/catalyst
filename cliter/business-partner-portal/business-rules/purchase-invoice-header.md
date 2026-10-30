@@ -902,7 +902,7 @@ Las reglas BR-BPP-PURCHASE-INVOICE-HEADER-010, -011 y -012 se ejecutan todas, si
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:188` — casar cada fila: un candidato casa, ninguno `TAX_UNMATCHED` según el flag, varios `TAX_AMBIGUOUS`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.ts:70` — el paso: solo en `EXTRACTED`, lectura de filas y catálogo por el país de la sociedad, escritura de `taxId` y trazas en una transacción, movimiento a `IN_REVIEW`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:32` — el paso corre tras la comprobación de duplicados
-- `backend/src/@bridges/fiscal/tax/adapters/fiscal-purchase-tax-reader.adapter.ts:28` — lectura del catálogo por el puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`
+- `backend/src/@bridges/business-partner-portal/purchase-tax/adapters/fiscal-purchase-tax-reader.adapter.ts:29` — lectura del catálogo por el puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`
 - `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipos de evento `TAX_UNMATCHED` y `TAX_AMBIGUOUS` y su `detail`
 
 ### Tests
@@ -1679,7 +1679,7 @@ Las reglas BR-BPP-PURCHASE-INVOICE-HEADER-019, -011 y -020 se ejecutan todas, si
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.ts:69` — el paso: solo en `EXTRACTED`, lectura de filas y catálogo por el país de la sociedad, escritura de `taxId` y trazas en una transacción, movimiento a `IN_REVIEW`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:53` — el paso corre tras la comprobación de duplicados
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:369` — la previsualización ejecuta las mismas reglas sobre las filas derivadas
-- `backend/src/@bridges/fiscal/tax/adapters/fiscal-purchase-tax-reader.adapter.ts:28` — lectura del catálogo por el puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`
+- `backend/src/@bridges/business-partner-portal/purchase-tax/adapters/fiscal-purchase-tax-reader.adapter.ts:29` — lectura del catálogo por el puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`
 - `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipos de evento `TAX_UNMATCHED` y `TAX_AMBIGUOUS` y su `detail`
 
 ### Tests
