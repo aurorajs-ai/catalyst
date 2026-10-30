@@ -27,6 +27,14 @@ export const manualIndexQuery: TypedDocumentNode<
       id
       title
       route
+      tour {
+        id
+        steps {
+          target
+          title
+          text
+        }
+      }
     }
   }
 `;

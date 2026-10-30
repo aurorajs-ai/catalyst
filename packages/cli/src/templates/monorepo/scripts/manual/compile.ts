@@ -20,6 +20,7 @@ import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { Node, Project, ts, type Expression, type ObjectLiteralExpression } from 'ts-morph';
 import { unified } from 'unified';
+import { parse as parseYaml } from 'yaml';
 
 export interface ManualCompileRoots {
   /** Directory holding `<bc>/manual/<lang>/*.md`. */
@@ -42,12 +43,27 @@ export interface ManualSection {
   text: string;
 }
 
+export interface ManualTourStep {
+  /** Full value of a `data-tour` attribute on the screen. */
+  target: string;
+  title: string;
+  text: string;
+}
+
+export interface ManualTour {
+  /** The id of the chapter that documents the screen. */
+  id: string;
+  steps: ManualTourStep[];
+}
+
 export interface ManualIndexEntry {
   id: string;
   title: string;
   route: string | null;
   permission: string | null;
   sectionIds: string[];
+  /** Guided tour of the screen; null when the chapter has no tour file. */
+  tour: ManualTour | null;
 }
 
 export interface CompiledLanguage {
@@ -208,6 +224,7 @@ interface ChapterSource {
   /** Null for general chapters, which have no recorded videos. */
   boundedContext: string | null;
   lang: string;
+  tour?: ManualTour;
 }
 
 interface VideoLocations {
@@ -290,6 +307,7 @@ const compileChapter = async (
       route: source.route,
       permission,
       sectionIds: sections.map((section) => section.id),
+      tour: source.tour ?? null,
     },
     videoSlugs,
   };
@@ -299,6 +317,47 @@ const listDirectories = (directory: string): string[] =>
   existsSync(directory)
     ? readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
     : [];
+
+const TOUR_STEP_FIELDS = ['target', 'title', 'text'] as const;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Reads and validates one tour file; every failure names the file (and the step, when it is one). */
+const readTour = (file: string, chapterId: string, displayName: string): ManualTour => {
+  const fail = (detail: string): never => {
+    throw new Error(`Tour file ${displayName}: ${detail}`);
+  };
+
+  let document: unknown;
+  try {
+    document = parseYaml(readFileSync(file, 'utf8'));
+  } catch (error) {
+    return fail(`invalid YAML (${error instanceof Error ? error.message.split('\n')[0] : String(error)})`);
+  }
+  if (!isRecord(document)) return fail('expected a mapping with a "steps" list');
+
+  const unknownKeys = Object.keys(document).filter((key) => key !== 'steps');
+  if (unknownKeys.length > 0) return fail(`unknown top-level key "${unknownKeys[0]}"; only "steps" is allowed`);
+  const rawSteps = document.steps;
+  if (!Array.isArray(rawSteps) || rawSteps.length === 0) return fail('"steps" must be a non-empty list');
+
+  const steps = rawSteps.map((raw: unknown, position): ManualTourStep => {
+    const label = `step ${position + 1}`;
+    if (!isRecord(raw)) return fail(`${label} must be a mapping with target, title and text`);
+    const unknownField = Object.keys(raw).find((key) => !(TOUR_STEP_FIELDS as readonly string[]).includes(key));
+    if (unknownField) return fail(`${label} has unknown field "${unknownField}"`);
+    for (const field of TOUR_STEP_FIELDS) {
+      const value = raw[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        return fail(`${label} needs a non-empty string "${field}"`);
+      }
+    }
+    return { target: String(raw.target).trim(), title: String(raw.title).trim(), text: String(raw.text).trim() };
+  });
+
+  return { id: chapterId, steps };
+};
 
 const listMarkdown = (directory: string): string[] =>
   existsSync(directory)
@@ -327,7 +386,20 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
     const manualDir = join(roots.boundedContextsDir, bc, 'manual');
     for (const lang of listDirectories(manualDir)) {
       const langDir = join(manualDir, lang);
-      for (const name of listMarkdown(langDir)) {
+      const chapterNames = listMarkdown(langDir);
+      const toursDir = join(langDir, 'tours');
+      const tours = new Map<string, ManualTour>();
+      if (existsSync(toursDir)) {
+        for (const name of readdirSync(toursDir).filter((entry) => entry.endsWith('.yaml')).sort()) {
+          const baseName = basename(name, '.yaml');
+          const file = join(toursDir, name);
+          if (!chapterNames.includes(`${baseName}.md`)) {
+            throw new Error(`Tour file ${displayPath(file)} has no chapter ${bc}/manual/${lang}/${baseName}.md`);
+          }
+          tours.set(baseName, readTour(file, `${bc}.${baseName}`, displayPath(file)));
+        }
+      }
+      for (const name of chapterNames) {
         const file = join(langDir, name);
         const { data } = matter(readFileSync(file, 'utf8'));
         const route = typeof data.route === 'string' ? data.route.trim() : '';
@@ -337,7 +409,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
         }
         const baseName = basename(name, '.md');
         const list = boundedContextSources.get(lang) ?? [];
-        list.push({ id: `${bc}.${baseName}`, file, route, baseName, boundedContext: bc, lang });
+        list.push({ id: `${bc}.${baseName}`, file, route, baseName, boundedContext: bc, lang, tour: tours.get(baseName) });
         boundedContextSources.set(lang, list);
       }
     }

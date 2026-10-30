@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, type Signal } from '@angular/core';
 import { avatarInitials } from '@aurora/lib';
 import { CurrentAccountService, TokenStore } from '@aurora/modules/authentication';
 import { LangService } from '@aurora/modules/lang';
@@ -8,7 +8,11 @@ import { type IamAccount } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { catchError, of, Subject, switchMap } from 'rxjs';
 import { ACCOUNT_PROFILE_DESCRIPTION_ID } from '../data-access/account-profile.derive';
-import { meAccountQuery } from '../data-access/account.graphql';
+import {
+  addMeMetaItemsMutation,
+  meAccountQuery,
+  removeMeMetaItemsMutation,
+} from '../data-access/account.graphql';
 
 /**
  * IAM adapter for the `CurrentAccountService` port: loads the authenticated account via the IAM
@@ -129,6 +133,34 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
     return this.permissionsSig().includes(permission);
   }
 
+  metaList(key: string): Signal<readonly unknown[]> {
+    return computed(() => extractMetaList(this.account()?.user?.meta, key));
+  }
+
+  addMetaItems(key: string, items: unknown): void {
+    // No catchError: a refused write must reach the global GraphQL error handling, like the other
+    // mutations of the account. The list is replaced only by the server's answer.
+    this.apollo
+      .mutate({ mutation: addMeMetaItemsMutation, variables: { payload: { key, items } } })
+      .subscribe((result) => this.applyMetaList(key, result.data?.iamAddMeMetaItems));
+  }
+
+  removeMetaItems(key: string, items: unknown): void {
+    this.apollo
+      .mutate({ mutation: removeMeMetaItemsMutation, variables: { payload: { key, items } } })
+      .subscribe((result) => this.applyMetaList(key, result.data?.iamRemoveMeMetaItems));
+  }
+
+  /** Sets `user.meta[key]` to the list the server stored, keeping every other `meta` key. */
+  private applyMetaList(key: string, list: unknown): void {
+    if (!Array.isArray(list)) return;
+    this.account.update((account) => {
+      if (!account?.user) return account;
+      const meta: Record<string, unknown> = isRecord(account.user.meta) ? account.user.meta : {};
+      return { ...account, user: { ...account.user, meta: { ...meta, [key]: list } } };
+    });
+  }
+
   load(): void {
     // Re-arm BEFORE issuing the query: an impersonation swap calls load() while a PREVIOUS
     // account is still loaded, and a consumer computing the landing route must see "not ready"
@@ -202,6 +234,16 @@ function firstRoleRedirection(roles: RoleUiPreferenceSource): string | null {
 function anyRoleHidesNavigation(roles: RoleUiPreferenceSource): boolean {
   if (!roles) return false;
   return roles.some((role) => role?.hasHiddenVerticalNavigation === true);
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/** `meta[key]` when it is a list, else empty (`meta` is the free-form `JSON` scalar). */
+function extractMetaList(meta: unknown, key: string): readonly unknown[] {
+  if (!isRecord(meta)) return [];
+  const list = meta[key];
+  return Array.isArray(list) ? list : [];
 }
 
 /**

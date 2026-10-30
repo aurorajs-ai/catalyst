@@ -29,6 +29,7 @@ import { IamUpdateAccountByIdService } from './application/update/iam-update-acc
 
 // 4 - import handlers
 import { IamActivateTwoFactorMeAccountHandler } from './application/activate-two-factor-me/iam-activate-two-factor-me-account.handler.js';
+import { IamAddMeMetaItemsHandler } from './application/add-me-meta-items/iam-add-me-meta-items.handler.js';
 import { IamChangePasswordMeAccountHandler } from './application/change-password-me/iam-change-password-me-account.handler.js';
 import { IamCheckUniqueEmailAccountHandler } from './application/check-unique-email/iam-check-unique-email-account.handler.js';
 import { IamCheckUniqueUsernameAccountHandler } from './application/check-unique-username/iam-check-unique-username-account.handler.js';
@@ -45,6 +46,7 @@ import { IamMeTwoFactorAccountHandler } from './application/me-two-factor/iam-me
 import { IamMeAccountHandler } from './application/me/iam-me-account.handler.js';
 import { IamPaginateAccountsHandler } from './application/paginate/iam-paginate-accounts.handler.js';
 import { IamRegenerateTwoFactorRecoveryCodesMeAccountHandler } from './application/regenerate-two-factor-recovery-codes-me/iam-regenerate-two-factor-recovery-codes-me-account.handler.js';
+import { IamRemoveMeMetaItemsHandler } from './application/remove-me-meta-items/iam-remove-me-meta-items.handler.js';
 import { IamResetTwoFactorAccountHandler } from './application/reset-two-factor/iam-reset-two-factor-account.handler.js';
 import { IamUpdateMeAccountHandler } from './application/update-me/iam-update-me-account.handler.js';
 import { IamUpdateAccountByIdHandler } from './application/update/iam-update-account-by-id.handler.js';
@@ -64,6 +66,8 @@ export {
 
 /* #region AI customizations */
 // Hand-written event subscriber, registered in the BC module providers (not in the generated arrays).
+export { IamAddMeMetaItemsHandler } from './application/add-me-meta-items/iam-add-me-meta-items.handler.js';
+export { IamRemoveMeMetaItemsHandler } from './application/remove-me-meta-items/iam-remove-me-meta-items.handler.js';
 export { IamAccountUpdatedCacheInvalidatorSubscriber } from './application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
 /* #endregion AI customizations */
 
@@ -92,6 +96,8 @@ export {
 };
 
 export const IamAccountHandlers = [
+  IamAddMeMetaItemsHandler,
+  IamRemoveMeMetaItemsHandler,
   IamCreateAccountHandler,
   IamPaginateAccountsHandler,
   IamCountAccountHandler,

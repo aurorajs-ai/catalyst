@@ -33,7 +33,10 @@ import { KeyValueFormComponent } from './key-value-form.component';
     <ng-container *transloco="let t; scope: 'tools'">
       <div class="space-y-3 px-6 pt-2 pb-6">
         <!-- Header -->
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="tools.key-value.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideBraces"
@@ -48,6 +51,7 @@ import { KeyValueFormComponent } from './key-value-form.component';
                 [attr.aria-label]="t('Help')"
                 [hlmTooltip]="t('Help')"
                 hlmBtn
+                data-tour="tools.key-value.help"
                 variant="ghost"
                 size="icon-sm"
                 position="bottom"
@@ -74,6 +78,7 @@ import { KeyValueFormComponent } from './key-value-form.component';
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
+            data-tour="tools.key-value.save"
             hlmBtn
             size="sm"
             form="key-value-form"

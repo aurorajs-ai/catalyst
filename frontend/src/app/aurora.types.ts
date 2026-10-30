@@ -4441,6 +4441,11 @@ export type IamCreateUserInput = {
   surname?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type IamMeMetaItemsInput = {
+  items: Scalars['JSON']['input'];
+  key: Scalars['GraphQLString']['input'];
+};
+
 export type IamPermission = {
   __typename?: 'IamPermission';
   /** Bounded context object relationship to permission */
@@ -4897,6 +4902,8 @@ export type ManualIndexChapter = {
   /** Route of the screen the chapter documents; null for a general chapter. */
   route?: Maybe<Scalars['String']['output']>;
   title: Scalars['String']['output'];
+  /** Guided tour of the screen; null when the chapter has none. */
+  tour?: Maybe<ManualTour>;
 };
 
 export type ManualSearchResult = {
@@ -4917,6 +4924,21 @@ export type ManualSection = {
   /** HTML sanitized at build time by the manual compiler. */
   html: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  title: Scalars['String']['output'];
+};
+
+export type ManualTour = {
+  __typename?: 'ManualTour';
+  /** Id of the chapter that documents the screen. */
+  id: Scalars['String']['output'];
+  steps: Array<ManualTourStep>;
+};
+
+export type ManualTourStep = {
+  __typename?: 'ManualTourStep';
+  /** Full value of a `data-tour` attribute on the screen. */
+  target: Scalars['String']['output'];
+  text: Scalars['String']['output'];
   title: Scalars['String']['output'];
 };
 
@@ -5091,6 +5113,7 @@ export type Mutation = {
   hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
   iamActivateTwoFactorMeAccount: IamTwoFactorRecoveryCodes;
+  iamAddMeMetaItems: Scalars['JSON']['output'];
   iamChangePasswordMeAccount: Scalars['Boolean']['output'];
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
@@ -5109,6 +5132,7 @@ export type Mutation = {
   iamDisableTwoFactorMeAccount: Scalars['Boolean']['output'];
   iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment;
   iamRegenerateTwoFactorRecoveryCodesMeAccount: IamTwoFactorRecoveryCodes;
+  iamRemoveMeMetaItems: Scalars['JSON']['output'];
   iamResetTwoFactorAccount: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
@@ -6047,6 +6071,10 @@ export type MutationIamActivateTwoFactorMeAccountArgs = {
   code: Scalars['String']['input'];
 };
 
+export type MutationIamAddMeMetaItemsArgs = {
+  payload: IamMeMetaItemsInput;
+};
+
 export type MutationIamChangePasswordMeAccountArgs = {
   currentPassword: Scalars['String']['input'];
   newPassword: Scalars['String']['input'];
@@ -6122,6 +6150,10 @@ export type MutationIamDisableTwoFactorMeAccountArgs = {
 
 export type MutationIamRegenerateTwoFactorRecoveryCodesMeAccountArgs = {
   code: Scalars['String']['input'];
+};
+
+export type MutationIamRemoveMeMetaItemsArgs = {
+  payload: IamMeMetaItemsInput;
 };
 
 export type MutationIamResetTwoFactorAccountArgs = {
@@ -12237,6 +12269,11 @@ export type ManualIndexQuery = {
     id: string;
     title: string;
     route?: string | null;
+    tour?: {
+      __typename?: 'ManualTour';
+      id: string;
+      steps: Array<{ __typename?: 'ManualTourStep'; target: string; title: string; text: string }>;
+    } | null;
   }>;
 };
 
@@ -29076,6 +29113,7 @@ export type IamMeAccountQuery = {
       surname?: string | null;
       mobile?: string | null;
       langId?: string | null;
+      meta?: any | null;
     } | null;
     roles?: Array<{
       __typename?: 'IamRole';
@@ -29085,6 +29123,18 @@ export type IamMeAccountQuery = {
     } | null> | null;
   };
 };
+
+export type IamAddMeMetaItemsMutationVariables = Exact<{
+  payload: IamMeMetaItemsInput;
+}>;
+
+export type IamAddMeMetaItemsMutation = { __typename?: 'Mutation'; iamAddMeMetaItems: any };
+
+export type IamRemoveMeMetaItemsMutationVariables = Exact<{
+  payload: IamMeMetaItemsInput;
+}>;
+
+export type IamRemoveMeMetaItemsMutation = { __typename?: 'Mutation'; iamRemoveMeMetaItems: any };
 
 export type IamMeAvatarAccountQueryVariables = Exact<{ [key: string]: never }>;
 

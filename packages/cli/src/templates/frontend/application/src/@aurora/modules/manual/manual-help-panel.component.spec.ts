@@ -9,6 +9,7 @@ import { map, of, Subject, take } from 'rxjs';
 import { vi } from 'vitest';
 import { ManualHelpPanel } from './manual-help-panel.component';
 import { ManualHelpService } from './manual-help.service';
+import { TourRunnerService } from './manual-tour-runner.service';
 
 const CHAPTERS: Record<string, unknown> = {
   'iam.users': {
@@ -71,7 +72,14 @@ async function setup(loader: new () => TranslocoLoader = EmptyLoader) {
   TestBed.configureTestingModule({
     providers: [
       { provide: Apollo, useValue: { query } },
-      { provide: CurrentAccountService, useValue: { accountId: signal('account-1') } },
+      {
+        provide: CurrentAccountService,
+        useValue: {
+          accountId: signal('account-1'),
+          metaList: () => signal([]),
+          addMetaItems: vi.fn(),
+        },
+      },
       provideTransloco({
         config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
         loader,
@@ -209,5 +217,34 @@ describe('ManualHelpPanel', () => {
 
     expect(help.chapterId()).toBeNull();
     expect(overlay().querySelector('[data-testid="manual-help-panel"]')).toBeNull();
+  });
+  describe('replay the tour', () => {
+    const tour = { id: 'iam.users.list', steps: [{ target: 'x', title: 't', text: 'd' }] };
+    const replayButton = () =>
+      overlay().querySelector<HTMLButtonElement>('[data-testid="manual-replay-tour"]');
+
+    it('offers no replay when the current screen has no tour', async () => {
+      const { fixture, help } = await setup();
+
+      help.openHelp('iam.users');
+      await settle(fixture);
+
+      expect(replayButton()).toBeNull();
+    });
+
+    it('closes the panel and replays the tour of the screen when the button is pressed', async () => {
+      const { fixture, help } = await setup();
+      const runner = TestBed.inject(TourRunnerService);
+      const replay = vi.spyOn(runner, 'replayCurrent').mockReturnValue(true);
+      runner.register(tour);
+
+      help.openHelp('iam.users');
+      await settle(fixture);
+      replayButton()?.click();
+      await settle(fixture);
+
+      expect(replay).toHaveBeenCalledTimes(1);
+      expect(help.isOpen()).toBe(false);
+    });
   });
 });
