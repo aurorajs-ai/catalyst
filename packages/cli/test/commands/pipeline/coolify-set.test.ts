@@ -35,7 +35,7 @@ describe('github/coolify pipeline set', () => {
     const dockerfile = read('backend/Dockerfile');
 
     it('pins both stages to the same digest-pinned base and PM2', () => {
-      expect(dockerfile).to.match(/ARG NODE_IMAGE=node:24-bookworm-slim@sha256:[\da-f]{64}/);
+      expect(dockerfile).to.match(/ARG NODE_IMAGE=node:26-bookworm-slim@sha256:[\da-f]{64}/);
       expect(dockerfile).to.contain('npm install -g pm2@7.0.4');
     });
 

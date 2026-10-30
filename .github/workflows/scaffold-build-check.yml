@@ -41,7 +41,7 @@ on:
       - '.github/workflows/scaffold-build-check.yml'
 
 env:
-  NODE_VERSION: 24
+  NODE_VERSION: 26
 
 jobs:
   build:
