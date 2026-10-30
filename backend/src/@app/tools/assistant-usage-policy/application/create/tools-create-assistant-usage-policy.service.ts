@@ -1,0 +1,22 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/assistant-usage-policy.aurora.yaml
+ */
+import { ToolsCreateAssistantUsagePolicyInput } from '@api/graphql.js';
+import { ToolsDrizzleAssistantUsagePolicyRepository } from '@app/tools/assistant-usage-policy/infrastructure/drizzle/tools-drizzle-assistant-usage-policy.repository.js';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsCreateAssistantUsagePolicyService {
+  constructor(private readonly repository: ToolsDrizzleAssistantUsagePolicyRepository) {}
+
+  async main(
+    payload: ToolsCreateAssistantUsagePolicyInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.create(payload, {
+      createOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

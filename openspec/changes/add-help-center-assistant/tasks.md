@@ -3,23 +3,23 @@
 TDD is active for every hand-written piece of this group: write the failing test, see it fail, then
 the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 
-- [ ] 1.1 State that the standalone `Tools` package requires Identity (D11), worded like
+- [x] 1.1 State that the standalone `Tools` package requires Identity (D11), worded like
       `production-planning` / `reporting`: the front banner in `installers/front/tools.ts` (today
       «Tools frontend installed — …»), a back banner in `installers/tools.ts` (it has none today;
       precedent `installers/production-planning.ts`), and the `PACKAGES` comment in
       `packages/cli/src/generator/domain/config.ts`; adjust the installer tests (`pnpm cli:test`).
-- [ ] 1.2 Write `cliter/tools/assistant-usage-policy.aurora.yaml` and
+- [x] 1.2 Write `cliter/tools/assistant-usage-policy.aurora.yaml` and
       `cliter/tools/assistant-usage.aurora.yaml` with `catalyst-schema` (D2): policy `roleId`
       many-to-one to `iam/role`, unique, `onDelete: cascade`, `monthlyTokenLimit`; usage `accountId`
       plain id, `period`, `inputTokens`, `outputTokens`, unique `(accountId, period)`, write operations
       excluded, `additionalApis` `tools/assistant-usage/ask-assistant` (mutation) and
       `tools/assistant-usage/get-assistant-status` (query).
-- [ ] 1.3 Run `catalyst generate` for both modules (back and front), generate the Drizzle migration,
+- [x] 1.3 Run `catalyst generate` for both modules (back and front), generate the Drizzle migration,
       and reconcile every `.origin` with `catalyst-cli`.
-- [ ] 1.4 Add the «Assistant» section to the generated `tools.navigation.ts` like the custom-fields
+- [x] 1.4 Add the «Assistant» section to the generated `tools.navigation.ts` like the custom-fields
       section (url `/tools/assistant`, permission `tools.assistant.access`, the two modules nested),
       its `navigation.Assistant` keys in en/es, and move the two generated entries inside it.
-- [ ] 1.5 Add `#region tools.assistant` to `backend/src/@app/tools/tools.seed.ts`: permissions
+- [x] 1.5 Add `#region tools.assistant` to `backend/src/@app/tools/tools.seed.ts`: permissions
       `tools.assistant.access` and `tools.assistant.ask` (`roleIds: []`), key-value keys
       `tools.assistant.isEnabled`, `tools.assistant.monthlyTokenCap`, `tools.assistant.providerKey`
       (D10).

@@ -229,5 +229,27 @@
     "ConnectionError.UNEXPECTED_RESPONSE": "the provider answered unexpectedly",
     "ConnectionError.MAILER_DISABLED": "the platform mailer is disabled",
     "SenderName": "Sender name"
+  },
+  "assistant-usage-policy": {
+    "RowId": "Row ID",
+    "RoleId": "Role",
+    "MonthlyTokenLimit": "Monthly token limit",
+    "Title": "Usage policies",
+    "AssistantUsagePolicy": "Usage policy",
+    "AssistantUsagePolicyDetails": "Usage policy details",
+    "AssistantUsagePolicyDetailsDescription": "Set the monthly token limit the assistant may spend for the accounts of a role.",
+    "NoAssistantUsagePoliciesFound": "No usage policies found."
+  },
+  "assistant-usage": {
+    "RowId": "Row ID",
+    "AccountId": "Account",
+    "Period": "Period",
+    "InputTokens": "Input tokens",
+    "OutputTokens": "Output tokens",
+    "Title": "Usage",
+    "AssistantUsage": "Usage",
+    "AssistantUsageDetails": "Usage details",
+    "AssistantUsageDetailsDescription": "Tokens an account spent on the assistant in a month.",
+    "NoAssistantUsagesFound": "No usage recorded."
   }
 }

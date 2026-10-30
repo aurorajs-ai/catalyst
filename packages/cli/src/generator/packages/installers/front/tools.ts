@@ -30,5 +30,5 @@ export default async function install(
     'src/app/aurora.provider.ts',
   ]);
 
-  return 'Tools frontend installed — routed, in the sidebar, and its custom-field catalog adapter is bound.';
+  return 'Tools frontend installed — routed, in the sidebar, and its custom-field catalog adapter is bound. It requires identity: install it with `catalyst add identity` first, the assistant screens select IAM roles.';
 }

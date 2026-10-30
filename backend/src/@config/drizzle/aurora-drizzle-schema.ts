@@ -350,6 +350,12 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.iamAccount.id.through(r.productionPlanningAccountProductionOrderPosition.accountId),
     }),
   },
+  toolsAssistantUsagePolicy: {
+    role: r.one.iamRole({
+      from: r.toolsAssistantUsagePolicy.roleId,
+      to: r.iamRole.id,
+    }),
+  },
 }));
 
 export const auroraDrizzleRelations = {
@@ -542,6 +548,13 @@ export const auroraDrizzleRelations = {
     relations: {
       ...productionPlanningRelations.productionPlanningProductionOrderPosition.relations,
       ...crossBcRelations.productionPlanningProductionOrderPosition.relations,
+    },
+  },
+  toolsAssistantUsagePolicy: {
+    ...toolsRelations.toolsAssistantUsagePolicy,
+    relations: {
+      ...toolsRelations.toolsAssistantUsagePolicy.relations,
+      ...crossBcRelations.toolsAssistantUsagePolicy.relations,
     },
   },
 };

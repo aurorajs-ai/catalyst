@@ -1,0 +1,102 @@
+# @aurora-catalyst-generated
+# @source cliter/tools/assistant-usage-policy.aurora.yaml
+
+type ToolsAssistantUsagePolicy {
+  """
+  Unique identifier of the usage policy. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all usage policy records.
+  """
+  rowId: GraphQLInt!
+  """
+  Role this policy applies to. Unique: a role has at most one policy, so the limit that applies to it is never ambiguous. Real foreign key with ON DELETE CASCADE: deleting the role deletes its policy. Possible only because `iam` is always installed together with `tools`.
+  """
+  roleId: ID!
+  role: IamRole
+  """
+  Maximum number of tokens (input plus output) that one account holding the role may spend on the assistant in a calendar month (UTC). A positive integer. Accounts holding several roles with policies get the highest limit among them.
+  """
+  monthlyTokenLimit: GraphQLInt!
+  """
+  Timestamp when the policy was created. Set automatically on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification of the policy. Set automatically on every update.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy deletion timestamp required by the module contract. Not used: deleting a policy removes the row.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateAssistantUsagePolicyInput {
+  id: ID!
+  roleId: ID!
+  monthlyTokenLimit: GraphQLInt!
+}
+
+input ToolsUpdateAssistantUsagePolicyByIdInput {
+  id: ID!
+  roleId: ID
+  monthlyTokenLimit: GraphQLInt
+}
+
+input ToolsUpdateAssistantUsagePoliciesInput {
+  id: ID
+  roleId: ID
+  monthlyTokenLimit: GraphQLInt
+}
+type Query {
+  toolsFindAssistantUsagePolicy(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsAssistantUsagePolicy
+
+  toolsFindAssistantUsagePolicyById(
+    id: ID
+    constraint: QueryStatementInput
+  ): ToolsAssistantUsagePolicy
+
+  toolsGetAssistantUsagePolicies(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAssistantUsagePolicy]!
+
+  toolsPaginateAssistantUsagePolicies(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  toolsCreateAssistantUsagePolicy(
+    payload: ToolsCreateAssistantUsagePolicyInput!
+  ): ToolsAssistantUsagePolicy
+
+  toolsCreateAssistantUsagePolicies(payload: [ToolsCreateAssistantUsagePolicyInput]!): Boolean!
+
+  toolsUpdateAssistantUsagePolicyById(
+    payload: ToolsUpdateAssistantUsagePolicyByIdInput!
+    constraint: QueryStatementInput
+  ): ToolsAssistantUsagePolicy
+
+  toolsUpdateAssistantUsagePolicies(
+    payload: ToolsUpdateAssistantUsagePoliciesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAssistantUsagePolicy]!
+
+  toolsDeleteAssistantUsagePolicyById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): ToolsAssistantUsagePolicy
+
+  toolsDeleteAssistantUsagePolicies(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAssistantUsagePolicy]!
+}
