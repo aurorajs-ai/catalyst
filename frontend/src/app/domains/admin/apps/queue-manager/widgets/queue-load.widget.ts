@@ -18,6 +18,7 @@ import type { RefreshableWidget } from '@aurora';
 import { AuroraChart } from '@aurora/components/chart';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmBadge } from '@spartan-ng/helm/badge';
+import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { Apollo } from 'apollo-angular';
 import { GaugeChart } from 'echarts/charts';
@@ -50,7 +51,7 @@ type QueueLoadWidgetState =
 
 @Component({
   selector: 'au-queue-load-widget',
-  imports: [AuroraChart, HlmBadge, HlmSkeleton, TranslocoDirective],
+  imports: [AuroraChart, HlmBadge, HlmSeparatorImports, HlmSkeleton, TranslocoDirective],
   providers: [provideTranslocoScope('queue-manager')],
   host: { class: 'block h-full overflow-auto' },
   template: `
@@ -113,6 +114,7 @@ type QueueLoadWidgetState =
                   </dl>
                 </div>
               }
+              <hlm-separator />
               <div
                 data-testid="queue-list"
                 class="overflow-y-auto"
