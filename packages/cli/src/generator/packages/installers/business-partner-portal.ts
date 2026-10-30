@@ -90,6 +90,7 @@ const BULLMQ_MODULES = [
 
 const queue = (name: string): QueueRegistration => ({
   completedRetention: `BUSINESS_PARTNER_PORTAL_${name}_COMPLETED_RETENTION`,
+  concurrency: `BUSINESS_PARTNER_PORTAL_${name}_CONCURRENCY`,
   failedRetention: `BUSINESS_PARTNER_PORTAL_${name}_FAILED_RETENTION`,
   name: `BUSINESS_PARTNER_PORTAL_${name}_QUEUE`,
 });

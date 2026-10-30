@@ -67,6 +67,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
 const EMPTY_REGISTRY = `import { Provider } from '@nestjs/common';
 import type { QueueRetentionPolicy } from './domain/ports/index.js';
 import {
+  QUEUE_CONCURRENCY_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
@@ -82,6 +83,10 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
   {
     provide: QUEUE_RETENTION_TOKEN,
     useValue: {} satisfies Record<string, QueueRetentionPolicy>,
+  },
+  {
+    provide: QUEUE_CONCURRENCY_TOKEN,
+    useValue: {} satisfies Record<string, number>,
   },
 ];
 `;
@@ -312,7 +317,7 @@ describe('backend installer — business-partner-portal', () => {
     ]);
   });
 
-  it('registers the seven queues with their retention, next to the two SAP ones', async () => {
+  it('registers the seven queues with their retention and concurrency, next to the two SAP ones', async () => {
     await installSapIntegration(buildContext());
     await installBusinessPartnerPortal(buildContext());
 
@@ -328,6 +333,7 @@ describe('backend installer — business-partner-portal', () => {
       expect(squashed, queue).to.include(
         `[${queue}_QUEUE]: { completed: ${queue}_COMPLETED_RETENTION, failed: ${queue}_FAILED_RETENTION }`,
       );
+      expect(squashed, queue).to.include(`[${queue}_QUEUE]: ${queue}_CONCURRENCY`);
     }
 
     expect(squashed).to.include('[SAP_SYNC_QUEUE]: { completed: SAP_SYNC_COMPLETED_RETENTION');

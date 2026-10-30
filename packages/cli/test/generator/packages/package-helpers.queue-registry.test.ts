@@ -1,7 +1,8 @@
 /**
  * `registerQueuesInQueueRegistry`: a package that owns BullMQ queues adds them to the
  * inspectable-queue registry the `queue-manager` package ships (`@app/queue-manager/
- * queue-registry.providers.ts`). Additive and idempotent: another package's entries stay.
+ * queue-registry.providers.ts`): names, retention and worker concurrency. Additive and idempotent:
+ * another package's entries stay.
  */
 
 import { expect } from 'chai';
@@ -22,6 +23,7 @@ const EMPTY_REGISTRY = `/**
 import { Provider } from '@nestjs/common';
 import type { QueueRetentionPolicy } from './domain/ports/index.js';
 import {
+  QUEUE_CONCURRENCY_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
@@ -38,6 +40,10 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
     provide: QUEUE_RETENTION_TOKEN,
     useValue: {} satisfies Record<string, QueueRetentionPolicy>,
   },
+  {
+    provide: QUEUE_CONCURRENCY_TOKEN,
+    useValue: {} satisfies Record<string, number>,
+  },
 ];
 `;
 
@@ -45,11 +51,13 @@ const SAP_CONSTANTS_PATH = '@config/bullmq/sap-queue.constants.js';
 const SAP_QUEUES = [
   {
     completedRetention: 'SAP_SYNC_COMPLETED_RETENTION',
+    concurrency: 'SAP_SYNC_CONCURRENCY',
     failedRetention: 'SAP_SYNC_FAILED_RETENTION',
     name: 'SAP_SYNC_QUEUE',
   },
   {
     completedRetention: 'SAP_PULL_COMPLETED_RETENTION',
+    concurrency: 'SAP_PULL_CONCURRENCY',
     failedRetention: 'SAP_PULL_FAILED_RETENTION',
     name: 'SAP_PULL_QUEUE',
   },
@@ -59,6 +67,7 @@ const PORTAL_CONSTANTS_PATH = '@config/bullmq/business-partner-portal-queue.cons
 const PORTAL_QUEUES = [
   {
     completedRetention: 'BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION',
+    concurrency: 'BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY',
     failedRetention: 'BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION',
     name: 'BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE',
   },
@@ -107,7 +116,7 @@ describe('package-helpers — registerQueuesInQueueRegistry', () => {
     fs.rmSync(join(backendDir, '..'), { force: true, recursive: true });
   });
 
-  it('on the empty registry: imports the constants, lists the names and adds the retention entries', () => {
+  it('on the empty registry: imports the constants, lists the names, adds the retention and concurrency entries', () => {
     registerQueuesInQueueRegistry(buildContext(), {
       constantsImportPath: SAP_CONSTANTS_PATH,
       queues: SAP_QUEUES,
@@ -115,7 +124,7 @@ describe('package-helpers — registerQueuesInQueueRegistry', () => {
 
     const text = squash(read());
     expect(text).to.contain(
-      "import { SAP_PULL_COMPLETED_RETENTION, SAP_PULL_FAILED_RETENTION, SAP_PULL_QUEUE, SAP_SYNC_COMPLETED_RETENTION, SAP_SYNC_FAILED_RETENTION, SAP_SYNC_QUEUE } from '@config/bullmq/sap-queue.constants.js';",
+      "import { SAP_PULL_COMPLETED_RETENTION, SAP_PULL_CONCURRENCY, SAP_PULL_FAILED_RETENTION, SAP_PULL_QUEUE, SAP_SYNC_COMPLETED_RETENTION, SAP_SYNC_CONCURRENCY, SAP_SYNC_FAILED_RETENTION, SAP_SYNC_QUEUE } from '@config/bullmq/sap-queue.constants.js';",
     );
     expect(text).to.contain('useValue: [SAP_SYNC_QUEUE, SAP_PULL_QUEUE] as string[]');
     expect(text).to.contain(
@@ -123,6 +132,9 @@ describe('package-helpers — registerQueuesInQueueRegistry', () => {
     );
     expect(text).to.contain(
       '[SAP_PULL_QUEUE]: { completed: SAP_PULL_COMPLETED_RETENTION, failed: SAP_PULL_FAILED_RETENTION }',
+    );
+    expect(text).to.contain(
+      'useValue: { [SAP_SYNC_QUEUE]: SAP_SYNC_CONCURRENCY, [SAP_PULL_QUEUE]: SAP_PULL_CONCURRENCY } satisfies Record<string, number>',
     );
     expect(text).to.contain('satisfies Record<string, QueueRetentionPolicy>');
     expect(text).to.not.contain('useValue: {} satisfies');
@@ -146,6 +158,9 @@ describe('package-helpers — registerQueuesInQueueRegistry', () => {
     expect(text).to.contain('[SAP_SYNC_QUEUE]: {');
     expect(text).to.contain(
       '[BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE]: { completed: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION, failed: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION }',
+    );
+    expect(text).to.contain(
+      '[SAP_PULL_QUEUE]: SAP_PULL_CONCURRENCY, [BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE]: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY }',
     );
     expect(text).to.contain("from '@config/bullmq/sap-queue.constants.js'");
     expect(text).to.contain("from '@config/bullmq/business-partner-portal-queue.constants.js'");
