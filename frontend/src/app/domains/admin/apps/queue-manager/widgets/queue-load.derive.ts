@@ -1,4 +1,4 @@
-import { QUEUE_LOAD_STATE, type QueueLoad } from './queue-load.types';
+import { QUEUE_LOAD_STATE, type QueueLoad, type QueueLoadState } from './queue-load.types';
 
 /** Display formatting only: the load arithmetic lives in the backend. */
 
@@ -28,6 +28,18 @@ export function formatTimeToDrain(timeToDrainMs: number | null): string {
   const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
   const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
   return `${hours} h ${minutes} min`;
+}
+
+/** A queue without workers drains nothing, so it shares the saturated colour. */
+const STATE_DOT_CLASS: Record<QueueLoadState, string> = {
+  [QUEUE_LOAD_STATE.RELAXED]: 'bg-green-500',
+  [QUEUE_LOAD_STATE.BUSY]: 'bg-amber-500',
+  [QUEUE_LOAD_STATE.SATURATED]: 'bg-red-500',
+  [QUEUE_LOAD_STATE.NO_WORKERS]: 'bg-red-500',
+};
+
+export function stateDotClass(state: QueueLoadState): string {
+  return STATE_DOT_CLASS[state];
 }
 
 /** The per-queue list shows this many rows; the rest is reached by scrolling inside it. */

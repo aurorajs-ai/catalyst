@@ -182,6 +182,20 @@ describe('QueueLoadWidgetComponent', () => {
     expect(text).toContain('queue-manager.load.state.Busy');
   });
 
+  it('shows the worst queue state as an outline tag with a dot coloured by state', async () => {
+    const { fixture } = setup();
+    await render(fixture);
+
+    const tag = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '[data-testid="state-tag"]',
+    )!;
+    const dot = tag.querySelector<HTMLElement>('[data-testid="state-dot"]')!;
+
+    expect(tag.getAttribute('variant')).toBe('outline');
+    expect(dot.classList.contains('bg-amber-500')).toBe(true);
+    expect(tag.textContent).toContain('queue-manager.load.state.Busy');
+  });
+
   it('shows an error state when the query fails', async () => {
     const { fixture } = setup(vi.fn(() => throwError(() => new Error('boom'))));
     await render(fixture);

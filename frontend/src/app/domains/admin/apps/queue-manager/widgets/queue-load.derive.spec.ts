@@ -5,6 +5,7 @@ import {
   QUEUE_LIST_VISIBLE_HEIGHT_PX,
   queueListHeightPx,
   sortQueuesByLoad,
+  stateDotClass,
   toPercent,
 } from './queue-load.derive';
 
@@ -55,6 +56,18 @@ describe('queue list sizing', () => {
 
   it('shows exactly six rows before scrolling', () => {
     expect(QUEUE_LIST_VISIBLE_HEIGHT_PX).toBe(6 * QUEUE_LIST_ROW_HEIGHT_PX);
+  });
+});
+
+describe('stateDotClass', () => {
+  it('colours the state dot green, amber or red by load state', () => {
+    expect(stateDotClass('RELAXED')).toBe('bg-green-500');
+    expect(stateDotClass('BUSY')).toBe('bg-amber-500');
+    expect(stateDotClass('SATURATED')).toBe('bg-red-500');
+  });
+
+  it('colours a queue without workers red, as the most urgent condition', () => {
+    expect(stateDotClass('NO_WORKERS')).toBe('bg-red-500');
   });
 });
 
