@@ -80,7 +80,7 @@ describe('installPackageBusinessRules', () => {
   });
 
   it('creates nothing under cliter/ for a package without rules, and still regenerates', async () => {
-    await installPackageBusinessRules(find('queue-manager'), {}, regenerate);
+    await installPackageBusinessRules(find('authorization-code'), {}, regenerate);
 
     expect(fs.existsSync(join(tempDir, 'cliter'))).to.be.false;
     expect(regenerateCalls).to.have.length(1);
