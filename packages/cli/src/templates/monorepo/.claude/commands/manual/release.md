@@ -45,6 +45,10 @@ created), and optionally `<lang>`.
    the frontend module, because the runner skips a missing target without an error. A screen that
    gained `data-tour` attributes and has no tour file gets one, as in `/manual:write`.
 
+   The same sub-agent keeps `concepts.md` (a changed state, a new term) and `actions.yaml` (a removed
+   or renamed screen or tour) in step with the change; the compile fails on an action whose route or
+   tour no longer exists.
+
 3. **Append the release log entries**
 
    For each changed bounded context and language, add one entry for `<vB>` at the top of
