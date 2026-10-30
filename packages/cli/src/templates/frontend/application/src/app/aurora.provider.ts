@@ -19,6 +19,7 @@ import {
 } from '@aurora/modules/authentication';
 import { provideApollo } from '@aurora/modules/graphql';
 import { LangService } from '@aurora/modules/lang';
+import { ManualService } from '@aurora/modules/manual';
 import { provideValidationMessages } from '@aurora/pipes';
 import { environment } from 'environments/environment';
 import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
@@ -53,6 +54,8 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   // Load the current account once the session is established (sign-in or already-valid session on
   // load) — see provideAuthenticatedInitializer. The sidebar just reads the resulting signals.
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
+  // The in-app manual index (current language) loads once authenticated and reloads on language change.
+  provideAuthenticatedInitializer(() => inject(ManualService).start()),
   // AUTH_GUARD is wired from environment.authStrategy via authGuardForStrategy:
   //   AUTH_STRATEGY.LOCAL               → authenticationLocalGuard (authorization code + PKCE)
   //   AUTH_STRATEGY.AUTHORIZATION_CODE  → authorizationCodeGuard (delegates to hub, no local form)

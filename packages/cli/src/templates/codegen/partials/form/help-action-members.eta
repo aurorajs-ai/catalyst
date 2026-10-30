@@ -1,0 +1,14 @@
+<%_
+  // ================================================================
+  // help-action-members.eta — class members behind help-action.eta.
+  //
+  // The route is the module NAVIGATION url: the same `/<bc>/<module>` the
+  // code-writer writes into `<bc>.navigation.ts`, which is what a manual
+  // chapter declares as its `route`.
+  // ================================================================
+  const helpBc = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const helpMod = it.fmt.toKebabCase(it.schema.moduleName);
+-%>
+  private readonly manual = inject(ManualService);
+  protected readonly manualHelp = inject(ManualHelpService);
+  protected readonly helpChapterId = computed(() => this.manual.chapterForRoute('/<%= helpBc %>/<%= helpMod %>'));

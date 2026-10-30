@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-30T07:11:27.832Z`
-- Reglas totales: **295**
-  - Activas: 208
+- Generado: `2026-10-30T18:22:50.858Z`
+- Reglas totales: **297**
+  - Activas: 210
   - Derogadas: 87
   - Propuestas: 0
-- Archivos: 37
+- Archivos: 38
 
 ## Catálogo
 
@@ -272,6 +272,8 @@
 | `BR-PROD-POSITION-008` | Refresco del snapshot solo en reasignación | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
 | `BR-PROD-POSITION-009` | Oferta de operarios asignables por el role configurado | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
 | `BR-PROD-POSITION-010` | Cascada por delta del peso por cubo de proceso al editar un evento DONE, incluido el traslado entre cubos al cambiar de proceso | production-planning | production-order-position | `active` | `blocking` | 2026-10-08 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
+| `BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001` | La ocupación de una cola es su tiempo de trabajo real sobre sus huecos, y su estado sale de la ocupación y de la tendencia de lo pendiente | queue-manager | queue-load-snapshot | `active` | `informational` | 2026-10-30 | [link](../../cliter/queue-manager/business-rules/queue-load-snapshot.md) |
+| `BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002` | El indicador global de carga es la cola con mayor ocupación, con su nombre, nunca la media | queue-manager | queue-load-snapshot | `active` | `informational` | 2026-10-30 | [link](../../cliter/queue-manager/business-rules/queue-load-snapshot.md) |
 | `BR-REPORT-001` | El motor SIEMPRE scopea por tenant en cada tabla del cubo | reporting | report | `derogated` | `blocking` | 2026-09-28 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-002` | La selección solo es válida contra la whitelist del cubo | reporting | report | `derogated` | `blocking` | 2026-09-28 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-003` | El resultado de un reporte en modo cliente tiene un cap duro de filas | reporting | report | `active` | `blocking` | 2026-09-28 | [link](../../cliter/reporting/business-rules/report.md) |

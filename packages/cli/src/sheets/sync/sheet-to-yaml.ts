@@ -1,5 +1,5 @@
 import { sheets_v4 } from 'googleapis';
-import jsYaml from 'js-yaml';
+import * as jsYaml from 'js-yaml';
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -136,7 +136,7 @@ export async function pullBoundedContext(
           indent: 2,
           lineWidth: 500,
           noRefs: true,
-          quotingType: '"',
+          quoteStyle: 'double',
           sortKeys: false,
         });
 

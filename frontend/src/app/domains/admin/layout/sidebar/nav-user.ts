@@ -2,9 +2,15 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { avatarFallbackClass, CurrentAccountService } from '@aurora';
+import { ManualService } from '@aurora/modules/manual';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBadgeCheck, lucideChevronsUpDown, lucideLogOut } from '@ng-icons/lucide';
+import {
+  lucideBadgeCheck,
+  lucideBookOpen,
+  lucideChevronsUpDown,
+  lucideLogOut,
+} from '@ng-icons/lucide';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
@@ -26,6 +32,7 @@ import type { NavUser as NavUserData } from './types';
     provideIcons({
       lucideChevronsUpDown,
       lucideBadgeCheck,
+      lucideBookOpen,
       lucideLogOut,
     }),
     // Own scope, as site-header does: without it `*transloco` inherits the root 'error' scope of
@@ -99,6 +106,16 @@ import type { NavUser as NavUserData } from './types';
               <ng-icon name="lucideBadgeCheck" />
               {{ t('navigation.Account') }}
             </button>
+            @if (hasManual()) {
+              <button
+                data-testid="user-manual"
+                hlmDropdownMenuItem
+                routerLink="/manual"
+              >
+                <ng-icon name="lucideBookOpen" />
+                {{ t('navigation.UserManual') }}
+              </button>
+            }
           </hlm-dropdown-menu-group>
           <hlm-dropdown-menu-separator />
           <button
@@ -124,6 +141,11 @@ export class NavUser {
   );
 
   readonly user = input.required<NavUserData>();
+
+  // The backend already filters the index by the user's permissions: an empty index means there is
+  // nothing this user may read, so the entry stays hidden.
+  private readonly manualIndex = inject(ManualService).index;
+  protected readonly hasManual = computed(() => this.manualIndex().length > 0);
 
   protected readonly avatarSrc = this.currentAccount.avatarSrc;
   protected readonly initials = this.currentAccount.initials;

@@ -149,6 +149,16 @@ input IamUpdateMeAccountInput {
   user: IamUpdateMeUserInput
 }
 
+# Hand-written (not generated): the narrow input of the owner's meta-list writes (BR-IAM-ACCOUNT-009).
+# It declares only the key and the items, so no other key of the user meta can reach the write. The
+# key must be in the owner-writable catalog (@app/iam/account/domain) and every item must pass the
+# validator of that entry; `items` is one item or a list. Both mutations answer with the resulting
+# list under the key (`[]` when nothing is stored), so the client never merges.
+input IamMeMetaItemsInput {
+  key: GraphQLString!
+  items: JSON!
+}
+
 # Hand-written (not generated): results of the self-service two-factor operations. They carry
 # no stored secret, digest or challenge: the secret and the recovery codes appear only in the
 # response of the operation that generated them.
@@ -218,6 +228,10 @@ type Mutation {
   iamUpdateMeAccount(payload: IamUpdateMeAccountInput!): IamAccount!
 
   iamChangePasswordMeAccount(currentPassword: String!, newPassword: String!): Boolean!
+
+  iamAddMeMetaItems(payload: IamMeMetaItemsInput!): JSON!
+
+  iamRemoveMeMetaItems(payload: IamMeMetaItemsInput!): JSON!
 
   iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment!
 

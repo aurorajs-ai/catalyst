@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -14,6 +14,8 @@ import {
   getToggleableColumns,
   HeadSelection,
   listContainerClass,
+  ManualHelpService,
+  ManualService,
   RowSelection,
   TableExport,
   TableFilters,
@@ -27,10 +29,11 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBraces, lucidePlus } from '@ng-icons/lucide';
+import { lucideBraces, lucideCircleHelp, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type ToolsKeyValue } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -51,15 +54,22 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
+    HlmTooltipImports,
   ],
-  providers: [provideIcons({ lucidePlus, lucideBraces }), provideTranslocoScope('tools')],
+  providers: [
+    provideIcons({ lucidePlus, lucideBraces, lucideCircleHelp }),
+    provideTranslocoScope('tools'),
+  ],
   host: { class: 'block' },
   template: `
     <div
       *transloco="let t; scope: 'tools'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="tools.key-value.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideBraces"
@@ -67,6 +77,23 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
           />
           {{ t('tools.key-value.Title') }}
         </h1>
+        <div class="flex shrink-0 items-center gap-2">
+          @if (helpChapterId(); as helpId) {
+            <button
+              type="button"
+              [attr.aria-label]="t('Help')"
+              [hlmTooltip]="t('Help')"
+              hlmBtn
+              data-tour="tools.key-value.help"
+              variant="ghost"
+              size="icon-sm"
+              position="bottom"
+              (click)="manualHelp.openHelp(helpId)"
+            >
+              <ng-icon name="lucideCircleHelp" />
+            </button>
+          }
+        </div>
       </div>
 
       <!-- Toolbar -->
@@ -80,6 +107,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.key-value.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -92,6 +120,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            data-tour="tools.key-value.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
@@ -111,6 +140,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('tools.key-value.NoKeyValuesFound')"
+        data-tour="tools.key-value.table"
       />
 
       <!-- Pagination -->
@@ -149,6 +179,11 @@ export default class KeyValueListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+  private readonly manual = inject(ManualService);
+  protected readonly manualHelp = inject(ManualHelpService);
+  protected readonly helpChapterId = computed(() =>
+    this.manual.chapterForRoute('/tools/key-value'),
+  );
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);

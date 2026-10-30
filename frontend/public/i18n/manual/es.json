@@ -1,0 +1,29 @@
+{
+  "help": {
+    "Description": "Ayuda de esta pantalla.",
+    "ReplayTour": "Repetir el recorrido",
+    "Title": "Ayuda"
+  },
+  "notFound": {
+    "Description": "Este capítulo no existe o no tienes acceso a él.",
+    "Title": "Capítulo no disponible"
+  },
+  "page": {
+    "IndexLabel": "Capítulos del manual",
+    "Subtitle": "Guías de cada pantalla de la aplicación.",
+    "Title": "Manual de usuario",
+    "TocLabel": "En este capítulo"
+  },
+  "search": {
+    "EmptyDescription": "Prueba con otras palabras o consulta los capítulos.",
+    "EmptyTitle": "Sin resultados",
+    "Label": "Buscar en el manual",
+    "Placeholder": "Buscar en el manual",
+    "Searching": "Buscando..."
+  },
+  "tour": {
+    "Done": "Hecho",
+    "Next": "Siguiente",
+    "Previous": "Anterior"
+  }
+}

@@ -47,6 +47,12 @@
       "ReportSeriesDescription": "Line or bar chart built from a report's rows.",
       "ReportTable": "Report table",
       "ReportTableDescription": "The first rows of a report, with the chosen columns."
+    },
+    "queueManager": {
+      "QueueLoad": "Queue load",
+      "QueueLoadDescription": "Current occupancy of every queue and the busiest one.",
+      "QueueLoadHistory": "Occupancy per hour",
+      "QueueLoadHistoryDescription": "Occupancy of every queue over time with the 70 % threshold."
     }
   }
 }

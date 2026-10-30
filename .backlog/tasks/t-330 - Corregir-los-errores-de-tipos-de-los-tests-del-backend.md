@@ -1,10 +1,10 @@
 ---
 id: T-330
 title: Corregir los errores de tipos de los tests del backend
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T07:55:00Z'
-updated_date: '2026-10-29T08:45:00Z'
+updated_date: '2026-10-29T08:51:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -81,3 +81,15 @@ PR: https://github.com/avvale/aurora-catalyst/pull/565
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #565
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T08:51:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

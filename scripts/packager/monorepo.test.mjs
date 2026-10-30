@@ -132,6 +132,12 @@ describe('the package.json the packager emits into the CLI template', () => {
     assert.match(packageJson.scripts.dev, /front:dev/);
   });
 
+  it('compiles the manual before dev starts, so the backend never boots on a stale index', async () => {
+    const { packageJson } = await emitTemplate();
+
+    assert.match(packageJson.scripts.dev, /^pnpm manual:compile && /);
+  });
+
   it('strips the worktree link step from dev, whose script does not ship', async () => {
     // An emitted `dev` that calls the worktree link step dies on a missing file, because
     // `scripts/worktree-link.sh` does not ship. Driven in isolation here, so the break shows up
@@ -157,7 +163,7 @@ describe('the package.json the packager emits into the CLI template', () => {
 
     assert.ok(packageJson.devDependencies['fast-glob']);
     assert.equal(packageJson.devDependencies['fs-extra'], undefined);
-    assert.equal(packageJson.devDependencies['ts-morph'], undefined);
+    assert.ok(packageJson.devDependencies['ts-morph']);
   });
 });
 

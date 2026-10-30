@@ -1,4 +1,7 @@
-import { BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE } from '@config/bullmq/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
+} from '@config/bullmq/index.js';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { Job } from 'bullmq';
@@ -14,7 +17,9 @@ import type {
  * credential problem) of one mailbox never touches the jobs of the others.
  */
 @Injectable()
-@Processor(BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE)
+@Processor(BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE, {
+  concurrency: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
+})
 export class BusinessPartnerPortalMailboxIngestionWorker extends WorkerHost {
   constructor(private readonly ingestionService: BusinessPartnerPortalMailboxIngestionService) {
     super();

@@ -18,6 +18,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -73,6 +74,7 @@ await copyIam();
 leaveOutAdaptersOfUndistributedBoundedContexts();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'iam' });
+writeManualSidecar({ boundedContext: 'iam' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend IAM package published successfully');

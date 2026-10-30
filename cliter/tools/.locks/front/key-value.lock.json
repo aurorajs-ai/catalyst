@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/index.ts"
     },
     {
-      "integrity": "sha1:996e3128ba33a6e51e73e295493beaabf2cf3399",
+      "integrity": "sha1:28802464dc2ae0601ccdbb01dea8e5c4067f484f",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-detail.component.ts"
     },
     {
-      "integrity": "sha1:bd258b55696c93c74e328dfa113dd76d17af819b",
+      "integrity": "sha1:9153a78c5c49b769edb99f24e8ba9e21e3487f2c",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:d9563ab288459d0e93584eb295fb71387e1f48cc",
+      "integrity": "sha1:5b32a609c46c02cef1f7df46ef7a4fd6b51661a7",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list.component.ts"
     },
     {
@@ -51,6 +51,26 @@
     {
       "integrity": "sha1:6ad6a8d164a4fcdd05318f9f9442ad02ea3bee77",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/index.ts"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:8c06b9f6bd595be32acbd422559c038883b7fc57",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
     }
   ],
   "version": "0.2.0"

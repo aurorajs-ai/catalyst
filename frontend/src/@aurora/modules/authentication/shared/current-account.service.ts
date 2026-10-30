@@ -96,6 +96,19 @@ export abstract class CurrentAccountService {
    * this from the user menu without importing any IAM code; the anonymous adapter does nothing.
    */
   abstract openProfile(): void;
+  /**
+   * `user.meta[key]` as a list; empty when `meta` or the key is absent, or the value is not a list.
+   * Reactive: it changes when the server answers an `addMetaItems` / `removeMetaItems`.
+   */
+  abstract metaList(key: string): Signal<readonly unknown[]>;
+  /**
+   * Adds one item or a list to the owner-writable list `key` of the user's `meta`. The server
+   * merges and answers with the resulting list, which replaces the held one; nothing is applied
+   * before that answer. A failed write surfaces through the app's GraphQL error handling.
+   */
+  abstract addMetaItems(key: string, items: unknown): void;
+  /** Removes one item or a list from the list `key`; same answer handling as `addMetaItems`. */
+  abstract removeMetaItems(key: string, items: unknown): void;
   /** Best-effort load of the current account; failures leave the signals blank. */
   abstract load(): void;
 }

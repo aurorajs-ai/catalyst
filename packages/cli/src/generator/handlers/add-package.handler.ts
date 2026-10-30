@@ -1,7 +1,7 @@
 /**
  * Dispatch behind `catalyst add <package>`: validates the workspace of every half the package
- * declares, then installs the backend half, the frontend half and the package's business rules, in
- * that order.
+ * declares, then installs the backend half, the frontend half, the package's business rules and its
+ * manual, in that order.
  */
 import * as fs from 'node:fs';
 import { join } from 'node:path';
@@ -20,13 +20,14 @@ type PackageRunner = (
 ) => Promise<string | undefined>;
 
 /**
- * The install steps, in run order: the two halves, then the business rules. Injectable so a test
+ * The install steps, in run order: the two halves, then the business rules, then the manual. Injectable so a test
  * can observe order and flags without a real install.
  */
 export interface PackageRunners {
   back: PackageRunner;
   businessRules: PackageRunner;
   front: PackageRunner;
+  manual: PackageRunner;
 }
 
 /**
@@ -71,10 +72,42 @@ export async function installPackageBusinessRules(
   return undefined;
 }
 
+/**
+ * Copies the manual of every bounded context of the package (same set as the business rules) from
+ * `templates/backend/manual/<bc>/` into the project's `cliter/<bc>/manual/`. Existing files are skipped and
+ * reported; `--force` overwrites them. A file the sidecar does not carry, such as the project's
+ * `releases.md`, is never touched. The manual has no index, so nothing is regenerated.
+ */
+export async function installPackageManual(
+  definition: PackageDefinition,
+  flags: GenerationContext['flags'],
+  sidecarRoot: string = join(getBaseTemplatesDir(), 'backend', 'manual'),
+): Promise<string | undefined> {
+  const monorepoRoot = process.cwd();
+  const force = flags.force ?? false;
+  const skipped: string[] = [];
+
+  for (const boundedContext of definition.members?.length ? definition.members : [definition.packageFolder]) {
+    const sidecar = join(sidecarRoot, boundedContext);
+    if (!fs.existsSync(sidecar)) continue;
+
+    skipped.push(
+      ...copyDirRecursive(sidecar, join(monorepoRoot, 'cliter', boundedContext, 'manual'), force),
+    );
+  }
+
+  if (skipped.length > 0 && !force) {
+    return `⚠ Skipped ${skipped.length} existing manual file(s): already installed or customised. --force overwrites them, your changes included.`;
+  }
+
+  return undefined;
+}
+
 const DEFAULT_RUNNERS: PackageRunners = {
   back: addBackPackage,
   businessRules: installPackageBusinessRules,
   front: addFrontPackage,
+  manual: installPackageManual,
 };
 
 /**
@@ -148,6 +181,9 @@ export async function addPackage(
 
   const rulesMessage = await runners.businessRules(definition, flags);
   if (rulesMessage) messages.push(rulesMessage);
+
+  const manualMessage = await runners.manual(definition, flags);
+  if (manualMessage) messages.push(manualMessage);
 
   return messages.length > 0 ? messages.join('\n') : undefined;
 }

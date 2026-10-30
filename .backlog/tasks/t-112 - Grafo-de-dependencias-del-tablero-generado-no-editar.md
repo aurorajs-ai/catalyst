@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-29T08:36:00Z'
+updated_date: '2026-10-30T06:58:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -27,17 +27,18 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME
+  T-170 [In Progress] - Paquetizar el portal de proveedores para instalarlo con catalyst add en una aplicación creada con catalyst new
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-320 [To Do] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
-  T-325 [In Progress] - Manual de usuario dentro de la aplicación y su mecanismo de redacción (fase 1)
-  T-330 [In Progress] - Corregir los errores de tipos de los tests del backend
+  T-320 [In Progress] - Indicador de salud de la carga: ocupación por cola y global, con histórico horario
+  T-338.1 [In Progress] - Políticas de tokens por rol y consumo del asistente en tools
 EN ESPERA
-  T-326 [To Do] - Búsqueda léxica sobre el manual de usuario (fase 2)  espera a: T-325
-  T-327 [To Do] - Asistente y recorridos guiados sobre el manual de usuario (fase 3)  espera a: T-326
+  T-338.2 [To Do] - Asistente, conversaciones y acciones guiadas en el backend de tools  espera a: T-338.1
+  T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-170
+  T-338.3 [To Do] - Chat flotante del asistente y ejecución de acciones guiadas en el front  espera a: T-338.2
+  T-338 [In Progress] - Asistente de la herramienta en tools: políticas de uso, conversaciones y acciones guiadas (fase A)  espera a: T-338.1, T-338.2, T-338.3
 <!-- SECTION:DESCRIPTION:END -->

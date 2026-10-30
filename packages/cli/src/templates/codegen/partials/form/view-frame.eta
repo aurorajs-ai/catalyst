@@ -94,7 +94,10 @@
      out of the form validity and dirty state. */
 _%>
       <!-- Header -->
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="<%= bcKebab %>.<%= modKebab %>.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
 <% if (moduleIcon) { -%>
           <ng-icon
@@ -104,6 +107,9 @@ _%>
 <% } -%>
           {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
         </h1>
+        <div class="flex shrink-0 items-center gap-2">
+<%~ include('/partials/form/help-action', { ...it, indent: '          ' }) -%>
+        </div>
       </div>
 
       <!-- Toolbar -->
@@ -130,6 +136,7 @@ _%>
 <% } -%>
         <button
           type="submit"
+          data-tour="<%= bcKebab %>.<%= modKebab %>.save"
           [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
           hlmBtn
           size="sm"
