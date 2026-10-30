@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: 2026-09-18 21:31
-updated_date: '2026-10-30T17:56:00Z'
+updated_date: '2026-10-30T19:14:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -57,10 +57,10 @@ Test command: pnpm cli:test
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -73,6 +73,17 @@ Evidencia de los criterios de aceptación (rama task/T-170):
 - #4: .github/workflows/scaffold-build-check.yml:169-273 instala cada paquete sobre catalyst new, compila el backend, carga su grafo de módulos y compila el frontend. Las variables de .env están en el README del scaffold (spec ampliada) y en los banners (STORAGE_ACCOUNT_PRIVATE_PATH, ANTHROPIC_API_KEY, Redis).
 - #5: installers/sap-integration.ts:72 e installers/business-partner-portal.ts:378 llaman a registerQueuesInQueueRegistry (package-helpers.ts:699).
 - #6: installers/business-partner-portal.ts:440-445 (paso 4 del banner: 0005_create_purchase_invoice_header_invoice_number_sequence y los dos procedimientos con run-scripts).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea compleja con decisiones de diseño del humano (un paquete por contexto, registro de colas, división en T-341)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: corrección de triaje (división en T-170 y T-341)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #589
 <!-- SECTION:NOTES:END -->
 
 ## Comments
