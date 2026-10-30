@@ -47,10 +47,10 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 
 ## 6. Package `storage-account` (backend only)
 
-- [ ] 6.1 Red: `scripts/packager/storage-account-package.test.mjs` (carries `@api`, `@app`, `@bridges/storage-account`, `@config/storage-account`, the two bridge files; no frontend tree); see it fail
-- [ ] 6.2 Green: `scripts/packager/backend/storage-account.mjs`; verify 6.1 passes
-- [ ] 6.3 Red: `back-installers-storage-account.test.ts` (module declared; `StorageAccountModule` imported in `BridgesModule`; two bridges and two tokens; providers barrel lines; no adapter class exported; banner; idempotent); see it fail
-- [ ] 6.4 Green: `installers/storage-account.ts`; verify 6.3 passes
+- [x] 6.1 Red: `scripts/packager/storage-account-package.test.mjs` (carries `@api`, `@app`, `@bridges/storage-account`, `@config/storage-account`, the two bridge files; no frontend tree); see it fail
+- [x] 6.2 Green: `scripts/packager/backend/storage-account.mjs`; verify 6.1 passes
+- [x] 6.3 Red: `back-installers-storage-account.test.ts` (module declared; `StorageAccountModule` imported in `BridgesModule`; two bridges and two tokens; providers barrel lines; no adapter class exported; banner; idempotent); see it fail
+- [x] 6.4 Green: `installers/storage-account.ts`; verify 6.3 passes
 
 ## 7. Package `automation`
 
