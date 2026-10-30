@@ -28,9 +28,9 @@ declares a frontend half, a frontend build. Any failing step fails the job.
 
 - **WHEN** the job starts
 - **THEN** it installs the CLI with `pnpm --dir packages/cli install --frozen-lockfile`, builds it
-  with `pnpm cli:build`, and runs `catalyst` as `node packages/cli/bin/run.js` with standard input
-  closed, never a published version, so a prompt opened by mistake fails the step instead of hanging
-  it
+  with `pnpm cli:build`, packs it with `npm pack` and installs that tarball outside the repository,
+  and runs the installed `catalyst` with standard input closed, never a published version, so a
+  prompt opened by mistake fails the step instead of hanging it
 
 #### Scenario: The job needs no service and no secret
 
