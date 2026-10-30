@@ -368,8 +368,8 @@ could use `tools`. A standalone `Tools` install without Identity is no longer su
 
 | | Where | Backend reads it | Frontend reads it | Trade-off |
 | --- | --- | --- | --- | --- |
-| 1 | Typed constant beside the screen, like tours | Only through a `ts-morph` extraction at compile time | Directly, type-checked against the form | Co-located with the screen; the backend copy depends on parsing TypeScript; not in the manual sidecar |
-| 2 | `cliter/<bc>/manual/actions.yaml`, compiled with the manual into `manual.<lang>.json` | At boot, with the manual it already loads | From the validated answer | One source next to the chapters; the compile validates the route against the navigation tree and tour ids against the tour constants; travels in the existing sidecar; labels per language in the file |
+| 1 | Typed constant beside the screen | Only through a `ts-morph` extraction at compile time | Directly, type-checked against the form | Co-located with the screen; the backend copy depends on parsing TypeScript; not in the manual sidecar |
+| 2 | `cliter/<bc>/manual/actions.yaml`, compiled with the manual into `manual.<lang>.json` | At boot, with the manual it already loads | From the validated answer | One source next to the chapters; the compile validates the route against the navigation tree and tour ids against the compiled tour files (`tours/<chapter>.yaml`, id = chapter id); travels in the existing sidecar; labels per language in the file |
 | 3 | `front.guidedActions` in the module's `*.aurora.yaml` | Needs the generator to emit a backend copy | Generated constant | Changes the generation contract; hand-written screens cannot declare actions |
 
 - **Recommended: 2.** The manual compile already resolves routes and permissions and produces the
