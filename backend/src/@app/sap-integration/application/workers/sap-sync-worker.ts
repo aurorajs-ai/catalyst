@@ -5,7 +5,7 @@ import {
 import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services/index.js';
 import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry/index.js';
 import type { SapEvent, SapEventProjector } from '@bridges/sap-integration/sap-event/index.js';
-import { SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
+import { SAP_SYNC_CONCURRENCY, SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
@@ -70,7 +70,7 @@ function keyOf(event: SapEvent): string | null {
  * connection.
  */
 @Injectable()
-@Processor(SAP_SYNC_QUEUE)
+@Processor(SAP_SYNC_QUEUE, { concurrency: SAP_SYNC_CONCURRENCY })
 export class SapSyncWorker extends WorkerHost {
   private readonly logger = new Logger(SapSyncWorker.name);
 

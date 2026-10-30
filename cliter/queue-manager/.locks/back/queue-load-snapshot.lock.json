@@ -1,0 +1,93 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:9b11146e30a29655dd717e36e8923328ef16ccce",
+      "path": "backend/src/@app/queue-manager/queue-manager.seed.ts"
+    },
+    {
+      "integrity": "sha1:b1beda4c7e2882731d2df18b08f148ce98282934",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/application/create/queue-manager-create-queue-load-snapshot.handler.ts"
+    },
+    {
+      "integrity": "sha1:dfa75655bcdeaa305652da206ace6e53fe8a1bab",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/application/create/queue-manager-create-queue-load-snapshot.service.ts"
+    },
+    {
+      "integrity": "sha1:5e9e09a72ad95a7809722a87e00f8d31abe047d6",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/application/find/queue-manager-find-queue-load-snapshot.handler.ts"
+    },
+    {
+      "integrity": "sha1:d0b32273bdc6e54686ca8264c4f201cd4dfbb486",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/application/find/queue-manager-find-queue-load-snapshot.service.ts"
+    },
+    {
+      "integrity": "sha1:227c288ceef99adeca7eddf3a2ecabfcf4e17f09",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/application/get/queue-manager-get-queue-load-snapshots.handler.ts"
+    },
+    {
+      "integrity": "sha1:ea4216087a3210b34a83745150fe37a503e2004c",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/application/get/queue-manager-get-queue-load-snapshots.service.ts"
+    },
+    {
+      "integrity": "sha1:10ebde34bf355c2d6c1e54afd089558b5fbf5b5d",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/domain/queue-manager-queue-load-snapshot.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:9d050bf2dbae3bf7ade703bc1a910f474d365a18",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:78565adec0c1aeb3f57b029d1769cb52b75b8e18",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/index.ts"
+    },
+    {
+      "integrity": "sha1:62db9e4dca0891f2b54e0a3ffe52954ee7d9ec47",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/infrastructure/drizzle/queue-manager-drizzle-queue-load-snapshot.repository.ts"
+    },
+    {
+      "integrity": "sha1:11c811a1f236764d19c2181a99f909f351c821a7",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/infrastructure/drizzle/queue-manager-drizzle-queue-load-snapshot.schema.ts"
+    },
+    {
+      "integrity": "sha1:1ff75c3741346d3a4d527f6279cc9ba1f83efc1b",
+      "path": "backend/src/@app/queue-manager/index.ts"
+    },
+    {
+      "integrity": "sha1:d62b291bc5c3c6b2efde5152fe2c4ea3032e683a",
+      "path": "backend/src/@api/queue-manager/queue-manager.module.ts"
+    },
+    {
+      "integrity": "sha1:7e8724fbd7b8a119fe6cab25b50022f9f62bf14c",
+      "path": "backend/src/@api/queue-manager/queue-load-snapshot/dto/queue-manager-queue-load-snapshot.dto.ts"
+    },
+    {
+      "integrity": "sha1:00b48924c398a9095eb2f58489a44b19379df0d6",
+      "path": "backend/src/@api/queue-manager/queue-load-snapshot/dto/queue-manager-update-queue-load-snapshot-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:96e6bd29dfc75fd6d5399711cddc5b0338aa956a",
+      "path": "backend/src/@api/queue-manager/queue-load-snapshot/dto/queue-manager-update-queue-load-snapshots.dto.ts"
+    },
+    {
+      "integrity": "sha1:32667fcd2de5e80d865863616f15236b48245cf6",
+      "path": "backend/src/@api/queue-manager/queue-load-snapshot/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:39460c238f5243d2f156d509d29e0ddc622ea91d",
+      "path": "backend/src/@api/queue-manager/queue-load-snapshot/graphql/queue-manager-queue-load-snapshot.graphql"
+    },
+    {
+      "integrity": "sha1:260d0dda722ad34a43fd0189ef793f3ded1deace",
+      "path": "backend/src/@api/queue-manager/queue-load-snapshot/index.ts"
+    },
+    {
+      "integrity": "sha1:b7aaf57d245b92f6a7d6d7630c91486e2390f7f4",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/application/find/queue-manager-find-queue-load-snapshot-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:7d1be6230d4b42470ee75052d80f2b4e32fe0392",
+      "path": "backend/src/@app/queue-manager/queue-load-snapshot/application/find/queue-manager-find-queue-load-snapshot-by-id.service.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

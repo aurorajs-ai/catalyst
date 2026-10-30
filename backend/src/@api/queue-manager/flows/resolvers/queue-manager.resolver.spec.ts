@@ -58,12 +58,37 @@ const mockPort: Mocked<IQueueInspectorPort> = {
   obliterateQueue: vi.fn(),
 };
 
+const mockQueueLoad = { main: vi.fn() };
+const mockQueueLoadHistory = { main: vi.fn() };
+
 describe('QueueManagerReadResolver', () => {
   let resolver: QueueManagerReadResolver;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    resolver = new QueueManagerReadResolver(mockPort);
+    resolver = new QueueManagerReadResolver(
+      mockPort,
+      mockQueueLoad as never,
+      mockQueueLoadHistory as never,
+    );
+  });
+
+  it('getQueueLoad returns the load overview of the read service', async () => {
+    const overview = { queues: [], worst: null };
+    mockQueueLoad.main.mockResolvedValue(overview);
+
+    await expect(resolver.getQueueLoad()).resolves.toBe(overview);
+    expect(mockQueueLoad.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('getQueueLoadHistory passes the range and the request timezone to the history service', async () => {
+    const series = [{ queueName: 'alpha', points: [] }];
+    mockQueueLoadHistory.main.mockResolvedValue(series);
+
+    await expect(resolver.getQueueLoadHistory('DAYS_15' as never, 'Europe/Madrid')).resolves.toBe(
+      series,
+    );
+    expect(mockQueueLoadHistory.main).toHaveBeenCalledWith('DAYS_15', 'Europe/Madrid');
   });
 
   it('getQueues delegates to port.getQueues()', async () => {
