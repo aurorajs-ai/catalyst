@@ -14,8 +14,8 @@
 
 ## 3. Dashboard navigation in the monorepo
 
-- [ ] 3.1 Create `frontend/src/app/domains/admin/apps/dashboard/{dashboard.navigation.ts,index.ts,dashboard-icons.providers.ts}` (`dashboardNavigation` with the current item, `dashboardIcons` with `lucideLayoutDashboard`); replace the inline item in `navigation-data.ts` with `...dashboardNavigation` (still in `projects`) and the inline icon in `nav-main.ts` with `...dashboardIcons`. Verify `pnpm front:build` passes and the sidebar still shows Dashboard.
-- [ ] 3.2 In `scripts/packager/frontend/application.mjs` remove `urlsToRemove: ['/dashboard']` and `removeLayoutDashboardIcon` (and its test in `application.test.mjs`); keep the "no apps references" assertion. Verify `pnpm test:packager` passes and the regenerated scaffold `navigation-data.ts` / `nav-main.ts` are unchanged.
+- [x] 3.1 Create `frontend/src/app/domains/admin/apps/dashboard/{dashboard.navigation.ts,index.ts,dashboard-icons.providers.ts}` (`dashboardNavigation` with the current item, `dashboardIcons` with `lucideLayoutDashboard`); replace the inline item in `navigation-data.ts` with `...dashboardNavigation` (still in `projects`) and the inline icon in `nav-main.ts` with `...dashboardIcons`. Verify `pnpm front:build` passes and the sidebar still shows Dashboard.
+- [x] 3.2 In `scripts/packager/frontend/application.mjs` remove `urlsToRemove: ['/dashboard']` and `removeLayoutDashboardIcon` (and its test in `application.test.mjs`); keep the "no apps references" assertion. Verify `pnpm test:packager` passes and the regenerated scaffold `navigation-data.ts` / `nav-main.ts` are unchanged.
 
 ## 4. Dashboard package
 
