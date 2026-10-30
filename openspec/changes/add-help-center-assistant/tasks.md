@@ -44,12 +44,12 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 
 ## 2. Assistant, conversations and guided actions
 
-- [ ] 2.1 Confirm `add-in-app-user-manual` is archived before this change, so the
+- [x] 2.1 Confirm `add-in-app-user-manual` is archived before this change, so the
       `user-manual-assistant` delta applies to a main spec.
-- [ ] 2.2 Document the consented artifacts D12 (a) (concepts chapter) and D12 (b)
+- [x] 2.2 Document the consented artifacts D12 (a) (concepts chapter) and D12 (b)
       (`cliter/<bc>/manual/actions.yaml`) in `catalyst-user-manual` with their «belongs / does not»
       lists, point to them from `/manual:write`, and run `catalyst-update-skill-registry`.
-- [ ] 2.3 Failing tests (`pnpm test:manual`), then implementation, of the guided-action compile in
+- [x] 2.3 Failing tests (`pnpm test:manual`), then implementation, of the guided-action compile in
       `scripts/manual/compile.ts`: keys `id`, `route`, `kind`, `tourId`, `label` only (unknown keys
       rejected); route resolved against the navigation tree; tour ids against the compiled tour files;
       declarations in `manual.<lang>.json`; the section reader returns them, permission-filtered.

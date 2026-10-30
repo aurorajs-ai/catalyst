@@ -9,7 +9,11 @@ const action = (id: string, permission: string | null) => ({
   permission,
 });
 
-const section = (id: string, permission: string | null, actions = [] as ReturnType<typeof action>[]) => ({
+const section = (
+  id: string,
+  permission: string | null,
+  actions = [] as ReturnType<typeof action>[],
+) => ({
   id,
   chapterId: `chapter.${id}`,
   route: permission ? `/${id}` : null,
@@ -83,7 +87,11 @@ describe('ManualCatalogSectionReader', () => {
       permissions: ['iam.account.get', 'iam.role.get'],
     });
 
-    expect(accounts.actions.map(({ id }) => id)).toEqual(['open-accounts', 'open-roles', 'open-help']);
+    expect(accounts.actions.map(({ id }) => id)).toEqual([
+      'open-accounts',
+      'open-roles',
+      'open-help',
+    ]);
   });
 
   it('drops the sections whose permission the principal does not hold', async () => {
