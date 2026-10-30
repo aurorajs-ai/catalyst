@@ -400,3 +400,22 @@ describe('the queue-manager package ships a registry that provides every token i
     );
   });
 });
+
+describe('the queue-manager package ships its registry exactly as the reference backend holds it', () => {
+  const REFERENCE_APP_DIR = path.join(REPO_ROOT, 'backend', 'src', '@app', 'queue-manager');
+
+  it('queue-registry.providers.ts is byte-identical to the reference and imports no @config/bullmq file', () => {
+    const shipped = fs.readFileSync(path.join(QUEUE_MANAGER_APP_DIR, 'queue-registry.providers.ts'), 'utf8');
+    const reference = fs.readFileSync(path.join(REFERENCE_APP_DIR, 'queue-registry.providers.ts'), 'utf8');
+
+    assert.equal(shipped, reference, 'the packager rewrote the registry of queue-manager');
+    assert.ok(!shipped.includes('@config/bullmq'), 'the registry imports a queue constant of a bounded context');
+  });
+
+  it('ships the registry spec, which depends only on the framework declaration', () => {
+    const spec = path.join(QUEUE_MANAGER_APP_DIR, 'domain', 'ports', 'queue-registry.spec.ts');
+
+    assert.ok(fs.existsSync(spec), 'queue-registry.spec.ts was dropped from the package');
+    assert.ok(!fs.readFileSync(spec, 'utf8').includes('@config/bullmq'));
+  });
+});
