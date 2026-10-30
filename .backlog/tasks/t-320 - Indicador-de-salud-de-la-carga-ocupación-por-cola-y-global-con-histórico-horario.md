@@ -3,10 +3,10 @@ id: T-320
 title: >-
   Indicador de salud de la carga: ocupación por cola y global, con histórico
   horario
-status: Done
+status: In Progress
 assignee: []
 created_date: 2026-10-28 10:28
-updated_date: '2026-10-30T16:04:00Z'
+updated_date: '2026-10-30T16:29:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -90,6 +90,14 @@ created: 2026-10-30T16:04:00Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-10-30T16:29:00Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-320 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
