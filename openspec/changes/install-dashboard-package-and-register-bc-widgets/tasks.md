@@ -29,7 +29,7 @@
 
 ## 5. CI gate and docs
 
-- [ ] 5.1 Add a `catalyst add dashboard` step (backend compile + module graph, frontend compile) after `reporting` in `.github/workflows/scaffold-build-check.yml`, and mention it in the build-check paragraph of `packages/cli/CLAUDE.md`. Verify the workflow parses (`actionlint`, or a YAML parse) and the step mirrors the `reporting` one.
+- [x] 5.1 Add a `catalyst add dashboard` step (backend compile + module graph, frontend compile) after `reporting` in `.github/workflows/scaffold-build-check.yml`, and mention it in the build-check paragraph of `packages/cli/CLAUDE.md`. Verify the workflow parses (`actionlint`, or a YAML parse) and the step mirrors the `reporting` one.
 
 ## 6. Verification
 
