@@ -4,7 +4,7 @@ title: El barrel generado registra el par findById que inyecta el handler de cre
 status: In Progress
 assignee: []
 created_date: '2026-10-30T16:02:00Z'
-updated_date: '2026-10-30T18:25:00Z'
+updated_date: '2026-10-30T19:12:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -51,3 +51,20 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+No reproducible en el generador. El CLI actual (sin cambios en packages/cli/src/generator ni en la plantilla del barrel desde dff766007) genera el par findById al excluirlo solo de api. Con un barrel existente, la regeneración sin -f no lo toca y con -f deja la propuesta correcta en index.origin.ts. Los criterios #1-#3 no aplican: no hay defecto en la plantilla. El PR #592 solo quita el comentario falso del barrel.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva con el humano
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #592
+<!-- SECTION:NOTES:END -->
