@@ -1,19 +1,25 @@
 import type { ManualLanguage } from '../domain/index.js';
 import { ManualFindIndexHandler } from './manual-find-index.handler.js';
 
-const entry = (id: string, permission: string | null) => ({
+const TOUR = {
+  id: 'accounts',
+  steps: [{ target: 'accounts.header', title: 'Header', text: 'The page header' }],
+};
+
+const entry = (id: string, permission: string | null, tour: typeof TOUR | null = null) => ({
   id,
   title: `Title ${id}`,
   route: permission ? `/${id}` : null,
   permission,
   sectionIds: [],
+  tour,
 });
 
 describe('ManualFindIndexHandler', () => {
   const language: ManualLanguage = {
     index: [
       entry('welcome', null),
-      entry('accounts', 'iam.account.get'),
+      entry('accounts', 'iam.account.get', TOUR),
       entry('roles', 'iam.role.get'),
       entry('about', null),
     ],
@@ -39,14 +45,19 @@ describe('ManualFindIndexHandler', () => {
     expect(result.map((chapter) => chapter.id)).toEqual(['welcome', 'about']);
   });
 
-  it('exposes id, title and route only, never the permission', () => {
+  it('exposes id, title, route and tour only, never the permission', () => {
     const [first, second] = handler.main({
       lang: 'es',
       permissions: ['iam.account.get'],
     });
 
-    expect(first).toEqual({ id: 'welcome', title: 'Title welcome', route: null });
-    expect(second).toEqual({ id: 'accounts', title: 'Title accounts', route: '/accounts' });
+    expect(first).toEqual({ id: 'welcome', title: 'Title welcome', route: null, tour: null });
+    expect(second).toEqual({
+      id: 'accounts',
+      title: 'Title accounts',
+      route: '/accounts',
+      tour: TOUR,
+    });
   });
 
   it('asks the catalog for the requested language', () => {
