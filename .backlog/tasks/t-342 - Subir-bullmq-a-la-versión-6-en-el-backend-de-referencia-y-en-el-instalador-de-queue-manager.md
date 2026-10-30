@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-30T11:36:00Z'
-updated_date: '2026-10-30T21:14:00Z'
+updated_date: '2026-10-30T21:44:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -56,4 +56,6 @@ Evidencia (commit 81ab4ae4d, rama task/T-342):
 - AC4: installers/queue-manager.ts:17 instala bullmq@^6.5.1 y @bull-board/api@^9.10.5; back-installers-queue-manager.test.ts:116-124 lo comprueba (rojo observado). pnpm cli:test: 5095 en verde; test:packager: 450 en verde.
 - Revisión: judgment-day (1 juez) APROBADO; /code-review medium: 1 comentario corregido (sap-sync-worker cita bullmq@6.5.1), el resto refutado o teórico.
 - Nota: el lockfile resuelve dos variantes de drizzle-orm (backend con el peer valibot que trae @bull-board/api 9, core-back sin él). tsc y las pruebas pasan con dos copias; pnpm dedupe no lo unifica.
+
+Corrección (commit 428cc0173): CI tumbó core-back, core-front y cli tests en la guarda pnpm test:peer-singleton ([DUPLICATED] drizzle-orm). @bull-board/api 9.10.x depende de valibot, peer opcional de drizzle-orm. Se fija ~9.9.0 en backend/package.json:39 y en installers/queue-manager.ts (9.9.0: sin valibot, usa getBackend(), peer bullmq ^5.56.0 || ^6.0.0). Lockfile rehecho desde main: una sola copia de drizzle-orm. test:peer-singleton 34/0, backend 7200 en verde, cli:test 5095, test:packager 450. Re-juicio acotado: APROBADO sin hallazgos. La nota anterior sobre las dos variantes de drizzle-orm queda superada.
 <!-- SECTION:NOTES:END -->
