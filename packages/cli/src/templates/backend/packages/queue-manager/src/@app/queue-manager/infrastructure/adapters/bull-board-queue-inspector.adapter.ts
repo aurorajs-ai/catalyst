@@ -124,9 +124,9 @@ function hasUpdateData(job: unknown): job is JobWithUpdateData {
 // Job hash fields the load measurement reads. HMGET returns them positionally, in this order.
 const LOAD_HASH_FIELDS = ['timestamp', 'delay', 'processedOn', 'finishedOn', 'atm', 'stc'] as const;
 
-// BullMQ types `queue.client` as a minimal IRedisClient with no ZRANGEBYSCORE and no HMGET on its
-// pipeline, but the object is an ioredis client that has both. Narrow it with a runtime guard,
-// the same way `hasUpdateData` narrows a Job, instead of casting through `unknown`.
+// BullMQ types `queue.getBackend().client` as a minimal IRedisClient with no ZRANGEBYSCORE and no
+// HMGET on its pipeline, but the object is an ioredis client that has both. Narrow it with a runtime
+// guard, the same way `hasUpdateData` narrows a Job, instead of casting through `unknown`.
 interface LoadRedisPipeline {
   hmget(key: string, ...fields: string[]): LoadRedisPipeline;
   exec(): Promise<[Error | null, unknown][] | null>;
@@ -240,7 +240,7 @@ export class BullBoardQueueInspectorAdapter
     }
 
     // No BullMQ getter reads a finished set by score, and Job.fromId would load every job payload.
-    const rawClient = await queue.client;
+    const rawClient = await queue.getBackend().client;
     if (!isLoadRedisClient(rawClient)) {
       throw new Error(`The Redis client of queue "${queueName}" cannot read a set by score.`);
     }
