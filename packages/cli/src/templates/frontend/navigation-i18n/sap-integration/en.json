@@ -1,0 +1,8 @@
+{
+  "SapEventLogs": "SAP Event Logs",
+  "SapIntegration": "SAP Integration",
+  "SapPullRecords": "SAP pull records",
+  "SapPullSources": "SAP pull sources",
+  "SapSyncErrors": "SAP Sync Errors",
+  "SapSyncStates": "SAP Sync States"
+}
