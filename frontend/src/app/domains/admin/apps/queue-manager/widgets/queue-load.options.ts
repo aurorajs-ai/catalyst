@@ -1,8 +1,10 @@
 import type { EChartsCoreOption } from 'echarts/core';
 import { NO_VALUE_TEXT, toPercent } from './queue-load.derive';
 import {
+  QUEUE_LOAD_HISTORY_RANGE,
   QUEUE_LOAD_STATE,
   type QueueLoad,
+  type QueueLoadHistoryRange,
   type QueueLoadHistorySeries,
   type QueueLoadState,
   type QueueLoadStateLabels,
@@ -11,7 +13,7 @@ import {
 /** Mirrors the backend `QUEUE_LOAD_BUSY_THRESHOLD` (0.7), the scaling point. */
 export const QUEUE_LOAD_BUSY_THRESHOLD_PERCENT = 70;
 
-/** Above this the mean wait is ~9x the service time: the red band of the gauge. */
+/** From here the mean wait is ~9x the service time: the red zone of the gauge. */
 const GAUGE_SATURATED_FROM_PERCENT = 90;
 
 const STATE_COLOR: Record<QueueLoadState, string> = {
@@ -21,30 +23,47 @@ const STATE_COLOR: Record<QueueLoadState, string> = {
   NO_WORKERS: '#94a3b8',
 };
 
-const GAUGE_BANDS: [number, string][] = [
-  [QUEUE_LOAD_BUSY_THRESHOLD_PERCENT / 100, STATE_COLOR.RELAXED],
-  [GAUGE_SATURATED_FROM_PERCENT / 100, STATE_COLOR.BUSY],
-  [1, STATE_COLOR.SATURATED],
-];
+const GAUGE_TRACK_COLOR = '#e5e7eb';
+const GAUGE_ARC_WIDTH = 12;
 
+function gaugeArcColor(percent: number): string {
+  if (percent >= GAUGE_SATURATED_FROM_PERCENT) {
+    return STATE_COLOR.SATURATED;
+  }
+  if (percent >= QUEUE_LOAD_BUSY_THRESHOLD_PERCENT) {
+    return STATE_COLOR.BUSY;
+  }
+  return STATE_COLOR.RELAXED;
+}
+
+/** Minimal ring: the percentage text is rendered by the widget, themed, over the arc. */
 export function buildQueueLoadGaugeOptions(worst: QueueLoad | null): EChartsCoreOption {
-  const percent = worst?.occupancy != null ? toPercent(worst.occupancy) : null;
+  const percent = worst?.occupancy != null ? toPercent(worst.occupancy) : 0;
   return {
     series: [
       {
         type: 'gauge',
         min: 0,
         max: 100,
-        splitNumber: 10,
-        axisLine: { lineStyle: { width: 10, color: GAUGE_BANDS } },
-        pointer: { width: 4 },
-        axisLabel: { distance: 14, fontSize: 9 },
-        detail: {
-          fontSize: 18,
-          offsetCenter: [0, '70%'],
-          formatter: percent === null ? NO_VALUE_TEXT : `${percent}%`,
+        startAngle: 210,
+        endAngle: -30,
+        radius: '95%',
+        progress: {
+          show: true,
+          roundCap: true,
+          width: GAUGE_ARC_WIDTH,
+          itemStyle: { color: gaugeArcColor(percent) },
         },
-        data: [{ value: percent ?? 0 }],
+        axisLine: {
+          roundCap: true,
+          lineStyle: { width: GAUGE_ARC_WIDTH, color: [[1, GAUGE_TRACK_COLOR]] },
+        },
+        pointer: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { show: false },
+        detail: { show: false },
+        data: [{ value: percent }],
       },
     ],
   } as EChartsCoreOption;
@@ -84,14 +103,57 @@ export function buildQueueLoadBarsOptions(
   } as EChartsCoreOption;
 }
 
-export function buildQueueLoadHistoryOptions(history: QueueLoadHistorySeries[]): EChartsCoreOption {
+/**
+ * One distinct hue per queue (the theme palette has 5 near-identical blues; 9 queues are
+ * registered). Mid-tone so it reads on both the light and the dark theme.
+ */
+const HISTORY_SERIES_COLORS = [
+  '#3b82f6',
+  '#f97316',
+  '#10b981',
+  '#a855f7',
+  '#eab308',
+  '#06b6d4',
+  '#ec4899',
+  '#84cc16',
+  '#ef4444',
+];
+
+/** The 15 d and 30 d ranges plot one point per day, so an hour would be misleading. */
+const DAILY_RANGES: QueueLoadHistoryRange[] = [
+  QUEUE_LOAD_HISTORY_RANGE.DAYS_15,
+  QUEUE_LOAD_HISTORY_RANGE.DAYS_30,
+];
+
+interface HistoryTooltipItem {
+  axisValue: number;
+  marker: string;
+  seriesName: string;
+  value: [string, number | null];
+}
+
+export function buildQueueLoadHistoryOptions(
+  history: QueueLoadHistorySeries[],
+  range: QueueLoadHistoryRange,
+): EChartsCoreOption {
+  const isDaily = DAILY_RANGES.includes(range);
   return {
+    color: HISTORY_SERIES_COLORS,
     tooltip: {
       trigger: 'axis',
-      valueFormatter: (value: number | null) => (value === null ? NO_VALUE_TEXT : `${value} %`),
+      formatter: (params: HistoryTooltipItem[]) => {
+        const at = new Date(params[0].axisValue);
+        const title = isDaily ? at.toLocaleDateString() : at.toLocaleString();
+        const rows = params.map(
+          (item) =>
+            `${item.marker}${item.seriesName}: ${item.value[1] === null ? NO_VALUE_TEXT : `${item.value[1]} %`}`,
+        );
+        return [title, ...rows].join('<br/>');
+      },
     },
-    legend: { type: 'scroll' },
-    grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+    // The legend owns the top band; `grid.top` reserves it so it never meets the x-axis labels.
+    legend: { type: 'scroll', top: 0 },
+    grid: { left: 8, right: 16, top: 48, bottom: 8, containLabel: true },
     xAxis: { type: 'time' },
     yAxis: {
       type: 'value',

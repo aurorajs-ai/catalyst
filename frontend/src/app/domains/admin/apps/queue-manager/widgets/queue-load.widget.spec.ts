@@ -137,6 +137,16 @@ describe('QueueLoadWidgetComponent', () => {
     expect(bars.yAxis.data).toEqual(['queue-a', 'queue-b']);
   });
 
+  it('shows the worst queue percentage as text inside the gauge', async () => {
+    const { fixture } = setup();
+    await render(fixture);
+
+    const text = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="gauge-percent"]',
+    );
+    expect(text?.textContent?.trim()).toBe('85%');
+  });
+
   it('shows the worst queue name, pending jobs and time to drain', async () => {
     const { fixture } = setup();
     await render(fixture);

@@ -11,6 +11,10 @@ export function toPercent(ratio: number): number {
   return Math.round(ratio * 1000) / 10;
 }
 
+export function formatPercent(ratio: number | null): string {
+  return ratio === null ? NO_VALUE_TEXT : `${toPercent(ratio)}%`;
+}
+
 export function formatTimeToDrain(timeToDrainMs: number | null): string {
   if (timeToDrainMs === null) {
     return NO_VALUE_TEXT;

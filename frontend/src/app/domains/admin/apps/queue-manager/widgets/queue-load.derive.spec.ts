@@ -1,4 +1,4 @@
-import { formatTimeToDrain, toPercent } from './queue-load.derive';
+import { formatPercent, formatTimeToDrain, toPercent } from './queue-load.derive';
 
 describe('toPercent', () => {
   it('turns a ratio into a percentage with one decimal', () => {
@@ -24,5 +24,15 @@ describe('formatTimeToDrain', () => {
 
   it('shows a dash when the time cannot be computed', () => {
     expect(formatTimeToDrain(null)).toBe('—');
+  });
+});
+
+describe('formatPercent', () => {
+  it('formats a ratio as a percentage text', () => {
+    expect(formatPercent(0.85)).toBe('85%');
+  });
+
+  it('shows a dash while there is no occupancy', () => {
+    expect(formatPercent(null)).toBe('—');
   });
 });
