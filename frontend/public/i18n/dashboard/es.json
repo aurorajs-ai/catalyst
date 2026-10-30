@@ -52,7 +52,7 @@
       "QueueLoad": "Carga de las colas",
       "QueueLoadDescription": "Ocupación actual de cada cola y la más cargada.",
       "QueueLoadHistory": "Ocupación por hora",
-      "QueueLoadHistoryDescription": "Evolución de la ocupación de cada cola con el umbral del 70 %."
+      "QueueLoadHistoryDescription": "Evolución de la ocupación de las colas con el umbral del 70 %."
     }
   }
 }
