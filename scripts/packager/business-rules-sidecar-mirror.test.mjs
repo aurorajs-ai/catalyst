@@ -7,7 +7,7 @@
  *
  * The expected folders are enumerated on purpose. They pin the CONTRACT (which bounded contexts ship),
  * while the comparison pins the COPY; `hub`, `dashboard`,
- * `business-partner-portal`, `lacrem` and `sap-integration` have rules but no package, so they must
+ * `business-partner-portal` and `lacrem` have rules but no package, so they must
  * stay out.
  *
  * Runner: `node --test scripts/packager/business-rules-sidecar-mirror.test.mjs` (or `pnpm test:packager`).
@@ -20,7 +20,7 @@ import { stripImplementaSections } from './lib/business-rules-sidecar.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SIDECAR_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'business-rules');
-const SHIPPED_BOUNDED_CONTEXTS = ['automation', 'common', 'iam', 'o-auth', 'production-planning', 'reporting', 'tools'];
+const SHIPPED_BOUNDED_CONTEXTS = ['automation', 'common', 'iam', 'o-auth', 'production-planning', 'reporting', 'sap-integration', 'tools'];
 
 const ruleFilesOf = (dir) => fs.readdirSync(dir).filter((name) => name.endsWith('.md')).sort();
 

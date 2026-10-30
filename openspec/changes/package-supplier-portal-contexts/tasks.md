@@ -68,10 +68,10 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 
 ## 9. Package `sap-integration`
 
-- [ ] 9.1 Red: `scripts/packager/sap-integration-package.test.mjs` (trees; `@config/bullmq/sap-queue.{constants,module,module.spec}.ts`; no `@config/bullmq/index.ts`; no file imports `@bridges/business-partner-portal`; rules sidecar); see it fail
-- [ ] 9.2 Green: `scripts/packager/{backend,frontend}/sap-integration.mjs`; verify 9.1 passes
-- [ ] 9.3 Red: `back-installers-sap-integration.test.ts` (module; `@config/bullmq/index.ts` gains the two `export *` lines; registry gains `SAP_SYNC_QUEUE`/`SAP_PULL_QUEUE` with retention; Drizzle; banner names `identity` and `queue-manager`; idempotent) and `front-installers-sap-integration.test.ts`; see them fail
-- [ ] 9.4 Green: `installers/sap-integration.ts`, `installers/front/sap-integration.ts`; verify 9.3 passes
+- [x] 9.1 Red: `scripts/packager/sap-integration-package.test.mjs` (trees; `@config/bullmq/sap-queue.{constants,module,module.spec}.ts`; no `@config/bullmq/index.ts`; no file imports `@bridges/business-partner-portal`; rules sidecar); see it fail
+- [x] 9.2 Green: `scripts/packager/{backend,frontend}/sap-integration.mjs`; verify 9.1 passes
+- [x] 9.3 Red: `back-installers-sap-integration.test.ts` (module; `@config/bullmq/index.ts` gains the two `export *` lines; registry gains `SAP_SYNC_QUEUE`/`SAP_PULL_QUEUE` with retention; Drizzle; banner names `identity` and `queue-manager`; idempotent) and `front-installers-sap-integration.test.ts`; see them fail
+- [x] 9.4 Green: `installers/sap-integration.ts`, `installers/front/sap-integration.ts`; verify 9.3 passes
 
 ## 10. Package `business-partner-portal`
 

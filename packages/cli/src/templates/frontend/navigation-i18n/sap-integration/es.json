@@ -1,0 +1,8 @@
+{
+  "SapEventLogs": "Eventos SAP",
+  "SapIntegration": "SAP Integration",
+  "SapPullRecords": "Registros extraídos de SAP",
+  "SapPullSources": "Fuentes de extracción SAP",
+  "SapSyncErrors": "Errores",
+  "SapSyncStates": "Sincronización"
+}
