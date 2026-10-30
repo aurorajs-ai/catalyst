@@ -15,6 +15,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -58,6 +59,7 @@ cleanSourceDirectory();
 await copyAutomation();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'automation' });
+writeManualSidecar({ boundedContext: 'automation' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend automation package published successfully');

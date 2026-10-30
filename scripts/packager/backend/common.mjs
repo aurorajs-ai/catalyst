@@ -14,6 +14,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -38,6 +39,7 @@ cleanSourceDirectory();
 await copyCommon();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'common' });
+writeManualSidecar({ boundedContext: 'common' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend common package published successfully');
