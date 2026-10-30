@@ -62,7 +62,7 @@ export class ToolsAssistantConversationDto {
   @ApiProperty({
     enum: ToolsAssistantConversationCoverageEnum,
     description:
-      'How well the manual covered the question, as declared by the provider. `answered`: fully covered; `partial`: covered in part; `not_found`: the manual does not say. The main signal to find content gaps.',
+      'How well the manual covered the question, as declared by the provider. `ANSWERED`: fully covered; `PARTIAL`: covered in part; `NOT_FOUND`: the manual does not say. The main signal to find content gaps.',
   })
   coverage: ToolsAssistantConversationCoverageEnum;
 
@@ -122,7 +122,7 @@ export class ToolsAssistantConversationDto {
   @ApiProperty({
     enum: ToolsAssistantConversationFeedbackReasonEnum,
     description:
-      'Why the answer was not useful. Required when feedback is `notUseful` and meaningless otherwise; enforced by the rate operation.',
+      'Why the answer was not useful. Required when feedback is `NOT_USEFUL` and meaningless otherwise; enforced by the rate operation.',
   })
   feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum;
 

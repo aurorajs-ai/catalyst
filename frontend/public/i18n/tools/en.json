@@ -273,14 +273,14 @@
     "Coverage.PARTIAL": "Partial",
     "Coverage.NOT_FOUND": "Not found",
     "Feedback.USEFUL": "Useful",
-    "Feedback.NOTUSEFUL": "Not useful",
-    "FeedbackReason.MISSINGINFO": "Missing information",
     "FeedbackReason.INCORRECT": "Incorrect",
     "FeedbackReason.UNCLEAR": "Unclear",
     "Title": "Conversations",
     "AssistantConversation": "Conversation",
     "AssistantConversationDetails": "Conversation details",
     "AssistantConversationDetailsDescription": "Question and answer of the assistant with its quality signals.",
-    "NoAssistantConversationsFound": "No conversations stored."
+    "NoAssistantConversationsFound": "No conversations stored.",
+    "Feedback.NOT_USEFUL": "Not useful",
+    "FeedbackReason.MISSING_INFO": "Missing information"
   }
 }

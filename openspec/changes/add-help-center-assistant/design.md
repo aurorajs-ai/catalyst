@@ -152,7 +152,7 @@ read-modify-write (HR-PERSISTENCE-001).
 - **Model port.** `ToolsAssistantModel` (token `TOOLS_ASSISTANT_MODEL`) in
   `@app/tools/assistant-usage/domain/`: `ask({ question, lang, sections, actions })` →
   `{ answer, coverage, citedSectionIds, chosenActions: { actionId }[], usage: { inputTokens,
-  outputTokens } }`. `coverage` is `answered | partial | not_found`, declared by the model and
+  outputTokens } }`. `coverage` is `ANSWERED | PARTIAL | NOT_FOUND`, declared by the model and
   validated as an enum by the adapter's parse: an unknown value makes the call a provider error, with
   its usage still recorded. One provider submodule per provider at `@app/tools/<provider>/` (own barrel,
   never re-exported by the `tools` barrels), bound in a new composition point
@@ -235,8 +235,8 @@ binding. Data comes from the service calling our GraphQL (`toolsAskAssistant`,
 | launcher | `hlmBtn` icon button, fixed bottom-right | installed |
 
 Citations render as links and actions as `hlmBtn` buttons in `hlmMessageFooter`, followed by two
-feedback buttons (useful / not useful); «not useful» asks for one reason (`missingInfo`,
-`incorrect`, `unclear`) and the service sends it with the turn id (D14). The steps are
+feedback buttons (useful / not useful); «not useful» asks for one reason (`MISSING_INFO`,
+`INCORRECT`, `UNCLEAR`) and the service sends it with the turn id (D14). The steps are
 client-side phases of one request («reading the manual» while the request is pending, «preparing
 the action» while the runner navigates, «starting the tour»), not server events.
 
@@ -394,23 +394,23 @@ An answer fails in one of three layers, and each signal points at one:
 
 | Layer | What fails | Signal | Fix |
 | --- | --- | --- | --- |
-| Content | The manual does not say it | `not_found` on an in-scope question with the right chapter sent; feedback `missingInfo` | Write or extend the chapter, or the concepts chapter (D12 (a)) |
-| Retrieval | The right section was not sent | Retrieval check of the suite fails; `not_found` / `partial` with the expected section absent from the sent ids | Search engine, section splitting, candidate count |
-| Harness | The model had the section and still failed | Expected section sent but not cited; feedback `incorrect` or `unclear`; `not_found` on an in-scope question whose section was sent | System prompt, output format, model choice |
+| Content | The manual does not say it | `NOT_FOUND` on an in-scope question with the right chapter sent; feedback `MISSING_INFO` | Write or extend the chapter, or the concepts chapter (D12 (a)) |
+| Retrieval | The right section was not sent | Retrieval check of the suite fails; `NOT_FOUND` / `PARTIAL` with the expected section absent from the sent ids | Search engine, section splitting, candidate count |
+| Harness | The model had the section and still failed | Expected section sent but not cited; feedback `INCORRECT` or `UNCLEAR`; `NOT_FOUND` on an in-scope question whose section was sent | System prompt, output format, model choice |
 
 The opposite direction («too much») is measured too: a harness too strict refuses in-scope questions
-(false `not_found`); too many sections cost input tokens without accuracy; surplus instructions cost
+(false `NOT_FOUND`); too many sections cost input tokens without accuracy; surplus instructions cost
 tokens for nothing.
 
 **Live signals (phase A).** Each turn (D14) stores `coverage`, the sent and cited section ids, the
 tokens, the offered action ids, whether the user opened an action and whether its tour completed
-(reported by the runner), and the feedback (`useful | notUseful`, with
-`missingInfo | incorrect | unclear` when not useful).
+(reported by the runner), and the feedback (`USEFUL | NOT_USEFUL`, with
+`MISSING_INFO | INCORRECT | UNCLEAR` when not useful).
 
 **Contract suite (on demand, D6), extended with:**
 
-- out-of-scope questions, expected `not_found`;
-- in-scope questions, expected `answered` (a miss is a false refusal: harness too strict);
+- out-of-scope questions, expected `NOT_FOUND`;
+- in-scope questions, expected `ANSWERED` (a miss is a false refusal: harness too strict);
 - a retrieval check: the expected section is among the candidates sent, reported apart from the
   answer, so retrieval and generation fail separately;
 - a candidate-count comparison (for example 3 vs 10 sections): accuracy against input tokens;
@@ -460,8 +460,8 @@ installation that needs tenant-scoped review declares it in the YAML.
 
 - **Business rules — DEFERRED.** The active rules in `cliter/<bc>/business-rules/`, compiled like the
   manual, with the «Implementa» and «Tests» sections stripped, only `active` rules, filtered by the
-  BC's permission and cited by rule id. Triggered only by phase A data: the rate of `not_found` and
-  uncited answers, and `missingInfo` feedback.
+  BC's permission and cited by rule id. Triggered only by phase A data: the rate of `NOT_FOUND` and
+  uncited answers, and `MISSING_INFO` feedback.
 - **Source code — REJECTED.** No permission filtering, it exposes internals, the repository can be
   ahead of the deployed build, and its token cost.
 

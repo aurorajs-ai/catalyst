@@ -69,7 +69,7 @@
       "path": "backend/src/@app/tools/assistant-conversation/application/sum/tools-sum-assistant-conversation.service.ts"
     },
     {
-      "integrity": "sha1:e3b4b342a311767166ad71bf66bbb0be139ec47e",
+      "integrity": "sha1:808a326301719a05f9d9daeaea6f15898c8e6deb",
       "path": "backend/src/@app/tools/assistant-conversation/domain/tools-assistant-conversation.field-schema.ts"
     },
     {
@@ -129,15 +129,15 @@
       "path": "backend/src/@api/tools/assistant-conversation/controllers/tools-sum-assistant-conversation.controller.ts"
     },
     {
-      "integrity": "sha1:61ca3157eda54fa3c37e8cb3f4d61235895ecc14",
+      "integrity": "sha1:90ee1fd176cbda2e0cf817a67c79b5fe33078196",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-assistant-conversation.dto.ts"
     },
     {
-      "integrity": "sha1:56f9299aeeed7be848e621f0923def37ba571b4b",
+      "integrity": "sha1:53bb9ab134284a6d23b1b00de18056b9f53092d9",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-update-assistant-conversation-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:565369a737a00223ae88d51cc4c751c3ca0203d0",
+      "integrity": "sha1:90a96f5d7e167badc184a6de89f674e87e9b4be8",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-update-assistant-conversations.dto.ts"
     },
     {
@@ -145,7 +145,7 @@
       "path": "backend/src/@api/tools/assistant-conversation/dto/index.ts"
     },
     {
-      "integrity": "sha1:5248a03906fdac71f57fe806f0b2dc026e059377",
+      "integrity": "sha1:72168f86b30fc0e23019c45fcb00c59b3862d1f0",
       "path": "backend/src/@api/tools/assistant-conversation/graphql/tools-assistant-conversation.graphql"
     },
     {

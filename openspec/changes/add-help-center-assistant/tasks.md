@@ -82,8 +82,8 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       through key-value and returns token usage and the declared `coverage` (an unknown value is a
       provider error with its usage recorded).
 - [ ] 2.9 On-demand adapter contract suite, outside CI (D13): about 50 real questions with expected
-      cited sections, action ids and coverage; out-of-scope questions expected `not_found`; in-scope
-      questions expected `answered`; a retrieval check reported apart; a candidate-count comparison
+      cited sections, action ids and coverage; out-of-scope questions expected `NOT_FOUND`; in-scope
+      questions expected `ANSWERED`; a retrieval check reported apart; a candidate-count comparison
       (accuracy vs input tokens); an instruction-ablation mode. Document the three failure layers and
       the «too much» direction with the fix each signal points at, beside the suite.
 - [ ] 2.10 E2E in `backend/test/acceptance/tools/` with a fake model: 401, 403 without
