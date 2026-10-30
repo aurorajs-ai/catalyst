@@ -22,6 +22,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -110,6 +111,7 @@ cleanSourceDirectory();
 await copyBusinessPartnerPortal();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'business-partner-portal' });
+writeManualSidecar({ boundedContext: 'business-partner-portal' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend business-partner-portal package published successfully');

@@ -15,6 +15,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -44,6 +45,7 @@ cleanSourceDirectory();
 await copyFiscal();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'fiscal' });
+writeManualSidecar({ boundedContext: 'fiscal' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend fiscal package published successfully');

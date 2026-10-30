@@ -14,6 +14,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -48,6 +49,7 @@ cleanSourceDirectory();
 await copyStorageAccount();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'storage-account' });
+writeManualSidecar({ boundedContext: 'storage-account' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend storage-account package published successfully');

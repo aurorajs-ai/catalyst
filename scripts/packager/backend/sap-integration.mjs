@@ -18,6 +18,7 @@ import {
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
+  writeManualSidecar,
 } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -51,6 +52,7 @@ cleanSourceDirectory();
 await copySapIntegration();
 await copyToCLI(PUBLISH, CLI_DEST);
 writeBusinessRulesSidecar({ boundedContext: 'sap-integration' });
+writeManualSidecar({ boundedContext: 'sap-integration' });
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Backend sap-integration package published successfully');
