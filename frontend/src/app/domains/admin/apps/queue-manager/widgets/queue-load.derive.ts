@@ -43,7 +43,7 @@ export function stateDotClass(state: QueueLoadState): string {
 }
 
 /** The per-queue list shows this many rows; the rest is reached by scrolling inside it. */
-const QUEUE_LIST_VISIBLE_ROWS = 6;
+const QUEUE_LIST_VISIBLE_ROWS = 5;
 
 export const QUEUE_LIST_ROW_HEIGHT_PX = 28;
 export const QUEUE_LIST_VISIBLE_HEIGHT_PX = QUEUE_LIST_VISIBLE_ROWS * QUEUE_LIST_ROW_HEIGHT_PX;

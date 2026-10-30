@@ -54,8 +54,8 @@ describe('queue list sizing', () => {
     expect(queueListHeightPx(2)).toBe(2 * QUEUE_LIST_ROW_HEIGHT_PX);
   });
 
-  it('shows exactly six rows before scrolling', () => {
-    expect(QUEUE_LIST_VISIBLE_HEIGHT_PX).toBe(6 * QUEUE_LIST_ROW_HEIGHT_PX);
+  it('shows exactly five rows before scrolling', () => {
+    expect(QUEUE_LIST_VISIBLE_HEIGHT_PX).toBe(5 * QUEUE_LIST_ROW_HEIGHT_PX);
   });
 });
 
