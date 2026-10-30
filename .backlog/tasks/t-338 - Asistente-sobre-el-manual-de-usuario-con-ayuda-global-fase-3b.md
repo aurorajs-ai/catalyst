@@ -1,23 +1,25 @@
 ---
 id: T-338
-title: Asistente sobre el manual de usuario (fase 3b)
-status: In Progress
+title: >-
+  Asistente de la herramienta en tools: políticas de uso, conversaciones y
+  acciones guiadas (fase A)
+status: To Do
 assignee: []
 created_date: '2026-10-29T12:54:00Z'
-updated_date: '2026-10-29T23:34:00Z'
+updated_date: '2026-10-30T00:42:00Z'
 labels:
   - tier:complex
   - lane:frontier
   - path:sdd
   - mode:supervised
-  - bc:manual
+  - bc:tools
 milestone: m-30
 dependencies:
   - T-327
   - T-339
 documentation:
-  - openspec/changes/add-in-app-user-manual/proposal.md
-  - openspec/changes/add-in-app-user-manual/design.md
+  - openspec/changes/add-help-center-assistant/proposal.md
+  - openspec/changes/add-help-center-assistant/design.md
 priority: low
 type: feature
 ordinal: 199501
@@ -26,28 +28,26 @@ ordinal: 199501
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-El usuario necesita preguntar en lenguaje natural sin saber de antemano qué pantalla tiene la respuesta. Esta fase añade un asistente en el panel de ayuda que responde solo desde secciones del manual elegidas por id, con citas, a través de un puerto neutro con un adaptador por proveedor, interruptor, tope mensual y clave cifrada en key-value. Junto a cada cita, el panel ofrece el recorrido guiado de la pantalla citada, siguiendo lo declarado (sección, capítulo, ruta, recorrido) y nunca una elección del modelo. Depende de los recorridos (T-327) y del modo del panel sin capítulo que abre la ayuda global (T-339).
+Problema: el usuario necesita preguntar en lenguaje natural sin saber qué pantalla tiene la respuesta, y el cliente necesita controlar quién usa el asistente y cuánto cuesta.
 
-Cambio OpenSpec: openspec/changes/add-in-app-user-manual (grupo 8 de tasks.md, salvo la 8.4, que hace T-339).
+Evidencia: decisiones de diseño tomadas con el propietario el 2026-10-30, en openspec/changes/add-help-center-assistant/design.md.
 
-Test command: pnpm --filter aurora-back test src/@aurora/modules/manual/
+Hecho cuando: las tres subtareas están en Done y el PR de task/T-338 llega a main.
 
-Files to touch:
-- backend/src/@aurora/modules/manual/
-- backend/src/@config/manual/
-- backend/src/@bridges/tools/
-- backend/test/acceptance/manual/
-- frontend/src/@aurora/modules/manual/
+Cambio OpenSpec: openspec/changes/add-help-center-assistant (sustituye al grupo 8 de add-in-app-user-manual, salvo la 8.4). La fase B (relleno de campos) queda aplazada al cambio futuro add-guided-action-prefill.
+
+Test command: pnpm --filter aurora-back test src/@app/tools/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El asistente rechaza contexto en texto libre y descarta ids de secciones sin permiso
-- [ ] #2 Cada respuesta cita las secciones usadas y el panel enlaza cada cita
-- [ ] #3 Junto a cada cita cuya pantalla declara un recorrido, el panel ofrece abrir la pantalla y arrancar su recorrido; el modelo no elige el recorrido
-- [ ] #4 Con el interruptor apagado o el tope alcanzado no se llama al proveedor; la clave nunca sale del backend
-- [ ] #5 Cada adaptador pasa la batería de contrato compartida
-- [ ] #6 Pasan /security-review y judgment-day
+- [ ] #1 Con el interruptor apagado, el tope global o el límite del rol alcanzado no se llama al proveedor; con varios roles se aplica el límite más alto; la clave nunca sale del backend
+- [ ] #2 El asistente responde solo desde secciones que el usuario puede leer, cita cada sección usada y declara su cobertura (answered, partial o not_found)
+- [ ] #3 El chat flotante no es modal, sobrevive a la navegación y se oculta durante un recorrido
+- [ ] #4 Las acciones guiadas declaradas en actions.yaml abren la pantalla, el formulario y su recorrido; el modelo solo elige entre las declaradas que el usuario puede abrir y nunca se guarda nada
+- [ ] #5 Cada pregunta se guarda con sus señales de calidad; leerla exige tools.assistantConversation.get y se borra pasados los días configurados en tools.assistant.conversationRetentionDays
+- [ ] #6 El paquete Tools exige Identity en el aviso del instalador
+- [ ] #7 Pasan /security-review y judgment-day
 <!-- AC:END -->
 
 ## Definition of Done
@@ -57,3 +57,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-30T00:42:00Z
+
+---
+
+2026-10-30: alcance rediseñado con el propietario en sesión. El asistente pasa al BC tools (sección Assistant), con políticas de tokens por rol, conversaciones guardadas y acciones guiadas (fase A). La fase B se aplaza. Se divide en tres subtareas; la tarea vuelve a To Do porque su estado deriva de ellas.
+
+---
+<!-- COMMENTS:END -->
