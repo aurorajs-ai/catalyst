@@ -21,11 +21,34 @@
  *   If QUEUE_NAMES_TOKEN is removed from that array, compile() throws the same
  *   error the real app did — the test fails before any assertion runs.
  */
+import {
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
+} from '@config/bullmq/business-partner-portal-queue.constants.js';
+import {
+  SAP_PULL_CONCURRENCY,
+  SAP_PULL_QUEUE,
+  SAP_SYNC_CONCURRENCY,
+  SAP_SYNC_QUEUE,
+} from '@config/bullmq/sap-queue.constants.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { QUEUE_REGISTRY_PROVIDERS } from '../../queue-registry.providers.js';
 import type { QueueRetentionPolicy } from './queue-inspector.port.js';
 import {
+  QUEUE_CONCURRENCY_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
@@ -55,6 +78,14 @@ class QueueRetentionReceiver {
   ) {}
 }
 
+@Injectable()
+class QueueConcurrencyReceiver {
+  constructor(
+    @Inject(QUEUE_CONCURRENCY_TOKEN)
+    public readonly concurrencyByQueue: Record<string, number>,
+  ) {}
+}
+
 describe('Queue registry — QueueManagerModule wiring', () => {
   let moduleRef: TestingModule;
   let receiver: QueueNameReceiver;
@@ -66,7 +97,12 @@ describe('Queue registry — QueueManagerModule wiring', () => {
      * or drops SAP_SYNC_QUEUE, this compile() call will throw and the test fails.
      */
     moduleRef = await Test.createTestingModule({
-      providers: [...QUEUE_REGISTRY_PROVIDERS, QueueNameReceiver, QueueRetentionReceiver],
+      providers: [
+        ...QUEUE_REGISTRY_PROVIDERS,
+        QueueNameReceiver,
+        QueueRetentionReceiver,
+        QueueConcurrencyReceiver,
+      ],
     }).compile();
 
     receiver = moduleRef.get(QueueNameReceiver);
@@ -172,6 +208,34 @@ describe('Queue registry — QueueManagerModule wiring', () => {
     const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue;
     for (const name of receiver.getNames()) {
       expect(retention[name], `retention entry of "${name}"`).toBeDefined();
+    }
+  });
+
+  it('provides QUEUE_CONCURRENCY_TOKEN with the declared concurrency of every registered queue', () => {
+    const declared: Record<string, number> = {
+      [SAP_SYNC_QUEUE]: SAP_SYNC_CONCURRENCY,
+      [SAP_PULL_QUEUE]: SAP_PULL_CONCURRENCY,
+      [BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE]:
+        BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
+      [BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE]:
+        BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
+      [BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE]:
+        BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
+      [BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE]:
+        BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
+      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE]:
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
+      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE]:
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
+      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE]:
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
+    };
+    const concurrency = moduleRef.get(QueueConcurrencyReceiver).concurrencyByQueue;
+
+    expect(receiver.getNames()).toHaveLength(Object.keys(declared).length);
+    for (const name of receiver.getNames()) {
+      expect(concurrency[name], `concurrency entry of "${name}"`).toBe(declared[name]);
+      expect(declared[name], `declared concurrency of "${name}"`).toBeTypeOf('number');
     }
   });
 
