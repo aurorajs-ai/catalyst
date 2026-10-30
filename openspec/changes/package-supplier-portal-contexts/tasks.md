@@ -25,18 +25,18 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 
 ## 3. Shared CLI helpers (test-first)
 
-- [ ] 3.1 Red: `packages/cli/test/generator/packages/package-helpers.barrel.test.ts` cases for `ensureBarrelExports(barrelPath, modules)` (creates, appends only missing lines, keeps an `export {};` stub, idempotent) and for `ensureBridgesProvidersExports` delegating to it; see them fail
-- [ ] 3.2 Green: implement `ensureBarrelExports` in `package-helpers.ts`, make `ensureBridgesProvidersExports` call it; verify 3.1 and the existing barrel tests pass
-- [ ] 3.3 Red: `package-helpers.bridge-entry.test.ts` cases for `wireBridgeEntry` with `supplierModule` (added to `imports` once) and without `adapter` (no adapter in `providers`, bridge and token still wired); see them fail
-- [ ] 3.4 Green: make `BridgeEntry.adapter` optional and add `supplierModule`; verify the bridge-entry tests and `back-installers-production-planning.test.ts` pass
-- [ ] 3.5 Red: `package-helpers.queue-registry.test.ts` for `registerQueuesInQueueRegistry` over (a) the empty registry text `scripts/packager/backend/queue-manager.mjs` ships, (b) a registry already extended by another package, (c) a second identical run (byte-identical); assert imports, the name list and the retention object; see it fail
-- [ ] 3.6 Green: implement `registerQueuesInQueueRegistry` (look through `as`/`satisfies` initializers, skip present entries); verify 3.5 passes
-- [ ] 3.7 Move `copyDirectoriesStartingWith` from `scripts/packager/backend/production-planning.mjs` to `scripts/packager/lib/` (exported from `lib/index.mjs`) with a `node --test` unit test written first; verify `pnpm test:packager` still passes for production-planning
+- [x] 3.1 Red: `packages/cli/test/generator/packages/package-helpers.barrel.test.ts` cases for `ensureBarrelExports(barrelPath, modules)` (creates, appends only missing lines, keeps an `export {};` stub, idempotent) and for `ensureBridgesProvidersExports` delegating to it; see them fail
+- [x] 3.2 Green: implement `ensureBarrelExports` in `package-helpers.ts`, make `ensureBridgesProvidersExports` call it; verify 3.1 and the existing barrel tests pass
+- [x] 3.3 Red: `package-helpers.bridge-entry.test.ts` cases for `wireBridgeEntry` with `supplierModule` (added to `imports` once) and without `adapter` (no adapter in `providers`, bridge and token still wired); see them fail
+- [x] 3.4 Green: make `BridgeEntry.adapter` optional and add `supplierModule`; verify the bridge-entry tests and `back-installers-production-planning.test.ts` pass
+- [x] 3.5 Red: `package-helpers.queue-registry.test.ts` for `registerQueuesInQueueRegistry` over (a) the empty registry text `scripts/packager/backend/queue-manager.mjs` ships, (b) a registry already extended by another package, (c) a second identical run (byte-identical); assert imports, the name list and the retention object; see it fail
+- [x] 3.6 Green: implement `registerQueuesInQueueRegistry` (look through `as`/`satisfies` initializers, skip present entries); verify 3.5 passes
+- [x] 3.7 Move `copyDirectoriesStartingWith` from `scripts/packager/backend/production-planning.mjs` to `scripts/packager/lib/` (exported from `lib/index.mjs`) with a `node --test` unit test written first; verify `pnpm test:packager` still passes for production-planning
 
 ## 4. Catalog
 
-- [ ] 4.1 Red: update `packages/cli/test/generator/domain/package-catalog.test.ts` to the twelve-entry table of the spec and the "not a meta-package" assertion; see it fail
-- [ ] 4.2 Green: add the six entries to `PACKAGES` and update its JSDoc (prerequisites live in the banners); verify 4.1 passes
+- [x] 4.1 Red: update `packages/cli/test/generator/domain/package-catalog.test.ts` to the twelve-entry table of the spec and the "not a meta-package" assertion; see it fail
+- [x] 4.2 Green: add the six entries to `PACKAGES` and update its JSDoc (prerequisites live in the banners); verify 4.1 passes
 
 ## 5. Package `common`
 
