@@ -38,7 +38,7 @@ on:
       - '.github/workflows/cli-tests.yml'
 
 env:
-  NODE_VERSION: 24
+  NODE_VERSION: 26
 
 jobs:
   test:

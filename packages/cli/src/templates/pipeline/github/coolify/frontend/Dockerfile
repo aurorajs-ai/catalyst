@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1
 # Build context: the repository root.
 #   docker build -f frontend/Dockerfile --build-arg CONFIGURATION=prod .
-FROM node:24-bookworm-slim@sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0ebe01daee5 AS build
+FROM node:26-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9 AS build
 # The Angular configuration, from <ENV>_FRONT_ENV_CONFIGURATION: it fixes the backend URL at build time.
 ARG CONFIGURATION=prod
 WORKDIR /repo
-RUN corepack enable
+# Node 25+ no longer bundles corepack, which reads the pnpm version from packageManager.
+RUN npm install -g corepack@0.36.0 && corepack enable
 COPY . .
 # The prebuild step generates the GraphQL types from the backend schema in this same context.
 RUN pnpm install --frozen-lockfile --filter aurora-front...
