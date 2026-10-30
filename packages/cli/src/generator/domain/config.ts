@@ -454,15 +454,38 @@ export interface PackageDefinition {
 
 /**
  * Single catalog behind `catalyst add [PACKAGE]`. `tools` is an identity member because `o-auth`
- * reads its key-value store at runtime. `production-planning` requires `identity` installed first
- * (it reads `iam` accounts and `tools` key-values); its installer banner says so. `reporting` requires
- * `identity` too (its report and favorite aggregates relate to `iam` accounts).
+ * reads its key-value store at runtime. Every other package is its own entry, never a meta-package,
+ * and declares the packages it needs installed first in its installer banner, which the CLI never
+ * checks: `production-planning` and `reporting` need `identity`; the supplier-portal packages
+ * (`common`, `storage-account`, `automation`, `fiscal`, `sap-integration`,
+ * `business-partner-portal`) need `identity` and, per package, `queue-manager` or each other.
+ * `storage-account` ships no frontend.
  */
 export const PACKAGES: PackageDefinition[] = [
   {
     halves: ['back'],
     name: 'Authorization Code',
     packageFolder: 'authorization-code',
+  },
+  {
+    halves: ['back', 'front'],
+    name: 'Automation',
+    packageFolder: 'automation',
+  },
+  {
+    halves: ['back', 'front'],
+    name: 'Business Partner Portal',
+    packageFolder: 'business-partner-portal',
+  },
+  {
+    halves: ['back', 'front'],
+    name: 'Common',
+    packageFolder: 'common',
+  },
+  {
+    halves: ['back', 'front'],
+    name: 'Fiscal',
+    packageFolder: 'fiscal',
   },
   {
     halves: ['back', 'front'],
@@ -484,6 +507,16 @@ export const PACKAGES: PackageDefinition[] = [
     halves: ['back', 'front'],
     name: 'Reporting',
     packageFolder: 'reporting',
+  },
+  {
+    halves: ['back', 'front'],
+    name: 'SAP Integration',
+    packageFolder: 'sap-integration',
+  },
+  {
+    halves: ['back'],
+    name: 'Storage Account',
+    packageFolder: 'storage-account',
   },
   {
     halves: ['back', 'front'],
