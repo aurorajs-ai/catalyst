@@ -39,7 +39,7 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 - [x] 1.10 Update `backend/.claude/skills/catalyst-tools/SKILL.md` with the sixth capability
       (assistant: permission, keys, ports, composition point), then run
       `catalyst-update-skill-registry`.
-- [ ] 1.11 SPEC CONFORMITY against `tools-assistant-usage-policies`; `/security-review` (new
+- [x] 1.11 SPEC CONFORMITY against `tools-assistant-usage-policies`; `/security-review` (new
       permissions, secret key); `judgment-day`; `/code-review high` when `packages/` was touched.
 
 ## 2. Assistant, conversations and guided actions

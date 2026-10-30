@@ -73,7 +73,7 @@ describe('ToolsDrizzleAssistantUsageRepository.increment', () => {
     expect(params).not.toContain('2026-10');
   });
 
-  it('issues an independent statement per call, so two concurrent records are both applied by the database', async () => {
+  it('issues one independent statement per call', async () => {
     const { repository, statements } = buildRepository();
 
     await Promise.all([
