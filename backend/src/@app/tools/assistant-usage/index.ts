@@ -6,6 +6,11 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export {
+  ASSISTANT_QUOTA_VERDICT,
+  ToolsAssistantQuotaService,
+  type AssistantQuotaVerdict,
+} from './application/quota/tools-assistant-quota.service.js';
 export { ToolsDrizzleAssistantUsageRepository } from './infrastructure/drizzle/tools-drizzle-assistant-usage.repository.js';
 export { toolsAssistantUsageTable } from './infrastructure/drizzle/tools-drizzle-assistant-usage.schema.js';
 
@@ -18,6 +23,10 @@ import { ToolsMaxAssistantUsageService } from './application/max/tools-max-assis
 import { ToolsMinAssistantUsageService } from './application/min/tools-min-assistant-usage.service.js';
 import { ToolsPaginateAssistantUsagesService } from './application/paginate/tools-paginate-assistant-usages.service.js';
 import { ToolsSumAssistantUsageService } from './application/sum/tools-sum-assistant-usage.service.js';
+
+// #region AI customizations — assistant quota
+import { ToolsAssistantQuotaService } from './application/quota/tools-assistant-quota.service.js';
+// #endregion
 
 // 4 - import handlers
 import { ToolsAskAssistantAssistantUsageHandler } from './application/ask-assistant/tools-ask-assistant-assistant-usage.handler.js';
@@ -79,4 +88,7 @@ export const ToolsAssistantUsageServices = [
   ToolsMaxAssistantUsageService,
   ToolsMinAssistantUsageService,
   ToolsSumAssistantUsageService,
+  // #region AI customizations — assistant quota
+  ToolsAssistantQuotaService,
+  // #endregion
 ];

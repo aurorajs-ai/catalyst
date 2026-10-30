@@ -17,6 +17,8 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
 
 @Injectable()
 export class ToolsDrizzleAssistantUsageRepository extends DrizzleCatalystRepository<
@@ -37,4 +39,40 @@ export class ToolsDrizzleAssistantUsageRepository extends DrizzleCatalystReposit
     this.queryKey = 'toolsAssistantUsage';
     this.aggregateName = 'ToolsAssistantUsage';
   }
+
+  // #region AI customizations — atomic token increment of the assistant ledger
+  /**
+   * Adds tokens to the entry of (account, period), creating it when the period has none.
+   * One statement, resolved by the database: two concurrent calls are both added because each
+   * adds to the stored value, never to a value read earlier (HR-PERSISTENCE-001).
+   */
+  async increment(usage: {
+    accountId: string;
+    period: string;
+    inputTokens: number;
+    outputTokens: number;
+  }): Promise<void> {
+    const now = new Date().toISOString();
+
+    await this.db
+      .insert(toolsAssistantUsageTable)
+      .values({
+        id: randomUUID(),
+        accountId: usage.accountId,
+        period: usage.period,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: [toolsAssistantUsageTable.accountId, toolsAssistantUsageTable.period],
+        set: {
+          inputTokens: sql`${toolsAssistantUsageTable.inputTokens} + excluded.input_tokens`,
+          outputTokens: sql`${toolsAssistantUsageTable.outputTokens} + excluded.output_tokens`,
+          updatedAt: now,
+        },
+      });
+  }
+  // #endregion
 }
