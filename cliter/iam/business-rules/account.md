@@ -882,6 +882,7 @@ una clave de más en un cuerpo REST se descarta sin error. La contraseña solo s
 - **BR-IAM-USER-005** — la foto que `iamUpdateMeAccount` acepta se valida con las reglas de esa regla.
 - **BR-IAM-USER-013** — extiende la lista de operaciones de autoservicio: `iamMeTwoFactorAccount`, `iamEnrollTwoFactorMeAccount`, `iamActivateTwoFactorMeAccount`, `iamDisableTwoFactorMeAccount` e `iamRegenerateTwoFactorRecoveryCodesMeAccount` usan `@Auth()` sin permiso y toman el destino de `@CurrentAccount()`; su payload no lleva `id`. Los casos de esta tabla no cambian.
 - **BR-IAM-ACCOUNT-011** — contrapartida con permiso propio: el administrador restablece el 2FA de otra cuenta, que el titular no puede escribir.
+- **BR-IAM-ACCOUNT-019** — extiende la lista de operaciones de autoservicio: `iamAddMeMetaItems` e `iamRemoveMeMetaItems` usan `@Auth()` sin permiso, toman el destino de `@CurrentAccount()` y solo escriben las listas del catálogo de `meta`. Los casos de esta tabla no cambian.
 
 ---
 
@@ -1499,3 +1500,80 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 
 - **BR-IAM-ACCOUNT-017** — la comprobación de roles añadidos; sigue rigiendo para cuentas sin `SUDO`.
 - **BR-IAM-ACCOUNT-014** — la comprobación de registro gestionado, que corre antes que esta.
+
+---
+
+## BR-IAM-ACCOUNT-019 — El titular solo escribe en su `meta` las listas del catálogo de iam, añadiendo o quitando elementos validados; el servidor fusiona y devuelve la lista resultante
+
+| Campo      | Valor                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                  |
+| Severidad  | `blocking`                                                                                |
+| Origen     | `openspec/changes/archive/2026-10-30-add-in-app-user-manual/proposal.md`                  |
+| Trigger en | iam/account — `iamAddMeMetaItems`, `iamRemoveMeMetaItems` (GraphQL y REST)                |
+| Efecto en  | iam/user — solo la clave del catálogo dentro de `meta` del usuario de la cuenta del token |
+
+Severidad `blocking`: una clave fuera del catálogo podría escribir marcas que otras reglas leen como autoridad (`managedBy`).
+
+### Enunciado
+
+`iamAddMeMetaItems` e `iamRemoveMeMetaItems` extienden el autoservicio de BR-IAM-ACCOUNT-009: `@Auth()` sin
+permiso y destino tomado de `@CurrentAccount()`. El payload solo declara `key` e `items` (uno o una lista).
+`key` debe ser una clave propia de `IAM_ACCOUNT_OWNER_META_LISTS` y cada elemento debe pasar el validador
+de su entrada; si no, se rechaza la petición entera con 400 antes de leer o escribir. Dos elementos son el
+mismo cuando su identidad es igual en profundidad: el valor en la ruta `identityPath` de la entrada o, sin
+ruta, el propio elemento. Añadir es idempotente y conserva el orden; quitar borra las identidades indicadas.
+El resto de claves de `meta` no cambia. El servidor devuelve la lista resultante, invalida el principal
+cacheado de la cuenta y no emite `iam.account.updated`. No hay bloqueo: de dos escrituras simultáneas
+sobre la misma clave puede perderse una.
+
+### Casos exhaustivos
+
+| # | Operación | Entrada | Resultado |
+| - | --------- | ------- | --------- |
+| 1 | Cualquiera de las dos | `key` fuera del catálogo (`managedBy`, `theme`, `__proto__`, `constructor`, vacía) o no texto | 400 `iam.error.metaKeyNotWritable`; no se lee ni se escribe nada |
+| 2 | Cualquiera de las dos | un elemento inválido, aunque el resto de la lista sea válido | 400 `iam.error.invalidMetaItem`; no se escribe ningún elemento |
+| 3 | `tours` | id de 2 a 4 segmentos `[a-z0-9-]`, separados por punto, de 120 caracteres como máximo | Válido; cualquier otro valor es el caso 2 |
+| 4 | `iamAddMeMetaItems` | elemento ya presente en la lista | No se añade; si nada cambia, no se escribe ni se invalida la caché |
+| 5 | `iamAddMeMetaItems` | el usuario no tiene `meta`, o la clave guarda un valor que no es lista | Se crea `meta` o se sustituye el valor por la lista nueva |
+| 6 | `iamRemoveMeMetaItems` | elemento ausente, o el usuario no tiene la lista | No cambia nada; no se crea la clave ni `meta` |
+| 7 | Cualquiera de las dos (REST) | cuerpo con `id` o con `meta` | Se ignoran; solo cambia la clave del usuario de la cuenta del token |
+| 8 | Cualquiera de las dos (GraphQL) | input con `id` | Error de validación de documento; no se ejecuta |
+| 9 | Cualquiera de las dos | la escritura se completa | Devuelve la lista resultante; `iamMeAccount` la muestra enseguida (principal cacheado invalidado); no se emite `iam.account.updated` |
+| 10 | Cualquiera de las dos | la cuenta no tiene usuario, o la fila ya no existe | 404 |
+| 11 | Cualquiera de las dos | sin token | 401; no se escribe nada |
+
+### Implementa
+
+- `backend/src/@app/iam/account/domain/iam-account-owner-meta-lists.constant.ts:17-23` — catálogo; entrada `tours` y su validador (`:3-4`).
+- `backend/src/@app/iam/shared/functions/iam-resolve-meta-list-request.function.ts:23-30` — clave propia del catálogo (`Object.hasOwn`); `:35-42` — validación de todos los elementos.
+- `backend/src/@app/iam/shared/functions/iam-list-items.function.ts:10-24` — identidad por ruta o por valor; `:30-40` añadir; `:43-49` quitar.
+- `backend/src/@app/iam/account/application/add-me-meta-items/iam-add-me-meta-items.handler.ts:39-43` — validación antes de leer; `:46-53` — usuario del principal; `:55-65` — fusión y delta con `Obj.diffAtomic`; `:69` — invalidación de la caché.
+- `backend/src/@app/iam/account/application/remove-me-meta-items/iam-remove-me-meta-items.handler.ts:40` — validación; `:60-66` — fusión y delta; `:72` — invalidación de la caché.
+- `backend/src/@api/iam/account/resolvers/iam-add-me-meta-items.resolver.ts:8` y `iam-remove-me-meta-items.resolver.ts:8` — `@Auth()` sin permiso; `:15` — `@CurrentAccount()`.
+- `backend/src/@api/iam/account/controllers/iam-add-me-meta-items.controller.ts:11` y `iam-remove-me-meta-items.controller.ts:11` — `@Auth()` sin permiso.
+- `backend/src/@api/iam/account/graphql/iam-account.graphql:157` — `IamMeMetaItemsInput`; `:232-234` — las dos mutaciones.
+
+### Tests
+
+- `backend/src/@app/iam/shared/functions/iam-resolve-meta-list-request.function.spec.ts:'refuses the key %j outside the catalog with the translated 400'`
+- `backend/src/@app/iam/shared/functions/iam-resolve-meta-list-request.function.spec.ts:'refuses the whole request when one item of a list is invalid'`
+- `backend/src/@app/iam/account/application/add-me-meta-items/iam-add-me-meta-items.handler.spec.ts:'IamAddMeMetaItemsHandler > refuses a malformed tour (%s) before reading or writing'`
+- `backend/src/@app/iam/account/application/add-me-meta-items/iam-add-me-meta-items.handler.spec.ts:'IamAddMeMetaItemsHandler > writes nothing and evicts nothing when every item is already in the list'`
+- `backend/src/@app/iam/account/application/add-me-meta-items/iam-add-me-meta-items.handler.spec.ts:'IamAddMeMetaItemsHandler > selects the user by the principal\'s user id, never by the payload'`
+- `backend/src/@app/iam/account/application/add-me-meta-items/iam-add-me-meta-items.handler.spec.ts:'IamAddMeMetaItemsHandler > ignores a meta carried by the payload'`
+- `backend/src/@app/iam/account/application/add-me-meta-items/iam-add-me-meta-items.handler.spec.ts:'IamAddMeMetaItemsHandler > evicts the cached principal of the account after writing, because it carries user.meta'`
+- `backend/src/@app/iam/account/application/remove-me-meta-items/iam-remove-me-meta-items.handler.spec.ts:'IamRemoveMeMetaItemsHandler > does not create the key when the user has no list under it'`
+- `backend/src/@app/iam/account/application/remove-me-meta-items/iam-remove-me-meta-items.handler.spec.ts:'IamRemoveMeMetaItemsHandler > refuses a malformed item, even inside a list of valid ones: nothing is written'`
+- `backend/test/acceptance/iam/iam-account-meta-items.e2e-spec.ts:'iam/account — owner meta lists (e2e) > add > records a tour next to the other meta keys, with no permission'`
+- `backend/test/acceptance/iam/iam-account-meta-items.e2e-spec.ts:'iam/account — owner meta lists (e2e) > add > is idempotent: adding the same tour twice leaves one entry'`
+- `backend/test/acceptance/iam/iam-account-meta-items.e2e-spec.ts:'iam/account — owner meta lists (e2e) > add > ignores an id and a meta in the REST body: only the token user changes, only the list'`
+- `backend/test/acceptance/iam/iam-account-meta-items.e2e-spec.ts:'iam/account — owner meta lists (e2e) > add > rejects an id inside the GraphQL payload at document validation and writes nothing'`
+- `backend/test/acceptance/iam/iam-account-meta-items.e2e-spec.ts:'iam/account — owner meta lists (e2e) > remove > refuses a key outside the catalog and a malformed item with 400'`
+- `backend/test/acceptance/iam/iam-account-meta-items.e2e-spec.ts:'iam/account — owner meta lists (e2e) > add > shows the recorded tour in iamMeAccount right after the write (principal cache evicted)'`
+- `backend/test/acceptance/iam/iam-account-meta-items.e2e-spec.ts:'iam/account — owner meta lists (e2e) > rejects an unauthenticated call with 401 and writes nothing'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-009** — esta regla extiende su lista de operaciones de autoservicio; sus casos no cambian.
+- **BR-IAM-ACCOUNT-008** — `managedBy` queda fuera del catálogo: el titular no puede escribirlo por esta vía.
