@@ -202,7 +202,7 @@ TDD on every hand-written piece, red before green:
   ask: 401, 403 without `tools.assistant.ask`, forbidden sections and actions dropped, refusal
   without a provider call when disabled or over quota, usage recorded, key absent from every
   response). The model port is replaced by a fake.
-- Adapter contract suite: on-demand script with about 50 real questions (expected cited sections,
+- Adapter contract suite: on-demand script with the questions the compiled manual supports (about 30 today; expected cited sections,
   expected action ids, usage present), extended per D13. It needs a key and spends money, so it is
   not in CI.
 - Retention: unit test of the purge (cut-off from the key, `null` key deletes nothing, lock not

@@ -1,0 +1,131 @@
+/**
+ * On-demand contract suite of the help-center assistant adapter (change
+ * `add-help-center-assistant`, task 2.9, design D13). It sends real questions to the real model
+ * against the real compiled manual, so it needs `ANTHROPIC_API_KEY`, spends money and is never run
+ * by CI. Without the key it skips. See README.md.
+ */
+
+import Anthropic from '@anthropic-ai/sdk';
+import {
+  DEFAULT_MANUAL_ASSETS_DIR,
+  loadManualCatalog,
+} from '@aurora/modules/manual/infrastructure/index.js';
+import { ManualOramaSearchEngine } from '@aurora/modules/manual/orama/index.js';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ablationVariants, ablationVerdict } from './harness/ablation.js';
+import { productionSystemPrompt, runQuestions, type RunOptions } from './harness/run.js';
+import { summarize, type ContractQuestion, type Summary } from './harness/scoring.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const API_KEY = process.env.ANTHROPIC_API_KEY;
+const MODEL = process.env.CONTRACT_MODEL ?? 'claude-haiku-5-5';
+const LANG = process.env.CONTRACT_LANG ?? 'es';
+const CANDIDATES = Number(process.env.CONTRACT_CANDIDATES ?? 5);
+const COMPARE = (process.env.CONTRACT_COMPARE ?? '3,10').split(',').map(Number);
+const IS_ABLATION = process.env.CONTRACT_ABLATE === '1';
+
+const percent = (value: number) => `${(value * 100).toFixed(0)}%`;
+
+const row = (label: string, summary: Summary) => ({
+  run: label,
+  accuracy: percent(summary.accuracy),
+  retrieval: percent(summary.retrievalHitRate),
+  falseRefusals: summary.falseRefusals,
+  falseAnswers: summary.falseAnswers,
+  avgInputTokens: Math.round(summary.averageInputTokens),
+});
+
+describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
+  let base: Omit<RunOptions, 'candidates' | 'system'>;
+  const report: Record<string, unknown> = {};
+
+  beforeAll(async () => {
+    const language = loadManualCatalog(DEFAULT_MANUAL_ASSETS_DIR).get(LANG);
+    if (!language || language.sections.length === 0) {
+      throw new Error(`No compiled manual for "${LANG}": run \`pnpm manual:compile\` first.`);
+    }
+
+    const search = new ManualOramaSearchEngine();
+    await search.index(LANG, language.sections);
+
+    const questions = JSON.parse(
+      readFileSync(join(HERE, `questions.${LANG}.json`), 'utf8'),
+    ) as ContractQuestion[];
+    const known = new Set(language.sections.map(({ id }) => id));
+    for (const { id, expectedSectionIds } of questions) {
+      const unknown = expectedSectionIds.filter((section) => !known.has(section));
+      if (unknown.length > 0)
+        throw new Error(`Question ${id} expects unknown sections: ${unknown}`);
+    }
+
+    base = {
+      client: new Anthropic({ apiKey: API_KEY }),
+      model: MODEL,
+      lang: LANG,
+      search,
+      sections: language.sections,
+      questions,
+    };
+  });
+
+  afterAll(() => {
+    const dir = join(HERE, 'results');
+    mkdirSync(dir, { recursive: true });
+    const stamp = new Date().toISOString().replaceAll(':', '-');
+    writeFileSync(
+      join(dir, `assistant-contract-${stamp}.json`),
+      JSON.stringify({ model: MODEL, lang: LANG, ...report }, null, 2),
+    );
+  });
+
+  it(`answers in-scope questions and refuses out-of-scope ones (${CANDIDATES} candidates)`, async () => {
+    const scored = await runQuestions({ ...base, candidates: CANDIDATES });
+    const summary = summarize(scored);
+    report.main = summary;
+
+    console.table([row(`${CANDIDATES} candidates`, summary)]);
+    console.log('Failures by layer:', summary.failuresByLayer, 'Failed:', summary.failedIds);
+
+    expect(summary.failedIds).toEqual([]);
+  }, 600_000);
+
+  it('compares candidate counts: accuracy against input tokens', async () => {
+    const rows = [];
+    for (const candidates of COMPARE) {
+      rows.push(
+        row(`${candidates} candidates`, summarize(await runQuestions({ ...base, candidates }))),
+      );
+    }
+    report.candidateComparison = rows;
+
+    console.table(rows);
+  }, 1_800_000);
+
+  it.skipIf(!IS_ABLATION)(
+    'ablates each instruction of the system prompt (CONTRACT_ABLATE=1)',
+    async () => {
+      const [full, ...variants] = ablationVariants(productionSystemPrompt());
+      const fullSummary = summarize(
+        await runQuestions({ ...base, candidates: CANDIDATES, system: full.system }),
+      );
+      const rows = [{ instruction: full.label, ...row('full', fullSummary), verdict: '-' }];
+
+      for (const variant of variants) {
+        const summary = summarize(
+          await runQuestions({ ...base, candidates: CANDIDATES, system: variant.system }),
+        );
+        rows.push({
+          instruction: variant.label,
+          ...row('variant', summary),
+          verdict: ablationVerdict(fullSummary, summary),
+        });
+      }
+      report.ablation = rows;
+
+      console.table(rows);
+    },
+    3_600_000,
+  );
+});

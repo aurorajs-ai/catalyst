@@ -83,7 +83,7 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       into the `tools` module, following `catalyst-provider-composition`. The adapter reads the key
       and the model id (`tools.assistant.model`, STRING, seeded `claude-haiku-5-5`) through key-value and returns token usage and the declared `coverage` (an unknown value is a
       provider error with its usage recorded).
-- [ ] 2.9 On-demand adapter contract suite, outside CI (D13): about 50 real questions with expected
+- [ ] 2.9 On-demand adapter contract suite, outside CI (D13): the questions the compiled manual supports (about 30 today) with expected
       cited sections, action ids and coverage; out-of-scope questions expected `NOT_FOUND`; in-scope
       questions expected `ANSWERED`; a retrieval check reported apart; a candidate-count comparison
       (accuracy vs input tokens); an instruction-ablation mode. Document the three failure layers and
