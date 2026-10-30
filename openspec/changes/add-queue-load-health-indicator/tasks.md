@@ -28,12 +28,12 @@ No TDD in this section: generated files carry `@aurora-catalyst-generated` and a
 
 Each task: write the spec first, run `pnpm --filter aurora-back test src/@app/queue-manager/`, see it fail, then implement and see it pass. The two new business rules are not yet in the catalog, so no `@rule` citation exists to add; they are crystallized by task 8.8.
 
-- [ ] 4.1 `summarizeFinishedJobs`: completed/failed counts and busy ms, max duration, first-attempt queue wait excluding retries and intended `delay`, `retriedJobs`, `retryAttempts`, `stalledJobs`
-- [ ] 4.2 `hasPossibleRetentionLoss`: completed or failed set at its retention count, window older than the smaller retention age, or a job hash missing
-- [ ] 4.3 `computeOccupancy` over the latest 12 rows (fewer allowed, idle queue = 0, zero capacity = null)
-- [ ] 4.4 `computePendingTrend` (pending = waiting + prioritized; reference row at `bucketEnd - 60 min`; no reference = not growing) and `computeLoadState` with `QUEUE_LOAD_BUSY_THRESHOLD = 0.7` (`RELAXED`, `BUSY`, `SATURATED`, `NO_WORKERS`, null for a queue without rows)
-- [ ] 4.5 `computeTimeToDrain` (null when jobs = 0 and pending > 0 or slots = 0; 0 when pending = 0) and `pickWorstQueue` (highest numeric occupancy, tie by larger pending, never an average)
-- [ ] 4.6 Export the functions through the module barrel; verify the whole scoped suite passes
+- [x] 4.1 `summarizeFinishedJobs`: completed/failed counts and busy ms, max duration, first-attempt queue wait excluding retries and intended `delay`, `retriedJobs`, `retryAttempts`, `stalledJobs`
+- [x] 4.2 `hasPossibleRetentionLoss`: completed or failed set at its retention count, window older than the smaller retention age, or a job hash missing
+- [x] 4.3 `computeOccupancy` over the latest 12 rows (fewer allowed, idle queue = 0, zero capacity = null)
+- [x] 4.4 `computePendingTrend` (pending = waiting + prioritized; reference row at `bucketEnd - 60 min`; no reference = not growing) and `computeLoadState` with `QUEUE_LOAD_BUSY_THRESHOLD = 0.7` (`RELAXED`, `BUSY`, `SATURATED`, `NO_WORKERS`, null for a queue without rows)
+- [x] 4.5 `computeTimeToDrain` (null when jobs = 0 and pending > 0 or slots = 0; 0 when pending = 0) and `pickWorstQueue` (highest numeric occupancy, tie by larger pending, never an average)
+- [x] 4.6 Export the functions through the module barrel; verify the whole scoped suite passes
 
 ## 5. Sweep (queue, scheduler, worker)
 
