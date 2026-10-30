@@ -6,17 +6,17 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 (`node --test "scripts/packager/**/*.test.mjs"`; scope with `node --test <file>`), and
 `pnpm --filter aurora-back test -- <path>` for the reference backend. Never `git stash`.
 
-- [ ] 0.1 In the worktree run `bash scripts/worktree-link.sh`, `pnpm install` and `pnpm --dir packages/cli install`; verify `pnpm cli:test` and `pnpm test:packager` run green on the untouched branch (baseline recorded in the task notes)
-- [ ] 0.2 Re-measure the facts design.md relies on (cross-BC imports per context, `crossBcRelations` owners, `aurora-field-schemas.ts` entries, bridge files per token) against the current `main`; record any divergence in design.md before coding
+- [x] 0.1 In the worktree run `bash scripts/worktree-link.sh`, `pnpm install` and `pnpm --dir packages/cli install`; verify `pnpm cli:test` and `pnpm test:packager` run green on the untouched branch (baseline recorded in the task notes)
+- [x] 0.2 Re-measure the facts design.md relies on (cross-BC imports per context, `crossBcRelations` owners, `aurora-field-schemas.ts` entries, bridge files per token) against the current `main`; record any divergence in design.md before coding
 
 ## 1. Packager test harness (red first)
 
-- [ ] 1.1 Extend `scripts/packager/backend/application-template-imports.test.mjs` with one overlay per package (application + identity members + the package's prerequisites per the spec table + the package, never its consumers) and the full eight-package overlay; run `node --test scripts/packager/backend/application-template-imports.test.mjs` and see it fail (the six package trees do not exist yet)
-- [ ] 1.2 Add `scripts/packager/iag7-exclusion.test.mjs`: no path segment `iag7` under `packages/cli/src/templates/{backend,frontend}` and no `.ts` specifier (import, re-export, dynamic import, `vi.mock`) under `@app/iag7` or `@bridges/iag7`; run it and see it pass today (guard for the later steps)
+- [x] 1.1 Extend `scripts/packager/backend/application-template-imports.test.mjs` with one overlay per package (application + identity members + the package's prerequisites per the spec table + the package, never its consumers) and the full eight-package overlay; run `node --test scripts/packager/backend/application-template-imports.test.mjs` and see it fail (the six package trees do not exist yet)
+- [x] 1.2 Add `scripts/packager/iag7-exclusion.test.mjs`: no path segment `iag7` under `packages/cli/src/templates/{backend,frontend}` and no `.ts` specifier (import, re-export, dynamic import, `vi.mock`) under `@app/iag7` or `@bridges/iag7`; run it and see it pass today (guard for the later steps)
 
 ## 2. Relocate the supplier-side adapters (HR-BRIDGES-003, E3) — reference backend
 
-- [ ] 2.1 Red: add to `scripts/packager/backend/application-template-imports.test.mjs` a check over `backend/src` that no file under `@bridges/common`, `@bridges/fiscal` or `@bridges/sap-integration` imports `@bridges/business-partner-portal`, and none under `@bridges/common` imports `@bridges/fiscal`; run it and see it fail on the three current adapters
+- [x] 2.1 Red: add to `scripts/packager/backend/application-template-imports.test.mjs` a check over `backend/src` that no file under `@bridges/common`, `@bridges/fiscal` or `@bridges/sap-integration` imports `@bridges/business-partner-portal`, and none under `@bridges/common` imports `@bridges/fiscal`; run it and see it fail on the three current adapters
 - [ ] 2.2 Split `CommonGeographyReaderAdapter`: move the fiscal-port half to `backend/src/@bridges/fiscal/geography/adapters/common-geography-reader.adapter.ts` and the portal-port half to `backend/src/@bridges/business-partner-portal/country/adapters/common-country-reader.adapter.ts` (`CommonCountryReaderAdapter`), each with its spec moved and split, each exported from its `adapters/index.ts`; verify `pnpm --filter aurora-back test -- src/@bridges/fiscal src/@bridges/business-partner-portal/country` passes
 - [ ] 2.3 Move `FiscalPurchaseTaxReaderAdapter` (and spec) to `backend/src/@bridges/business-partner-portal/purchase-tax/adapters/`; verify its spec passes at the new path
 - [ ] 2.4 Move `SapIntegrationPullQueueAdapter` (and spec) to `backend/src/@bridges/business-partner-portal/sap-pull/adapters/`; verify its spec passes at the new path
