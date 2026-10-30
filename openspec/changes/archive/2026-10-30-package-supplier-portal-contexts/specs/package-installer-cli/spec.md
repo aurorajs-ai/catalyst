@@ -178,9 +178,9 @@ and no file of the `common` package tree SHALL import `@bridges/fiscal`.
 The backend installers of `sap-integration` and `business-partner-portal` SHALL ship their queue module
 and queue constants under `@config/bullmq/`, re-export them from the `@config/bullmq/index.ts` barrel by
 appending lines (never rewriting the barrel), and add every queue of the bounded context to the
-consumer's `@app/queue-manager/queue-registry.providers.ts`: one entry in the queue-name list and one
-retention entry (completed and failed) per queue, importing the names and retention constants from the
-bounded context's queue constants file. The registration SHALL work on the empty registry the
+consumer's `@app/queue-manager/queue-registry.providers.ts`: one entry in the queue-name list, one
+retention entry (completed and failed) and one worker-concurrency entry per queue, importing the names,
+retention and concurrency constants from the bounded context's queue constants file. The registration SHALL work on the empty registry the
 `queue-manager` package ships and on a registry another package already extended, and SHALL be
 idempotent. `sap-integration` registers its two queues; `business-partner-portal` registers its seven.
 
@@ -189,11 +189,12 @@ idempotent. `sap-integration` registers its two queues; `business-partner-portal
 - **WHEN** `catalyst add sap-integration` runs on a project with `queue-manager`
 - **THEN** the registry's queue-name list holds `SAP_SYNC_QUEUE` and `SAP_PULL_QUEUE`
 - **AND** the retention map holds an entry for each with its completed and failed retention constants
+- **AND** the concurrency map holds an entry for each with its concurrency constant
 
 #### Scenario: Two packages extend the same registry
 
 - **WHEN** `sap-integration` and then `business-partner-portal` are installed
-- **THEN** the registry lists the two SAP queues and the seven portal queues, each once, each with its retention entry
+- **THEN** the registry lists the two SAP queues and the seven portal queues, each once, each with its retention and concurrency entries
 
 #### Scenario: The registration is idempotent
 
