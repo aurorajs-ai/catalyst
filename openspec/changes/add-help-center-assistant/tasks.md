@@ -22,15 +22,16 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 - [x] 1.5 Add `#region tools.assistant` to `backend/src/@app/tools/tools.seed.ts`: permissions
       `tools.assistant.access` and `tools.assistant.ask` (`roleIds: []`), key-value keys
       `tools.assistant.isEnabled`, `tools.assistant.monthlyTokenCap`, `tools.assistant.providerKey`
-      (D10).
-- [ ] 1.6 Failing tests, then implementation, of the atomic increment in the `assistant-usage`
+      (D10). The key values are seeded at boot by `backend/src/@api/tools/tools.seeder.ts`
+      (`ToolsSeeder`, registered in `ToolsModule`), without `value` in `conflictUpdateFields`.
+- [x] 1.6 Failing tests, then implementation, of the atomic increment in the `assistant-usage`
       repository (`INSERT … ON CONFLICT DO UPDATE`, two concurrent records both added, new period
       creates a row).
-- [ ] 1.7 Failing tests, then implementation, of `ToolsAssistantQuotaService` (D3): switch off or
+- [x] 1.7 Failing tests, then implementation, of `ToolsAssistantQuotaService` (D3): switch off or
       null → `DISABLED`; null cap → no global check; cap reached → `GLOBAL_CAP`; effective limit is the
       maximum among the roles' policies; no policy → no per-account check; limit reached →
       `ACCOUNT_LIMIT`; otherwise `ALLOWED`. Cite `@rule` for both new rules.
-- [ ] 1.8 Failing tests, then implementation, of `ManualSectionReader` in
+- [x] 1.8 Failing tests, then implementation, of `ManualSectionReader` in
       `backend/src/@aurora/modules/manual/` (sections by id filtered by permission; forbidden ids
       dropped), exported by `ManualModule`; the scaffold binds no assistant (D4).
 - [ ] 1.9 E2E in `backend/test/acceptance/tools/`: policy CRUD under its permissions, duplicate role

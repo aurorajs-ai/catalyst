@@ -65,6 +65,7 @@ import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-va
 import { ToolsMailboxApiControllers, ToolsMailboxApiResolvers } from './mailbox/index.js';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration/index.js';
 import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure/index.js';
+import { ToolsSeeder } from './tools.seeder.js';
 
 @Module({
   // The mailbox modules are composition points (HR-PORTS-001): the catalog tests inbound
@@ -106,6 +107,8 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     // ToolsKeyValueSeederAdapter wraps ToolsCreateKeyValuesHandler (already provided via
     // ...ToolsHandlers above) for boot-time key-value seeding by consumer BCs.
     ToolsKeyValueSeederAdapter,
+    // Seeds the tools.assistant key-values at boot through TOOLS_KEY_VALUE_SEEDER (global bridge).
+    ToolsSeeder,
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
     // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService
     // (registered below). Zero-leak: only the adapter is exported; BridgesModule wires the port

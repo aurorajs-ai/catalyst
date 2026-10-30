@@ -43,9 +43,10 @@ its own module access permission, in the same way as the existing custom-fields 
 ### Requirement: A usage policy sets a monthly token limit per role
 
 The `tools` bounded context SHALL store at most one assistant usage policy per role, holding a
-monthly token limit (a positive integer). An administrator SHALL create, read, update and delete
-policies from the usage policies screen, under the generated permissions of that module. A policy
-SHALL reference an existing role; deleting the role SHALL delete its policy.
+monthly token limit (a non-negative integer; a limit of 0 blocks the role's accounts from the first
+token). An administrator SHALL create, read, update and delete policies from the usage policies
+screen, under the generated permissions of that module. A policy SHALL reference an existing
+role; deleting the role SHALL delete its policy.
 
 #### Scenario: The administrator sets a limit for a role
 

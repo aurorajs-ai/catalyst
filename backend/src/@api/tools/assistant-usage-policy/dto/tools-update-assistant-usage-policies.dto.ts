@@ -23,7 +23,7 @@ export class ToolsUpdateAssistantUsagePoliciesDto {
   @ApiProperty({
     type: Number,
     description:
-      'Maximum number of tokens (input plus output) that one account holding the role may spend on the assistant in a calendar month (UTC). A positive integer. Accounts holding several roles with policies get the highest limit among them.',
+      'Maximum number of tokens (input plus output) that one account holding the role may spend on the assistant in a calendar month (UTC). A non-negative integer: 0 means accounts that hold only this role cannot use the assistant. Accounts holding several roles with policies get the highest limit among them.',
   })
   monthlyTokenLimit?: number;
 }
