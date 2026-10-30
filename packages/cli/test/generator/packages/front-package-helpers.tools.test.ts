@@ -39,6 +39,7 @@ const TEMPLATE_APP = join(
 
 const SHARED_FILES = [
   ['aurora.provider.ts'],
+  ['aurora-widget.providers.ts'],
   ['domains', 'admin', 'routes.ts'],
   ['domains', 'admin', 'navigation-data.ts'],
   ['domains', 'admin', 'layout', 'sidebar', 'nav-main.ts'],
