@@ -1,6 +1,7 @@
 {
   "help": {
     "Description": "Help for this screen.",
+    "ReplayTour": "Replay the tour",
     "Title": "Help"
   },
   "notFound": {
@@ -19,5 +20,10 @@
     "Label": "Search the manual",
     "Placeholder": "Search the manual",
     "Searching": "Searching..."
+  },
+  "tour": {
+    "Done": "Done",
+    "Next": "Next",
+    "Previous": "Previous"
   }
 }

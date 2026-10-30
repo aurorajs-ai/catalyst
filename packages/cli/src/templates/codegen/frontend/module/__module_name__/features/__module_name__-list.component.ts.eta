@@ -396,7 +396,10 @@ _%>
     >
 <% if (supportsEmbed) { -%>
       @if (mode() === 'standalone') {
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="<%= bcKebab %>.<%= modKebab %>.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
 <% if (moduleIcon) { -%>
             <ng-icon
@@ -412,7 +415,10 @@ _%>
         </div>
       }
 <% } else { -%>
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="<%= bcKebab %>.<%= modKebab %>.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
 <% if (moduleIcon) { -%>
           <ng-icon
@@ -441,6 +447,7 @@ _%>
           <button
             hlmBtn
             size="sm"
+            data-tour="<%= bcKebab %>.<%= modKebab %>.main-action"
             (click)="onNew()"
           >
             <ng-icon
@@ -453,6 +460,7 @@ _%>
           <a
             hlmBtn
             size="sm"
+            data-tour="<%= bcKebab %>.<%= modKebab %>.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -464,6 +472,7 @@ _%>
 <% } -%>
 <% } -%>
           <au-table-filters
+            data-tour="<%= bcKebab %>.<%= modKebab %>.filter"
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
           />
@@ -481,6 +490,7 @@ _%>
 
       <!-- Table -->
       <au-data-table
+        data-tour="<%= bcKebab %>.<%= modKebab %>.table"
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"

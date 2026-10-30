@@ -9,13 +9,21 @@ function section(id: string, chapterId: string, permission: string | null) {
 describe('ManualFindChapterHandler', () => {
   const language: ManualLanguage = {
     index: [
-      { id: 'welcome', title: 'Welcome', route: null, permission: null, sectionIds: ['welcome#a'] },
+      {
+        id: 'welcome',
+        title: 'Welcome',
+        route: null,
+        permission: null,
+        sectionIds: ['welcome#a'],
+        tour: null,
+      },
       {
         id: 'accounts',
         title: 'Accounts',
         route: '/accounts',
         permission: 'iam.account.get',
         sectionIds: ['accounts#b', 'accounts#a'],
+        tour: null,
       },
     ],
     sections: [

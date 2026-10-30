@@ -12,11 +12,13 @@
   //
   // Params: `indent` — whitespace prefix of every emitted line.
   // ================================================================
+  const tourBase = `${it.fmt.toKebabCase(it.schema.boundedContextName)}.${it.fmt.toKebabCase(it.schema.moduleName)}`;
   const lines = [
     '@if (helpChapterId(); as helpId) {',
     '  <button',
     '    hlmBtn',
     '    type="button"',
+    `    data-tour="${tourBase}.help"`,
     '    variant="ghost"',
     '    size="icon-sm"',
     '    [attr.aria-label]="t(\'Help\')"',
