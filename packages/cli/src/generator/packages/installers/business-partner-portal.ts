@@ -351,7 +351,7 @@ const CROSS_BC_RELATIONS = [
  *    IAM provisioning bridges (their adapters belong to `IamModule`), exporting only port tokens;
  *    then the five bridge files in the `@bridges/providers/index.ts` barrel.
  * 3. Appending the `export *` lines of its queue constants and module to `@config/bullmq/index.ts`
- *    and registering its seven queues and their retention in the queue-manager registry.
+ *    and registering its seven queues, their retention and their concurrency in the queue-manager registry.
  * 4. Registering the BC in both Drizzle aggregators and declaring its relations to other contexts.
  * 5. Formatting the touched files with the consumer's Prettier.
  * 6. Regenerating the GraphQL typings last.

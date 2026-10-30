@@ -53,7 +53,7 @@ const QUEUES: readonly QueueRegistration[] = [
  *
  * 1. Declaring `SapIntegrationModule` in `app.module.ts`.
  * 2. Appending the `export *` lines of its queue constants and module to `@config/bullmq/index.ts`.
- * 3. Registering both queues and their retention in the queue-manager registry.
+ * 3. Registering both queues, their retention and their concurrency in the queue-manager registry.
  * 4. Registering the BC in both Drizzle aggregators.
  * 5. Formatting the touched files with the consumer's Prettier.
  * 6. Regenerating the GraphQL typings last.

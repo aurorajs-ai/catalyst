@@ -1,7 +1,8 @@
 /**
  * Backend `queue-manager` installer against a temp backend workspace. Pinned here: the
  * dependencies it installs, because the scaffold strips them and the shipped code compiles
- * against bullmq 5 and imports `@bull-board/api`.
+ * against bullmq 5 and imports `@bull-board/api`; the `@config/bullmq` barrel line its load sweep
+ * imports from; and the Drizzle registration of its one aggregate, `queue-load-snapshot`.
  */
 
 import { expect } from 'chai';
@@ -24,6 +25,24 @@ const APP_MODULE = `import { Module } from '@nestjs/common';
 export class AppModule {}
 `;
 
+const AGGREGATION = `import { defineRelationsPart } from 'drizzle-orm';
+
+export const auroraDrizzleSchema = {
+};
+
+const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
+}));
+
+export const auroraDrizzleRelations = {
+};
+`;
+
+const FIELD_SCHEMAS = `import { FieldSchema } from '@aurorajs.dev/core-back';
+
+export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
+};
+`;
+
 const squash = (text: string) => text.replaceAll(/\s+/g, ' ');
 
 describe('backend installer — queue-manager', () => {
@@ -31,6 +50,14 @@ describe('backend installer — queue-manager', () => {
   let originalCwd: string;
   let backendDir: string;
   let installed: string[];
+
+  const src = (...segments: string[]) => join(backendDir, 'src', ...segments);
+  const read = (...segments: string[]) => fs.readFileSync(src(...segments), 'utf8');
+
+  function write(content: string, ...segments: string[]): void {
+    fs.mkdirSync(join(src(...segments), '..'), { recursive: true });
+    fs.writeFileSync(src(...segments), content, 'utf8');
+  }
 
   function buildContext(): PackageInstallerContext {
     const project = new Project({
@@ -72,8 +99,11 @@ describe('backend installer — queue-manager', () => {
     root = fs.mkdtempSync(join(tmpdir(), 'aurora-back-queue-manager-'));
     backendDir = join(root, 'backend');
     installed = [];
-    fs.mkdirSync(join(backendDir, 'src'), { recursive: true });
-    fs.writeFileSync(join(backendDir, 'src', 'app.module.ts'), APP_MODULE, 'utf8');
+    write(APP_MODULE, 'app.module.ts');
+    // The scaffold's barrel: `scripts/packager/backend/application.mjs` writes it empty.
+    write('export {};\n', '@config', 'bullmq', 'index.ts');
+    write(AGGREGATION, '@config', 'drizzle', 'aurora-drizzle-schema.ts');
+    write(FIELD_SCHEMAS, '@config', 'drizzle', 'aurora-field-schemas.ts');
     fs.writeFileSync(join(backendDir, 'tsconfig.json'), '{}', 'utf8');
     process.chdir(root);
   });
@@ -92,6 +122,49 @@ describe('backend installer — queue-manager', () => {
       '@bull-board/api@^8.0.1',
       'ioredis',
     ]);
+  });
+
+  it('exports the load-sweep queue constants from the @config/bullmq barrel', async () => {
+    await installQueueManager(buildContext());
+
+    expect(read('@config', 'bullmq', 'index.ts').split('\n').filter(Boolean)).to.deep.equal([
+      'export {};',
+      "export * from './queue-manager-queue.constants.js';",
+    ]);
+  });
+
+  it('registers the BC and its queue-load-snapshot aggregate in both Drizzle aggregators', async () => {
+    await installQueueManager(buildContext());
+
+    const aggregation = read('@config', 'drizzle', 'aurora-drizzle-schema.ts');
+    expect(aggregation).to.match(/\.\.\.queueManagerSchema\b/);
+    expect(aggregation).to.match(/\.\.\.queueManagerRelations\b/);
+    expect(aggregation).to.include("from '@app/queue-manager/queue-manager.relations.js'");
+
+    const registry = read('@config', 'drizzle', 'aurora-field-schemas.ts');
+    expect([...registry.matchAll(/^\s*(QueueManager\w+):/gm)].map((m) => m[1])).to.deep.equal([
+      'QueueManagerQueueLoadSnapshot',
+    ]);
+  });
+
+  it('leaves the barrel and the Drizzle aggregators byte-identical on a second run', async () => {
+    await installQueueManager(buildContext());
+    const files = [
+      ['@config', 'bullmq', 'index.ts'],
+      ['@config', 'drizzle', 'aurora-drizzle-schema.ts'],
+      ['@config', 'drizzle', 'aurora-field-schemas.ts'],
+    ];
+    const first = files.map((segments) => read(...segments));
+
+    await installQueueManager(buildContext());
+
+    expect(files.map((segments) => read(...segments))).to.deep.equal(first);
+  });
+
+  it('tells the app owner to generate the migration of its table', async () => {
+    const banner = squash((await installQueueManager(buildContext())) ?? '');
+
+    expect(banner).to.include('pnpm db:generate --name queue-manager');
   });
 
   it('names the Redis connection variables the backend reads, with their defaults', async () => {

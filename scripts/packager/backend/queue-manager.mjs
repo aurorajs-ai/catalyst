@@ -91,6 +91,11 @@ async function copyQueueManager() {
   await Promise.all([
     fse.copy('backend/src/@api/queue-manager', `${PUBLISH}/src/@api/queue-manager`),
     fse.copy('backend/src/@app/queue-manager', `${PUBLISH}/src/@app/queue-manager`),
+    // The load sweep's own queue; the installer adds it to the @config/bullmq barrel.
+    fse.copy(
+      'backend/src/@config/bullmq/queue-manager-queue.constants.ts',
+      `${PUBLISH}/src/@config/bullmq/queue-manager-queue.constants.ts`,
+    ),
     // Optional artifacts — not every BC ships acceptance tests / postman collections.
     copyIfExists('backend/test/acceptance/queue-manager', `${PUBLISH}/test/acceptance/queue-manager`),
     copyIfExists('backend/postman/queue-manager', `${PUBLISH}/postman/queue-manager`),
