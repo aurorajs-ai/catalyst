@@ -304,6 +304,20 @@ export enum ProductionPlanningProductionOrderPositionStatusEnum {
     DONE = "DONE"
 }
 
+export enum QueueManagerQueueLoadState {
+    RELAXED = "RELAXED",
+    BUSY = "BUSY",
+    SATURATED = "SATURATED",
+    NO_WORKERS = "NO_WORKERS"
+}
+
+export enum QueueManagerQueueLoadHistoryRange {
+    DAY_1 = "DAY_1",
+    DAYS_7 = "DAYS_7",
+    DAYS_15 = "DAYS_15",
+    DAYS_30 = "DAYS_30"
+}
+
 export enum ReportingReportFilterOperatorEnum {
     eq = "eq",
     gte = "gte",
@@ -4216,6 +4230,8 @@ export interface IQuery {
     productionPlanningFindRoomById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningRoom> | Promise<Nullable<ProductionPlanningRoom>>;
     productionPlanningGetRooms(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningRoom>[] | Promise<Nullable<ProductionPlanningRoom>[]>;
     productionPlanningPaginateRooms(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    queueManagerGetQueueLoad(): QueueManagerQueueLoadOverview | Promise<QueueManagerQueueLoadOverview>;
+    queueManagerGetQueueLoadHistory(range: QueueManagerQueueLoadHistoryRange): QueueManagerQueueLoadHistorySeries[] | Promise<QueueManagerQueueLoadHistorySeries[]>;
     queueManagerGetQueues(): QueueManagerQueueSummary[] | Promise<QueueManagerQueueSummary[]>;
     queueManagerFindQueue(name: string): Nullable<QueueManagerQueueSummary> | Promise<Nullable<QueueManagerQueueSummary>>;
     queueManagerPaginateJobs(queueName: string, status: string, page: number, pageSize: number): QueueManagerPaginatedJobs | Promise<QueueManagerPaginatedJobs>;
@@ -6295,6 +6311,33 @@ export interface QueueManagerMetrics {
     meta: QueueManagerMetricsMeta;
     data: number[];
     count: number;
+}
+
+export interface QueueManagerQueueLoad {
+    queueName: string;
+    measuredAt?: Nullable<GraphQLISODateTime>;
+    occupancy?: Nullable<number>;
+    state?: Nullable<QueueManagerQueueLoadState>;
+    pending: number;
+    isPendingGrowing: boolean;
+    timeToDrainMs?: Nullable<number>;
+    slots: number;
+    hasPossibleRetentionLoss: boolean;
+}
+
+export interface QueueManagerQueueLoadOverview {
+    queues: QueueManagerQueueLoad[];
+    worst?: Nullable<QueueManagerQueueLoad>;
+}
+
+export interface QueueManagerQueueLoadHistoryPoint {
+    at: GraphQLISODateTime;
+    occupancy?: Nullable<number>;
+}
+
+export interface QueueManagerQueueLoadHistorySeries {
+    queueName: string;
+    points: QueueManagerQueueLoadHistoryPoint[];
 }
 
 export interface QueueManagerQueueLoadSnapshot {
