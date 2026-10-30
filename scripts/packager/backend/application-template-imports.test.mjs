@@ -380,3 +380,23 @@ describe('the reference backend keeps supplier-side adapters out of the base bri
     );
   });
 });
+
+const QUEUE_MANAGER_APP_DIR = path.join(PACKAGES_DIR, 'queue-manager', 'src', '@app', 'queue-manager');
+
+describe('the queue-manager package ships a registry that provides every token its ports declare', () => {
+  it('each QUEUE_*_TOKEN of queue-registry.token.ts has a provider in queue-registry.providers.ts', () => {
+    const tokens = [
+      ...fs
+        .readFileSync(path.join(QUEUE_MANAGER_APP_DIR, 'domain', 'ports', 'queue-registry.token.ts'), 'utf8')
+        .matchAll(/^export const (QUEUE_\w+_TOKEN)\b/gm),
+    ].map((match) => match[1]);
+    const registry = fs.readFileSync(path.join(QUEUE_MANAGER_APP_DIR, 'queue-registry.providers.ts'), 'utf8');
+
+    assert.ok(tokens.length > 0, 'queue-registry.token.ts declares no QUEUE_*_TOKEN');
+    assert.deepEqual(
+      tokens.filter((token) => !registry.includes(`provide: ${token}`)),
+      [],
+      'a token with no provider fails the dependency injection of the backend at boot',
+    );
+  });
+});
