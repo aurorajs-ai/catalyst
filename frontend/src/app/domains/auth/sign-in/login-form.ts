@@ -251,10 +251,9 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
                   />
                 } @else {
                   <div class="flex justify-center">
-                    <brn-input-otp
+                    <hlm-input-otp
                       [formField]="codeForm.code"
                       [transformPaste]="digitsOnly"
-                      hlmInputOtp
                       length="6"
                       inputId="second-factor-code"
                     >
@@ -269,7 +268,7 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
                           <hlm-input-otp-slot [index]="index" />
                         }
                       </hlm-input-otp-group>
-                    </brn-input-otp>
+                    </hlm-input-otp>
                   </div>
                 }
                 @if (stepError(); as key) {

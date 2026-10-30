@@ -193,11 +193,10 @@ const TOTP_CODE_PATTERN = /^\d{6}$/;
                     />
                   } @else {
                     <div class="flex justify-center">
-                      <brn-input-otp
+                      <hlm-input-otp
                         data-testid="prompt-input"
                         [formField]="promptForm.code"
                         [transformPaste]="digitsOnly"
-                        hlmInputOtp
                         length="6"
                       >
                         <hlm-input-otp-group>
@@ -211,7 +210,7 @@ const TOTP_CODE_PATTERN = /^\d{6}$/;
                             <hlm-input-otp-slot [index]="index" />
                           }
                         </hlm-input-otp-group>
-                      </brn-input-otp>
+                      </hlm-input-otp>
                     </div>
                   }
                 </hlm-field>
