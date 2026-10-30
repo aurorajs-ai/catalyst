@@ -16,7 +16,7 @@ import {
 const KEY_PROVIDER_KEY = 'tools.assistant.providerKey';
 
 // Fixed here, not in key-value: design D10 declares no model key. Changing the model is a code change.
-export const TOOLS_ANTHROPIC_ASSISTANT_MODEL = 'claude-sonnet-5-5';
+export const TOOLS_ANTHROPIC_ASSISTANT_MODEL = 'claude-haiku-5-5';
 
 @Injectable()
 export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel {

@@ -27,6 +27,7 @@
     "assistantDisabled": "El asistente no está disponible en este momento",
     "assistantGlobalCap": "El asistente ha alcanzado su límite mensual de uso. Inténtalo de nuevo el próximo mes",
     "assistantAccountLimit": "Has alcanzado tu límite mensual de uso del asistente. Inténtalo de nuevo el próximo mes",
-    "assistantProvider": "El asistente no ha podido responder a tu pregunta. Inténtalo de nuevo más tarde"
+    "assistantProvider": "El asistente no ha podido responder a tu pregunta. Inténtalo de nuevo más tarde",
+    "assistantQuestionTooLong": "La pregunta es demasiado larga. El máximo es de {maxLength} caracteres"
   }
 }
