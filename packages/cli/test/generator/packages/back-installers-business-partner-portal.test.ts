@@ -441,11 +441,15 @@ describe('backend installer — business-partner-portal', () => {
       expect(banner).to.match(/IAM panel/);
     });
 
-    it('tells the operator to declare the Azure Document Intelligence credentials the boot requires', async () => {
+    it('tells the operator to declare the OCR and extraction credentials the boot requires', async () => {
       const banner = squash(await installBusinessPartnerPortal(buildContext()));
 
       expect(banner).to.include('AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT');
       expect(banner).to.include('AZURE_DOCUMENT_INTELLIGENCE_KEY');
+      expect(banner).to.include('ANTHROPIC_API_KEY');
+      expect(banner.indexOf('ANTHROPIC_API_KEY')).to.be.lessThan(
+        banner.indexOf('Restart the backend'),
+      );
       expect(banner).to.match(/does not boot without them/i);
       expect(banner.indexOf('AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT')).to.be.lessThan(
         banner.indexOf('Restart the backend'),
