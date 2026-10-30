@@ -2,6 +2,7 @@ import type { PackageInstallerContext } from '../package-installer.js';
 
 import {
   formatWorkspaceFiles,
+  renderBanner,
   runGraphqlTypes,
   wireToolsBackend,
 } from '../package-helpers.js';
@@ -16,10 +17,13 @@ import {
  *
  * MUST NOT install npm dependencies: every runtime dependency of `tools` is already in the
  * scaffold's `package.json`.
+ *
+ * The package requires `identity` (the assistant modules reference IAM roles); this installer does
+ * not check for it, the banner says so. Returns that banner for the `add` command to print.
  */
 export default async function install(
   ctx: PackageInstallerContext,
-): Promise<void> {
+): Promise<string> {
   await wireToolsBackend(ctx);
 
   await formatWorkspaceFiles(ctx, [
@@ -30,4 +34,11 @@ export default async function install(
   ]);
 
   await runGraphqlTypes(ctx);
+
+  const lines = [
+    'Tools installed. It requires the identity package (IAM + OAuth + Tools): its assistant',
+    'modules reference IAM roles. Install it BEFORE this one with `catalyst add identity`;',
+    'without it the project does not compile.',
+  ];
+  return renderBanner(lines);
 }

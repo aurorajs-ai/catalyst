@@ -5253,7 +5253,10 @@ export type Mutation = {
   storageAccountCopyFileManager?: Maybe<StorageAccountFileManagerFile>;
   storageAccountUploadFileFileManager?: Maybe<StorageAccountFileManagerFile>;
   storageAccountUploadFilesFileManager: Array<Maybe<StorageAccountFileManagerFile>>;
+  toolsAskAssistantAssistantUsage: Scalars['Boolean']['output'];
   toolsCheckScriptProcedure: Scalars['Boolean']['output'];
+  toolsCreateAssistantUsagePolicies: Scalars['Boolean']['output'];
+  toolsCreateAssistantUsagePolicy?: Maybe<ToolsAssistantUsagePolicy>;
   toolsCreateCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
   toolsCreateCustomFieldDefinitions: Scalars['Boolean']['output'];
   toolsCreateCustomFieldEntities: Scalars['Boolean']['output'];
@@ -5265,6 +5268,8 @@ export type Mutation = {
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
   toolsCreateMailbox?: Maybe<ToolsMailbox>;
+  toolsDeleteAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
+  toolsDeleteAssistantUsagePolicyById?: Maybe<ToolsAssistantUsagePolicy>;
   toolsDeleteCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsDeleteCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
   toolsDeleteCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
@@ -5289,6 +5294,8 @@ export type Mutation = {
   toolsTestOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsUpScriptMigration: Scalars['Boolean']['output'];
   toolsUpScriptProcedure: Scalars['Boolean']['output'];
+  toolsUpdateAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
+  toolsUpdateAssistantUsagePolicyById?: Maybe<ToolsAssistantUsagePolicy>;
   toolsUpdateCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsUpdateCustomFieldEntityById?: Maybe<ToolsCustomFieldEntity>;
   toolsUpdateCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
@@ -6745,9 +6752,22 @@ export type MutationStorageAccountUploadFilesFileManagerArgs = {
   files: Array<StorageAccountFileManagerFileUploadedInput>;
 };
 
+export type MutationToolsAskAssistantAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateAssistantUsageByIdInput;
+};
+
 export type MutationToolsCheckScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
+};
+
+export type MutationToolsCreateAssistantUsagePoliciesArgs = {
+  payload: Array<InputMaybe<ToolsCreateAssistantUsagePolicyInput>>;
+};
+
+export type MutationToolsCreateAssistantUsagePolicyArgs = {
+  payload: ToolsCreateAssistantUsagePolicyInput;
 };
 
 export type MutationToolsCreateCustomFieldDefinitionArgs = {
@@ -6792,6 +6812,16 @@ export type MutationToolsCreateKeyValuesArgs = {
 
 export type MutationToolsCreateMailboxArgs = {
   payload: ToolsCreateMailboxInput;
+};
+
+export type MutationToolsDeleteAssistantUsagePoliciesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationToolsDeleteAssistantUsagePolicyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
 };
 
 export type MutationToolsDeleteCustomFieldDefinitionByIdArgs = {
@@ -6912,6 +6942,17 @@ export type MutationToolsUpScriptMigrationArgs = {
 export type MutationToolsUpScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
+};
+
+export type MutationToolsUpdateAssistantUsagePoliciesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateAssistantUsagePoliciesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationToolsUpdateAssistantUsagePolicyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateAssistantUsagePolicyByIdInput;
 };
 
 export type MutationToolsUpdateCustomFieldDefinitionByIdArgs = {
@@ -8506,6 +8547,11 @@ export type Query = {
   sapIntegrationPaginateSapSyncStates: Pagination;
   storageAccountGetBase64FileFileManager?: Maybe<StorageAccountFileManagerBase64>;
   storageAccountGetBase64FilesFileManager?: Maybe<Array<Maybe<StorageAccountFileManagerBase64>>>;
+  toolsCountAssistantUsage?: Maybe<Scalars['Int']['output']>;
+  toolsFindAssistantUsage?: Maybe<ToolsAssistantUsage>;
+  toolsFindAssistantUsageById?: Maybe<ToolsAssistantUsage>;
+  toolsFindAssistantUsagePolicy?: Maybe<ToolsAssistantUsagePolicy>;
+  toolsFindAssistantUsagePolicyById?: Maybe<ToolsAssistantUsagePolicy>;
   toolsFindCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
   toolsFindCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsFindCustomFieldEntity?: Maybe<ToolsCustomFieldEntity>;
@@ -8522,6 +8568,9 @@ export type Query = {
   toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
+  toolsGetAssistantStatusAssistantUsage: Array<Maybe<ToolsAssistantUsage>>;
+  toolsGetAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
+  toolsGetAssistantUsages: Array<Maybe<ToolsAssistantUsage>>;
   toolsGetCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
   toolsGetCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
   toolsGetCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
@@ -8530,7 +8579,12 @@ export type Query = {
   toolsGetMailboxes: Array<Maybe<ToolsMailbox>>;
   toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
+  toolsGetRawAssistantUsages?: Maybe<Scalars['Any']['output']>;
   toolsGetSecretTemplateMailbox: ToolsMailboxSecretTemplate;
+  toolsMaxAssistantUsage?: Maybe<Scalars['Float']['output']>;
+  toolsMinAssistantUsage?: Maybe<Scalars['Float']['output']>;
+  toolsPaginateAssistantUsagePolicies: Pagination;
+  toolsPaginateAssistantUsages: Pagination;
   toolsPaginateCustomFieldDefinitions: Pagination;
   toolsPaginateCustomFieldEntities: Pagination;
   toolsPaginateCustomFieldGroups: Pagination;
@@ -8539,6 +8593,7 @@ export type Query = {
   toolsPaginateMailboxes: Pagination;
   toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
+  toolsSumAssistantUsage?: Maybe<Scalars['Float']['output']>;
 };
 
 export type QueryAutomationFindRulesEngineActionArgs = {
@@ -10250,6 +10305,31 @@ export type QueryStorageAccountGetBase64FilesFileManagerArgs = {
   files: Array<StorageAccountFileManagerFileInput>;
 };
 
+export type QueryToolsCountAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantUsageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAssistantUsagePolicyArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantUsagePolicyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryToolsFindCustomFieldDefinitionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10330,6 +10410,21 @@ export type QueryToolsFindProcedureByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryToolsGetAssistantStatusAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAssistantUsagePoliciesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAssistantUsagesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsGetCustomFieldDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10370,9 +10465,36 @@ export type QueryToolsGetProceduresArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryToolsGetRawAssistantUsagesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsGetSecretTemplateMailboxArgs = {
   direction: ToolsMailboxDirectionEnum;
   provider: Scalars['GraphQLString']['input'];
+};
+
+export type QueryToolsMaxAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsMinAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAssistantUsagePoliciesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAssistantUsagesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryToolsPaginateCustomFieldDefinitionsArgs = {
@@ -10412,6 +10534,12 @@ export type QueryToolsPaginateMigrationsArgs = {
 
 export type QueryToolsPaginateProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsSumAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -11632,6 +11760,61 @@ export type StorageAccountFileManagerFileUploadedInput = {
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsAssistantUsage = {
+  __typename?: 'ToolsAssistantUsage';
+  /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. */
+  accountId: Scalars['ID']['output'];
+  /** Timestamp when the first usage of the period was recorded. Set automatically on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy deletion timestamp required by the module contract. Not used: usage rows are never deleted through the API. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the usage row. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Tokens sent to the provider (prompt side) by the account during the period. Only ever incremented by the assistant flow. */
+  inputTokens: Scalars['GraphQLInt']['output'];
+  /** Tokens received from the provider (completion side) by the account during the period. Only ever incremented by the assistant flow. */
+  outputTokens: Scalars['GraphQLInt']['output'];
+  /** Calendar month of the usage in `YYYY-MM` format, computed in UTC (for example `2026-10`). Combined with accountId, forms the unique constraint of the ledger; a new month starts a new row, so the counters never need resetting. */
+  period: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all usage rows. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last recorded usage of the period. Set automatically on every update. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsAssistantUsagePolicy = {
+  __typename?: 'ToolsAssistantUsagePolicy';
+  /** Timestamp when the policy was created. Set automatically on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy deletion timestamp required by the module contract. Not used: deleting a policy removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the usage policy. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Maximum number of tokens (input plus output) that one account holding the role may spend on the assistant in a calendar month (UTC). A positive integer. Accounts holding several roles with policies get the highest limit among them. */
+  monthlyTokenLimit: Scalars['GraphQLInt']['output'];
+  role?: Maybe<IamRole>;
+  /** Role this policy applies to. Unique: a role has at most one policy, so the limit that applies to it is never ambiguous. Real foreign key with ON DELETE CASCADE: deleting the role deletes its policy. Possible only because `iam` is always installed together with `tools`. */
+  roleId: Scalars['ID']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all usage policy records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification of the policy. Set automatically on every update. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsCreateAssistantUsageInput = {
+  accountId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  inputTokens: Scalars['GraphQLInt']['input'];
+  outputTokens: Scalars['GraphQLInt']['input'];
+  period: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsCreateAssistantUsagePolicyInput = {
+  id: Scalars['ID']['input'];
+  monthlyTokenLimit: Scalars['GraphQLInt']['input'];
+  roleId: Scalars['ID']['input'];
+};
+
 export type ToolsCreateCustomFieldDefinitionInput = {
   classes?: InputMaybe<Scalars['GraphQLString']['input']>;
   filterable: Scalars['GraphQLBoolean']['input'];
@@ -12027,6 +12210,34 @@ export type ToolsTestOutboundConnectionMailboxInput = {
   id: Scalars['ID']['input'];
   /** The single e-mail address the test message is sent to. */
   recipient: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsUpdateAssistantUsageByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  period?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateAssistantUsagePoliciesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  monthlyTokenLimit?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAssistantUsagePolicyByIdInput = {
+  id: Scalars['ID']['input'];
+  monthlyTokenLimit?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAssistantUsagesInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  period?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsUpdateCustomFieldDefinitionByIdInput = {
@@ -36031,6 +36242,375 @@ export type SapIntegrationDeleteSapSyncStatesMutation = {
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null>;
+};
+
+export type ToolsAssistantUsagePolicyFieldsFragment = {
+  __typename?: 'ToolsAssistantUsagePolicy';
+  rowId: number;
+  roleId: string;
+  monthlyTokenLimit: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  role?: {
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+  } | null;
+};
+
+export type ToolsPaginateAssistantUsagePoliciesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateAssistantUsagePoliciesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetAssistantUsagePoliciesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetAssistantUsagePoliciesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsAssistantUsagePolicy';
+    id: string;
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
+
+export type ToolsFindAssistantUsagePolicyByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantUsagePolicyByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    id: string;
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsFindAssistantUsagePolicyQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantUsagePolicyQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    id: string;
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsCreateAssistantUsagePolicyMutationVariables = Exact<{
+  payload: ToolsCreateAssistantUsagePolicyInput;
+}>;
+
+export type ToolsCreateAssistantUsagePolicyMutation = {
+  __typename?: 'Mutation';
+  toolsCreateAssistantUsagePolicy?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsCreateAssistantUsagePoliciesMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<ToolsCreateAssistantUsagePolicyInput>>
+    | InputMaybe<ToolsCreateAssistantUsagePolicyInput>;
+}>;
+
+export type ToolsCreateAssistantUsagePoliciesMutation = {
+  __typename?: 'Mutation';
+  toolsCreateAssistantUsagePolicies: boolean;
+};
+
+export type ToolsUpdateAssistantUsagePolicyByIdMutationVariables = Exact<{
+  payload: ToolsUpdateAssistantUsagePolicyByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsUpdateAssistantUsagePolicyByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateAssistantUsagePolicyById?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsUpdateAssistantUsagePoliciesMutationVariables = Exact<{
+  payload: ToolsUpdateAssistantUsagePoliciesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsUpdateAssistantUsagePoliciesMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateAssistantUsagePolicies: Array<{
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
+
+export type ToolsDeleteAssistantUsagePolicyByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteAssistantUsagePolicyByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteAssistantUsagePolicyById?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsDeleteAssistantUsagePoliciesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteAssistantUsagePoliciesMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteAssistantUsagePolicies: Array<{
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
+
+export type ToolsAssistantUsageFieldsFragment = {
+  __typename?: 'ToolsAssistantUsage';
+  rowId: number;
+  accountId: string;
+  period: string;
+  inputTokens: number;
+  outputTokens: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type ToolsPaginateAssistantUsagesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateAssistantUsagesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetAssistantUsagesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetAssistantUsagesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsAssistantUsage';
+    id: string;
+    rowId: number;
+    accountId: string;
+    period: string;
+    inputTokens: number;
+    outputTokens: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsFindAssistantUsageByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantUsageByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantUsage';
+    id: string;
+    rowId: number;
+    accountId: string;
+    period: string;
+    inputTokens: number;
+    outputTokens: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsFindAssistantUsageQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantUsageQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantUsage';
+    id: string;
+    rowId: number;
+    accountId: string;
+    period: string;
+    inputTokens: number;
+    outputTokens: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsGetAssistantStatusAssistantUsageQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetAssistantStatusAssistantUsageQuery = {
+  __typename?: 'Query';
+  toolsGetAssistantStatusAssistantUsage: Array<{
+    __typename?: 'ToolsAssistantUsage';
+    rowId: number;
+    accountId: string;
+    period: string;
+    inputTokens: number;
+    outputTokens: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsAskAssistantAssistantUsageMutationVariables = Exact<{
+  payload: ToolsUpdateAssistantUsageByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsAskAssistantAssistantUsageMutation = {
+  __typename?: 'Mutation';
+  toolsAskAssistantAssistantUsage: boolean;
 };
 
 export type ToolsCustomFieldDefinitionFieldsFragment = {

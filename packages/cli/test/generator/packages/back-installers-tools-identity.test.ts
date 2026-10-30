@@ -560,6 +560,16 @@ describe('backend installers — tools and identity', () => {
     });
   });
 
+  describe('tools — post-install banner', () => {
+    it('states that identity is required and must be installed first', async () => {
+      const banner = (await installTools(buildContext())) as string;
+      const squashed = banner.replaceAll(/[║╔╚═]/g, ' ').replaceAll(/\s+/g, ' ');
+
+      expect(squashed).to.match(/requires the identity package/i);
+      expect(squashed).to.include('catalyst add identity');
+    });
+  });
+
   describe('tools then identity', () => {
     it('converges on one wiring: the tools entries appear exactly once', async () => {
       await installTools(buildContext());

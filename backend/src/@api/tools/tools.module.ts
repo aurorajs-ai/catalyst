@@ -38,6 +38,14 @@ import {
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
 import { Module } from '@nestjs/common';
 import {
+  ToolsAssistantUsagePolicyApiControllers,
+  ToolsAssistantUsagePolicyApiResolvers,
+} from './assistant-usage-policy/index.js';
+import {
+  ToolsAssistantUsageApiControllers,
+  ToolsAssistantUsageApiResolvers,
+} from './assistant-usage/index.js';
+import {
   ToolsCustomFieldDefinitionApiControllers,
   ToolsCustomFieldDefinitionApiResolvers,
 } from './custom-field-definition/index.js';
@@ -72,6 +80,8 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ...ToolsCustomFieldOptionApiControllers,
     ...ToolsCustomFieldEntityApiControllers,
     ...ToolsMailboxApiControllers,
+    ...ToolsAssistantUsagePolicyApiControllers,
+    ...ToolsAssistantUsageApiControllers,
   ],
   providers: [
     {
@@ -132,6 +142,8 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ...ToolsCustomFieldOptionApiResolvers,
     ...ToolsCustomFieldEntityApiResolvers,
     ...ToolsMailboxApiResolvers,
+    ...ToolsAssistantUsagePolicyApiResolvers,
+    ...ToolsAssistantUsageApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,

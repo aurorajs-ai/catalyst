@@ -1,0 +1,596 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "24df2f43-b13a-4c1b-8698-0841e864cbaa",
+  "prevIds": [
+    "1fb5bd24-f623-49b3-a2b5-a1bc5fb287ba"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tools_assistant_usage_policy"
+      ],
+      "writes": [
+        "s|tbl|public.tools_assistant_usage_policy",
+        "n|tbl|public.tools_assistant_usage_policy",
+        "e|tbl|public.tools_assistant_usage_policy",
+        "n|rel|public.tools_assistant_usage_policy",
+        "n|type|public.tools_assistant_usage_policy",
+        "n|rel|public.tools_assistant_usage_policy_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tools_assistant_usage"
+      ],
+      "writes": [
+        "s|tbl|public.tools_assistant_usage",
+        "n|tbl|public.tools_assistant_usage",
+        "e|tbl|public.tools_assistant_usage",
+        "n|rel|public.tools_assistant_usage",
+        "n|type|public.tools_assistant_usage",
+        "n|rel|public.tools_assistant_usage_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tools_assistant_usage_policy",
+        "tools_assistant_usage_policy_row_id"
+      ],
+      "writes": [
+        "s|idx|public.tools_assistant_usage_policy_row_id",
+        "n|idx|public.tools_assistant_usage_policy_row_id",
+        "e|idx|public.tools_assistant_usage_policy_row_id",
+        "n|rel|public.tools_assistant_usage_policy_row_id"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_usage_policy",
+        "n|sch|public",
+        "n|col|public.tools_assistant_usage_policy.row_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tools_assistant_usage_policy",
+        "tools_assistant_usage_policy_role_id"
+      ],
+      "writes": [
+        "s|idx|public.tools_assistant_usage_policy_role_id",
+        "n|idx|public.tools_assistant_usage_policy_role_id",
+        "e|idx|public.tools_assistant_usage_policy_role_id",
+        "n|rel|public.tools_assistant_usage_policy_role_id"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_usage_policy",
+        "n|sch|public",
+        "n|col|public.tools_assistant_usage_policy.role_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tools_assistant_usage",
+        "tools_assistant_usage_row_id"
+      ],
+      "writes": [
+        "s|idx|public.tools_assistant_usage_row_id",
+        "n|idx|public.tools_assistant_usage_row_id",
+        "e|idx|public.tools_assistant_usage_row_id",
+        "n|rel|public.tools_assistant_usage_row_id"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_usage",
+        "n|sch|public",
+        "n|col|public.tools_assistant_usage.row_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tools_assistant_usage",
+        "tools_assistant_usage_account_id_period"
+      ],
+      "writes": [
+        "s|idx|public.tools_assistant_usage_account_id_period",
+        "n|idx|public.tools_assistant_usage_account_id_period",
+        "e|idx|public.tools_assistant_usage_account_id_period",
+        "n|rel|public.tools_assistant_usage_account_id_period"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_usage",
+        "n|sch|public",
+        "n|col|public.tools_assistant_usage.account_id",
+        "n|col|public.tools_assistant_usage.period"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tools_assistant_usage_policy"
+      ],
+      "writes": [
+        "s|fk|public.tools_assistant_usage_policy.tools_assistant_usage_policy_role_id_iam_role_id_fkey",
+        "n|fk|public.tools_assistant_usage_policy.tools_assistant_usage_policy_role_id_iam_role_id_fkey",
+        "e|fk|public.tools_assistant_usage_policy.tools_assistant_usage_policy_role_id_iam_role_id_fkey",
+        "n|con|public.tools_assistant_usage_policy.tools_assistant_usage_policy_role_id_iam_role_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_usage_policy",
+        "n|sch|public",
+        "n|tbl|public.iam_role",
+        "n|sch|public",
+        "n|col|public.tools_assistant_usage_policy.role_id",
+        "n|col|public.iam_role.id",
+        "e|uniqueness|public.iam_role.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "tools_assistant_usage_policy",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "tools_assistant_usage",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "row_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "tools_assistant_usage_policy_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "role_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "monthly_token_limit",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "row_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "tools_assistant_usage_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "period",
+        "type": "varchar(7)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "input_tokens",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "output_tokens",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "tools_assistant_usage_policy_row_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "row_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "tools_assistant_usage_policy_role_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "role_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "tools_assistant_usage_row_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "row_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "tools_assistant_usage_account_id_period",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "period",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "tools_assistant_usage_policy_role_id_iam_role_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "role_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "iam_role",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage_policy",
+        "name": "tools_assistant_usage_policy_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "tools_assistant_usage_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}
