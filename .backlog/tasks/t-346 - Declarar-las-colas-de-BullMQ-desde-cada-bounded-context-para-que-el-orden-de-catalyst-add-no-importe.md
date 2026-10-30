@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-30T18:52:00Z'
-updated_date: '2026-10-30T22:17:00Z'
+updated_date: '2026-10-30T22:56:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -53,3 +53,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-30T22:56:00Z
+
+---
+
+Architectural Artifact Gate: el owner dio consentimiento explícito el 2026-10-30 para crear QueueDeclarationModule en backend/src/@aurora/modules/queue-declaration/, tras leer los puntos 1-4 de design.md (change declare-bc-queues-via-forfeature). Cierra la tarea 0.1.
+
+---
+<!-- COMMENTS:END -->
