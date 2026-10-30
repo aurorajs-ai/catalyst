@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  BadRequestException,
   HttpException,
   HttpStatus,
   ServiceUnavailableException,
@@ -40,4 +41,12 @@ export const toolsAssistantProvider = (): BadGatewayException =>
     statusCode: 502,
     message: 'The assistant could not answer the question',
     translation: 'tools.error.assistantProvider',
+  });
+
+export const toolsAssistantQuestionTooLong = (maxLength: number): BadRequestException =>
+  new BadRequestException({
+    statusCode: 400,
+    message: `The question is longer than ${maxLength} characters`,
+    translation: 'tools.error.assistantQuestionTooLong',
+    placeholders: { maxLength: String(maxLength) },
   });

@@ -170,13 +170,16 @@ read-modify-write (HR-PERSISTENCE-001).
 both transports, HR-FLOWS-001), input `{ lang, conversationId, question, sectionIds }`, no free-text
 context field (`conversationId` is a uuid the chat creates per conversation, only to group turns):
 
-1. `quota.check` → refuse with a translated `tools.error.assistant*` message unless `ALLOWED`;
-2. `ManualSectionReader.read(…)` with the principal's permissions; cap the count;
-3. `model.ask(…)`, then `quota.record(usage)` — also when the answer declines the question; a
+1. read `tools.assistant.maxQuestionLength` and refuse a longer question with
+   `tools.error.assistantQuestionTooLong` (400), before the quota and the provider, so nothing is
+   recorded or stored; a `null` value means no limit;
+2. `quota.check` → refuse with a translated `tools.error.assistant*` message unless `ALLOWED`;
+3. `ManualSectionReader.read(…)` with the principal's permissions; cap the count;
+4. `model.ask(…)`, then `quota.record(usage)` — also when the answer declines the question; a
    provider error without usage records nothing and returns a translated error;
-4. validate `citedSectionIds` against the sent ids and `chosenActions` against the sent
+5. validate `citedSectionIds` against the sent ids and `chosenActions` against the sent
    declarations (D8);
-5. store the turn (D14): question, answer, coverage, sent and cited section ids, tokens, offered
+6. store the turn (D14): question, answer, coverage, sent and cited section ids, tokens, offered
    action ids; return `{ turnId, answer, coverage, citations: { sectionId, chapterId, title }[],
    actions: { actionId, label, route, kind, tourId }[] }`.
 
@@ -309,8 +312,9 @@ this change does not create it. Facts it starts from:
 Declared in `tools.seed.ts` (`#region tools.assistant`) and seeded at boot through
 `TOOLS_KEY_VALUE_SEEDER` with `conflictUpdateFields` without `value` (precedent `o-auth.seeder.ts`):
 `tools.assistant.isEnabled` (BOOLEAN, `null`), `tools.assistant.monthlyTokenCap` (NUMBER, `null`),
-`tools.assistant.providerKey` (SECRET, `null`) and `tools.assistant.conversationRetentionDays`
-(NUMBER, default `90`). A `null` switch is off. D6's `manual.assistant.*` names were never used in code.
+`tools.assistant.providerKey` (SECRET, `null`), `tools.assistant.conversationRetentionDays`
+(NUMBER, default `90`) and `tools.assistant.maxQuestionLength` (NUMBER, default `2000`; `null` means
+no limit). A `null` switch is off. D6's `manual.assistant.*` names were never used in code.
 
 ### D11. `tools` and `iam`: the standalone `Tools` package requires Identity — RESOLVED
 

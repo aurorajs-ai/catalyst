@@ -109,3 +109,10 @@ The assistant operation SHALL refuse, without calling the provider, a principal 
 
 - **WHEN** the assistant answers a question
 - **THEN** the tokens the port reported are recorded for the token's account and month
+
+#### Scenario: A question longer than the configured limit
+
+- **WHEN** the question is longer than the maximum length held in key-value
+- **THEN** it is refused with a translated message, before the quota is checked and without calling
+  the provider, so no usage is recorded and no turn is stored
+- **AND** a `null` maximum means no limit

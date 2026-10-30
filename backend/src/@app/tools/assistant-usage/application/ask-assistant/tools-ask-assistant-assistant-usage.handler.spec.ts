@@ -1,5 +1,6 @@
 import { ToolsAssistantConversationCoverageEnum } from '@api/graphql.js';
 import { ToolsCreateAssistantTurnService } from '@app/tools/assistant-conversation/index.js';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ManualSectionReader } from '@aurora/modules/manual/domain/index.js';
 import { HttpException, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -74,6 +75,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
   const reader = { read: vi.fn() };
   const model = { ask: vi.fn() };
   const turns = { main: vi.fn() };
+  const keyValueConfig = { getKeyValue: vi.fn() };
   const logSpies: ReturnType<typeof vi.spyOn>[] = [];
 
   const rejection = async (promise: Promise<unknown>): Promise<HttpException> => {
@@ -95,6 +97,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     reader.read.mockResolvedValue(sections);
     model.ask.mockResolvedValue(modelOutput());
     turns.main.mockResolvedValue(undefined);
+    keyValueConfig.getKeyValue.mockResolvedValue(2000);
 
     for (const method of ['log', 'warn', 'error', 'debug', 'verbose', 'fatal'] as const) {
       logSpies.push(vi.spyOn(Logger.prototype, method).mockImplementation(() => undefined));
@@ -107,6 +110,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         { provide: ManualSectionReader, useValue: reader },
         { provide: TOOLS_ASSISTANT_MODEL, useValue: model },
         { provide: ToolsCreateAssistantTurnService, useValue: turns },
+        { provide: ToolsKeyValueConfigService, useValue: keyValueConfig },
       ],
     }).compile();
 
@@ -115,6 +119,49 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
 
   afterEach(() => {
     logSpies.splice(0).forEach((spy) => spy.mockRestore());
+  });
+
+  describe('question length', () => {
+    it('refuses a question longer than the limit before the quota, the model and any write', async () => {
+      keyValueConfig.getKeyValue.mockResolvedValue(10);
+
+      const error = await rejection(ask({ question: 'x'.repeat(11) }));
+
+      expect(error.getStatus()).toBe(400);
+      expect(error.getResponse()).toMatchObject({
+        translation: 'tools.error.assistantQuestionTooLong',
+        placeholders: { maxLength: '10' },
+      });
+      expect(keyValueConfig.getKeyValue).toHaveBeenCalledWith('tools.assistant.maxQuestionLength');
+      expect(quota.check).not.toHaveBeenCalled();
+      expect(reader.read).not.toHaveBeenCalled();
+      expect(model.ask).not.toHaveBeenCalled();
+      expect(quota.record).not.toHaveBeenCalled();
+      expect(turns.main).not.toHaveBeenCalled();
+    });
+
+    it('allows a question of exactly the limit', async () => {
+      keyValueConfig.getKeyValue.mockResolvedValue(10);
+
+      await expect(ask({ question: 'x'.repeat(10) })).resolves.toMatchObject({
+        coverage: 'ANSWERED',
+      });
+    });
+
+    it.each([null, undefined])('has no limit when the value is %j', async (value) => {
+      keyValueConfig.getKeyValue.mockResolvedValue(value);
+
+      await expect(ask({ question: 'x'.repeat(100000) })).resolves.toMatchObject({
+        coverage: 'ANSWERED',
+      });
+    });
+
+    it('reads the limit on every call', async () => {
+      await ask();
+      await ask();
+
+      expect(keyValueConfig.getKeyValue).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('quota refusal', () => {

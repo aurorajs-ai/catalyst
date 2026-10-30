@@ -515,5 +515,15 @@ export const keyValues = [
     description:
       'Days a stored assistant conversation turn is kept before the daily purge deletes it. Null deletes nothing.',
   },
+  {
+    id: 'ab6a4d23-5162-4cd4-97de-870ebe6ce6b6',
+    key: 'tools.assistant.maxQuestionLength',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '2000',
+    isCached: true,
+    isActive: true,
+    description:
+      'Maximum characters of a question to the assistant; a longer one is refused before any cost. Null means no limit.',
+  },
 ];
 // #endregion
