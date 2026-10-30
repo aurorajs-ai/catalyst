@@ -4,6 +4,7 @@
  */
 import { defineRelations } from 'drizzle-orm';
 
+import { toolsAssistantConversationTable } from '@app/tools/assistant-conversation/index.js';
 import { toolsAssistantUsagePolicyTable } from '@app/tools/assistant-usage-policy/index.js';
 import { toolsAssistantUsageTable } from '@app/tools/assistant-usage/index.js';
 import { toolsCustomFieldDefinitionTable } from '@app/tools/custom-field-definition/index.js';
@@ -26,6 +27,7 @@ export const toolsSchema = {
   toolsMailbox: toolsMailboxTable,
   toolsAssistantUsagePolicy: toolsAssistantUsagePolicyTable,
   toolsAssistantUsage: toolsAssistantUsageTable,
+  toolsAssistantConversation: toolsAssistantConversationTable,
 };
 
 export const toolsRelations = defineRelations(toolsSchema, (r) => ({
@@ -49,4 +51,5 @@ export const toolsRelations = defineRelations(toolsSchema, (r) => ({
   toolsMailbox: {},
   toolsAssistantUsagePolicy: {},
   toolsAssistantUsage: {},
+  toolsAssistantConversation: {},
 }));
