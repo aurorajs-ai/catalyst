@@ -48,6 +48,13 @@ describe('the automation backend package', () => {
   });
 });
 
+describe('the automation backend translations', () => {
+  it('ships the en and es files the application template excludes', () => {
+    assert.ok(exists(BACK, 'src/i18n/en/automation.json'));
+    assert.ok(exists(BACK, 'src/i18n/es/automation.json'));
+  });
+});
+
 describe('the automation business-rules sidecar', () => {
   it('ships the rules-engine and state-machine rules', () => {
     assert.ok(exists(RULES, 'rules-engine.md'));
