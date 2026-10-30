@@ -41,6 +41,10 @@ async function copyAutomation() {
         `${PUBLISH}/src/@bridges/providers/${bridge}.bridge.ts`,
       ),
     ),
+    // nestjs-i18n boots from src/i18n and the code emits `automation.error.*` keys; the application
+    // scaffold excludes that folder.
+    fse.copy('backend/src/i18n/en/automation.json', `${PUBLISH}/src/i18n/en/automation.json`),
+    fse.copy('backend/src/i18n/es/automation.json', `${PUBLISH}/src/i18n/es/automation.json`),
     // Optional artifacts — not every BC ships acceptance tests / postman collections.
     copyIfExists('backend/test/acceptance/automation', `${PUBLISH}/test/acceptance/automation`),
     copyIfExists('backend/postman/automation', `${PUBLISH}/postman/automation`),
