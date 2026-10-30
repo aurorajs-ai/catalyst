@@ -441,6 +441,17 @@ describe('backend installer — business-partner-portal', () => {
       expect(banner).to.match(/IAM panel/);
     });
 
+    it('tells the operator to declare the Azure Document Intelligence credentials the boot requires', async () => {
+      const banner = squash(await installBusinessPartnerPortal(buildContext()));
+
+      expect(banner).to.include('AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT');
+      expect(banner).to.include('AZURE_DOCUMENT_INTELLIGENCE_KEY');
+      expect(banner).to.match(/does not boot without them/i);
+      expect(banner.indexOf('AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT')).to.be.lessThan(
+        banner.indexOf('Restart the backend'),
+      );
+    });
+
     it('tells the operator to activate and run the three SQL objects and warns that inserts fail without them', async () => {
       const banner = squash(await installBusinessPartnerPortal(buildContext()));
 
