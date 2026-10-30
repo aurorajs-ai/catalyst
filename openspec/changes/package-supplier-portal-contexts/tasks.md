@@ -61,10 +61,10 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 
 ## 8. Package `fiscal`
 
-- [ ] 8.1 Red: `scripts/packager/fiscal-package.test.mjs` (trees; `@bridges/fiscal/geography/adapters/common-geography-reader.adapter.ts` and `fiscal-geography-reader.bridge.ts` present; no file imports `@bridges/business-partner-portal`); see it fail
-- [ ] 8.2 Green: `scripts/packager/{backend,frontend}/fiscal.mjs`; verify 8.1 passes
-- [ ] 8.3 Red: `back-installers-fiscal.test.ts` (module; `CommonGeographyReaderAdapter` + bridge in `providers`, `CommonModule` in `imports`, `FISCAL_GEOGRAPHY_READER` exported; Drizzle; the two `fiscalTax` relations to `common`; banner names `identity` and `common`; idempotent) and `front-installers-fiscal.test.ts`; see them fail
-- [ ] 8.4 Green: `installers/fiscal.ts`, `installers/front/fiscal.ts`; verify 8.3 passes
+- [x] 8.1 Red: `scripts/packager/fiscal-package.test.mjs` (trees; `@bridges/fiscal/geography/adapters/common-geography-reader.adapter.ts` and `fiscal-geography-reader.bridge.ts` present; no file imports `@bridges/business-partner-portal`); see it fail
+- [x] 8.2 Green: `scripts/packager/{backend,frontend}/fiscal.mjs`; verify 8.1 passes
+- [x] 8.3 Red: `back-installers-fiscal.test.ts` (module; `CommonGeographyReaderAdapter` + bridge in `providers`, `CommonModule` in `imports`, `FISCAL_GEOGRAPHY_READER` exported; Drizzle; the two `fiscalTax` relations to `common`; banner names `identity` and `common`; idempotent) and `front-installers-fiscal.test.ts`; see them fail
+- [x] 8.4 Green: `installers/fiscal.ts`, `installers/front/fiscal.ts`; verify 8.3 passes
 
 ## 9. Package `sap-integration`
 
