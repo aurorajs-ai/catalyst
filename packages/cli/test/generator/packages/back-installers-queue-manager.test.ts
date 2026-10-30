@@ -24,6 +24,8 @@ const APP_MODULE = `import { Module } from '@nestjs/common';
 export class AppModule {}
 `;
 
+const squash = (text: string) => text.replaceAll(/\s+/g, ' ');
+
 describe('backend installer — queue-manager', () => {
   let root: string;
   let originalCwd: string;
@@ -90,5 +92,15 @@ describe('backend installer — queue-manager', () => {
       '@bull-board/api@^8.0.1',
       'ioredis',
     ]);
+  });
+
+  it('names the Redis connection variables the backend reads, with their defaults', async () => {
+    const banner = squash((await installQueueManager(buildContext())) ?? '');
+
+    expect(banner).to.include('REDIS_HOST');
+    expect(banner).to.include('REDIS_PORT');
+    expect(banner).to.include('REDIS_PASSWORD');
+    expect(banner).to.include('127.0.0.1');
+    expect(banner).to.include('6379');
   });
 });
