@@ -13,6 +13,7 @@ import fse from 'fs-extra';
 import {
   cleanPublish,
   cleanSourceDirectory,
+  copyDirectoriesStartingWith,
   copyIfExists,
   copyToCLI,
   writeBusinessRulesSidecar,
@@ -47,16 +48,6 @@ async function copyProductionPlanning() {
     copyIfExists('backend/postman/production-planning', `${PUBLISH}/postman/production-planning`),
   ]);
   console.log('✓ Copied production-planning files');
-}
-
-/** Copy the subdirectories of `from` whose name starts with `prefix`: the procedures are one folder each. */
-async function copyDirectoriesStartingWith(from, to, prefix) {
-  const entries = await fse.readdir(from, { withFileTypes: true });
-  await Promise.all(
-    entries
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith(prefix))
-      .map((entry) => fse.copy(`${from}/${entry.name}`, `${to}/${entry.name}`)),
-  );
 }
 
 // ── Execute pipeline ────────────────────────────────────────
