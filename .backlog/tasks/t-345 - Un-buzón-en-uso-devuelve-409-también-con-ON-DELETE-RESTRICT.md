@@ -4,7 +4,7 @@ title: Un buzón en uso devuelve 409 también con ON DELETE RESTRICT
 status: Queued
 assignee: []
 created_date: '2026-10-30T18:25:00Z'
-updated_date: '2026-10-30T18:29:00Z'
+updated_date: '2026-10-30T18:39:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -46,3 +46,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-30T18:31:00Z
+
+---
+
+Bloqueado: servidor local sin el modelo qwen/qwen3.8-27b cargado en http://localhost:1234. Cárgalo en LM Studio y vuelve a poner la tarea en Queued.
+
+---
+<!-- COMMENTS:END -->
