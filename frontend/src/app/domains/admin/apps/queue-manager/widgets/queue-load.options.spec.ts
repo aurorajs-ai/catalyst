@@ -116,12 +116,12 @@ describe('buildQueueLoadBarsOptions', () => {
 
     const option = buildQueueLoadBarsOptions(queues, LABELS) as unknown as BarsOption;
 
-    expect(option.yAxis.data).toEqual(['a', 'b']);
+    expect(option.yAxis.data).toEqual(['b', 'a']);
     expect(option.series[0].type).toBe('bar');
-    expect(option.series[0].data.map((d) => d.value)).toEqual([40, 100]);
+    expect(option.series[0].data.map((d) => d.value)).toEqual([100, 40]);
     expect(option.series[0].data.map((d) => d.label.formatter)).toEqual([
-      '40% · Holgada',
       '100% · Saturada',
+      '40% · Holgada',
     ]);
   });
 
