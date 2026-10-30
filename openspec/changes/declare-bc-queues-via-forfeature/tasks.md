@@ -41,9 +41,9 @@
 
 ## 6. Documentation and skills
 
-- [ ] 6.1 Update `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` ("Declaration and collector vs port": queues as a declaration case, link to the README) and add one router line in `backend/.claude/skills/catalyst-project-structure/SKILL.md` ("I need a new file. Where does it go?") pointing to the README; verify both links resolve on disk
-- [ ] 6.2 Regenerate `.claude/skills/REGISTRY.md` following `.claude/skills/catalyst-update-skill-registry/SKILL.md`; verify the two edited skills are listed with current descriptions
-- [ ] 6.3 Update `cliter/queue-manager/CONTEXT.md` (the `queue` aggregate note, the "Registry" rule and the "Used by" line describe per-BC declarations collected at boot; the sweep queue stays undeclared); verify `rg "queue-registry.providers" cliter/queue-manager/CONTEXT.md` returns nothing
+- [x] 6.1 Update `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` ("Declaration and collector vs port": queues as a declaration case, link to the README) and add one router line in `backend/.claude/skills/catalyst-project-structure/SKILL.md` ("I need a new file. Where does it go?") pointing to the README; verify both links resolve on disk
+- [x] 6.2 Regenerate `.claude/skills/REGISTRY.md` following `.claude/skills/catalyst-update-skill-registry/SKILL.md`; verify the two edited skills are listed with current descriptions
+- [x] 6.3 Update `cliter/queue-manager/CONTEXT.md` (the `queue` aggregate note, the "Registry" rule and the "Used by" line describe per-BC declarations collected at boot; the sweep queue stays undeclared); verify `rg "queue-registry.providers" cliter/queue-manager/CONTEXT.md` returns nothing
 
 ## 7. Hygiene
 
