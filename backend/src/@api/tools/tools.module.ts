@@ -38,6 +38,10 @@ import {
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
 import { Module } from '@nestjs/common';
 import {
+  ToolsAssistantConversationApiControllers,
+  ToolsAssistantConversationApiResolvers,
+} from './assistant-conversation/index.js';
+import {
   ToolsAssistantUsagePolicyApiControllers,
   ToolsAssistantUsagePolicyApiResolvers,
 } from './assistant-usage-policy/index.js';
@@ -83,6 +87,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsMailboxApiControllers,
     ...ToolsAssistantUsagePolicyApiControllers,
     ...ToolsAssistantUsageApiControllers,
+    ...ToolsAssistantConversationApiControllers,
   ],
   providers: [
     {
@@ -147,6 +152,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsMailboxApiResolvers,
     ...ToolsAssistantUsagePolicyApiResolvers,
     ...ToolsAssistantUsageApiResolvers,
+    ...ToolsAssistantConversationApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,
