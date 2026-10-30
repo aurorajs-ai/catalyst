@@ -33,8 +33,10 @@ export type QueueLoadHistoryResolution =
   (typeof QUEUE_LOAD_HISTORY_RESOLUTION)[keyof typeof QUEUE_LOAD_HISTORY_RESOLUTION];
 
 export interface QueueLoadHistoryQuery {
-  /** Rows whose `bucketStart` is before this instant are left out. */
-  from: Date;
+  /** Instant the window is counted back from; it is the current period of the window. */
+  now: Date;
+  /** Window length in days: whole hours (HOUR) or whole local days (DAY), never a partial one. */
+  days: number;
   resolution: QueueLoadHistoryResolution;
   /** IANA zone that draws the day boundary of the DAY resolution. */
   timezone: string;
@@ -80,15 +82,29 @@ export class QueueManagerDrizzleQueueLoadSnapshotRepository extends DrizzleCatal
    * (a max of ratios, not a ratio of sums, so a busy hour is never diluted). A period without
    * rows yields no point. Every input is a bound parameter.
    *
+   * The window is aligned to whole periods so a range never returns a partial first period: HOUR
+   * starts at the current hour minus (days x 24 - 1) hours, DAY at the local midnight of the
+   * current day minus (days - 1) days. The day arithmetic runs on the local timestamp and
+   * converts back, so a 23 or 25 hour day (DST) does not shift the start.
+   *
    * Manually maintained.
    */
   async getOccupancyHistory(query: QueueLoadHistoryQuery): Promise<QueueLoadHistoryRow[]> {
+    const timezone = query.timezone;
+    const windowStart =
+      query.resolution === QUEUE_LOAD_HISTORY_RESOLUTION.HOUR
+        ? sql`date_trunc('hour', ${query.now.toISOString()}::timestamptz)
+              - ${query.days * 24 - 1}::int * interval '1 hour'`
+        : sql`(date_trunc('day', ${query.now.toISOString()}::timestamptz, ${timezone}::text)
+                 AT TIME ZONE ${timezone}::text
+               - ${query.days - 1}::int * interval '1 day') AT TIME ZONE ${timezone}::text`;
+
     const hourly = sql`
       SELECT queue_name,
              date_trunc('hour', bucket_start) AS at,
              sum(completed_busy_ms + failed_busy_ms)::float8 / nullif(sum(capacity_ms), 0) AS occupancy
         FROM queue_manager_queue_load_snapshot
-       WHERE bucket_start >= ${query.from.toISOString()}::timestamptz
+       WHERE bucket_start >= ${windowStart}
        GROUP BY queue_name, date_trunc('hour', bucket_start)`;
 
     const statement =
