@@ -229,5 +229,27 @@
     "ConnectionError.UNEXPECTED_RESPONSE": "el proveedor respondió de forma inesperada",
     "ConnectionError.MAILER_DISABLED": "el correo de la plataforma está desactivado",
     "SenderName": "Nombre del remitente"
+  },
+  "assistant-usage-policy": {
+    "RowId": "ID de fila",
+    "RoleId": "Rol",
+    "MonthlyTokenLimit": "Límite mensual de tokens",
+    "Title": "Políticas de uso",
+    "AssistantUsagePolicy": "Política de uso",
+    "AssistantUsagePolicyDetails": "Detalles de la política de uso",
+    "AssistantUsagePolicyDetailsDescription": "Define el límite mensual de tokens que el asistente puede gastar para las cuentas de un rol.",
+    "NoAssistantUsagePoliciesFound": "No se encontraron políticas de uso."
+  },
+  "assistant-usage": {
+    "RowId": "ID de fila",
+    "AccountId": "Cuenta",
+    "Period": "Periodo",
+    "InputTokens": "Tokens de entrada",
+    "OutputTokens": "Tokens de salida",
+    "Title": "Consumo",
+    "AssistantUsage": "Consumo",
+    "AssistantUsageDetails": "Detalles del consumo",
+    "AssistantUsageDetailsDescription": "Tokens que una cuenta ha gastado en el asistente durante un mes.",
+    "NoAssistantUsagesFound": "No hay consumo registrado."
   }
 }

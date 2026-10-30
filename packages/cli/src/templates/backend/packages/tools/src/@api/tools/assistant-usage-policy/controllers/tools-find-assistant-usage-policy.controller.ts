@@ -1,0 +1,36 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/assistant-usage-policy.aurora.yaml
+ */
+import { ToolsAssistantUsagePolicyDto } from '@api/tools/assistant-usage-policy/index.js';
+import { ToolsFindAssistantUsagePolicyHandler } from '@app/tools/assistant-usage-policy/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[tools] assistant-usage-policy')
+@Controller('tools/assistant-usage-policy/find')
+@Auth('tools.assistantUsagePolicy.get')
+export class ToolsFindAssistantUsagePolicyController {
+  constructor(private readonly handler: ToolsFindAssistantUsagePolicyHandler) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Find assistant-usage-policy according to query' })
+  @ApiOkResponse({
+    description: 'The record has been successfully created.',
+    type: ToolsAssistantUsagePolicyDto,
+  })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
+  async main(
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}

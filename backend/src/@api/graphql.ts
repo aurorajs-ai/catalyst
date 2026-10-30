@@ -3540,6 +3540,48 @@ export interface StorageAccountFileManagerFileUploadedInput {
     containerName?: Nullable<GraphQLString>;
 }
 
+export interface ToolsCreateAssistantUsagePolicyInput {
+    id: string;
+    roleId: string;
+    monthlyTokenLimit: GraphQLInt;
+}
+
+export interface ToolsUpdateAssistantUsagePolicyByIdInput {
+    id: string;
+    roleId?: Nullable<string>;
+    monthlyTokenLimit?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateAssistantUsagePoliciesInput {
+    id?: Nullable<string>;
+    roleId?: Nullable<string>;
+    monthlyTokenLimit?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsCreateAssistantUsageInput {
+    id: string;
+    accountId: string;
+    period: GraphQLString;
+    inputTokens: GraphQLInt;
+    outputTokens: GraphQLInt;
+}
+
+export interface ToolsUpdateAssistantUsageByIdInput {
+    id: string;
+    accountId?: Nullable<string>;
+    period?: Nullable<GraphQLString>;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateAssistantUsagesInput {
+    id?: Nullable<string>;
+    accountId?: Nullable<string>;
+    period?: Nullable<GraphQLString>;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+}
+
 export interface ToolsCreateCustomFieldDefinitionInput {
     id: string;
     key: GraphQLString;
@@ -4164,6 +4206,19 @@ export interface IQuery {
     sapIntegrationPaginateSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     storageAccountGetBase64FileFileManager(file: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerBase64> | Promise<Nullable<StorageAccountFileManagerBase64>>;
     storageAccountGetBase64FilesFileManager(files: StorageAccountFileManagerFileInput[]): Nullable<Nullable<StorageAccountFileManagerBase64>[]> | Promise<Nullable<Nullable<StorageAccountFileManagerBase64>[]>>;
+    toolsFindAssistantUsagePolicy(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsFindAssistantUsagePolicyById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsGetAssistantUsagePolicies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy>[] | Promise<Nullable<ToolsAssistantUsagePolicy>[]>;
+    toolsPaginateAssistantUsagePolicies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindAssistantUsage(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsage> | Promise<Nullable<ToolsAssistantUsage>>;
+    toolsFindAssistantUsageById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsage> | Promise<Nullable<ToolsAssistantUsage>>;
+    toolsGetAssistantUsages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsage>[] | Promise<Nullable<ToolsAssistantUsage>[]>;
+    toolsPaginateAssistantUsages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsCountAssistantUsage(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsSumAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsMaxAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsMinAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsGetAssistantStatusAssistantUsage(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsage>[] | Promise<Nullable<ToolsAssistantUsage>[]>;
     toolsFindCustomFieldDefinition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsFindCustomFieldDefinitionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsGetCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
@@ -4513,6 +4568,13 @@ export interface IMutation {
     storageAccountCopyFileManager(src: StorageAccountFileManagerFileInput, dest: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFileFileManager(file: StorageAccountFileManagerFileUploadedInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFilesFileManager(files: StorageAccountFileManagerFileUploadedInput[]): Nullable<StorageAccountFileManagerFile>[] | Promise<Nullable<StorageAccountFileManagerFile>[]>;
+    toolsCreateAssistantUsagePolicy(payload: ToolsCreateAssistantUsagePolicyInput): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsCreateAssistantUsagePolicies(payload: Nullable<ToolsCreateAssistantUsagePolicyInput>[]): boolean | Promise<boolean>;
+    toolsUpdateAssistantUsagePolicyById(payload: ToolsUpdateAssistantUsagePolicyByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsUpdateAssistantUsagePolicies(payload: ToolsUpdateAssistantUsagePoliciesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy>[] | Promise<Nullable<ToolsAssistantUsagePolicy>[]>;
+    toolsDeleteAssistantUsagePolicyById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsDeleteAssistantUsagePolicies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy>[] | Promise<Nullable<ToolsAssistantUsagePolicy>[]>;
+    toolsAskAssistantAssistantUsage(payload: ToolsUpdateAssistantUsageByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCreateCustomFieldDefinition(payload: ToolsCreateCustomFieldDefinitionInput): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsCreateCustomFieldDefinitions(payload: Nullable<ToolsCreateCustomFieldDefinitionInput>[]): boolean | Promise<boolean>;
     toolsUpdateCustomFieldDefinitionById(payload: ToolsUpdateCustomFieldDefinitionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
@@ -6398,6 +6460,29 @@ export interface StorageAccountFileManagerFile {
     url?: Nullable<GraphQLString>;
     isUploaded: GraphQLBoolean;
     meta?: Nullable<JSON>;
+}
+
+export interface ToolsAssistantUsagePolicy {
+    id: string;
+    rowId: GraphQLInt;
+    roleId: string;
+    role?: Nullable<IamRole>;
+    monthlyTokenLimit: GraphQLInt;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAssistantUsage {
+    id: string;
+    rowId: GraphQLInt;
+    accountId: string;
+    period: GraphQLString;
+    inputTokens: GraphQLInt;
+    outputTokens: GraphQLInt;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface ToolsCustomFieldDefinition {

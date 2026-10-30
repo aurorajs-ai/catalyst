@@ -1,0 +1,58 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/assistant-usage.aurora.yaml
+ */
+import { type DataTableColumnDef } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { type ToolsAssistantUsage } from '@src/src/app/aurora.types';
+
+export const getAssistantUsageStandaloneColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<ToolsAssistantUsage>[] => {
+  const { translator = null } = properties ?? {};
+
+  return [
+    {
+      accessorKey: 'rowId',
+      id: 'rowId',
+      size: 100,
+      label: () => translator?.translate('tools.assistant-usage.RowId') ?? 'RowId',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'period',
+      id: 'period',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('tools.assistant-usage.Period') ?? 'Period',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'inputTokens',
+      id: 'inputTokens',
+      size: 100,
+      label: () => translator?.translate('tools.assistant-usage.InputTokens') ?? 'InputTokens',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'outputTokens',
+      id: 'outputTokens',
+      size: 100,
+      label: () => translator?.translate('tools.assistant-usage.OutputTokens') ?? 'OutputTokens',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+  ];
+};

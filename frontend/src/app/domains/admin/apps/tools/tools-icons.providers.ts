@@ -3,11 +3,14 @@
  * @source frontend/src/app/domains/admin/apps/tools/tools.navigation.ts
  */
 import {
+  lucideActivity,
+  lucideBot,
   lucideBraces,
   lucideDatabase,
   lucideDatabaseBackup,
   lucideDatabaseZap,
   lucideFolderTree,
+  lucideGauge,
   lucideList,
   lucideListChecks,
   lucideMailbox,
@@ -16,11 +19,14 @@ import {
 } from '@ng-icons/lucide';
 
 export const toolsIcons = {
+  lucideActivity,
+  lucideBot,
   lucideBraces,
   lucideDatabase,
   lucideDatabaseBackup,
   lucideDatabaseZap,
   lucideFolderTree,
+  lucideGauge,
   lucideList,
   lucideListChecks,
   lucideMailbox,
