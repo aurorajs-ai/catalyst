@@ -2,6 +2,23 @@
 # with no permission (any authenticated account); the chapters a principal may read are decided by
 # the permission each chapter carries, never by the client.
 
+type ManualTourStep {
+  """
+  Full value of a `data-tour` attribute on the screen.
+  """
+  target: String!
+  title: String!
+  text: String!
+}
+
+type ManualTour {
+  """
+  Id of the chapter that documents the screen.
+  """
+  id: String!
+  steps: [ManualTourStep!]!
+}
+
 type ManualIndexChapter {
   id: ID!
   title: String!
@@ -9,6 +26,10 @@ type ManualIndexChapter {
   Route of the screen the chapter documents; null for a general chapter.
   """
   route: String
+  """
+  Guided tour of the screen; null when the chapter has none.
+  """
+  tour: ManualTour
 }
 
 type ManualSection {
