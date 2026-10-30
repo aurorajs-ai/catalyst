@@ -48,6 +48,8 @@
 
 ## 8. Phase 3 — Assistant
 
+Moved to the change `add-help-center-assistant` (T-338), except 8.4, which stays here (done by T-339).
+
 - [ ] 8.1 Write failing tests for the assistant handler: free-text context rejected, forbidden ids dropped, switch off refuses without calling the port, cap reached refuses, the answer carries cited ids, the key never appears in a response; verify `pnpm --filter aurora-back test -- manual` fails
 - [ ] 8.2 Implement the `ManualAssistantModel` port, the handler, the key-value seeding (`TOOLS_KEY_VALUE_SEEDER`) and reads (`TOOLS_KEY_VALUE_CONFIG`) through `@bridges/` (HR-BRIDGES-003), and the monthly counter; verify the tests pass
 - [ ] 8.3 Write the shared adapter contract suite (about 50 real questions with expected cited sections) as an on-demand script, and the first adapter under `@config/manual/`; verify the adapter passes the suite with a real key in a manual run
