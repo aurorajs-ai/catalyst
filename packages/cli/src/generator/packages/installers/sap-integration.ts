@@ -117,7 +117,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
     '3. Restart the backend (or run pnpm dev). At boot it registers the bounded context and its',
     '   permissions in IAM; the queues sap-sync and sap-pull appear in the queue-manager panel.',
     '',
-    '4. Grant sap-integration.access and the permissions of its modules to the roles that use them,',
+    '4. Grant sapIntegration.access and the permissions of its modules to the roles that use them,',
     '   in the IAM panel: the package does not assign permissions to roles.',
   ];
   return renderBanner(lines);

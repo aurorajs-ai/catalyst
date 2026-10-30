@@ -243,7 +243,9 @@ describe('backend installer — sap-integration', () => {
 
       expect(banner).to.include('pnpm db:generate --name sap-integration');
       expect(banner).to.include('SAP_CONNECTION_BASE_URL');
-      expect(banner).to.include('sap-integration.access');
+      // The permission name of the seed (`sap-integration.seed.ts`), camelCase like every BC.
+      expect(banner).to.include('sapIntegration.access');
+      expect(banner).to.not.include('sap-integration.access');
       expect(banner).to.match(/IAM panel/);
     });
   });
