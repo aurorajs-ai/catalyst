@@ -14,7 +14,9 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
   // bullmq and @bull-board/api: pinned to the versions of the reference backend
   // (`backend/package.json`). The shipped code reads the Redis client through
   // `Queue.getBackend()`, which bullmq 5 lacks, and the scaffold strips both, so this package owns them.
-  await ctx.install(['@nestjs/bullmq', 'bullmq@^6.5.1', '@bull-board/api@^9.10.5', 'ioredis']);
+  // @bull-board/api stays on 9.9: 9.10 depends on valibot, an optional peer of drizzle-orm, which
+  // forks drizzle-orm into a second copy in the monorepo (`pnpm test:peer-singleton` fails).
+  await ctx.install(['@nestjs/bullmq', 'bullmq@^6.5.1', '@bull-board/api@~9.9.0', 'ioredis']);
 
   declareBackPackageModule(ctx, 'QueueManagerModule', '@api/queue-manager/queue-manager.module.js');
 

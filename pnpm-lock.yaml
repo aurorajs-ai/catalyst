@@ -264,8 +264,8 @@ importers:
         specifier: ^12.27.0
         version: 12.33.0(supports-color@10.2.2)
       '@bull-board/api':
-        specifier: ^9.10.5
-        version: 9.10.5(@bull-board/ui@9.10.5(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(typescript@6.0.3))(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(typescript@6.0.3)
+        specifier: ~9.9.0
+        version: 9.9.0(@bull-board/ui@9.9.0(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0)))(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))
       '@nestjs-modules/mailer':
         specifier: ^2.3.7
         version: 2.3.7(@nestjs/common@12.0.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3)(@nestjs/event-emitter@12.0.1(@nestjs/common@12.0.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3))(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(chokidar@5.0.0)(nodemailer@9.0.1)(svgo@4.0.1)(terser@5.48.0)(typescript@6.0.3)
@@ -349,7 +349,7 @@ importers:
         version: 1.11.20
       drizzle-orm:
         specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(valibot@1.5.0(typescript@6.0.3))(zod@4.4.3)
+        version: 1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(zod@4.4.3)
       express:
         specifier: ^5.2.1
         version: 5.2.1(supports-color@10.2.2)
@@ -461,7 +461,7 @@ importers:
         version: 5.0.2(vitest@5.0.2)
       drizzle-kit:
         specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(valibot@1.5.0(typescript@6.0.3))(zod@4.4.3))
+        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(zod@4.4.3))
       eslint-import-resolver-typescript:
         specifier: ^4.4.5
         version: 4.4.5(eslint-plugin-import@2.32.0)(eslint@10.8.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
@@ -2074,10 +2074,10 @@ packages:
   '@bufbuild/protobuf@2.12.0':
     resolution: {integrity: sha512-B/XlCaFIP8LOwzo+bz5uFzATYokcwCKQcghqnlfwSmM5eX/qTkvDBnDPs+gXtX/RyjxJ4DRikECcPJbyALA8FA==}
 
-  '@bull-board/api@9.10.5':
-    resolution: {integrity: sha512-CMA5WCN5rkpQWG8+IQBFuwf54JVrWE+1mjHEiwyb9+rdHAqXTbZOpjJLZZB0QA+2DGQCK8z0WqqdprCFnhy8aA==}
+  '@bull-board/api@9.9.0':
+    resolution: {integrity: sha512-tL6rSqBjLkL5MbOwuf8/6W2jLDw+ZZpnqjzHAoerdQ2P8gkbgzhdZJHn48EvDWB/VtqAKLJdlCYafxiYy+NHNg==}
     peerDependencies:
-      '@bull-board/ui': 9.10.5
+      '@bull-board/ui': 9.9.0
       bull: ^4.16.5
       bullmq: ^5.56.0 || ^6.0.0
     peerDependenciesMeta:
@@ -2086,8 +2086,8 @@ packages:
       bullmq:
         optional: true
 
-  '@bull-board/ui@9.10.5':
-    resolution: {integrity: sha512-CW97tdUiD0e7VMvezb0+cjDUdwfBU2Vo1ChLRvqNgn4qoUuqX/q9PnX+y9sF7bkXnc4Kor2u+rj/wRge9pqeVg==}
+  '@bull-board/ui@9.9.0':
+    resolution: {integrity: sha512-kgq/xBw+UEf/QUpqwjt3846qU0LCJQgzxNKy4+hhr3WPYZcpcd7V4By45fXbueBLJm3NKBEpskymRJS6HuVLjA==}
 
   '@cacheable/utils@2.4.1':
     resolution: {integrity: sha512-eiFgzCbIneyMlLOmNG4g9xzF7Hv3Mga4LjxjcSC/ues6VYq2+gUbQI8JqNuw/ZM8tJIeIaBGpswAsqV2V7ApgA==}
@@ -13597,14 +13597,6 @@ packages:
     resolution: {integrity: sha512-kiGUalWN+rgBJ/1OHZsBtU4rXZOfj/7rKQxULKlIzwzQSvMJUUNgPwJEEh7gU6xEVxC0ahoOBvN2YI8GH6FNgA==}
     engines: {node: '>=10.12.0'}
 
-  valibot@1.5.0:
-    resolution: {integrity: sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ==}
-    peerDependencies:
-      typescript: '>=5'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
   valid-data-url@3.0.1:
     resolution: {integrity: sha512-jOWVmzVceKlVVdwjNSenT4PbGghU0SBIizAev8ofZVgivk/TVHXSbNL8LP6M3spZvkR9/QolkyJavGSX5Cs0UA==}
     engines: {node: '>=10'}
@@ -15764,23 +15756,19 @@ snapshots:
 
   '@bufbuild/protobuf@2.12.0': {}
 
-  '@bull-board/api@9.10.5(@bull-board/ui@9.10.5(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(typescript@6.0.3))(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(typescript@6.0.3)':
+  '@bull-board/api@9.9.0(@bull-board/ui@9.9.0(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0)))(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))':
     dependencies:
-      '@bull-board/ui': 9.10.5(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(typescript@6.0.3)
+      '@bull-board/ui': 9.9.0(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))
       redis-info: 3.1.0
-      valibot: 1.5.0(typescript@6.0.3)
     optionalDependencies:
       bullmq: 6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0)
-    transitivePeerDependencies:
-      - typescript
 
-  '@bull-board/ui@9.10.5(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(typescript@6.0.3)':
+  '@bull-board/ui@9.9.0(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))':
     dependencies:
-      '@bull-board/api': 9.10.5(@bull-board/ui@9.10.5(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(typescript@6.0.3))(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))(typescript@6.0.3)
+      '@bull-board/api': 9.9.0(@bull-board/ui@9.9.0(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0)))(bullmq@6.5.1(ioredis@5.10.1(supports-color@10.2.2))(pg@8.22.0))
     transitivePeerDependencies:
       - bull
       - bullmq
-      - typescript
 
   '@cacheable/utils@2.4.1':
     dependencies:
@@ -22044,17 +22032,9 @@ snapshots:
 
   driver.js@1.10.2: {}
 
-  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(valibot@1.5.0(typescript@6.0.3))(zod@4.4.3)):
+  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(zod@4.4.3)):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(valibot@1.5.0(typescript@6.0.3))(zod@4.4.3)
-
-  drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(valibot@1.5.0(typescript@6.0.3))(zod@4.4.3):
-    optionalDependencies:
-      '@sinclair/typebox': 0.34.49
-      '@types/pg': 8.20.0
-      pg: 8.22.0
-      valibot: 1.5.0(typescript@6.0.3)
-      zod: 4.4.3
+      drizzle-orm: 1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(zod@4.4.3)
 
   drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.20.0)(pg@8.22.0)(zod@4.4.3):
     optionalDependencies:
@@ -29041,10 +29021,6 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       '@types/istanbul-lib-coverage': 2.0.6
       convert-source-map: 2.0.0
-
-  valibot@1.5.0(typescript@6.0.3):
-    optionalDependencies:
-      typescript: 6.0.3
 
   valid-data-url@3.0.1: {}
 

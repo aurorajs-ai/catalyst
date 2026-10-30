@@ -119,7 +119,7 @@ describe('backend installer — queue-manager', () => {
     expect(installed).to.have.members([
       '@nestjs/bullmq',
       'bullmq@^6.5.1',
-      '@bull-board/api@^9.10.5',
+      '@bull-board/api@~9.9.0',
       'ioredis',
     ]);
   });
