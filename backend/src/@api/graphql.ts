@@ -363,15 +363,13 @@ export enum ToolsAssistantConversationCoverageEnum {
 
 export enum ToolsAssistantConversationFeedbackEnum {
     USEFUL = "USEFUL",
-    NOT_USEFUL = "NOT_USEFUL",
-    NOTUSEFUL = "NOTUSEFUL"
+    NOT_USEFUL = "NOT_USEFUL"
 }
 
 export enum ToolsAssistantConversationFeedbackReasonEnum {
     MISSING_INFO = "MISSING_INFO",
     INCORRECT = "INCORRECT",
-    UNCLEAR = "UNCLEAR",
-    MISSINGINFO = "MISSINGINFO"
+    UNCLEAR = "UNCLEAR"
 }
 
 export enum ToolsCustomFieldDefinitionTypeEnum {
@@ -3709,6 +3707,18 @@ export interface ToolsUpdateAssistantConversationByIdInput {
     feedbackReason?: Nullable<ToolsAssistantConversationFeedbackReasonEnum>;
 }
 
+export interface ToolsRateAssistantAnswerInput {
+    id: string;
+    feedback: ToolsAssistantConversationFeedbackEnum;
+    feedbackReason?: Nullable<ToolsAssistantConversationFeedbackReasonEnum>;
+}
+
+export interface ToolsReportAssistantActionInput {
+    id: string;
+    openedActionId: GraphQLString;
+    isTourCompleted?: Nullable<boolean>;
+}
+
 export interface ToolsUpdateAssistantConversationsInput {
     id?: Nullable<string>;
     accountId?: Nullable<string>;
@@ -4768,8 +4778,8 @@ export interface IMutation {
     storageAccountCopyFileManager(src: StorageAccountFileManagerFileInput, dest: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFileFileManager(file: StorageAccountFileManagerFileUploadedInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFilesFileManager(files: StorageAccountFileManagerFileUploadedInput[]): Nullable<StorageAccountFileManagerFile>[] | Promise<Nullable<StorageAccountFileManagerFile>[]>;
-    toolsRateAssistantAnswerAssistantConversation(payload: ToolsUpdateAssistantConversationByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    toolsReportAssistantActionAssistantConversation(payload: ToolsUpdateAssistantConversationByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    toolsRateAssistantAnswerAssistantConversation(payload: ToolsRateAssistantAnswerInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    toolsReportAssistantActionAssistantConversation(payload: ToolsReportAssistantActionInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCreateAssistantUsagePolicy(payload: ToolsCreateAssistantUsagePolicyInput): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
     toolsCreateAssistantUsagePolicies(payload: Nullable<ToolsCreateAssistantUsagePolicyInput>[]): boolean | Promise<boolean>;
     toolsUpdateAssistantUsagePolicyById(payload: ToolsUpdateAssistantUsagePolicyByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;

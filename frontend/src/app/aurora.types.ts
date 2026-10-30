@@ -5312,6 +5312,8 @@ export type Mutation = {
   toolsDeleteProcedures: Array<Maybe<ToolsProcedure>>;
   toolsDownScriptMigration: Scalars['Boolean']['output'];
   toolsDownScriptProcedure: Scalars['Boolean']['output'];
+  toolsRateAssistantAnswerAssistantConversation: Scalars['Boolean']['output'];
+  toolsReportAssistantActionAssistantConversation: Scalars['Boolean']['output'];
   toolsRunScriptsMigration: Scalars['Boolean']['output'];
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
   toolsTestInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
@@ -6944,6 +6946,14 @@ export type MutationToolsDownScriptMigrationArgs = {
 export type MutationToolsDownScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
+};
+
+export type MutationToolsRateAssistantAnswerAssistantConversationArgs = {
+  payload: ToolsRateAssistantAnswerInput;
+};
+
+export type MutationToolsReportAssistantActionAssistantConversationArgs = {
+  payload: ToolsReportAssistantActionInput;
 };
 
 export type MutationToolsRunScriptsMigrationArgs = {
@@ -8581,7 +8591,10 @@ export type Query = {
   sapIntegrationPaginateSapSyncStates: Pagination;
   storageAccountGetBase64FileFileManager?: Maybe<StorageAccountFileManagerBase64>;
   storageAccountGetBase64FilesFileManager?: Maybe<Array<Maybe<StorageAccountFileManagerBase64>>>;
+  toolsCountAssistantConversation?: Maybe<Scalars['Int']['output']>;
   toolsCountAssistantUsage?: Maybe<Scalars['Int']['output']>;
+  toolsFindAssistantConversation?: Maybe<ToolsAssistantConversation>;
+  toolsFindAssistantConversationById?: Maybe<ToolsAssistantConversation>;
   toolsFindAssistantUsage?: Maybe<ToolsAssistantUsage>;
   toolsFindAssistantUsageById?: Maybe<ToolsAssistantUsage>;
   toolsFindAssistantUsagePolicy?: Maybe<ToolsAssistantUsagePolicy>;
@@ -8602,6 +8615,7 @@ export type Query = {
   toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
+  toolsGetAssistantConversations: Array<Maybe<ToolsAssistantConversation>>;
   toolsGetAssistantStatusAssistantUsage: Array<Maybe<ToolsAssistantUsage>>;
   toolsGetAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
   toolsGetAssistantUsages: Array<Maybe<ToolsAssistantUsage>>;
@@ -8613,10 +8627,12 @@ export type Query = {
   toolsGetMailboxes: Array<Maybe<ToolsMailbox>>;
   toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
-  toolsGetRawAssistantUsages?: Maybe<Scalars['Any']['output']>;
   toolsGetSecretTemplateMailbox: ToolsMailboxSecretTemplate;
+  toolsMaxAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsMaxAssistantUsage?: Maybe<Scalars['Float']['output']>;
+  toolsMinAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsMinAssistantUsage?: Maybe<Scalars['Float']['output']>;
+  toolsPaginateAssistantConversations: Pagination;
   toolsPaginateAssistantUsagePolicies: Pagination;
   toolsPaginateAssistantUsages: Pagination;
   toolsPaginateCustomFieldDefinitions: Pagination;
@@ -8627,6 +8643,7 @@ export type Query = {
   toolsPaginateMailboxes: Pagination;
   toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
+  toolsSumAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsSumAssistantUsage?: Maybe<Scalars['Float']['output']>;
 };
 
@@ -10343,9 +10360,24 @@ export type QueryStorageAccountGetBase64FilesFileManagerArgs = {
   files: Array<StorageAccountFileManagerFileInput>;
 };
 
+export type QueryToolsCountAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsCountAssistantUsageArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantConversationByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type QueryToolsFindAssistantUsageArgs = {
@@ -10448,6 +10480,11 @@ export type QueryToolsFindProcedureByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryToolsGetAssistantConversationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsGetAssistantStatusAssistantUsageArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10503,14 +10540,15 @@ export type QueryToolsGetProceduresArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryToolsGetRawAssistantUsagesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryToolsGetSecretTemplateMailboxArgs = {
   direction: ToolsMailboxDirectionEnum;
   provider: Scalars['GraphQLString']['input'];
+};
+
+export type QueryToolsMaxAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryToolsMaxAssistantUsageArgs = {
@@ -10519,9 +10557,20 @@ export type QueryToolsMaxAssistantUsageArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryToolsMinAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsMinAssistantUsageArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAssistantConversationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -10572,6 +10621,12 @@ export type QueryToolsPaginateMigrationsArgs = {
 
 export type QueryToolsPaginateProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsSumAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -12002,6 +12057,67 @@ export type StorageAccountFileManagerFileUploadedInput = {
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsAssistantConversation = {
+  __typename?: 'ToolsAssistantConversation';
+  /** Account that asked the question. A plain identifier with no relationship on purpose, like the usage ledger: `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload, and it scopes the turn updates: a turn of another account is treated as not found. */
+  accountId: Scalars['ID']['output'];
+  /** Text the assistant answered. Same handling as the question: never logged, deleted with the turn. */
+  answer: Scalars['GraphQLString']['output'];
+  /** Ids of the sent sections the answer cites, always a subset of sentSectionIds. Value array without identity; a frozen record, not auto-synced with the manual. */
+  citedSectionIds: Array<Scalars['GraphQLString']['output']>;
+  /** Groups the turns of the same chat conversation. Generated by the assistant flow, not a reference to any table, so it has no relationship. */
+  conversationId: Scalars['ID']['output'];
+  /** How well the manual covered the question, as declared by the provider. `ANSWERED`: fully covered; `PARTIAL`: covered in part; `NOT_FOUND`: the manual does not say. The main signal to find content gaps. */
+  coverage: ToolsAssistantConversationCoverageEnum;
+  /** Timestamp when the turn was stored. Set automatically on creation; the retention job measures the age of a turn from it. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy deletion timestamp required by the module contract. Not used: turns are really deleted by the retention job. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** The user's rating of the answer. Null until the user rates it. */
+  feedback?: Maybe<ToolsAssistantConversationFeedbackEnum>;
+  /** Why the answer was not useful. Required when feedback is `NOT_USEFUL` and meaningless otherwise; enforced by the rate operation. */
+  feedbackReason?: Maybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  /** Unique identifier of the turn. UUID v4 format, generated automatically on creation. The chat sends it back to rate the answer or report the opened action, and errors identify a turn by it instead of by its text. */
+  id: Scalars['ID']['output'];
+  /** Tokens sent to the provider (prompt side) for this turn. */
+  inputTokens: Scalars['GraphQLInt']['output'];
+  /** Whether the user completed the guided tour of the opened action, reported by the chat. False until reported. */
+  isTourCompleted: Scalars['GraphQLBoolean']['output'];
+  /** Language code of the manual the question was answered against (for example `es`). Lets reviewers separate coverage gaps by language. */
+  lang: Scalars['GraphQLString']['output'];
+  /** Ids of the guided actions the answer offered to the user. Value array without identity (action ids are manual declarations, not aggregates); a frozen record, not auto-synced with the manual. */
+  offeredActionIds: Array<Scalars['GraphQLString']['output']>;
+  /** Id of the offered action the user opened, reported by the chat. Null while no action was opened. */
+  openedActionId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Tokens received from the provider (completion side) for this turn. */
+  outputTokens: Scalars['GraphQLInt']['output'];
+  /** Text the user asked. Personal or business data may appear in it, so it is never written to application logs and is deleted with the turn after the retention period. */
+  question: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all turns. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Ids of the manual sections sent to the provider as context. Value array without identity (the ids are manual section keys, not aggregates): a frozen record of what was sent, not auto-synced with the manual. */
+  sentSectionIds: Array<Scalars['GraphQLString']['output']>;
+  /** Timestamp of the last turn update (rating or action report). Set automatically on every update. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum ToolsAssistantConversationCoverageEnum {
+  ANSWERED = 'ANSWERED',
+  NOT_FOUND = 'NOT_FOUND',
+  PARTIAL = 'PARTIAL',
+}
+
+export enum ToolsAssistantConversationFeedbackEnum {
+  NOT_USEFUL = 'NOT_USEFUL',
+  USEFUL = 'USEFUL',
+}
+
+export enum ToolsAssistantConversationFeedbackReasonEnum {
+  INCORRECT = 'INCORRECT',
+  MISSING_INFO = 'MISSING_INFO',
+  UNCLEAR = 'UNCLEAR',
+}
+
 export type ToolsAssistantUsage = {
   __typename?: 'ToolsAssistantUsage';
   /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. */
@@ -12032,7 +12148,7 @@ export type ToolsAssistantUsagePolicy = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier of the usage policy. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Maximum number of tokens (input plus output) that one account holding the role may spend on the assistant in a calendar month (UTC). A positive integer. Accounts holding several roles with policies get the highest limit among them. */
+  /** Maximum number of tokens (input plus output) that one account holding the role may spend on the assistant in a calendar month (UTC). A non-negative integer: 0 means accounts that hold only this role cannot use the assistant. Accounts holding several roles with policies get the highest limit among them. */
   monthlyTokenLimit: Scalars['GraphQLInt']['output'];
   role?: Maybe<IamRole>;
   /** Role this policy applies to. Unique: a role has at most one policy, so the limit that applies to it is never ambiguous. Real foreign key with ON DELETE CASCADE: deleting the role deletes its policy. Possible only because `iam` is always installed together with `tools`. */
@@ -12041,6 +12157,25 @@ export type ToolsAssistantUsagePolicy = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification of the policy. Set automatically on every update. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsCreateAssistantConversationInput = {
+  accountId: Scalars['ID']['input'];
+  answer: Scalars['GraphQLString']['input'];
+  citedSectionIds: Array<Scalars['GraphQLString']['input']>;
+  conversationId: Scalars['ID']['input'];
+  coverage: ToolsAssistantConversationCoverageEnum;
+  feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
+  feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  id: Scalars['ID']['input'];
+  inputTokens: Scalars['GraphQLInt']['input'];
+  isTourCompleted: Scalars['GraphQLBoolean']['input'];
+  lang: Scalars['GraphQLString']['input'];
+  offeredActionIds: Array<Scalars['GraphQLString']['input']>;
+  openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputTokens: Scalars['GraphQLInt']['input'];
+  question: Scalars['GraphQLString']['input'];
+  sentSectionIds: Array<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsCreateAssistantUsageInput = {
@@ -12442,6 +12577,18 @@ export enum ToolsProcedureTypeEnum {
   TRIGGER = 'TRIGGER',
 }
 
+export type ToolsRateAssistantAnswerInput = {
+  feedback: ToolsAssistantConversationFeedbackEnum;
+  feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  id: Scalars['ID']['input'];
+};
+
+export type ToolsReportAssistantActionInput = {
+  id: Scalars['ID']['input'];
+  isTourCompleted?: InputMaybe<Scalars['Boolean']['input']>;
+  openedActionId: Scalars['GraphQLString']['input'];
+};
+
 export type ToolsTestInboundConnectionMailboxInput = {
   /** Identifier of the mailbox whose inbound direction is tested. */
   id: Scalars['ID']['input'];
@@ -12452,6 +12599,44 @@ export type ToolsTestOutboundConnectionMailboxInput = {
   id: Scalars['ID']['input'];
   /** The single e-mail address the test message is sent to. */
   recipient: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsUpdateAssistantConversationByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  answer?: InputMaybe<Scalars['GraphQLString']['input']>;
+  citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  conversationId?: InputMaybe<Scalars['ID']['input']>;
+  coverage?: InputMaybe<ToolsAssistantConversationCoverageEnum>;
+  feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
+  feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  id: Scalars['ID']['input'];
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  isTourCompleted?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lang?: InputMaybe<Scalars['GraphQLString']['input']>;
+  offeredActionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  question?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sentSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+};
+
+export type ToolsUpdateAssistantConversationsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  answer?: InputMaybe<Scalars['GraphQLString']['input']>;
+  citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  conversationId?: InputMaybe<Scalars['ID']['input']>;
+  coverage?: InputMaybe<ToolsAssistantConversationCoverageEnum>;
+  feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
+  feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  isTourCompleted?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lang?: InputMaybe<Scalars['GraphQLString']['input']>;
+  offeredActionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  question?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sentSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type ToolsUpdateAssistantUsageByIdInput = {
@@ -36552,6 +36737,149 @@ export type SapIntegrationDeleteSapSyncStatesMutation = {
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null>;
+};
+
+export type ToolsAssistantConversationFieldsFragment = {
+  __typename?: 'ToolsAssistantConversation';
+  rowId: number;
+  accountId: string;
+  conversationId: string;
+  lang: string;
+  question: string;
+  answer: string;
+  coverage: ToolsAssistantConversationCoverageEnum;
+  sentSectionIds: Array<string>;
+  citedSectionIds: Array<string>;
+  inputTokens: number;
+  outputTokens: number;
+  offeredActionIds: Array<string>;
+  openedActionId?: string | null;
+  isTourCompleted: boolean;
+  feedback?: ToolsAssistantConversationFeedbackEnum | null;
+  feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type ToolsPaginateAssistantConversationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateAssistantConversationsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetAssistantConversationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetAssistantConversationsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsAssistantConversation';
+    id: string;
+    rowId: number;
+    accountId: string;
+    conversationId: string;
+    lang: string;
+    question: string;
+    answer: string;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    sentSectionIds: Array<string>;
+    citedSectionIds: Array<string>;
+    inputTokens: number;
+    outputTokens: number;
+    offeredActionIds: Array<string>;
+    openedActionId?: string | null;
+    isTourCompleted: boolean;
+    feedback?: ToolsAssistantConversationFeedbackEnum | null;
+    feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsFindAssistantConversationByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantConversationByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantConversation';
+    id: string;
+    rowId: number;
+    accountId: string;
+    conversationId: string;
+    lang: string;
+    question: string;
+    answer: string;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    sentSectionIds: Array<string>;
+    citedSectionIds: Array<string>;
+    inputTokens: number;
+    outputTokens: number;
+    offeredActionIds: Array<string>;
+    openedActionId?: string | null;
+    isTourCompleted: boolean;
+    feedback?: ToolsAssistantConversationFeedbackEnum | null;
+    feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsFindAssistantConversationQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantConversationQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantConversation';
+    id: string;
+    rowId: number;
+    accountId: string;
+    conversationId: string;
+    lang: string;
+    question: string;
+    answer: string;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    sentSectionIds: Array<string>;
+    citedSectionIds: Array<string>;
+    inputTokens: number;
+    outputTokens: number;
+    offeredActionIds: Array<string>;
+    openedActionId?: string | null;
+    isTourCompleted: boolean;
+    feedback?: ToolsAssistantConversationFeedbackEnum | null;
+    feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsRateAssistantAnswerAssistantConversationMutationVariables = Exact<{
+  payload: ToolsRateAssistantAnswerInput;
+}>;
+
+export type ToolsRateAssistantAnswerAssistantConversationMutation = {
+  __typename?: 'Mutation';
+  toolsRateAssistantAnswerAssistantConversation: boolean;
+};
+
+export type ToolsReportAssistantActionAssistantConversationMutationVariables = Exact<{
+  payload: ToolsReportAssistantActionInput;
+}>;
+
+export type ToolsReportAssistantActionAssistantConversationMutation = {
+  __typename?: 'Mutation';
+  toolsReportAssistantActionAssistantConversation: boolean;
 };
 
 export type ToolsAssistantUsagePolicyFieldsFragment = {
