@@ -21,7 +21,7 @@ export const queueManagerWidgetProviders = [
       minRows: 4,
       maxRows: 8,
       defaultCols: 4,
-      defaultRows: 4,
+      defaultRows: 5,
     },
     component: () => import('./queue-load.widget').then((m) => m.QueueLoadWidgetComponent),
   }),

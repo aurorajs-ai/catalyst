@@ -63,8 +63,8 @@ Frontend test command: `pnpm --filter aurora-front exec ng test --include='**/qu
 
 ## 8. Verification gates
 
-- [ ] 8.1 Run the scoped tests: `pnpm --filter aurora-back test src/@app/queue-manager/`, the acceptance test of 6.1 and the frontend command of section 7; all green
-- [ ] 8.2 Run Prettier and barrels lint on the diff (`pnpm hr:lint-barrels` and Prettier over the touched backend and frontend files) and `pnpm test:packager` (the BC gains a relations import in `aurora-drizzle-schema.ts`, design Migration Plan step 2); all green
+- [x] 8.1 Run the scoped tests: `pnpm --filter aurora-back test src/@app/queue-manager/`, the acceptance test of 6.1 and the frontend command of section 7; all green
+- [x] 8.2 Run Prettier and barrels lint on the diff (`pnpm hr:lint-barrels` and Prettier over the touched backend and frontend files) and `pnpm test:packager` (the BC gains a relations import in `aurora-drizzle-schema.ts`, design Migration Plan step 2); all green
 - [ ] 8.3 SPEC CONFORMITY in fresh context by a read-only verifier (not the implementer): walk every requirement and scenario of the three delta specs (`queue-connection`, `queue-load-measurement`, `queue-load-widgets`) and classify each as implemented, partial or missing with file:line and the covering test; send any partial or missing item back to implementation before 8.4
 - [ ] 8.4 `/security-review` over the diff in fresh context (two new GraphQL read queries, permission wiring, raw SQL read); fix confirmed findings
 - [ ] 8.5 `judgment-day` with two blind judges (Complex): orchestrator verifies every severe finding, fix, one scoped re-judge; judges also check test quality (would each new test fail if the logic broke). `/code-review high` is not added: the diff does not touch `packages/`

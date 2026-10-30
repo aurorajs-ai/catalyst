@@ -138,7 +138,17 @@ describe('QueueLoadWidgetComponent', () => {
     expect(bars.yAxis.data).toEqual(['queue-b', 'queue-a']);
   });
 
-  it('scrolls the queue list inside a three-row window and keeps one fixed-height row per queue', async () => {
+  it('separates the gauge block from the queue list with a divider', async () => {
+    const { fixture } = setup();
+    await render(fixture);
+
+    const element = fixture.nativeElement as HTMLElement;
+    const list = element.querySelector<HTMLElement>('[data-testid="queue-list"]')!;
+
+    expect(list.previousElementSibling?.tagName.toLowerCase()).toBe('hlm-separator');
+  });
+
+  it('scrolls the queue list inside a six-row window and keeps one fixed-height row per queue', async () => {
     const { fixture } = setup();
     await render(fixture);
 
