@@ -3,7 +3,6 @@ import { form, FormField } from '@angular/forms/signals';
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideCopy, lucideLoader } from '@ng-icons/lucide';
-import { BrnInputOtp } from '@spartan-ng/brain/input-otp';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
@@ -29,7 +28,6 @@ const CODE_PATTERN = /^\d{6}$/;
     NgIcon,
     HlmButtonImports,
     HlmFieldImports,
-    BrnInputOtp,
     HlmInputOtpImports,
   ],
   providers: [

@@ -12,7 +12,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLoader } from '@ng-icons/lucide';
-import { BrnInputOtp } from '@spartan-ng/brain/input-otp';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -126,7 +125,6 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
     TranslocoDirective,
     TranslocoPipe,
     AuTwoFactorEnrollment,
-    BrnInputOtp,
     HlmInputOtpImports,
   ],
   providers: [provideIcons({ lucideLoader }), provideTranslocoScope('auth')],
