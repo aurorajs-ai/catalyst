@@ -37,6 +37,9 @@ import {
   ToolsMailboxSenderAdapter,
 } from '@bridges/tools/mailbox/adapters/index.js';
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
+// #region AI customizations — assistant model provider
+import { toolsAssistantProviderBindings } from '@config/tools-assistant/index.js';
+// #endregion
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import {
@@ -120,6 +123,9 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsSeeder,
     // Daily purge of the assistant's stored turns.
     ToolsAssistantConversationRetentionService,
+    // #region AI customizations — assistant model provider (composition point, HR-PORTS-001)
+    ...toolsAssistantProviderBindings,
+    // #endregion
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
     // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService
     // (registered below). Zero-leak: only the adapter is exported; BridgesModule wires the port
