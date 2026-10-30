@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-29T23:48:00Z'
+updated_date: '2026-10-30T00:08:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -27,7 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-170 [In Progress] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7
+  T-170 [In Progress] - Paquetizar el portal de proveedores para instalarlo con catalyst add en una aplicación creada con catalyst new
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
@@ -38,4 +38,5 @@ LISTAS — sin dependencias abiertas
   T-327 [In Progress] - Recorridos guiados sobre el manual de usuario (fase 3a)
 EN ESPERA
   T-338 [In Progress] - Asistente sobre el manual de usuario (fase 3b)  espera a: T-327
+  T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-170
 <!-- SECTION:DESCRIPTION:END -->
