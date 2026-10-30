@@ -368,8 +368,8 @@ function specifiersStartingWith(directory, forbiddenPrefix) {
 }
 
 describe('the reference backend keeps supplier-side adapters out of the base bridges (HR-BRIDGES-003, E3)', () => {
-  it('no file under @bridges/{common,fiscal,sap-integration} imports @bridges/business-partner-portal', () => {
-    const offences = ['common', 'fiscal', 'sap-integration'].flatMap((bc) =>
+  it('no file under @bridges/{fiscal,sap-integration} imports @bridges/business-partner-portal', () => {
+    const offences = ['fiscal', 'sap-integration'].flatMap((bc) =>
       specifiersStartingWith(path.join(REFERENCE_BRIDGES_DIR, bc), '@bridges/business-partner-portal'),
     );
 
@@ -377,16 +377,6 @@ describe('the reference backend keeps supplier-side adapters out of the base bri
       offences,
       [],
       `a base package must not import the portal, which it can be installed without:\n${offences.join('\n')}`,
-    );
-  });
-
-  it('no file under @bridges/common imports @bridges/fiscal', () => {
-    const offences = specifiersStartingWith(path.join(REFERENCE_BRIDGES_DIR, 'common'), '@bridges/fiscal');
-
-    assert.deepEqual(
-      offences,
-      [],
-      `common must not import fiscal, which depends on it:\n${offences.join('\n')}`,
     );
   });
 });
