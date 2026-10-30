@@ -20,9 +20,9 @@ No TDD in this section: generated files carry `@aurora-catalyst-generated` and a
 
 ## 3. Reader port (adapter)
 
-- [ ] 3.1 TDD red: write `bull-board-queue-inspector.adapter.spec.ts` cases (fake `Queue` handle) for the new port: set-by-score range read with exclusive start and inclusive end, one `HMGET` pipeline of `timestamp delay processedOn finishedOn atm stc`, gauges from `getJobCounts()`, `getWorkersCount()` and `isPaused()`, and a missing hash reported as retention loss; run the scoped command and see it fail
-- [ ] 3.2 Declare `QUEUE_LOAD_READER_PORT` and its measurement DTOs in `backend/src/@app/queue-manager/domain/ports/`, exported through the barrel; verify the build passes
-- [ ] 3.3 Implement the port in `backend/src/@app/queue-manager/infrastructure/adapters/bull-board-queue-inspector.adapter.ts`, reusing its 9 `Queue` handles (raw `ZRANGEBYSCORE` through `await queue.client`, never `Job.fromId`; hash fields parsed into DTOs, no `as unknown as`); bind it with `useExisting`; verify the 3.1 tests pass
+- [x] 3.1 TDD red: write `bull-board-queue-inspector.adapter.spec.ts` cases (fake `Queue` handle) for the new port: set-by-score range read with exclusive start and inclusive end, one `HMGET` pipeline of `timestamp delay processedOn finishedOn atm stc`, gauges from `getJobCounts()`, `getWorkersCount()` and `isPaused()`, and a missing hash reported as retention loss; run the scoped command and see it fail
+- [x] 3.2 Declare `QUEUE_LOAD_READER_PORT` and its measurement DTOs in `backend/src/@app/queue-manager/domain/ports/`, exported through the barrel; verify the build passes
+- [x] 3.3 Implement the port in `backend/src/@app/queue-manager/infrastructure/adapters/bull-board-queue-inspector.adapter.ts`, reusing its 9 `Queue` handles (raw `ZRANGEBYSCORE` through `await queue.client`, never `Job.fromId`; hash fields parsed into DTOs, no `as unknown as`); bind it with `useExisting`; verify the 3.1 tests pass
 
 ## 4. Pure computations (`backend/src/@app/queue-manager/queue-load-snapshot/shared/functions/`)
 
