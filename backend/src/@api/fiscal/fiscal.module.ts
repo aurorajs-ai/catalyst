@@ -5,9 +5,10 @@
 import { boundedContexts, permissions } from '@app/fiscal/fiscal.seed.js';
 import { FiscalHandlers, FiscalRepositories, FiscalServices } from '@app/fiscal/index.js';
 import { FiscalCatalogSeeder } from '@app/fiscal/shared/index.js';
+import { FiscalGetTaxesPositionsService } from '@app/fiscal/tax-position/index.js';
+import { FiscalGetTaxesService } from '@app/fiscal/tax/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
-import { FiscalPurchaseTaxReaderAdapter } from '@bridges/fiscal/tax/adapters/index.js';
 import { Module } from '@nestjs/common';
 import { FiscalPositionApiControllers, FiscalPositionApiResolvers } from './position/index.js';
 import { FiscalTaxGroupApiControllers, FiscalTaxGroupApiResolvers } from './tax-group/index.js';
@@ -42,11 +43,10 @@ import { FiscalTaxApiControllers, FiscalTaxApiResolvers } from './tax/index.js';
     ...FiscalPositionApiResolvers,
     ...FiscalTaxApiResolvers,
     ...FiscalTaxPositionApiResolvers,
-    // manually maintained, re-apply after regen: cross-BC adapter for the
-    // IBusinessPartnerPortalPurchaseTaxReader port (zero-leak variant) — see
-    // .claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
-    FiscalPurchaseTaxReaderAdapter,
   ],
-  exports: [FiscalPurchaseTaxReaderAdapter],
+  // manually maintained, re-apply after regen: only the services the portal's
+  // FiscalPurchaseTaxReaderAdapter injects (HR-BRIDGES-003, E3) — see
+  // .claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
+  exports: [FiscalGetTaxesService, FiscalGetTaxesPositionsService],
 })
 export class FiscalModule {}

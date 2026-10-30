@@ -1,19 +1,17 @@
 /**
- * Supplier-side adapter for the IFiscalGeographyReader and IBusinessPartnerPortalCountryReader
- * ports (the country lookup is the same for both consumers).
+ * Adapter for the IFiscalGeographyReader port, owned by `fiscal`.
  *
  * Resolves a CommonCountry by its ISO 3166-1 alpha-2 code and a
  * CommonAdministrativeAreaLevel1 by its ISO 3166-2 code, translating "not found" into `null`
  * (never throws) — the caller decides what a missing lookup means.
  *
- * Zero-leak variant: registered in CommonModule.providers (not BridgesModule), so the
- * internal Common handlers never need to be exported wholesale. BridgesModule maps the port
- * token via `useExisting` from the exported adapter — see catalyst-cross-bounded-context-ports.
+ * HR-BRIDGES-003, E3: `common` ships in a package that installs without `fiscal`, so the adapter
+ * lives in the consumer's `@bridges/fiscal/` and is registered in BridgesModule.providers.
+ * CommonModule exports only the two handlers it injects — see catalyst-cross-bounded-context-ports.
  */
 import { CommonFindAdministrativeAreaLevel1Handler } from '@app/common/administrative-area-level-1/index.js';
 import { CommonFindCountryHandler } from '@app/common/country/index.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
-import type { IBusinessPartnerPortalCountryReader } from '@bridges/business-partner-portal/country/index.js';
 import type {
   FiscalAdministrativeAreaLevel1Lookup,
   FiscalCountryLookup,
@@ -22,9 +20,7 @@ import type {
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
-export class CommonGeographyReaderAdapter
-  implements IFiscalGeographyReader, IBusinessPartnerPortalCountryReader
-{
+export class CommonGeographyReaderAdapter implements IFiscalGeographyReader {
   constructor(
     private readonly findCountryHandler: CommonFindCountryHandler,
     private readonly findAdministrativeAreaLevel1Handler: CommonFindAdministrativeAreaLevel1Handler,

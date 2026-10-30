@@ -1,11 +1,12 @@
 /**
- * Supplier-side adapter for the IBusinessPartnerPortalSapPullQueue port.
+ * Adapter for the IBusinessPartnerPortalSapPullQueue port, owned by `business-partner-portal`.
  *
  * Reads the rows of the `sap-pull-record` queue by business object code and records the outcome
  * the consumer reports, translating them to the minimal shape of the port (Anti-Corruption Layer).
  *
- * Zero-leak variant: registered in SapIntegrationModule.providers and exported from it, so the
- * generated services are not exported. BridgesModule maps the port token via `useExisting` — see
+ * HR-BRIDGES-003, E3: `sap-integration` ships in a package that installs without the portal, so the
+ * adapter lives in the consumer's `@bridges/business-partner-portal/` and is registered in
+ * BridgesModule.providers. SapIntegrationModule exports only the four services it injects — see
  * catalyst-cross-bounded-context-ports.
  */
 import { SapIntegrationSapPullRecordStatusEnum } from '@api/graphql.js';

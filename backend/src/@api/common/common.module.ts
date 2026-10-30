@@ -2,12 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/common
  */
+import { CommonFindAdministrativeAreaLevel1Handler } from '@app/common/administrative-area-level-1/index.js';
 import { boundedContexts, permissions } from '@app/common/common.seed.js';
+import { CommonFindCountryHandler } from '@app/common/country/index.js';
 import { CommonHandlers, CommonRepositories, CommonServices } from '@app/common/index.js';
 import { CommonGeographySeeder, CommonLangSeeder } from '@app/common/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
-import { CommonGeographyReaderAdapter } from '@bridges/common/geography/adapters/index.js';
 import { Module } from '@nestjs/common';
 import {
   CommonAdministrativeAreaLevel1ApiControllers,
@@ -56,11 +57,11 @@ import { CommonLangApiControllers, CommonLangApiResolvers } from './lang/index.j
     ...CommonAdministrativeAreaLevel1ApiResolvers,
     ...CommonAdministrativeAreaLevel2ApiResolvers,
     ...CommonAdministrativeAreaLevel3ApiResolvers,
-    // manually maintained, re-apply after regen: cross-BC adapter for the
-    // IFiscalGeographyReader port (zero-leak variant) — see
-    // .claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
-    CommonGeographyReaderAdapter,
   ],
-  exports: [CommonGeographyReaderAdapter],
+  // manually maintained, re-apply after regen: only the handlers the consumers' adapters inject
+  // (HR-BRIDGES-003, E3: CommonGeographyReaderAdapter in @bridges/fiscal, CommonCountryReaderAdapter
+  // in @bridges/business-partner-portal) — see
+  // .claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
+  exports: [CommonFindCountryHandler, CommonFindAdministrativeAreaLevel1Handler],
 })
 export class CommonModule {}

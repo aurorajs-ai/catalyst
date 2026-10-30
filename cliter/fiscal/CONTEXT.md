@@ -161,7 +161,7 @@ compite por porcentaje con un tipo real.
 `administrativeAreaLevel1Id` por `code` ISO 3166-2 (ES-CN, PT-MA, PT-AC) a través de un puerto
 cross-BC nuevo, `IFiscalGeographyReader`
 (`backend/src/@bridges/fiscal/geography/ports/fiscal-geography-reader.port.ts`, adaptador
-`CommonGeographyReaderAdapter` en `@bridges/common/geography/adapters/`, variante zero-leak), según
+`CommonGeographyReaderAdapter` en `@bridges/fiscal/geography/adapters/`, HR-BRIDGES-003 E3), según
 el patrón de la skill `catalyst-cross-bounded-context-ports`.
 
 **Geografía resuelta por `common`:** `CommonGeographySeeder`
