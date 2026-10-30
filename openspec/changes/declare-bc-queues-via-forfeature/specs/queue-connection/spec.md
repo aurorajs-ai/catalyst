@@ -31,7 +31,8 @@ own queue is not declared: it is the meter, not a measured workload.
 #### Scenario: Every registered queue carries a declared concurrency
 
 - **WHEN** the registry is built
-- **THEN** each queue name in the list has a concurrency entry holding a positive integer, and that value is 1 for every queue today
+- **THEN** each queue name in the list has a concurrency entry equal to the concurrency its bounded context declares, and that value is 1 for every queue today
+- **AND** a value below 1 fails the boot, because the queue's worker reads the same value and BullMQ rejects it (`concurrency must be a finite number greater than 0`)
 
 #### Scenario: Import order does not change the registry
 
