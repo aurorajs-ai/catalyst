@@ -1,10 +1,10 @@
 ---
 id: T-345
 title: Un buzón en uso devuelve 409 también con ON DELETE RESTRICT
-status: Blocked
+status: To Do
 assignee: []
 created_date: '2026-10-30T18:25:00Z'
-updated_date: '2026-10-30T18:41:00Z'
+updated_date: '2026-10-30T18:53:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -14,7 +14,7 @@ labels:
 dependencies: []
 priority: medium
 type: bug
-ordinal: 1000
+ordinal: 215501
 ---
 
 ## Description
