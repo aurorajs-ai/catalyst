@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-30T11:36:00Z'
-updated_date: '2026-10-30T20:07:00Z'
+updated_date: '2026-10-30T21:14:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -31,17 +31,29 @@ Test command: pnpm --filter aurora-back test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 backend/package.json declara bullmq ^6 y @bull-board/api en una versión compatible con la 6
-- [ ] #2 Los dos usos de Queue.client del guard de avisos de archivado usan la API de la 6 y sus pruebas pasan
-- [ ] #3 Las colas y los workers de sap-integration y business-partner-portal pasan sus pruebas con la 6
-- [ ] #4 El instalador de queue-manager fija las mismas versiones que backend/package.json y su prueba lo comprueba
+- [x] #1 backend/package.json declara bullmq ^6 y @bull-board/api en una versión compatible con la 6
+- [x] #2 Los dos usos de Queue.client del guard de avisos de archivado usan la API de la 6 y sus pruebas pasan
+- [x] #3 Las colas y los workers de sap-integration y business-partner-portal pasan sus pruebas con la 6
+- [x] #4 El instalador de queue-manager fija las mismas versiones que backend/package.json y su prueba lo comprueba
 - [ ] #5 scaffold-build-check.yml pasa en verde con la 6
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (commit 81ab4ae4d, rama task/T-342):
+- AC1: backend/package.json:63 bullmq ^6.5.1 (6.5.2 es más nueva que minimumReleaseAge); :39 @bull-board/api ^9.10.5, peer bullmq ^5.56.0 || ^6.0.0. La 8.0.1 llamaba a queue.client al ejecutarse.
+- AC2: guard de avisos :43 y :70 usan queue.getBackend().client; el mock de la prueba se cambió primero y 4 pruebas fallaron (rojo) antes del cambio.
+- AC3: pnpm --filter aurora-back test: 607 ficheros, 7200 pruebas en verde con --frozen-lockfile; el juez no encontró APIs solo de la v5 en sap-integration ni en business-partner-portal.
+- AC4: installers/queue-manager.ts:17 instala bullmq@^6.5.1 y @bull-board/api@^9.10.5; back-installers-queue-manager.test.ts:116-124 lo comprueba (rojo observado). pnpm cli:test: 5095 en verde; test:packager: 450 en verde.
+- Revisión: judgment-day (1 juez) APROBADO; /code-review medium: 1 comentario corregido (sap-sync-worker cita bullmq@6.5.1), el resto refutado o teórico.
+- Nota: el lockfile resuelve dos variantes de drizzle-orm (backend con el peer valibot que trae @bull-board/api 9, core-back sin él). tsc y las pruebas pasan con dos copias; pnpm dedupe no lo unifica.
+<!-- SECTION:NOTES:END -->
