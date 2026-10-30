@@ -45,11 +45,11 @@ Each task: write the spec first, run `pnpm --filter aurora-back test src/@app/qu
 
 ## 6. History read, read API and permissions
 
-- [ ] 6.1 TDD red: acceptance test `backend/test/acceptance/queue-manager/queue-load-history.e2e-spec.ts` against Postgres (hourly point, hour without rows yields no point, null for an hour of only `NO_WORKERS` rows, daily peak = max of hourly ratios in the request timezone); run it per the repo e2e convention and see it fail
-- [ ] 6.2 Add the hand-written, bound-parameter SQL method (hourly and daily roll-up, design D5) to the generated Drizzle repository of `queue-load-snapshot`, marked "Manually maintained"; verify the 6.1 test passes
-- [ ] 6.3 TDD red then green: read service spec for `queueManagerGetQueueLoad` (latest 13 rows per queue via the generated `get`, section 4 functions only) and for the range mapping (`DAY_1`, `DAYS_7` hourly; `DAYS_15`, `DAYS_30` daily peak); then implement the services
-- [ ] 6.4 TDD red then green: resolver auth-metadata spec (both new queries carry `@Auth('queue-manager.read')`), then extend `flows/graphql/queue-manager.graphql` and `QueueManagerReadResolver` per design D6 (`@Timezone()` on the history query); verify with the scoped command
-- [ ] 6.5 Verify `queue-manager.seed.ts` still declares only the existing permissions (no `queueManager.queueLoadSnapshot.*`)
+- [x] 6.1 TDD red: acceptance test `backend/test/acceptance/queue-manager/queue-load-history.e2e-spec.ts` against Postgres (hourly point, hour without rows yields no point, null for an hour of only `NO_WORKERS` rows, daily peak = max of hourly ratios in the request timezone); run it per the repo e2e convention and see it fail
+- [x] 6.2 Add the hand-written, bound-parameter SQL method (hourly and daily roll-up, design D5) to the generated Drizzle repository of `queue-load-snapshot`, marked "Manually maintained"; verify the 6.1 test passes
+- [x] 6.3 TDD red then green: read service spec for `queueManagerGetQueueLoad` (latest 13 rows per queue via the generated `get`, section 4 functions only) and for the range mapping (`DAY_1`, `DAYS_7` hourly; `DAYS_15`, `DAYS_30` daily peak); then implement the services
+- [x] 6.4 TDD red then green: resolver auth-metadata spec (both new queries carry `@Auth('queue-manager.read')`), then extend `flows/graphql/queue-manager.graphql` and `QueueManagerReadResolver` per design D6 (`@Timezone()` on the history query); verify with the scoped command
+- [x] 6.5 Verify `queue-manager.seed.ts` still declares only the existing permissions (no `queueManager.queueLoadSnapshot.*`)
 
 ## 7. Frontend widgets and i18n
 

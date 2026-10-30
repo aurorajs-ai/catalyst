@@ -29,6 +29,8 @@ import { BullBoardQueueInspectorAdapter } from '@app/queue-manager/infrastructur
 import { boundedContexts, permissions } from '@app/queue-manager/queue-manager.seed.js';
 import { QUEUE_REGISTRY_PROVIDERS } from '@app/queue-manager/queue-registry.providers.js';
 import {
+  QueueManagerGetQueueLoadHistoryService,
+  QueueManagerGetQueueLoadService,
   QueueManagerLoadSweepScheduler,
   QueueManagerLoadSweepService,
   QueueManagerLoadSweepWorker,
@@ -115,6 +117,10 @@ import { QueueManagerQueueLoadSnapshotApiResolvers } from './queue-load-snapshot
     QueueManagerLoadSweepService,
     QueueManagerLoadSweepScheduler,
     QueueManagerLoadSweepWorker,
+
+    // Load read model (current load and hourly history)
+    QueueManagerGetQueueLoadService,
+    QueueManagerGetQueueLoadHistoryService,
 
     // GraphQL resolvers (barrel-and-spread — HR-FLOWS-001)
     ...QueueManagerFlowsApiResolvers,

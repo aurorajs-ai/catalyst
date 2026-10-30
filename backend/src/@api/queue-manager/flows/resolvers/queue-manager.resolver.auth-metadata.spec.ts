@@ -59,6 +59,28 @@ describe('@Auth class-level metadata — authorization bypass regression', () =>
   });
 
   /**
+   * The two queue-load queries add no permission: they live on the read resolver, so the
+   * class-level `queue-manager.read` is what the guard reads for them. A query moved to another
+   * tier class (or duplicated into one) would be gated by that class's permission instead.
+   */
+  it.each(['getQueueLoad', 'getQueueLoadHistory'])(
+    '%s lives only on the resolver gated by queue-manager.read',
+    (method) => {
+      const resolvers = [
+        QueueManagerReadResolver,
+        QueueManagerOperateResolver,
+        QueueManagerAuthorResolver,
+        QueueManagerDestroyResolver,
+      ];
+
+      const owners = resolvers.filter((resolver) => method in resolver.prototype);
+
+      expect(owners).toEqual([QueueManagerReadResolver]);
+      expect(Reflect.getMetadata('permissions', owners[0])).toEqual(['queue-manager.read']);
+    },
+  );
+
+  /**
    * Explicit regression guard: if metadata were UNDEFINED on the class, the guard
    * short-circuits with `return true` — allowing any authenticated caller to invoke
    * destroy/author/operate mutations regardless of their actual permissions.
