@@ -22,9 +22,13 @@ import {
   AUTOMATION_STATE_MACHINE_REGISTRAR,
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
 } from '@bridges/automation/state-machine/index.js';
+import { CommonCountryReaderAdapter } from '@bridges/business-partner-portal/country/adapters/index.js';
 import { BUSINESS_PARTNER_PORTAL_COUNTRY_READER } from '@bridges/business-partner-portal/country/index.js';
+import { FiscalPurchaseTaxReaderAdapter } from '@bridges/business-partner-portal/purchase-tax/adapters/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER } from '@bridges/business-partner-portal/purchase-tax/index.js';
+import { SapIntegrationPullQueueAdapter } from '@bridges/business-partner-portal/sap-pull/adapters/index.js';
 import { BUSINESS_PARTNER_PORTAL_SAP_PULL_QUEUE } from '@bridges/business-partner-portal/sap-pull/index.js';
+import { CommonGeographyReaderAdapter } from '@bridges/fiscal/geography/adapters/index.js';
 import { FISCAL_GEOGRAPHY_READER } from '@bridges/fiscal/geography/index.js';
 import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
@@ -87,12 +91,13 @@ import { Global, Module } from '@nestjs/common';
  *
  * Imports the supplier modules where the cross-BC adapters live (registered in their
  * own @bridges/<supplier-bc>/<module>/adapters/ folders and exported from each supplier module).
- * Registers ONLY the bridge entries — the provider mappings that bind port tokens to the
- * adapter instances via `useExisting`. The adapters themselves are NOT providers of this
+ * Registers the bridge entries — the provider mappings that bind port tokens to the
+ * adapter instances via `useExisting`. Those adapters are NOT providers of this
  * module; they are imported transitively through the supplier modules.
  * Exception (HR-BRIDGES-003, E3): the adapters of a supplier that ships in a package installable
- * without the consumer are registered here by the consumer's package installer, and the supplier
- * module exports only the service they inject.
+ * without the consumer (common, fiscal and sap-integration towards fiscal and the portal) live in
+ * the consumer's @bridges/ and are registered here; the supplier module exports only the services
+ * they inject.
  *
  * Consumers inject ports via `@Inject(<TOKEN>)` without their own NestJS module importing
  * the supplier module — this stays true under the zero-leak variant.
@@ -119,6 +124,10 @@ import { Global, Module } from '@nestjs/common';
   ],
   providers: [
     IamOperatorAccountReaderAdapter,
+    CommonGeographyReaderAdapter,
+    CommonCountryReaderAdapter,
+    FiscalPurchaseTaxReaderAdapter,
+    SapIntegrationPullQueueAdapter,
     iamClientReaderBridge,
     credentialVerifierBridge,
     fiscalGeographyReaderBridge,

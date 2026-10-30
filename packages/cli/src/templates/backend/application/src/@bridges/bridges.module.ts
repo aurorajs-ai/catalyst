@@ -8,12 +8,13 @@ import { Global, Module } from '@nestjs/common';
  *
  * Imports the supplier modules where the cross-BC adapters live (registered in their
  * own @bridges/<supplier-bc>/<module>/adapters/ folders and exported from each supplier module).
- * Registers ONLY the bridge entries — the provider mappings that bind port tokens to the
- * adapter instances via `useExisting`. The adapters themselves are NOT providers of this
+ * Registers the bridge entries — the provider mappings that bind port tokens to the
+ * adapter instances via `useExisting`. Those adapters are NOT providers of this
  * module; they are imported transitively through the supplier modules.
  * Exception (HR-BRIDGES-003, E3): the adapters of a supplier that ships in a package installable
- * without the consumer are registered here by the consumer's package installer, and the supplier
- * module exports only the service they inject.
+ * without the consumer (common, fiscal and sap-integration towards fiscal and the portal) live in
+ * the consumer's @bridges/ and are registered here; the supplier module exports only the services
+ * they inject.
  *
  * Consumers inject ports via `@Inject(<TOKEN>)` without their own NestJS module importing
  * the supplier module — this stays true under the zero-leak variant.

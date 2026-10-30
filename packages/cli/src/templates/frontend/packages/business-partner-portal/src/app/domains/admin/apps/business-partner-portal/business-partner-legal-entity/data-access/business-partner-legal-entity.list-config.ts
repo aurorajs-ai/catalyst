@@ -1,0 +1,17 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/business-partner-legal-entity.aurora.yaml
+ */
+import {
+  deleteByIdMutation,
+  getQuery,
+  paginationQuery,
+} from './business-partner-legal-entity.graphql';
+
+export const BUSINESS_PARTNER_LEGAL_ENTITY_LIST_CONFIG = {
+  queryPagination: paginationQuery,
+  paginationKey: 'pagination',
+  queryGet: getQuery,
+  getKey: 'objects',
+  mutationDeleteObjectById: deleteByIdMutation,
+} as const;

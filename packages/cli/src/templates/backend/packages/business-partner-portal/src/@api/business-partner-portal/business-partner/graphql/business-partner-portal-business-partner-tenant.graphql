@@ -1,0 +1,36 @@
+# Hand-authored — NOT @aurora-catalyst-generated.
+#
+# Carries design D4's nested `tenant` group ({id, name, code, isActive}) into the
+# create/update mutations of business-partner WITHOUT touching the CLI-generated
+# business-partner-portal-business-partner.graphql fragment (avoids .origin
+# conflicts on every `catalyst generate` regen — see
+# openspec/changes/add-bpp-iam-provisioning/design.md D4, task 3.1).
+#
+# `business-partner` has NO `name` column: the company name lives on its child
+# `IamTenant`. The nested group mirrors the legacy form and lets the ONE atomic
+# create/update mutation carry both the partner's own fields AND its tenant's
+# {id, name, code, isActive} — no second call, no additionalApi split.
+#
+# Mechanism: `mergeTypeDefs` (used by BOTH the runtime GraphQLModule's
+# `typePaths: ['./src/**/*.graphql']` glob AND the `generate-typings` script
+# that emits @api/graphql.ts) folds `extend input` fragments into their base
+# type BEFORE the schema is built. This file never edits the generated
+# fragment; it only extends the two input types by name. `tenant` is
+# transient — it seeds the IamTenant via IIamTenantWriter (@bridges/iam/tenant)
+# and is NEVER itself a business-partner column, so it never reaches the
+# Drizzle insert/update (unknown keys are ignored by the repository writes).
+
+input BusinessPartnerPortalBusinessPartnerTenantGroupInput {
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+
+extend input BusinessPartnerPortalCreateBusinessPartnerInput {
+  tenant: BusinessPartnerPortalBusinessPartnerTenantGroupInput!
+}
+
+extend input BusinessPartnerPortalUpdateBusinessPartnerByIdInput {
+  tenant: BusinessPartnerPortalBusinessPartnerTenantGroupInput
+}

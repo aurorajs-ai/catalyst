@@ -1,0 +1,36 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-action.aurora.yaml
+ */
+import { AutomationRulesEngineActionDto } from '@api/automation/rules-engine-action/index.js';
+import { AutomationGetRulesEngineActionsHandler } from '@app/automation/rules-engine-action/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[automation] rules-engine-action')
+@Controller('automation/rules-engine-actions/get')
+@Auth('automation.rulesEngineAction.get')
+export class AutomationGetRulesEngineActionsController {
+  constructor(private readonly handler: AutomationGetRulesEngineActionsHandler) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Get rules-engine-actions according to query' })
+  @ApiOkResponse({
+    description: 'The records has been found successfully.',
+    type: [AutomationRulesEngineActionDto],
+  })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
+  async main(
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}
