@@ -11,7 +11,6 @@ import {
 import { form, FormField } from '@angular/forms/signals';
 import { AuTwoFactorEnrollment } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { BrnInputOtp } from '@spartan-ng/brain/input-otp';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -50,7 +49,6 @@ const TOTP_CODE_PATTERN = /^\d{6}$/;
     HlmButtonImports,
     HlmFieldImports,
     HlmInputImports,
-    BrnInputOtp,
     HlmInputOtpImports,
   ],
   providers: [provideTranslocoScope('iam')],
