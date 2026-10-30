@@ -14,28 +14,22 @@ import {
 } from '../shared/index.js';
 
 const KEY_PROVIDER_KEY = 'tools.assistant.providerKey';
-
-// Fixed here, not in key-value: design D10 declares no model key. Changing the model is a code change.
-export const TOOLS_ANTHROPIC_ASSISTANT_MODEL = 'claude-haiku-5-5';
+const KEY_MODEL = 'tools.assistant.model';
 
 @Injectable()
 export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel {
   constructor(private readonly keyValueConfig: ToolsKeyValueConfigService) {}
 
   async ask(input: ToolsAssistantModelInput): Promise<ToolsAssistantModelOutput> {
-    // Read on every call so a rotated key applies to the next question. It never leaves this method.
-    const apiKey = await this.keyValueConfig.getKeyValue(KEY_PROVIDER_KEY);
-
-    if (typeof apiKey !== 'string' || apiKey.trim().length === 0) {
-      throw new ToolsAssistantModelError(
-        `Key-value "${KEY_PROVIDER_KEY}" has no value; set it in the key-value configuration.`,
-      );
-    }
+    // Both read on every call so an operator's change applies to the next question. The key never
+    // leaves this method, and no default is invented here: an unset key is a configuration error.
+    const apiKey = await this.readText(KEY_PROVIDER_KEY);
+    const model = await this.readText(KEY_MODEL);
 
     let message: Anthropic.Message;
     try {
       message = await new Anthropic({ apiKey }).messages.create(
-        toolsAnthropicBuildAssistantRequest(input, TOOLS_ANTHROPIC_ASSISTANT_MODEL),
+        toolsAnthropicBuildAssistantRequest(input, model),
       );
     } catch (error) {
       // Neither the SDK message nor its cause is kept: a failed request may echo the key or the text.
@@ -71,5 +65,17 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
         usage,
       );
     }
+  }
+
+  private async readText(key: string): Promise<string> {
+    const value = await this.keyValueConfig.getKeyValue(key);
+
+    if (typeof value !== 'string' || value.trim().length === 0) {
+      throw new ToolsAssistantModelError(
+        `Key-value "${key}" has no value; set it in the key-value configuration.`,
+      );
+    }
+
+    return value;
   }
 }
