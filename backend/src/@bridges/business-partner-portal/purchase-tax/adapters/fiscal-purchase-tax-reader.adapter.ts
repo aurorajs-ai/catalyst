@@ -1,13 +1,14 @@
 /**
- * Supplier-side adapter for the IBusinessPartnerPortalPurchaseTaxReader port.
+ * Adapter for the IBusinessPartnerPortalPurchaseTaxReader port, owned by `business-partner-portal`.
  *
  * Reads the active purchase-side entries of the fiscal tax catalog of a country and the fiscal
  * positions each one is eligible for, and projects them to the minimal shape the purchase invoice
  * tax validation reads (Anti-Corruption Layer: nothing of `fiscal/tax` beyond that leaves the BC).
  *
- * Zero-leak variant: registered in FiscalModule.providers (not BridgesModule), so the internal
- * Fiscal services are not exported. BridgesModule maps the port token via `useExisting` from the
- * exported adapter — see catalyst-cross-bounded-context-ports.
+ * HR-BRIDGES-003, E3: `fiscal` ships in a package that installs without the portal, so the adapter
+ * lives in the consumer's `@bridges/business-partner-portal/` and is registered in
+ * BridgesModule.providers. FiscalModule exports only the two services it injects — see
+ * catalyst-cross-bounded-context-ports.
  */
 import { FiscalGetTaxesPositionsService } from '@app/fiscal/tax-position/index.js';
 import { FiscalGetTaxesService } from '@app/fiscal/tax/index.js';
