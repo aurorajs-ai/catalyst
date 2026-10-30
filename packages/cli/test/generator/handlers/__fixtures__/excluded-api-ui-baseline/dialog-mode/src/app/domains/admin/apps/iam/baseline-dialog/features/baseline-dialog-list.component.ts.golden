@@ -47,7 +47,10 @@ import { lastValueFrom } from 'rxjs';
       *transloco="let t; scope: 'iam'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="iam.baseline-dialog.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           {{ t('iam.baseline-dialog.Title') }}
         </h1>
@@ -56,6 +59,7 @@ import { lastValueFrom } from 'rxjs';
             <button
               hlmBtn
               type="button"
+              data-tour="iam.baseline-dialog.help"
               variant="ghost"
               size="icon-sm"
               [attr.aria-label]="t('Help')"
@@ -80,6 +84,7 @@ import { lastValueFrom } from 'rxjs';
           <button
             hlmBtn
             size="sm"
+            data-tour="iam.baseline-dialog.main-action"
             (click)="onNew()"
           >
             <ng-icon
@@ -89,6 +94,7 @@ import { lastValueFrom } from 'rxjs';
             <span class="hidden sm:inline">{{ t('New.M') }} {{ t('iam.baseline-dialog.BaselineDialog') }}</span>
           </button>
           <au-table-filters
+            data-tour="iam.baseline-dialog.filter"
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
           />
@@ -106,6 +112,7 @@ import { lastValueFrom } from 'rxjs';
 
       <!-- Table -->
       <au-data-table
+        data-tour="iam.baseline-dialog.table"
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('iam.baseline-dialog.NoBaselineDialogsFound')"
@@ -148,6 +155,7 @@ import { lastValueFrom } from 'rxjs';
           </button>
           <button
             type="submit"
+            data-tour="iam.baseline-dialog.save"
             [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
             form="baseline-dialog-form"
             hlmBtn

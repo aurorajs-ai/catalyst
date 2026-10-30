@@ -11,12 +11,15 @@
  * any server adapter. It only uses BullMQAdapter.
  */
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
-import type { JobCounts, QueueJobJson } from '@bull-board/api/typings/app';
+import type { QueueJobJson } from '@bull-board/api/typings/app';
 import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import type { ConnectionOptions } from 'bullmq';
 import { Queue } from 'bullmq';
 import type {
   IQueueInspectorPort,
+  IQueueLoadReaderPort,
+  QueueLoadFinishedJob,
+  QueueLoadMeasurement,
   QueueManagerJob,
   QueueManagerJobCounts,
   QueueManagerJobJson,
@@ -91,9 +94,10 @@ function mapQueueJobJsonToDto(raw: QueueJobJson): QueueManagerJobJson {
  * Map bull-board JobCounts (typed as Record<Status, number> where Status includes
  * 'waiting-children') to our camelCase DTO (QueueManagerJobCounts).
  *
- * JobCounts is assignable to Record<string, number> so no cast is needed.
+ * Both bull-board's JobCounts and BullMQ's getJobCounts() result are assignable to
+ * Record<string, number> so no cast is needed.
  */
-function mapJobCounts(raw: JobCounts): QueueManagerJobCounts {
+function mapJobCounts(raw: Record<string, number>): QueueManagerJobCounts {
   return {
     latest: raw['latest'] ?? 0,
     active: raw['active'] ?? 0,
@@ -117,13 +121,59 @@ function hasUpdateData(job: unknown): job is JobWithUpdateData {
   return typeof (job as Record<string, unknown>)['updateData'] === 'function';
 }
 
+// Job hash fields the load measurement reads. HMGET returns them positionally, in this order.
+const LOAD_HASH_FIELDS = ['timestamp', 'delay', 'processedOn', 'finishedOn', 'atm', 'stc'] as const;
+
+// BullMQ types `queue.client` as a minimal IRedisClient with no ZRANGEBYSCORE and no HMGET on its
+// pipeline, but the object is an ioredis client that has both. Narrow it with a runtime guard,
+// the same way `hasUpdateData` narrows a Job, instead of casting through `unknown`.
+interface LoadRedisPipeline {
+  hmget(key: string, ...fields: string[]): LoadRedisPipeline;
+  exec(): Promise<[Error | null, unknown][] | null>;
+}
+
+interface LoadRedisClient {
+  zrangebyscore(key: string, min: string, max: string): Promise<string[]>;
+  pipeline(): LoadRedisPipeline;
+}
+
+function isLoadRedisClient(client: unknown): client is LoadRedisClient {
+  const candidate = client as Record<string, unknown>;
+  return (
+    typeof candidate['zrangebyscore'] === 'function' && typeof candidate['pipeline'] === 'function'
+  );
+}
+
+function parseHashNumber(value: string | null | undefined): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/** Returns null when the hash is gone (every field null): the job was evicted after the set read. */
+function parseFinishedJob(fields: (string | null)[]): QueueLoadFinishedJob | null {
+  const timestamp = parseHashNumber(fields[0]);
+  if (timestamp === null) return null;
+  return {
+    timestamp,
+    delay: parseHashNumber(fields[1]) ?? 0,
+    processedOn: parseHashNumber(fields[2]),
+    finishedOn: parseHashNumber(fields[3]),
+    attemptsMade: parseHashNumber(fields[4]) ?? 0,
+    stalledCount: parseHashNumber(fields[5]) ?? 0,
+  };
+}
+
 @Injectable()
-export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort, OnApplicationShutdown {
+export class BullBoardQueueInspectorAdapter
+  implements IQueueInspectorPort, IQueueLoadReaderPort, OnApplicationShutdown
+{
   private readonly logger = new Logger(BullBoardQueueInspectorAdapter.name);
   private readonly adapters: Map<string, BullMQAdapter>;
   // BullMQAdapter keeps its Queue private and exposes no close(), so the raw handles have to be
   // kept alongside the wrappers to be able to shut their ioredis sockets down.
   private readonly queues: Queue[];
+  private readonly queueByName = new Map<string, Queue>();
 
   constructor(
     @Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) private readonly queueNames: string[],
@@ -136,6 +186,7 @@ export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort, OnAp
     for (const name of queueNames) {
       const queue = new Queue(name, { connection });
       this.queues.push(queue);
+      this.queueByName.set(name, queue);
       this.adapters.set(name, new BullMQAdapter(queue));
     }
   }
@@ -176,6 +227,68 @@ export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort, OnAp
       throw new Error(`Queue "${queueName}" is not registered in the queue-manager registry.`);
     }
     return adapter;
+  }
+
+  async measureQueueLoad(
+    queueName: string,
+    windowStart: Date,
+    windowEnd: Date,
+  ): Promise<QueueLoadMeasurement> {
+    const queue = this.queueByName.get(queueName);
+    if (!queue) {
+      throw new Error(`Queue "${queueName}" is not registered in the queue-manager registry.`);
+    }
+
+    // No BullMQ getter reads a finished set by score, and Job.fromId would load every job payload.
+    const rawClient = await queue.client;
+    if (!isLoadRedisClient(rawClient)) {
+      throw new Error(`The Redis client of queue "${queueName}" cannot read a set by score.`);
+    }
+    const client: LoadRedisClient = rawClient;
+    const min = `(${windowStart.getTime()}`;
+    const max = `${windowEnd.getTime()}`;
+    const [completedIds, failedIds] = await Promise.all([
+      client.zrangebyscore(queue.keys.completed, min, max),
+      client.zrangebyscore(queue.keys.failed, min, max),
+    ]);
+
+    const ids = [...completedIds, ...failedIds];
+    const hashes: (string | null)[][] = [];
+    if (ids.length > 0) {
+      const pipeline = client.pipeline();
+      for (const id of ids) pipeline.hmget(queue.toKey(id), ...LOAD_HASH_FIELDS);
+      const replies = (await pipeline.exec()) ?? [];
+      for (const [error, fields] of replies) {
+        if (error) throw error;
+        hashes.push(fields as (string | null)[]);
+      }
+    }
+
+    const completed: QueueLoadFinishedJob[] = [];
+    const failed: QueueLoadFinishedJob[] = [];
+    let missingJobHashes = 0;
+    hashes.forEach((fields, index) => {
+      const job = parseFinishedJob(fields);
+      if (!job) missingJobHashes++;
+      else if (index < completedIds.length) completed.push(job);
+      else failed.push(job);
+    });
+
+    const [rawCounts, workers, isPaused] = await Promise.all([
+      queue.getJobCounts(),
+      queue.getWorkersCount(),
+      queue.isPaused(),
+    ]);
+
+    return {
+      queueName,
+      completed,
+      failed,
+      missingJobHashes,
+      counts: mapJobCounts(rawCounts),
+      workers,
+      isPaused,
+    };
   }
 
   async getQueues(): Promise<QueueManagerQueueSummary[]> {

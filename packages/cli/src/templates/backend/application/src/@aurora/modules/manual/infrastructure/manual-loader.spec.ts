@@ -9,6 +9,7 @@ const chapter = (id: string) => ({
   route: null,
   permission: null,
   sectionIds: [`${id}#intro`],
+  tour: null,
 });
 
 const section = (chapterId: string) => ({

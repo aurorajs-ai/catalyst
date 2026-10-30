@@ -57,7 +57,7 @@ function isConfigEditorInstance(value: unknown): value is WidgetConfigEditorInst
  * Widget catalog dialog (task 6.4).
  *
  * Lists all permission-visible widgets in a modal with:
- *   - A search input for filtering by widget id / name.
+ *   - A search input for filtering by widget title, description or id.
  *   - Tabs: Todos / KPIs / Gráficas / Tablas / Sistema.
  *   - Widget cards showing the name, icon and default span.
  *
@@ -339,12 +339,15 @@ export class WidgetCatalogDialogComponent {
       this.visibleWidgets() as CatalogWidgetDef[],
       this.activeCategory(),
     );
-    // Match the term against the TRANSLATED title (what the user sees on the card) plus the id,
-    // so searching "cuentas" finds "Cuentas activas" — not only the internal namespaced id.
-    return filterBySearch(
-      byCategory,
-      this.searchTerm(),
-      (w) => `${this.transloco.translate(w.translation)} ${w.id}`,
+    // Match the term against the TRANSLATED title and description (what the user reads on the
+    // card) plus the id, so searching "cuentas" finds "Cuentas activas" — not only the internal
+    // namespaced id — and a term that only appears in the description still finds its widget.
+    return filterBySearch(byCategory, this.searchTerm(), (w) =>
+      [
+        this.transloco.translate(w.translation),
+        w.description ? this.transloco.translate(w.description) : '',
+        w.id,
+      ].join(' '),
     );
   });
 

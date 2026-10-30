@@ -1,0 +1,50 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/state-machine-state.aurora.yaml
+ */
+import { ApiProperty } from '@nestjs/swagger';
+
+export class AutomationUpdateStateMachineStatesDto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier for the state. UUID v4 format, generated automatically on creation. Consumers store it as the `stateId` of their own rows.',
+  })
+  id?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the category this state is classified under. Must belong to the same machine as the state, and cannot change on a minimum state; both rules are enforced by the create and update-by-id handlers.',
+    example: 'c718101f-0aec-5ddb-8ed7-e82ec051bfe1',
+  })
+  categoryId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Human-readable name of the state shown in the admin screens and to end users. Client-editable on every state, minimum states included: the registration never overwrites it once the row exists.',
+  })
+  name?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Hex color code used to paint the state badge (for example "#f97316"). NULL renders the default badge. Client-editable on every state; the color picker constrains the input and the server adds no format validation.',
+  })
+  color?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'True for the single state a new item enters at. Exactly one state per machine has it: marking a state as initial clears the flag on the previous initial state in the same transaction, and unflagging or deleting the current initial state is rejected.',
+  })
+  isInitial?: boolean;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Display order of this state among the other states of its machine. Ascending, NULLs last. Client-editable.',
+  })
+  sort?: number;
+}

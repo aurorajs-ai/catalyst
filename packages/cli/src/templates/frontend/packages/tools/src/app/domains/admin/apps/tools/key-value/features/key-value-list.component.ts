@@ -66,7 +66,10 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
       *transloco="let t; scope: 'tools'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="tools.key-value.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideBraces"
@@ -81,6 +84,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
               [attr.aria-label]="t('Help')"
               [hlmTooltip]="t('Help')"
               hlmBtn
+              data-tour="tools.key-value.help"
               variant="ghost"
               size="icon-sm"
               position="bottom"
@@ -103,6 +107,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.key-value.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -115,6 +120,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            data-tour="tools.key-value.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
@@ -134,6 +140,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('tools.key-value.NoKeyValuesFound')"
+        data-tour="tools.key-value.table"
       />
 
       <!-- Pagination -->

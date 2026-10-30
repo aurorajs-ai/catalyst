@@ -40,6 +40,7 @@ import {
   productionPlanningRelations,
   productionPlanningSchema,
 } from '@app/production-planning/production-planning.relations.js';
+import { queueManagerSchema } from '@app/queue-manager/queue-manager.relations.js';
 import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations.js';
 import { sapIntegrationSchema } from '@app/sap-integration/sap-integration.relations.js';
 import { toolsSchema } from '@app/tools/tools.relations.js';
@@ -231,6 +232,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     fixtureSchema,
     fiscalSchema,
     automationSchema,
+    queueManagerSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {

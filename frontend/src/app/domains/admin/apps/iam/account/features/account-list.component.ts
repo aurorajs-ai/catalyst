@@ -84,7 +84,10 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
       *transloco="let t; scope: 'iam'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="iam.account.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideUserCog2"
@@ -99,6 +102,7 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
               [attr.aria-label]="t('Help')"
               [hlmTooltip]="t('Help')"
               hlmBtn
+              data-tour="iam.account.help"
               variant="ghost"
               size="icon-sm"
               position="bottom"
@@ -121,6 +125,7 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
           <a
             hlmBtn
             size="sm"
+            data-tour="iam.account.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -131,6 +136,7 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            data-tour="iam.account.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
@@ -150,6 +156,7 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('iam.account.NoAccountsFound')"
+        data-tour="iam.account.table"
       />
 
       <!-- Pagination -->

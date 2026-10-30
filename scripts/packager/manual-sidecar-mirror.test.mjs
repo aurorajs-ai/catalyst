@@ -20,11 +20,17 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SIDECAR_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'manual');
 const PACKAGED_BOUNDED_CONTEXTS = [
   'authorization-code',
+  'automation',
+  'business-partner-portal',
+  'common',
+  'fiscal',
   'iam',
   'o-auth',
   'production-planning',
   'queue-manager',
   'reporting',
+  'sap-integration',
+  'storage-account',
   'tools',
 ];
 

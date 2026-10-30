@@ -27,6 +27,8 @@
         "managedRecordLockedBulk": "Record {id} is managed by \"{managedBy}\" and can only be updated or deleted by that module",
         "wrongCurrentPassword": "The current password is not correct",
         "currentPasswordRequired": "The current password is required to change the email",
+        "metaKeyNotWritable": "The meta key {key} cannot be written by the owner",
+        "invalidMetaItem": "An item is not valid for the meta key {key}",
         "invalidPasswordResetToken": "The password reset link is invalid or has expired",
         "avatarMalformed": "The photo is not a valid image",
         "avatarInvalidType": "The photo type {mimetype} is not allowed. Use PNG, JPEG or WebP",

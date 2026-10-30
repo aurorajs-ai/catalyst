@@ -255,4 +255,108 @@ describe('compileManual', () => {
       assert.ok(existsSync(join(root, 'frontend/public/manual/alpha/demo.mp4')));
     });
   });
+
+  describe('guided tours', () => {
+    const TOUR = [
+      'steps:',
+      '  - { target: alpha.widget.header, title: Header, text: The page header }',
+      '  - { target: alpha.widget.new, title: New, text: Creates a widget }',
+      '',
+    ].join('\n');
+    const tourPath = 'cliter/alpha/manual/es/tours/widget.yaml';
+
+    beforeEach(() => {
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
+    });
+
+    const failsNaming = async (...fragments: string[]): Promise<void> => {
+      await assert.rejects(compileManual(roots), (error: Error) =>
+        /tours[/\\]widget\.yaml/.test(error.message) && fragments.every((fragment) => error.message.includes(fragment)),
+      );
+    };
+
+    it('attaches the tour to its chapter with the chapter id as tour id', async () => {
+      write(tourPath, TOUR);
+
+      const widget = (await compileManual(roots)).es.index.find((entry) => entry.id === 'alpha.widget');
+
+      assert.deepEqual(widget?.tour, {
+        id: 'alpha.widget',
+        steps: [
+          { target: 'alpha.widget.header', title: 'Header', text: 'The page header' },
+          { target: 'alpha.widget.new', title: 'New', text: 'Creates a widget' },
+        ],
+      });
+    });
+
+    it('leaves tour null on a chapter with no tour file', async () => {
+      write(tourPath, TOUR);
+
+      const gadget = (await compileManual(roots)).es.index.find((entry) => entry.id === 'alpha.gadget');
+
+      assert.equal(gadget?.tour, null);
+    });
+
+    it('writes the tour into the index output', async () => {
+      write(tourPath, TOUR);
+      const out = join(root, 'out');
+
+      writeManual(await compileManual(roots), out);
+
+      const index = JSON.parse(readFileSync(join(out, 'manual-index.es.json'), 'utf8'));
+      assert.equal(index.find((entry: { id: string }) => entry.id === 'alpha.widget').tour.steps.length, 2);
+    });
+
+    it('fails naming the tour file when no chapter of the same name exists', async () => {
+      write('cliter/alpha/manual/es/tours/unknown.yaml', TOUR);
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /tours[/\\]unknown\.yaml/.test(error.message),
+      );
+    });
+
+    it('fails when the chapter exists only in another language', async () => {
+      write('cliter/alpha/manual/en/tours/widget.yaml', TOUR);
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /en[/\\]tours[/\\]widget\.yaml/.test(error.message),
+      );
+    });
+
+    it('fails naming file and step when a step has an unknown field', async () => {
+      write(tourPath, 'steps:\n  - { target: a.b, title: T, text: X }\n  - { target: a.b, title: T, text: X, placement: top }\n');
+
+      await failsNaming('step 2', 'placement');
+    });
+
+    it('fails naming file, step and field when a field is missing', async () => {
+      write(tourPath, 'steps:\n  - { target: a.b, title: T }\n');
+
+      await failsNaming('step 1', 'text');
+    });
+
+    it('fails naming file, step and field when a field is empty or not a string', async () => {
+      write(tourPath, 'steps:\n  - { target: a.b, title: "  ", text: X }\n');
+      await failsNaming('step 1', 'title');
+
+      write(tourPath, 'steps:\n  - { target: 5, title: T, text: X }\n');
+      await failsNaming('step 1', 'target');
+    });
+
+    it('fails when steps is missing, empty or not a list', async () => {
+      for (const body of ['steps: []\n', 'steps: nope\n', 'title: x\n']) {
+        write(tourPath, body);
+        await failsNaming('steps');
+      }
+    });
+
+    it('fails on a top-level key other than steps', async () => {
+      write(tourPath, `${TOUR}route: /alpha/widget\n`);
+
+      await failsNaming('route');
+    });
+  });
 });

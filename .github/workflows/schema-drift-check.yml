@@ -19,7 +19,7 @@ on:
       - '.github/workflows/schema-drift-check.yml'
 
 env:
-  NODE_VERSION: 24
+  NODE_VERSION: 26
 
 jobs:
   check:

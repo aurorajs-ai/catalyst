@@ -41,7 +41,10 @@ import { lastValueFrom } from 'rxjs';
       *transloco="let t; scope: 'iam'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="iam.baseline-view.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           {{ t('iam.baseline-view.Title') }}
         </h1>
@@ -50,6 +53,7 @@ import { lastValueFrom } from 'rxjs';
             <button
               hlmBtn
               type="button"
+              data-tour="iam.baseline-view.help"
               variant="ghost"
               size="icon-sm"
               [attr.aria-label]="t('Help')"
@@ -74,6 +78,7 @@ import { lastValueFrom } from 'rxjs';
           <a
             hlmBtn
             size="sm"
+            data-tour="iam.baseline-view.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -83,6 +88,7 @@ import { lastValueFrom } from 'rxjs';
             <span class="hidden sm:inline">{{ t('New.M') }} {{ t('iam.baseline-view.BaselineView') }}</span>
           </a>
           <au-table-filters
+            data-tour="iam.baseline-view.filter"
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
           />
@@ -100,6 +106,7 @@ import { lastValueFrom } from 'rxjs';
 
       <!-- Table -->
       <au-data-table
+        data-tour="iam.baseline-view.table"
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('iam.baseline-view.NoBaselineViewsFound')"

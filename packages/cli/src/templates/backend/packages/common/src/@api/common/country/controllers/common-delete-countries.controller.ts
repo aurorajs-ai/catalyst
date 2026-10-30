@@ -1,0 +1,37 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/country.aurora.yaml
+ */
+import { CommonCountryDto } from '@api/common/country/index.js';
+import { CommonDeleteCountriesHandler } from '@app/common/country/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Delete } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[common] country')
+@Controller('common/countries/delete')
+@Auth('common.country.delete')
+export class CommonDeleteCountriesController {
+  constructor(private readonly handler: CommonDeleteCountriesHandler) {}
+
+  @Delete()
+  @ApiOperation({ summary: 'Delete countries in batch according to query' })
+  @ApiOkResponse({
+    description: 'The records has been deleted successfully.',
+    type: [CommonCountryDto],
+  })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
+  async main(
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @Auditing() auditing?: AuditingMeta,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+      repositoryOptions: { auditing },
+    });
+  }
+}

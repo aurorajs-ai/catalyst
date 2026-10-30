@@ -1,0 +1,19 @@
+{
+  "Automation": "Automatización",
+  "RulesEngine": "Motor de reglas",
+  "RulesEngineActionTypes": "Tipos de acción del motor de reglas",
+  "RulesEngineActionTypesMenu": "Tipos de acción",
+  "RulesEngineDefinitions": "Reglas",
+  "RulesEngineEntities": "Entidades del motor de reglas",
+  "RulesEngineEntitiesMenu": "Entidades",
+  "RulesEngineFields": "Campos del motor de reglas",
+  "RulesEngineFieldsMenu": "Campos",
+  "RulesEngineOperators": "Operadores del motor de reglas",
+  "RulesEngineOperatorsMenu": "Operadores",
+  "StateMachine": "Máquina de estados",
+  "StateMachineCategories": "Categorías de estados",
+  "StateMachineHistories": "Historial de estados",
+  "StateMachineMachines": "Máquinas de estados",
+  "StateMachineStates": "Estados",
+  "StateMachineTransitions": "Transiciones"
+}

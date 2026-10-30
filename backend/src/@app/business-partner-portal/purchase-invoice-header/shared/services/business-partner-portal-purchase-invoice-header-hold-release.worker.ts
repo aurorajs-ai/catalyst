@@ -1,4 +1,7 @@
-import { BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE } from '@config/bullmq/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
+} from '@config/bullmq/index.js';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
@@ -16,7 +19,9 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService } from '.
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
  */
 @Injectable()
-@Processor(BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE)
+@Processor(BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE, {
+  concurrency: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
+})
 export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker extends WorkerHost {
   private readonly logger = new Logger(
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker.name,

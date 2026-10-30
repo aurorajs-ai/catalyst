@@ -1,0 +1,116 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/administrative-area-level-1.aurora.yaml
+ */
+import { CommonCountryDto } from '@api/common/country/index.js';
+import { CommonAdministrativeAreaLevel1MapTypeEnum } from '@api/graphql.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class CommonAdministrativeAreaLevel1Dto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier for the administrative area level 1. UUID v4 format, generated automatically on creation.',
+  })
+  id: string;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Auto-incrementing sequential identifier for the administrative area level 1. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations.',
+  })
+  rowId: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the country this administrative area belongs to. Establishes parent-child relationship in geographical hierarchy.',
+    example: '93b33c5f-a6c7-5a32-9949-a3eb775f9f9f',
+  })
+  countryId: string;
+
+  @ApiProperty({
+    type: () => CommonCountryDto,
+    description: 'CommonCountry [input here api field description]',
+  })
+  country?: WrapperType<CommonCountryDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Standard code for the administrative area (e.g., "CA" for California, "TX" for Texas). Must be unique across all level 1 areas. Maximum 8 characters.',
+  })
+  code: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Must be unique if provided.',
+  })
+  externalId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Full name of the administrative area (e.g., "California", "Texas", "Ontario"). Indexed for efficient searching and sorting.',
+  })
+  name: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'URL-friendly identifier derived from the name. Lowercase, hyphenated format (e.g., "california", "new-york"). Used for SEO-friendly URLs and routing.',
+  })
+  slug: string;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      "Geographical latitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.",
+  })
+  latitude?: number;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      "Geographical longitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.",
+  })
+  longitude?: number;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Default zoom level for map display when viewing this administrative area. Typical range: 1 (world view) to 21 (building level). Determines initial map scale in UI.',
+  })
+  zoom?: number;
+
+  @ApiProperty({
+    enum: CommonAdministrativeAreaLevel1MapTypeEnum,
+    description:
+      'Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default.',
+    example: CommonAdministrativeAreaLevel1MapTypeEnum.TERRAIN,
+  })
+  mapType?: CommonAdministrativeAreaLevel1MapTypeEnum;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Timestamp when the record was created. Automatically set on insertion. Part of audit trail.',
+  })
+  createdAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail.',
+  })
+  updatedAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery.',
+  })
+  deletedAt?: string;
+}

@@ -41,7 +41,7 @@ on:
       - '.github/workflows/core-back-tests.yml'
 
 env:
-  NODE_VERSION: 24
+  NODE_VERSION: 26
 
 jobs:
   test:

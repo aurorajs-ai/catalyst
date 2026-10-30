@@ -16,7 +16,10 @@ import {
   BusinessPartnerPortalPurchaseInvoiceSendError,
   type IBusinessPartnerPortalPurchaseInvoiceSender,
 } from '@bridges/business-partner-portal/purchase-invoice-sending/index.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE } from '@config/bullmq/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
+} from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -56,7 +59,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-050
  */
 @Injectable()
-@Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE)
+@Processor(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE, {
+  concurrency: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
+})
 export class BusinessPartnerPortalPurchaseInvoiceSendWorker extends WorkerHost {
   private readonly logger = new Logger(BusinessPartnerPortalPurchaseInvoiceSendWorker.name);
 
