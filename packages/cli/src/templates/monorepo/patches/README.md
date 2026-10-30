@@ -18,9 +18,7 @@ Helm code under `frontend/libs/ui/` is edited in place, not patched.
 
 ## Current patches
 
-| Patch                            | Fixes                                                                                                                                                                                                                                                                                                                | Upstream                  |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `@spartan-ng__brain@1.5.0.patch` | `BrnDialogService._isTopmostOutsideTarget`: an outside click on the backdrop of a dialog stacked above another one also closes the dialog below. `_isNested` only recognises connected-position origins, never a centred dialog, so every overlay below the top one was dismissed. Now, when the topmost attached overlay has a backdrop (a stacked dialog), an outside click no longer dismisses the overlays below it. Limit: if a backdrop-less overlay (select, combobox, popover, tooltip) is open on top, the click still reaches Brain's original `_isNested` check and can dismiss the dialog below. | [spartan-ng/spartan#1812](https://github.com/spartan-ng/spartan/issues/1812) |
+None.
 
 ## Dropping a patch
 
