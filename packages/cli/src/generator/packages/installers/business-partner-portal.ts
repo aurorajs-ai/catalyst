@@ -4,12 +4,11 @@ import type { PackageInstallerContext } from '../package-installer.js';
 
 import {
   type BridgeEntry,
+  BULLMQ_RUNTIME_DEPENDENCIES,
   declareBackPackageModule,
   ensureBarrelExports,
   ensureBridgesProvidersExports,
   formatWorkspaceFiles,
-  type QueueRegistration,
-  registerQueuesInQueueRegistry,
   renderBanner,
   runGraphqlTypes,
   wireBridgeEntry,
@@ -87,23 +86,6 @@ const BULLMQ_MODULES = [
   'business-partner-portal-queue.constants',
   'business-partner-portal-queue.module',
 ] as const;
-
-const queue = (name: string): QueueRegistration => ({
-  completedRetention: `BUSINESS_PARTNER_PORTAL_${name}_COMPLETED_RETENTION`,
-  concurrency: `BUSINESS_PARTNER_PORTAL_${name}_CONCURRENCY`,
-  failedRetention: `BUSINESS_PARTNER_PORTAL_${name}_FAILED_RETENTION`,
-  name: `BUSINESS_PARTNER_PORTAL_${name}_QUEUE`,
-});
-
-const QUEUES: readonly QueueRegistration[] = [
-  queue('DOCUMENT_EXTRACTION'),
-  queue('MAILBOX_INGESTION'),
-  queue('INVOICE_HOLD_RELEASE'),
-  queue('EXTRACTION_STEP_TWO'),
-  queue('PURCHASE_INVOICE_PROCESSING'),
-  queue('PURCHASE_INVOICE_SEND'),
-  queue('PURCHASE_INVOICE_ARCHIVE'),
-];
 
 /**
  * The aggregates of the `business-partner-portal` bounded context, as
@@ -343,7 +325,9 @@ const CROSS_BC_RELATIONS = [
  *
  * Runs after the `business-partner-portal` template tree has been copied by `addBackPackage`. The
  * package requires `identity`, `queue-manager`, `common`, `storage-account`, `automation`, `fiscal`
- * and `sap-integration`; this installer does not check for them, the banner says so. Responsible for:
+ * and `sap-integration`; this installer does not check for them, the banner says so. `queue-manager`
+ * may be installed before or after it: the package declares its queues in its own queue module and
+ * this installer touches no file of `queue-manager`. Responsible for:
  *
  * 1. Declaring `BusinessPartnerPortalModule` in `app.module.ts`.
  * 2. In `BridgesModule`, registering the three adapters relocated from its suppliers with their
@@ -351,7 +335,7 @@ const CROSS_BC_RELATIONS = [
  *    IAM provisioning bridges (their adapters belong to `IamModule`), exporting only port tokens;
  *    then the five bridge files in the `@bridges/providers/index.ts` barrel.
  * 3. Appending the `export *` lines of its queue constants and module to `@config/bullmq/index.ts`
- *    and registering its seven queues, their retention and their concurrency in the queue-manager registry.
+ *    and installing the BullMQ runtime its queue module and workers import.
  * 4. Registering the BC in both Drizzle aggregators and declaring its relations to other contexts.
  * 5. Formatting the touched files with the consumer's Prettier.
  * 6. Regenerating the GraphQL typings last.
@@ -375,11 +359,9 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
 
   ensureBridgesProvidersExports(ctx.cwd, BRIDGE_FILES);
 
+  await ctx.install([...BULLMQ_RUNTIME_DEPENDENCIES]);
+
   ensureBarrelExports(join(ctx.cwd, 'src', '@config', 'bullmq', 'index.ts'), BULLMQ_MODULES);
-  registerQueuesInQueueRegistry(ctx, {
-    constantsImportPath: '@config/bullmq/business-partner-portal-queue.constants.js',
-    queues: QUEUES,
-  });
 
   const codeWriter = ctx.codeWriterFor('business-partner-portal');
   await codeWriter.registerBcInDrizzleAggregation('business-partner-portal');
@@ -404,7 +386,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
     'src/@bridges/bridges.module.ts',
     'src/@bridges/providers/index.ts',
     'src/@config/bullmq/index.ts',
-    'src/@app/queue-manager/queue-registry.providers.ts',
     'src/@config/drizzle/aurora-drizzle-schema.ts',
     'src/@config/drizzle/aurora-field-schemas.ts',
   ]);
@@ -414,16 +395,17 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
   await runGraphqlTypes(ctx);
 
   const lines = [
-    'Business-partner-portal installed. It requires seven packages, installed in this order BEFORE',
-    'this one:',
+    'Business-partner-portal installed. It requires seven packages, installed in this order:',
     '  catalyst add identity         (IAM + OAuth + Tools: accounts, tenants, mailboxes, custom fields)',
-    '  catalyst add queue-manager    (the BullMQ connection and the queue registry)',
+    '  catalyst add queue-manager    (the BullMQ connection and the queue panel)',
     '  catalyst add common           (countries, administrative areas and languages)',
     '  catalyst add storage-account  (the storage of supplier documents)',
     '  catalyst add automation       (the state machine and the rules engine of purchase invoices)',
     '  catalyst add fiscal           (taxes and fiscal positions)',
     '  catalyst add sap-integration  (the SAP pull the portal reads)',
-    'Without them the project does not compile.',
+    'Install them BEFORE this one, or the project does not compile, with one exception:',
+    'queue-manager may be installed before or after this one; without it the backend fails at boot,',
+    'because the workers of this package have no connection.',
     '',
     'Next steps:',
     '',

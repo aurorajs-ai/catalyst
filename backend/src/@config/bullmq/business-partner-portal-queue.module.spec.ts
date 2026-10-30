@@ -1,3 +1,4 @@
+// The portal workers are imported by file because none of the portal barrels exports them.
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release.worker.js';
 import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
 import { BusinessPartnerPortalMailboxIngestionWorker } from '@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.worker.js';
