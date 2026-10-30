@@ -516,10 +516,13 @@ const TOOLS_BRIDGE_FILES = [
 ] as const;
 
 /**
- * The eight `tools` aggregates the masked-property field-schema registry needs. Declared here
+ * The eleven `tools` aggregates the masked-property field-schema registry needs. Declared here
  * because the package ships no `*.aurora.yaml` the CLI could read them from.
  */
 const TOOLS_AGGREGATES = [
+  { aggregateName: 'ToolsAssistantConversation', moduleName: 'assistant-conversation' },
+  { aggregateName: 'ToolsAssistantUsage', moduleName: 'assistant-usage' },
+  { aggregateName: 'ToolsAssistantUsagePolicy', moduleName: 'assistant-usage-policy' },
   { aggregateName: 'ToolsCustomFieldDefinition', moduleName: 'custom-field-definition' },
   { aggregateName: 'ToolsCustomFieldEntity', moduleName: 'custom-field-entity' },
   { aggregateName: 'ToolsCustomFieldGroup', moduleName: 'custom-field-group' },

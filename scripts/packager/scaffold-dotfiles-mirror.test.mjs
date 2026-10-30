@@ -11,16 +11,17 @@ import { describe, it } from 'node:test';
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const TEMPLATES = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates');
 
-// [mirror directory, source directory, dotfile]
+// [mirror directory, source directory, dotfile, source lines the packager drops (optional)]
 const CASES = [
-  ['monorepo', '.', '.gitignore'],
+  // The assistant contract suite does not ship, so neither does the line that ignores its results.
+  ['monorepo', '.', '.gitignore', /^backend\/test\/assistant-contract\/results\/\n/m],
   ['monorepo', '.', '.npmrc'],
   ['backend/application', 'backend', '.gitignore'],
   ['frontend/application', 'frontend', '.gitignore'],
 ];
 
 describe('scaffold dotfiles in the mirror', () => {
-  for (const [mirrorDir, sourceDir, dotfile] of CASES) {
+  for (const [mirrorDir, sourceDir, dotfile, dropped] of CASES) {
     const undotted = dotfile.slice(1);
 
     it(`${mirrorDir} holds ${undotted} with the content of ${path.join(sourceDir, dotfile)}`, () => {
@@ -28,7 +29,7 @@ describe('scaffold dotfiles in the mirror', () => {
       assert.equal(fs.existsSync(mirrored), true, `${mirrored} is missing`);
       assert.equal(
         fs.readFileSync(mirrored, 'utf8'),
-        fs.readFileSync(path.join(REPO_ROOT, sourceDir, dotfile), 'utf8'),
+        fs.readFileSync(path.join(REPO_ROOT, sourceDir, dotfile), 'utf8').replace(dropped ?? /(?!)/, ''),
       );
     });
 
