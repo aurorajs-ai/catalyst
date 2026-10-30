@@ -3780,6 +3780,13 @@ export interface ToolsUpdateAssistantUsagesInput {
     outputTokens?: Nullable<GraphQLInt>;
 }
 
+export interface ToolsAskAssistantInput {
+    lang: GraphQLString;
+    conversationId: string;
+    question: GraphQLString;
+    sectionIds: GraphQLString[];
+}
+
 export interface ToolsCreateCustomFieldDefinitionInput {
     id: string;
     key: GraphQLString;
@@ -4426,7 +4433,7 @@ export interface IQuery {
     toolsSumAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     toolsMaxAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     toolsMinAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
-    toolsGetAssistantStatusAssistantUsage(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsage>[] | Promise<Nullable<ToolsAssistantUsage>[]>;
+    toolsGetAssistantStatusAssistantUsage(): ToolsAssistantStatus | Promise<ToolsAssistantStatus>;
     toolsFindCustomFieldDefinition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsFindCustomFieldDefinitionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsGetCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
@@ -4778,15 +4785,15 @@ export interface IMutation {
     storageAccountCopyFileManager(src: StorageAccountFileManagerFileInput, dest: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFileFileManager(file: StorageAccountFileManagerFileUploadedInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFilesFileManager(files: StorageAccountFileManagerFileUploadedInput[]): Nullable<StorageAccountFileManagerFile>[] | Promise<Nullable<StorageAccountFileManagerFile>[]>;
-    toolsRateAssistantAnswerAssistantConversation(payload: ToolsRateAssistantAnswerInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    toolsReportAssistantActionAssistantConversation(payload: ToolsReportAssistantActionInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    toolsRateAssistantAnswerAssistantConversation(payload: ToolsRateAssistantAnswerInput): boolean | Promise<boolean>;
+    toolsReportAssistantActionAssistantConversation(payload: ToolsReportAssistantActionInput): boolean | Promise<boolean>;
     toolsCreateAssistantUsagePolicy(payload: ToolsCreateAssistantUsagePolicyInput): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
     toolsCreateAssistantUsagePolicies(payload: Nullable<ToolsCreateAssistantUsagePolicyInput>[]): boolean | Promise<boolean>;
     toolsUpdateAssistantUsagePolicyById(payload: ToolsUpdateAssistantUsagePolicyByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
     toolsUpdateAssistantUsagePolicies(payload: ToolsUpdateAssistantUsagePoliciesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy>[] | Promise<Nullable<ToolsAssistantUsagePolicy>[]>;
     toolsDeleteAssistantUsagePolicyById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
     toolsDeleteAssistantUsagePolicies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy>[] | Promise<Nullable<ToolsAssistantUsagePolicy>[]>;
-    toolsAskAssistantAssistantUsage(payload: ToolsUpdateAssistantUsageByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    toolsAskAssistantAssistantUsage(payload: ToolsAskAssistantInput): ToolsAssistantAnswer | Promise<ToolsAssistantAnswer>;
     toolsCreateCustomFieldDefinition(payload: ToolsCreateCustomFieldDefinitionInput): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsCreateCustomFieldDefinitions(payload: Nullable<ToolsCreateCustomFieldDefinitionInput>[]): boolean | Promise<boolean>;
     toolsUpdateCustomFieldDefinitionById(payload: ToolsUpdateCustomFieldDefinitionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
@@ -6779,6 +6786,32 @@ export interface ToolsAssistantUsage {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAssistantCitation {
+    sectionId: GraphQLString;
+    chapterId: GraphQLString;
+    title: GraphQLString;
+}
+
+export interface ToolsAssistantAction {
+    actionId: GraphQLString;
+    label: GraphQLString;
+    route: GraphQLString;
+    kind: GraphQLString;
+    tourId?: Nullable<GraphQLString>;
+}
+
+export interface ToolsAssistantAnswer {
+    turnId: string;
+    answer: GraphQLString;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    citations: ToolsAssistantCitation[];
+    actions: ToolsAssistantAction[];
+}
+
+export interface ToolsAssistantStatus {
+    isAvailable: boolean;
 }
 
 export interface ToolsCustomFieldDefinition {

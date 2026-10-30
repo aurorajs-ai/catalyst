@@ -3,6 +3,13 @@
  * @source cliter/tools/assistant-usage.aurora.yaml
  */
 // 1 - export DTOs
+export { ToolsAskAssistantDto } from './dto/tools-ask-assistant.dto.js';
+export {
+  ToolsAssistantActionDto,
+  ToolsAssistantAnswerDto,
+  ToolsAssistantCitationDto,
+} from './dto/tools-assistant-answer.dto.js';
+export { ToolsAssistantStatusDto } from './dto/tools-assistant-status.dto.js';
 export { ToolsAssistantUsageDto } from './dto/tools-assistant-usage.dto.js';
 export { ToolsUpdateAssistantUsageByIdDto } from './dto/tools-update-assistant-usage-by-id.dto.js';
 export { ToolsUpdateAssistantUsagesDto } from './dto/tools-update-assistant-usages.dto.js';

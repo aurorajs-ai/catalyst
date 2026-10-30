@@ -37,7 +37,8 @@ import {
   ToolsMailboxSenderAdapter,
 } from '@bridges/tools/mailbox/adapters/index.js';
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
-// #region AI customizations — assistant model provider
+// #region AI customizations — assistant model provider and manual reader
+import { ManualModule } from '@aurora/modules/manual/index.js';
 import { toolsAssistantProviderBindings } from '@config/tools-assistant/index.js';
 // #endregion
 import { Module } from '@nestjs/common';
@@ -82,7 +83,14 @@ import { ToolsSeeder } from './tools.seeder.js';
   // importing a single adapter.
   // ScheduleModule without forRoot: the single registration comes from OAuthModule, always
   // installed with `tools`; the import only declares that the retention @Cron relies on it.
-  imports: [SharedModule, MailboxReaderModule, MailboxCatalogProvidersModule, ScheduleModule],
+  // ManualModule offers the read port the assistant handler uses (HR-PORTS-001).
+  imports: [
+    SharedModule,
+    MailboxReaderModule,
+    MailboxCatalogProvidersModule,
+    ScheduleModule,
+    ManualModule,
+  ],
   controllers: [
     ...ToolsKeyValueApiControllers,
     ...ToolsProcedureApiControllers,

@@ -11,6 +11,7 @@ export { toolsAssistantConversationTable } from './infrastructure/drizzle/tools-
 
 // 3 - import services
 import { ToolsCountAssistantConversationService } from './application/count/tools-count-assistant-conversation.service.js';
+import { ToolsCreateAssistantTurnService } from './application/create-turn/tools-create-assistant-turn.service.js';
 import { ToolsFindAssistantConversationByIdService } from './application/find/tools-find-assistant-conversation-by-id.service.js';
 import { ToolsFindAssistantConversationService } from './application/find/tools-find-assistant-conversation.service.js';
 import { ToolsGetAssistantConversationsService } from './application/get/tools-get-assistant-conversations.service.js';
@@ -35,6 +36,7 @@ import { ToolsSumAssistantConversationHandler } from './application/sum/tools-su
 // 5 - export services
 export {
   ToolsCountAssistantConversationService,
+  ToolsCreateAssistantTurnService,
   ToolsFindAssistantConversationByIdService,
   ToolsFindAssistantConversationService,
   ToolsGetAssistantConversationsService,
@@ -82,4 +84,5 @@ export const ToolsAssistantConversationServices = [
   ToolsMinAssistantConversationService,
   ToolsSumAssistantConversationService,
   ToolsUpdateOwnAssistantConversationService,
+  ToolsCreateAssistantTurnService,
 ];
