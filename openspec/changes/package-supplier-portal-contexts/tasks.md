@@ -90,9 +90,11 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 
 ## 12. Boot smoke (local, outside the repository)
 
-- [ ] 12.1 `pnpm cli:build`; in a scratch directory outside the repo run `node <worktree>/packages/cli/bin/run.js new <scratch>/app`, then `add` identity, queue-manager, common, storage-account, automation, fiscal, sap-integration, business-partner-portal in order; after each, `pnpm --filter aurora-back build`, the graph load and (when it has a frontend) `pnpm --filter aurora-front build`; record every result
-- [ ] 12.2 Against a database created only for this smoke and a running Redis, follow only the banners: `db:generate` per context, migrate, boot, activate and run the portal SQL via run-scripts, restart; verify the backend reaches its listening state and the queue-manager panel lists the nine queues; run `pnpm --filter aurora-back test -- src/@config/business-partner-portal` in the scratch app to confirm the shipped providers spec passes there
-- [ ] 12.3 List every manual action the smoke needed; each one absent from a banner is fixed in that installer's banner (test-first) and the smoke step re-run; drop the scratch database afterwards
+- [x] 12.1 `pnpm cli:build`; in a scratch directory outside the repo run `node <worktree>/packages/cli/bin/run.js new <scratch>/app`, then `add` identity, queue-manager, common, storage-account, automation, fiscal, sap-integration, business-partner-portal in order; after each, `pnpm --filter aurora-back build`, the graph load and (when it has a frontend) `pnpm --filter aurora-front build`; record every result
+- [x] 12.2 Against a database created only for this smoke and a running Redis, follow only the banners: `db:generate` per context, migrate, boot, activate and run the portal SQL via run-scripts, restart; verify the backend reaches its listening state and the queue-manager panel lists the nine queues; run `pnpm --filter aurora-back test -- src/@config/business-partner-portal` in the scratch app to confirm the shipped providers spec passes there
+- [x] 12.3 List every manual action the smoke needed; each one absent from a banner is fixed in that installer's banner (test-first) and the smoke step re-run; drop the scratch database afterwards
+  - Fixed in installers: the portal banner now declares the Azure Document Intelligence credentials; the `queue-manager` installer pins `bullmq@^5.79.0` and installs `@bull-board/api@^8.0.1`.
+  - Recorded findings outside this change (not fixed): scaffold `backend/.env` ships placeholder database values and port 8080; `REDIS_HOST`/`REDIS_PORT`/`REDIS_PASSWORD` are absent from the `.env` template; `APP_CORS_ORIGIN` must be set or `POST /o-auth/sign-in` answers 403; the route to a token for the run-scripts API (PKCE flow with the bootstrap admin and the `aurora` public client) is documented nowhere.
 
 ## 13. Gates (fresh context, not the implementer)
 
