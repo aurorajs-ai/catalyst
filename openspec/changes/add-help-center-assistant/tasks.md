@@ -68,14 +68,14 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       `forRoot`), advisory lock of its own, real `DELETE` older than the key's days, key read on each
       run, `null` deletes nothing, lock not acquired skips. Cite `@rule` for
       BR-TOOLS-ASSISTANT-CONVERSATION.
-- [ ] 2.7 Failing tests, then implementation, of `ToolsAskAssistantHandler` (D5, D8): quota refusal
+- [x] 2.7 Failing tests, then implementation, of `ToolsAskAssistantHandler` (D5, D8): quota refusal
       without a provider call; sections and actions filtered; usage recorded also for a declined
       question; nothing recorded on a provider error without usage; unknown or forbidden actions
       dropped; citations limited to sent ids; a turn stored with question, answer, coverage, sent and
       cited ids, tokens and offered actions; no question or answer text in any log call. Refine the
       scaffolded resolver and controller to `@Auth('tools.assistant.ask')` with
       `catalyst-handler-composer`. Translated `tools.error.assistant*` messages in backend i18n.
-- [ ] 2.8 Model port `ToolsAssistantModel` (`TOOLS_ASSISTANT_MODEL`) in the `assistant-usage`
+- [x] 2.8 Model port `ToolsAssistantModel` (`TOOLS_ASSISTANT_MODEL`) in the `assistant-usage`
       domain, the first provider submodule at `@app/tools/<provider>/` (own barrel), and the
       composition point `backend/src/@config/tools-assistant/tools-assistant.providers.ts` spread
       into the `tools` module, following `catalyst-provider-composition`. The adapter reads the key
