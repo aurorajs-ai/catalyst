@@ -1,0 +1,28 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-definition.aurora.yaml
+ */
+import { ApiProperty } from '@nestjs/swagger';
+
+export class AutomationUpdateRulesEngineDefinitionsDto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier for the definition. UUID v4 format, supplied by the client on the first save so the same payload can create or update it.',
+  })
+  id?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Human-readable name of the definition. Every rule generated from its rows carries this name, which is why it shares the rule name length.',
+  })
+  name?: string;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Position of the definition among the definitions of its entity, ascending. It is the first level of the evaluation order: every row of an earlier definition runs before any row of a later one. Renumbered by the save, the reorder and the delete operations, so gaps and ties never persist.',
+  })
+  sort?: number;
+}

@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/state-machine-history.aurora.yaml
+ */
+export * from './state-machine-history.detail-config';
+export * from './state-machine-history.graphql';
+export * from './state-machine-history.list-config';
+export * from './state-machine-history.resolvers';

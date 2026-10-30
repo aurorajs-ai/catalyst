@@ -1,0 +1,108 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/rules-engine-entity.aurora.yaml
+#
+# MANUALLY MAINTAINED — re-apply after regen: the options query input and result below, and the
+# signature of automationGetOptionsRulesEngineEntity (the scaffold takes a QueryStatement).
+
+type AutomationRulesEngineEntity {
+  """
+  Unique identifier for the rules-engine entity. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all entity records.
+  """
+  rowId: GraphQLInt!
+  """
+  Aggregate name of the consuming entity (for example "FixtureStatefulItem"), the same string as the entity's state machine when it has one. Unique: a consuming entity registers once, and the evaluator resolves the entity by this value. Written only by the consumer's registration and fixed at creation (createOnly).
+  """
+  entityType: GraphQLString!
+  """
+  Human-readable name of the entity shown in the admin screens. Seeded by the consumer's registration and freely editable afterwards: once the row exists the registration never overwrites it.
+  """
+  label: GraphQLString!
+  """
+  Timestamp when the entity was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input AutomationCreateRulesEngineEntityInput {
+  id: ID!
+  entityType: GraphQLString!
+  label: GraphQLString!
+}
+
+input AutomationUpdateRulesEngineEntityByIdInput {
+  id: ID!
+  label: GraphQLString
+}
+
+input AutomationUpdateRulesEngineEntitiesInput {
+  id: ID
+  label: GraphQLString
+}
+
+"""
+One selectable value of a field or action parameter, as the consumer's options resolver returns it.
+Only the stored code and the text a person reads: nothing else of the consumer's data leaves.
+"""
+type AutomationRulesEngineOption {
+  code: GraphQLString!
+  label: GraphQLString!
+}
+
+"""
+Payload of the options query. Exactly one target: a field (fieldCode) OR one parameter of an action
+type (actionTypeCode and parameterCode). search filters by text, codes resolves stored codes to
+their labels; at most 50 options come back.
+"""
+input AutomationGetOptionsRulesEngineEntityInput {
+  entityId: ID!
+  fieldCode: GraphQLString
+  actionTypeCode: GraphQLString
+  parameterCode: GraphQLString
+  search: GraphQLString
+  codes: [GraphQLString!]
+}
+type Query {
+  automationFindRulesEngineEntity(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineEntity
+
+  automationFindRulesEngineEntityById(
+    id: ID
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineEntity
+
+  automationGetRulesEngineEntities(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineEntity]!
+
+  automationPaginateRulesEngineEntities(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  # additionalApis
+  automationGetOptionsRulesEngineEntity(
+    payload: AutomationGetOptionsRulesEngineEntityInput!
+  ): [AutomationRulesEngineOption!]!
+}
+
+type Mutation {
+  automationUpdateRulesEngineEntityById(
+    payload: AutomationUpdateRulesEngineEntityByIdInput!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineEntity
+}

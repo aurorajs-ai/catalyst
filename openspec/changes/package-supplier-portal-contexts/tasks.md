@@ -54,10 +54,10 @@ red before the implementation. Runners: `pnpm cli:test` (Mocha; scope with
 
 ## 7. Package `automation`
 
-- [ ] 7.1 Red: `scripts/packager/automation-package.test.mjs` (trees, five bridge files, rules sidecar `rules-engine.md`/`state-machine.md`); see it fail
-- [ ] 7.2 Green: `scripts/packager/{backend,frontend}/automation.mjs`; verify 7.1 passes
-- [ ] 7.3 Red: `back-installers-automation.test.ts` (module; `AutomationModule` + five bridges + five tokens; Drizzle with every automation aggregate of the reference registry; the three `crossBcRelations` entries to `iamAccount`/`iamRole`; banner; idempotent) and `front-installers-automation.test.ts`; see them fail
-- [ ] 7.4 Green: `installers/automation.ts`, `installers/front/automation.ts`; verify 7.3 passes
+- [x] 7.1 Red: `scripts/packager/automation-package.test.mjs` (trees, five bridge files, rules sidecar `rules-engine.md`/`state-machine.md`); see it fail
+- [x] 7.2 Green: `scripts/packager/{backend,frontend}/automation.mjs`; verify 7.1 passes
+- [x] 7.3 Red: `back-installers-automation.test.ts` (module; `AutomationModule` + five bridges + five tokens; Drizzle with every automation aggregate of the reference registry; the three `crossBcRelations` entries to `iamAccount`/`iamRole`; banner; idempotent) and `front-installers-automation.test.ts`; see them fail
+- [x] 7.4 Green: `installers/automation.ts`, `installers/front/automation.ts`; verify 7.3 passes
 
 ## 8. Package `fiscal`
 

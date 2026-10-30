@@ -1,0 +1,27 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-action-type.aurora.yaml
+ */
+import { AutomationRulesEngineActionType } from '@api/graphql.js';
+import { AutomationDrizzleRulesEngineActionTypeRepository } from '@app/automation/rules-engine-action-type/infrastructure/drizzle/automation-drizzle-rules-engine-action-type.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class AutomationGetRulesEngineActionTypesService {
+  constructor(private readonly repository: AutomationDrizzleRulesEngineActionTypeRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<AutomationRulesEngineActionType[]> {
+    const rows = await this.repository.get({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    return rows;
+  }
+}
