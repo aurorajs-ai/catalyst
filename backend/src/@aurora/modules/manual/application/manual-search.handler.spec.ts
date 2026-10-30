@@ -10,6 +10,7 @@ const section = (id: string, permission: string | null) => ({
   title: `Title ${id}`,
   html: `<p>${id}</p>`,
   text: `text ${id}`,
+  actions: [],
 });
 
 const language: ManualLanguage = {

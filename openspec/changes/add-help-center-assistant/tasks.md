@@ -53,17 +53,17 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       `scripts/manual/compile.ts`: keys `id`, `route`, `kind`, `tourId`, `label` only (unknown keys
       rejected); route resolved against the navigation tree; tour ids against the compiled tour files;
       declarations in `manual.<lang>.json`; the section reader returns them, permission-filtered.
-- [ ] 2.4 Write `cliter/tools/assistant-conversation.aurora.yaml` with `catalyst-schema` (D14):
+- [x] 2.4 Write `cliter/tools/assistant-conversation.aurora.yaml` with `catalyst-schema` (D14):
       `hasTenant: false`, the turn fields, writes excluded, `additionalApis`
       `tools/assistant-conversation/rate-assistant-answer` and
       `tools/assistant-conversation/report-assistant-action`; `catalyst generate` back and front,
       migration, `.origin` reconciled; nest its entry in the «Assistant» section; add
       `tools.assistant.conversationRetentionDays` (NUMBER, 90) to the `#region tools.assistant` key
       values seeded through `TOOLS_KEY_VALUE_SEEDER`.
-- [ ] 2.5 Failing tests, then implementation, of the two turn updates (D14): only the caller's own
+- [x] 2.5 Failing tests, then implementation, of the two turn updates (D14): only the caller's own
       turn (another account's → not found), reason required when not useful, refined to
       `@Auth('tools.assistant.ask')`.
-- [ ] 2.6 Failing tests, then implementation, of `ToolsAssistantConversationRetentionService`
+- [x] 2.6 Failing tests, then implementation, of `ToolsAssistantConversationRetentionService`
       (D14): daily `@Cron` in UTC on the existing `ScheduleModule` registration (import without
       `forRoot`), advisory lock of its own, real `DELETE` older than the key's days, key read on each
       run, `null` deletes nothing, lock not acquired skips. Cite `@rule` for
