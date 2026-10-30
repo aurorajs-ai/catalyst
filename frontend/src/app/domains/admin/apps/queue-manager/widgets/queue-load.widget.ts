@@ -30,6 +30,7 @@ import {
   formatTimeToDrain,
   QUEUE_LIST_VISIBLE_HEIGHT_PX,
   queueListHeightPx,
+  stateDotClass,
 } from './queue-load.derive';
 import { getQueueLoadQuery } from './queue-load.graphql';
 import { buildQueueLoadBarsOptions, buildQueueLoadGaugeOptions } from './queue-load.options';
@@ -96,9 +97,17 @@ type QueueLoadWidgetState =
                       </dt>
                       <dd>
                         <span
+                          data-testid="state-tag"
                           hlmBadge
-                          variant="secondary"
+                          variant="outline"
+                          class="gap-1.5"
                         >
+                          <span
+                            data-testid="state-dot"
+                            aria-hidden="true"
+                            class="size-2 rounded-full"
+                            [class]="stateDotClass(worst.state)"
+                          ></span>
                           {{ t(stateKey(worst.state)) }}
                         </span>
                       </dd>
@@ -174,6 +183,8 @@ export class QueueLoadWidgetComponent implements OnInit, RefreshableWidget {
   protected stateKey(state: QueueLoadState): string {
     return QUEUE_LOAD_STATE_LABEL_KEY[state];
   }
+
+  protected readonly stateDotClass = stateDotClass;
 
   protected readonly listVisibleHeight = QUEUE_LIST_VISIBLE_HEIGHT_PX;
 
