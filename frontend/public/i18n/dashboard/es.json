@@ -47,6 +47,12 @@
       "ReportSeriesDescription": "Gráfica de líneas o barras a partir de las filas de un reporte.",
       "ReportTable": "Tabla de un reporte",
       "ReportTableDescription": "Las primeras filas de un reporte, con las columnas elegidas."
+    },
+    "queueManager": {
+      "QueueLoad": "Carga de las colas",
+      "QueueLoadDescription": "Ocupación actual de cada cola y la más cargada.",
+      "QueueLoadHistory": "Ocupación por hora",
+      "QueueLoadHistoryDescription": "Evolución de la ocupación de las colas con el umbral del 70 %."
     }
   }
 }

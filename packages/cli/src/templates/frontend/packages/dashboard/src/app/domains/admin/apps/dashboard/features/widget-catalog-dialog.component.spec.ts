@@ -136,6 +136,49 @@ describe('WidgetCatalogDialogComponent — widget without a config contract (2.7
   });
 });
 
+// ── Search ──────────────────────────────────────────────────────────────────────
+
+describe('WidgetCatalogDialogComponent — search', () => {
+  it('matches the term against the translated description as well as the title', async () => {
+    TestBed.configureTestingModule({
+      imports: [
+        WidgetCatalogDialogComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              widget: {
+                load: { Title: 'Queue load', Description: 'Current load of every queue' },
+                hourly: { Title: 'Hourly occupancy', Description: 'Occupancy of each queue' },
+                accounts: { Title: 'Active accounts', Description: 'Number of accounts' },
+              },
+            },
+          },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+          preloadLangs: true,
+        }),
+      ],
+      providers: [
+        { provide: CurrentAccountService, useClass: FakeCurrentAccount },
+        ...['load', 'hourly', 'accounts'].map((id) => ({
+          provide: AURORA_WIDGET,
+          useValue: { ...makeWidget(id), description: `widget.${id}.Description` },
+          multi: true,
+        })),
+      ],
+    });
+    const fixture = TestBed.createComponent(WidgetCatalogDialogComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    fixture.componentInstance.searchTerm.set('queue');
+
+    expect(fixture.componentInstance.filteredWidgets().map((w) => w.id)).toEqual([
+      'load',
+      'hourly',
+    ]);
+  });
+});
+
 // ── B. Widget WITH a contract — ADD flow ────────────────────────────────────────
 
 describe('WidgetCatalogDialogComponent — widget with a config contract, ADD flow (2.7/2.8)', () => {

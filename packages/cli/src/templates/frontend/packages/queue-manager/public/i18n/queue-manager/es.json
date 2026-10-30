@@ -88,5 +88,26 @@
     "failed": "Fallidos",
     "delayed": "Retrasados",
     "paused": "Pausados"
+  },
+  "load": {
+    "state": {
+      "Relaxed": "Holgada",
+      "Busy": "Ocupada",
+      "Saturated": "Saturada",
+      "NoWorkers": "Sin workers"
+    },
+    "range": {
+      "Day1": "1 d",
+      "Days7": "7 d",
+      "Days15": "15 d",
+      "Days30": "30 d"
+    },
+    "Error": "No se pudo cargar la carga de las colas.",
+    "worst": {
+      "Queue": "Cola más cargada",
+      "State": "Estado",
+      "Pending": "Pendientes",
+      "TimeToDrain": "Tiempo en vaciarse"
+    }
   }
 }
