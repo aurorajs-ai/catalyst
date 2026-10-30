@@ -98,7 +98,52 @@ type QueueManagerMetrics {
   count: Float!
 }
 
+enum QueueManagerQueueLoadState {
+  RELAXED
+  BUSY
+  SATURATED
+  NO_WORKERS
+}
+
+enum QueueManagerQueueLoadHistoryRange {
+  DAY_1
+  DAYS_7
+  DAYS_15
+  DAYS_30
+}
+
+type QueueManagerQueueLoad {
+  queueName: String!
+  measuredAt: GraphQLISODateTime
+  occupancy: Float
+  state: QueueManagerQueueLoadState
+  pending: Int!
+  isPendingGrowing: Boolean!
+  timeToDrainMs: Float
+  slots: Int!
+  hasPossibleRetentionLoss: Boolean!
+}
+
+type QueueManagerQueueLoadOverview {
+  queues: [QueueManagerQueueLoad!]!
+  worst: QueueManagerQueueLoad
+}
+
+type QueueManagerQueueLoadHistoryPoint {
+  at: GraphQLISODateTime!
+  occupancy: Float
+}
+
+type QueueManagerQueueLoadHistorySeries {
+  queueName: String!
+  points: [QueueManagerQueueLoadHistoryPoint!]!
+}
+
 type Query {
+  queueManagerGetQueueLoad: QueueManagerQueueLoadOverview!
+  queueManagerGetQueueLoadHistory(
+    range: QueueManagerQueueLoadHistoryRange!
+  ): [QueueManagerQueueLoadHistorySeries!]!
   queueManagerGetQueues: [QueueManagerQueueSummary!]!
   queueManagerFindQueue(name: String!): QueueManagerQueueSummary
   queueManagerPaginateJobs(

@@ -7,7 +7,10 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/busi
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { uuid, type HandlerMeta } from '@aurorajs.dev/core-back';
-import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE } from '@config/bullmq/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
+} from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { DelayedError, Job, UnrecoverableError } from 'bullmq';
@@ -63,7 +66,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  */
 @Injectable()
-@Processor(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE)
+@Processor(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE, {
+  concurrency: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
+})
 export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
   private readonly logger = new Logger(BusinessPartnerPortalExtractionStepTwoWorker.name);
 

@@ -1,6 +1,7 @@
 import type { EnvironmentProviders } from '@angular/core';
 import { iamWidgetProviders } from './domains/admin/apps/iam/widgets/iam.widgets';
 import { oAuthWidgetProviders } from './domains/admin/apps/o-auth/widgets/o-auth.widgets';
+import { queueManagerWidgetProviders } from './domains/admin/apps/queue-manager/widgets/queue-manager.widgets';
 import { reportingWidgetProviders } from './domains/admin/apps/reporting/widgets/reporting.widgets';
 
 /**
@@ -24,5 +25,6 @@ import { reportingWidgetProviders } from './domains/admin/apps/reporting/widgets
 export const auroraWidgetProviders: EnvironmentProviders[] = [
   ...iamWidgetProviders,
   ...oAuthWidgetProviders,
+  ...queueManagerWidgetProviders,
   ...reportingWidgetProviders,
 ];

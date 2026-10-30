@@ -1,0 +1,201 @@
+version: 0.0.1
+boundedContextName: queue-manager
+moduleName: queue-load-snapshot
+moduleNames: queue-load-snapshots
+aggregateName: QueueManagerQueueLoadSnapshot
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+description: |
+  Module containing one measurement row per registered queue and 5-minute bucket, written only by the load sweep of the queue-manager bounded context. Each row is a detailed, aggregable photo of one queue over its bucket (jobs finished, busy time, queue wait, retries, backlog gauges, worker capacity), enough to rebuild occupancy, throughput, latency and backlog for any hour or day later. Rows are inserted and never updated or deleted, and no CRUD API exposes them: the load read model of the bounded context is the only reader.
+aggregateProperties:
+  - name: id
+    description: |
+      Unique identifier for the snapshot row. UUID v4 format, generated on creation.
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    description: |
+      Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API.
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: queueName
+    description: |
+      Registered name of the measured queue. Unique together with bucketStart, so a double sweep of the same bucket fails on insert instead of counting its jobs twice.
+    type: varchar
+    maxLength: 127
+    nullable: false
+    index: unique
+    indexName: queue_manager_queue_load_snapshot_queue_bucket
+    indexFields:
+      - queueName
+      - bucketStart
+  - name: bucketStart
+    description: |
+      Exclusive start of the measured window. Equals bucketEnd of the previous row of the same queue, so consecutive rows are contiguous; after a downtime the row spans the whole gap instead of inventing rows for a period with no process running.
+    type: dateTime
+    nullable: false
+  - name: bucketEnd
+    description: |
+      Inclusive end of the measured window, aligned to 5 minutes. The bucket duration is derived from bucketStart and bucketEnd, never stored.
+    type: dateTime
+    nullable: false
+  - name: completedJobs
+    description: |
+      Jobs that finished as completed inside the window. A job is attributed whole to the bucket where it finishes, even if it started earlier. Summed to get throughput per hour or day.
+    type: int
+    nullable: false
+  - name: failedJobs
+    description: |
+      Jobs that finished as failed inside the window, meaning their attempts were exhausted. Summed to get the failure rate per hour or day.
+    type: int
+    nullable: false
+  - name: completedBusyMs
+    description: |
+      Sum in milliseconds of finishedOn minus processedOn over the completed jobs of the window. Worker time spent on successful jobs; the numerator of occupancy together with failedBusyMs.
+    type: bigint
+    nullable: false
+  - name: failedBusyMs
+    description: |
+      Sum in milliseconds of finishedOn minus processedOn over the failed jobs of the window. Worker time spent on jobs that ended in failure; the numerator of occupancy together with completedBusyMs.
+    type: bigint
+    nullable: false
+  - name: maxJobDurationMs
+    description: |
+      Longest finishedOn minus processedOn in milliseconds among the jobs finished in the window. Null when no job finished. The maximum of maxima stays exact when rolled up to hours or days.
+    type: bigint
+    nullable: true
+  - name: queueWaitMs
+    description: |
+      Sum in milliseconds of processedOn minus timestamp minus delay over the first-attempt jobs finished in the window. Retried jobs are excluded because BullMQ overwrites processedOn and delay on every attempt, which would mix retries into the wait.
+    type: bigint
+    nullable: false
+  - name: maxQueueWaitMs
+    description: |
+      Longest queue wait in milliseconds among the first-attempt jobs finished in the window. Null when the window holds no first-attempt job.
+    type: bigint
+    nullable: true
+  - name: retriedJobs
+    description: |
+      Finished jobs that needed more than one attempt (atm greater than 1). The wait sample size is completedJobs plus failedJobs minus retriedJobs.
+    type: int
+    nullable: false
+  - name: retryAttempts
+    description: |
+      Sum of attempts made minus one over the finished jobs. Shows how much busy time of earlier attempts this measurement cannot see, so occupancy of a queue that retries reads low by that amount.
+    type: int
+    nullable: false
+  - name: stalledJobs
+    description: |
+      Finished jobs whose stalled counter is greater than zero. Flags crashed or blocked workers.
+    type: int
+    nullable: false
+  - name: hasPossibleRetentionLoss
+    description: |
+      True when jobs of the window may have been trimmed from the retained completed or failed sets before the sweep read them: a set at its retention count, a window older than the smaller retention age, or a job hash that no longer exists. It flags the doubt, it does not correct the numbers.
+    type: boolean
+    nullable: false
+  - name: waitingJobs
+    description: |
+      Jobs waiting at sweep time. Gauge: aggregates by max, min or last. Pending jobs are waitingJobs plus prioritizedJobs, derived at read time.
+    type: int
+    nullable: false
+  - name: prioritizedJobs
+    description: |
+      Prioritized jobs waiting at sweep time. Gauge, summed with waitingJobs to get the pending backlog.
+    type: int
+    nullable: false
+  - name: activeJobs
+    description: |
+      Jobs being processed at sweep time. Gauge.
+    type: int
+    nullable: false
+  - name: delayedJobs
+    description: |
+      Jobs scheduled for later or waiting for a retry backoff at sweep time. Gauge.
+    type: int
+    nullable: false
+  - name: waitingChildrenJobs
+    description: |
+      Jobs waiting for their children to finish at sweep time. Gauge.
+    type: int
+    nullable: false
+  - name: pausedJobs
+    description: |
+      Jobs held by a paused queue at sweep time. Gauge.
+    type: int
+    nullable: false
+  - name: retainedCompletedJobs
+    description: |
+      Size of the retained completed set at sweep time. Shows how close the set is to its retention count, which is when jobs start being evicted before they can be read.
+    type: int
+    nullable: false
+  - name: retainedFailedJobs
+    description: |
+      Size of the retained failed set at sweep time. Shows how close the set is to its retention count, which is when jobs start being evicted before they can be read.
+    type: int
+    nullable: false
+  - name: isPaused
+    description: |
+      Whether the queue was paused at sweep time. Explains zero throughput together with a growing backlog.
+    type: boolean
+    nullable: false
+  - name: concurrency
+    description: |
+      Concurrency declared by the queue worker, from the single declaration in the queue constants. One worker process runs this many jobs at once.
+    type: smallint
+    nullable: false
+  - name: workers
+    description: |
+      Worker processes connected to the queue at sweep time. Zero means nobody is consuming the queue, which the read model reports as NO_WORKERS instead of dividing by a zero capacity.
+    type: smallint
+    nullable: false
+  - name: slots
+    description: |
+      Jobs the queue can process at once at sweep time: concurrency times workers. Zero when no worker is connected.
+    type: int
+    nullable: false
+  - name: capacityMs
+    description: |
+      Worker time available during the window in milliseconds: slots times the bucket duration. Denominator of occupancy, kept as a sum so occupancy is a ratio of two sums at any granularity. Uses the real duration of the row, so a gap row after downtime stays arithmetically correct.
+    type: bigint
+    nullable: false
+  - name: createdAt
+    description: |
+      Timestamp when the row was inserted. Automatically set on creation.
+    type: dateTime
+    nullable: true
+  - name: updatedAt
+    description: |
+      Timestamp stamped by the generated create path. Never changes afterwards because rows are insert-only.
+    type: dateTime
+    nullable: true
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+  - createBatch
+  - delete
+  - deleteById
+  - operation: find
+    layers:
+      - api
+  - operation: findById
+    layers:
+      - api
+  - operation: get
+    layers:
+      - api
+  - getRaw
+  - max
+  - min
+  - paginate
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert
