@@ -1,8 +1,5 @@
 import { ToolsGetAssistantUsagePoliciesService } from '@app/tools/assistant-usage-policy/index.js';
-import {
-  TOOLS_KEY_VALUE_CONFIG,
-  type IToolsKeyValueConfig,
-} from '@bridges/tools/key-value/ports/index.js';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { Test } from '@nestjs/testing';
 import { ToolsFindAssistantUsageService } from '../find/tools-find-assistant-usage.service.js';
 import { ToolsSumAssistantUsageService } from '../sum/tools-sum-assistant-usage.service.js';
@@ -46,15 +43,14 @@ describe('ToolsAssistantQuotaService', () => {
     findService.main.mockImplementation(async () => accountRow);
     policiesService.main.mockImplementation(async () => policies);
 
-    const keyValueConfig: IToolsKeyValueConfig = {
+    const keyValueConfig = {
       getKeyValue: vi.fn(async (key: string) => keyValues[key] ?? null),
-      setKeyValue: vi.fn(),
     };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsAssistantQuotaService,
-        { provide: TOOLS_KEY_VALUE_CONFIG, useValue: keyValueConfig },
+        { provide: ToolsKeyValueConfigService, useValue: keyValueConfig },
         { provide: ToolsSumAssistantUsageService, useValue: sumService },
         { provide: ToolsFindAssistantUsageService, useValue: findService },
         { provide: ToolsGetAssistantUsagePoliciesService, useValue: policiesService },
