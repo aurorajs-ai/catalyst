@@ -143,6 +143,31 @@ describe('frontend installer — business-partner-portal', () => {
     expect(SHARED_FILES.map((segments) => read(...segments))).to.deep.equal(first);
   });
 
+  it('fails the install when a wiring step throws instead of swallowing it', async () => {
+    const ctx = buildContext();
+    const failing: FrontPackageInstallerContext = {
+      ...ctx,
+      codeWriterFor(bc: string) {
+        const writer = ctx.codeWriterFor(bc);
+        writer.registerFrontNavigation = async () => {
+          throw new Error('navigation boom');
+        };
+
+        return writer;
+      },
+    };
+
+    let caught: unknown;
+    try {
+      await installBusinessPartnerPortal(failing);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).to.be.instanceOf(Error);
+    expect((caught as Error).message).to.equal('navigation boom');
+  });
+
   it('says in its message that the package requires identity, common and fiscal', async () => {
     const message = await installBusinessPartnerPortal(buildContext());
 
