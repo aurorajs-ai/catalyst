@@ -1,16 +1,16 @@
 ## 1. Widget registration helper (packages/cli)
 
-- [ ] 1.1 Write the failing test `packages/cli/test/generator/packages/front-package-helpers.widgets.test.ts` for `registerWidgetProviders(ctx, bc)` over a tmpdir copy of the real scaffold `aurora-widget.providers.ts`: adds the named import from `./domains/admin/apps/<bc>/widgets/<bc>.widgets` and `...<bcCamel>WidgetProviders` (including `o-auth` → `oAuthWidgetProviders`); a second call leaves the file byte-identical; existing entries are kept in order; throws naming the file when it is missing, and when it has no `auroraWidgetProviders`. Verify it fails with `pnpm --dir packages/cli test`.
-- [ ] 1.2 Implement `registerWidgetProviders` in `packages/cli/src/generator/packages/front-package-helpers.ts` per design D2/D3 (resolve with `getVariableDeclarationOrThrow`, never `ArrayDriver`'s silent string lookup). Verify 1.1 passes.
+- [x] 1.1 Write the failing test `packages/cli/test/generator/packages/front-package-helpers.widgets.test.ts` for `registerWidgetProviders(ctx, bc)` over a tmpdir copy of the real scaffold `aurora-widget.providers.ts`: adds the named import from `./domains/admin/apps/<bc>/widgets/<bc>.widgets` and `...<bcCamel>WidgetProviders` (including `o-auth` → `oAuthWidgetProviders`); a second call leaves the file byte-identical; existing entries are kept in order; throws naming the file when it is missing, and when it has no `auroraWidgetProviders`. Verify it fails with `pnpm --dir packages/cli test`.
+- [x] 1.2 Implement `registerWidgetProviders` in `packages/cli/src/generator/packages/front-package-helpers.ts` per design D2/D3 (resolve with `getVariableDeclarationOrThrow`, never `ArrayDriver`'s silent string lookup). Verify 1.1 passes.
 
 ## 2. Widget-publishing front installers
 
-- [ ] 2.1 Extend `front-installers-reporting.test.ts` (failing first): after install, `aurora-widget.providers.ts` holds exactly one `reportingWidgetProviders` import and one spread; the second-run byte-identical test covers this file too.
-- [ ] 2.2 Call the helper in `installers/front/reporting.ts`, add the file to its Prettier list, and rewrite the doc comment so it says the installer registers the reporting widgets regardless of the dashboard. Verify 2.1 passes.
-- [ ] 2.3 Write the failing `front-installers-queue-manager.test.ts` (pattern of the reporting test): route, navigation, icons, one `queueManagerWidgetProviders` import and spread, byte-identical second run, and failure (not a warning) when the aggregator is missing.
-- [ ] 2.4 Call the helper in `installers/front/queue-manager.ts` outside `safeRun`, add the file to its Prettier list, update the doc comment. Verify 2.3 passes.
-- [ ] 2.5 Write the failing `front-installers-identity.test.ts`: spreads for `iam` and `o-auth`, none for `tools`, one of each after a second run.
-- [ ] 2.6 Call the helper for `iam` and `o-auth` in `installers/front/identity.ts` outside `safeRun`, add the file to its Prettier list, update the doc comment. Verify 2.5 passes.
+- [x] 2.1 Extend `front-installers-reporting.test.ts` (failing first): after install, `aurora-widget.providers.ts` holds exactly one `reportingWidgetProviders` import and one spread; the second-run byte-identical test covers this file too.
+- [x] 2.2 Call the helper in `installers/front/reporting.ts`, add the file to its Prettier list, and rewrite the doc comment so it says the installer registers the reporting widgets regardless of the dashboard. Verify 2.1 passes.
+- [x] 2.3 Write the failing `front-installers-queue-manager.test.ts` (pattern of the reporting test): route, navigation, icons, one `queueManagerWidgetProviders` import and spread, byte-identical second run, and failure (not a warning) when the aggregator is missing.
+- [x] 2.4 Call the helper in `installers/front/queue-manager.ts` outside `safeRun`, add the file to its Prettier list, update the doc comment. Verify 2.3 passes.
+- [x] 2.5 Write the failing `front-installers-identity.test.ts`: spreads for `iam` and `o-auth`, none for `tools`, one of each after a second run.
+- [x] 2.6 Call the helper for `iam` and `o-auth` in `installers/front/identity.ts` outside `safeRun`, add the file to its Prettier list, update the doc comment. Verify 2.5 passes.
 
 ## 3. Dashboard navigation in the monorepo
 
