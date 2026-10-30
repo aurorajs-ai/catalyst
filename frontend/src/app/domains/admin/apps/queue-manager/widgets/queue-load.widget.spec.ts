@@ -148,7 +148,7 @@ describe('QueueLoadWidgetComponent', () => {
     expect(list.previousElementSibling?.tagName.toLowerCase()).toBe('hlm-separator');
   });
 
-  it('scrolls the queue list inside a six-row window and keeps one fixed-height row per queue', async () => {
+  it('scrolls the queue list inside a five-row window and keeps one fixed-height row per queue', async () => {
     const { fixture } = setup();
     await render(fixture);
 
