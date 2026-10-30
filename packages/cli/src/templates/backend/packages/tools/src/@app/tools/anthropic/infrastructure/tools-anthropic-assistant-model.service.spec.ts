@@ -8,6 +8,8 @@ const sdk = vi.hoisted(() => ({ client: vi.fn(), create: vi.fn() }));
 vi.mock('@anthropic-ai/sdk', () => ({ default: sdk.client }));
 
 const PROVIDER_KEY = 'tools.assistant.providerKey';
+const MODEL_KEY = 'tools.assistant.model';
+const FICTITIOUS_MODEL = 'claude-fictitious-model';
 const FICTITIOUS_API_KEY = 'sk-ant-fictitious-0000';
 
 const ANSWER = {
@@ -52,7 +54,7 @@ describe('ToolsAnthropicAssistantModelService', () => {
   };
 
   beforeEach(() => {
-    values = { [PROVIDER_KEY]: FICTITIOUS_API_KEY };
+    values = { [PROVIDER_KEY]: FICTITIOUS_API_KEY, [MODEL_KEY]: FICTITIOUS_MODEL };
     sdk.client.mockReset();
     sdk.create.mockReset();
     keyValueConfig.getKeyValue.mockImplementation((key: string) => Promise.resolve(values[key]));
@@ -110,11 +112,37 @@ describe('ToolsAnthropicAssistantModelService', () => {
     await service().ask(input);
 
     const params = sdk.create.mock.calls[0][0];
-    expect(params.model).toEqual(expect.any(String));
+    expect(params.model).toBe(FICTITIOUS_MODEL);
     expect(JSON.stringify(params.messages)).toContain('How do I create an invoice?');
     expect(JSON.stringify(params.messages)).toContain('sec-1');
     expect(JSON.stringify(params.messages)).toContain('act-1');
   });
+
+  it('reads the model from key-value on every call', async () => {
+    const adapter = service();
+
+    await adapter.ask(input);
+    values[MODEL_KEY] = 'claude-fictitious-rotated';
+    await adapter.ask(input);
+
+    expect(sdk.create.mock.calls[0][0].model).toBe(FICTITIOUS_MODEL);
+    expect(sdk.create.mock.calls[1][0].model).toBe('claude-fictitious-rotated');
+  });
+
+  it.each([undefined, null, '', '   ', 42])(
+    'fails without calling the provider when the model is %j',
+    async (value) => {
+      values[MODEL_KEY] = value;
+
+      const error = await rejection(service().ask(input));
+
+      expect(error).toBeInstanceOf(ToolsAssistantModelError);
+      expect(error.usage).toBeUndefined();
+      expect(error.message).toContain(MODEL_KEY);
+      expect(sdk.create).not.toHaveBeenCalled();
+      expect(sdk.client).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([undefined, null, '', '   ', 42])(
     'fails without calling the provider when the key is %j',
