@@ -16,6 +16,12 @@ export {
 } from './business-partner-portal-queue.constants.js';
 export { BusinessPartnerPortalQueueModule } from './business-partner-portal-queue.module.js';
 export {
+  QUEUE_MANAGER_LOAD_SWEEP_COMPLETED_RETENTION,
+  QUEUE_MANAGER_LOAD_SWEEP_CONCURRENCY,
+  QUEUE_MANAGER_LOAD_SWEEP_FAILED_RETENTION,
+  QUEUE_MANAGER_LOAD_SWEEP_QUEUE,
+} from './queue-manager-queue.constants.js';
+export {
   SAP_PULL_CONCURRENCY,
   SAP_PULL_QUEUE,
   SAP_SYNC_CONCURRENCY,
