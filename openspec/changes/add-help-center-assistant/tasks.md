@@ -51,7 +51,7 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       lists, point to them from `/manual:write`, and run `catalyst-update-skill-registry`.
 - [ ] 2.3 Failing tests (`pnpm test:manual`), then implementation, of the guided-action compile in
       `scripts/manual/compile.ts`: keys `id`, `route`, `kind`, `tourId`, `label` only (unknown keys
-      rejected); route resolved against the navigation tree; tour ids against the tour constants;
+      rejected); route resolved against the navigation tree; tour ids against the compiled tour files;
       declarations in `manual.<lang>.json`; the section reader returns them, permission-filtered.
 - [ ] 2.4 Write `cliter/tools/assistant-conversation.aurora.yaml` with `catalyst-schema` (D14):
       `hasTenant: false`, the turn fields, writes excluded, `additionalApis`
