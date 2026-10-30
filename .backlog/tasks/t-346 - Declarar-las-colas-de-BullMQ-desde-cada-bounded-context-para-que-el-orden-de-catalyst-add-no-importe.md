@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-30T18:52:00Z'
-updated_date: '2026-10-30T22:56:00Z'
+updated_date: '2026-10-30T23:44:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -41,7 +41,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 Cada bounded context con colas las declara en su propio módulo, y ningún instalador edita un fichero de queue-manager
 - [ ] #2 catalyst add de sap-integration o business-partner-portal funciona antes o después de catalyst add queue-manager
-- [ ] #3 El panel de queue-manager muestra las colas declaradas con su retención y su concurrencia
+- [ ] #3 El panel de queue-manager muestra las colas declaradas con su retención, y la API de carga expone su concurrencia
 - [ ] #4 El scaffold de catalyst new no lleva dependencias de BullMQ ni de Redis
 - [ ] #5 Un README junto al módulo de @aurora y la skill que corresponda explican cómo declara sus colas un bounded context
 <!-- AC:END -->
@@ -62,6 +62,14 @@ created: 2026-10-30T22:56:00Z
 ---
 
 Architectural Artifact Gate: el owner dio consentimiento explícito el 2026-10-30 para crear QueueDeclarationModule en backend/src/@aurora/modules/queue-declaration/, tras leer los puntos 1-4 de design.md (change declare-bc-queues-via-forfeature). Cierra la tarea 0.1.
+
+---
+
+created: 2026-10-30T23:44:00Z
+
+---
+
+AC #3 reformulado por decisión del owner (2026-10-31): la concurrencia se expone en la API de carga y no se pinta en el panel (YAGNI; non-goal de design.md).
 
 ---
 <!-- COMMENTS:END -->
