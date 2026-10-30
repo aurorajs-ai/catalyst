@@ -10,11 +10,14 @@
  * published package compiles and boots standalone with zero queues registered:
  *
  *   1. Rewrite `@app/queue-manager/queue-registry.providers.ts` to an EMPTY
- *      registry (no `@config/bullmq` import; QUEUE_NAMES_TOKEN: [], retention: {}).
+ *      registry (no `@config/bullmq` import; QUEUE_NAMES_TOKEN: [], retention: {},
+ *      concurrency: {}).
  *   2. Drop `@app/queue-manager/domain/ports/queue-registry.spec.ts` — it asserts
  *      the registry contains 'sap-sync'; with an empty registry it guards little,
  *      and shipping a hand-maintained "neutral" copy would only add drift. The
  *      consuming app that registers real queues owns its own wiring test.
+ *   3. Drop `@app/queue-manager/queue-worker-concurrency.spec.ts` — it imports the
+ *      SAP and portal workers, which an app without those packages does not have.
  *
  * The BullMQ runtime deps (@nestjs/bullmq, bullmq, ioredis) are NOT this script's
  * concern: the CLI installer (src/generator/packages/installers/queue-manager.ts)
@@ -39,8 +42,9 @@ const CLI_DEST = 'packages/cli/src/templates/backend/packages/queue-manager';
 // top of this baseline.
 const NEUTRAL_QUEUE_REGISTRY_PROVIDERS = `/**
  * QUEUE_REGISTRY_PROVIDERS — the canonical provider array that wires
- * QUEUE_NAMES_TOKEN, QUEUE_REGISTRY_AGGREGATOR_TOKEN (factory: deduped string[])
- * and QUEUE_RETENTION_TOKEN (Record<string, QueueRetentionPolicy>).
+ * QUEUE_NAMES_TOKEN, QUEUE_REGISTRY_AGGREGATOR_TOKEN (factory: deduped string[]),
+ * QUEUE_RETENTION_TOKEN (Record<string, QueueRetentionPolicy>) and
+ * QUEUE_CONCURRENCY_TOKEN (Record<string, number>: the concurrency each worker declares).
  *
  * The registry ships EMPTY: queue-manager is the inspectable-queue registry owner
  * but stays agnostic of which queues exist. The application (or a BC such as a SAP
@@ -57,6 +61,7 @@ const NEUTRAL_QUEUE_REGISTRY_PROVIDERS = `/**
 import { Provider } from '@nestjs/common';
 import type { QueueRetentionPolicy } from './domain/ports/index.js';
 import {
+  QUEUE_CONCURRENCY_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
@@ -72,6 +77,10 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
   {
     provide: QUEUE_RETENTION_TOKEN,
     useValue: {} satisfies Record<string, QueueRetentionPolicy>,
+  },
+  {
+    provide: QUEUE_CONCURRENCY_TOKEN,
+    useValue: {} satisfies Record<string, number>,
   },
 ];
 `;
@@ -98,6 +107,9 @@ async function neutralizeSapCoupling() {
 
   await fse.remove(`${PUBLISH}/src/@app/queue-manager/domain/ports/queue-registry.spec.ts`);
   console.log('✓ Dropped SAP-coupled queue-registry.spec.ts');
+
+  await fse.remove(`${PUBLISH}/src/@app/queue-manager/queue-worker-concurrency.spec.ts`);
+  console.log('✓ Dropped queue-worker-concurrency.spec.ts (imports the SAP and portal workers)');
 }
 
 // ── Execute pipeline ────────────────────────────────────────
