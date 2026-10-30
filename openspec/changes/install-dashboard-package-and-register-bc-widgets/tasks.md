@@ -19,13 +19,13 @@
 
 ## 4. Dashboard package
 
-- [ ] 4.1 Update `packages/cli/test/generator/domain/package-catalog.test.ts` to thirteen entries with `{ halves: ['back', 'front'], packageFolder: 'dashboard' }` (failing), then add the entry to `PACKAGES` in `config.ts` and the dashboard sentence to its doc comment. Verify the test passes.
-- [ ] 4.2 Add `scripts/packager/backend/dashboard.mjs` (copy `@api/dashboard`, `@app/dashboard`, optional acceptance/Postman; business-rules and manual sidecars) and add `dashboard` to the shipped list of `business-rules-sidecar-mirror.test.mjs` (removing it from the "no package" list). Add `writeNavigationI18nFragment` to `scripts/packager/frontend/dashboard.mjs`. Verify with `pnpm test:packager`.
-- [ ] 4.3 Run `node scripts/packager/publish.mjs`; verify `packages/cli/src/templates/backend/packages/dashboard/`, `templates/backend/business-rules/dashboard/` and `templates/frontend/navigation-i18n/dashboard/` exist, the frontend dashboard package includes the new navigation files, and a second run leaves `git status --porcelain -- packages/cli/src/templates` empty. Commit the mirror.
-- [ ] 4.4 Write the failing `back-installers-dashboard.test.ts` (pattern of `back-installers-reporting.test.ts`): `DashboardModule` declared, both Drizzle aggregators and both field-schema entries registered, GraphQL typings run last, no `db:generate`, banner names `identity`, the migration and the manual grant of `dashboard.layout.access`, byte-identical second run.
-- [ ] 4.5 Implement `packages/cli/src/generator/packages/installers/dashboard.ts` per design D5. Verify 4.4 passes.
-- [ ] 4.6 Write the failing `front-installers-dashboard.test.ts`: route `dashboard` → `dashboardRoutes`, `...dashboardNavigation`, `...dashboardIcons`, `aurora-widget.providers.ts` byte-identical before and after, byte-identical second run.
-- [ ] 4.7 Implement `installers/front/dashboard.ts` with the three primitives (no `safeRun`, no widget step, no lookup of other packages). Verify 4.6 passes.
+- [x] 4.1 Update `packages/cli/test/generator/domain/package-catalog.test.ts` to thirteen entries with `{ halves: ['back', 'front'], packageFolder: 'dashboard' }` (failing), then add the entry to `PACKAGES` in `config.ts` and the dashboard sentence to its doc comment. Verify the test passes.
+- [x] 4.2 Add `scripts/packager/backend/dashboard.mjs` (copy `@api/dashboard`, `@app/dashboard`, optional acceptance/Postman; business-rules and manual sidecars) and add `dashboard` to the shipped list of `business-rules-sidecar-mirror.test.mjs` (removing it from the "no package" list). Add `writeNavigationI18nFragment` to `scripts/packager/frontend/dashboard.mjs`. Verify with `pnpm test:packager`.
+- [x] 4.3 Run `node scripts/packager/publish.mjs`; verify `packages/cli/src/templates/backend/packages/dashboard/`, `templates/backend/business-rules/dashboard/` and `templates/frontend/navigation-i18n/dashboard/` exist, the frontend dashboard package includes the new navigation files, and a second run leaves `git status --porcelain -- packages/cli/src/templates` empty. Commit the mirror.
+- [x] 4.4 Write the failing `back-installers-dashboard.test.ts` (pattern of `back-installers-reporting.test.ts`): `DashboardModule` declared, both Drizzle aggregators and both field-schema entries registered, GraphQL typings run last, no `db:generate`, banner names `identity`, the migration and the manual grant of `dashboard.layout.access`, byte-identical second run.
+- [x] 4.5 Implement `packages/cli/src/generator/packages/installers/dashboard.ts` per design D5. Verify 4.4 passes.
+- [x] 4.6 Write the failing `front-installers-dashboard.test.ts`: route `dashboard` → `dashboardRoutes`, `...dashboardNavigation`, `...dashboardIcons`, `aurora-widget.providers.ts` byte-identical before and after, byte-identical second run.
+- [x] 4.7 Implement `installers/front/dashboard.ts` with the three primitives (no `safeRun`, no widget step, no lookup of other packages). Verify 4.6 passes.
 
 ## 5. CI gate and docs
 
