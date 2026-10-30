@@ -3,10 +3,10 @@ id: T-342
 title: >-
   Subir bullmq a la versión 6 en el backend de referencia y en el instalador de
   queue-manager
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-30T11:36:00Z'
-updated_date: '2026-10-30T21:44:00Z'
+updated_date: '2026-10-30T22:06:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -35,14 +35,14 @@ Test command: pnpm --filter aurora-back test
 - [x] #2 Los dos usos de Queue.client del guard de avisos de archivado usan la API de la 6 y sus pruebas pasan
 - [x] #3 Las colas y los workers de sap-integration y business-partner-portal pasan sus pruebas con la 6
 - [x] #4 El instalador de queue-manager fija las mismas versiones que backend/package.json y su prueba lo comprueba
-- [ ] #5 scaffold-build-check.yml pasa en verde con la 6
+- [x] #5 scaffold-build-check.yml pasa en verde con la 6
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -58,4 +58,29 @@ Evidencia (commit 81ab4ae4d, rama task/T-342):
 - Nota: el lockfile resuelve dos variantes de drizzle-orm (backend con el peer valibot que trae @bull-board/api 9, core-back sin él). tsc y las pruebas pasan con dos copias; pnpm dedupe no lo unifica.
 
 Corrección (commit 428cc0173): CI tumbó core-back, core-front y cli tests en la guarda pnpm test:peer-singleton ([DUPLICATED] drizzle-orm). @bull-board/api 9.10.x depende de valibot, peer opcional de drizzle-orm. Se fija ~9.9.0 en backend/package.json:39 y en installers/queue-manager.ts (9.9.0: sin valibot, usa getBackend(), peer bullmq ^5.56.0 || ^6.0.0). Lockfile rehecho desde main: una sola copia de drizzle-orm. test:peer-singleton 34/0, backend 7200 en verde, cli:test 5095, test:packager 450. Re-juicio acotado: APROBADO sin hallazgos. La nota anterior sobre las dos variantes de drizzle-orm queda superada.
+
+AC5: Scaffold build check en verde en la PR #595 con bullmq 6.5.1 y @bull-board/api 9.9.0 (todos los workflows en verde). PR mergeada 2026-10-30 (98738ca56).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; sesión interactiva con /task T-342
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** red
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #595
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-30T22:05:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
