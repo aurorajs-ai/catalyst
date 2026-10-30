@@ -43,9 +43,14 @@ import {
 } from '@app/sap-integration/infrastructure/index.js';
 import { SapClient } from '@app/sap-integration/infrastructure/services/index.js';
 import { boundedContexts, permissions } from '@app/sap-integration/sap-integration.seed.js';
+import {
+  SapIntegrationGetSapPullRecordsService,
+  SapIntegrationUpdateSapPullRecordByIdService,
+  SapIntegrationUpdateSapPullRecordsService,
+} from '@app/sap-integration/sap-pull-record/index.js';
+import { SapIntegrationFindSapPullSourceService } from '@app/sap-integration/sap-pull-source/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
-import { SapIntegrationPullQueueAdapter } from '@bridges/sap-integration/sap-pull-record/adapters/index.js';
 import { SapQueueModule } from '@config/bullmq/index.js';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
@@ -126,11 +131,16 @@ import {
     SapPullScheduler,
     SapPullWorker,
     SapPullExtractorService,
-    // Manually maintained — supplier-side adapter of the business-partner-portal pull queue port
-    SapIntegrationPullQueueAdapter,
     ...SapIntegrationSapPullSourceApiResolvers,
     ...SapIntegrationSapPullRecordApiResolvers,
   ],
-  exports: [SapIntegrationPullQueueAdapter],
+  // Manually maintained — only the services the portal's SapIntegrationPullQueueAdapter injects
+  // (HR-BRIDGES-003, E3).
+  exports: [
+    SapIntegrationGetSapPullRecordsService,
+    SapIntegrationUpdateSapPullRecordByIdService,
+    SapIntegrationUpdateSapPullRecordsService,
+    SapIntegrationFindSapPullSourceService,
+  ],
 })
 export class SapIntegrationModule {}

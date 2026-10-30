@@ -1,7 +1,8 @@
 /**
  * QUEUE_REGISTRY_PROVIDERS — the canonical provider array that wires
- * QUEUE_NAMES_TOKEN, QUEUE_REGISTRY_AGGREGATOR_TOKEN (factory: deduped string[])
- * and QUEUE_RETENTION_TOKEN (Record<string, QueueRetentionPolicy>).
+ * QUEUE_NAMES_TOKEN, QUEUE_REGISTRY_AGGREGATOR_TOKEN (factory: deduped string[]),
+ * QUEUE_RETENTION_TOKEN (Record<string, QueueRetentionPolicy>) and
+ * QUEUE_CONCURRENCY_TOKEN (Record<string, number>: the concurrency each worker declares).
  *
  * The registry ships EMPTY: queue-manager is the inspectable-queue registry owner
  * but stays agnostic of which queues exist. The application (or a BC such as a SAP
@@ -18,6 +19,7 @@
 import { Provider } from '@nestjs/common';
 import type { QueueRetentionPolicy } from './domain/ports/index.js';
 import {
+  QUEUE_CONCURRENCY_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
@@ -33,5 +35,9 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
   {
     provide: QUEUE_RETENTION_TOKEN,
     useValue: {} satisfies Record<string, QueueRetentionPolicy>,
+  },
+  {
+    provide: QUEUE_CONCURRENCY_TOKEN,
+    useValue: {} satisfies Record<string, number>,
   },
 ];

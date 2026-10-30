@@ -94,7 +94,7 @@ describe('package-helpers — wireBridgeEntry', () => {
 
     const named = (specifier: string) =>
       sf.getImportDeclaration(specifier)?.getNamedImports().map((n) => n.getName());
-    expect(named(ENTRY.adapter.importPath)).to.deep.equal(['IamOperatorAccountReaderAdapter']);
+    expect(named(ENTRY.adapter!.importPath)).to.deep.equal(['IamOperatorAccountReaderAdapter']);
     expect(named(ENTRY.token.importPath)).to.deep.equal(['PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER']);
     expect(named('@bridges/providers/index.js')).to.deep.equal([
       'productionPlanningOperatorAccountReaderBridge',
@@ -118,4 +118,60 @@ describe('package-helpers — wireBridgeEntry', () => {
 
     expect(sf.getFullText()).to.equal(first);
   });
+
+  describe('with a supplier module and without an adapter', () => {
+  const WITH_SUPPLIER: BridgeEntry = {
+    ...ENTRY,
+    supplierModule: { importPath: '@api/common/common.module.js', name: 'CommonModule' },
+  };
+
+  const WITHOUT_ADAPTER: BridgeEntry = {
+    bridge: 'iamAccountProvisionerBridge',
+    token: { importPath: '@bridges/iam/account/index.js', name: 'IAM_ACCOUNT_PROVISIONER' },
+  };
+
+  it('adds the supplier module to `imports` and imports it, once even after a second run', () => {
+    const sf = makeSourceFile();
+
+    wireBridgeEntry(sf, WITH_SUPPLIER);
+    wireBridgeEntry(sf, WITH_SUPPLIER);
+
+    expect(arrayTexts(sf, 'imports')).to.deep.equal(['IamModule', 'CommonModule']);
+    expect(
+      sf.getImportDeclaration('@api/common/common.module.js')?.getNamedImports().map((n) => n.getName()),
+    ).to.deep.equal(['CommonModule']);
+  });
+
+  it('does not add a supplier module already in `imports` a second time', () => {
+    const sf = makeSourceFile();
+
+    wireBridgeEntry(sf, {
+      ...WITH_SUPPLIER,
+      supplierModule: { importPath: '@api/iam/iam.module.js', name: 'IamModule' },
+    });
+
+    expect(arrayTexts(sf, 'imports')).to.deep.equal(['IamModule']);
+  });
+
+  it('registers no adapter when the entry has none: bridge and token are still wired', () => {
+    const sf = makeSourceFile();
+
+    wireBridgeEntry(sf, WITHOUT_ADAPTER);
+
+    expect(arrayTexts(sf, 'providers')).to.deep.equal(['existingBridge', 'iamAccountProvisionerBridge']);
+    expect(arrayTexts(sf, 'exports')).to.deep.equal(['EXISTING_TOKEN', 'IAM_ACCOUNT_PROVISIONER']);
+    expect(sf.getImportDeclaration('@bridges/providers/index.js')?.getNamedImports().map((n) => n.getName()))
+      .to.deep.equal(['iamAccountProvisionerBridge']);
+  });
+
+  it('is idempotent for an entry without adapter', () => {
+    const sf = makeSourceFile();
+    wireBridgeEntry(sf, WITHOUT_ADAPTER);
+    const first = sf.getFullText();
+
+    wireBridgeEntry(sf, WITHOUT_ADAPTER);
+
+    expect(sf.getFullText()).to.equal(first);
+  });
+});
 });

@@ -1,6 +1,7 @@
 {
   "help": {
     "Description": "Ayuda de esta pantalla.",
+    "ReplayTour": "Repetir el recorrido",
     "Title": "Ayuda"
   },
   "notFound": {
@@ -19,5 +20,10 @@
     "Label": "Buscar en el manual",
     "Placeholder": "Buscar en el manual",
     "Searching": "Buscando..."
+  },
+  "tour": {
+    "Done": "Hecho",
+    "Next": "Siguiente",
+    "Previous": "Anterior"
   }
 }

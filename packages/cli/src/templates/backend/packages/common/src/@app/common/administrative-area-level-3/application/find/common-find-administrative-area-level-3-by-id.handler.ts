@@ -1,0 +1,50 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/administrative-area-level-3.aurora.yaml
+ */
+import { CommonAdministrativeAreaLevel3 } from '@api/graphql.js';
+import { CommonFindAdministrativeAreaLevel3ByIdService } from '@app/common/administrative-area-level-3/application/find/common-find-administrative-area-level-3-by-id.service.js';
+import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
+import {
+  CoreAddI18nConstraintService,
+  Format,
+  HandlerMeta,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class CommonFindAdministrativeAreaLevel3ByIdHandler {
+  constructor(
+    private readonly findByIdService: CommonFindAdministrativeAreaLevel3ByIdService,
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
+  ) {}
+
+  @Format(CommonAdministrativeAreaLevel3FieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<CommonAdministrativeAreaLevel3> {
+    // read locale: no header required — an absent/unknown Content-Language falls
+    // back server-side to APP_FALLBACK_LANG inside coreAddI18nConstraintService.add()
+    // (and '*' selects every translation); an explicit header overrides the default.
+    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
+
+    if (constraint?.relations?.country) {
+      constraint = await this.coreAddI18nConstraintService.add(
+        constraint,
+        'country.countryI18n',
+        contentLanguage,
+      );
+    }
+
+    const administrativeAreaLevel3 = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!administrativeAreaLevel3) {
+      throw new NotFoundException(`CommonAdministrativeAreaLevel3 with id: ${id}, not found`);
+    }
+
+    return administrativeAreaLevel3;
+  }
+}

@@ -82,6 +82,11 @@ class FakeCurrentAccount implements CurrentAccountService {
   hasPermission(): boolean {
     return true;
   }
+  metaList(): Signal<readonly unknown[]> {
+    return signal<readonly unknown[]>([]);
+  }
+  addMetaItems(): void {}
+  removeMetaItems(): void {}
   openProfile(): void {}
   load(): void {}
 }
@@ -128,6 +133,49 @@ describe('WidgetCatalogDialogComponent — widget without a config contract (2.7
     expect(emitted).toEqual([expect.objectContaining({ widgetId: 'iam.kpi', config: null })]);
     // No configuration step for a widget with no contract — it never enters "configuring" state.
     expect(queryStubEditor(fixture)).toBeNull();
+  });
+});
+
+// ── Search ──────────────────────────────────────────────────────────────────────
+
+describe('WidgetCatalogDialogComponent — search', () => {
+  it('matches the term against the translated description as well as the title', async () => {
+    TestBed.configureTestingModule({
+      imports: [
+        WidgetCatalogDialogComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              widget: {
+                load: { Title: 'Queue load', Description: 'Current load of every queue' },
+                hourly: { Title: 'Hourly occupancy', Description: 'Occupancy of each queue' },
+                accounts: { Title: 'Active accounts', Description: 'Number of accounts' },
+              },
+            },
+          },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+          preloadLangs: true,
+        }),
+      ],
+      providers: [
+        { provide: CurrentAccountService, useClass: FakeCurrentAccount },
+        ...['load', 'hourly', 'accounts'].map((id) => ({
+          provide: AURORA_WIDGET,
+          useValue: { ...makeWidget(id), description: `widget.${id}.Description` },
+          multi: true,
+        })),
+      ],
+    });
+    const fixture = TestBed.createComponent(WidgetCatalogDialogComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    fixture.componentInstance.searchTerm.set('queue');
+
+    expect(fixture.componentInstance.filteredWidgets().map((w) => w.id)).toEqual([
+      'load',
+      'hourly',
+    ]);
   });
 });
 

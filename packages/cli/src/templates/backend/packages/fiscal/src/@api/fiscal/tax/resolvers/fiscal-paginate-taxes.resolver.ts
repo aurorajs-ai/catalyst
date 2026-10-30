@@ -1,0 +1,28 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fiscal/tax.aurora.yaml
+ */
+import { Pagination } from '@api/graphql.js';
+import { FiscalPaginateTaxesHandler } from '@app/fiscal/tax/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('fiscal.tax.get')
+export class FiscalPaginateTaxesResolver {
+  constructor(private readonly handler: FiscalPaginateTaxesHandler) {}
+
+  @Query('fiscalPaginateTaxes')
+  async main(
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
+  ): Promise<Pagination> {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+      meta: { contentLanguage },
+    });
+  }
+}

@@ -183,8 +183,9 @@ export async function editPackageJson(publishDir = PUBLISH) {
   // shape this repository's root uses. A scaffolded app does not ship `scripts/dev.ts` or
   // `scripts/dev-ports.ts` (the per-worktree port assignment is this repository's own machinery,
   // same reason `dev:wt` and `scripts/worktree-link.sh` are dropped above), and it has no
-  // `core:dev` pane either (no framework watcher to start).
-  pkg.scripts.dev = 'concurrently -n back,front -c blue,green "pnpm back:dev" "pnpm front:dev"';
+  // `core:dev` pane either (no framework watcher to start). `manual:compile` stays first, as in the
+  // root: the compiled index is gitignored and the backend reads it only at boot.
+  pkg.scripts.dev = 'pnpm manual:compile && concurrently -n back,front -c blue,green "pnpm back:dev" "pnpm front:dev"';
 
   await fse.writeJson(`${publishDir}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');

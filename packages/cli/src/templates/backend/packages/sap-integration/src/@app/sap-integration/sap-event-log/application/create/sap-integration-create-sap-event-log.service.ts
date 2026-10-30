@@ -1,0 +1,22 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ */
+import { SapIntegrationCreateSapEventLogInput } from '@api/graphql.js';
+import { SapIntegrationDrizzleSapEventLogRepository } from '@app/sap-integration/sap-event-log/infrastructure/drizzle/sap-integration-drizzle-sap-event-log.repository.js';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class SapIntegrationCreateSapEventLogService {
+  constructor(private readonly repository: SapIntegrationDrizzleSapEventLogRepository) {}
+
+  async main(
+    payload: SapIntegrationCreateSapEventLogInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.create(payload, {
+      createOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

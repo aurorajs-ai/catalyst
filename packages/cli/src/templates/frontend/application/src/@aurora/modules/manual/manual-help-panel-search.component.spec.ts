@@ -77,7 +77,14 @@ async function setup() {
   TestBed.configureTestingModule({
     providers: [
       { provide: Apollo, useValue: { query, mutate } },
-      { provide: CurrentAccountService, useValue: { accountId: signal('account-1') } },
+      {
+        provide: CurrentAccountService,
+        useValue: {
+          accountId: signal('account-1'),
+          metaList: () => signal([]),
+          addMetaItems: vi.fn(),
+        },
+      },
       provideTransloco({
         config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
         loader: EmptyLoader,

@@ -16,7 +16,7 @@ import '@angular/compiler';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 vi.mock('environments/environment', () => ({
@@ -878,5 +878,90 @@ describe('CurrentAccountIamAdapter — profile language preference', () => {
     TestBed.tick();
 
     expect(setActiveLang).not.toHaveBeenCalled();
+  });
+});
+
+// ── Owner meta lists (user.meta[key]) ─────────────────────────────────────────
+
+describe('CurrentAccountIamAdapter — meta lists', () => {
+  function accountWithMeta(meta: unknown) {
+    const response = makeIamAccountResponse();
+    return { data: { iamMeAccount: { ...response.data.iamMeAccount, user: { name: 'T', meta } } } };
+  }
+
+  function setup(meta: unknown) {
+    const apollo = {
+      query: vi.fn().mockReturnValue(of(accountWithMeta(meta))),
+      mutate: vi.fn(),
+    };
+    const adapter = makeAdapter(apollo);
+    adapter.load();
+    return { apollo, adapter };
+  }
+
+  it('metaList reads user.meta[key] as a list', () => {
+    const { adapter } = setup({ tours: ['a.b', 'c.d'], other: [1] });
+
+    expect(adapter.metaList('tours')()).toEqual(['a.b', 'c.d']);
+    expect(adapter.metaList('other')()).toEqual([1]);
+  });
+
+  it('metaList is empty when meta is absent, the key is missing or its value is not a list', () => {
+    const { adapter, apollo } = setup(null);
+    expect(adapter.metaList('tours')()).toEqual([]);
+
+    apollo.query.mockReturnValue(of(accountWithMeta({ tours: 'x.y' })));
+    adapter.load();
+    expect(adapter.metaList('tours')()).toEqual([]);
+    expect(adapter.metaList('missing')()).toEqual([]);
+  });
+
+  it('addMetaItems sends iamAddMeMetaItems and does not touch the list until the server answers', () => {
+    const { adapter, apollo } = setup({ tours: ['a.b'] });
+    const answer = new Subject<unknown>();
+    apollo.mutate.mockReturnValue(answer);
+
+    adapter.addMetaItems('tours', 'iam.account.list');
+
+    expect(apollo.mutate.mock.calls[0]?.[0].variables).toEqual({
+      payload: { key: 'tours', items: 'iam.account.list' },
+    });
+    expect(adapter.metaList('tours')()).toEqual(['a.b']);
+  });
+
+  it('addMetaItems sets user.meta[key] to the list the server returns and keeps other keys', () => {
+    const { adapter, apollo } = setup({ tours: ['a.b'], other: ['x'] });
+    apollo.mutate.mockReturnValue(of({ data: { iamAddMeMetaItems: ['a.b', 'iam.account.list'] } }));
+
+    adapter.addMetaItems('tours', 'iam.account.list');
+
+    expect(adapter.metaList('tours')()).toEqual(['a.b', 'iam.account.list']);
+    expect(adapter.metaList('other')()).toEqual(['x']);
+  });
+
+  it('removeMetaItems sends iamRemoveMeMetaItems and applies the returned list', () => {
+    const { adapter, apollo } = setup({ tours: ['a.b', 'c.d'] });
+    apollo.mutate.mockReturnValue(of({ data: { iamRemoveMeMetaItems: ['c.d'] } }));
+
+    adapter.removeMetaItems('tours', 'a.b');
+
+    expect(apollo.mutate.mock.calls[0]?.[0].variables).toEqual({
+      payload: { key: 'tours', items: 'a.b' },
+    });
+    expect(adapter.metaList('tours')()).toEqual(['c.d']);
+  });
+
+  it('a failed mutation is not swallowed and leaves the list untouched', () => {
+    const { adapter, apollo } = setup({ tours: ['a.b'] });
+    apollo.mutate.mockReturnValue(throwError(() => new Error('refused')));
+    // With no error handler, RxJS rethrows an unhandled error from a timer: it reaches the global
+    // handler instead of being swallowed.
+    vi.useFakeTimers();
+
+    adapter.addMetaItems('tours', 'x.y');
+    expect(() => vi.runAllTimers()).toThrow('refused');
+
+    vi.useRealTimers();
+    expect(adapter.metaList('tours')()).toEqual(['a.b']);
   });
 });

@@ -1,0 +1,74 @@
+# @aurora-catalyst-generated
+# @source cliter/fiscal/tax-position.aurora.yaml
+
+type FiscalTaxPosition {
+  taxId: ID!
+  tax: FiscalTax
+  positionId: ID!
+  position: FiscalPosition
+}
+
+input FiscalCreateTaxPositionInput {
+  taxId: ID!
+  positionId: ID!
+}
+
+input FiscalUpdateTaxPositionByIdInput {
+  taxId: ID!
+  positionId: ID!
+}
+
+input FiscalUpdateTaxesPositionsInput {
+  taxId: ID
+  positionId: ID
+}
+type Query {
+  fiscalFindTaxPosition(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): FiscalTaxPosition
+
+  fiscalFindTaxPositionById(
+    taxId: ID
+    positionId: ID
+    constraint: QueryStatementInput
+  ): FiscalTaxPosition
+
+  fiscalGetTaxesPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FiscalTaxPosition]!
+
+  fiscalPaginateTaxesPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  fiscalCreateTaxPosition(payload: FiscalCreateTaxPositionInput!): FiscalTaxPosition
+
+  fiscalCreateTaxesPositions(payload: [FiscalCreateTaxPositionInput]!): Boolean!
+
+  fiscalUpdateTaxPositionById(
+    payload: FiscalUpdateTaxPositionByIdInput!
+    constraint: QueryStatementInput
+  ): FiscalTaxPosition
+
+  fiscalUpdateTaxesPositions(
+    payload: FiscalUpdateTaxesPositionsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FiscalTaxPosition]!
+
+  fiscalDeleteTaxPositionById(
+    taxId: ID!
+    positionId: ID!
+    constraint: QueryStatementInput
+  ): FiscalTaxPosition
+
+  fiscalDeleteTaxesPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FiscalTaxPosition]!
+}

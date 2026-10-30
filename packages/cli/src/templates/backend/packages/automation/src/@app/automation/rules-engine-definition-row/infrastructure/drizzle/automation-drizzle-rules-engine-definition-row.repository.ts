@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-definition-row.aurora.yaml
+ */
+import {
+  AutomationCreateRulesEngineDefinitionRowInput,
+  AutomationRulesEngineDefinitionRow,
+  AutomationUpdateRulesEngineDefinitionRowByIdInput,
+  AutomationUpdateRulesEngineDefinitionRowsInput,
+} from '@api/graphql.js';
+import { automationRulesEngineDefinitionRowTable } from '@app/automation/rules-engine-definition-row/infrastructure/drizzle/automation-drizzle-rules-engine-definition-row.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class AutomationDrizzleRulesEngineDefinitionRowRepository extends DrizzleCatalystRepository<
+  typeof automationRulesEngineDefinitionRowTable.$inferSelect,
+  AutomationRulesEngineDefinitionRow,
+  AutomationCreateRulesEngineDefinitionRowInput,
+  AutomationUpdateRulesEngineDefinitionRowByIdInput,
+  AutomationUpdateRulesEngineDefinitionRowsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = automationRulesEngineDefinitionRowTable;
+    this.queryKey = 'automationRulesEngineDefinitionRow';
+    this.aggregateName = 'AutomationRulesEngineDefinitionRow';
+  }
+}

@@ -1,10 +1,10 @@
 ---
 id: T-340
 title: Grabación automática de los vídeos del manual desde pasos declarados (fase 3)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T21:15:00Z'
-updated_date: '2026-10-29T22:43:00Z'
+updated_date: '2026-10-29T23:12:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -78,4 +78,27 @@ Pruebas: pnpm test:manual 42/42. Revisión de seguridad sin hallazgos; judgment-
 Pendiente sin código (sin incidente): vídeos de otros idiomas — el frontend ignora el locale del navegador y el MP4 no lleva idioma en la ruta; se resuelve con el primer manual en otro idioma.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/582
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; Complex por SDD y la grabación necesita Postgres, Redis, Chromium y ffmpeg locales
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #582
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-29T23:12:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

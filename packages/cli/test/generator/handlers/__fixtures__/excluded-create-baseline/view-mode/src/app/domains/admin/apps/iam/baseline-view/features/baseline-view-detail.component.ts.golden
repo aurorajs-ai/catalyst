@@ -33,7 +33,10 @@ import { type IamBaselineSample } from '@src/src/app/aurora.types';
     <ng-container *transloco="let t; scope: 'iam'">
       <div class="space-y-3 px-6 pt-2 pb-6">
 <!-- Header -->
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="iam.baseline-view.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.baseline-view.BaselineView') }}
         </h1>
@@ -42,6 +45,7 @@ import { type IamBaselineSample } from '@src/src/app/aurora.types';
             <button
               hlmBtn
               type="button"
+              data-tour="iam.baseline-view.help"
               variant="ghost"
               size="icon-sm"
               [attr.aria-label]="t('Help')"
@@ -67,6 +71,7 @@ import { type IamBaselineSample } from '@src/src/app/aurora.types';
         </button>
         <button
           type="submit"
+          data-tour="iam.baseline-view.save"
           [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
           hlmBtn
           size="sm"

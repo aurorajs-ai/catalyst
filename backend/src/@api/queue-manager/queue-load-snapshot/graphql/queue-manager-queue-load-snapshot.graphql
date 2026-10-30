@@ -1,0 +1,222 @@
+# @aurora-catalyst-generated
+# @source cliter/queue-manager/queue-load-snapshot.aurora.yaml
+
+type QueueManagerQueueLoadSnapshot {
+  """
+  Unique identifier for the snapshot row. UUID v4 format, generated on creation.
+  """
+  id: ID!
+  """
+  Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API.
+  """
+  rowId: GraphQLInt!
+  """
+  Registered name of the measured queue. Unique together with bucketStart, so a double sweep of the same bucket fails on insert instead of counting its jobs twice.
+  """
+  queueName: GraphQLString!
+  """
+  Exclusive start of the measured window. Equals bucketEnd of the previous row of the same queue, so consecutive rows are contiguous; after a downtime the row spans the whole gap instead of inventing rows for a period with no process running.
+  """
+  bucketStart: GraphQLISODateTime!
+  """
+  Inclusive end of the measured window, aligned to 5 minutes. The bucket duration is derived from bucketStart and bucketEnd, never stored.
+  """
+  bucketEnd: GraphQLISODateTime!
+  """
+  Jobs that finished as completed inside the window. A job is attributed whole to the bucket where it finishes, even if it started earlier. Summed to get throughput per hour or day.
+  """
+  completedJobs: GraphQLInt!
+  """
+  Jobs that finished as failed inside the window, meaning their attempts were exhausted. Summed to get the failure rate per hour or day.
+  """
+  failedJobs: GraphQLInt!
+  """
+  Sum in milliseconds of finishedOn minus processedOn over the completed jobs of the window. Worker time spent on successful jobs; the numerator of occupancy together with failedBusyMs.
+  """
+  completedBusyMs: GraphQLInt!
+  """
+  Sum in milliseconds of finishedOn minus processedOn over the failed jobs of the window. Worker time spent on jobs that ended in failure; the numerator of occupancy together with completedBusyMs.
+  """
+  failedBusyMs: GraphQLInt!
+  """
+  Longest finishedOn minus processedOn in milliseconds among the jobs finished in the window. Null when no job finished. The maximum of maxima stays exact when rolled up to hours or days.
+  """
+  maxJobDurationMs: GraphQLInt
+  """
+  Sum in milliseconds of processedOn minus timestamp minus delay over the first-attempt jobs finished in the window. Retried jobs are excluded because BullMQ overwrites processedOn and delay on every attempt, which would mix retries into the wait.
+  """
+  queueWaitMs: GraphQLInt!
+  """
+  Longest queue wait in milliseconds among the first-attempt jobs finished in the window. Null when the window holds no first-attempt job.
+  """
+  maxQueueWaitMs: GraphQLInt
+  """
+  Finished jobs that needed more than one attempt (atm greater than 1). The wait sample size is completedJobs plus failedJobs minus retriedJobs.
+  """
+  retriedJobs: GraphQLInt!
+  """
+  Sum of attempts made minus one over the finished jobs. Shows how much busy time of earlier attempts this measurement cannot see, so occupancy of a queue that retries reads low by that amount.
+  """
+  retryAttempts: GraphQLInt!
+  """
+  Finished jobs whose stalled counter is greater than zero. Flags crashed or blocked workers.
+  """
+  stalledJobs: GraphQLInt!
+  """
+  True when jobs of the window may have been trimmed from the retained completed or failed sets before the sweep read them: a set at its retention count, a window older than the smaller retention age, or a job hash that no longer exists. It flags the doubt, it does not correct the numbers.
+  """
+  hasPossibleRetentionLoss: GraphQLBoolean!
+  """
+  Jobs waiting at sweep time. Gauge: aggregates by max, min or last. Pending jobs are waitingJobs plus prioritizedJobs, derived at read time.
+  """
+  waitingJobs: GraphQLInt!
+  """
+  Prioritized jobs waiting at sweep time. Gauge, summed with waitingJobs to get the pending backlog.
+  """
+  prioritizedJobs: GraphQLInt!
+  """
+  Jobs being processed at sweep time. Gauge.
+  """
+  activeJobs: GraphQLInt!
+  """
+  Jobs scheduled for later or waiting for a retry backoff at sweep time. Gauge.
+  """
+  delayedJobs: GraphQLInt!
+  """
+  Jobs waiting for their children to finish at sweep time. Gauge.
+  """
+  waitingChildrenJobs: GraphQLInt!
+  """
+  Jobs held by a paused queue at sweep time. Gauge.
+  """
+  pausedJobs: GraphQLInt!
+  """
+  Size of the retained completed set at sweep time. Shows how close the set is to its retention count, which is when jobs start being evicted before they can be read.
+  """
+  retainedCompletedJobs: GraphQLInt!
+  """
+  Size of the retained failed set at sweep time. Shows how close the set is to its retention count, which is when jobs start being evicted before they can be read.
+  """
+  retainedFailedJobs: GraphQLInt!
+  """
+  Whether the queue was paused at sweep time. Explains zero throughput together with a growing backlog.
+  """
+  isPaused: GraphQLBoolean!
+  """
+  Concurrency declared by the queue worker, from the single declaration in the queue constants. One worker process runs this many jobs at once.
+  """
+  concurrency: GraphQLInt!
+  """
+  Worker processes connected to the queue at sweep time. Zero means nobody is consuming the queue, which the read model reports as NO_WORKERS instead of dividing by a zero capacity.
+  """
+  workers: GraphQLInt!
+  """
+  Jobs the queue can process at once at sweep time: concurrency times workers. Zero when no worker is connected.
+  """
+  slots: GraphQLInt!
+  """
+  Worker time available during the window in milliseconds: slots times the bucket duration. Denominator of occupancy, kept as a sum so occupancy is a ratio of two sums at any granularity. Uses the real duration of the row, so a gap row after downtime stays arithmetically correct.
+  """
+  capacityMs: GraphQLInt!
+  """
+  Timestamp when the row was inserted. Automatically set on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp stamped by the generated create path. Never changes afterwards because rows are insert-only.
+  """
+  updatedAt: GraphQLISODateTime
+}
+
+input QueueManagerCreateQueueLoadSnapshotInput {
+  id: ID!
+  queueName: GraphQLString!
+  bucketStart: GraphQLISODateTime!
+  bucketEnd: GraphQLISODateTime!
+  completedJobs: GraphQLInt!
+  failedJobs: GraphQLInt!
+  completedBusyMs: GraphQLInt!
+  failedBusyMs: GraphQLInt!
+  maxJobDurationMs: GraphQLInt
+  queueWaitMs: GraphQLInt!
+  maxQueueWaitMs: GraphQLInt
+  retriedJobs: GraphQLInt!
+  retryAttempts: GraphQLInt!
+  stalledJobs: GraphQLInt!
+  hasPossibleRetentionLoss: GraphQLBoolean!
+  waitingJobs: GraphQLInt!
+  prioritizedJobs: GraphQLInt!
+  activeJobs: GraphQLInt!
+  delayedJobs: GraphQLInt!
+  waitingChildrenJobs: GraphQLInt!
+  pausedJobs: GraphQLInt!
+  retainedCompletedJobs: GraphQLInt!
+  retainedFailedJobs: GraphQLInt!
+  isPaused: GraphQLBoolean!
+  concurrency: GraphQLInt!
+  workers: GraphQLInt!
+  slots: GraphQLInt!
+  capacityMs: GraphQLInt!
+}
+
+input QueueManagerUpdateQueueLoadSnapshotByIdInput {
+  id: ID!
+  queueName: GraphQLString
+  bucketStart: GraphQLISODateTime
+  bucketEnd: GraphQLISODateTime
+  completedJobs: GraphQLInt
+  failedJobs: GraphQLInt
+  completedBusyMs: GraphQLInt
+  failedBusyMs: GraphQLInt
+  maxJobDurationMs: GraphQLInt
+  queueWaitMs: GraphQLInt
+  maxQueueWaitMs: GraphQLInt
+  retriedJobs: GraphQLInt
+  retryAttempts: GraphQLInt
+  stalledJobs: GraphQLInt
+  hasPossibleRetentionLoss: GraphQLBoolean
+  waitingJobs: GraphQLInt
+  prioritizedJobs: GraphQLInt
+  activeJobs: GraphQLInt
+  delayedJobs: GraphQLInt
+  waitingChildrenJobs: GraphQLInt
+  pausedJobs: GraphQLInt
+  retainedCompletedJobs: GraphQLInt
+  retainedFailedJobs: GraphQLInt
+  isPaused: GraphQLBoolean
+  concurrency: GraphQLInt
+  workers: GraphQLInt
+  slots: GraphQLInt
+  capacityMs: GraphQLInt
+}
+
+input QueueManagerUpdateQueueLoadSnapshotsInput {
+  id: ID
+  queueName: GraphQLString
+  bucketStart: GraphQLISODateTime
+  bucketEnd: GraphQLISODateTime
+  completedJobs: GraphQLInt
+  failedJobs: GraphQLInt
+  completedBusyMs: GraphQLInt
+  failedBusyMs: GraphQLInt
+  maxJobDurationMs: GraphQLInt
+  queueWaitMs: GraphQLInt
+  maxQueueWaitMs: GraphQLInt
+  retriedJobs: GraphQLInt
+  retryAttempts: GraphQLInt
+  stalledJobs: GraphQLInt
+  hasPossibleRetentionLoss: GraphQLBoolean
+  waitingJobs: GraphQLInt
+  prioritizedJobs: GraphQLInt
+  activeJobs: GraphQLInt
+  delayedJobs: GraphQLInt
+  waitingChildrenJobs: GraphQLInt
+  pausedJobs: GraphQLInt
+  retainedCompletedJobs: GraphQLInt
+  retainedFailedJobs: GraphQLInt
+  isPaused: GraphQLBoolean
+  concurrency: GraphQLInt
+  workers: GraphQLInt
+  slots: GraphQLInt
+  capacityMs: GraphQLInt
+}

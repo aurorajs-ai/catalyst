@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ */
+import { SapIntegrationDrizzleSapSyncErrorRepository } from '@app/sap-integration/sap-sync-error/infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class SapIntegrationDeleteSapSyncErrorByIdService {
+  constructor(private readonly repository: SapIntegrationDrizzleSapSyncErrorRepository) {}
+
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
+    const sapSyncError = await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+
+    await this.repository.deleteById(sapSyncError.id, {
+      deleteOptions: handlerMeta?.repositoryOptions,
+      handlerMeta,
+    });
+  }
+}

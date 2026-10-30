@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/state-machine-machine.aurora.yaml
+ */
+import {
+  AutomationCreateStateMachineMachineInput,
+  AutomationStateMachineMachine,
+  AutomationUpdateStateMachineMachineByIdInput,
+  AutomationUpdateStateMachineMachinesInput,
+} from '@api/graphql.js';
+import { automationStateMachineMachineTable } from '@app/automation/state-machine-machine/infrastructure/drizzle/automation-drizzle-state-machine-machine.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class AutomationDrizzleStateMachineMachineRepository extends DrizzleCatalystRepository<
+  typeof automationStateMachineMachineTable.$inferSelect,
+  AutomationStateMachineMachine,
+  AutomationCreateStateMachineMachineInput,
+  AutomationUpdateStateMachineMachineByIdInput,
+  AutomationUpdateStateMachineMachinesInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = automationStateMachineMachineTable;
+    this.queryKey = 'automationStateMachineMachine';
+    this.aggregateName = 'AutomationStateMachineMachine';
+  }
+}

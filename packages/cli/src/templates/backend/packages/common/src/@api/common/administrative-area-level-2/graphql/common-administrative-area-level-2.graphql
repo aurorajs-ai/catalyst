@@ -1,0 +1,156 @@
+# @aurora-catalyst-generated
+# @source cliter/common/administrative-area-level-2.aurora.yaml
+enum CommonAdministrativeAreaLevel2MapTypeEnum {
+  ROADMAP
+  SATELLITE
+  HYBRID
+  TERRAIN
+}
+
+type CommonAdministrativeAreaLevel2 {
+  """
+  Unique identifier for the administrative area level 2. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier for the administrative area level 2. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the country this administrative area belongs to. Denormalized from level 1 for efficient querying without joins.
+  """
+  countryId: ID!
+  country: CommonCountry
+  """
+  Foreign key to the parent administrative area level 1. Establishes hierarchical relationship (e.g., county belongs to state).
+  """
+  administrativeAreaLevel1Id: ID!
+  administrativeAreaLevel1: CommonAdministrativeAreaLevel1
+  """
+  Standard code for the administrative area (e.g., "LAC" for Los Angeles County). Must be unique across all level 2 areas. Maximum 8 characters.
+  """
+  code: GraphQLString!
+  """
+  External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Must be unique if provided.
+  """
+  externalId: GraphQLString
+  """
+  Full name of the administrative area (e.g., "Los Angeles County", "District of Columbia"). Indexed for efficient searching and sorting.
+  """
+  name: GraphQLString!
+  """
+  URL-friendly identifier derived from the name. Lowercase, hyphenated format (e.g., "los-angeles-county", "king-county"). Used for SEO-friendly URLs and routing.
+  """
+  slug: GraphQLString!
+  """
+  Geographical latitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.
+  """
+  latitude: GraphQLFloat
+  """
+  Geographical longitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.
+  """
+  longitude: GraphQLFloat
+  """
+  Default zoom level for map display when viewing this administrative area. Typical range: 1 (world view) to 21 (building level). Usually higher than level 1 for more detailed view.
+  """
+  zoom: GraphQLInt
+  """
+  Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default.
+  """
+  mapType: CommonAdministrativeAreaLevel2MapTypeEnum
+  """
+  Timestamp when the record was created. Automatically set on insertion. Part of audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input CommonCreateAdministrativeAreaLevel2Input {
+  id: ID!
+  countryId: ID!
+  administrativeAreaLevel1Id: ID!
+  code: GraphQLString!
+  externalId: GraphQLString
+  name: GraphQLString!
+  slug: GraphQLString!
+  latitude: GraphQLFloat
+  longitude: GraphQLFloat
+  zoom: GraphQLInt
+  mapType: CommonAdministrativeAreaLevel2MapTypeEnum
+}
+
+input CommonUpdateAdministrativeAreaLevel2ByIdInput {
+  id: ID!
+  countryId: ID
+  administrativeAreaLevel1Id: ID
+  code: GraphQLString
+  externalId: GraphQLString
+  name: GraphQLString
+  slug: GraphQLString
+  latitude: GraphQLFloat
+  longitude: GraphQLFloat
+  zoom: GraphQLInt
+  mapType: CommonAdministrativeAreaLevel2MapTypeEnum
+}
+
+input CommonUpdateAdministrativeAreasLevel2Input {
+  id: ID
+  countryId: ID
+  administrativeAreaLevel1Id: ID
+  code: GraphQLString
+  externalId: GraphQLString
+  name: GraphQLString
+  slug: GraphQLString
+  latitude: GraphQLFloat
+  longitude: GraphQLFloat
+  zoom: GraphQLInt
+  mapType: CommonAdministrativeAreaLevel2MapTypeEnum
+}
+type Query {
+  commonFindAdministrativeAreaLevel2(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): CommonAdministrativeAreaLevel2
+
+  commonFindAdministrativeAreaLevel2ById(
+    id: ID
+    constraint: QueryStatementInput
+  ): CommonAdministrativeAreaLevel2
+
+  commonGetAdministrativeAreasLevel2(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [CommonAdministrativeAreaLevel2]!
+
+  commonPaginateAdministrativeAreasLevel2(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  commonCreateAdministrativeAreaLevel2(
+    payload: CommonCreateAdministrativeAreaLevel2Input!
+  ): CommonAdministrativeAreaLevel2
+
+  commonCreateAdministrativeAreasLevel2(
+    payload: [CommonCreateAdministrativeAreaLevel2Input]!
+  ): Boolean!
+
+  commonUpdateAdministrativeAreaLevel2ById(
+    payload: CommonUpdateAdministrativeAreaLevel2ByIdInput!
+    constraint: QueryStatementInput
+  ): CommonAdministrativeAreaLevel2
+
+  commonDeleteAdministrativeAreaLevel2ById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): CommonAdministrativeAreaLevel2
+}
