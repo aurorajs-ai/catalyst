@@ -1,4 +1,11 @@
-import { formatPercent, formatTimeToDrain, toPercent } from './queue-load.derive';
+import {
+  formatPercent,
+  formatTimeToDrain,
+  QUEUE_LIST_ROW_HEIGHT_PX,
+  QUEUE_LIST_VISIBLE_HEIGHT_PX,
+  queueListHeightPx,
+  toPercent,
+} from './queue-load.derive';
 
 describe('toPercent', () => {
   it('turns a ratio into a percentage with one decimal', () => {
@@ -34,5 +41,16 @@ describe('formatPercent', () => {
 
   it('shows a dash while there is no occupancy', () => {
     expect(formatPercent(null)).toBe('—');
+  });
+});
+
+describe('queue list sizing', () => {
+  it('gives every queue one fixed-height row', () => {
+    expect(queueListHeightPx(9)).toBe(9 * QUEUE_LIST_ROW_HEIGHT_PX);
+    expect(queueListHeightPx(2)).toBe(2 * QUEUE_LIST_ROW_HEIGHT_PX);
+  });
+
+  it('shows exactly three rows before scrolling', () => {
+    expect(QUEUE_LIST_VISIBLE_HEIGHT_PX).toBe(3 * QUEUE_LIST_ROW_HEIGHT_PX);
   });
 });
