@@ -47,8 +47,8 @@
 
 ## 7. Hygiene
 
-- [ ] 7.1 Format every touched file with the workspace Prettier (`pnpm --filter aurora-back exec prettier --write <files>`; CLI files with `pnpm --dir packages/cli exec prettier --write <files>`) and run `pnpm hr:lint-barrels`; both clean
-- [ ] 7.2 Run the scoped backend suites once more (`pnpm --filter aurora-back test -- src/@aurora/modules/queue-declaration src/@app/queue-manager src/@api/queue-manager src/@config/bullmq`) and `pnpm hr:validate`; all green
+- [x] 7.1 Format every touched file with the workspace Prettier (`pnpm --filter aurora-back exec prettier --write <files>`; CLI files with `pnpm --dir packages/cli exec prettier --write <files>`) and run `pnpm hr:lint-barrels`; both clean
+- [x] 7.2 Run the scoped backend suites once more (`pnpm --filter aurora-back test -- src/@aurora/modules/queue-declaration src/@app/queue-manager src/@api/queue-manager src/@config/bullmq`) and `pnpm hr:validate`; all green
 
 ## 8. Verification gates (fresh context, not the implementer)
 
