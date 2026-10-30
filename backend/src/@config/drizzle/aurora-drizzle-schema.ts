@@ -14,7 +14,7 @@
  * pins the key-count invariant so a future collision fails loudly (silently
  * dropped table) instead of silently.
  *
- * `queue-manager` has no aggregate modules (task 10.3) — nothing to merge.
+ * `queue-manager` has a single aggregate, `queue-load-snapshot`; the rest of the BC reads Redis live.
  *
  * LOCATION (group 12.2, HR-PORTS-001 fix — decisión del usuario 2026-07-04):
  * lives in `@config/`, NOT `@aurora/`. This file imports from all 9 BCs
@@ -44,6 +44,10 @@ import {
   productionPlanningRelations,
   productionPlanningSchema,
 } from '@app/production-planning/production-planning.relations.js';
+import {
+  queueManagerRelations,
+  queueManagerSchema,
+} from '@app/queue-manager/queue-manager.relations.js';
 import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations.js';
 import {
   sapIntegrationRelations,
@@ -67,6 +71,7 @@ export const auroraDrizzleSchema = {
   ...fixtureSchema,
   ...fiscalSchema,
   ...automationSchema,
+  ...queueManagerSchema,
 };
 
 /**
@@ -367,6 +372,7 @@ export const auroraDrizzleRelations = {
   ...fixtureRelations,
   ...fiscalRelations,
   ...automationRelations,
+  ...queueManagerRelations,
   automationStateMachineHistory: {
     ...automationRelations.automationStateMachineHistory,
     relations: {

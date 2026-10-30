@@ -300,6 +300,12 @@ A package ships, beside its template trees, `templates/backend/business-rules/<b
 
 The scaffold carries no business-rules index: neither `cliter/business-rules-index.json` nor `docs/business-rules/INDEX.md` is in `templates/monorepo/`. `catalyst new` runs `pnpm br:generate` after `pnpm install` (both calls go through `regenerateBusinessRulesIndex`, `handler-utils.ts`), so the project's index lives in the working tree of `main`, outside the `aurora/scaffold` commit that `catalyst upgrade` merges against.
 
+## Package manual
+
+A package ships, beside its template trees, `templates/backend/manual/<bc>/<lang>/*.md`: the in-app manual of its bounded contexts (same set as the business rules), copied verbatim by the packager (`scripts/packager/lib/manual-sidecar.mjs`, called from each backend publisher) from `cliter/<bc>/manual/`. A bounded context without that directory has no folder.
+
+`catalyst add` runs `installPackageManual` (`add-package.handler.ts`) after the business rules: it copies each sidecar into the project's `cliter/<bc>/manual/` (existing files are skipped and reported; `--force` overwrites them). The manual has no index to regenerate. A file the sidecar does not carry, such as the project's `releases.md`, is never touched. A failing half skips the step.
+
 ## Scaffold dotfiles
 
 `npm pack` always drops `.gitignore` and `.npmrc` from a tarball, whatever `package.json#files` says. The scaffold mirror therefore stores them as `gitignore` and `npmrc` (`templates/monorepo/{gitignore,npmrc}`, `templates/backend/application/gitignore`, `templates/frontend/application/gitignore`). The packager writes them through one table, `SCAFFOLD_DOTFILES` in `scripts/packager/lib/scaffold-dotfiles.mjs`; `copyDirRecursive` (`src/generator/handlers/handler-utils.ts`) restores the dot on copy through the same two entries, for `catalyst new` and `catalyst add` alike. Keep both tables equal; never add the dotted names back to the mirror.

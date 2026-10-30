@@ -1,0 +1,29 @@
+{
+  "help": {
+    "Description": "Help for this screen.",
+    "ReplayTour": "Replay the tour",
+    "Title": "Help"
+  },
+  "notFound": {
+    "Description": "This chapter does not exist or you do not have access to it.",
+    "Title": "Chapter not available"
+  },
+  "page": {
+    "IndexLabel": "Manual chapters",
+    "Subtitle": "Guides for every screen of the application.",
+    "Title": "User manual",
+    "TocLabel": "In this chapter"
+  },
+  "search": {
+    "EmptyDescription": "Try different words or browse the chapters.",
+    "EmptyTitle": "No results",
+    "Label": "Search the manual",
+    "Placeholder": "Search the manual",
+    "Searching": "Searching..."
+  },
+  "tour": {
+    "Done": "Done",
+    "Next": "Next",
+    "Previous": "Previous"
+  }
+}

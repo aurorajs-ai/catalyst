@@ -89,7 +89,7 @@
     "NoKeyValuesFound": "No se encontraron valores de configuración.",
     "RowId": "ID de fila",
     "ShowValue": "Mostrar valor",
-    "Title": "Key Values",
+    "Title": "Valores de configuración",
     "Type": "Tipo",
     "Type.ARRAY": "Array (JSON)",
     "Type.BOOLEAN": "Booleano",

@@ -4,7 +4,6 @@
  */
 // 1 - export DTOs
 export { IamAccountDto } from './dto/iam-account.dto.js';
-export { IamUpdateAccountByIdDto } from './dto/iam-update-account-by-id.dto.js';
 export { IamActivateTwoFactorMeAccountDto } from './dto/iam-activate-two-factor-me-account.dto.js';
 export { IamChangePasswordMeAccountDto } from './dto/iam-change-password-me-account.dto.js';
 export { IamDisableTwoFactorMeAccountDto } from './dto/iam-disable-two-factor-me-account.dto.js';
@@ -15,8 +14,24 @@ export {
   IamTwoFactorRecoveryCodesDto,
   IamTwoFactorStatusDto,
 } from './dto/iam-two-factor.dto.js';
+export { IamUpdateAccountByIdDto } from './dto/iam-update-account-by-id.dto.js';
 export { IamUpdateAccountsDto } from './dto/iam-update-accounts.dto.js';
 export { IamUpdateMeAccountDto, IamUpdateMeUserDto } from './dto/iam-update-me-account.dto.js';
+
+/* #region AI customizations */
+// Hand-written owner meta-list operations (BR-IAM-ACCOUNT-009): their DTO and their transports.
+export { IamMeMetaItemsDto } from './dto/iam-me-meta-items.dto.js';
+export {
+  IamAddMeMetaItemsController,
+  IamAddMeMetaItemsResolver,
+  IamRemoveMeMetaItemsController,
+  IamRemoveMeMetaItemsResolver,
+};
+import { IamAddMeMetaItemsController } from './controllers/iam-add-me-meta-items.controller.js';
+import { IamRemoveMeMetaItemsController } from './controllers/iam-remove-me-meta-items.controller.js';
+import { IamAddMeMetaItemsResolver } from './resolvers/iam-add-me-meta-items.resolver.js';
+import { IamRemoveMeMetaItemsResolver } from './resolvers/iam-remove-me-meta-items.resolver.js';
+/* #endregion AI customizations */
 
 // 2 - export controllers
 export {
@@ -94,6 +109,8 @@ import { IamUpdateMeAccountResolver } from './resolvers/iam-update-me-account.re
 export const IamAccountApiControllers = [
   IamMeAccountController,
   IamUpdateMeAccountController,
+  IamAddMeMetaItemsController,
+  IamRemoveMeMetaItemsController,
   IamChangePasswordMeAccountController,
   IamMeAvatarAccountController,
   IamCheckUniqueUsernameAccountController,
@@ -107,6 +124,8 @@ export const IamAccountApiControllers = [
 ];
 
 export const IamAccountApiResolvers = [
+  IamAddMeMetaItemsResolver,
+  IamRemoveMeMetaItemsResolver,
   IamCreateAccountResolver,
   IamPaginateAccountsResolver,
   IamGetAccountsResolver,

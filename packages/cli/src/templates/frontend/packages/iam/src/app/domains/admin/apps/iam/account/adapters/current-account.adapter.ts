@@ -1,6 +1,6 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, type Signal } from '@angular/core';
 import { avatarInitials } from '@aurora/lib';
-import { CurrentAccountService } from '@aurora/modules/authentication';
+import { CurrentAccountService, TokenStore } from '@aurora/modules/authentication';
 import { LangService } from '@aurora/modules/lang';
 import { TranslocoService } from '@jsverse/transloco';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
@@ -8,7 +8,11 @@ import { type IamAccount } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { catchError, of, Subject, switchMap } from 'rxjs';
 import { ACCOUNT_PROFILE_DESCRIPTION_ID } from '../data-access/account-profile.derive';
-import { meAccountQuery } from '../data-access/account.graphql';
+import {
+  addMeMetaItemsMutation,
+  meAccountQuery,
+  removeMeMetaItemsMutation,
+} from '../data-access/account.graphql';
 
 /**
  * IAM adapter for the `CurrentAccountService` port: loads the authenticated account via the IAM
@@ -27,6 +31,7 @@ import { meAccountQuery } from '../data-access/account.graphql';
 @Injectable()
 export class CurrentAccountIamAdapter extends CurrentAccountService {
   private readonly apollo = inject(Apollo);
+  private readonly tokenStore = inject(TokenStore);
   private readonly dialog = inject(HlmDialogService);
   private readonly transloco = inject(TranslocoService);
   private readonly langService = inject(LangService);
@@ -102,6 +107,15 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
         if (account) this.preferProfileLang(account.user?.langId ?? null);
       });
 
+    // Sign-out only clears the token store; without this the previous account would linger and
+    // consumers keyed on `accountId()` (the manual index) would never see the session end.
+    effect(() => {
+      if (this.tokenStore.authenticated()) return;
+      this.account.set(null);
+      this.avatarSig.set(null);
+      this.permissionsSig.set([]);
+    });
+
     // Resolves the pending profile language against the panel langs, which may arrive after the
     // account: the effect re-runs when they do. Unknown ids stay pending and change nothing.
     effect(() => {
@@ -117,6 +131,34 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
   hasPermission(permission: string): boolean {
     if (!this.permissionsLoadedSig()) return false;
     return this.permissionsSig().includes(permission);
+  }
+
+  metaList(key: string): Signal<readonly unknown[]> {
+    return computed(() => extractMetaList(this.account()?.user?.meta, key));
+  }
+
+  addMetaItems(key: string, items: unknown): void {
+    // No catchError: a refused write must reach the global GraphQL error handling, like the other
+    // mutations of the account. The list is replaced only by the server's answer.
+    this.apollo
+      .mutate({ mutation: addMeMetaItemsMutation, variables: { payload: { key, items } } })
+      .subscribe((result) => this.applyMetaList(key, result.data?.iamAddMeMetaItems));
+  }
+
+  removeMetaItems(key: string, items: unknown): void {
+    this.apollo
+      .mutate({ mutation: removeMeMetaItemsMutation, variables: { payload: { key, items } } })
+      .subscribe((result) => this.applyMetaList(key, result.data?.iamRemoveMeMetaItems));
+  }
+
+  /** Sets `user.meta[key]` to the list the server stored, keeping every other `meta` key. */
+  private applyMetaList(key: string, list: unknown): void {
+    if (!Array.isArray(list)) return;
+    this.account.update((account) => {
+      if (!account?.user) return account;
+      const meta: Record<string, unknown> = isRecord(account.user.meta) ? account.user.meta : {};
+      return { ...account, user: { ...account.user, meta: { ...meta, [key]: list } } };
+    });
   }
 
   load(): void {
@@ -192,6 +234,16 @@ function firstRoleRedirection(roles: RoleUiPreferenceSource): string | null {
 function anyRoleHidesNavigation(roles: RoleUiPreferenceSource): boolean {
   if (!roles) return false;
   return roles.some((role) => role?.hasHiddenVerticalNavigation === true);
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/** `meta[key]` when it is a list, else empty (`meta` is the free-form `JSON` scalar). */
+function extractMetaList(meta: unknown, key: string): readonly unknown[] {
+  if (!isRecord(meta)) return [];
+  const list = meta[key];
+  return Array.isArray(list) ? list : [];
 }
 
 /**

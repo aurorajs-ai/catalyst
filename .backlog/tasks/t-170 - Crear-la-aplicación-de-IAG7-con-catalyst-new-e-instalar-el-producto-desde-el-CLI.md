@@ -1,18 +1,18 @@
 ---
 id: T-170
 title: >-
-  Paquetizar el portal de proveedores e instalarlo con catalyst add en la
-  aplicación de IAG7
-status: To Do
+  Paquetizar el portal de proveedores para instalarlo con catalyst add en una
+  aplicación creada con catalyst new
+status: In Progress
 assignee: []
-created_date: '2026-09-18 21:31'
-updated_date: '2026-10-26 10:05'
+created_date: 2026-09-18 21:31
+updated_date: '2026-10-30T00:05:00Z'
 labels:
-  - 'tier:medium'
-  - 'lane:frontier'
-  - 'path:direct'
-  - 'mode:supervised'
-  - 'bc:infra'
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:infra
 milestone: m-21
 dependencies:
   - T-143
@@ -38,25 +38,21 @@ ordinal: 48001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: IAG7 no se entrega desde este monorepo. La estrategia del propietario (2026-09-18) es instalar los contextos de producto con el CLI en una aplicación creada con catalyst new y pasar a mano el módulo @app/iag7. La instancia limpia es T-225; esta tarea cubre la paquetización del portal de proveedores y su instalación en esa instancia.
-Evidencia: PRD IAG7 sección 5.2, Setup del proyecto; F17. Separada de T-225 el 2026-09-30 a petición del propietario.
-Hecho cuando: la aplicación de IAG7 existe en su propio repositorio con todos los contextos instalados por el CLI y @app/iag7 copiado, y una factura de prueba recorre el flujo completo.
+Problema: IAG7 no se entrega desde este monorepo. La estrategia del propietario (2026-09-18) es instalar los contextos de producto con el CLI en una aplicación creada con catalyst new y pasar a mano el módulo @app/iag7. Hoy catalyst add no tiene paquete para ninguno de los contextos del portal: common, storage-account, fiscal, automation, sap-integration y business-partner-portal (packages/cli/src/generator/domain/config.ts:462-489).
+Evidencia: PRD IAG7 sección 5.2, Setup del proyecto; F17. Separada de T-225 el 2026-09-30 y de T-341 (instalación en IAG7 y despliegue) el 2026-10-30 a petición del propietario.
+Hecho cuando: catalyst add instala cada contexto del portal en una aplicación recién creada con catalyst new, y esa aplicación compila y arranca.
 
 Test command: pnpm cli:test
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El espejo del empaquetador está regenerado y lleva los contextos nuevos de producto: motor de reglas, máquina de estados y los cambios de tools, sap-integration y business-partner-portal
+- [ ] #1 El espejo del empaquetador está regenerado y lleva, backend y frontend, los contextos common, storage-account, fiscal, automation, sap-integration y business-partner-portal
 - [ ] #2 El espejo del empaquetador no lleva @app/iag7
-- [ ] #3 El módulo @app/iag7 se copia a mano a la aplicación y la lista de pasos queda escrita en su CONTEXT.md
-- [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado en la aplicación nueva
-- [ ] #5 catalyst add instala cada contexto de producto, backend y frontend, en la aplicación de T-225 sin pasos manuales no documentados
-- [ ] #6 Las consideraciones del ENS aplicadas al despliegue en la VM de Azure de IAG7 están escritas en un documento del proyecto de IAG7
-- [ ] #7 El portal corre en la VM de Azure de IAG7 desplegado con la pieza de T-160, sin pasos de despliegue propios del portal
-- [ ] #8 El banner de siguientes pasos del instalador del portal indica, como el de production-planning, que el operador activa y ejecuta con run-scripts de tools la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number tras crear las tablas; sin ellos falla todo insert de factura
-- [ ] #9 La lista de pasos de instalación de IAG7 incluye la configuración de los roles de back-office desde las pantallas, sin código: crear los roles en el panel de IAM con sus permisos y asignarlos en la tarjeta Roles de cada una de las siete transiciones manuales de la factura (sin roles, ninguna se puede ejecutar)
-- [ ] #10 La lista de pasos de instalación de IAG7 incluye, sin código y con los datos que entregue IAG7: ajustar desde las pantallas del BC fiscal el catálogo de países e impuestos acordado (PRD sección 8), y marcar en el perfil de extracción de cada proveedor obligado (detalle del proveedor, partner-extraction-field) la fila del código de agencia con isRequired true, sin regla del motor que repita esa comprobación
+- [ ] #3 El catálogo de catalyst add tiene un paquete por contexto, y el banner de cada instalador declara los paquetes que deben estar instalados antes (identity, queue-manager y los contextos de los que depende)
+- [ ] #4 catalyst add instala cada contexto, backend y frontend, en una aplicación recién creada con catalyst new; el backend compila y arranca y el frontend compila, sin pasos manuales no documentados
+- [ ] #5 Los instaladores de business-partner-portal y sap-integration registran sus colas y su retención en el registro de queue-manager, para que Bull Board las muestre
+- [ ] #6 El banner de siguientes pasos del instalador del portal indica, como el de production-planning, que el operador activa y ejecuta con run-scripts de tools la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number tras crear las tablas; sin ellos falla todo insert de factura
 <!-- AC:END -->
 
 ## Definition of Done
@@ -113,5 +109,10 @@ created: 2026-10-22 22:43
 created: 2026-10-26 10:05
 ---
 2026-10-26: T-256 sale de las dependencias. Se archiva sin código porque el widget de facturas pendientes de revisión no entra en el alcance del PRD IAG7 (decisión del propietario).
+---
+
+created: 2026-10-30 00:05
+---
+2026-10-30: se divide y se reclasifica a tier:complex y path:sdd. La exploración midió que catalyst add no tiene paquete para ninguno de los seis contextos del portal, así que esta tarea queda solo con la paquetización en este monorepo y cierra con su PR. La instalación en iag7-business-partner-portal, la factura de prueba, el ENS, el despliegue en Azure y las listas de pasos de roles y catálogo pasan a T-341, que depende de esta. Decisiones del propietario en la exploración: un paquete por contexto (no un metapaquete), queue-manager es requisito del portal y de sap-integration (dueño del único BullModule.forRootAsync), y los instaladores registran sus colas en Bull Board.
 ---
 <!-- COMMENTS:END -->

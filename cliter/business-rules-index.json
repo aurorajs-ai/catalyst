@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-30T07:11:27.832Z",
-  "totalFiles": 37,
-  "totalRules": 295,
-  "activeRules": 208,
+  "generatedAt": "2026-10-30T18:22:50.858Z",
+  "totalFiles": 38,
+  "totalRules": 297,
+  "activeRules": 210,
   "derogatedRules": 87,
   "proposedRules": 0,
   "byId": {
@@ -18798,6 +18798,74 @@
       "severity": "blocking",
       "last_updated": "2026-10-08"
     },
+    "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001": {
+      "id": "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "title": "La ocupación de una cola es su tiempo de trabajo real sobre sus huecos, y su estado sale de la ocupación y de la tendencia de lo pendiente",
+      "filePath": "cliter/queue-manager/business-rules/queue-load-snapshot.md",
+      "bounded_contexts": [
+        "queue-manager"
+      ],
+      "aggregates": [
+        "queue-manager/queue-load-snapshot"
+      ],
+      "paths": [
+        "cliter/queue-manager/queue-load-snapshot.aurora.yaml",
+        "backend/src/@app/queue-manager/queue-load-snapshot/shared/",
+        "backend/src/@app/queue-manager/shared/services/queue-manager-load-sweep.service.ts",
+        "backend/src/@app/queue-manager/shared/services/queue-manager-get-queue-load.service.ts"
+      ],
+      "keywords": [
+        "ocupación de cola",
+        "queue occupancy",
+        "estado de carga",
+        "load state",
+        "huecos de trabajo",
+        "worker slots",
+        "cola pendiente",
+        "pending backlog",
+        "cuello de botella",
+        "bottleneck",
+        "peor cola",
+        "worst queue"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-10-30"
+    },
+    "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002": {
+      "id": "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002",
+      "title": "El indicador global de carga es la cola con mayor ocupación, con su nombre, nunca la media",
+      "filePath": "cliter/queue-manager/business-rules/queue-load-snapshot.md",
+      "bounded_contexts": [
+        "queue-manager"
+      ],
+      "aggregates": [
+        "queue-manager/queue-load-snapshot"
+      ],
+      "paths": [
+        "cliter/queue-manager/queue-load-snapshot.aurora.yaml",
+        "backend/src/@app/queue-manager/queue-load-snapshot/shared/",
+        "backend/src/@app/queue-manager/shared/services/queue-manager-load-sweep.service.ts",
+        "backend/src/@app/queue-manager/shared/services/queue-manager-get-queue-load.service.ts"
+      ],
+      "keywords": [
+        "ocupación de cola",
+        "queue occupancy",
+        "estado de carga",
+        "load state",
+        "huecos de trabajo",
+        "worker slots",
+        "cola pendiente",
+        "pending backlog",
+        "cuello de botella",
+        "bottleneck",
+        "peor cola",
+        "worst queue"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-10-30"
+    },
     "BR-REPORT-CATEGORY-001": {
       "id": "BR-REPORT-CATEGORY-001",
       "title": "El color de una categoría debe ser un hex RGB válido (#rrggbb)",
@@ -21124,6 +21192,10 @@
       "BR-PROD-POSITION-009",
       "BR-PROD-POSITION-010"
     ],
+    "queue-manager": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
     "reporting": [
       "BR-REPORT-CATEGORY-001",
       "BR-REPORT-CATEGORY-002",
@@ -22067,6 +22139,10 @@
       "BR-PROD-EVENT-002",
       "BR-PROD-EVENT-003",
       "BR-PROD-EVENT-004"
+    ],
+    "queue-manager/queue-load-snapshot": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
     ],
     "reporting/report-category": [
       "BR-REPORT-CATEGORY-001",
@@ -33088,6 +33164,54 @@
       "BR-PROD-POSITION-009",
       "BR-PROD-POSITION-010"
     ],
+    "ocupación de cola": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "queue occupancy": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "estado de carga": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "load state": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "huecos de trabajo": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "worker slots": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "cola pendiente": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "pending backlog": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "cuello de botella": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "bottleneck": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "peor cola": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
+    "worst queue": [
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+      "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+    ],
     "color hex": [
       "BR-REPORT-CATEGORY-001",
       "BR-REPORT-CATEGORY-002"
@@ -39345,6 +39469,34 @@
         "BR-PROD-EVENT-002",
         "BR-PROD-EVENT-003",
         "BR-PROD-EVENT-004"
+      ]
+    },
+    {
+      "pattern": "cliter/queue-manager/queue-load-snapshot.aurora.yaml",
+      "ruleIds": [
+        "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+        "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/queue-manager/queue-load-snapshot/shared/",
+      "ruleIds": [
+        "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+        "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/queue-manager/shared/services/queue-manager-load-sweep.service.ts",
+      "ruleIds": [
+        "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+        "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/queue-manager/shared/services/queue-manager-get-queue-load.service.ts",
+      "ruleIds": [
+        "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001",
+        "BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002"
       ]
     },
     {

@@ -129,6 +129,7 @@ describe('coolify desired state', () => {
     it('creates PostgreSQL with the given password and the declared user and database', () => {
       expect(postgresBody(makeTarget(), IDS, 'GENERATED-PG')).to.deep.equal({
         environment_name: 'prod',
+        image: 'postgres:18-alpine',
         instant_deploy: true,
         name: 'prod-postgres',
         postgres_db: 'prod_db',
@@ -142,6 +143,7 @@ describe('coolify desired state', () => {
     it('creates Redis with the given password', () => {
       expect(redisBody(makeTarget(), IDS, 'GENERATED-REDIS')).to.deep.equal({
         environment_name: 'prod',
+        image: 'redis:8-alpine',
         instant_deploy: true,
         name: 'prod-redis',
         project_uuid: 'project-uuid',
@@ -326,6 +328,36 @@ describe('coolify desired state', () => {
       expect(diff.upserts).to.deep.equal([]);
       expect(diff.removals).to.deep.equal([]);
       expect(diff.items).to.deep.equal([]);
+    });
+
+    it('yields no change for an empty value that Coolify returns as null', () => {
+      const declared = {
+        ...variablesOf(),
+        DATABASE_QUERY_PASSWORD: '',
+        DATABASE_QUERY_USER: '',
+        GRAPHQL_TYPE_PATH: '',
+      };
+      const rows = rowsFor(declared).map((row) =>
+        row.value === '' ? { ...row, value: null } : row,
+      );
+
+      expect(diffVariables(declared, rows).items).to.deep.equal([]);
+    });
+
+    it('updates a null row when a value is declared', () => {
+      const rows = rowsFor({ ...variablesOf(), GRAPHQL_TYPE_PATH: '' }).map(
+        (row) =>
+          row.key === 'GRAPHQL_TYPE_PATH' ? { ...row, value: null } : row,
+      );
+
+      const diff = diffVariables(
+        { ...variablesOf(), GRAPHQL_TYPE_PATH: 'src/@api/graphql.ts' },
+        rows,
+      );
+
+      expect(diff.upserts.map((body) => body.key)).to.deep.equal([
+        'GRAPHQL_TYPE_PATH',
+      ]);
     });
 
     it('sends only the key whose value differs', () => {

@@ -250,6 +250,11 @@ class FakeCurrentAccount implements CurrentAccountService {
   hasPermission(): boolean {
     return true;
   }
+  metaList(): Signal<readonly unknown[]> {
+    return signal<readonly unknown[]>([]);
+  }
+  addMetaItems(): void {}
+  removeMetaItems(): void {}
   openProfile(): void {}
   load(): void {}
 }

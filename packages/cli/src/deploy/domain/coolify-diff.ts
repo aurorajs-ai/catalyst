@@ -3,7 +3,10 @@ import type { PlatformItem } from '../ports/platform.port.js';
 
 import { type EnvVarBody, envVarBody } from './coolify-desired-state.js';
 
-/** One row of `GET /applications/{uuid}/envs`. Every key comes back twice: once with `is_preview`. */
+/**
+ * One row of `GET /applications/{uuid}/envs`. Every key comes back twice: once with `is_preview`.
+ * An empty value comes back as `null`.
+ */
 export interface EnvRow {
   is_buildtime: boolean;
   is_literal: boolean;
@@ -12,7 +15,7 @@ export interface EnvRow {
   is_runtime: boolean;
   key: string;
   uuid: string;
-  value: string;
+  value: null | string;
 }
 
 export interface ApplicationDiff {
@@ -99,9 +102,9 @@ function flagsMatch(row: EnvRow, body: EnvVarBody): boolean {
 
 /**
  * Compares the exact variable set with the rows. Only the `is_preview: false`
- * rows are read, Coolify trims a trailing newline from a value, and an
- * undeclared key is removed through every row it has, since a DELETE removes
- * one row only.
+ * rows are read, Coolify trims a trailing newline from a value and returns an
+ * empty one as `null`, and an undeclared key is removed through every row it
+ * has, since a DELETE removes one row only.
  */
 export function diffVariables(
   desired: Record<string, string>,
@@ -118,7 +121,10 @@ export function diffVariables(
     if (!row) {
       upserts.push(body);
       items.push({ area: AREA, description: `variable ${key} added` });
-    } else if (row.value !== value.replace(/\n+$/, '') || !flagsMatch(row, body)) {
+    } else if (
+      (row.value ?? '') !== value.replace(/\n+$/, '') ||
+      !flagsMatch(row, body)
+    ) {
       upserts.push(body);
       items.push({ area: AREA, description: `variable ${key} updated` });
     }

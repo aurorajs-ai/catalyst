@@ -4441,6 +4441,11 @@ export type IamCreateUserInput = {
   surname?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type IamMeMetaItemsInput = {
+  items: Scalars['JSON']['input'];
+  key: Scalars['GraphQLString']['input'];
+};
+
 export type IamPermission = {
   __typename?: 'IamPermission';
   /** Bounded context object relationship to permission */
@@ -4884,6 +4889,59 @@ export type LacremUpdateShipmentsInput = {
   status?: InputMaybe<LacremShipmentStatusEnum>;
 };
 
+export type ManualChapter = {
+  __typename?: 'ManualChapter';
+  id: Scalars['ID']['output'];
+  sections: Array<ManualSection>;
+  title: Scalars['String']['output'];
+};
+
+export type ManualIndexChapter = {
+  __typename?: 'ManualIndexChapter';
+  id: Scalars['ID']['output'];
+  /** Route of the screen the chapter documents; null for a general chapter. */
+  route?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+  /** Guided tour of the screen; null when the chapter has none. */
+  tour?: Maybe<ManualTour>;
+};
+
+export type ManualSearchResult = {
+  __typename?: 'ManualSearchResult';
+  /** Id of the chapter that holds the section. */
+  chapterId: Scalars['ID']['output'];
+  /** Short passage of the section around the matched words. */
+  excerpt: Scalars['String']['output'];
+  /** Id of the matching section. */
+  id: Scalars['ID']['output'];
+  /** Route of the screen the section documents; null for a general chapter. */
+  route?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+};
+
+export type ManualSection = {
+  __typename?: 'ManualSection';
+  /** HTML sanitized at build time by the manual compiler. */
+  html: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  title: Scalars['String']['output'];
+};
+
+export type ManualTour = {
+  __typename?: 'ManualTour';
+  /** Id of the chapter that documents the screen. */
+  id: Scalars['String']['output'];
+  steps: Array<ManualTourStep>;
+};
+
+export type ManualTourStep = {
+  __typename?: 'ManualTourStep';
+  /** Full value of a `data-tour` attribute on the screen. */
+  target: Scalars['String']['output'];
+  text: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   automationCreateStateMachineState?: Maybe<AutomationStateMachineState>;
@@ -5055,6 +5113,7 @@ export type Mutation = {
   hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
   iamActivateTwoFactorMeAccount: IamTwoFactorRecoveryCodes;
+  iamAddMeMetaItems: Scalars['JSON']['output'];
   iamChangePasswordMeAccount: Scalars['Boolean']['output'];
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
@@ -5073,6 +5132,7 @@ export type Mutation = {
   iamDisableTwoFactorMeAccount: Scalars['Boolean']['output'];
   iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment;
   iamRegenerateTwoFactorRecoveryCodesMeAccount: IamTwoFactorRecoveryCodes;
+  iamRemoveMeMetaItems: Scalars['JSON']['output'];
   iamResetTwoFactorAccount: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
@@ -5082,6 +5142,11 @@ export type Mutation = {
   iamUpdateTagById?: Maybe<IamTag>;
   iamUpdateTenantById?: Maybe<IamTenant>;
   lacremCreateShipment?: Maybe<LacremShipment>;
+  /**
+   * Signal that a search which returned results received no click before the next search or the
+   * panel closing. Written to the log without the caller's identity; always returns true.
+   */
+  manualReportSearchNoClick: Scalars['Boolean']['output'];
   oAuthCreateApplication?: Maybe<OAuthApplication>;
   oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
@@ -6006,6 +6071,10 @@ export type MutationIamActivateTwoFactorMeAccountArgs = {
   code: Scalars['String']['input'];
 };
 
+export type MutationIamAddMeMetaItemsArgs = {
+  payload: IamMeMetaItemsInput;
+};
+
 export type MutationIamChangePasswordMeAccountArgs = {
   currentPassword: Scalars['String']['input'];
   newPassword: Scalars['String']['input'];
@@ -6083,6 +6152,10 @@ export type MutationIamRegenerateTwoFactorRecoveryCodesMeAccountArgs = {
   code: Scalars['String']['input'];
 };
 
+export type MutationIamRemoveMeMetaItemsArgs = {
+  payload: IamMeMetaItemsInput;
+};
+
 export type MutationIamResetTwoFactorAccountArgs = {
   id: Scalars['ID']['input'];
 };
@@ -6123,6 +6196,11 @@ export type MutationIamUpdateTenantByIdArgs = {
 
 export type MutationLacremCreateShipmentArgs = {
   payload: LacremCreateShipmentInput;
+};
+
+export type MutationManualReportSearchNoClickArgs = {
+  lang: Scalars['String']['input'];
+  query: Scalars['String']['input'];
 };
 
 export type MutationOAuthCreateApplicationArgs = {
@@ -8326,6 +8404,22 @@ export type Query = {
   lacremFindShipmentById?: Maybe<LacremShipment>;
   lacremGetShipments: Array<Maybe<LacremShipment>>;
   lacremPaginateShipments: Pagination;
+  /**
+   * One chapter with its sections. A chapter that does not exist and a chapter the caller may not
+   * read return the same not-found response.
+   */
+  manualChapter: ManualChapter;
+  /**
+   * Ordered chapters of the manual in `lang`, without the ones whose screen permission the caller
+   * does not hold. Empty when that language has no manual.
+   */
+  manualIndex: Array<ManualIndexChapter>;
+  /**
+   * Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
+   * the sections whose screen permission the caller does not hold. A search with no result is
+   * logged without the caller's identity.
+   */
+  manualSearch: Array<ManualSearchResult>;
   oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
   oAuthFindApplicationById?: Maybe<OAuthApplication>;
   oAuthFindAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
@@ -8406,6 +8500,8 @@ export type Query = {
   queueManagerFindJob?: Maybe<QueueManagerJob>;
   queueManagerFindQueue?: Maybe<QueueManagerQueueSummary>;
   queueManagerGetMetrics: QueueManagerMetrics;
+  queueManagerGetQueueLoad: QueueManagerQueueLoadOverview;
+  queueManagerGetQueueLoadHistory: Array<QueueManagerQueueLoadHistorySeries>;
   queueManagerGetQueues: Array<QueueManagerQueueSummary>;
   queueManagerGetRedisStats: QueueManagerRedisStats;
   queueManagerPaginateJobs: QueueManagerPaginatedJobs;
@@ -9657,6 +9753,20 @@ export type QueryLacremPaginateShipmentsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryManualChapterArgs = {
+  id: Scalars['String']['input'];
+  lang: Scalars['String']['input'];
+};
+
+export type QueryManualIndexArgs = {
+  lang: Scalars['String']['input'];
+};
+
+export type QueryManualSearchArgs = {
+  lang: Scalars['String']['input'];
+  query: Scalars['String']['input'];
+};
+
 export type QueryOAuthCountAccessTokenArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9992,6 +10102,10 @@ export type QueryQueueManagerGetMetricsArgs = {
   queueName: Scalars['String']['input'];
   start?: InputMaybe<Scalars['Float']['input']>;
   type: Scalars['String']['input'];
+};
+
+export type QueryQueueManagerGetQueueLoadHistoryArgs = {
+  range: QueueManagerQueueLoadHistoryRange;
 };
 
 export type QueryQueueManagerPaginateJobsArgs = {
@@ -10547,7 +10661,7 @@ export type QueryToolsPaginateProceduresArgs = {
  * (`ReportServerMode.buildOrderBy`), which sidesteps the problem entirely by
  * re-expanding the full aggregate expression (e.g. `COUNT(o.amount) DESC`)
  * instead of referencing the alias — that path has no equivalent limitation.
- * Until the DSL/`DrizzleCriteria` core-builder fallback gains the same
+ * Until the DSL/`DrizzleCriteria` core select builder gains the same
  * re-expansion, order by one of the `groupBy` fields (a real column) instead of
  * an aggregation alias.
  *
@@ -10678,6 +10792,37 @@ export type QueryStatementInput = {
   where?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type QueueManagerCreateQueueLoadSnapshotInput = {
+  activeJobs: Scalars['GraphQLInt']['input'];
+  bucketEnd: Scalars['GraphQLISODateTime']['input'];
+  bucketStart: Scalars['GraphQLISODateTime']['input'];
+  capacityMs: Scalars['GraphQLInt']['input'];
+  completedBusyMs: Scalars['GraphQLInt']['input'];
+  completedJobs: Scalars['GraphQLInt']['input'];
+  concurrency: Scalars['GraphQLInt']['input'];
+  delayedJobs: Scalars['GraphQLInt']['input'];
+  failedBusyMs: Scalars['GraphQLInt']['input'];
+  failedJobs: Scalars['GraphQLInt']['input'];
+  hasPossibleRetentionLoss: Scalars['GraphQLBoolean']['input'];
+  id: Scalars['ID']['input'];
+  isPaused: Scalars['GraphQLBoolean']['input'];
+  maxJobDurationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  maxQueueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  pausedJobs: Scalars['GraphQLInt']['input'];
+  prioritizedJobs: Scalars['GraphQLInt']['input'];
+  queueName: Scalars['GraphQLString']['input'];
+  queueWaitMs: Scalars['GraphQLInt']['input'];
+  retainedCompletedJobs: Scalars['GraphQLInt']['input'];
+  retainedFailedJobs: Scalars['GraphQLInt']['input'];
+  retriedJobs: Scalars['GraphQLInt']['input'];
+  retryAttempts: Scalars['GraphQLInt']['input'];
+  slots: Scalars['GraphQLInt']['input'];
+  stalledJobs: Scalars['GraphQLInt']['input'];
+  waitingChildrenJobs: Scalars['GraphQLInt']['input'];
+  waitingJobs: Scalars['GraphQLInt']['input'];
+  workers: Scalars['GraphQLInt']['input'];
+};
+
 export type QueueManagerJob = {
   __typename?: 'QueueManagerJob';
   json: QueueManagerJobJson;
@@ -10737,6 +10882,117 @@ export type QueueManagerPaginatedJobs = {
   totalCount: Scalars['Float']['output'];
 };
 
+export type QueueManagerQueueLoad = {
+  __typename?: 'QueueManagerQueueLoad';
+  hasPossibleRetentionLoss: Scalars['Boolean']['output'];
+  isPendingGrowing: Scalars['Boolean']['output'];
+  measuredAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  occupancy?: Maybe<Scalars['Float']['output']>;
+  pending: Scalars['Int']['output'];
+  queueName: Scalars['String']['output'];
+  slots: Scalars['Int']['output'];
+  state?: Maybe<QueueManagerQueueLoadState>;
+  timeToDrainMs?: Maybe<Scalars['Float']['output']>;
+};
+
+export type QueueManagerQueueLoadHistoryPoint = {
+  __typename?: 'QueueManagerQueueLoadHistoryPoint';
+  at: Scalars['GraphQLISODateTime']['output'];
+  occupancy?: Maybe<Scalars['Float']['output']>;
+};
+
+export enum QueueManagerQueueLoadHistoryRange {
+  DAYS_7 = 'DAYS_7',
+  DAYS_15 = 'DAYS_15',
+  DAYS_30 = 'DAYS_30',
+  DAY_1 = 'DAY_1',
+}
+
+export type QueueManagerQueueLoadHistorySeries = {
+  __typename?: 'QueueManagerQueueLoadHistorySeries';
+  points: Array<QueueManagerQueueLoadHistoryPoint>;
+  queueName: Scalars['String']['output'];
+};
+
+export type QueueManagerQueueLoadOverview = {
+  __typename?: 'QueueManagerQueueLoadOverview';
+  queues: Array<QueueManagerQueueLoad>;
+  worst?: Maybe<QueueManagerQueueLoad>;
+};
+
+export type QueueManagerQueueLoadSnapshot = {
+  __typename?: 'QueueManagerQueueLoadSnapshot';
+  /** Jobs being processed at sweep time. Gauge. */
+  activeJobs: Scalars['GraphQLInt']['output'];
+  /** Inclusive end of the measured window, aligned to 5 minutes. The bucket duration is derived from bucketStart and bucketEnd, never stored. */
+  bucketEnd: Scalars['GraphQLISODateTime']['output'];
+  /** Exclusive start of the measured window. Equals bucketEnd of the previous row of the same queue, so consecutive rows are contiguous; after a downtime the row spans the whole gap instead of inventing rows for a period with no process running. */
+  bucketStart: Scalars['GraphQLISODateTime']['output'];
+  /** Worker time available during the window in milliseconds: slots times the bucket duration. Denominator of occupancy, kept as a sum so occupancy is a ratio of two sums at any granularity. Uses the real duration of the row, so a gap row after downtime stays arithmetically correct. */
+  capacityMs: Scalars['GraphQLInt']['output'];
+  /** Sum in milliseconds of finishedOn minus processedOn over the completed jobs of the window. Worker time spent on successful jobs; the numerator of occupancy together with failedBusyMs. */
+  completedBusyMs: Scalars['GraphQLInt']['output'];
+  /** Jobs that finished as completed inside the window. A job is attributed whole to the bucket where it finishes, even if it started earlier. Summed to get throughput per hour or day. */
+  completedJobs: Scalars['GraphQLInt']['output'];
+  /** Concurrency declared by the queue worker, from the single declaration in the queue constants. One worker process runs this many jobs at once. */
+  concurrency: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the row was inserted. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Jobs scheduled for later or waiting for a retry backoff at sweep time. Gauge. */
+  delayedJobs: Scalars['GraphQLInt']['output'];
+  /** Sum in milliseconds of finishedOn minus processedOn over the failed jobs of the window. Worker time spent on jobs that ended in failure; the numerator of occupancy together with completedBusyMs. */
+  failedBusyMs: Scalars['GraphQLInt']['output'];
+  /** Jobs that finished as failed inside the window, meaning their attempts were exhausted. Summed to get the failure rate per hour or day. */
+  failedJobs: Scalars['GraphQLInt']['output'];
+  /** True when jobs of the window may have been trimmed from the retained completed or failed sets before the sweep read them: a set at its retention count, a window older than the smaller retention age, or a job hash that no longer exists. It flags the doubt, it does not correct the numbers. */
+  hasPossibleRetentionLoss: Scalars['GraphQLBoolean']['output'];
+  /** Unique identifier for the snapshot row. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Whether the queue was paused at sweep time. Explains zero throughput together with a growing backlog. */
+  isPaused: Scalars['GraphQLBoolean']['output'];
+  /** Longest finishedOn minus processedOn in milliseconds among the jobs finished in the window. Null when no job finished. The maximum of maxima stays exact when rolled up to hours or days. */
+  maxJobDurationMs?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Longest queue wait in milliseconds among the first-attempt jobs finished in the window. Null when the window holds no first-attempt job. */
+  maxQueueWaitMs?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Jobs held by a paused queue at sweep time. Gauge. */
+  pausedJobs: Scalars['GraphQLInt']['output'];
+  /** Prioritized jobs waiting at sweep time. Gauge, summed with waitingJobs to get the pending backlog. */
+  prioritizedJobs: Scalars['GraphQLInt']['output'];
+  /** Registered name of the measured queue. Unique together with bucketStart, so a double sweep of the same bucket fails on insert instead of counting its jobs twice. */
+  queueName: Scalars['GraphQLString']['output'];
+  /** Sum in milliseconds of processedOn minus timestamp minus delay over the first-attempt jobs finished in the window. Retried jobs are excluded because BullMQ overwrites processedOn and delay on every attempt, which would mix retries into the wait. */
+  queueWaitMs: Scalars['GraphQLInt']['output'];
+  /** Size of the retained completed set at sweep time. Shows how close the set is to its retention count, which is when jobs start being evicted before they can be read. */
+  retainedCompletedJobs: Scalars['GraphQLInt']['output'];
+  /** Size of the retained failed set at sweep time. Shows how close the set is to its retention count, which is when jobs start being evicted before they can be read. */
+  retainedFailedJobs: Scalars['GraphQLInt']['output'];
+  /** Finished jobs that needed more than one attempt (atm greater than 1). The wait sample size is completedJobs plus failedJobs minus retriedJobs. */
+  retriedJobs: Scalars['GraphQLInt']['output'];
+  /** Sum of attempts made minus one over the finished jobs. Shows how much busy time of earlier attempts this measurement cannot see, so occupancy of a queue that retries reads low by that amount. */
+  retryAttempts: Scalars['GraphQLInt']['output'];
+  /** Unique sequential identifier for internal database operations. Auto-incremented integer used for ordering and optimized queries. Not exposed in the API. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Jobs the queue can process at once at sweep time: concurrency times workers. Zero when no worker is connected. */
+  slots: Scalars['GraphQLInt']['output'];
+  /** Finished jobs whose stalled counter is greater than zero. Flags crashed or blocked workers. */
+  stalledJobs: Scalars['GraphQLInt']['output'];
+  /** Timestamp stamped by the generated create path. Never changes afterwards because rows are insert-only. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Jobs waiting for their children to finish at sweep time. Gauge. */
+  waitingChildrenJobs: Scalars['GraphQLInt']['output'];
+  /** Jobs waiting at sweep time. Gauge: aggregates by max, min or last. Pending jobs are waitingJobs plus prioritizedJobs, derived at read time. */
+  waitingJobs: Scalars['GraphQLInt']['output'];
+  /** Worker processes connected to the queue at sweep time. Zero means nobody is consuming the queue, which the read model reports as NO_WORKERS instead of dividing by a zero capacity. */
+  workers: Scalars['GraphQLInt']['output'];
+};
+
+export enum QueueManagerQueueLoadState {
+  BUSY = 'BUSY',
+  NO_WORKERS = 'NO_WORKERS',
+  RELAXED = 'RELAXED',
+  SATURATED = 'SATURATED',
+}
+
 export type QueueManagerQueueSummary = {
   __typename?: 'QueueManagerQueueSummary';
   counts: QueueManagerJobCounts;
@@ -10780,6 +11036,68 @@ export type QueueManagerRetentionWindow = {
   __typename?: 'QueueManagerRetentionWindow';
   age?: Maybe<Scalars['Float']['output']>;
   count?: Maybe<Scalars['Float']['output']>;
+};
+
+export type QueueManagerUpdateQueueLoadSnapshotByIdInput = {
+  activeJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  bucketEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  bucketStart?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  capacityMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  completedBusyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  completedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  concurrency?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  delayedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  failedBusyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  failedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  hasPossibleRetentionLoss?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  id: Scalars['ID']['input'];
+  isPaused?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  maxJobDurationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  maxQueueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  pausedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  prioritizedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  queueName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  queueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retainedCompletedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retainedFailedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retriedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retryAttempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  slots?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  stalledJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  waitingChildrenJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  waitingJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  workers?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type QueueManagerUpdateQueueLoadSnapshotsInput = {
+  activeJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  bucketEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  bucketStart?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  capacityMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  completedBusyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  completedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  concurrency?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  delayedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  failedBusyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  failedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  hasPossibleRetentionLoss?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isPaused?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  maxJobDurationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  maxQueueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  pausedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  prioritizedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  queueName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  queueWaitMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retainedCompletedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retainedFailedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retriedJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retryAttempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  slots?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  stalledJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  waitingChildrenJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  waitingJobs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  workers?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 /**
@@ -12148,6 +12466,67 @@ export type CoreGetLangsQuery = {
     sort?: number | null;
     isActive: boolean;
   } | null>;
+};
+
+export type ManualIndexQueryVariables = Exact<{
+  lang: Scalars['String']['input'];
+}>;
+
+export type ManualIndexQuery = {
+  __typename?: 'Query';
+  manualIndex: Array<{
+    __typename?: 'ManualIndexChapter';
+    id: string;
+    title: string;
+    route?: string | null;
+    tour?: {
+      __typename?: 'ManualTour';
+      id: string;
+      steps: Array<{ __typename?: 'ManualTourStep'; target: string; title: string; text: string }>;
+    } | null;
+  }>;
+};
+
+export type ManualSearchQueryVariables = Exact<{
+  lang: Scalars['String']['input'];
+  query: Scalars['String']['input'];
+}>;
+
+export type ManualSearchQuery = {
+  __typename?: 'Query';
+  manualSearch: Array<{
+    __typename?: 'ManualSearchResult';
+    id: string;
+    chapterId: string;
+    title: string;
+    route?: string | null;
+    excerpt: string;
+  }>;
+};
+
+export type ManualReportSearchNoClickMutationVariables = Exact<{
+  lang: Scalars['String']['input'];
+  query: Scalars['String']['input'];
+}>;
+
+export type ManualReportSearchNoClickMutation = {
+  __typename?: 'Mutation';
+  manualReportSearchNoClick: boolean;
+};
+
+export type ManualChapterQueryVariables = Exact<{
+  lang: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type ManualChapterQuery = {
+  __typename?: 'Query';
+  manualChapter: {
+    __typename?: 'ManualChapter';
+    id: string;
+    title: string;
+    sections: Array<{ __typename?: 'ManualSection'; id: string; title: string; html: string }>;
+  };
 };
 
 export type AutomationRulesEngineActionTypeFieldsFragment = {
@@ -28944,6 +29323,7 @@ export type IamMeAccountQuery = {
       surname?: string | null;
       mobile?: string | null;
       langId?: string | null;
+      meta?: any | null;
     } | null;
     roles?: Array<{
       __typename?: 'IamRole';
@@ -28953,6 +29333,18 @@ export type IamMeAccountQuery = {
     } | null> | null;
   };
 };
+
+export type IamAddMeMetaItemsMutationVariables = Exact<{
+  payload: IamMeMetaItemsInput;
+}>;
+
+export type IamAddMeMetaItemsMutation = { __typename?: 'Mutation'; iamAddMeMetaItems: any };
+
+export type IamRemoveMeMetaItemsMutationVariables = Exact<{
+  payload: IamMeMetaItemsInput;
+}>;
+
+export type IamRemoveMeMetaItemsMutation = { __typename?: 'Mutation'; iamRemoveMeMetaItems: any };
 
 export type IamMeAvatarAccountQueryVariables = Exact<{ [key: string]: never }>;
 
@@ -34136,6 +34528,56 @@ export type ProductionPlanningDeleteRoomByIdMutation = {
       name: string;
     } | null;
   } | null;
+};
+
+export type QueueManagerGetQueueLoadQueryVariables = Exact<{ [key: string]: never }>;
+
+export type QueueManagerGetQueueLoadQuery = {
+  __typename?: 'Query';
+  overview: {
+    __typename?: 'QueueManagerQueueLoadOverview';
+    queues: Array<{
+      __typename?: 'QueueManagerQueueLoad';
+      queueName: string;
+      measuredAt?: string | null;
+      occupancy?: number | null;
+      state?: QueueManagerQueueLoadState | null;
+      pending: number;
+      isPendingGrowing: boolean;
+      timeToDrainMs?: number | null;
+      slots: number;
+      hasPossibleRetentionLoss: boolean;
+    }>;
+    worst?: {
+      __typename?: 'QueueManagerQueueLoad';
+      queueName: string;
+      measuredAt?: string | null;
+      occupancy?: number | null;
+      state?: QueueManagerQueueLoadState | null;
+      pending: number;
+      isPendingGrowing: boolean;
+      timeToDrainMs?: number | null;
+      slots: number;
+      hasPossibleRetentionLoss: boolean;
+    } | null;
+  };
+};
+
+export type QueueManagerGetQueueLoadHistoryQueryVariables = Exact<{
+  range: QueueManagerQueueLoadHistoryRange;
+}>;
+
+export type QueueManagerGetQueueLoadHistoryQuery = {
+  __typename?: 'Query';
+  history: Array<{
+    __typename?: 'QueueManagerQueueLoadHistorySeries';
+    queueName: string;
+    points: Array<{
+      __typename?: 'QueueManagerQueueLoadHistoryPoint';
+      at: string;
+      occupancy?: number | null;
+    }>;
+  }>;
 };
 
 export type ReportingExecuteReportMutationVariables = Exact<{

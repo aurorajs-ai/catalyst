@@ -5,7 +5,7 @@ import {
 import { SapIntegrationFindSapPullSourceByIdService } from '@app/sap-integration/sap-pull-source/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { sapPullPendingEvent } from '@bridges/sap-integration/sap-pull-record/index.js';
-import { SAP_PULL_QUEUE } from '@config/bullmq/index.js';
+import { SAP_PULL_CONCURRENCY, SAP_PULL_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -39,7 +39,7 @@ interface SapPullRawSqlConnection {
  * and must stay outside any transaction (same discipline as `LacremStockScheduler`).
  */
 @Injectable()
-@Processor(SAP_PULL_QUEUE)
+@Processor(SAP_PULL_QUEUE, { concurrency: SAP_PULL_CONCURRENCY })
 export class SapPullWorker extends WorkerHost {
   private readonly logger = new Logger(SapPullWorker.name);
 

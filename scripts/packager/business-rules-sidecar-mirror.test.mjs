@@ -19,7 +19,18 @@ import { stripImplementaSections } from './lib/business-rules-sidecar.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SIDECAR_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'business-rules');
-const SHIPPED_BOUNDED_CONTEXTS = ['automation', 'business-partner-portal', 'common', 'iam', 'o-auth', 'production-planning', 'reporting', 'sap-integration', 'tools'];
+const SHIPPED_BOUNDED_CONTEXTS = [
+  'automation',
+  'business-partner-portal',
+  'common',
+  'iam',
+  'o-auth',
+  'production-planning',
+  'queue-manager',
+  'reporting',
+  'sap-integration',
+  'tools',
+];
 
 const ruleFilesOf = (dir) => fs.readdirSync(dir).filter((name) => name.endsWith('.md')).sort();
 

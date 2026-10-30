@@ -38,6 +38,8 @@ async function copyMonorepo() {
       'scripts/business-rules/**',
       'scripts/catalyst/**',
       'scripts/harness-rules/**',
+      // The backend `prebuild` and `start:dev` call `manual:compile`, so the compiler must travel with it.
+      'scripts/manual/**',
       '.envrc',
       '.gitignore',
       '.mcp.json',
@@ -55,6 +57,9 @@ async function copyMonorepo() {
       // `publish/` (measured: 17 GB and still climbing before the run was killed). They are
       // per-developer workspaces, so they must never reach the scaffold either way.
       //
+      // `.claude/.cache/**`: gitignored session state written by hooks (`br-injected.json`). A
+      // checkout that ran a hook mirrors it, CI does not, and the mirror drift check fails.
+      //
       // `.husky/_/**`: `husky install` output, kept out of git by its own gitignore, which the
       // mirror stores undotted and so would no longer hide it.
       //
@@ -62,6 +67,7 @@ async function copyMonorepo() {
       // holds, and the template ships none of them. `catalyst new` and `catalyst add` generate it
       // (and the machine index) in the project, outside the scaffold commit.
       ignore: [
+        '.claude/.cache/**',
         '.claude/settings.local.json',
         '.claude/worktrees/**',
         '.husky/_/**',
@@ -124,13 +130,13 @@ function normalizeGeneratedTimestamps() {
 export async function editPackageJson(publishDir = PUBLISH) {
   const pkg = await fse.readJson(`${publishDir}/package.json`);
 
-  // Only the packager itself uses these two, and the packager does not travel. `fast-glob` is NOT
+  // Only the packager itself uses this one, and the packager does not travel. `fast-glob` is NOT
   // in this list: the copied `scripts/` tree imports it (`_catalog-runtime`, `harness-rules` and
   // `business-rules` all do), so a scaffolded app needs it declared. It used to be stripped while
   // `scripts/business-rules/**` already shipped and already imported it — resolving only by
   // accident, through `shamefully-hoist=true` plus some other package's transitive dependency.
   delete pkg.devDependencies['fs-extra'];
-  delete pkg.devDependencies['ts-morph'];
+  // `ts-morph` is NOT stripped either: `scripts/manual/compile.ts` reads the navigation tree with it.
 
   // A scaffolded app is backend + frontend. It has no `packages/*` workspace packages and none of
   // this repository's guard or release scripts, and the failure would be SILENT: `pnpm --filter`
@@ -177,8 +183,9 @@ export async function editPackageJson(publishDir = PUBLISH) {
   // shape this repository's root uses. A scaffolded app does not ship `scripts/dev.ts` or
   // `scripts/dev-ports.ts` (the per-worktree port assignment is this repository's own machinery,
   // same reason `dev:wt` and `scripts/worktree-link.sh` are dropped above), and it has no
-  // `core:dev` pane either (no framework watcher to start).
-  pkg.scripts.dev = 'concurrently -n back,front -c blue,green "pnpm back:dev" "pnpm front:dev"';
+  // `core:dev` pane either (no framework watcher to start). `manual:compile` stays first, as in the
+  // root: the compiled index is gitignored and the backend reads it only at boot.
+  pkg.scripts.dev = 'pnpm manual:compile && concurrently -n back,front -c blue,green "pnpm back:dev" "pnpm front:dev"';
 
   await fse.writeJson(`${publishDir}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');

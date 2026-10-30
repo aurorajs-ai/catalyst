@@ -1,5 +1,6 @@
 {
   "Account": "Cuenta",
+  "Help": "Ayuda",
   "Impersonation": {
     "Tooltip": "Estás suplantando esta cuenta — haz clic para volver a tu propia sesión",
     "EndedNotice": "Suplantación finalizada. Has vuelto a tu propia sesión.",
@@ -23,5 +24,6 @@
     "ExpiredNotice": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "OperationNotCompletedNotice": "Esta acción no se ha podido completar. Vuelve a intentarlo."
   },
-  "Tags": "Etiquetas"
+  "Tags": "Etiquetas",
+  "UserManual": "Manual de usuario"
 }

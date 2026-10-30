@@ -207,8 +207,10 @@
   /* D3: disableNotI18nFields is derived reactively from the route :langId
      vs environment.lang.base — needs computed. */
   if (it.isI18n) angularCoreItems.push('computed');
+  /* The help action's helpChapterId is a computed (help-action-members.eta). */
+  if (!angularCoreItems.includes('computed')) angularCoreItems.push('computed');
   if (hasDeleteTranslation) angularCoreItems.push('viewChild');
-  const auroraItems = ['useAggregateShell', 'useBreadcrumbs'];
+  const auroraItems = ['ManualHelpService', 'ManualService', 'useAggregateShell', 'useBreadcrumbs'];
   /* The delete-translation dialog resolves the human-readable language name
      from the catalog via LangService.panel() (never shows the raw iso6392). */
   if (hasDeleteTranslation) auroraItems.push('LangService');
@@ -219,6 +221,7 @@
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
     { items: ['toast'], path: '@spartan-ng/brain/sonner' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
+    { items: ['HlmTooltipImports'], path: '@spartan-ng/helm/tooltip' },
     { items: ['HlmCardImports'], path: '@spartan-ng/helm/card' },
     { items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' },
     { items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' },
@@ -286,10 +289,12 @@
     }
   }
 
+  /* NgIcon and provideIcons are always needed: the header help action renders an icon. */
+  importsArray.push({ items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' });
   if (moduleIcon) {
-    importsArray.push({ items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' });
     importsArray.push({ items: [moduleIcon], path: iconModule });
   }
+  importsArray.push({ items: ['lucideCircleHelp'], path: '@ng-icons/lucide' });
 
   /* D3: disableNotI18nFields compares the route :langId against the
      installation base data language. */
@@ -380,13 +385,12 @@
   const componentImports = [
     'TranslocoDirective',
     'HlmButtonImports',
+    'HlmTooltipImports',
     'HlmCardImports',
     'HlmSpinnerImports',
     modPascal + 'FormComponent',
   ];
-  if (moduleIcon) {
-    componentImports.splice(1, 0, 'NgIcon');
-  }
+  componentImports.splice(1, 0, 'NgIcon');
 
   // SPEC-15: include the child list-component class names in @Component.imports.
   if (hasGem) {
@@ -416,7 +420,7 @@ _%>
     <%= imp %>,
 <% } -%>
   ],
-  providers: [<% if (moduleIcon) { %>provideIcons({ <%= moduleIcon %> }), <% } %>provideTranslocoScope('<%= bcKebab %>')],
+  providers: [provideIcons({ <% if (moduleIcon) { %><%= moduleIcon %>, <% } %>lucideCircleHelp }), provideTranslocoScope('<%= bcKebab %>')],
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
       <div class="space-y-3 px-6 pt-2 pb-6">
@@ -501,6 +505,7 @@ export default class <%= modPascal %>DetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+<%~ include('/partials/form/help-action-members', { ...it }) -%>
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);

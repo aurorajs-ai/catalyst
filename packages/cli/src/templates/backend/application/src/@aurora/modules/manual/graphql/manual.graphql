@@ -1,0 +1,97 @@
+# Hand-maintained — read operations over the compiled in-app manual. Both are guarded by `@Auth()`
+# with no permission (any authenticated account); the chapters a principal may read are decided by
+# the permission each chapter carries, never by the client.
+
+type ManualTourStep {
+  """
+  Full value of a `data-tour` attribute on the screen.
+  """
+  target: String!
+  title: String!
+  text: String!
+}
+
+type ManualTour {
+  """
+  Id of the chapter that documents the screen.
+  """
+  id: String!
+  steps: [ManualTourStep!]!
+}
+
+type ManualIndexChapter {
+  id: ID!
+  title: String!
+  """
+  Route of the screen the chapter documents; null for a general chapter.
+  """
+  route: String
+  """
+  Guided tour of the screen; null when the chapter has none.
+  """
+  tour: ManualTour
+}
+
+type ManualSection {
+  id: ID!
+  title: String!
+  """
+  HTML sanitized at build time by the manual compiler.
+  """
+  html: String!
+}
+
+type ManualChapter {
+  id: ID!
+  title: String!
+  sections: [ManualSection!]!
+}
+
+type ManualSearchResult {
+  """
+  Id of the matching section.
+  """
+  id: ID!
+  """
+  Id of the chapter that holds the section.
+  """
+  chapterId: ID!
+  title: String!
+  """
+  Route of the screen the section documents; null for a general chapter.
+  """
+  route: String
+  """
+  Short passage of the section around the matched words.
+  """
+  excerpt: String!
+}
+
+type Mutation {
+  """
+  Signal that a search which returned results received no click before the next search or the
+  panel closing. Written to the log without the caller's identity; always returns true.
+  """
+  manualReportSearchNoClick(lang: String!, query: String!): Boolean!
+}
+
+type Query {
+  """
+  Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
+  the sections whose screen permission the caller does not hold. A search with no result is
+  logged without the caller's identity.
+  """
+  manualSearch(lang: String!, query: String!): [ManualSearchResult!]!
+
+  """
+  Ordered chapters of the manual in `lang`, without the ones whose screen permission the caller
+  does not hold. Empty when that language has no manual.
+  """
+  manualIndex(lang: String!): [ManualIndexChapter!]!
+
+  """
+  One chapter with its sections. A chapter that does not exist and a chapter the caller may not
+  read return the same not-found response.
+  """
+  manualChapter(lang: String!, id: String!): ManualChapter!
+}
