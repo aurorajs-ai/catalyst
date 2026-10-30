@@ -1,0 +1,100 @@
+import Anthropic from '@anthropic-ai/sdk';
+import {
+  toolsAnthropicBuildAssistantRequest,
+  toolsAnthropicParseAssistantAnswer,
+} from '@app/tools/anthropic/shared/index.js';
+import type {
+  ManualSearchEngine,
+  ManualSectionRecord,
+} from '@aurora/modules/manual/domain/index.js';
+import {
+  scoreCase,
+  type ContractObservation,
+  type ContractQuestion,
+  type ScoredCase,
+} from './scoring.js';
+
+const PARALLEL_CALLS = 4;
+
+export interface RunOptions {
+  client: Anthropic;
+  model: string;
+  lang: string;
+  search: ManualSearchEngine;
+  sections: ManualSectionRecord[];
+  questions: ContractQuestion[];
+  /** Sections sent per question: the first `candidates` hits of the manual search. */
+  candidates: number;
+  /** Replaces the adapter's system prompt (instruction ablation). */
+  system?: string;
+}
+
+/**
+ * Builds the request with the production builder and sends it through the SDK directly: the suite
+ * exercises the prompt, the output schema and the parser, not the key-value plumbing or the quota.
+ * The principal is assumed to hold every permission, so no section or action is filtered.
+ */
+export async function runQuestions(options: RunOptions): Promise<ScoredCase[]> {
+  const scored: ScoredCase[] = [];
+
+  for (let start = 0; start < options.questions.length; start += PARALLEL_CALLS) {
+    const chunk = options.questions.slice(start, start + PARALLEL_CALLS);
+    scored.push(...(await Promise.all(chunk.map((question) => runQuestion(options, question)))));
+  }
+
+  return scored;
+}
+
+async function runQuestion(options: RunOptions, question: ContractQuestion): Promise<ScoredCase> {
+  const hits = await options.search.search(options.lang, question.question);
+  const byId = new Map(options.sections.map((section) => [section.id, section]));
+  const sent = hits
+    .slice(0, options.candidates)
+    .map(({ id }) => byId.get(id))
+    .filter((section) => section !== undefined);
+  const offered = new Map(
+    sent.flatMap((section) => section.actions).map((action) => [action.id, action]),
+  );
+
+  const request = toolsAnthropicBuildAssistantRequest(
+    {
+      question: question.question,
+      lang: options.lang,
+      sections: sent.map(({ id, title, text }) => ({ id, title, text })),
+      actions: [...offered.values()].map(({ id, label, kind }) => ({ id, label, kind })),
+    },
+    options.model,
+  );
+  const message = await options.client.messages.create({
+    ...request,
+    ...(options.system ? { system: options.system } : {}),
+  });
+
+  const text = message.content.find((block) => block.type === 'text');
+  if (!text || text.type !== 'text') throw new Error(`No text block for ${question.id}`);
+  const answer = toolsAnthropicParseAssistantAnswer(text.text);
+
+  const sentIds = sent.map(({ id }) => id);
+  const observed: ContractObservation = {
+    coverage: answer.coverage,
+    sentSectionIds: sentIds,
+    citedSectionIds: answer.citedSectionIds.filter((id) => sentIds.includes(id)),
+    chosenActionIds: answer.chosenActions
+      .map(({ actionId }) => actionId)
+      .filter((id) => offered.has(id)),
+    inputTokens: message.usage.input_tokens,
+    outputTokens: message.usage.output_tokens,
+  };
+
+  return scoreCase(question, observed);
+}
+
+/** The system prompt the adapter sends, read from the production builder. */
+export const productionSystemPrompt = (): string => {
+  const { system } = toolsAnthropicBuildAssistantRequest(
+    { question: '', lang: 'es', sections: [], actions: [] },
+    'unused',
+  );
+  if (typeof system !== 'string') throw new Error('The system prompt is expected to be a string');
+  return system;
+};
