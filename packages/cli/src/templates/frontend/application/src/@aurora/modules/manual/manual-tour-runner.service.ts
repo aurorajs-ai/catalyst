@@ -85,6 +85,8 @@ export class TourRunnerService {
     this.requestedOn = this.router.url;
     this.whenRendered(tour, () => {
       this.requestedOn = null;
+      // An explicit request wins over a first-visit tour on screen; closing it records it as seen.
+      this.activeDriver?.destroy();
       this.replay(tour, onEnded);
     });
   }
