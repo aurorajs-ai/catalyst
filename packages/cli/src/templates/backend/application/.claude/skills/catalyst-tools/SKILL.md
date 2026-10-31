@@ -673,7 +673,11 @@ operation, status query and chat; reserved for the operation arriving in group 2
 | --------------------------------- | ------- | ------------ | ---------------------------------------------------- |
 | `tools.assistant.isEnabled`       | BOOLEAN | `null`       | Master switch; anything but `true` is off            |
 | `tools.assistant.monthlyTokenCap` | NUMBER  | `null`       | Global monthly token cap; `null` means no cap        |
-| `tools.assistant.providerKey`     | SECRET  | `null`       | Credential of the model provider                     |
+
+**The provider credential is not a key-value.** Each provider adapter reads its own environment
+variable on every question; the Anthropic adapter reads `ANTHROPIC_API_KEY` from `backend/.env`. It is
+not read at boot, so a project that never turns the assistant on boots without it. A missing or blank
+variable fails that question as a provider error, with no provider call and no usage recorded.
 
 **Write the ledger: the atomic `increment`.** `ToolsDrizzleAssistantUsageRepository.increment({
 accountId, period, inputTokens, outputTokens })` is a single `INSERT … ON CONFLICT (account_id,
