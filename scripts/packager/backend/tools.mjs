@@ -3,9 +3,10 @@
  *
  * Standalone ESM script — run with: node scripts/packager/backend/tools.mjs
  *
- * Straight copy (no neutralization): `tools` imports neither `iam` nor `o-auth`, so the package
- * installs on an application without identity. The eight `tools-*.bridge.ts` files are the
- * composition-root bindings its installer wires into `bridges.module.ts`.
+ * Straight copy (no neutralization). The standalone package requires `identity` (the assistant
+ * usage policy references `iam` roles), so it does not install on an application without it.
+ * The eight `tools-*.bridge.ts` files are the composition-root bindings its installer wires into
+ * `bridges.module.ts`.
  * `@config/tools-assistant` ships with it, never with the application.
  */
 import fse from 'fs-extra';

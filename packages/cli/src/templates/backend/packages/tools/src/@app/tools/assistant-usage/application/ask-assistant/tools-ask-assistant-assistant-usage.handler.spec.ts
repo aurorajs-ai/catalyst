@@ -447,6 +447,23 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       expect(logged()).not.toContain('answer-marker-5521');
     });
 
+    it('logs the message of a ToolsAssistantModelError, which is written to be log-safe', async () => {
+      model.ask.mockRejectedValue(new ToolsAssistantModelError('The model has no providerKey.'));
+
+      await rejection(ask());
+
+      expect(logged()).toContain('The model has no providerKey.');
+    });
+
+    it('logs only the name of any other provider error, never its message', async () => {
+      model.ask.mockRejectedValue(new Error(`429 echo: ${QUESTION}`));
+
+      await rejection(ask());
+
+      expect(logSpies.flatMap((spy) => spy.mock.calls).length).toBeGreaterThan(0);
+      expect(logged()).not.toContain('question-marker-7731');
+    });
+
     it('logs the turn id and no text when the provider fails', async () => {
       model.ask.mockRejectedValue(
         new ToolsAssistantModelError('failed', { inputTokens: 1, outputTokens: 1 }),
