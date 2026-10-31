@@ -53,4 +53,4 @@
 ## 8. Verification gates (fresh context, not the implementer)
 
 - [x] 8.1 SPEC CONFORMITY: a read-only verifier in fresh context (Read/Grep/Glob plus Bash for scoped tests, no edits) walks every requirement and scenario of `specs/queue-declaration`, `specs/queue-connection` and `specs/package-installer-cli` and classifies each as implemented, partial or missing with file:line and the covering test; checked boxes here are not evidence; any partial or missing item returns to implementation before 8.2
-- [ ] 8.2 FINAL verification: `judgment-day` (two blind judges, orchestrator verifies every severe finding against the code, fix, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; judges check test quality ("would this test fail if the logic broke?"); fix verified findings before archive
+- [x] 8.2 FINAL verification: `judgment-day` (two blind judges, orchestrator verifies every severe finding against the code, fix, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; judges check test quality ("would this test fail if the logic broke?"); fix verified findings before archive
