@@ -238,7 +238,7 @@ A port answers a question at runtime. A declaration hands data over and expects 
 
 | The BC... | Use | Example |
 |---|---|---|
-| only HANDS data to another BC and reads nothing back | a declaration provided in its own module, and a collector in the receiver | every BC registers its IAM bounded context and permissions; BCs contribute report cubes |
+| only HANDS data to another BC and reads nothing back | a declaration provided in its own module, and a collector in the receiver | every BC registers its IAM bounded context and permissions; BCs contribute report cubes; BCs declare their BullMQ queues (`QueueDeclarationModule.forFeature`, collected by `queue-manager`; see `backend/src/@aurora/modules/queue-declaration/README.md`) |
 | NEEDS an answer while serving a request | a port in `@bridges/` and an adapter in the supplier (HR-BRIDGES-002) | `o-auth` reads the impersonation deny-list through `TOOLS_KEY_VALUE_CONFIG` |
 
 **Registration with IAM (the declaration case).**
@@ -246,6 +246,8 @@ A port answers a question at runtime. A declaration hands data over and expects 
 - The contributing BC provides `{ provide: BoundedContextDeclaration, useValue: new BoundedContextDeclaration(boundedContexts, permissions) }` in its own module, built from its `@app/<bc>/<bc>.seed.ts`. `BoundedContextDeclaration` is a framework class from `@aurorajs.dev/core-back`.
 - `IamBoundedContextDeclarationCollector` (`@app/iam/shared/services/`) finds every instance through `DiscoveryService.getProviders()` and an `instanceof` check. At `onApplicationBootstrap` it upserts all bounded contexts in one statement, awaits it, then upserts all permissions in one statement. One merged upsert per table means a permission name declared twice fails the boot instead of silently re-parenting.
 - Without IAM nothing collects the declarations and they stay inert. The contributing BC imports core-back only, so no port, token, adapter or bridge provider exists for this hand-off and no cycle can form between the BC and identity. HR-BRIDGES-002 is honored, not amended.
+
+**Queue declarations (the same case).** A BC that owns BullMQ queues imports `QueueDeclarationModule.forFeature(declarations)` (`@aurora/modules/queue-declaration/index.js`) in its own queue module, with name, concurrency and completed/failed retention built from the constants that register the queue and configure its worker. `queue-manager` collects them through `DiscoveryService` and builds its registry; it lists no queue of another BC, and a duplicate name fails the boot. The contribution must be a static `useValue`. Without `queue-manager` the declaration stays inert. What belongs in the module and what does not: `backend/src/@aurora/modules/queue-declaration/README.md`.
 
 **What the declaration does not give.** The collector writes every bounded context before any permission, and finishes inside its own hook. It does not order itself against the other providers of `IamModule`. Two installed copies of `@aurorajs.dev/core-back` make every declaration invisible to the `instanceof` check, and the visible symptom is an IAM with no bounded contexts.
 

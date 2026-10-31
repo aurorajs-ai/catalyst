@@ -100,14 +100,14 @@ describe('QueueManagerReadResolver', () => {
 
   it('findQueue delegates to port.findQueue(name)', async () => {
     mockPort.findQueue.mockResolvedValue(null);
-    await resolver.findQueue('sap-sync');
-    expect(mockPort.findQueue).toHaveBeenCalledWith('sap-sync');
+    await resolver.findQueue('orders-sync');
+    expect(mockPort.findQueue).toHaveBeenCalledWith('orders-sync');
   });
 
   it('paginateJobs delegates with all args', async () => {
     mockPort.paginateJobs.mockResolvedValue({ jobs: [], totalCount: 0, page: 1, pageSize: 20 });
-    await resolver.paginateJobs('sap-sync', 'failed', 1, 20);
-    expect(mockPort.paginateJobs).toHaveBeenCalledWith('sap-sync', 'failed', 1, 20);
+    await resolver.paginateJobs('orders-sync', 'failed', 1, 20);
+    expect(mockPort.paginateJobs).toHaveBeenCalledWith('orders-sync', 'failed', 1, 20);
   });
 });
 
@@ -123,28 +123,28 @@ describe('QueueManagerOperateResolver — retry state guard', () => {
     mockPort.findJob.mockResolvedValue({ json: makeJobJson(), state: 'failed', logs: [] });
     mockPort.retryJob.mockResolvedValue(undefined);
 
-    await resolver.retryJob('sap-sync', 'j1');
-    expect(mockPort.retryJob).toHaveBeenCalledWith('sap-sync', 'j1');
+    await resolver.retryJob('orders-sync', 'j1');
+    expect(mockPort.retryJob).toHaveBeenCalledWith('orders-sync', 'j1');
   });
 
   it('retryJob succeeds for a completed job', async () => {
     mockPort.findJob.mockResolvedValue({ json: makeJobJson(), state: 'completed', logs: [] });
     mockPort.retryJob.mockResolvedValue(undefined);
 
-    await resolver.retryJob('sap-sync', 'j1');
-    expect(mockPort.retryJob).toHaveBeenCalledWith('sap-sync', 'j1');
+    await resolver.retryJob('orders-sync', 'j1');
+    expect(mockPort.retryJob).toHaveBeenCalledWith('orders-sync', 'j1');
   });
 
   it('retryJob throws for an active (non-retryable) job', async () => {
     mockPort.findJob.mockResolvedValue({ json: makeJobJson(), state: 'active', logs: [] });
 
-    await expect(resolver.retryJob('sap-sync', 'j1')).rejects.toThrow();
+    await expect(resolver.retryJob('orders-sync', 'j1')).rejects.toThrow();
     expect(mockPort.retryJob).not.toHaveBeenCalled();
   });
 
   it('retryJob throws when job is not found', async () => {
     mockPort.findJob.mockResolvedValue(null);
-    await expect(resolver.retryJob('sap-sync', 'missing')).rejects.toThrow();
+    await expect(resolver.retryJob('orders-sync', 'missing')).rejects.toThrow();
   });
 });
 
@@ -158,7 +158,7 @@ describe('QueueManagerDestroyResolver — obliterate guard', () => {
 
   it('obliterateQueue succeeds when queue is paused', async () => {
     mockPort.findQueue.mockResolvedValue({
-      name: 'sap-sync',
+      name: 'orders-sync',
       counts: {
         latest: 0,
         active: 0,
@@ -174,13 +174,13 @@ describe('QueueManagerDestroyResolver — obliterate guard', () => {
     });
     mockPort.obliterateQueue.mockResolvedValue(undefined);
 
-    await resolver.obliterateQueue('sap-sync');
-    expect(mockPort.obliterateQueue).toHaveBeenCalledWith('sap-sync');
+    await resolver.obliterateQueue('orders-sync');
+    expect(mockPort.obliterateQueue).toHaveBeenCalledWith('orders-sync');
   });
 
   it('obliterateQueue throws when queue is not paused', async () => {
     mockPort.findQueue.mockResolvedValue({
-      name: 'sap-sync',
+      name: 'orders-sync',
       counts: {
         latest: 0,
         active: 2,
@@ -195,19 +195,19 @@ describe('QueueManagerDestroyResolver — obliterate guard', () => {
       isPaused: false,
     });
 
-    await expect(resolver.obliterateQueue('sap-sync')).rejects.toThrow(/paused/i);
+    await expect(resolver.obliterateQueue('orders-sync')).rejects.toThrow(/paused/i);
     expect(mockPort.obliterateQueue).not.toHaveBeenCalled();
   });
 
   it('obliterateQueue throws when queue is not found', async () => {
     mockPort.findQueue.mockResolvedValue(null);
-    await expect(resolver.obliterateQueue('sap-sync')).rejects.toThrow();
+    await expect(resolver.obliterateQueue('orders-sync')).rejects.toThrow();
   });
 
   it('emptyQueue delegates to port.emptyQueue', async () => {
     mockPort.emptyQueue.mockResolvedValue(undefined);
-    await resolver.emptyQueue('sap-sync');
-    expect(mockPort.emptyQueue).toHaveBeenCalledWith('sap-sync');
+    await resolver.emptyQueue('orders-sync');
+    expect(mockPort.emptyQueue).toHaveBeenCalledWith('orders-sync');
   });
 });
 
@@ -221,9 +221,9 @@ describe('QueueManagerAuthorResolver', () => {
 
   it('addJob delegates to port.addJob', async () => {
     mockPort.addJob.mockResolvedValue(makeJobJson({ id: 'new-1' }));
-    await resolver.addJob('sap-sync', 'test', { key: 'value' }, { attempts: 3 });
+    await resolver.addJob('orders-sync', 'test', { key: 'value' }, { attempts: 3 });
     expect(mockPort.addJob).toHaveBeenCalledWith(
-      'sap-sync',
+      'orders-sync',
       'test',
       { key: 'value' },
       { attempts: 3 },
@@ -232,7 +232,7 @@ describe('QueueManagerAuthorResolver', () => {
 
   it('updateJobData delegates to port.updateJobData', async () => {
     mockPort.updateJobData.mockResolvedValue(undefined);
-    await resolver.updateJobData('sap-sync', 'j1', { newData: true });
-    expect(mockPort.updateJobData).toHaveBeenCalledWith('sap-sync', 'j1', { newData: true });
+    await resolver.updateJobData('orders-sync', 'j1', { newData: true });
+    expect(mockPort.updateJobData).toHaveBeenCalledWith('orders-sync', 'j1', { newData: true });
   });
 });
