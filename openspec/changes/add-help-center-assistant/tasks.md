@@ -97,10 +97,9 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 - [x] 2.11 Packager and installers: the `tools` composition point and the chat mount are stripped
       from the scaffold and restored by the `tools` / Identity installers; `pnpm cli:test` and
       `pnpm test:packager` green; the scaffold without `tools` has no assistant operation.
-- [ ] 2.12 From `frontend/`, install `ng g @spartan-ng/cli:ui --name=message`, `message-scroller` and
-      `bubble` (CLI 1.5.0). For `trace`, measure the first Spartan CLI/brain version that ships it and
-      ask the owner for the bump; if refused, render the steps as message-footer lines (D7, open
-      question).
+- [ ] 2.12 From `frontend/`, install `ng g @spartan-ng/cli:ui --name=message`, `message-scroller`,
+      `bubble` and `trace` (CLI 1.9.0 ships all four; measured). The steps render with `hlm-trace`
+      (D7).
 - [ ] 2.13 Failing tests (`pnpm --filter aurora-front test --include='**/tools/assistant*/**'`), then
       implementation, of `ToolsAssistantService` and the chat (D7): launcher only with permission and
       switch on; empty state with example questions that ask; steps while pending; jump-to-latest
