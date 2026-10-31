@@ -4,10 +4,12 @@ import { CurrentAccountService } from '@aurora/modules/authentication';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideArrowRight,
   lucideBot,
   lucideCheck,
   lucideCircle,
   lucideMinus,
+  lucideRoute,
   lucideSendHorizontal,
   lucideThumbsDown,
   lucideThumbsUp,
@@ -63,10 +65,12 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
   providers: [
     provideTranslocoScope('tools'),
     provideIcons({
+      lucideArrowRight,
       lucideBot,
       lucideCheck,
       lucideCircle,
       lucideMinus,
+      lucideRoute,
       lucideSendHorizontal,
       lucideThumbsDown,
       lucideThumbsUp,
@@ -205,7 +209,8 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                           </button>
                                         }
                                         @if (message.actions.length > 0) {
-                                          <!-- The hint says what the button does: it never navigates on its own. -->
+                                          <!-- The hint says what the controls do: nothing navigates on its own.
+                                               The icon tells an action apart from a citation. -->
                                           <div
                                             data-testid="assistant-actions"
                                             class="flex basis-full flex-col gap-2"
@@ -213,22 +218,46 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                             <span class="text-muted-foreground text-xs">
                                               {{ t('tools.assistant.ActionHint') }}
                                             </span>
-                                            <div class="flex flex-wrap gap-2">
+                                            <div class="flex flex-wrap gap-x-4 gap-y-1">
                                               @for (
                                                 action of message.actions;
                                                 track action.actionId
                                               ) {
-                                                <button
-                                                  data-testid="assistant-action"
-                                                  type="button"
-                                                  [disabled]="assistant.steps().length > 0"
-                                                  hlmBtn
-                                                  size="sm"
-                                                  variant="outline"
-                                                  (click)="runAction(message, action)"
-                                                >
-                                                  {{ action.label }}
-                                                </button>
+                                                <!-- The main control never starts a tour; the guide is the user's choice. -->
+                                                <div class="flex flex-wrap items-center gap-1">
+                                                  <button
+                                                    data-testid="assistant-action"
+                                                    type="button"
+                                                    [disabled]="assistant.steps().length > 0"
+                                                    hlmBtn
+                                                    size="xs"
+                                                    variant="link"
+                                                    (click)="runAction(message, action, false)"
+                                                  >
+                                                    <ng-icon
+                                                      name="lucideArrowRight"
+                                                      aria-hidden="true"
+                                                    />
+                                                    {{ action.label }}
+                                                  </button>
+                                                  @if (action.tourId) {
+                                                    <button
+                                                      data-testid="assistant-action-guide"
+                                                      type="button"
+                                                      [disabled]="assistant.steps().length > 0"
+                                                      hlmBtn
+                                                      size="xs"
+                                                      variant="link"
+                                                      (click)="runAction(message, action, true)"
+                                                    >
+                                                      <ng-icon
+                                                        name="lucideRoute"
+                                                        aria-hidden="true"
+                                                      />
+                                                      {{ t('tools.assistant.ActionWithGuide') }}
+                                                    </button>
+                                                  }
+                                                </div>
                                               }
                                             </div>
                                           </div>
@@ -424,8 +453,12 @@ export class ToolsAssistantChat {
     this.assistant.ask(question);
   }
 
-  protected runAction(message: ToolsAssistantMessage, action: ToolsGuidedAction): void {
-    if (message.turnId) void this.assistant.runAction(message.turnId, action);
+  protected runAction(
+    message: ToolsAssistantMessage,
+    action: ToolsGuidedAction,
+    withTour: boolean,
+  ): void {
+    if (message.turnId) void this.assistant.runAction(message.turnId, action, withTour);
   }
 
   protected rateNotUseful(
