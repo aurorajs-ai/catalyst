@@ -214,6 +214,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                               <button
                                                 data-testid="assistant-citation"
                                                 type="button"
+                                                class="px-0"
                                                 hlmBtn
                                                 size="xs"
                                                 variant="link"
@@ -249,6 +250,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                                   <button
                                                     data-testid="assistant-action"
                                                     type="button"
+                                                    class="px-0"
                                                     [disabled]="assistant.steps().length > 0"
                                                     hlmBtn
                                                     size="xs"
@@ -265,6 +267,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                                     <button
                                                       data-testid="assistant-action-guide"
                                                       type="button"
+                                                      class="px-0"
                                                       [disabled]="assistant.steps().length > 0"
                                                       hlmBtn
                                                       size="xs"
@@ -318,6 +321,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                             <button
                                               data-testid="assistant-useful"
                                               type="button"
+                                              class="-ms-1.5"
                                               [attr.aria-label]="t('tools.assistant.Useful')"
                                               [disabled]="message.isRating"
                                               hlmBtn
