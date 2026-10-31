@@ -54,6 +54,18 @@ describe('ToolsRateAssistantAnswerAssistantConversationHandler', () => {
     expect(updateOwnService.main).not.toHaveBeenCalled();
   });
 
+  it('refuses a reason outside the enum and writes nothing', async () => {
+    await expect(
+      handler.main(
+        { id: TURN_ID, feedback: NOT_USEFUL, feedbackReason: 'BOGUS' as never },
+        ACCOUNT_ID,
+        handlerMeta,
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(updateOwnService.main).not.toHaveBeenCalled();
+  });
+
   it('clears a previous reason when the answer is rated useful', async () => {
     await handler.main(
       { id: TURN_ID, feedback: USEFUL, feedbackReason: MISSING_INFO },
