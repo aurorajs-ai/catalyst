@@ -353,19 +353,34 @@ describe('ToolsAssistantChat', () => {
       expect($$('assistant-citation')[0].querySelector('ng-icon')).toBeNull();
     });
 
-    it('explains the actions once per answer, whatever the number of controls', async () => {
+    it('titles each action with its label and gives its controls a fixed text', async () => {
       const guided = { ...ACTION, tourId: 'iam.account.list' };
-      const other = { ...guided, actionId: 'iam.account.create', kind: 'create' as const };
+      const other = {
+        ...guided,
+        actionId: 'iam.account.create',
+        label: 'Create an account',
+        kind: 'create' as const,
+      };
       const { fixture, service } = await open({ actions: [guided, other] });
       service.ask('q');
       await settle(fixture);
 
-      const text = $('assistant-actions')?.textContent ?? '';
-      expect(text.split('tools.assistant.ActionHint')).toHaveLength(2);
+      const groups = $$('assistant-action-group');
+      expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual([
+        'Open accounts',
+        'Create an account',
+      ]);
+      expect(groups.map((group) => group.textContent)).toEqual([
+        expect.stringContaining('Open accounts'),
+        expect.stringContaining('Create an account'),
+      ]);
+      for (const control of $$('assistant-action')) {
+        expect(control.textContent?.trim()).toBe('tools.assistant.ActionGo');
+      }
       expect($$('assistant-action-guide')).toHaveLength(2);
     });
 
-    it('shows no action hint when the answer offers no action', async () => {
+    it('shows no action block when the answer offers no action', async () => {
       const { fixture, service } = await open({ actions: [] });
       service.ask('q');
       await settle(fixture);
