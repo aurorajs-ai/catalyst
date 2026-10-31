@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-30T18:23:00Z'
-updated_date: '2026-10-30T19:47:00Z'
+updated_date: '2026-10-31T00:15:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -53,12 +53,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El instalador front de cada BC que publica widgets (identity: iam y o-auth; queue-manager; reporting) añade su `<bc>WidgetProviders` a `aurora-widget.providers.ts`, con o sin el dashboard instalado
-- [ ] #2 El registro es idempotente: instalar el mismo BC dos veces no duplica la entrada en `auroraWidgetProviders`
-- [ ] #3 `catalyst add dashboard` instala la mitad front (página host) y la mitad back (BC dashboard con el diseño por usuario), y conecta su ruta y su navegación
-- [ ] #4 El instalador del dashboard no registra widgets ni consulta qué BC están instalados
-- [ ] #5 Medido en una aplicación nueva: instalar queue-manager antes y después del dashboard muestra en los dos casos sus widgets en el catálogo
-- [ ] #6 El comentario de `installers/front/reporting.ts` que dice que no registra widgets queda actualizado al comportamiento nuevo
+- [x] #1 El instalador front de cada BC que publica widgets (identity: iam y o-auth; queue-manager; reporting) añade su `<bc>WidgetProviders` a `aurora-widget.providers.ts`, con o sin el dashboard instalado
+- [x] #2 El registro es idempotente: instalar el mismo BC dos veces no duplica la entrada en `auroraWidgetProviders`
+- [x] #3 `catalyst add dashboard` instala la mitad front (página host) y la mitad back (BC dashboard con el diseño por usuario), y conecta su ruta y su navegación
+- [x] #4 El instalador del dashboard no registra widgets ni consulta qué BC están instalados
+- [x] #5 Medido en una aplicación nueva: instalar queue-manager antes y después del dashboard muestra en los dos casos sus widgets en el catálogo
+- [x] #6 El comentario de `installers/front/reporting.ts` que dice que no registra widgets queda actualizado al comportamiento nuevo
 <!-- AC:END -->
 
 ## Definition of Done
@@ -68,3 +68,16 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-344, cambio OpenSpec install-dashboard-package-and-register-bc-widgets):
+- #1: CodeWriter.registerWidgetProviders (code-writer.ts), llamado fuera de safeRun desde installers/front/identity.ts (iam, o-auth), queue-manager.ts y reporting.ts. Tests: code-writer-widget-providers.test.ts y front-installers-{identity,queue-manager,reporting}.test.ts.
+- #2: tests de segunda ejecución byte-idéntica en los tres instaladores y en el patcher.
+- #3: installers/dashboard.ts (DashboardModule, Drizzle, field schemas, relaciones cross-BC con iam) e installers/front/dashboard.ts (ruta, navegación, iconos); entrada dashboard en PACKAGES. Tests back-installers-dashboard y front-installers-dashboard.
+- #4: installers/front/dashboard.ts no llama al registro ni consulta paquetes; test 'leaves the widget aggregator byte-identical'.
+- #5: medido en dos aplicaciones nuevas (A: queue-manager antes del dashboard; B: después). En ambas el catálogo 'Añadir widget' lista 'Carga de las colas' y 'Ocupación por hora'. Back build, carga del grafo de módulos y front build con exit 0.
+- #6: comentario de installers/front/reporting.ts reescrito.
+Verificación: CLI 5128 passing; test:packager 448/448; espejo idempotente; conformidad de spec sin defectos; security-review sin hallazgos; judgment-day APPROVED (2 jueces + re-juicio); code-review high: 4 hallazgos corregidos.
+<!-- SECTION:NOTES:END -->
