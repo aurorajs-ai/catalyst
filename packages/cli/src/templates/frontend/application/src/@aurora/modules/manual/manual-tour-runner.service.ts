@@ -5,6 +5,7 @@ import {
   Injector,
   Service,
   signal,
+  type AfterRenderRef,
   type Signal,
 } from '@angular/core';
 import { CurrentAccountService } from '@aurora/modules/authentication';
@@ -34,6 +35,7 @@ export class TourRunnerService {
   private readonly transloco = inject(TranslocoService);
   private pendingScreen: MutationObserver | null = null;
   private pendingScope: Subscription | null = null;
+  private pendingRender: AfterRenderRef | null = null;
   private readonly _isTourRunning = signal(false);
   private activeDriver: Pick<Driver, 'destroy'> | null = null;
 
@@ -79,23 +81,28 @@ export class TourRunnerService {
     this.pendingScope = this.transloco
       .selectTranslation('manual')
       .pipe(take(1))
-      .subscribe(() =>
-        afterNextRender(
+      .subscribe(() => {
+        // Kept so `stopWaiting` can cancel a render callback that has not run yet.
+        this.pendingRender = afterNextRender(
           () => {
+            this.pendingRender = null;
             if (hasAnyTarget(tour)) {
               start();
               return;
             }
-            this.pendingScreen = new MutationObserver(() => {
+            const observer = new MutationObserver(() => {
               if (!hasAnyTarget(tour)) return;
-              this.stopWaiting();
+              observer.disconnect();
+              if (this.pendingScreen === observer) this.pendingScreen = null;
               start();
             });
-            this.pendingScreen.observe(document.body, { childList: true, subtree: true });
+            this.pendingScreen?.disconnect();
+            this.pendingScreen = observer;
+            observer.observe(document.body, { childList: true, subtree: true });
           },
           { injector: this.injector },
-        ),
-      );
+        );
+      });
   }
 
   /** Starts the tour on the user's first visit; `false` when it did not start. */
@@ -122,6 +129,8 @@ export class TourRunnerService {
   private stopWaiting(): void {
     this.pendingScope?.unsubscribe();
     this.pendingScope = null;
+    this.pendingRender?.destroy();
+    this.pendingRender = null;
     this.pendingScreen?.disconnect();
     this.pendingScreen = null;
   }

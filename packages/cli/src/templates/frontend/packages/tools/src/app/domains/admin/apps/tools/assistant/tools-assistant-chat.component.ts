@@ -365,6 +365,11 @@ export class ToolsAssistantChat {
   protected readonly focusOnOpen = signal(false);
 
   constructor() {
+    // The launcher's focus request lasts for that opening only: once the chat is collapsed or
+    // hidden (a tour), a re-creation of the open popover must not take the focus.
+    effect(() => {
+      if (!this.assistant.isVisible() || !this.assistant.isOpen()) this.focusOnOpen.set(false);
+    });
     // The status query is forbidden without the permission, so it waits for the account's
     // permissions and re-reads when the account (or its permissions) change.
     effect(() => {

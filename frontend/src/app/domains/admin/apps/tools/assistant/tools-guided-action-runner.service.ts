@@ -1,8 +1,15 @@
 import { inject, Service } from '@angular/core';
-import { Router } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationSkipped,
+  Router,
+} from '@angular/router';
 import { ManualService, TourRunnerService } from '@aurora/modules/manual';
 import type { ToolsAssistantAction } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
+import { filter } from 'rxjs';
 import { reportAssistantActionAssistantConversationMutation } from '../assistant-conversation/data-access';
 
 /** An action the backend already validated against the screen declarations (D8). */
@@ -28,7 +35,9 @@ export class ToolsGuidedActionRunner {
 
   /** Resolves once the screen is open (and the form, for `create`); the tour runs on its own. */
   async run(action: ToolsGuidedAction, turnId: string): Promise<void> {
-    if (!(await this.router.navigate([action.route]))) return;
+    // `navigate` resolves `false` both for a refused navigation and for a same-URL one (ignored by
+    // default), so being already on the screen is as good as having arrived.
+    if (!(await this.router.navigate([action.route])) && !this.isOnRoute(action.route)) return;
 
     if (action.kind === 'create') await this.openCreation();
 
@@ -43,7 +52,42 @@ export class ToolsGuidedActionRunner {
    */
   private async openCreation(): Promise<void> {
     const control = await waitForElement(CREATE_CONTROL_SELECTOR);
-    control?.click();
+    if (!control) return;
+    control.click();
+    // A link starts its navigation synchronously: the tour must wait for it, because the help
+    // panel re-registers the tour of the screen it lands on. A dialog button starts none.
+    if (this.router.getCurrentNavigation()) await this.navigationEnded();
+  }
+
+  private isOnRoute(route: string): boolean {
+    return this.router.isActive(this.router.createUrlTree([route]), {
+      paths: 'exact',
+      queryParams: 'ignored',
+      fragment: 'ignored',
+      matrixParams: 'ignored',
+    });
+  }
+
+  private navigationEnded(): Promise<void> {
+    return new Promise((resolve) => {
+      const finish = () => {
+        subscription.unsubscribe();
+        clearTimeout(timer);
+        resolve();
+      };
+      const subscription = this.router.events
+        .pipe(
+          filter(
+            (event) =>
+              event instanceof NavigationEnd ||
+              event instanceof NavigationCancel ||
+              event instanceof NavigationError ||
+              event instanceof NavigationSkipped,
+          ),
+        )
+        .subscribe(finish);
+      const timer = setTimeout(finish, CREATE_CONTROL_TIMEOUT_MS);
+    });
   }
 
   private startTour(action: ToolsGuidedAction, turnId: string): void {
