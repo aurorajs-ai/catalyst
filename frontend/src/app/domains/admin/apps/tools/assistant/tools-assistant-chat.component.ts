@@ -201,74 +201,93 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                             {{ citation.title }}
                                           </button>
                                         }
-                                        @for (action of message.actions; track action.actionId) {
-                                          <button
-                                            data-testid="assistant-action"
-                                            type="button"
-                                            [disabled]="assistant.steps().length > 0"
-                                            hlmBtn
-                                            size="sm"
-                                            variant="outline"
-                                            (click)="runAction(message, action)"
+                                        @if (message.actions.length > 0) {
+                                          <!-- The hint says what the button does: it never navigates on its own. -->
+                                          <div
+                                            data-testid="assistant-actions"
+                                            class="flex basis-full flex-col gap-2"
                                           >
-                                            {{ action.label }}
-                                          </button>
-                                        }
-                                        @if (message.rating; as rating) {
-                                          <span
-                                            data-testid="assistant-rated"
-                                            class="text-muted-foreground text-xs"
-                                          >
-                                            {{ t('tools.assistant.Rated.' + ratedKey(rating)) }}
-                                          </span>
-                                        } @else if (reasonFor() === message.turnId) {
-                                          <!-- Full row: the prompt above, the reasons on their own line. -->
-                                          <div class="flex basis-full flex-col gap-2">
                                             <span class="text-muted-foreground text-xs">
-                                              {{ t('tools.assistant.ReasonPrompt') }}
+                                              {{ t('tools.assistant.ActionHint') }}
                                             </span>
                                             <div class="flex flex-wrap gap-2">
-                                              @for (reason of reasons; track reason) {
+                                              @for (
+                                                action of message.actions;
+                                                track action.actionId
+                                              ) {
                                                 <button
-                                                  data-testid="assistant-reason"
+                                                  data-testid="assistant-action"
                                                   type="button"
-                                                  [attr.data-reason]="reason"
+                                                  [disabled]="assistant.steps().length > 0"
                                                   hlmBtn
-                                                  size="xs"
+                                                  size="sm"
                                                   variant="outline"
-                                                  (click)="rateNotUseful(message.turnId, reason)"
+                                                  (click)="runAction(message, action)"
                                                 >
-                                                  {{ t('tools.assistant.Reason.' + reason) }}
+                                                  {{ action.label }}
                                                 </button>
                                               }
                                             </div>
                                           </div>
-                                        } @else {
-                                          <button
-                                            data-testid="assistant-useful"
-                                            type="button"
-                                            [attr.aria-label]="t('tools.assistant.Useful')"
-                                            [disabled]="message.isRating"
-                                            hlmBtn
-                                            size="icon-xs"
-                                            variant="ghost"
-                                            (click)="assistant.rateUseful(message.turnId)"
-                                          >
-                                            <ng-icon name="lucideThumbsUp" />
-                                          </button>
-                                          <button
-                                            data-testid="assistant-not-useful"
-                                            type="button"
-                                            [attr.aria-label]="t('tools.assistant.NotUseful')"
-                                            [disabled]="message.isRating"
-                                            hlmBtn
-                                            size="icon-xs"
-                                            variant="ghost"
-                                            (click)="reasonFor.set(message.turnId)"
-                                          >
-                                            <ng-icon name="lucideThumbsDown" />
-                                          </button>
                                         }
+                                        <!-- The rating takes its own line, below the citations and the actions. -->
+                                        <div class="flex basis-full flex-wrap items-center gap-1">
+                                          @if (message.rating; as rating) {
+                                            <span
+                                              data-testid="assistant-rated"
+                                              class="text-muted-foreground text-xs"
+                                            >
+                                              {{ t('tools.assistant.Rated.' + ratedKey(rating)) }}
+                                            </span>
+                                          } @else if (reasonFor() === message.turnId) {
+                                            <!-- Full row: the prompt above, the reasons on their own line. -->
+                                            <div class="flex basis-full flex-col gap-2">
+                                              <span class="text-muted-foreground text-xs">
+                                                {{ t('tools.assistant.ReasonPrompt') }}
+                                              </span>
+                                              <div class="flex flex-wrap gap-2">
+                                                @for (reason of reasons; track reason) {
+                                                  <button
+                                                    data-testid="assistant-reason"
+                                                    type="button"
+                                                    [attr.data-reason]="reason"
+                                                    hlmBtn
+                                                    size="xs"
+                                                    variant="outline"
+                                                    (click)="rateNotUseful(message.turnId, reason)"
+                                                  >
+                                                    {{ t('tools.assistant.Reason.' + reason) }}
+                                                  </button>
+                                                }
+                                              </div>
+                                            </div>
+                                          } @else {
+                                            <button
+                                              data-testid="assistant-useful"
+                                              type="button"
+                                              [attr.aria-label]="t('tools.assistant.Useful')"
+                                              [disabled]="message.isRating"
+                                              hlmBtn
+                                              size="icon-xs"
+                                              variant="ghost"
+                                              (click)="assistant.rateUseful(message.turnId)"
+                                            >
+                                              <ng-icon name="lucideThumbsUp" />
+                                            </button>
+                                            <button
+                                              data-testid="assistant-not-useful"
+                                              type="button"
+                                              [attr.aria-label]="t('tools.assistant.NotUseful')"
+                                              [disabled]="message.isRating"
+                                              hlmBtn
+                                              size="icon-xs"
+                                              variant="ghost"
+                                              (click)="reasonFor.set(message.turnId)"
+                                            >
+                                              <ng-icon name="lucideThumbsDown" />
+                                            </button>
+                                          }
+                                        </div>
                                       </hlm-message-footer>
                                     }
                                   </hlm-message-content>
