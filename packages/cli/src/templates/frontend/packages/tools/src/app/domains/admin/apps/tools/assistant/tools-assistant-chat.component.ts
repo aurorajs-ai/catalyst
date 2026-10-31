@@ -5,6 +5,7 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAppWindow,
+  lucideBookOpen,
   lucideBot,
   lucideCheck,
   lucideCircle,
@@ -66,6 +67,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
     provideTranslocoScope('tools'),
     provideIcons({
       lucideAppWindow,
+      lucideBookOpen,
       lucideBot,
       lucideCheck,
       lucideCircle,
@@ -193,20 +195,34 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                     </hlm-bubble>
                                     @if (message.turnId) {
                                       <hlm-message-footer class="flex-wrap">
-                                        @for (
-                                          citation of message.citations;
-                                          track citation.sectionId
-                                        ) {
-                                          <button
-                                            data-testid="assistant-citation"
-                                            type="button"
-                                            hlmBtn
-                                            size="xs"
-                                            variant="link"
-                                            (click)="assistant.openCitation(citation)"
+                                        @if (message.citations.length > 0) {
+                                          <!-- Labelled as the manual, so a citation is not mistaken for the action
+                                               that may share its title. -->
+                                          <div
+                                            data-testid="assistant-citations"
+                                            class="text-muted-foreground flex basis-full flex-wrap items-center gap-x-1 text-xs"
                                           >
-                                            {{ citation.title }}
-                                          </button>
+                                            <ng-icon
+                                              name="lucideBookOpen"
+                                              aria-hidden="true"
+                                            />
+                                            <span>{{ t('tools.assistant.CitationsLabel') }}</span>
+                                            @for (
+                                              citation of message.citations;
+                                              track citation.sectionId
+                                            ) {
+                                              <button
+                                                data-testid="assistant-citation"
+                                                type="button"
+                                                hlmBtn
+                                                size="xs"
+                                                variant="link"
+                                                (click)="assistant.openCitation(citation)"
+                                              >
+                                                {{ citation.title }}
+                                              </button>
+                                            }
+                                          </div>
                                         }
                                         @if (message.actions.length > 0) {
                                           <!-- Each action: its label as a title, then fixed-width controls. Nothing navigates on its
