@@ -1,6 +1,7 @@
 import { ToolsGetAssistantUsagePoliciesService } from '@app/tools/assistant-usage-policy/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { Injectable } from '@nestjs/common';
+import { ToolsDrizzleAssistantUsageRepository } from '../../infrastructure/drizzle/tools-drizzle-assistant-usage.repository.js';
 import { ToolsFindAssistantUsageService } from '../find/tools-find-assistant-usage.service.js';
 import { ToolsSumAssistantUsageService } from '../sum/tools-sum-assistant-usage.service.js';
 
@@ -13,6 +14,9 @@ export const ASSISTANT_QUOTA_VERDICT = {
 
 export type AssistantQuotaVerdict =
   (typeof ASSISTANT_QUOTA_VERDICT)[keyof typeof ASSISTANT_QUOTA_VERDICT];
+
+// Calendar month in UTC (`YYYY-MM`): a new month starts a new ledger row, so nothing is reset.
+const currentPeriod = (): string => new Date().toISOString().slice(0, 7);
 
 const KEY_IS_ENABLED = 'tools.assistant.isEnabled';
 const KEY_MONTHLY_TOKEN_CAP = 'tools.assistant.monthlyTokenCap';
@@ -29,6 +33,7 @@ export class ToolsAssistantQuotaService {
     private readonly sumService: ToolsSumAssistantUsageService,
     private readonly findService: ToolsFindAssistantUsageService,
     private readonly policiesService: ToolsGetAssistantUsagePoliciesService,
+    private readonly repository: ToolsDrizzleAssistantUsageRepository,
   ) {}
 
   /**
@@ -46,7 +51,7 @@ export class ToolsAssistantQuotaService {
       return ASSISTANT_QUOTA_VERDICT.DISABLED;
     }
 
-    const period = new Date().toISOString().slice(0, 7);
+    const period = currentPeriod();
 
     const cap = await this.keyValueConfig.getKeyValue(KEY_MONTHLY_TOKEN_CAP);
     if (cap !== null && cap !== undefined && (await this.monthTotal(period)) >= Number(cap)) {
@@ -59,6 +64,19 @@ export class ToolsAssistantQuotaService {
     }
 
     return ASSISTANT_QUOTA_VERDICT.ALLOWED;
+  }
+
+  /**
+   * Adds the tokens of one call to the account's row of the current month, in one atomic statement.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — every call that reached the provider is recorded, whether
+   *   it answered or declined.
+   */
+  async record(
+    accountId: string,
+    usage: { inputTokens: number; outputTokens: number },
+  ): Promise<void> {
+    await this.repository.increment({ accountId, period: currentPeriod(), ...usage });
   }
 
   private async monthTotal(period: string): Promise<number> {

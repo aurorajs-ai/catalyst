@@ -3,6 +3,7 @@
  * @source cliter/tools
  */
 import type { Routes } from '@angular/router';
+import { assistantConversationListResolver } from './assistant-conversation/data-access';
 import { assistantUsagePolicyListResolver } from './assistant-usage-policy/data-access';
 import { assistantUsageListResolver } from './assistant-usage/data-access';
 import {
@@ -226,5 +227,11 @@ export const toolsRoutes: Routes = [
     path: 'assistant-usage',
     loadComponent: () => import('./assistant-usage/features/assistant-usage-list.component'),
     resolve: { pagination: assistantUsageListResolver },
+  },
+  {
+    path: 'assistant-conversation',
+    loadComponent: () =>
+      import('./assistant-conversation/features/assistant-conversation-list.component'),
+    resolve: { pagination: assistantConversationListResolver },
   },
 ];

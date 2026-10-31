@@ -152,13 +152,14 @@ read-modify-write (HR-PERSISTENCE-001).
 - **Model port.** `ToolsAssistantModel` (token `TOOLS_ASSISTANT_MODEL`) in
   `@app/tools/assistant-usage/domain/`: `ask({ question, lang, sections, actions })` →
   `{ answer, coverage, citedSectionIds, chosenActions: { actionId }[], usage: { inputTokens,
-  outputTokens } }`. `coverage` is `answered | partial | not_found`, declared by the model and
+  outputTokens } }`. `coverage` is `ANSWERED | PARTIAL | NOT_FOUND`, declared by the model and
   validated as an enum by the adapter's parse: an unknown value makes the call a provider error, with
   its usage still recorded. One provider submodule per provider at `@app/tools/<provider>/` (own barrel,
   never re-exported by the `tools` barrels), bound in a new composition point
   `@config/tools-assistant/tools-assistant.providers.ts` spread into the `tools` module. The adapter
-  reads `tools.assistant.providerKey` through its own BC's key-value service, so the key never
-  crosses the handler or a response.
+  reads `tools.assistant.providerKey` and `tools.assistant.model` through its own BC's key-value
+  service on each call, so the key never crosses the handler or a response; an unset or blank value
+  of either is a provider error with no usage, and the code invents no default.
 - **Quota.** Same BC, no port needed: `ToolsAssistantQuotaService` is injected directly.
 - **`tools` → `iam`.** The only coupling is declarative: the E4 foreign key and the generated
   relation and role select of the policy. No `tools` code calls `iam`; if one ever does, it goes
@@ -170,13 +171,16 @@ read-modify-write (HR-PERSISTENCE-001).
 both transports, HR-FLOWS-001), input `{ lang, conversationId, question, sectionIds }`, no free-text
 context field (`conversationId` is a uuid the chat creates per conversation, only to group turns):
 
-1. `quota.check` → refuse with a translated `tools.error.assistant*` message unless `ALLOWED`;
-2. `ManualSectionReader.read(…)` with the principal's permissions; cap the count;
-3. `model.ask(…)`, then `quota.record(usage)` — also when the answer declines the question; a
+1. read `tools.assistant.maxQuestionLength` and refuse a longer question with
+   `tools.error.assistantQuestionTooLong` (400), before the quota and the provider, so nothing is
+   recorded or stored; a `null` value means no limit;
+2. `quota.check` → refuse with a translated `tools.error.assistant*` message unless `ALLOWED`;
+3. `ManualSectionReader.read(…)` with the principal's permissions; cap the count;
+4. `model.ask(…)`, then `quota.record(usage)` — also when the answer declines the question; a
    provider error without usage records nothing and returns a translated error;
-4. validate `citedSectionIds` against the sent ids and `chosenActions` against the sent
+5. validate `citedSectionIds` against the sent ids and `chosenActions` against the sent
    declarations (D8);
-5. store the turn (D14): question, answer, coverage, sent and cited section ids, tokens, offered
+6. store the turn (D14): question, answer, coverage, sent and cited section ids, tokens, offered
    action ids; return `{ turnId, answer, coverage, citations: { sectionId, chapterId, title }[],
    actions: { actionId, label, route, kind, tourId }[] }`.
 
@@ -198,7 +202,7 @@ TDD on every hand-written piece, red before green:
   ask: 401, 403 without `tools.assistant.ask`, forbidden sections and actions dropped, refusal
   without a provider call when disabled or over quota, usage recorded, key absent from every
   response). The model port is replaced by a fake.
-- Adapter contract suite: on-demand script with about 50 real questions (expected cited sections,
+- Adapter contract suite: on-demand script with the questions the compiled manual supports (about 30 today; expected cited sections,
   expected action ids, usage present), extended per D13. It needs a key and spends money, so it is
   not in CI.
 - Retention: unit test of the purge (cut-off from the key, `null` key deletes nothing, lock not
@@ -235,8 +239,8 @@ binding. Data comes from the service calling our GraphQL (`toolsAskAssistant`,
 | launcher | `hlmBtn` icon button, fixed bottom-right | installed |
 
 Citations render as links and actions as `hlmBtn` buttons in `hlmMessageFooter`, followed by two
-feedback buttons (useful / not useful); «not useful» asks for one reason (`missingInfo`,
-`incorrect`, `unclear`) and the service sends it with the turn id (D14). The steps are
+feedback buttons (useful / not useful); «not useful» asks for one reason (`MISSING_INFO`,
+`INCORRECT`, `UNCLEAR`) and the service sends it with the turn id (D14). The steps are
 client-side phases of one request («reading the manual» while the request is pending, «preparing
 the action» while the runner navigates, «starting the tour»), not server events.
 
@@ -309,8 +313,10 @@ this change does not create it. Facts it starts from:
 Declared in `tools.seed.ts` (`#region tools.assistant`) and seeded at boot through
 `TOOLS_KEY_VALUE_SEEDER` with `conflictUpdateFields` without `value` (precedent `o-auth.seeder.ts`):
 `tools.assistant.isEnabled` (BOOLEAN, `null`), `tools.assistant.monthlyTokenCap` (NUMBER, `null`),
-`tools.assistant.providerKey` (SECRET, `null`) and `tools.assistant.conversationRetentionDays`
-(NUMBER, default `90`). A `null` switch is off. D6's `manual.assistant.*` names were never used in code.
+`tools.assistant.providerKey` (SECRET, `null`), `tools.assistant.conversationRetentionDays`
+(NUMBER, default `90`), `tools.assistant.maxQuestionLength` (NUMBER, default `2000`; `null` means
+no limit) and `tools.assistant.model` (STRING, default `claude-haiku-5-5`, the model id the first
+adapter sends). A `null` switch is off. D6's `manual.assistant.*` names were never used in code.
 
 ### D11. `tools` and `iam`: the standalone `Tools` package requires Identity — RESOLVED
 
@@ -368,8 +374,8 @@ could use `tools`. A standalone `Tools` install without Identity is no longer su
 
 | | Where | Backend reads it | Frontend reads it | Trade-off |
 | --- | --- | --- | --- | --- |
-| 1 | Typed constant beside the screen, like tours | Only through a `ts-morph` extraction at compile time | Directly, type-checked against the form | Co-located with the screen; the backend copy depends on parsing TypeScript; not in the manual sidecar |
-| 2 | `cliter/<bc>/manual/actions.yaml`, compiled with the manual into `manual.<lang>.json` | At boot, with the manual it already loads | From the validated answer | One source next to the chapters; the compile validates the route against the navigation tree and tour ids against the tour constants; travels in the existing sidecar; labels per language in the file |
+| 1 | Typed constant beside the screen | Only through a `ts-morph` extraction at compile time | Directly, type-checked against the form | Co-located with the screen; the backend copy depends on parsing TypeScript; not in the manual sidecar |
+| 2 | `cliter/<bc>/manual/actions.yaml`, compiled with the manual into `manual.<lang>.json` | At boot, with the manual it already loads | From the validated answer | One source next to the chapters; the compile validates the route against the navigation tree and tour ids against the compiled tour files (`tours/<chapter>.yaml`, id = chapter id); travels in the existing sidecar; labels per language in the file |
 | 3 | `front.guidedActions` in the module's `*.aurora.yaml` | Needs the generator to emit a backend copy | Generated constant | Changes the generation contract; hand-written screens cannot declare actions |
 
 - **Recommended: 2.** The manual compile already resolves routes and permissions and produces the
@@ -394,23 +400,23 @@ An answer fails in one of three layers, and each signal points at one:
 
 | Layer | What fails | Signal | Fix |
 | --- | --- | --- | --- |
-| Content | The manual does not say it | `not_found` on an in-scope question with the right chapter sent; feedback `missingInfo` | Write or extend the chapter, or the concepts chapter (D12 (a)) |
-| Retrieval | The right section was not sent | Retrieval check of the suite fails; `not_found` / `partial` with the expected section absent from the sent ids | Search engine, section splitting, candidate count |
-| Harness | The model had the section and still failed | Expected section sent but not cited; feedback `incorrect` or `unclear`; `not_found` on an in-scope question whose section was sent | System prompt, output format, model choice |
+| Content | The manual does not say it | `NOT_FOUND` on an in-scope question with the right chapter sent; feedback `MISSING_INFO` | Write or extend the chapter, or the concepts chapter (D12 (a)) |
+| Retrieval | The right section was not sent | Retrieval check of the suite fails; `NOT_FOUND` / `PARTIAL` with the expected section absent from the sent ids | Search engine, section splitting, candidate count |
+| Harness | The model had the section and still failed | Expected section sent but not cited; feedback `INCORRECT` or `UNCLEAR`; `NOT_FOUND` on an in-scope question whose section was sent | System prompt, output format, model choice |
 
 The opposite direction («too much») is measured too: a harness too strict refuses in-scope questions
-(false `not_found`); too many sections cost input tokens without accuracy; surplus instructions cost
+(false `NOT_FOUND`); too many sections cost input tokens without accuracy; surplus instructions cost
 tokens for nothing.
 
 **Live signals (phase A).** Each turn (D14) stores `coverage`, the sent and cited section ids, the
 tokens, the offered action ids, whether the user opened an action and whether its tour completed
-(reported by the runner), and the feedback (`useful | notUseful`, with
-`missingInfo | incorrect | unclear` when not useful).
+(reported by the runner), and the feedback (`USEFUL | NOT_USEFUL`, with
+`MISSING_INFO | INCORRECT | UNCLEAR` when not useful).
 
 **Contract suite (on demand, D6), extended with:**
 
-- out-of-scope questions, expected `not_found`;
-- in-scope questions, expected `answered` (a miss is a false refusal: harness too strict);
+- out-of-scope questions, expected `NOT_FOUND`;
+- in-scope questions, expected `ANSWERED` (a miss is a false refusal: harness too strict);
 - a retrieval check: the expected section is among the candidates sent, reported apart from the
   answer, so retrieval and generation fail separately;
 - a candidate-count comparison (for example 3 vs 10 sections): accuracy against input tokens;
@@ -460,8 +466,8 @@ installation that needs tenant-scoped review declares it in the YAML.
 
 - **Business rules — DEFERRED.** The active rules in `cliter/<bc>/business-rules/`, compiled like the
   manual, with the «Implementa» and «Tests» sections stripped, only `active` rules, filtered by the
-  BC's permission and cited by rule id. Triggered only by phase A data: the rate of `not_found` and
-  uncited answers, and `missingInfo` feedback.
+  BC's permission and cited by rule id. Triggered only by phase A data: the rate of `NOT_FOUND` and
+  uncited answers, and `MISSING_INFO` feedback.
 - **Source code — REJECTED.** No permission filtering, it exposes internals, the repository can be
   ahead of the deployed build, and its token cost.
 

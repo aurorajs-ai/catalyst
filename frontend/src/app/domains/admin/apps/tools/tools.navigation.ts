@@ -98,6 +98,13 @@ export const toolsNavigation: NavItem[] = [
             icon: 'lucideActivity',
             permission: 'tools.assistantUsage.access',
           },
+          {
+            title: 'AssistantConversations',
+            translation: 'navigation.AssistantConversations',
+            url: '/tools/assistant-conversation',
+            icon: 'lucideMessagesSquare',
+            permission: 'tools.assistantConversation.access',
+          },
         ],
       },
     ],

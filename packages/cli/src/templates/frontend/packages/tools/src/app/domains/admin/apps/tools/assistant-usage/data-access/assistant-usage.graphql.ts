@@ -96,25 +96,34 @@ export const getAssistantStatusAssistantUsageQuery: TypedDocumentNode<
   ToolsGetAssistantStatusAssistantUsageQuery,
   ToolsGetAssistantStatusAssistantUsageQueryVariables
 > = gql`
-  query ToolsGetAssistantStatusAssistantUsage(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    toolsGetAssistantStatusAssistantUsage(query: $query, constraint: $constraint) {
-      ...ToolsAssistantUsageFields
+  query ToolsGetAssistantStatusAssistantUsage {
+    toolsGetAssistantStatusAssistantUsage {
+      isAvailable
     }
   }
-  ${toolsAssistantUsageFields}
 `;
 // Mutation additionalApis
 export const askAssistantAssistantUsageMutation: TypedDocumentNode<
   ToolsAskAssistantAssistantUsageMutation,
   ToolsAskAssistantAssistantUsageMutationVariables
 > = gql`
-  mutation ToolsAskAssistantAssistantUsage(
-    $payload: ToolsUpdateAssistantUsageByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    toolsAskAssistantAssistantUsage(payload: $payload, constraint: $constraint)
+  mutation ToolsAskAssistantAssistantUsage($payload: ToolsAskAssistantInput!) {
+    toolsAskAssistantAssistantUsage(payload: $payload) {
+      turnId
+      answer
+      coverage
+      citations {
+        sectionId
+        chapterId
+        title
+      }
+      actions {
+        actionId
+        label
+        route
+        kind
+        tourId
+      }
+    }
   }
 `;

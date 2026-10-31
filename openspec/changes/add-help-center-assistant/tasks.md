@@ -44,55 +44,57 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 
 ## 2. Assistant, conversations and guided actions
 
-- [ ] 2.1 Confirm `add-in-app-user-manual` is archived before this change, so the
+- [x] 2.1 Confirm `add-in-app-user-manual` is archived before this change, so the
       `user-manual-assistant` delta applies to a main spec.
-- [ ] 2.2 Document the consented artifacts D12 (a) (concepts chapter) and D12 (b)
+- [x] 2.2 Document the consented artifacts D12 (a) (concepts chapter) and D12 (b)
       (`cliter/<bc>/manual/actions.yaml`) in `catalyst-user-manual` with their «belongs / does not»
       lists, point to them from `/manual:write`, and run `catalyst-update-skill-registry`.
-- [ ] 2.3 Failing tests (`pnpm test:manual`), then implementation, of the guided-action compile in
+- [x] 2.3 Failing tests (`pnpm test:manual`), then implementation, of the guided-action compile in
       `scripts/manual/compile.ts`: keys `id`, `route`, `kind`, `tourId`, `label` only (unknown keys
-      rejected); route resolved against the navigation tree; tour ids against the tour constants;
+      rejected); route resolved against the navigation tree; tour ids against the compiled tour files;
       declarations in `manual.<lang>.json`; the section reader returns them, permission-filtered.
-- [ ] 2.4 Write `cliter/tools/assistant-conversation.aurora.yaml` with `catalyst-schema` (D14):
+- [x] 2.4 Write `cliter/tools/assistant-conversation.aurora.yaml` with `catalyst-schema` (D14):
       `hasTenant: false`, the turn fields, writes excluded, `additionalApis`
       `tools/assistant-conversation/rate-assistant-answer` and
       `tools/assistant-conversation/report-assistant-action`; `catalyst generate` back and front,
       migration, `.origin` reconciled; nest its entry in the «Assistant» section; add
       `tools.assistant.conversationRetentionDays` (NUMBER, 90) to the `#region tools.assistant` key
       values seeded through `TOOLS_KEY_VALUE_SEEDER`.
-- [ ] 2.5 Failing tests, then implementation, of the two turn updates (D14): only the caller's own
+- [x] 2.5 Failing tests, then implementation, of the two turn updates (D14): only the caller's own
       turn (another account's → not found), reason required when not useful, refined to
       `@Auth('tools.assistant.ask')`.
-- [ ] 2.6 Failing tests, then implementation, of `ToolsAssistantConversationRetentionService`
+- [x] 2.6 Failing tests, then implementation, of `ToolsAssistantConversationRetentionService`
       (D14): daily `@Cron` in UTC on the existing `ScheduleModule` registration (import without
       `forRoot`), advisory lock of its own, real `DELETE` older than the key's days, key read on each
       run, `null` deletes nothing, lock not acquired skips. Cite `@rule` for
       BR-TOOLS-ASSISTANT-CONVERSATION.
-- [ ] 2.7 Failing tests, then implementation, of `ToolsAskAssistantHandler` (D5, D8): quota refusal
-      without a provider call; sections and actions filtered; usage recorded also for a declined
+- [x] 2.7 Failing tests, then implementation, of `ToolsAskAssistantHandler` (D5, D8): quota refusal
+      without a provider call; a question longer than `tools.assistant.maxQuestionLength` refused
+      first, before the quota and with nothing recorded or stored (`null` = no limit); sections and
+      actions filtered; usage recorded also for a declined
       question; nothing recorded on a provider error without usage; unknown or forbidden actions
       dropped; citations limited to sent ids; a turn stored with question, answer, coverage, sent and
       cited ids, tokens and offered actions; no question or answer text in any log call. Refine the
       scaffolded resolver and controller to `@Auth('tools.assistant.ask')` with
       `catalyst-handler-composer`. Translated `tools.error.assistant*` messages in backend i18n.
-- [ ] 2.8 Model port `ToolsAssistantModel` (`TOOLS_ASSISTANT_MODEL`) in the `assistant-usage`
+- [x] 2.8 Model port `ToolsAssistantModel` (`TOOLS_ASSISTANT_MODEL`) in the `assistant-usage`
       domain, the first provider submodule at `@app/tools/<provider>/` (own barrel), and the
       composition point `backend/src/@config/tools-assistant/tools-assistant.providers.ts` spread
       into the `tools` module, following `catalyst-provider-composition`. The adapter reads the key
-      through key-value and returns token usage and the declared `coverage` (an unknown value is a
+      and the model id (`tools.assistant.model`, STRING, seeded `claude-haiku-5-5`) through key-value and returns token usage and the declared `coverage` (an unknown value is a
       provider error with its usage recorded).
-- [ ] 2.9 On-demand adapter contract suite, outside CI (D13): about 50 real questions with expected
-      cited sections, action ids and coverage; out-of-scope questions expected `not_found`; in-scope
-      questions expected `answered`; a retrieval check reported apart; a candidate-count comparison
+- [x] 2.9 On-demand adapter contract suite, outside CI (D13): the questions the compiled manual supports (about 30 today) with expected
+      cited sections, action ids and coverage; out-of-scope questions expected `NOT_FOUND`; in-scope
+      questions expected `ANSWERED`; a retrieval check reported apart; a candidate-count comparison
       (accuracy vs input tokens); an instruction-ablation mode. Document the three failure layers and
       the «too much» direction with the fix each signal points at, beside the suite.
-- [ ] 2.10 E2E in `backend/test/acceptance/tools/` with a fake model: 401, 403 without
+- [x] 2.10 E2E in `backend/test/acceptance/tools/` with a fake model: 401, 403 without
       `tools.assistant.ask`, forbidden sections and actions dropped, refusal without provider call
       when disabled or over quota, usage recorded, turn stored, provider key absent from every
       response; conversations: 403 without `tools.assistantConversation.get` (also when holding
       `tools.assistant.access`), no write route, rating another account's turn refused, a purge
       removes turns older than the retention.
-- [ ] 2.11 Packager and installers: the `tools` composition point and the chat mount are stripped
+- [x] 2.11 Packager and installers: the `tools` composition point and the chat mount are stripped
       from the scaffold and restored by the `tools` / Identity installers; `pnpm cli:test` and
       `pnpm test:packager` green; the scaffold without `tools` has no assistant operation.
 - [ ] 2.12 From `frontend/`, install `ng g @spartan-ng/cli:ui --name=message`, `message-scroller` and

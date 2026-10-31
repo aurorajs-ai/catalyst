@@ -51,6 +51,12 @@ the folders of `frontend/public/i18n/`).
 
    Sub-agents run in parallel; each writes only its own files.
 
+   Then write the two bounded-context files (one more sub-agent, with the skill path and the BC's
+   business rules): the concepts chapter `cliter/<bc>/manual/<lang>/concepts.md` (skill, "Concepts
+   chapter") and, when a screen deserves a button that opens it or its creation form,
+   `cliter/<bc>/manual/actions.yaml` (skill, "Guided actions"; its `tourId` values are the tour ids
+   just written). No action worth offering means no `actions.yaml`.
+
 4. **Record the videos**
 
    Skip when no chapter has a marker.
@@ -68,7 +74,7 @@ the folders of `frontend/public/i18n/`).
    pnpm manual:compile
    ```
 
-   A failure names the file (chapter, steps file or tour file); send it back to that module's sub-agent.
+   A failure names the file (chapter, steps file, tour file or actions file); send it back to that module's sub-agent.
 
 6. **Review with the user**
 

@@ -55,6 +55,7 @@ node_modules
 
 # load measurement results (backend/test/load)
 backend/test/load/results/
+backend/test/assistant-contract/results/
 
 # compiled in-app manual (build output)
 backend/src/assets/manual/

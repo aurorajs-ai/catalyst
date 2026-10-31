@@ -31,6 +31,9 @@ export class ManualCatalogSectionReader extends ManualSectionReader {
         chapterId: section.chapterId,
         title: section.title,
         text: section.text,
+        actions: section.actions
+          .filter((declared) => isManualChapterAllowed(declared, permissions))
+          .map(({ permission: _permission, ...offered }) => offered),
       });
     }
 

@@ -70,6 +70,9 @@ const TOOLS_TOKENS = [
 ];
 
 const TOOLS_AGGREGATES = [
+  'ToolsAssistantConversation',
+  'ToolsAssistantUsage',
+  'ToolsAssistantUsagePolicy',
   'ToolsCustomFieldDefinition',
   'ToolsCustomFieldEntity',
   'ToolsCustomFieldGroup',
@@ -261,7 +264,7 @@ describe('package-helpers — wireToolsBackend', () => {
       expect(text).to.include("from '@app/tools/tools.relations.js'");
     });
 
-    it('registers the eight Tools aggregates in the field-schema registry', async () => {
+    it('registers the eleven Tools aggregates in the field-schema registry', async () => {
       await wireToolsBackend(buildContext());
 
       const text = read('@config', 'drizzle', 'aurora-field-schemas.ts');

@@ -1,4 +1,9 @@
 import {
+  ToolsAssistantConversationHandlers,
+  ToolsAssistantConversationServices,
+  ToolsDrizzleAssistantConversationRepository,
+} from './assistant-conversation/index.js';
+import {
   ToolsAssistantUsagePolicyHandlers,
   ToolsAssistantUsagePolicyServices,
   ToolsDrizzleAssistantUsagePolicyRepository,
@@ -64,6 +69,7 @@ export const ToolsHandlers = [
   ...ToolsMailboxHandlers,
   ...ToolsAssistantUsagePolicyHandlers,
   ...ToolsAssistantUsageHandlers,
+  ...ToolsAssistantConversationHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -76,6 +82,7 @@ export const ToolsServices = [
   ...ToolsMailboxServices,
   ...ToolsAssistantUsagePolicyServices,
   ...ToolsAssistantUsageServices,
+  ...ToolsAssistantConversationServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -88,4 +95,5 @@ export const ToolsRepositories = [
   ToolsDrizzleMailboxRepository,
   ToolsDrizzleAssistantUsagePolicyRepository,
   ToolsDrizzleAssistantUsageRepository,
+  ToolsDrizzleAssistantConversationRepository,
 ];

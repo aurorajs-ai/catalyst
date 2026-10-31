@@ -5,11 +5,22 @@ export interface ManualSectionReadInput {
   permissions: string[];
 }
 
+/** A guided action the principal may open; the screen permission is not exposed. */
+export interface ManualReadAction {
+  id: string;
+  route: string;
+  kind: 'open' | 'create';
+  tourId?: string;
+  label: string;
+}
+
 export interface ManualReadSection {
   id: string;
   chapterId: string;
   title: string;
   text: string;
+  /** The chapter's guided actions whose route permission the principal holds. */
+  actions: ManualReadAction[];
 }
 
 /**

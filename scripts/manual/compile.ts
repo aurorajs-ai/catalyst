@@ -33,11 +33,26 @@ export interface ManualCompileRoots {
   publicManualDir: string;
 }
 
+export type ManualActionKind = 'open' | 'create';
+
+/** A guided action of a screen, resolved for one language. */
+export interface ManualAction {
+  id: string;
+  route: string;
+  kind: ManualActionKind;
+  tourId?: string;
+  label: string;
+  /** Permission of the route in the navigation tree; null when the item declares none. */
+  permission: string | null;
+}
+
 export interface ManualSection {
   id: string;
   chapterId: string;
   route: string | null;
   permission: string | null;
+  /** The declarations of `actions.yaml` whose route is the chapter's route. */
+  actions: ManualAction[];
   title: string;
   html: string;
   text: string;
@@ -225,6 +240,7 @@ interface ChapterSource {
   boundedContext: string | null;
   lang: string;
   tour?: ManualTour;
+  actions?: ManualAction[];
 }
 
 interface VideoLocations {
@@ -293,6 +309,7 @@ const compileChapter = async (
       chapterId: source.id,
       route: source.route,
       permission,
+      actions: (source.actions ?? []).filter((action) => action.route === source.route),
       title: group.title,
       html,
       text,
@@ -359,6 +376,81 @@ const readTour = (file: string, chapterId: string, displayName: string): ManualT
   return { id: chapterId, steps };
 };
 
+const ACTION_FIELDS = ['id', 'route', 'kind', 'tourId', 'label'] as const;
+const ACTION_KINDS: readonly string[] = ['open', 'create'];
+
+/**
+ * Reads and validates `cliter/<bc>/manual/actions.yaml` and resolves it per language. `toursByLang`
+ * holds the tour ids each language of the bounded context compiled; `langs` are the languages the
+ * bounded context has a manual in, each of which needs a label.
+ */
+const readActions = (
+  file: string,
+  displayName: string,
+  navigation: NavigationEntry[],
+  langs: string[],
+  toursByLang: Map<string, Set<string>>,
+): Map<string, ManualAction[]> => {
+  const fail = (detail: string): never => {
+    throw new Error(`Actions file ${displayName}: ${detail}`);
+  };
+
+  let document: unknown;
+  try {
+    document = parseYaml(readFileSync(file, 'utf8'));
+  } catch (error) {
+    return fail(`invalid YAML (${error instanceof Error ? error.message.split('\n')[0] : String(error)})`);
+  }
+  if (!Array.isArray(document)) return fail('expected a list of actions');
+
+  const byLang = new Map<string, ManualAction[]>(langs.map((lang) => [lang, []]));
+  const seen = new Set<string>();
+
+  document.forEach((raw: unknown, position) => {
+    if (!isRecord(raw)) return fail(`action ${position + 1} must be a mapping`);
+    const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+    if (!id) return fail(`action ${position + 1} needs a non-empty string "id"`);
+    const named = `action "${id}"`;
+
+    const unknownKey = Object.keys(raw).find((key) => !(ACTION_FIELDS as readonly string[]).includes(key));
+    if (unknownKey) return fail(`${named} has unknown key "${unknownKey}"`);
+    if (seen.has(id)) return fail(`${named} is declared twice`);
+    seen.add(id);
+
+    const route = typeof raw.route === 'string' ? raw.route.trim() : '';
+    const entry = navigation.find((item) => item.url === route);
+    if (!entry) return fail(`${named} declares route "${route}", which no navigation item has`);
+    if (typeof raw.kind !== 'string' || !ACTION_KINDS.includes(raw.kind)) {
+      return fail(`${named} needs "kind" to be one of ${ACTION_KINDS.join(', ')}`);
+    }
+    const tourId = raw.tourId;
+    if (tourId !== undefined && (typeof tourId !== 'string' || tourId.trim() === '')) {
+      return fail(`${named} needs "tourId" to be a non-empty string`);
+    }
+    if (!isRecord(raw.label)) return fail(`${named} needs "label" to be a mapping of language to text`);
+
+    for (const lang of langs) {
+      const label = raw.label[lang];
+      if (typeof label !== 'string' || label.trim() === '') {
+        return fail(`${named} has no label for language "${lang}"`);
+      }
+      if (typeof tourId === 'string' && !toursByLang.get(lang)?.has(tourId.trim())) {
+        return fail(`${named} references tour "${tourId.trim()}", which does not exist in language "${lang}"`);
+      }
+      byLang.get(lang)?.push({
+        id,
+        route,
+        kind: raw.kind as ManualActionKind,
+        ...(typeof tourId === 'string' ? { tourId: tourId.trim() } : {}),
+        label: label.trim(),
+        permission: entry.permission,
+      });
+    }
+  });
+
+  return byLang;
+};
+
 const listMarkdown = (directory: string): string[] =>
   existsSync(directory)
     ? readdirSync(directory).filter((name) => name.endsWith('.md')).sort()
@@ -382,8 +474,11 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
   }
 
   const boundedContextSources = new Map<string, ChapterSource[]>();
+  // The ask handler keys the offered actions by id across every section it sends.
+  const actionOwners = new Map<string, string>();
   for (const bc of listDirectories(roots.boundedContextsDir)) {
     const manualDir = join(roots.boundedContextsDir, bc, 'manual');
+    const bcSources: ChapterSource[] = [];
     for (const lang of listDirectories(manualDir)) {
       const langDir = join(manualDir, lang);
       const chapterNames = listMarkdown(langDir);
@@ -409,9 +504,31 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
         }
         const baseName = basename(name, '.md');
         const list = boundedContextSources.get(lang) ?? [];
-        list.push({ id: `${bc}.${baseName}`, file, route, baseName, boundedContext: bc, lang, tour: tours.get(baseName) });
+        const source: ChapterSource = { id: `${bc}.${baseName}`, file, route, baseName, boundedContext: bc, lang, tour: tours.get(baseName) };
+        list.push(source);
+        bcSources.push(source);
         boundedContextSources.set(lang, list);
       }
+    }
+
+    const actionsFile = join(manualDir, 'actions.yaml');
+    if (existsSync(actionsFile)) {
+      const langs = [...new Set(bcSources.map((source) => source.lang))];
+      const toursByLang = new Map(
+        langs.map((lang) => [
+          lang,
+          new Set(bcSources.filter((source) => source.lang === lang && source.tour).map((source) => source.tour!.id)),
+        ]),
+      );
+      const declared = readActions(actionsFile, displayPath(actionsFile), navigation, langs, toursByLang);
+      for (const { id } of [...declared.values()].flat()) {
+        const owner = actionOwners.get(id);
+        if (owner !== undefined && owner !== bc) {
+          throw new Error(`Action id "${id}" is declared by two bounded contexts: ${owner} and ${bc}`);
+        }
+        actionOwners.set(id, bc);
+      }
+      for (const source of bcSources) source.actions = declared.get(source.lang);
     }
   }
 
