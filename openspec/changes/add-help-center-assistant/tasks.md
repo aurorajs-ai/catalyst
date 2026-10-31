@@ -21,8 +21,7 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       its `navigation.Assistant` keys in en/es, and move the two generated entries inside it.
 - [x] 1.5 Add `#region tools.assistant` to `backend/src/@app/tools/tools.seed.ts`: permissions
       `tools.assistant.access` and `tools.assistant.ask` (`roleIds: []`), key-value keys
-      `tools.assistant.isEnabled`, `tools.assistant.monthlyTokenCap`, `tools.assistant.providerKey`
-      (D10). The key values are seeded at boot by `backend/src/@api/tools/tools.seeder.ts`
+      `tools.assistant.isEnabled`, `tools.assistant.monthlyTokenCap` (D10). The key values are seeded at boot by `backend/src/@api/tools/tools.seeder.ts`
       (`ToolsSeeder`, registered in `ToolsModule`), without `value` in `conflictUpdateFields`.
 - [x] 1.6 Failing tests, then implementation, of the atomic increment in the `assistant-usage`
       repository (`INSERT … ON CONFLICT DO UPDATE`, two concurrent records both added, new period

@@ -163,7 +163,8 @@ None: Spartan 1.9.0 ships `trace` (design D7, measured).
   change).
 - **Harness:** the `catalyst-tools` skill gains a sixth capability; `REGISTRY.md` is regenerated.
 - **Configuration:** key-value keys `tools.assistant.isEnabled`, `tools.assistant.monthlyTokenCap`,
-  `tools.assistant.providerKey`, `tools.assistant.conversationRetentionDays`.
+  `tools.assistant.conversationRetentionDays`; the provider credential in the environment variable
+  `ANTHROPIC_API_KEY`.
 - **Data:** the question, the allowed sections and the allowed action declarations go to the
   configured provider only when the switch is on and the quota allows it. The question and answer
   text is stored in `tools` until the retention period ends.
