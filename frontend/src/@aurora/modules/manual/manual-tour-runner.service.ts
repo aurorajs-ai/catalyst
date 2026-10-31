@@ -8,6 +8,7 @@ import {
   type AfterRenderRef,
   type Signal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { TranslocoService } from '@jsverse/transloco';
 import { driver, type Config, type Driver } from 'driver.js';
@@ -33,9 +34,12 @@ export class TourRunnerService {
   private readonly seenTours = this.account.metaList(TOURS_META_KEY);
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
+  private readonly router = inject(Router);
   private pendingScreen: MutationObserver | null = null;
   private pendingScope: Subscription | null = null;
   private pendingRender: AfterRenderRef | null = null;
+  /** URL the pending wait was requested on (`replayWhenRendered`); `null` for a first-visit wait. */
+  private requestedOn: string | null = null;
   private readonly _isTourRunning = signal(false);
   private activeDriver: Pick<Driver, 'destroy'> | null = null;
 
@@ -47,7 +51,9 @@ export class TourRunnerService {
 
   /** A screen's loader declares its tour on enter and clears it (`null`) on leave. */
   register(tour: Tour | null): void {
-    this.stopWaiting();
+    // The screen's own register runs after the navigation a requested tour waited for, so only
+    // leaving that screen cancels the request.
+    if (this.requestedOn !== this.router.url) this.stopWaiting();
     // Leaving the screen ends its tour: otherwise the overlay stays over the new screen and
     // `isTourRunning` blocks that screen's own tour. Counts as closed (recorded once, like a close).
     this.activeDriver?.destroy();
@@ -58,9 +64,11 @@ export class TourRunnerService {
    * First-visit trigger for the tour of the screen on display: starts it (`startIfUnseen`) once
    * the screen has its targets in the DOM. A screen's content can arrive after the render that
    * followed the navigation (e.g. behind `*transloco`, which waits for the scope file), so when no
-   * target is there yet this observes the DOM until one appears. `register` cancels the wait.
+   * target is there yet this observes the DOM until one appears. `register` cancels the wait; a
+   * pending `replayWhenRendered` request wins over it.
    */
   startWhenRendered(tour: Tour): void {
+    if (this.requestedOn !== null) return;
     this.stopWaiting();
     if (!this.isUnseen(tour)) return;
     this.whenRendered(tour, () => this.startIfUnseen(tour));
@@ -69,11 +77,16 @@ export class TourRunnerService {
   /**
    * Like `startWhenRendered` but for a tour somebody asked for (the assistant's guided action):
    * replays it whatever the user has seen once a target is on screen, and tells `onEnded`
-   * whether the user finished it (`true`) or closed it.
+   * whether the user finished it (`true`) or closed it. `register` cancels it only once the
+   * user leaves the screen it was requested on.
    */
   replayWhenRendered(tour: Tour, onEnded?: (completed: boolean) => void): void {
     this.stopWaiting();
-    this.whenRendered(tour, () => this.replay(tour, onEnded));
+    this.requestedOn = this.router.url;
+    this.whenRendered(tour, () => {
+      this.requestedOn = null;
+      this.replay(tour, onEnded);
+    });
   }
 
   private whenRendered(tour: Tour, start: () => void): void {
@@ -127,6 +140,7 @@ export class TourRunnerService {
   }
 
   private stopWaiting(): void {
+    this.requestedOn = null;
     this.pendingScope?.unsubscribe();
     this.pendingScope = null;
     this.pendingRender?.destroy();

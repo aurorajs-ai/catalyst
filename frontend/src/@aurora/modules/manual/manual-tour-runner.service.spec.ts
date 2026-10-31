@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { provideTransloco, TranslocoService, type TranslocoLoader } from '@jsverse/transloco';
 import { type Config, type DriveStep } from 'driver.js';
@@ -56,6 +57,7 @@ function setup(options: { seen?: string[]; accountId?: string | null } = {}) {
           addMetaItems,
         },
       },
+      provideRouter([{ path: 'other', children: [] }]),
       provideTransloco({
         config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
         loader: LabelsLoader,
@@ -286,12 +288,13 @@ describe('TourRunnerService', () => {
     expect(addMetaItems).not.toHaveBeenCalled();
   });
 
-  it('two overlapping waits start the tour once and leave no observer behind', async () => {
+  it('a first-visit wait does not replace a requested one: the tour starts once and reports', async () => {
     const { runner, drive, configs } = setup();
     await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
 
     // The assistant's replay and the help panel's first-visit start overlap on the same screen.
-    runner.replayWhenRendered(TOUR);
+    runner.replayWhenRendered(TOUR, ended);
     runner.startWhenRendered(TOUR);
     await new Promise((resolve) => setTimeout(resolve));
     expect(drive).not.toHaveBeenCalled();
@@ -304,5 +307,70 @@ describe('TourRunnerService', () => {
     await new Promise((resolve) => setTimeout(resolve));
 
     expect(drive).toHaveBeenCalledTimes(1);
+    expect(ended).toHaveBeenCalledWith(true);
+  });
+
+  it('a requested tour survives the register and first-visit start of its own screen', async () => {
+    const { runner, drive, configs } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    // The real order: the assistant asks after the navigation, then the help panel's effect runs.
+    runner.replayWhenRendered(TOUR, ended);
+    runner.register(TOUR);
+    runner.startWhenRendered(TOUR);
+    mount('iam.account.header');
+
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(drive).toHaveBeenCalledTimes(1);
+    destroyed(configs[0], 'done');
+
+    expect(ended).toHaveBeenCalledWith(true);
+  });
+
+  it('a requested tour the user already saw still starts after its screen registers', async () => {
+    const { runner, drive } = setup({ seen: [TOUR.id] });
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+
+    runner.replayWhenRendered(TOUR, vi.fn());
+    runner.register(TOUR);
+    runner.startWhenRendered(TOUR);
+    mount('iam.account.header');
+
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+  });
+
+  it('register() on another screen cancels a requested tour', async () => {
+    const { runner, drive } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    runner.replayWhenRendered(TOUR, ended);
+    await TestBed.inject(Router).navigateByUrl('/other');
+    runner.register(null);
+    mount('iam.account.header');
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(drive).not.toHaveBeenCalled();
+    expect(ended).not.toHaveBeenCalled();
+  });
+
+  it('a new requested tour cancels the previous request', async () => {
+    const { runner, drive, configs } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const first = vi.fn();
+    const second = vi.fn();
+
+    runner.replayWhenRendered(TOUR, first);
+    runner.replayWhenRendered(TOUR, second);
+    mount('iam.account.header');
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve));
+    destroyed(configs[0], 'done');
+
+    expect(drive).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledWith(true);
   });
 });
