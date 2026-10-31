@@ -265,6 +265,20 @@ describe('ToolsAssistantChat', () => {
       expect($('assistant-chat')).not.toBeNull();
     });
 
+    it('takes the focus when opened from the launcher but not when restored after a tour', async () => {
+      const { fixture, isTourRunning } = await open();
+      expect($('assistant-chat')?.contains(document.activeElement)).toBe(true);
+
+      isTourRunning.set(true);
+      await settle(fixture);
+      $('assistant-launcher')?.focus();
+      isTourRunning.set(false);
+      await settle(fixture);
+
+      expect($('assistant-chat')).not.toBeNull();
+      expect($('assistant-chat')?.contains(document.activeElement)).toBe(false);
+    });
+
     it('shows the steps of a pending request', async () => {
       const { fixture, mutate } = await open();
       mutate.mockReturnValue(NEVER);

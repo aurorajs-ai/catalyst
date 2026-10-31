@@ -1,9 +1,9 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { ManualService, TourRunnerService, type Tour } from '@aurora/modules/manual';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { reportAssistantActionAssistantConversationMutation } from '../assistant-conversation/data-access';
 import {
@@ -44,8 +44,10 @@ function mountMainAction(tag: 'a' | 'button'): { clicked: ReturnType<typeof vi.f
   return { clicked };
 }
 
-function setup(options: { navigated?: boolean } = {}) {
+function setup(options: { navigated?: boolean; alreadyOnRoute?: boolean } = {}) {
   const order: string[] = [];
+  const events = new Subject<unknown>();
+  let navigating = false;
   let resolveNavigation: (value: boolean) => void = () => undefined;
   const navigate = vi.fn(() => {
     order.push('navigate');
@@ -61,7 +63,16 @@ function setup(options: { navigated?: boolean } = {}) {
 
   TestBed.configureTestingModule({
     providers: [
-      { provide: Router, useValue: { navigate } },
+      {
+        provide: Router,
+        useValue: {
+          navigate,
+          events,
+          createUrlTree: (commands: string[]) => commands,
+          isActive: () => options.alreadyOnRoute ?? false,
+          getCurrentNavigation: () => (navigating ? {} : null),
+        },
+      },
       { provide: TourRunnerService, useValue: { replayWhenRendered } },
       { provide: ManualService, useValue: { tourById } },
       { provide: Apollo, useValue: { mutate } },
@@ -73,6 +84,8 @@ function setup(options: { navigated?: boolean } = {}) {
     replayWhenRendered,
     mutate,
     order,
+    events,
+    setNavigating: (value: boolean) => (navigating = value),
     resolveNavigation: (value = true) => resolveNavigation(value),
   };
 }
@@ -124,8 +137,11 @@ describe('ToolsGuidedActionRunner', () => {
     expect(replayWhenRendered).not.toHaveBeenCalled();
   });
 
-  it('does nothing else when the navigation is refused', async () => {
-    const { runner, replayWhenRendered, mutate } = setup({ navigated: false });
+  it('does nothing else when the navigation is refused on another screen', async () => {
+    const { runner, replayWhenRendered, mutate } = setup({
+      navigated: false,
+      alreadyOnRoute: false,
+    });
 
     await runner.run(OPEN, TURN_ID);
 
@@ -142,6 +158,59 @@ describe('ToolsGuidedActionRunner', () => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account']);
     expect(clicked).toHaveBeenCalledTimes(1);
     expect(order).toEqual(['navigate', 'tour']);
+  });
+
+  it('for `create` in view mode starts the tour only after the creation navigation ended', async () => {
+    const { clicked } = mountMainAction('a');
+    const { runner, order, events, setNavigating, replayWhenRendered } = setup({
+      navigated: true,
+    });
+    document.querySelector('a')?.addEventListener('click', () => {
+      order.push('click');
+      setNavigating(true);
+    });
+
+    const done = runner.run(CREATE, TURN_ID);
+    await flush();
+    expect(clicked).toHaveBeenCalledTimes(1);
+    expect(replayWhenRendered).not.toHaveBeenCalled();
+
+    order.push('navigationEnd');
+    events.next(new NavigationEnd(1, '/iam/account/new', '/iam/account/new'));
+    await done;
+
+    expect(order).toEqual(['navigate', 'click', 'navigationEnd', 'tour']);
+  });
+
+  it('for `create` in dialog mode starts the tour without waiting for a navigation', async () => {
+    mountMainAction('button');
+    const { runner, replayWhenRendered } = setup({ navigated: true });
+
+    await runner.run(CREATE, TURN_ID);
+
+    expect(replayWhenRendered).toHaveBeenCalledTimes(1);
+  });
+
+  it('continues when the router refuses a navigation to the screen it is already on', async () => {
+    const { runner, replayWhenRendered, mutate } = setup({
+      navigated: false,
+      alreadyOnRoute: true,
+    });
+
+    await runner.run(OPEN, TURN_ID);
+
+    expect(replayWhenRendered).toHaveBeenCalledTimes(1);
+    expect(mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('creates from the screen it is already on', async () => {
+    const { clicked } = mountMainAction('button');
+    const { runner, replayWhenRendered } = setup({ navigated: false, alreadyOnRoute: true });
+
+    await runner.run(CREATE, TURN_ID);
+
+    expect(clicked).toHaveBeenCalledTimes(1);
+    expect(replayWhenRendered).toHaveBeenCalledTimes(1);
   });
 
   it('for `create` in dialog mode activates the list control that opens the dialog', async () => {

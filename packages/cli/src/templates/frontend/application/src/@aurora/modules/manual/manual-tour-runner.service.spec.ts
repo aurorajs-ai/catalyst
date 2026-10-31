@@ -285,4 +285,24 @@ describe('TourRunnerService', () => {
     expect(ended).toHaveBeenCalledWith(true);
     expect(addMetaItems).not.toHaveBeenCalled();
   });
+
+  it('two overlapping waits start the tour once and leave no observer behind', async () => {
+    const { runner, drive, configs } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+
+    // The assistant's replay and the help panel's first-visit start overlap on the same screen.
+    runner.replayWhenRendered(TOUR);
+    runner.startWhenRendered(TOUR);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(drive).not.toHaveBeenCalled();
+
+    mount('iam.account.header');
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+    destroyed(configs[0], 'done');
+
+    mount('iam.account.table');
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(drive).toHaveBeenCalledTimes(1);
+  });
 });
