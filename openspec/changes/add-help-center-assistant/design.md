@@ -294,8 +294,9 @@ from the declaration, never from the model.
 
 The frontend runner (`ToolsGuidedActionRunner`, root service) executes a validated action:
 `router.navigate([route])`, then for `create` the creation route (`<route>/new` in view mode; the
-list's create action in dialog mode), then the declared tour through the tour runner once the route
-is active. It never calls a mutation.
+list's create action in dialog mode), then, only when the user chose the guide, the declared tour
+through the tour runner once the route is active. The chat offers the guide only for an action that
+declares a tour; the plain control never starts one. It never calls a mutation.
 
 ### D9. Phase B (prefill) — moved to a future change `add-guided-action-prefill`
 
