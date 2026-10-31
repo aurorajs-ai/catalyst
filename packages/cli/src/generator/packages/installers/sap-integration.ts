@@ -3,11 +3,10 @@ import { join } from 'node:path';
 import type { PackageInstallerContext } from '../package-installer.js';
 
 import {
+  BULLMQ_RUNTIME_DEPENDENCIES,
   declareBackPackageModule,
   ensureBarrelExports,
   formatWorkspaceFiles,
-  type QueueRegistration,
-  registerQueuesInQueueRegistry,
   renderBanner,
   runGraphqlTypes,
 } from '../package-helpers.js';
@@ -27,33 +26,19 @@ const AGGREGATES = [
 /** Files of `@config/bullmq` this package ships, as barrel module names. */
 const BULLMQ_MODULES = ['sap-queue.constants', 'sap-queue.module'] as const;
 
-const QUEUES: readonly QueueRegistration[] = [
-  {
-    completedRetention: 'SAP_SYNC_COMPLETED_RETENTION',
-    concurrency: 'SAP_SYNC_CONCURRENCY',
-    failedRetention: 'SAP_SYNC_FAILED_RETENTION',
-    name: 'SAP_SYNC_QUEUE',
-  },
-  {
-    completedRetention: 'SAP_PULL_COMPLETED_RETENTION',
-    concurrency: 'SAP_PULL_CONCURRENCY',
-    failedRetention: 'SAP_PULL_FAILED_RETENTION',
-    name: 'SAP_PULL_QUEUE',
-  },
-];
-
 /**
  * Sap-integration BACKEND package installer.
  *
  * Runs after the `sap-integration` template tree has been copied by `addBackPackage`. The package
  * requires `identity` (`OAuthModule` calls `ScheduleModule.forRoot()`, which `SapIntegrationModule`
- * relies on) and `queue-manager` (the only BullMQ connection and the queue registry); this installer
- * does not check for them, the banner says so. It ships no bridge: the portal consumes its ports.
- * Responsible for:
+ * relies on) and `queue-manager` (the only BullMQ connection), which may be installed before or
+ * after it; this installer does not check for them, the banner says so. It declares its queues in
+ * its own queue module and touches no file of `queue-manager`. It ships no bridge: the portal
+ * consumes its ports. Responsible for:
  *
  * 1. Declaring `SapIntegrationModule` in `app.module.ts`.
  * 2. Appending the `export *` lines of its queue constants and module to `@config/bullmq/index.ts`.
- * 3. Registering both queues, their retention and their concurrency in the queue-manager registry.
+ * 3. Installing the BullMQ runtime its queue module and workers import.
  * 4. Registering the BC in both Drizzle aggregators.
  * 5. Formatting the touched files with the consumer's Prettier.
  * 6. Regenerating the GraphQL typings last.
@@ -70,11 +55,9 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
     '@api/sap-integration/sap-integration.module.js',
   );
 
+  await ctx.install([...BULLMQ_RUNTIME_DEPENDENCIES]);
+
   ensureBarrelExports(join(ctx.cwd, 'src', '@config', 'bullmq', 'index.ts'), BULLMQ_MODULES);
-  registerQueuesInQueueRegistry(ctx, {
-    constantsImportPath: '@config/bullmq/sap-queue.constants.js',
-    queues: QUEUES,
-  });
 
   const codeWriter = ctx.codeWriterFor('sap-integration');
   await codeWriter.registerBcInDrizzleAggregation('sap-integration');
@@ -91,7 +74,6 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
   await formatWorkspaceFiles(ctx, [
     'src/app.module.ts',
     'src/@config/bullmq/index.ts',
-    'src/@app/queue-manager/queue-registry.providers.ts',
     'src/@config/drizzle/aurora-drizzle-schema.ts',
     'src/@config/drizzle/aurora-field-schemas.ts',
   ]);
@@ -101,10 +83,12 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
   await runGraphqlTypes(ctx);
 
   const lines = [
-    'Sap-integration installed. It requires two packages, installed in this order BEFORE this one:',
+    'Sap-integration installed. It requires two packages, in this order:',
     '  catalyst add identity       (IAM + OAuth + Tools; its OAuthModule starts the scheduler)',
-    '  catalyst add queue-manager  (the BullMQ connection and the queue registry)',
-    'Without them the project does not compile.',
+    '  catalyst add queue-manager  (the BullMQ connection and the queue panel)',
+    'identity must be installed BEFORE this one, or the project does not compile.',
+    'queue-manager may be installed before or after it; without it the backend fails at boot,',
+    'because the workers of this package have no connection.',
     '',
     'Next steps:',
     '',

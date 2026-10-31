@@ -1,6 +1,7 @@
 import { automationNavigation } from './apps/automation';
 import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
 import { commonNavigation } from './apps/common';
+import { dashboardNavigation } from './apps/dashboard';
 import { fiscalNavigation } from './apps/fiscal';
 import { fixtureNavigation } from './apps/fixture';
 import { hubNavigation } from './apps/hub';
@@ -17,13 +18,7 @@ import type { NavItem } from './layout/sidebar/types';
 export const navigationData = () => ({
   // "Projects": the dashboard and business domains (projects).
   projects: [
-    {
-      title: 'Dashboard',
-      translation: 'navigation.Dashboard',
-      url: '/dashboard',
-      icon: 'lucideLayoutDashboard',
-      permission: 'dashboard.layout.access',
-    },
+    ...dashboardNavigation,
     ...businessPartnerPortalNavigation,
     ...northwindNavigation,
     ...productionPlanningNavigation,

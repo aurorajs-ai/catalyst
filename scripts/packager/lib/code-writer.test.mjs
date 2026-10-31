@@ -377,7 +377,7 @@ function createNavigationDataFile() {
     'const navigationData = () => ({\n' +
     "  navMain: [...fooNavigation, ...barNavigation] satisfies NavItem[],\n" +
     "  navSecondary: [{ title: 'Support', url: '/support' }] satisfies NavItem[],\n" +
-    "  projects: [{ title: 'Dashboard', url: '/dashboard' }, ...bazNavigation] satisfies NavItem[],\n" +
+    "  projects: [...bazNavigation] satisfies NavItem[],\n" +
     '});\n';
   return createInMemorySourceFile(code);
 }
@@ -389,14 +389,13 @@ function getNavigationDataReturnObject(sf) {
 }
 
 describe('removeBcEntriesFromNavObject (real helper)', () => {
-  it('removes BC spreads and url-matched items across all arrays without throwing', () => {
+  it('removes BC spreads across all arrays without throwing', () => {
     const sf = createNavigationDataFile();
     const returnObj = getNavigationDataReturnObject(sf);
 
     assert.doesNotThrow(() =>
       removeBcEntriesFromNavObject(returnObj, {
         spreadNames: ['fooNavigation', 'barNavigation', 'bazNavigation'],
-        urlsToRemove: ['/dashboard'],
       }),
     );
 
@@ -404,8 +403,7 @@ describe('removeBcEntriesFromNavObject (real helper)', () => {
     // navMain spreads removed → navMain empty
     assert.ok(!text.includes('fooNavigation'), 'fooNavigation spread must be gone');
     assert.ok(!text.includes('barNavigation'), 'barNavigation spread must be gone');
-    // projects: both the /dashboard object AND the ...bazNavigation spread removed
-    assert.ok(!text.includes("'/dashboard'"), 'dashboard item must be removed from projects');
+    // projects: the ...bazNavigation spread removed
     assert.ok(!text.includes('bazNavigation'), 'bazNavigation spread must be gone');
     // navSecondary's support item preserved
     assert.ok(text.includes("'/support'"), 'navSecondary support item must be preserved');
@@ -427,18 +425,6 @@ describe('removeBcEntriesFromNavObject (missing names)', () => {
     assert.throws(
       () => removeBcEntriesFromNavObject(returnObj, { spreadNames: ['fooNavigation', 'ghostNavigation'] }),
       /removeBcEntriesFromNavObject.*\.\.\.ghostNavigation.*in-memory\.ts/s,
-    );
-  });
-
-  it('throws, naming the file and the url, when no array holds it', () => {
-    const returnObj = getNavigationDataReturnObject(createNavigationDataFile());
-    assert.throws(
-      () =>
-        removeBcEntriesFromNavObject(returnObj, {
-          spreadNames: [],
-          urlsToRemove: ['/ghost'],
-        }),
-      /removeBcEntriesFromNavObject.*\/ghost.*in-memory\.ts/s,
     );
   });
 });

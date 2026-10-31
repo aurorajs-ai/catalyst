@@ -231,17 +231,15 @@ function cleanAppRoutes(redirect) {
  * module (e.g. `nested-bc/workbench`) imports `nestedBcWorkbenchNavigation`, an identifier that
  * a name-derived `${camelName}Navigation` builder for BC `nested-bc` would never produce.
  *
- * Applies spread-removal and url-item-removal to EVERY top-level array property of the
- * `navigationData` return object (navMain, navSecondary, packages, projects). This is the
- * drift-proof choice: arrays with no matching entries are untouched, and the Dashboard item
- * (`{ url: '/dashboard' }`), which lives in `projects` rather than `navMain`, is still reached.
+ * Applies spread-removal to EVERY top-level array property of the `navigationData` return object
+ * (navMain, navSecondary, packages, projects). This is the drift-proof choice: arrays with no
+ * matching entries are untouched. The dashboard is a normal `...dashboardNavigation` spread, so
+ * the `apps/` import strip removes it like any other BC.
  *
- * @param options.urlsToRemove `url` values of hardcoded items to drop across ALL arrays — for
- *   dev-only entries the scaffold must not ship (e.g. the Dashboard item at `/dashboard`).
  * @param options.navMainItemsToAdd Literal NavItem object texts appended to navMain after the
- *   spreads and dev-only items are removed (scaffold-owned entries). Empty by default.
+ *   spreads are removed (scaffold-owned entries). Empty by default.
  */
-function cleanAdminNavigation({ urlsToRemove = [], navMainItemsToAdd = [] } = {}) {
+function cleanAdminNavigation({ navMainItemsToAdd = [] } = {}) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -260,12 +258,8 @@ function cleanAdminNavigation({ urlsToRemove = [], navMainItemsToAdd = [] } = {}
   const arrowFn = navigationData.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
   const returnObj = arrowFn.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)[0];
 
-  // Remove BC nav spreads from every array AND the dev-only `url`-matched items (the Dashboard
-  // entry lives in `projects`, not `navMain`). Iterating all arrays is the drift-proof choice.
-  codeWriter.removeBcEntriesFromNavObject(returnObj, {
-    spreadNames: removedSpreadNames,
-    urlsToRemove,
-  });
+  // Remove BC nav spreads from every array. Iterating all arrays is the drift-proof choice.
+  codeWriter.removeBcEntriesFromNavObject(returnObj, { spreadNames: removedSpreadNames });
 
   // Append scaffold-owned entries to navMain (none by default — intentionally empty in scaffold)
   if (navMainItemsToAdd.length > 0) {
@@ -340,35 +334,6 @@ function getProvideIconsObjectOrThrow(sourceFile) {
 }
 
 /**
- * Drops the now-orphaned `lucideLayoutDashboard` entry and named import (its only consumer, the
- * Dashboard nav item, is stripped from the scaffold). The other framework icons in the
- * `@ng-icons/lucide` declaration stay — they back the sidebar chrome. Exported so
- * `application.test.mjs` can drive it.
- *
- * @param {import('ts-morph').SourceFile} sourceFile
- * @throws {Error} When any of the three elements to remove is absent, naming the file and element.
- */
-export function removeLayoutDashboardIcon(sourceFile) {
-  const filePath = sourceFile.getFilePath();
-  const property = getProvideIconsObjectOrThrow(sourceFile).getProperty('lucideLayoutDashboard');
-  if (!property) {
-    throw new Error(`nav-main cleanup: no 'lucideLayoutDashboard' provideIcons entry in ${filePath}`);
-  }
-  property.remove();
-
-  const named = sourceFile
-    .getImportDeclarationOrThrow('@ng-icons/lucide')
-    .getNamedImports()
-    .find((namedImport) => namedImport.getName() === 'lucideLayoutDashboard');
-  if (!named) {
-    throw new Error(
-      `nav-main cleanup: no 'lucideLayoutDashboard' named import from '@ng-icons/lucide' in ${filePath}`,
-    );
-  }
-  named.remove();
-}
-
-/**
  * Remove per-bounded-context icon imports and their spread entries from nav-main.ts.
  *
  * nav-main.ts registers BC icons via `provideIcons({ ...hubIcons, ...iamIcons, … })`
@@ -381,12 +346,9 @@ export function removeLayoutDashboardIcon(sourceFile) {
  *    name-derived removal would miss it and leave it dangling in the scaffold.
  *  - Removes the matching `...<bc>Icons` spread assignments from the `provideIcons`
  *    ObjectLiteralExpression.
- *  - Drops `lucideLayoutDashboard` (named import + provideIcons entry): the dev app declares it
- *    inline for its hardcoded Dashboard nav item, which the scaffold strips. With `navMain` empty,
- *    nothing references the icon, so it would ship as dead code.
  *
- * The dashboard-specific bits (stale comment above hubIcons, lucideLayoutDashboard removal) are
- * deliberately hardcoded — they reflect dev-app-specific decisions, not per-BC logic.
+ * The stale comment above hubIcons is deliberately hardcoded — it reflects a dev-app-specific
+ * decision, not per-BC logic.
  */
 function cleanNavMainIcons() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
@@ -427,7 +389,6 @@ function cleanNavMainIcons() {
     getProvideIconsObjectOrThrow(sourceFile),
     removedIconNames,
   );
-  removeLayoutDashboardIcon(sourceFile);
 
   // Normalise ts-morph insertions (4-space project setting) to the file's 2-space style.
   // The inline Angular template is a template literal: formatText never touches its content.
@@ -661,11 +622,7 @@ if (invokedDirectly) {
     replaceWith:
       "{\n        path: '',\n        loadComponent: () => import('./home/home.component'),\n      }",
   });
-  cleanAdminNavigation({
-    // The dev app hardcodes a 'Dashboard' nav item at /dashboard (in `projects`, not `navMain`);
-    // the scaffold drops it (its BC is stripped) and ships no replacement.
-    urlsToRemove: ['/dashboard'],
-  });
+  cleanAdminNavigation();
   cleanEnvironments();
   cleanNavMainIcons();
   cleanAuroraProvider();

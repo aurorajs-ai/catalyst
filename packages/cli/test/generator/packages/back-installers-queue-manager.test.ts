@@ -1,7 +1,7 @@
 /**
  * Backend `queue-manager` installer against a temp backend workspace. Pinned here: the
  * dependencies it installs, because the scaffold strips them and the shipped code compiles
- * against bullmq 5 and imports `@bull-board/api`; the `@config/bullmq` barrel line its load sweep
+ * against bullmq 6 and imports `@bull-board/api`; the `@config/bullmq` barrel line its load sweep
  * imports from; and the Drizzle registration of its one aggregate, `queue-load-snapshot`.
  */
 
@@ -16,6 +16,7 @@ import type { PackageInstallerContext } from '../../../src/generator/packages/pa
 
 import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.js';
 import installQueueManager from '../../../src/generator/packages/installers/queue-manager.js';
+import { BULLMQ_RUNTIME_DEPENDENCIES } from '../../../src/generator/packages/package-helpers.js';
 
 const APP_MODULE = `import { Module } from '@nestjs/common';
 
@@ -117,11 +118,11 @@ describe('backend installer — queue-manager', () => {
     await installQueueManager(buildContext());
 
     expect(installed).to.have.members([
-      '@nestjs/bullmq',
-      'bullmq@^5.79.0',
-      '@bull-board/api@^8.0.1',
+      ...BULLMQ_RUNTIME_DEPENDENCIES,
+      '@bull-board/api@~9.9.0',
       'ioredis',
     ]);
+    expect(installed).to.include.members(['@nestjs/bullmq', 'bullmq@^6.5.1']);
   });
 
   it('exports the load-sweep queue constants from the @config/bullmq barrel', async () => {

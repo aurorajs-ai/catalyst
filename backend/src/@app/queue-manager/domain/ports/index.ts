@@ -21,6 +21,7 @@ export type {
 } from './queue-load-reader.port.js';
 export {
   QUEUE_CONCURRENCY_TOKEN,
+  QUEUE_DECLARATIONS_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,

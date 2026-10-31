@@ -35,6 +35,7 @@ const SHARED_FILES = [
   ['domains', 'admin', 'routes.ts'],
   ['domains', 'admin', 'navigation-data.ts'],
   ['domains', 'admin', 'layout', 'sidebar', 'nav-main.ts'],
+  ['aurora-widget.providers.ts'],
 ];
 
 const count = (text: string, pattern: RegExp): number => (text.match(pattern) ?? []).length;
@@ -124,12 +125,25 @@ describe('frontend installer — reporting', () => {
     expect(navMain).to.include('apps/reporting/reporting-icons.providers');
   });
 
-  it('formats the three shared files it touched', async () => {
+  it('registers the reporting widgets in the widget aggregator', async () => {
+    await installReporting(buildContext());
+
+    const providers = read('aurora-widget.providers.ts');
+    expect(count(providers, /import \{ reportingWidgetProviders \}/g)).to.equal(1);
+    expect(count(providers, /\.\.\.reportingWidgetProviders/g)).to.equal(1);
+  });
+
+  it('formats the shared files it touched', async () => {
     await installReporting(buildContext());
 
     expect(execCalls).to.have.length(1);
     expect(execCalls[0]).to.match(/prettier --write /);
-    for (const file of ['routes.ts', 'navigation-data.ts', 'nav-main.ts']) {
+    for (const file of [
+      'routes.ts',
+      'navigation-data.ts',
+      'nav-main.ts',
+      'aurora-widget.providers.ts',
+    ]) {
       expect(execCalls[0], file).to.include(file);
     }
   });

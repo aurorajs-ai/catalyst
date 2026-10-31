@@ -374,6 +374,11 @@ Is it a report cube (ReportCube — a whitelist for the report engine)?
 │         @api module. Skill: catalyst-report-creator.
 └─ NO  → ↓
 
+Is it the declaration of a BullMQ queue (name, concurrency, retention) a BC owns?
+├─ YES → QueueDeclarationModule.forFeature([...]) in the BC's own @config/bullmq/<bc>-queue.module.ts;
+│         queue-manager collects it. README: backend/src/@aurora/modules/queue-declaration/README.md.
+└─ NO  → ↓
+
 Is it a NestJS provider/service that OTHER BCs need to consume?
 ├─ YES → Port in CONSUMER BC at @bridges/<consumer>/<feature>/ports/; adapter in SUPPLIER BC at
 │         @bridges/<supplier>/<module>/adapters/. Register both in BridgesModule.

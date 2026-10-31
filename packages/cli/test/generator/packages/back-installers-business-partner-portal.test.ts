@@ -1,7 +1,6 @@
 /**
  * Backend `business-partner-portal` installer, end to end against a temp backend workspace on top of
- * the wiring `identity` and `queue-manager` leave behind, and after `sap-integration` extended the
- * queue registry. The helpers have their own suites; what is pinned here is what only this installer
+ * the wiring `identity` leaves behind, with `queue-manager` installed before it or after it. The helpers have their own suites; what is pinned here is what only this installer
  * decides: which composition-root files it touches, with what, and what it tells the app owner. The
  * three adapters relocated from its suppliers (HR-BRIDGES-003, E3) are providers of `BridgesModule`
  * while `CommonModule`, `FiscalModule` and `SapIntegrationModule` are only imported.
@@ -18,7 +17,9 @@ import type { PackageInstallerContext } from '../../../src/generator/packages/pa
 
 import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.js';
 import installBusinessPartnerPortal from '../../../src/generator/packages/installers/business-partner-portal.js';
+import installQueueManager from '../../../src/generator/packages/installers/queue-manager.js';
 import installSapIntegration from '../../../src/generator/packages/installers/sap-integration.js';
+import { BULLMQ_RUNTIME_DEPENDENCIES } from '../../../src/generator/packages/package-helpers.js';
 
 const APP_MODULE = `import { Module } from '@nestjs/common';
 
@@ -62,44 +63,6 @@ const FIELD_SCHEMAS = `import { FieldSchema } from '@aurorajs.dev/core-back';
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
 };
 `;
-
-/** The registry exactly as `scripts/packager/backend/queue-manager.mjs` ships it: empty. */
-const EMPTY_REGISTRY = `import { Provider } from '@nestjs/common';
-import type { QueueRetentionPolicy } from './domain/ports/index.js';
-import {
-  QUEUE_CONCURRENCY_TOKEN,
-  QUEUE_NAMES_TOKEN,
-  QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-  QUEUE_RETENTION_TOKEN,
-} from './domain/ports/index.js';
-
-export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
-  { provide: QUEUE_NAMES_TOKEN, useValue: [] as string[] },
-  {
-    provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-    useFactory: (names: string[]) => [...new Set(names)],
-    inject: [QUEUE_NAMES_TOKEN],
-  },
-  {
-    provide: QUEUE_RETENTION_TOKEN,
-    useValue: {} satisfies Record<string, QueueRetentionPolicy>,
-  },
-  {
-    provide: QUEUE_CONCURRENCY_TOKEN,
-    useValue: {} satisfies Record<string, number>,
-  },
-];
-`;
-
-const PORTAL_QUEUES = [
-  'DOCUMENT_EXTRACTION',
-  'MAILBOX_INGESTION',
-  'INVOICE_HOLD_RELEASE',
-  'EXTRACTION_STEP_TWO',
-  'PURCHASE_INVOICE_PROCESSING',
-  'PURCHASE_INVOICE_SEND',
-  'PURCHASE_INVOICE_ARCHIVE',
-].map((suffix) => `BUSINESS_PARTNER_PORTAL_${suffix}`);
 
 /** Every `<owner>.<label>` the reference `crossBcRelations` declares for the portal. */
 const CROSS_BC_RELATION_LABELS = [
@@ -154,6 +117,7 @@ const CUSTOM_FIELD_VALUE_AGGREGATES = [
   'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue',
 ];
 
+const lines = (text: string) => text.split('\n').filter(Boolean).sort();
 const squash = (text: string) => text.replaceAll(/\s+/g, ' ');
 
 describe('backend installer — business-partner-portal', () => {
@@ -161,6 +125,7 @@ describe('backend installer — business-partner-portal', () => {
   let originalCwd: string;
   let backendDir: string;
   let execCalls: string[];
+  let installed: string[][];
 
   const src = (...segments: string[]) => join(backendDir, 'src', ...segments);
   const read = (...segments: string[]) => fs.readFileSync(src(...segments), 'utf8');
@@ -198,7 +163,9 @@ describe('backend installer — business-partner-portal', () => {
       async exec(cmd: string, args: string[]) {
         execCalls.push([cmd, ...args].join(' '));
       },
-      async install() {},
+      async install(packages: string[]) {
+        installed.push(packages);
+      },
       project,
       sourceFile: (...segments: string[]) => project.addSourceFileAtPath(src(...segments)),
     };
@@ -223,11 +190,11 @@ describe('backend installer — business-partner-portal', () => {
     root = fs.mkdtempSync(join(tmpdir(), 'aurora-back-business-partner-portal-'));
     backendDir = join(root, 'backend');
     execCalls = [];
+    installed = [];
     write(APP_MODULE, 'app.module.ts');
     write(BRIDGES_MODULE, '@bridges', 'bridges.module.ts');
     write("export * from './iam-client-reader.bridge.js';\n", '@bridges', 'providers', 'index.ts');
     write('export {};\n', '@config', 'bullmq', 'index.ts');
-    write(EMPTY_REGISTRY, '@app', 'queue-manager', 'queue-registry.providers.ts');
     write(AGGREGATION, '@config', 'drizzle', 'aurora-drizzle-schema.ts');
     write(FIELD_SCHEMAS, '@config', 'drizzle', 'aurora-field-schemas.ts');
     fs.writeFileSync(join(backendDir, 'tsconfig.json'), '{}', 'utf8');
@@ -317,26 +284,37 @@ describe('backend installer — business-partner-portal', () => {
     ]);
   });
 
-  it('registers the seven queues with their retention and concurrency, next to the two SAP ones', async () => {
-    await installSapIntegration(buildContext());
+  it('finishes without a queue-manager tree and neither reads nor creates a file under it', async () => {
     await installBusinessPartnerPortal(buildContext());
 
-    const text = read('@app', 'queue-manager', 'queue-registry.providers.ts');
-    expect(text).to.include("from '@config/bullmq/business-partner-portal-queue.constants.js'");
-    const squashed = squash(text);
-    const names = /QUEUE_NAMES_TOKEN, useValue: \[(.*?)\]/.exec(squashed)![1]
-      .split(',')
-      .map((name) => name.trim())
-      .filter(Boolean);
-    expect(names).to.deep.equal(['SAP_SYNC_QUEUE', 'SAP_PULL_QUEUE', ...PORTAL_QUEUES.map((q) => `${q}_QUEUE`)]);
-    for (const queue of PORTAL_QUEUES) {
-      expect(squashed, queue).to.include(
-        `[${queue}_QUEUE]: { completed: ${queue}_COMPLETED_RETENTION, failed: ${queue}_FAILED_RETENTION }`,
-      );
-      expect(squashed, queue).to.include(`[${queue}_QUEUE]: ${queue}_CONCURRENCY`);
-    }
+    expect(fs.existsSync(src('@app', 'queue-manager'))).to.equal(false);
+    expect(fs.existsSync(src('@api', 'queue-manager'))).to.equal(false);
+  });
 
-    expect(squashed).to.include('[SAP_SYNC_QUEUE]: { completed: SAP_SYNC_COMPLETED_RETENTION');
+  it('installs the BullMQ runtime it imports and neither ioredis nor bull-board', async () => {
+    await installBusinessPartnerPortal(buildContext());
+
+    expect(installed).to.deep.equal([[...BULLMQ_RUNTIME_DEPENDENCIES]]);
+    expect(installed).to.deep.equal([['@nestjs/bullmq', 'bullmq@^6.5.1']]);
+  });
+
+  it('leaves the same @config/bullmq barrel lines whether queue-manager is installed before or after it', async () => {
+    await installBusinessPartnerPortal(buildContext());
+    await installQueueManager(buildContext());
+    const portalFirst = read('@config', 'bullmq', 'index.ts');
+
+    write('export {};\n', '@config', 'bullmq', 'index.ts');
+    await installQueueManager(buildContext());
+    await installBusinessPartnerPortal(buildContext());
+    const queueManagerFirst = read('@config', 'bullmq', 'index.ts');
+
+    expect(lines(portalFirst)).to.deep.equal(lines(queueManagerFirst));
+    expect(lines(portalFirst)).to.deep.equal([
+      "export * from './business-partner-portal-queue.constants.js';",
+      "export * from './business-partner-portal-queue.module.js';",
+      "export * from './queue-manager-queue.constants.js';",
+      'export {};',
+    ]);
   });
 
   it('registers the BC in both Drizzle aggregators with its aggregates and custom-field value schemas', async () => {
@@ -390,7 +368,6 @@ describe('backend installer — business-partner-portal', () => {
       ['@bridges', 'bridges.module.ts'],
       ['@bridges', 'providers', 'index.ts'],
       ['@config', 'bullmq', 'index.ts'],
-      ['@app', 'queue-manager', 'queue-registry.providers.ts'],
       ['@config', 'drizzle', 'aurora-drizzle-schema.ts'],
       ['@config', 'drizzle', 'aurora-field-schemas.ts'],
     ];
@@ -411,7 +388,6 @@ describe('backend installer — business-partner-portal', () => {
       'src/@bridges/bridges.module.ts',
       'src/@bridges/providers/index.ts',
       'src/@config/bullmq/index.ts',
-      'src/@app/queue-manager/queue-registry.providers.ts',
       'src/@config/drizzle/aurora-drizzle-schema.ts',
       'src/@config/drizzle/aurora-field-schemas.ts',
     ]) {
@@ -437,6 +413,13 @@ describe('backend installer — business-partner-portal', () => {
       const positions = commands.map((command) => banner.indexOf(command));
       expect(positions.every((position) => position >= 0), commands.join(', ')).to.equal(true);
       expect(positions).to.deep.equal([...positions].sort((a, b) => a - b));
+    });
+
+    it('frees the position of queue-manager and says the backend fails at boot without it', async () => {
+      const banner = squash(await installBusinessPartnerPortal(buildContext()));
+
+      expect(banner).to.match(/queue-manager may be installed before or after/i);
+      expect(banner).to.match(/without it the backend fails at boot/i);
     });
 
     it('lists the steps the app owner still has to do', async () => {

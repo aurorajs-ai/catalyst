@@ -1,50 +1,20 @@
 /**
- * Queue registry — wiring spec (Design D4, single-source).
+ * Queue registry — wiring spec.
  *
- * Strategy: import QUEUE_REGISTRY_PROVIDERS from @app/queue-manager/queue-registry.providers
- * (the same array QueueManagerModule spreads into its providers list) so this
- * test always exercises the exact same wiring the module uses at boot.  Any
- * drift — token moved out of scope, factory signature changed, SAP_SYNC_QUEUE
- * removed — immediately breaks this test.
+ * Compiles the REAL `QUEUE_REGISTRY_PROVIDERS` (the array QueueManagerModule spreads into its
+ * providers) with fake `QueueDeclarationModule.forFeature` contributions, so the four tokens are
+ * proven to be built from what bounded contexts declare, whatever the import order.
  *
- * QUEUE_REGISTRY_PROVIDERS lives at @app/queue-manager/queue-registry.providers (not in
- * the @api module) so this test stays scoped to the wiring array itself, without the
- * controllers/resolvers the @api module also registers.  The @api module spreads it,
- * so both the test and the production module stay structurally coupled to one
- * declaration.
- *
- * Would this test have caught the boot crash?
- *   YES.  The crash was:
- *     "Nest can't resolve dependencies of QUEUE_REGISTRY_AGGREGATOR_TOKEN"
- *   because QUEUE_NAMES_TOKEN was absent from QueueManagerModule's scope.
- *   This test compiles a TestingModule with exactly QUEUE_REGISTRY_PROVIDERS.
- *   If QUEUE_NAMES_TOKEN is removed from that array, compile() throws the same
- *   error the real app did — the test fails before any assertion runs.
+ * Would this spec have caught the boot crash "Nest can't resolve dependencies of
+ * QUEUE_REGISTRY_AGGREGATOR_TOKEN"? Yes: compile() throws the same error if a token the registry
+ * needs (including QUEUE_DECLARATIONS_TOKEN or DiscoveryService) is out of scope.
  */
-import {
-  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
-  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
-  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
-} from '@config/bullmq/business-partner-portal-queue.constants.js';
-import {
-  SAP_PULL_CONCURRENCY,
-  SAP_PULL_QUEUE,
-  SAP_SYNC_CONCURRENCY,
-  SAP_SYNC_QUEUE,
-} from '@config/bullmq/sap-queue.constants.js';
-import { Inject, Injectable } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
+import type { QueueDeclaration } from '@aurora/modules/queue-declaration/index.js';
+import { QueueDeclarationModule } from '@aurora/modules/queue-declaration/index.js';
+import type { DynamicModule } from '@nestjs/common';
+import { Inject, Injectable, Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
 import { QUEUE_REGISTRY_PROVIDERS } from '../../queue-registry.providers.js';
 import type { QueueRetentionPolicy } from './queue-inspector.port.js';
 import {
@@ -54,227 +24,100 @@ import {
   QUEUE_RETENTION_TOKEN,
 } from './queue-registry.token.js';
 
-/**
- * Minimal consumer that mirrors BullBoardQueueInspectorAdapter's injection point.
- */
 @Injectable()
-class QueueNameReceiver {
-  constructor(@Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) public readonly queueNames: string[]) {}
-
-  getNames(): string[] {
-    return this.queueNames;
-  }
-}
-
-/**
- * Mirrors BullBoardQueueInspectorAdapter's retention injection point, so this spec
- * also guards that QUEUE_RETENTION_TOKEN stays wired in QUEUE_REGISTRY_PROVIDERS.
- */
-@Injectable()
-class QueueRetentionReceiver {
+class RegistryProbe {
   constructor(
-    @Inject(QUEUE_RETENTION_TOKEN)
-    public readonly retentionByQueue: Record<string, QueueRetentionPolicy>,
+    @Inject(QUEUE_NAMES_TOKEN) readonly names: string[],
+    @Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) readonly aggregated: string[],
+    @Inject(QUEUE_RETENTION_TOKEN) readonly retention: Record<string, QueueRetentionPolicy>,
+    @Inject(QUEUE_CONCURRENCY_TOKEN) readonly concurrency: Record<string, number>,
   ) {}
 }
 
-@Injectable()
-class QueueConcurrencyReceiver {
-  constructor(
-    @Inject(QUEUE_CONCURRENCY_TOKEN)
-    public readonly concurrencyByQueue: Record<string, number>,
-  ) {}
+@Module({
+  imports: [DiscoveryModule],
+  providers: [...QUEUE_REGISTRY_PROVIDERS, RegistryProbe],
+  exports: [RegistryProbe],
+})
+class RegistryModule {}
+
+const alpha: QueueDeclaration = {
+  name: 'alpha',
+  concurrency: 1,
+  retention: { completed: { count: 11, age: 111 }, failed: { count: 22, age: 222 } },
+};
+const beta: QueueDeclaration = {
+  name: 'beta',
+  concurrency: 3,
+  retention: { completed: { count: 33 }, failed: { age: 444 } },
+};
+const gamma: QueueDeclaration = {
+  name: 'gamma',
+  concurrency: 2,
+  retention: { completed: { count: 55 }, failed: { count: 66 } },
+};
+
+const declarationModules = (): DynamicModule[] => [
+  QueueDeclarationModule.forFeature([alpha, beta]),
+  QueueDeclarationModule.forFeature([gamma]),
+];
+
+async function compileWith(imports: (DynamicModule | typeof RegistryModule)[]) {
+  const moduleRef = await Test.createTestingModule({ imports }).compile();
+  return { moduleRef, probe: moduleRef.get(RegistryProbe, { strict: false }) };
 }
 
-describe('Queue registry — QueueManagerModule wiring', () => {
-  let moduleRef: TestingModule;
-  let receiver: QueueNameReceiver;
+describe('Queue registry — built from the declared queues', () => {
+  const orders: [string, () => (DynamicModule | typeof RegistryModule)[]][] = [
+    ['registry before the declarations', () => [RegistryModule, ...declarationModules()]],
+    ['registry after the declarations', () => [...declarationModules(), RegistryModule]],
+  ];
 
-  beforeEach(async () => {
-    /**
-     * Uses the REAL QUEUE_REGISTRY_PROVIDERS from QueueManagerModule.
-     * If the production module removes QUEUE_NAMES_TOKEN, changes the inject array,
-     * or drops SAP_SYNC_QUEUE, this compile() call will throw and the test fails.
-     */
-    moduleRef = await Test.createTestingModule({
-      providers: [
-        ...QUEUE_REGISTRY_PROVIDERS,
-        QueueNameReceiver,
-        QueueRetentionReceiver,
-        QueueConcurrencyReceiver,
-      ],
-    }).compile();
+  describe.each(orders)('imported with the %s', (_label, imports) => {
+    it('holds the declared names in the names token and the aggregator', async () => {
+      const { moduleRef, probe } = await compileWith(imports());
 
-    receiver = moduleRef.get(QueueNameReceiver);
+      expect([...probe.names].sort()).toEqual(['alpha', 'beta', 'gamma']);
+      expect([...probe.aggregated].sort()).toEqual(['alpha', 'beta', 'gamma']);
+      await moduleRef.close();
+    });
+
+    it('holds each declared retention, equal to its declaration', async () => {
+      const { moduleRef, probe } = await compileWith(imports());
+
+      expect(probe.retention).toEqual({
+        alpha: alpha.retention,
+        beta: beta.retention,
+        gamma: gamma.retention,
+      });
+      await moduleRef.close();
+    });
+
+    it('holds each declared concurrency', async () => {
+      const { moduleRef, probe } = await compileWith(imports());
+
+      expect(probe.concurrency).toEqual({ alpha: 1, beta: 3, gamma: 2 });
+      await moduleRef.close();
+    });
   });
 
-  afterEach(() => moduleRef.close());
-
-  it('resolves QUEUE_REGISTRY_AGGREGATOR_TOKEN (regression: boot crash if QUEUE_NAMES_TOKEN out of scope)', () => {
-    // If compile() did not throw, the token resolved correctly.
-    expect(receiver).toBeDefined();
+  it('fails the boot naming the queue when two declarations share a name', async () => {
+    await expect(
+      compileWith([
+        RegistryModule,
+        QueueDeclarationModule.forFeature([alpha]),
+        QueueDeclarationModule.forFeature([{ ...gamma, name: 'alpha' }]),
+      ]),
+    ).rejects.toThrow(/"alpha"/);
   });
 
-  it('includes SAP_SYNC_QUEUE ("sap-sync") in the registry', () => {
-    expect(receiver.getNames()).toContain('sap-sync');
-  });
+  it('boots with empty maps when no bounded context declares a queue', async () => {
+    const { moduleRef, probe } = await compileWith([RegistryModule]);
 
-  it('provides QUEUE_RETENTION_TOKEN with a completed-retention policy for SAP_SYNC_QUEUE', () => {
-    const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue['sap-sync'];
-    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
-  });
-
-  it('provides QUEUE_RETENTION_TOKEN with a failed-retention policy for SAP_SYNC_QUEUE', () => {
-    const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue['sap-sync'];
-    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
-  });
-
-  it('includes the business-partner-portal document extraction queue in the registry', () => {
-    expect(receiver.getNames()).toContain('business-partner-portal-document-extraction');
-  });
-
-  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the document extraction queue', () => {
-    const retention =
-      moduleRef.get(QueueRetentionReceiver).retentionByQueue[
-        'business-partner-portal-document-extraction'
-      ];
-    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
-    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
-  });
-
-  it('includes the business-partner-portal mailbox ingestion queue in the registry', () => {
-    expect(receiver.getNames()).toContain('business-partner-portal-mailbox-ingestion');
-  });
-
-  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the mailbox ingestion queue', () => {
-    const retention =
-      moduleRef.get(QueueRetentionReceiver).retentionByQueue[
-        'business-partner-portal-mailbox-ingestion'
-      ];
-    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
-    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
-  });
-
-  it('includes the business-partner-portal invoice hold release queue in the registry', () => {
-    expect(receiver.getNames()).toContain('business-partner-portal-invoice-hold-release');
-  });
-
-  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the invoice hold release queue', () => {
-    const retention =
-      moduleRef.get(QueueRetentionReceiver).retentionByQueue[
-        'business-partner-portal-invoice-hold-release'
-      ];
-    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
-    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
-  });
-
-  it('includes the business-partner-portal purchase invoice send queue in the registry', () => {
-    expect(receiver.getNames()).toContain('business-partner-portal-purchase-invoice-send');
-  });
-
-  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the purchase invoice send queue', () => {
-    const retention =
-      moduleRef.get(QueueRetentionReceiver).retentionByQueue[
-        'business-partner-portal-purchase-invoice-send'
-      ];
-    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
-    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
-  });
-
-  it('includes the business-partner-portal purchase invoice archive queue in the registry', () => {
-    expect(receiver.getNames()).toContain('business-partner-portal-purchase-invoice-archive');
-  });
-
-  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the purchase invoice archive queue', () => {
-    const retention =
-      moduleRef.get(QueueRetentionReceiver).retentionByQueue[
-        'business-partner-portal-purchase-invoice-archive'
-      ];
-    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
-    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
-  });
-
-  it('includes the SAP delta pull queue ("sap-pull") in the registry', () => {
-    expect(receiver.getNames()).toContain('sap-pull');
-  });
-
-  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the SAP pull queue', () => {
-    const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue['sap-pull'];
-    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
-    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
-  });
-
-  it('carries a retention entry for every registered queue', () => {
-    const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue;
-    for (const name of receiver.getNames()) {
-      expect(retention[name], `retention entry of "${name}"`).toBeDefined();
-    }
-  });
-
-  it('provides QUEUE_CONCURRENCY_TOKEN with the declared concurrency of every registered queue', () => {
-    const declared: Record<string, number> = {
-      [SAP_SYNC_QUEUE]: SAP_SYNC_CONCURRENCY,
-      [SAP_PULL_QUEUE]: SAP_PULL_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
-    };
-    const concurrency = moduleRef.get(QueueConcurrencyReceiver).concurrencyByQueue;
-
-    expect(receiver.getNames()).toHaveLength(Object.keys(declared).length);
-    for (const name of receiver.getNames()) {
-      expect(concurrency[name], `concurrency entry of "${name}"`).toBe(declared[name]);
-      expect(declared[name], `declared concurrency of "${name}"`).toBeTypeOf('number');
-    }
-  });
-
-  it('declares a positive integer concurrency for every registered queue, 1 today', () => {
-    const concurrency = moduleRef.get(QueueConcurrencyReceiver).concurrencyByQueue;
-
-    for (const name of receiver.getNames()) {
-      expect(Number.isInteger(concurrency[name]), `integer concurrency of "${name}"`).toBe(true);
-      expect(concurrency[name], `concurrency of "${name}"`).toBeGreaterThan(0);
-      // Raising a worker's concurrency is a deliberate change: update this expectation with it.
-      expect(concurrency[name], `concurrency of "${name}"`).toBe(1);
-    }
-  });
-
-  it('returns a string array', () => {
-    expect(Array.isArray(receiver.getNames())).toBe(true);
-  });
-
-  it('does not include unregistered queues', () => {
-    expect(receiver.getNames()).not.toContain('phantom-queue');
-  });
-
-  it('deduplicates when the same name appears more than once in the source array', async () => {
-    // Override QUEUE_NAMES_TOKEN with a duplicate list; keep the real aggregator factory.
-    // This verifies the [...new Set(names)] dedup in the factory, using the real token symbols.
-    const dedupModule = await Test.createTestingModule({
-      providers: [
-        { provide: QUEUE_NAMES_TOKEN, useValue: ['sap-sync', 'sap-sync'] },
-        {
-          provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-          useFactory: (names: string[]) => [...new Set(names)],
-          inject: [QUEUE_NAMES_TOKEN],
-        },
-        QueueNameReceiver,
-      ],
-    }).compile();
-
-    const names = dedupModule.get(QueueNameReceiver).getNames();
-    expect(names.filter((n) => n === 'sap-sync')).toHaveLength(1);
-    await dedupModule.close();
+    expect(probe.names).toEqual([]);
+    expect(probe.aggregated).toEqual([]);
+    expect(probe.retention).toEqual({});
+    expect(probe.concurrency).toEqual({});
+    await moduleRef.close();
   });
 });

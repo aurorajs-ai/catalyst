@@ -20,10 +20,13 @@ import {
  *    a. `declareFrontBoundedContext()` — wire lazy route in `routes.ts`.
  *    b. `registerFrontNavigation()` — add nav import + spread in `navigation-data.ts`.
  *    c. `registerBcAggregatorInNavMain(srcDirectory, bc)` — add icons spread in `nav-main.ts`.
+ *    d. `registerWidgetProviders(srcDirectory, bc)` — widgets import + spread in `aurora-widget.providers.ts`,
+ *       regardless of the dashboard. Outside `safeRun` on purpose: a missing aggregator fails the
+ *       install instead of leaving the widgets silently unregistered. `tools` publishes none.
  * 2. Once (iam-specific): `swapCurrentAccountAdapter(ctx)` — swap provider in `aurora.provider.ts`.
  * 3. `wireToolsFrontend(ctx)` — the same tools wiring the `tools` installer runs: route, nav,
  *    icons and the `CustomFieldCatalogService` binding (`o-auth` and the custom-field forms need it).
- * 4. Consumer-Prettier format pass on all four touched files (cosmetic, non-fatal).
+ * 4. Consumer-Prettier format pass on all five touched files (cosmetic, non-fatal).
  *
  * MUST NOT:
  * - Add npm dependencies.
@@ -53,6 +56,9 @@ export default async function install(
     await safeRun(`registerBcAggregatorInNavMain(${bc})`, () =>
       cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc),
     );
+
+    // eslint-disable-next-line no-await-in-loop
+    await cw.registerWidgetProviders(ctx.srcDirectory, bc);
   }
 
   // 2. Swap the CurrentAccountService provider to use the IAM adapter (iam-specific, idempotent)
@@ -61,12 +67,13 @@ export default async function install(
   // 3. Tools wiring, shared with the frontend `tools` installer (idempotent)
   await wireToolsFrontend(ctx);
 
-  // 4. Consumer-Prettier format pass on the four touched shared files (non-fatal)
+  // 4. Consumer-Prettier format pass on the five touched shared files (non-fatal)
   await formatFrontWorkspaceFiles(ctx, [
     'src/app/domains/admin/routes.ts',
     'src/app/domains/admin/navigation-data.ts',
     'src/app/domains/admin/layout/sidebar/nav-main.ts',
     'src/app/aurora.provider.ts',
+    'src/app/aurora-widget.providers.ts',
   ]);
 
   return 'Identity (IAM + OAuth + Tools) frontend installed — iam, o-auth and tools routed and in the sidebar, the IAM current-account adapter is active, and the tools custom-field catalog adapter is bound.';

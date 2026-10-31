@@ -7,5 +7,6 @@ export * from './lang/index.js';
 export * from './mailbox/index.js';
 export * from './mailer/index.js';
 export * from './pdf/index.js';
+export * from './queue-declaration/index.js';
 export * from './report-engine/index.js';
 export * from './server-static/index.js';

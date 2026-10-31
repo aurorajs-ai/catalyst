@@ -6,7 +6,7 @@ import { BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService } from '.
 
 describe('BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService', () => {
   const redis = { defineCommand: vi.fn(), runCommand: vi.fn(), del: vi.fn() };
-  const queue = { client: Promise.resolve(redis) };
+  const queue = { getBackend: () => ({ client: Promise.resolve(redis) }) };
   let service: BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService;
 
   beforeEach(async () => {

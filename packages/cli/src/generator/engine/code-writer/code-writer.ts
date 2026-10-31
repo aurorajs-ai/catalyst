@@ -149,7 +149,7 @@ export interface CodeWriterOptions {
  *
  * | Shape           | Patchers                                                   | `ignored file` means |
  * | --------------- | ---------------------------------------------------------- | -------------------- |
- * | FULL-REWRITE    | routes, navigation, icons aggregator, translations, nav-main | skip the file, silently — an honest whole-file opt-out |
+ * | FULL-REWRITE    | routes, navigation, icons aggregator, widget providers aggregator, translations, nav-main | skip the file, silently — an honest whole-file opt-out |
  * | REQUIRED-APPEND | BC seed, BC relations, the two `@config/drizzle` registries, `@api/<bc>/<bc>.module.ts`, `app.module.ts`, `@app/<bc>/index.ts` | HARD STOP, but only when an append is genuinely due |
  *
  * Two-entry remedy matrix (design D2) — READ THIS before adding a third:
@@ -1924,6 +1924,57 @@ export class CodeWriter {
       'registerModuleInFieldSchemaRegistry',
       `the "${registeredEntries.join(', ')}" registry entry(ies)`,
     );
+  }
+
+  /**
+   * Idempotently register a bounded context's widgets in `aurora-widget.providers.ts`: one named
+   * import of `<bcCamel>WidgetProviders` from the BC's `widgets/<bc>.widgets` file and one spread
+   * of it into `auroraWidgetProviders`.
+   *
+   * It registers what it is told, nothing more: the widgets are a framework primitive and do not
+   * depend on the dashboard host. Fails loudly (naming the file) when the aggregator or its inline
+   * array literal is missing. The array node is resolved explicitly because `ArrayDriver`'s
+   * string-name lookup returns silently when the variable is missing. An `ignored file` aggregator
+   * is skipped silently (FULL-REWRITE target).
+   */
+  async registerWidgetProviders(
+    srcDirectory: string,
+    boundedContextName: string,
+  ): Promise<void> {
+    const providersPath = join(
+      process.cwd(),
+      srcDirectory,
+      'app/aurora-widget.providers.ts',
+    );
+
+    if (this.checkIgnored(providersPath)) return;
+    if (!fs.existsSync(providersPath)) {
+      throw new Error(
+        `${providersPath} does not exist; cannot register the ${boundedContextName} widgets.`,
+      );
+    }
+
+    const sourceFile = this.project.addSourceFileAtPath(providersPath);
+    const originalText = sourceFile.getFullText();
+    const providersName = `${toCamelCase(boundedContextName)}WidgetProviders`;
+
+    const aggregator = sourceFile
+      .getVariableDeclaration('auroraWidgetProviders')
+      ?.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression);
+    if (!aggregator) {
+      throw new Error(
+        `${providersPath} has no inline array literal named auroraWidgetProviders; cannot register the ${boundedContextName} widgets.`,
+      );
+    }
+
+    ImportDriver.createImportItems(
+      sourceFile,
+      `./domains/admin/apps/${boundedContextName}/widgets/${boundedContextName}.widgets`,
+      [providersName],
+    );
+    ArrayDriver.addArrayItem(sourceFile, `...${providersName}`, aggregator);
+
+    await this.saveAndTrack(sourceFile, originalText, 'registerWidgetProviders');
   }
 
   /**

@@ -1,90 +1,48 @@
 /**
- * QUEUE_REGISTRY_PROVIDERS — the canonical provider array that wires
- * QUEUE_NAMES_TOKEN (value: every registered queue name) and QUEUE_REGISTRY_AGGREGATOR_TOKEN
- * (factory: deduped string[]).
+ * QUEUE_REGISTRY_PROVIDERS — the canonical provider array that builds the inspectable-queue
+ * registry from the queues bounded contexts declare with `QueueDeclarationModule.forFeature`.
  *
- * Also provides QUEUE_RETENTION_TOKEN: a Record<string, QueueRetentionPolicy>
- * mapping each queue name to its configured retention policy. This token is
- * additive — it does NOT change QUEUE_NAMES_TOKEN / QUEUE_REGISTRY_AGGREGATOR_TOKEN.
+ * QUEUE_DECLARATIONS_TOKEN is collected through `DiscoveryService` (it sees every `useValue`
+ * contribution at DI time, whatever the import order). From it the registry derives:
+ * - QUEUE_NAMES_TOKEN: every declared queue name.
+ * - QUEUE_REGISTRY_AGGREGATOR_TOKEN: the deduplicated name list the consumers inject.
+ * - QUEUE_RETENTION_TOKEN: queue name -> completed/failed retention policy.
+ * - QUEUE_CONCURRENCY_TOKEN: queue name -> the `concurrency` its workers run with.
  *
- * QUEUE_CONCURRENCY_TOKEN maps each queue name to the `concurrency` its worker declares.
+ * Lives at application level (@app/queue-manager/) rather than inside domain/ports/ so that the
+ * domain layer stays framework-agnostic (no NestJS Provider in domain code).
  *
- * Lives at application level (@app/queue-manager/) rather than inside domain/ports/
- * so that the domain layer stays framework-agnostic (no NestJS Provider or @config/bullmq
- * imports in domain code).
- *
- * Both QueueManagerModule and the registry spec import from here so a single
- * declaration keeps them structurally coupled: any change to the wiring breaks
- * both the module (runtime) and the spec (compile-time) at the same time.
- *
- * The spec imports from this path directly (not from the @api module chain) to stay
- * scoped to the wiring array itself, without the controllers/resolvers the @api
- * module also registers.
+ * Both QueueManagerModule and the registry spec import from here so a single declaration keeps
+ * them structurally coupled: any change to the wiring breaks both the module (runtime) and the
+ * spec (compile-time) at the same time. The module that uses it must import `DiscoveryModule`.
  */
-import {
-  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
-  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
-  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
-} from '@config/bullmq/business-partner-portal-queue.constants.js';
-import {
-  SAP_PULL_COMPLETED_RETENTION,
-  SAP_PULL_CONCURRENCY,
-  SAP_PULL_FAILED_RETENTION,
-  SAP_PULL_QUEUE,
-  SAP_SYNC_COMPLETED_RETENTION,
-  SAP_SYNC_CONCURRENCY,
-  SAP_SYNC_FAILED_RETENTION,
-  SAP_SYNC_QUEUE,
-} from '@config/bullmq/sap-queue.constants.js';
+import type { QueueDeclaration } from '@aurora/modules/queue-declaration/index.js';
 import { Provider } from '@nestjs/common';
+import { DiscoveryService } from '@nestjs/core';
 
 import type { QueueRetentionPolicy } from './domain/ports/index.js';
 import {
   QUEUE_CONCURRENCY_TOKEN,
+  QUEUE_DECLARATIONS_TOKEN,
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
 } from './domain/ports/index.js';
+import { queueManagerCollectQueueDeclarations } from './shared/functions/index.js';
 
 export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
   {
+    provide: QUEUE_DECLARATIONS_TOKEN,
+    useFactory: (discovery: DiscoveryService): QueueDeclaration[] =>
+      queueManagerCollectQueueDeclarations(
+        discovery.getProviders().map((wrapper) => wrapper.instance),
+      ),
+    inject: [DiscoveryService],
+  },
+  {
     provide: QUEUE_NAMES_TOKEN,
-    useValue: [
-      SAP_SYNC_QUEUE,
-      SAP_PULL_QUEUE,
-      BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
-      BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
-      BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
-      BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
-      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
-      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
-      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE,
-    ],
+    useFactory: (declarations: QueueDeclaration[]) => declarations.map(({ name }) => name),
+    inject: [QUEUE_DECLARATIONS_TOKEN],
   },
   {
     provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
@@ -93,64 +51,18 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
   },
   {
     provide: QUEUE_RETENTION_TOKEN,
-    useValue: {
-      [SAP_SYNC_QUEUE]: {
-        completed: SAP_SYNC_COMPLETED_RETENTION,
-        failed: SAP_SYNC_FAILED_RETENTION,
-      },
-      [SAP_PULL_QUEUE]: {
-        completed: SAP_PULL_COMPLETED_RETENTION,
-        failed: SAP_PULL_FAILED_RETENTION,
-      },
-      [BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE]: {
-        completed: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
-        failed: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
-      },
-      [BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE]: {
-        completed: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
-        failed: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
-      },
-      [BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE]: {
-        completed: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
-        failed: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
-      },
-      [BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE]: {
-        completed: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION,
-        failed: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
-      },
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE]: {
-        completed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_COMPLETED_RETENTION,
-        failed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_FAILED_RETENTION,
-      },
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE]: {
-        completed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_COMPLETED_RETENTION,
-        failed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_FAILED_RETENTION,
-      },
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE]: {
-        completed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_COMPLETED_RETENTION,
-        failed: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_FAILED_RETENTION,
-      },
-    } satisfies Record<string, QueueRetentionPolicy>,
+    useFactory: (declarations: QueueDeclaration[]) =>
+      Object.fromEntries(
+        declarations.map(({ name, retention }) => [name, retention] as const),
+      ) satisfies Record<string, QueueRetentionPolicy>,
+    inject: [QUEUE_DECLARATIONS_TOKEN],
   },
   {
     provide: QUEUE_CONCURRENCY_TOKEN,
-    useValue: {
-      [SAP_SYNC_QUEUE]: SAP_SYNC_CONCURRENCY,
-      [SAP_PULL_QUEUE]: SAP_PULL_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_CONCURRENCY,
-      [BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE]:
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_CONCURRENCY,
-    } satisfies Record<string, number>,
+    useFactory: (declarations: QueueDeclaration[]) =>
+      Object.fromEntries(
+        declarations.map(({ name, concurrency }) => [name, concurrency] as const),
+      ) satisfies Record<string, number>,
+    inject: [QUEUE_DECLARATIONS_TOKEN],
   },
 ];

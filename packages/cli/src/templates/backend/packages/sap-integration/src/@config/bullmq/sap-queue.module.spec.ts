@@ -1,7 +1,54 @@
+import { SapPullWorker, SapSyncWorker } from '@app/sap-integration/application/workers/index.js';
 import { ConfigService } from '@nestjs/config';
 
-import { SAP_PULL_COMPLETED_RETENTION, SAP_PULL_FAILED_RETENTION } from './sap-queue.constants.js';
-import { sapPullQueueOptions } from './sap-queue.module.js';
+import {
+  SAP_PULL_COMPLETED_RETENTION,
+  SAP_PULL_CONCURRENCY,
+  SAP_PULL_FAILED_RETENTION,
+  SAP_PULL_QUEUE,
+  SAP_SYNC_COMPLETED_RETENTION,
+  SAP_SYNC_CONCURRENCY,
+  SAP_SYNC_FAILED_RETENTION,
+  SAP_SYNC_QUEUE,
+} from './sap-queue.constants.js';
+import { sapPullQueueOptions, sapQueueDeclarations } from './sap-queue.module.js';
+
+// `@nestjs/bullmq` neither exports its metadata keys nor its accessor (its package `exports` is
+// "." only), so the keys are spelled as the installed version defines them.
+const PROCESSOR_METADATA = 'bullmq:processor_metadata';
+const WORKER_METADATA = 'bullmq:worker_metadata';
+
+describe('sapQueueDeclarations', () => {
+  it('declares sap-sync and sap-pull with the concurrency and retention constants', () => {
+    expect(sapQueueDeclarations).toEqual([
+      {
+        name: SAP_SYNC_QUEUE,
+        concurrency: SAP_SYNC_CONCURRENCY,
+        retention: { completed: SAP_SYNC_COMPLETED_RETENTION, failed: SAP_SYNC_FAILED_RETENTION },
+      },
+      {
+        name: SAP_PULL_QUEUE,
+        concurrency: SAP_PULL_CONCURRENCY,
+        retention: { completed: SAP_PULL_COMPLETED_RETENTION, failed: SAP_PULL_FAILED_RETENTION },
+      },
+    ]);
+    expect(sapQueueDeclarations.map(({ name }) => name)).toEqual(['sap-sync', 'sap-pull']);
+  });
+
+  // Worker and indicator agree: the load indicator divides by the declared concurrency, so each
+  // worker must run with the concurrency its queue declares.
+  it.each([SapSyncWorker, SapPullWorker].map((worker) => [worker.name, worker] as const))(
+    '%s runs with the declared concurrency of its queue',
+    (_name, worker) => {
+      const { name: queueName } = Reflect.getMetadata(PROCESSOR_METADATA, worker);
+      const { concurrency } = Reflect.getMetadata(WORKER_METADATA, worker);
+      const declared = sapQueueDeclarations.find(({ name }) => name === queueName);
+
+      expect(declared, `declaration of "${queueName}"`).toBeDefined();
+      expect(concurrency).toBe(declared?.concurrency);
+    },
+  );
+});
 
 const configWith = (env: Record<string, number>): ConfigService =>
   ({
