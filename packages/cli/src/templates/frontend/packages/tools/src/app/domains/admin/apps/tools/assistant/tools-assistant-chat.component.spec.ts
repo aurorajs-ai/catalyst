@@ -311,6 +311,17 @@ describe('ToolsAssistantChat', () => {
       expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account');
     });
 
+    it('labels the citations as the manual, apart from the actions', async () => {
+      const { fixture, service } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      const citations = $('assistant-citations');
+      expect(citations?.textContent).toContain('tools.assistant.CitationsLabel');
+      expect(citations?.contains($$('assistant-citation')[0])).toBe(true);
+      expect(citations?.contains($$('assistant-action')[0])).toBe(false);
+    });
+
     it('the main control of an action takes the user to the screen without a guide', async () => {
       const { fixture, service, run } = await open();
       service.ask('q');
