@@ -208,7 +208,7 @@ describe('ToolsAssistantService', () => {
 
       expect(query.mock.calls[0][0]).toMatchObject({
         query: manualSearchQuery,
-        variables: { lang: 'en', query: 'How do I create an account?' },
+        variables: { lang: 'en', query: 'How do I create an account?', isFailureLogged: false },
       });
       const [request] = mutationsOf(mutate, askAssistantAssistantUsageMutation)[0];
       expect(request.variables.payload).toMatchObject({

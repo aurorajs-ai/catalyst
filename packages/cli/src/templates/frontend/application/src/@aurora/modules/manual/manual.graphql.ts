@@ -41,10 +41,10 @@ export const manualIndexQuery: TypedDocumentNode<
 
 export const manualSearchQuery: TypedDocumentNode<
   { manualSearch: ManualSearchResult[] },
-  { lang: string; query: string }
+  { lang: string; query: string; isFailureLogged?: boolean }
 > = gql`
-  query ManualSearch($lang: String!, $query: String!) {
-    manualSearch(lang: $lang, query: $query) {
+  query ManualSearch($lang: String!, $query: String!, $isFailureLogged: Boolean) {
+    manualSearch(lang: $lang, query: $query, isFailureLogged: $isFailureLogged) {
       id
       chapterId
       title
