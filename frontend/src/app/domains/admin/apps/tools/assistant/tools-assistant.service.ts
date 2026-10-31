@@ -136,6 +136,7 @@ export class ToolsAssistantService {
   /**
    * Asks the assistant. The manual search engine picks the candidate sections (D5: the chat sends
    * their ids, the backend reads them with the principal's permissions), then the provider answers.
+   * `isFailureLogged: false`: the question is private, so a search with no result must not log it.
    */
   ask(rawQuestion: string): void {
     const question = rawQuestion.trim();
@@ -152,7 +153,7 @@ export class ToolsAssistantService {
     this.apollo
       .query({
         query: manualSearchQuery,
-        variables: { lang, query: question },
+        variables: { lang, query: question, isFailureLogged: false },
         fetchPolicy: 'network-only',
       })
       .pipe(
