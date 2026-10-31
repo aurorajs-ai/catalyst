@@ -303,6 +303,7 @@ installed too (owner rule). The catalog SHALL be:
 | `automation` | — | `['back', 'front']` |
 | `business-partner-portal` | — | `['back', 'front']` |
 | `common` | — | `['back', 'front']` |
+| `dashboard` | — | `['back', 'front']` |
 | `fiscal` | — | `['back', 'front']` |
 | `identity` | `['iam', 'o-auth', 'tools']` | `['back', 'front']` |
 | `production-planning` | — | `['back', 'front']` |
@@ -322,12 +323,14 @@ halves:
 is also its own package. `production-planning` and `reporting` are not members of identity and require
 it. Each bounded context of the supplier portal is its own package, never grouped in a meta-package:
 `common`, `storage-account`, `fiscal`, `automation`, `sap-integration` and `business-partner-portal`.
-`storage-account` has no frontend, so it declares only the backend half.
+`storage-account` has no frontend, so it declares only the backend half. `dashboard` is its own
+package and is not a member of any other: it ships the dashboard host page and the bounded context that
+stores each user's layout, and it requires `identity`.
 
 #### Scenario: One catalog with declared halves
 
 - **WHEN** `PACKAGES` is inspected
-- **THEN** it contains exactly the twelve entries of the table, each with a non-empty `halves`
+- **THEN** it contains exactly the thirteen entries of the table, each with a non-empty `halves`
 - **AND** `BACK_PACKAGES` and `FRONT_PACKAGES` no longer exist
 - **AND** it contains no entry whose `packageFolder` is `iam` or `o-auth`
 
@@ -340,7 +343,6 @@ it. Each bounded context of the supplier portal is its own package, never groupe
 
 - **WHEN** `PACKAGES` is inspected
 - **THEN** none of `common`, `storage-account`, `fiscal`, `automation`, `sap-integration` and `business-partner-portal` declares `members`
-
 
 ### Requirement: A package install SHALL validate its workspaces first, then run the backend half before the frontend half
 
@@ -875,7 +877,7 @@ that changes only a rule file (HR-ARTIFACTS-001).
 
 - **WHEN** `node scripts/packager/publish.mjs` runs
 - **THEN** `packages/cli/src/templates/backend/business-rules/` contains no folder for `hub`, `common`,
-  `dashboard`, `automation`, `business-partner-portal`, `northwind` or `sap-integration`
+  `automation`, `business-partner-portal`, `northwind` or `sap-integration`
 
 #### Scenario: A deleted rule file leaves the mirror
 
@@ -1177,3 +1179,101 @@ project's decision.
 - **WHEN** `catalyst add common` runs
 - **THEN** `app.module.ts` imports `CommonModule` from `@api/common/common.module.js`
 - **AND** `@config/lang/lang.providers.ts` and `@aurora/shared.module.ts` are unchanged
+
+### Requirement: A frontend installer SHALL register the widgets its bounded contexts publish
+
+Widget registration belongs to the framework, not to the dashboard. The frontend installer of every
+package whose bounded contexts ship a `<bc>.widgets.ts` SHALL add, for each such bounded context, the
+named import of `<bcCamel>WidgetProviders` from `./domains/admin/apps/<bc>/widgets/<bc>.widgets` and
+the spread `...<bcCamel>WidgetProviders` to the `auroraWidgetProviders` array of the consumer's
+`src/app/aurora-widget.providers.ts`. Today those bounded contexts are `iam` and `o-auth` (installed by
+`identity`), `queue-manager` and `reporting`; a package that ships no widgets file registers nothing.
+
+- Registration SHALL NOT depend on whether the `dashboard` package is installed, nor on the order in
+  which packages are installed.
+- Registration SHALL be idempotent: a second install adds neither a second import nor a second spread,
+  and leaves the file byte-identical.
+- A missing `aurora-widget.providers.ts`, or a file without an `auroraWidgetProviders` array, SHALL
+  fail the install at that step with an error naming the file. It SHALL NOT be skipped with a warning.
+- An `aurora-widget.providers.ts` marked with the `ignored file` sentinel (`catalyst origin ignore`)
+  SHALL be left untouched, as every patcher of a shared file does: the developer declared it
+  hand-maintained.
+- Entries already in the array, including ones the developer added, SHALL be kept unchanged and in
+  order; the new spread is appended after them.
+
+#### Scenario: Installing a widget-publishing package registers its widgets
+
+- **WHEN** `catalyst add queue-manager` runs on a fresh scaffold
+- **THEN** `src/app/aurora-widget.providers.ts` imports `queueManagerWidgetProviders` from `./domains/admin/apps/queue-manager/widgets/queue-manager.widgets`
+- **AND** `auroraWidgetProviders` contains `...queueManagerWidgetProviders`
+
+#### Scenario: Identity registers both of its widget-publishing members
+
+- **WHEN** `catalyst add identity` runs on a fresh scaffold
+- **THEN** `auroraWidgetProviders` contains `...iamWidgetProviders` and `...oAuthWidgetProviders`
+- **AND** it contains no spread for `tools`, which ships no widgets
+
+#### Scenario: Reporting registers its widgets
+
+- **WHEN** `catalyst add reporting` runs
+- **THEN** `auroraWidgetProviders` contains `...reportingWidgetProviders` with its import
+
+#### Scenario: A second install does not duplicate the entry
+
+- **WHEN** `catalyst add queue-manager` runs a second time
+- **THEN** `aurora-widget.providers.ts` holds exactly one import of `queueManagerWidgetProviders` and exactly one `...queueManagerWidgetProviders`
+- **AND** the file is byte-identical to the first run's result
+
+#### Scenario: Registration does not depend on the dashboard
+
+- **WHEN** `catalyst add queue-manager` runs on a project without the `dashboard` package, and on another where `catalyst add dashboard` ran first
+- **THEN** both projects end with the same `...queueManagerWidgetProviders` entry
+- **AND** once the dashboard is installed in the first project, its widget catalog lists the queue-manager widgets in both
+
+#### Scenario: A missing aggregator fails loudly
+
+- **WHEN** a widget-publishing frontend installer runs on a project whose `src/app/aurora-widget.providers.ts` does not exist
+- **THEN** the install fails with an error naming that file
+- **AND** no warning-and-continue path hides the failure
+
+### Requirement: `catalyst add dashboard` SHALL install the dashboard host and its layout storage without registering widgets
+
+The `dashboard` package SHALL ship both halves.
+
+- Backend: the `dashboard` bounded context (`layout`, `layout-item`), its API module, and its acceptance
+  tests and Postman collection when the monorepo has them. The installer SHALL declare the dashboard
+  module in `app.module.ts`, register the bounded context in both Drizzle aggregators and each aggregate
+  in the field-schema registry, format the touched files and regenerate the GraphQL typings. It SHALL
+  NOT run `pnpm db:generate`. The layout keeps its owner rule (implements BR-DASHBOARD-LAYOUT-001) and
+  stores widget config opaquely (BR-DASHBOARD-LAYOUT-002).
+- Frontend: the host page under `src/app/domains/admin/apps/dashboard/` and the `dashboard` i18n scope.
+  The installer SHALL route the page lazily at `/dashboard`, add its sidebar item (`navigation.Dashboard`,
+  permission `dashboard.layout.access`) and register its icons, with the same idempotent wiring every
+  other frontend package uses.
+- The dashboard installers SHALL NOT add, remove or read any entry of `auroraWidgetProviders`, and
+  SHALL NOT check which other packages are installed.
+- The banner SHALL say that the package requires `identity`, that the migration is generated by the
+  developer, and that `dashboard.layout.access` and the layout permissions are granted to roles by hand.
+
+#### Scenario: Both halves are installed and wired
+
+- **WHEN** `catalyst add identity` and then `catalyst add dashboard` run on a fresh scaffold
+- **THEN** `app.module.ts` declares the dashboard module and both Drizzle aggregators spread the dashboard schema and relations
+- **AND** the admin `routes.ts` routes `dashboard` to `dashboardRoutes`
+- **AND** the sidebar shows the Dashboard item with its translated label and icon
+- **AND** both workspaces compile
+
+#### Scenario: The dashboard installer leaves the widget aggregator alone
+
+- **WHEN** `catalyst add dashboard` runs on a project with or without other packages installed
+- **THEN** `src/app/aurora-widget.providers.ts` is byte-identical before and after
+
+#### Scenario: Install order does not matter
+
+- **WHEN** one project runs `catalyst add queue-manager` before `catalyst add dashboard` and another runs them in the reverse order
+- **THEN** the dashboard widget catalog of both applications lists the queue-manager widgets
+
+#### Scenario: A second run changes nothing
+
+- **WHEN** `catalyst add dashboard` runs a second time
+- **THEN** the wired composition-root files of both workspaces are byte-identical to the first run's result
