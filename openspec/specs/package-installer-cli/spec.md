@@ -999,7 +999,7 @@ nothing. If a half fails, the copy does not run.
 
 Each backend installer of `common`, `storage-account`, `fiscal`, `automation`, `sap-integration` and
 `business-partner-portal` SHALL return a banner that names, as `catalyst add <package>` commands, the
-packages that must be installed before it, in install order. The prerequisites SHALL be:
+packages that must be installed with it, in install order. The prerequisites SHALL be:
 
 | Package | Prerequisites, in install order |
 | --- | --- |
@@ -1012,14 +1012,23 @@ packages that must be installed before it, in install order. The prerequisites S
 
 `queue-manager` is a prerequisite of `sap-integration` and `business-partner-portal` because it owns the
 only global queue connection both bounded contexts register their queues against (`queue-connection`).
+It is the one prerequisite whose position is free: the banners of `sap-integration` and
+`business-partner-portal` SHALL state that `queue-manager` may be installed before or after them, and
+that without it the backend fails at boot because their workers have no connection.
 No installer SHALL inspect the project to detect whether a prerequisite is installed, and none SHALL
 skip a step because a prerequisite is missing: a missing prerequisite surfaces as a compile error of the
-project.
+project, or, for `queue-manager`, as a boot error of the backend.
 
 #### Scenario: The portal banner lists every prerequisite in order
 
 - **WHEN** the backend `business-partner-portal` installer finishes
 - **THEN** its banner names `catalyst add identity`, `catalyst add queue-manager`, `catalyst add common`, `catalyst add storage-account`, `catalyst add automation`, `catalyst add fiscal` and `catalyst add sap-integration`, in that order
+- **AND** it states that `queue-manager` may be installed before or after it
+
+#### Scenario: The sap-integration banner frees the position of queue-manager
+
+- **WHEN** the backend `sap-integration` installer finishes
+- **THEN** its banner names `catalyst add identity` and `catalyst add queue-manager`, and states that `queue-manager` may be installed before or after it and that without it the backend fails at boot
 
 #### Scenario: An installer does not probe for its prerequisites
 
@@ -1111,34 +1120,6 @@ and no file of the `common` package tree SHALL import `@bridges/fiscal`.
 
 - **WHEN** `catalyst add business-partner-portal` runs
 - **THEN** `BridgesModule.providers` lists the country-reader, purchase-tax-reader and sap-pull-queue adapters with their bridges, `imports` lists `CommonModule`, `FiscalModule` and `SapIntegrationModule`, and `exports` lists the three port tokens and no adapter class
-
-### Requirement: The queue-owning packages SHALL register their queues in the queue-manager registry
-
-The backend installers of `sap-integration` and `business-partner-portal` SHALL ship their queue module
-and queue constants under `@config/bullmq/`, re-export them from the `@config/bullmq/index.ts` barrel by
-appending lines (never rewriting the barrel), and add every queue of the bounded context to the
-consumer's `@app/queue-manager/queue-registry.providers.ts`: one entry in the queue-name list, one
-retention entry (completed and failed) and one worker-concurrency entry per queue, importing the names,
-retention and concurrency constants from the bounded context's queue constants file. The registration SHALL work on the empty registry the
-`queue-manager` package ships and on a registry another package already extended, and SHALL be
-idempotent. `sap-integration` registers its two queues; `business-partner-portal` registers its seven.
-
-#### Scenario: Bull Board lists the queues of an installed bounded context
-
-- **WHEN** `catalyst add sap-integration` runs on a project with `queue-manager`
-- **THEN** the registry's queue-name list holds `SAP_SYNC_QUEUE` and `SAP_PULL_QUEUE`
-- **AND** the retention map holds an entry for each with its completed and failed retention constants
-- **AND** the concurrency map holds an entry for each with its concurrency constant
-
-#### Scenario: Two packages extend the same registry
-
-- **WHEN** `sap-integration` and then `business-partner-portal` are installed
-- **THEN** the registry lists the two SAP queues and the seven portal queues, each once, each with its retention and concurrency entries
-
-#### Scenario: The registration is idempotent
-
-- **WHEN** the `business-partner-portal` installer runs twice
-- **THEN** the registry and the `@config/bullmq/index.ts` barrel are byte-identical after the second run
 
 ### Requirement: The business-partner-portal package SHALL ship its invoice-number SQL and tell the operator to run it
 
@@ -1277,3 +1258,52 @@ The `dashboard` package SHALL ship both halves.
 
 - **WHEN** `catalyst add dashboard` runs a second time
 - **THEN** the wired composition-root files of both workspaces are byte-identical to the first run's result
+
+### Requirement: The queue-owning packages SHALL ship their queue declaration and install the BullMQ runtime they import
+
+The backend packages `sap-integration` and `business-partner-portal` SHALL ship their queue module,
+its spec and their queue constants under `@config/bullmq/`, with the queue module declaring every
+queue of the bounded context (`queue-declaration`). Their installers SHALL re-export the queue module
+and constants from the `@config/bullmq/index.ts` barrel by appending lines (never rewriting the
+barrel), and SHALL install the BullMQ runtime the package imports (`@nestjs/bullmq` and
+`bullmq@^6.5.1`) with the same specifiers the `queue-manager` installer uses. They SHALL NOT read,
+create or edit any file of the `queue-manager` bounded context. The `queue-manager` package SHALL
+ship its registry providers exactly as the reference backend holds them, with no packager rewrite.
+
+#### Scenario: No installer edits a queue-manager file
+
+- **WHEN** `catalyst add sap-integration` or `catalyst add business-partner-portal` runs
+- **THEN** no file under `src/@app/queue-manager/` or `src/@api/queue-manager/` is read, created or modified by the installer
+- **AND** the CLI exposes no helper that edits `queue-registry.providers.ts`
+
+#### Scenario: sap-integration installs before queue-manager
+
+- **WHEN** `catalyst add sap-integration` runs on a project that has `identity` and not `queue-manager`, and `catalyst add queue-manager` runs afterwards
+- **THEN** both installers finish without error, `@config/bullmq/index.ts` re-exports the SAP queue files and the load sweep constants, each once
+- **AND** the backend `package.json` lists `@nestjs/bullmq` and `bullmq` once each
+
+#### Scenario: sap-integration installs after queue-manager
+
+- **WHEN** `catalyst add queue-manager` runs and then `catalyst add sap-integration`
+- **THEN** both installers finish without error and the resulting `@config/bullmq/index.ts` holds the same lines as in the opposite order
+
+#### Scenario: business-partner-portal installs in either order relative to queue-manager
+
+- **WHEN** `catalyst add business-partner-portal` runs before `catalyst add queue-manager`, or after it
+- **THEN** both installers finish without error and neither edits a file of the other package
+
+#### Scenario: The queue-owning installers install the BullMQ runtime
+
+- **WHEN** the `sap-integration` or the `business-partner-portal` installer runs
+- **THEN** it installs `@nestjs/bullmq` and `bullmq@^6.5.1`, the same specifiers the `queue-manager` installer installs
+- **AND** it does not install `ioredis` or `@bull-board/api`, which the package does not import
+
+#### Scenario: The barrel edit is idempotent
+
+- **WHEN** the `business-partner-portal` installer runs twice
+- **THEN** the `@config/bullmq/index.ts` barrel is byte-identical after the second run
+
+#### Scenario: The queue-manager package ships its registry unchanged
+
+- **WHEN** the packager publishes the `queue-manager` package
+- **THEN** its `@app/queue-manager/queue-registry.providers.ts` is byte-identical to the reference backend's and imports no `@config/bullmq` file
