@@ -474,6 +474,8 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
   }
 
   const boundedContextSources = new Map<string, ChapterSource[]>();
+  // The ask handler keys the offered actions by id across every section it sends.
+  const actionOwners = new Map<string, string>();
   for (const bc of listDirectories(roots.boundedContextsDir)) {
     const manualDir = join(roots.boundedContextsDir, bc, 'manual');
     const bcSources: ChapterSource[] = [];
@@ -519,6 +521,13 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
         ]),
       );
       const declared = readActions(actionsFile, displayPath(actionsFile), navigation, langs, toursByLang);
+      for (const { id } of [...declared.values()].flat()) {
+        const owner = actionOwners.get(id);
+        if (owner !== undefined && owner !== bc) {
+          throw new Error(`Action id "${id}" is declared by two bounded contexts: ${owner} and ${bc}`);
+        }
+        actionOwners.set(id, bc);
+      }
       for (const source of bcSources) source.actions = declared.get(source.lang);
     }
   }
