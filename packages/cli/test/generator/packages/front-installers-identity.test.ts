@@ -35,6 +35,7 @@ const SHARED_FILES = [
   ['domains', 'admin', 'routes.ts'],
   ['domains', 'admin', 'navigation-data.ts'],
   ['domains', 'admin', 'layout', 'sidebar', 'nav-main.ts'],
+  ['domains', 'admin', 'layout', 'layout.component.ts'],
   ['aurora-widget.providers.ts'],
   ['aurora.provider.ts'],
 ];
