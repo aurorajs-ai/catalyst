@@ -13,7 +13,7 @@ import {
   toolsAnthropicParseAssistantAnswer,
 } from '../shared/index.js';
 
-const KEY_PROVIDER_KEY = 'tools.assistant.providerKey';
+const API_KEY_ENV = 'ANTHROPIC_API_KEY';
 const KEY_MODEL = 'tools.assistant.model';
 
 @Injectable()
@@ -21,9 +21,10 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
   constructor(private readonly keyValueConfig: ToolsKeyValueConfigService) {}
 
   async ask(input: ToolsAssistantModelInput): Promise<ToolsAssistantModelOutput> {
-    // Both read on every call so an operator's change applies to the next question. The key never
-    // leaves this method, and no default is invented here: an unset key is a configuration error.
-    const apiKey = await this.readText(KEY_PROVIDER_KEY);
+    // Both read on every call, not at boot: `tools` ships to every project with the assistant off,
+    // so a project that never uses it boots without the variable. The key never leaves this
+    // method, and no default is invented here: an unset value is a configuration error.
+    const apiKey = this.readApiKey();
     const model = await this.readText(KEY_MODEL);
 
     let message: Anthropic.Message;
@@ -65,6 +66,18 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
         usage,
       );
     }
+  }
+
+  private readApiKey(): string {
+    const value = process.env[API_KEY_ENV];
+
+    if (typeof value !== 'string' || value.trim().length === 0) {
+      throw new ToolsAssistantModelError(
+        `The environment variable ${API_KEY_ENV} has no value; set it in backend/.env.`,
+      );
+    }
+
+    return value;
   }
 
   private async readText(key: string): Promise<string> {
