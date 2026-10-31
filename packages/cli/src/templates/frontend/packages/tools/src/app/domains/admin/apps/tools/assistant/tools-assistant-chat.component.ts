@@ -245,7 +245,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                           } @else if (reasonFor() === message.turnId) {
                                             <!-- Full row: the prompt above, the reasons on their own line. -->
                                             <div class="flex basis-full flex-col gap-2">
-                                              <span class="text-muted-foreground text-xs">
+                                              <span class="text-muted-foreground mt-0.5 text-xs">
                                                 {{ t('tools.assistant.ReasonPrompt') }}
                                               </span>
                                               <div class="flex flex-wrap gap-2">
