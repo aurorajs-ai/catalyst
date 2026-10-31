@@ -190,6 +190,7 @@ function mountAssistantChat(ctx: FrontPackageInstallerContext): void {
         `layout.component.ts in ${sf.getFilePath()} has no ${CHAT_ANCHOR}; cannot mount the assistant chat.`,
       );
     }
+
     sf.replaceWithText(
       text.replace(
         new RegExp(`^([ \\t]*)${CHAT_ANCHOR}$`, 'm'),
