@@ -222,22 +222,27 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                             {{ t('tools.assistant.Rated.' + ratedKey(rating)) }}
                                           </span>
                                         } @else if (reasonFor() === message.turnId) {
-                                          <span class="text-muted-foreground text-xs">
-                                            {{ t('tools.assistant.ReasonPrompt') }}
-                                          </span>
-                                          @for (reason of reasons; track reason) {
-                                            <button
-                                              data-testid="assistant-reason"
-                                              type="button"
-                                              [attr.data-reason]="reason"
-                                              hlmBtn
-                                              size="xs"
-                                              variant="outline"
-                                              (click)="rateNotUseful(message.turnId, reason)"
-                                            >
-                                              {{ t('tools.assistant.Reason.' + reason) }}
-                                            </button>
-                                          }
+                                          <!-- Full row: the prompt above, the reasons on their own line. -->
+                                          <div class="flex basis-full flex-col gap-2">
+                                            <span class="text-muted-foreground text-xs">
+                                              {{ t('tools.assistant.ReasonPrompt') }}
+                                            </span>
+                                            <div class="flex flex-wrap gap-2">
+                                              @for (reason of reasons; track reason) {
+                                                <button
+                                                  data-testid="assistant-reason"
+                                                  type="button"
+                                                  [attr.data-reason]="reason"
+                                                  hlmBtn
+                                                  size="xs"
+                                                  variant="outline"
+                                                  (click)="rateNotUseful(message.turnId, reason)"
+                                                >
+                                                  {{ t('tools.assistant.Reason.' + reason) }}
+                                                </button>
+                                              }
+                                            </div>
+                                          </div>
                                         } @else {
                                           <button
                                             data-testid="assistant-useful"
