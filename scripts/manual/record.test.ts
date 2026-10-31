@@ -3,7 +3,16 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { discoverVideos, labelPattern, mediaFile, parseVideoSteps, stepFailureMessage } from './record';
+import {
+  discoverGeneralVideos,
+  discoverVideos,
+  generalMediaFile,
+  labelPattern,
+  mediaFile,
+  parseRecordArgs,
+  parseVideoSteps,
+  stepFailureMessage,
+} from './record';
 
 const FILE = 'cliter/alpha/manual/es/videos/create-widget.yaml';
 
@@ -160,6 +169,84 @@ describe('discoverVideos', () => {
 
     assert.throws(() => discoverVideos(root, 'alpha'), /alpha/);
     assert.throws(() => discoverVideos(root, 'missing'), /missing/);
+  });
+});
+
+describe('discoverGeneralVideos', () => {
+  let root: string;
+
+  const touch = (relativePath: string): void => {
+    const absolute = join(root, relativePath);
+    mkdirSync(dirname(absolute), { recursive: true });
+    writeFileSync(absolute, 'route: /a\n');
+  };
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'manual-record-general-'));
+  });
+
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it('lists the steps files of every general language, sorted, ignoring the media folder', () => {
+    touch('es/videos/b-video.yaml');
+    touch('es/videos/a-video.yaml');
+    touch('en/videos/c-video.yaml');
+    touch('media/not-a-language.yaml');
+
+    const videos = discoverGeneralVideos(root);
+
+    assert.deepEqual(
+      videos.map((video) => [video.bc, video.lang, video.slug]),
+      [
+        ['general', 'en', 'c-video'],
+        ['general', 'es', 'a-video'],
+        ['general', 'es', 'b-video'],
+      ],
+    );
+    assert.equal(videos[1].file, join(root, 'es/videos/a-video.yaml'));
+  });
+
+  it('narrows to one language', () => {
+    touch('es/videos/a.yaml');
+    touch('en/videos/b.yaml');
+
+    assert.deepEqual(
+      discoverGeneralVideos(root, 'en').map((video) => video.slug),
+      ['b'],
+    );
+  });
+
+  it('fails when the general chapters have no steps files', () => {
+    touch('es/02-lists.md');
+
+    assert.throws(() => discoverGeneralVideos(root), /general/);
+  });
+});
+
+describe('generalMediaFile', () => {
+  it('places the MP4 in the media folder of the general manual', () => {
+    assert.equal(generalMediaFile('/repo/docs/manual', 'create-key'), '/repo/docs/manual/media/create-key.mp4');
+  });
+});
+
+describe('parseRecordArgs', () => {
+  it('reads a bounded context and an optional language', () => {
+    assert.deepEqual(parseRecordArgs(['alpha']), { general: false, bc: 'alpha', lang: undefined });
+    assert.deepEqual(parseRecordArgs(['alpha', 'es']), { general: false, bc: 'alpha', lang: 'es' });
+  });
+
+  it('reads --general with an optional language', () => {
+    assert.deepEqual(parseRecordArgs(['--general']), { general: true, lang: undefined });
+    assert.deepEqual(parseRecordArgs(['--general', 'es']), { general: true, lang: 'es' });
+  });
+
+  it('fails on no arguments, on too many, and on --general after a bounded context', () => {
+    assert.throws(() => parseRecordArgs([]), /Usage/);
+    assert.throws(() => parseRecordArgs(['alpha', 'es', 'x']), /Usage/);
+    assert.throws(() => parseRecordArgs(['alpha', '--general']), /Usage/);
+    assert.throws(() => parseRecordArgs(['--general', 'es', 'x']), /Usage/);
   });
 });
 
