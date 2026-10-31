@@ -39,6 +39,10 @@ export default async function install(
     'Tools installed. It requires the identity package (IAM + OAuth + Tools): its assistant',
     'modules reference IAM roles. Install it BEFORE this one with `catalyst add identity`;',
     'without it the project does not compile.',
+    '',
+    'The assistant (off by default, key-value tools.assistant.isEnabled) needs the provider',
+    'credential in backend/.env to answer:',
+    '  ANTHROPIC_API_KEY',
   ];
   return renderBanner(lines);
 }

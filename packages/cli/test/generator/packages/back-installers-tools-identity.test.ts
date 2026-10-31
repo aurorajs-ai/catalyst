@@ -199,6 +199,14 @@ describe('backend installers — tools and identity', () => {
 
       expect(read('app.module.ts')).to.equal(before);
     });
+
+    it('tells the user the assistant needs ANTHROPIC_API_KEY in backend/.env, without a boot claim', async () => {
+      const banner = (await installTools(buildContext())) as string;
+
+      expect(banner).to.include('ANTHROPIC_API_KEY');
+      expect(banner).to.include('backend/.env');
+      expect(banner).not.to.match(/does not boot/);
+    });
   });
 
   describe('identity', () => {
