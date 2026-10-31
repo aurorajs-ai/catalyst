@@ -702,7 +702,7 @@ silently. The scaffold binds no assistant.
 **Composition point.** The three pieces are wired by their own modules: the quota service by the
 `assistant-usage` module's service list, the reader by `ManualModule` (imported by `app.module.ts`
 from its own barrel, never from the `@aurora/modules` root barrel: HR-MODGRAPH-001). The model
-provider port and its `@config` composition point do not exist yet.
+provider port is `TOOLS_ASSISTANT_MODEL`, bound to the Anthropic adapter in `@config/tools-assistant/`.
 
 ### Gotchas
 
