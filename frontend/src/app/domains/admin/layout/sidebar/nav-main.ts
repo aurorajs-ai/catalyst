@@ -4,7 +4,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookOpen,
   lucideChevronRight,
-  lucideLayoutDashboard,
   lucideSettings2,
   lucideSquareTerminal,
 } from '@ng-icons/lucide';
@@ -13,6 +12,7 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { automationIcons } from '../../apps/automation/automation-icons.providers';
 import { businessPartnerPortalIcons } from '../../apps/business-partner-portal/business-partner-portal-icons.providers';
 import { commonIcons } from '../../apps/common/common-icons.providers';
+import { dashboardIcons } from '../../apps/dashboard/dashboard-icons.providers';
 import { fiscalIcons } from '../../apps/fiscal/fiscal-icons.providers';
 import { fixtureIcons } from '../../apps/fixture/fixture-icons.providers';
 import { hubIcons } from '../../apps/hub/hub-icons.providers';
@@ -47,7 +47,7 @@ import type { NavItem } from './types';
       lucideBookOpen,
       lucideSettings2,
       lucideChevronRight,
-      lucideLayoutDashboard,
+      ...dashboardIcons,
       // TODO, cambiar iconos: lucideGamepadDirectional llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
       ...hubIcons,
       ...iamIcons,
