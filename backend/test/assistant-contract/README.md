@@ -9,7 +9,8 @@ reachable through `pnpm test:assistant-contract`, and the default configs only c
 ## What belongs here
 
 - `*.contract-spec.ts`: a spec that calls the real provider.
-- `questions.<lang>.json`: the questions, as data. A new chapter or language adds rows, not code.
+- `questions.<lang>.json`: the questions, as data (an in-scope one carries its `answerSnippet`). A
+  new chapter or language adds rows, not code.
 - `harness/`: pure helpers (scoring, retrieval check, ablation variants) with a colocated
   `*.spec.ts`; those run with the normal `pnpm test`.
 
@@ -65,12 +66,19 @@ principal is assumed to hold every permission.
 
 | Layer     | What fails                                 | Signal in this suite                                                                                             | Fix                                                                    |
 | --------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Content   | The manual does not say it                 | `falseRefusals` on a question whose expected section WAS sent and whose text does not contain the answer         | Write or extend the chapter, or the concepts chapter (design D12 (a))  |
+| Content   | The manual does not say it                 | Failures under layer `content`: the expected section was sent and its text lacks the `answerSnippet`             | Write or extend the chapter, or the concepts chapter (design D12 (a))  |
 | Retrieval | The right section was not sent             | `retrieval` below 100%; failures counted under layer `retrieval`                                                 | Search engine, section splitting, candidate count (see the comparison) |
 | Harness   | The model had the section and still failed | Failures under layer `harness`: not cited, `PARTIAL` instead of `ANSWERED`, wrong actions, out-of-scope answered | System prompt, output format, model choice                             |
 
-The suite cannot tell Content from Harness by itself: a refusal with the expected section sent is
-reported as `harness`. Read that section: if the answer is not in its text, the fix is content.
+Each in-scope question declares an `answerSnippet`: a short phrase taken verbatim from the text of
+its expected section. A failure whose expected section was sent is `content` when that text does not
+contain the snippet (the manual does not say it), and `harness` otherwise. If a chapter is edited,
+re-check the snippets of its questions: a stale snippet reads as a content failure.
+
+A question whose answer could not be parsed (unknown coverage, cut answer, no text block) is a
+failed `harness` case and is counted as `parseFailures`. A provider or transport error is not a
+model failure: it is reported as `errored` and the run continues, but the main test still fails on
+it.
 
 ## The opposite direction: «too much»
 

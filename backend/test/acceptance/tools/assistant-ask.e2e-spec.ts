@@ -333,6 +333,13 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
     return rows[0];
   };
 
+  const turnCount = async (accountId: string) => {
+    const { rows } = await db.execute<{ total: string | number }>(
+      sql`SELECT count(*) AS total FROM tools_assistant_conversation WHERE account_id = ${accountId}`,
+    );
+    return Number(rows[0].total);
+  };
+
   const usageRow = async (accountId: string) => {
     const { rows } = await db.execute<{
       input_tokens: string | number;
@@ -606,6 +613,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
 
       it('records the tokens of a call that declined and stores no turn for a call that failed', async () => {
         const before = await usageRow(PRIVILEGED_ID);
+        const turnsBefore = await turnCount(PRIVILEGED_ID);
         fake.failure = new ToolsAssistantModelError('unusable answer', USAGE);
 
         const outcome = await ask(transport, tokens.privileged);
@@ -614,6 +622,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
         expect(outcome.status).toBe(502);
         const after = await usageRow(PRIVILEGED_ID);
         expect(Number(after.input_tokens) - Number(before.input_tokens)).toBe(USAGE.inputTokens);
+        expect(await turnCount(PRIVILEGED_ID)).toBe(turnsBefore);
       });
     });
 

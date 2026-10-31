@@ -3,6 +3,7 @@ import {
   BadRequestException,
   HttpException,
   HttpStatus,
+  InternalServerErrorException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 
@@ -49,4 +50,18 @@ export const toolsAssistantQuestionTooLong = (maxLength: number): BadRequestExce
     message: `The question is longer than ${maxLength} characters`,
     translation: 'tools.error.assistantQuestionTooLong',
     placeholders: { maxLength: String(maxLength) },
+  });
+
+export const toolsAssistantInvalidInput = (): BadRequestException =>
+  new BadRequestException({
+    statusCode: 400,
+    message: 'The conversation id or the language is not valid',
+    translation: 'tools.error.assistantInvalidInput',
+  });
+
+export const toolsAssistantTurnNotStored = (): InternalServerErrorException =>
+  new InternalServerErrorException({
+    statusCode: 500,
+    message: 'The answer could not be stored',
+    translation: 'tools.error.assistantTurnNotStored',
   });
