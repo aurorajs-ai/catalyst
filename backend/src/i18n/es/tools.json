@@ -28,6 +28,8 @@
     "assistantGlobalCap": "El asistente ha alcanzado su límite mensual de uso. Inténtalo de nuevo el próximo mes",
     "assistantAccountLimit": "Has alcanzado tu límite mensual de uso del asistente. Inténtalo de nuevo el próximo mes",
     "assistantProvider": "El asistente no ha podido responder a tu pregunta. Inténtalo de nuevo más tarde",
-    "assistantQuestionTooLong": "La pregunta es demasiado larga. El máximo es de {maxLength} caracteres"
+    "assistantQuestionTooLong": "La pregunta es demasiado larga. El máximo es de {maxLength} caracteres",
+    "assistantInvalidInput": "La conversación o el idioma de la petición no es válido",
+    "assistantTurnNotStored": "No se ha podido guardar la respuesta. Inténtalo de nuevo más tarde"
   }
 }

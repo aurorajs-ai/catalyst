@@ -164,6 +164,51 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     });
   });
 
+  describe('invalid input', () => {
+    it.each([
+      ['a conversationId that is not a UUID', { conversationId: 'not-a-uuid' }],
+      ['a lang longer than its column', { lang: 'x'.repeat(11) }],
+    ])('refuses %s before the quota, the model and any write', async (_label, overrides) => {
+      const error = await rejection(ask(overrides));
+
+      expect(error.getStatus()).toBe(400);
+      expect(error.getResponse()).toMatchObject({
+        translation: 'tools.error.assistantInvalidInput',
+      });
+      expect(quota.check).not.toHaveBeenCalled();
+      expect(reader.read).not.toHaveBeenCalled();
+      expect(model.ask).not.toHaveBeenCalled();
+      expect(quota.record).not.toHaveBeenCalled();
+      expect(turns.main).not.toHaveBeenCalled();
+    });
+
+    it('allows a lang of exactly the column length', async () => {
+      await expect(ask({ lang: 'x'.repeat(10) })).resolves.toMatchObject({ coverage: 'ANSWERED' });
+    });
+  });
+
+  describe('turn insert failure', () => {
+    it('logs no question or answer text and throws a translated error without the original message', async () => {
+      turns.main.mockRejectedValue(
+        new Error(`Failed query: insert ... params: ${QUESTION}, ${ANSWER}`),
+      );
+
+      const error = await rejection(ask());
+
+      expect(error.getStatus()).toBe(500);
+      expect(error.getResponse()).toMatchObject({
+        translation: 'tools.error.assistantTurnNotStored',
+      });
+      expect(JSON.stringify(error.getResponse())).not.toContain('question-marker-7731');
+      expect(error.message).not.toContain('question-marker-7731');
+      expect(error.message).not.toContain('answer-marker-5521');
+      expect(logSpies.flatMap((spy) => spy.mock.calls).length).toBeGreaterThan(0);
+      expect(JSON.stringify(logSpies.flatMap((spy) => spy.mock.calls))).not.toMatch(
+        /question-marker-7731|answer-marker-5521/,
+      );
+    });
+  });
+
   describe('quota refusal', () => {
     it.each([
       [ASSISTANT_QUOTA_VERDICT.DISABLED, 'tools.error.assistantDisabled'],

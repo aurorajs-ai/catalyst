@@ -28,6 +28,8 @@
     "assistantGlobalCap": "The assistant has reached its monthly usage limit. Try again next month",
     "assistantAccountLimit": "You have reached your monthly assistant usage limit. Try again next month",
     "assistantProvider": "The assistant could not answer your question. Try again later",
-    "assistantQuestionTooLong": "The question is too long. The maximum is {maxLength} characters"
+    "assistantQuestionTooLong": "The question is too long. The maximum is {maxLength} characters",
+    "assistantInvalidInput": "The conversation or language of the request is not valid",
+    "assistantTurnNotStored": "The answer could not be stored. Try again later"
   }
 }
