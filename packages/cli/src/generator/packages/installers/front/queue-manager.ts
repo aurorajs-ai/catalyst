@@ -2,7 +2,6 @@ import type { FrontPackageInstallerContext } from '../../front-package-installer
 
 import {
   formatFrontWorkspaceFiles,
-  registerWidgetProviders,
   safeRun,
 } from '../../front-package-helpers.js';
 
@@ -16,7 +15,7 @@ import {
  * 1. `declareFrontBoundedContext()` — lazy route in `routes.ts`.
  * 2. `registerFrontNavigation()` — nav import + spread in `navigation-data.ts`.
  * 3. `registerBcAggregatorInNavMain(srcDirectory, bc)` — icons spread in `nav-main.ts`.
- * 4. `registerWidgetProviders(ctx, bc)` — widgets import + spread in `aurora-widget.providers.ts`,
+ * 4. `registerWidgetProviders(srcDirectory, bc)` — widgets import + spread in `aurora-widget.providers.ts`,
  *    regardless of the dashboard. Outside `safeRun` on purpose: a skipped registration would be an
  *    invisible failure, so a missing aggregator fails the install.
  * 5. Consumer-Prettier format pass on the touched files (cosmetic, non-fatal).
@@ -48,7 +47,7 @@ export default async function install(
     cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc),
   );
 
-  registerWidgetProviders(ctx, bc);
+  await cw.registerWidgetProviders(ctx.srcDirectory, bc);
 
   await formatFrontWorkspaceFiles(ctx, [
     'src/app/domains/admin/routes.ts',

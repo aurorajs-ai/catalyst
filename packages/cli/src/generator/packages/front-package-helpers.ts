@@ -6,10 +6,6 @@ import { Node, SyntaxKind } from 'ts-morph';
 
 import type { FrontPackageInstallerContext } from './front-package-installer.js';
 
-import { ArrayDriver } from '../engine/code-writer/drivers/array.driver.js';
-import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
-import { toCamelCase } from '../utils/string-utils.js';
-
 /**
  * Idempotently swap the `CurrentAccountService` provider in
  * `aurora.provider.ts` from `AnonymousCurrentAccountAdapter` to
@@ -176,41 +172,6 @@ export async function wireToolsFrontend(
   await cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc);
 
   bindCustomFieldCatalogAdapter(ctx);
-}
-
-/**
- * Idempotently register a bounded context's widgets in `aurora-widget.providers.ts`: one named
- * import of `<bcCamel>WidgetProviders` from the BC's `widgets/<bc>.widgets` file and one spread of
- * it into `auroraWidgetProviders`.
- *
- * It registers what it is told, nothing more: the widgets are a framework primitive and do not
- * depend on the dashboard host. Fails the install when the aggregator or the array is missing —
- * `ArrayDriver` is avoided on purpose because its string lookup returns silently in that case.
- */
-export function registerWidgetProviders(
-  ctx: FrontPackageInstallerContext,
-  bc: string,
-): void {
-  const sf = ctx.sourceFile('app', 'aurora-widget.providers.ts');
-  const providersName = `${toCamelCase(bc)}WidgetProviders`;
-
-  const aggregator = sf
-    .getVariableDeclaration('auroraWidgetProviders')
-    ?.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression);
-  if (!aggregator) {
-    throw new Error(
-      `${sf.getFilePath()} has no inline array literal named auroraWidgetProviders; cannot register the ${bc} widgets.`,
-    );
-  }
-
-  ImportDriver.createImportItems(
-    sf,
-    `./domains/admin/apps/${bc}/widgets/${bc}.widgets`,
-    [providersName],
-  );
-  ArrayDriver.addArrayItem(sf, `...${providersName}`, aggregator);
-
-  sf.saveSync();
 }
 
 /**
