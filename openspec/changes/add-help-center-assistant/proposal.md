@@ -94,7 +94,7 @@ declaration file `cliter/<bc>/manual/actions.yaml` are **consented**.
   the spec introduced by `add-in-app-user-manual`, which archives first.)
 ## Open questions
 
-- Spartan `trace` is not in the installed Spartan 1.5.0 (design D7).
+None: Spartan 1.9.0 ships `trace` (design D7, measured).
 
 ## Business rules affected
 

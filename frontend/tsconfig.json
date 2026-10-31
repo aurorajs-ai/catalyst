@@ -98,7 +98,11 @@
       "@spartan-ng/helm/toggle-group": ["./libs/ui/toggle-group/src/index.ts"],
       "@spartan-ng/helm/tooltip": ["./libs/ui/tooltip/src/index.ts"],
       "@spartan-ng/helm/typography": ["./libs/ui/typography/src/index.ts"],
-      "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"]
+      "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"],
+      "@spartan-ng/helm/message": ["./libs/ui/message/src/index.ts"],
+      "@spartan-ng/helm/message-scroller": ["./libs/ui/message-scroller/src/index.ts"],
+      "@spartan-ng/helm/bubble": ["./libs/ui/bubble/src/index.ts"],
+      "@spartan-ng/helm/trace": ["./libs/ui/trace/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

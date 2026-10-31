@@ -43,12 +43,12 @@ See proposal.md for the motivation. This change takes over the assistant of
   fixed SVG with `z-index: 10000` and a cut-out over the highlighted element; the step popover has
   `z-index: 1000000000`; while a tour runs, `.driver-active *{pointer-events:none}` disables every
   element except the highlighted one and the popover.
-- Spartan in this project: `@spartan-ng/brain` and `@spartan-ng/cli` are 1.5.0 (Angular CLI
-  workspace). Installed helm: `popover`, `input-group`, `card`, `button`, `sheet`, `empty`. Not
-  installed: `message`, `message-scroller`, `bubble`, `trace`. Brain 1.5.0 ships
-  `@spartan-ng/brain/message-scroller`; `message`, `bubble` and `trace` are helm-only (no brain part,
-  per the Spartan docs). CLI 1.5.0 has `ui` generators for `message`, `message-scroller`, `bubble`
-  and `empty`, but **not for `trace`**.
+- Spartan in this project: `@spartan-ng/brain` and `@spartan-ng/cli` are 1.9.0 (Angular CLI
+  workspace). Before task 2.12 the helm libs `popover`, `input-group`, `card`, `button`, `sheet` and
+  `empty` were installed, and `message`, `message-scroller`, `bubble` and `trace` were not. Brain
+  ships `@spartan-ng/brain/message-scroller`; `message`, `bubble` and `trace` are helm-only (no brain
+  part, per the Spartan docs). CLI 1.9.0 has `ui` generators for all four (measured in
+  `node_modules/@spartan-ng/cli/src/generators/ui/libs/`).
 - Every `cliter/tools/*.aurora.yaml` declares `hasTenant: false`.
 - Periodic jobs use `@nestjs/schedule` (`@Cron`): `ScheduleModule.forRoot()` is registered once, by
   the generated `OAuthModule` (`backend/src/@api/o-auth/o-auth.module.ts:51`), and other modules
@@ -226,7 +226,7 @@ binding. Data comes from the service calling our GraphQL (`toolsAskAssistant`,
 **Surface.** The reference compositions are shadcn AI Elements «Chat», `cards/chat.tsx` and the
 `chat-demo` example (React; layout references only, nothing imported). They map onto Spartan:
 
-| Reference piece | Spartan primitive | In 1.5.0 |
+| Reference piece | Spartan primitive | Source |
 | --- | --- | --- |
 | floating container | `hlm-popover` (`BrnPopover`) anchored to the launcher | installed |
 | frame | `hlmCard`: `hlmCardHeader` (`hlmCardTitle` + minimize button in `hlmCardAction`), `hlmCardContent`, `hlmCardFooter` | installed |
@@ -234,7 +234,7 @@ binding. Data comes from the service calling our GraphQL (`toolsAskAssistant`,
 | message row | `hlm-message`, `align="end"` for the user | CLI generator |
 | message body | `hlm-bubble` / `hlm-bubble-content`, `variant="muted"` for the assistant | CLI generator |
 | empty state | `hlm-empty` with example questions as buttons | installed |
-| progress steps | `hlm-trace` / `hlm-trace-line` (`status` running, error, pending) with title | **not in CLI 1.5.0** |
+| progress steps | `hlm-trace` / `hlm-trace-line` (`status` running, error, pending) with title | CLI generator |
 | prompt | `hlm-input-group`: `textarea[hlmInputGroupTextarea]` + send `button[hlmInputGroupButton]` | installed |
 | launcher | `hlmBtn` icon button, fixed bottom-right | installed |
 
@@ -492,7 +492,7 @@ installation that needs tenant-scoped review declares it in the YAML.
 - [The model chooses a poor action] → It only chooses among declared actions the user may open, and
   the user confirms every write.
 - [Hiding the chat during a tour may surprise the user] → It comes back exactly as it was.
-- [Spartan helm code in the docs (latest) differs from the CLI 1.5.0 templates] → Install with the
+- [Spartan helm code in the docs (latest) differs from the CLI 1.9.0 templates] → Install with the
   project's CLI, never copy from the docs site.
 
 ## Migration Plan
@@ -507,9 +507,4 @@ Rollback per group is the revert of its pull request; the tables can stay empty.
 
 ## Open Questions
 
-- Spartan: `message-scroller` (brain present), `message`, `bubble` and `empty` install with the
-  current 1.5.0 — measured, no brain bump. `trace` is in the Spartan docs (helm-only) but has no
-  generator in CLI 1.5.0: it needs a Spartan CLI (and possibly brain) bump to the version that
-  introduced it. Task 2.12 measures that version; if the bump is refused, the steps render as
-  `hlm-message-footer` lines with a spinner instead.
 - The first provider adapter, chosen with the first client that turns the assistant on.
