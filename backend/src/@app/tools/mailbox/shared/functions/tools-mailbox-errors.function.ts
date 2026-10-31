@@ -33,8 +33,10 @@ export function toolsMailboxDirectionNotConfigured(direction: string): BadReques
   );
 }
 
-// Postgres foreign_key_violation. Drizzle surfaces the driver error as `DrizzleQueryError.cause`.
-const FOREIGN_KEY_VIOLATION = '23503';
+// Postgres foreign_key_violation (ON DELETE NO ACTION) and restrict_violation (ON DELETE RESTRICT):
+// which one a delete raises depends on how the referencing BC declared its FK. Drizzle surfaces the
+// driver error as `DrizzleQueryError.cause`.
+const MAILBOX_IN_USE_CODES: readonly unknown[] = ['23503', '23001'];
 
 /**
  * A mailbox another bounded context still references cannot be deleted. `tools` does not know its
@@ -45,7 +47,7 @@ export function toolsMailboxTranslateDeleteError(error: unknown): unknown {
   const cause =
     error instanceof Error ? (error.cause as { code?: unknown } | undefined) : undefined;
 
-  if (cause?.code !== FOREIGN_KEY_VIOLATION) return error;
+  if (!MAILBOX_IN_USE_CODES.includes(cause?.code)) return error;
 
   return new ConflictException({
     statusCode: 409,

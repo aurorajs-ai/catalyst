@@ -573,10 +573,10 @@ describe('LoginForm — second factor template', () => {
     await settle();
 
     // The native input behind the six Spartan OTP slots.
-    const input = fixture.nativeElement.querySelector('brn-input-otp input') as HTMLInputElement;
+    const input = fixture.nativeElement.querySelector('hlm-input-otp input') as HTMLInputElement;
     expect(input).not.toBeNull();
     expect(fixture.nativeElement.querySelectorAll('hlm-input-otp-slot')).toHaveLength(6);
-    expect(fixture.nativeElement.querySelector('brn-input-otp').parentElement.classList).toContain(
+    expect(fixture.nativeElement.querySelector('hlm-input-otp').parentElement.classList).toContain(
       'justify-center',
     );
     expect(fixture.nativeElement.querySelector('#email')).toBeNull();
