@@ -1,6 +1,6 @@
+/** Shared helpers used by multiple package install scripts. */
 import type { SourceFile } from 'ts-morph';
 
-/** Shared helpers used by multiple package install scripts. */
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 
