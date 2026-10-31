@@ -7,6 +7,7 @@ import type {
   ManualSearchEngine,
   ManualSectionRecord,
 } from '@aurora/modules/manual/domain/index.js';
+import { classifyFailure, type QuestionOutcome } from './outcome.js';
 import {
   scoreCase,
   type ContractObservation,
@@ -34,18 +35,33 @@ export interface RunOptions {
  * exercises the prompt, the output schema and the parser, not the key-value plumbing or the quota.
  * The principal is assumed to hold every permission, so no section or action is filtered.
  */
-export async function runQuestions(options: RunOptions): Promise<ScoredCase[]> {
-  const scored: ScoredCase[] = [];
+export async function runQuestions(options: RunOptions): Promise<RunResult> {
+  const outcomes: QuestionOutcome[] = [];
 
   for (let start = 0; start < options.questions.length; start += PARALLEL_CALLS) {
     const chunk = options.questions.slice(start, start + PARALLEL_CALLS);
-    scored.push(...(await Promise.all(chunk.map((question) => runQuestion(options, question)))));
+    outcomes.push(...(await Promise.all(chunk.map((question) => runQuestion(options, question)))));
   }
 
-  return scored;
+  return {
+    scored: outcomes.flatMap((outcome) => (outcome.kind === 'scored' ? [outcome.scored] : [])),
+    errors: outcomes.flatMap((outcome) =>
+      outcome.kind === 'error' ? [{ id: outcome.id, errorName: outcome.errorName }] : [],
+    ),
+  };
 }
 
-async function runQuestion(options: RunOptions, question: ContractQuestion): Promise<ScoredCase> {
+export interface RunResult {
+  scored: ScoredCase[];
+  /** Questions the provider never answered; reported apart, not counted as model failures. */
+  errors: { id: string; errorName: string }[];
+}
+
+// A failure of one question must not abort a paid run: it becomes an outcome, never a throw.
+async function runQuestion(
+  options: RunOptions,
+  question: ContractQuestion,
+): Promise<QuestionOutcome> {
   const hits = await options.search.search(options.lang, question.question);
   const byId = new Map(options.sections.map((section) => [section.id, section]));
   const sent = hits
@@ -65,28 +81,43 @@ async function runQuestion(options: RunOptions, question: ContractQuestion): Pro
     },
     options.model,
   );
-  const message = await options.client.messages.create({
-    ...request,
-    ...(options.system ? { system: options.system } : {}),
-  });
+  const sentSectionIds = sent.map(({ id }) => id);
 
-  const text = message.content.find((block) => block.type === 'text');
-  if (!text || text.type !== 'text') throw new Error(`No text block for ${question.id}`);
-  const answer = toolsAnthropicParseAssistantAnswer(text.text);
-
-  const sentIds = sent.map(({ id }) => id);
-  const observed: ContractObservation = {
-    coverage: answer.coverage,
-    sentSectionIds: sentIds,
-    citedSectionIds: answer.citedSectionIds.filter((id) => sentIds.includes(id)),
-    chosenActionIds: answer.chosenActions
-      .map(({ actionId }) => actionId)
-      .filter((id) => offered.has(id)),
+  let message: Anthropic.Message;
+  try {
+    message = await options.client.messages.create({
+      ...request,
+      ...(options.system ? { system: options.system } : {}),
+    });
+  } catch (error) {
+    return classifyFailure(question, { stage: 'api', error, sentSectionIds });
+  }
+  const usage = {
     inputTokens: message.usage.input_tokens,
     outputTokens: message.usage.output_tokens,
   };
 
-  return scoreCase(question, observed);
+  try {
+    const text = message.content.find((block) => block.type === 'text');
+    if (!text || text.type !== 'text') throw new Error(`No text block for ${question.id}`);
+    const answer = toolsAnthropicParseAssistantAnswer(text.text);
+
+    const observed: ContractObservation = {
+      coverage: answer.coverage,
+      sentSectionIds,
+      citedSectionIds: answer.citedSectionIds.filter((id) => sentSectionIds.includes(id)),
+      chosenActionIds: answer.chosenActions
+        .map(({ actionId }) => actionId)
+        .filter((id) => offered.has(id)),
+      sentSectionTexts: Object.fromEntries(sent.map(({ id, text }) => [id, text])),
+      inputTokens: usage.inputTokens,
+      outputTokens: usage.outputTokens,
+    };
+
+    return { kind: 'scored', scored: scoreCase(question, observed) };
+  } catch (error) {
+    return classifyFailure(question, { stage: 'parse', error, sentSectionIds, usage });
+  }
 }
 
 /** The system prompt the adapter sends, read from the production builder. */

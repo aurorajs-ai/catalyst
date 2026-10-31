@@ -15,7 +15,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ablationVariants, ablationVerdict } from './harness/ablation.js';
-import { productionSystemPrompt, runQuestions, type RunOptions } from './harness/run.js';
+import {
+  productionSystemPrompt,
+  runQuestions,
+  type RunOptions,
+  type RunResult,
+} from './harness/run.js';
 import { summarize, type ContractQuestion, type Summary } from './harness/scoring.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -28,12 +33,16 @@ const IS_ABLATION = process.env.CONTRACT_ABLATE === '1';
 
 const percent = (value: number) => `${(value * 100).toFixed(0)}%`;
 
+const summarizeRun = ({ scored, errors }: RunResult): Summary => summarize(scored, errors);
+
 const row = (label: string, summary: Summary) => ({
   run: label,
   accuracy: percent(summary.accuracy),
   retrieval: percent(summary.retrievalHitRate),
   falseRefusals: summary.falseRefusals,
   falseAnswers: summary.falseAnswers,
+  parseFailures: summary.parseFailures,
+  errored: summary.errored,
   avgInputTokens: Math.round(summary.averageInputTokens),
 });
 
@@ -81,21 +90,23 @@ describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
   });
 
   it(`answers in-scope questions and refuses out-of-scope ones (${CANDIDATES} candidates)`, async () => {
-    const scored = await runQuestions({ ...base, candidates: CANDIDATES });
-    const summary = summarize(scored);
+    const run = await runQuestions({ ...base, candidates: CANDIDATES });
+    const summary = summarize(run.scored, run.errors);
     report.main = summary;
 
     console.table([row(`${CANDIDATES} candidates`, summary)]);
     console.log('Failures by layer:', summary.failuresByLayer, 'Failed:', summary.failedIds);
+    console.log('Parse failures:', summary.parseFailures, 'Provider errors:', summary.erroredIds);
 
     expect(summary.failedIds).toEqual([]);
+    expect(summary.erroredIds).toEqual([]);
   }, 600_000);
 
   it('compares candidate counts: accuracy against input tokens', async () => {
     const rows = [];
     for (const candidates of COMPARE) {
       rows.push(
-        row(`${candidates} candidates`, summarize(await runQuestions({ ...base, candidates }))),
+        row(`${candidates} candidates`, summarizeRun(await runQuestions({ ...base, candidates }))),
       );
     }
     report.candidateComparison = rows;
@@ -107,13 +118,13 @@ describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
     'ablates each instruction of the system prompt (CONTRACT_ABLATE=1)',
     async () => {
       const [full, ...variants] = ablationVariants(productionSystemPrompt());
-      const fullSummary = summarize(
+      const fullSummary = summarizeRun(
         await runQuestions({ ...base, candidates: CANDIDATES, system: full.system }),
       );
       const rows = [{ instruction: full.label, ...row('full', fullSummary), verdict: '-' }];
 
       for (const variant of variants) {
-        const summary = summarize(
+        const summary = summarizeRun(
           await runQuestions({ ...base, candidates: CANDIDATES, system: variant.system }),
         );
         rows.push({

@@ -4,42 +4,48 @@
     "question": "¿Para qué sirve la pantalla Key Values?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.intro"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "para cambiarlos sin esperar a una nueva versión"
   },
   {
     "id": "intro-no-release",
     "question": "¿Puedo cambiar un ajuste de la aplicación sin esperar a una nueva versión?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.intro"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "para cambiarlos sin esperar a una nueva versión"
   },
   {
     "id": "list-find-key",
     "question": "¿Cómo busco una clave concreta en la lista?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.consultar-los-valores-de-configuracion"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Escribe en el campo Filtrar por todas las columnas... para buscar por Clave o Descripción"
   },
   {
     "id": "list-columns",
     "question": "¿Cómo oculto una columna de la lista?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.consultar-los-valores-de-configuracion"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Pulsa Columnas para mostrar u ocultar columnas"
   },
   {
     "id": "list-export",
     "question": "¿Se puede descargar la lista de valores?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.consultar-los-valores-de-configuracion"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Exportar para descargar la lista"
   },
   {
     "id": "list-empty",
     "question": "¿Qué mensaje sale si no hay resultados al filtrar?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.consultar-los-valores-de-configuracion"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "No se encontraron valores de configuración."
   },
   {
     "id": "list-secret-search",
@@ -49,42 +55,48 @@
       "tools.key-value.consultar-los-valores-de-configuracion",
       "tools.key-value.guardar-un-valor-secreto"
     ],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Ese valor no se puede buscar, ordenar ni exportar"
   },
   {
     "id": "create-steps",
     "question": "¿Cómo creo una clave-valor nueva?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.crear-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Pulsa Nueva Clave-valor"
   },
   {
     "id": "create-key-limit",
     "question": "¿Cuántos caracteres puede tener una clave?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.crear-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "no superar los 64 caracteres"
   },
   {
     "id": "create-key-format",
     "question": "¿Qué formato recomendáis para nombrar las claves?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.crear-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "con el formato área.apartado.nombre"
   },
   {
     "id": "create-duplicate",
     "question": "¿Qué pasa si creo una clave que ya existe?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.crear-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "ya hay un registro con esa clave y no se guarda nada"
   },
   {
     "id": "create-cache",
     "question": "¿Para qué sirve la casilla Caché habilitada?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.crear-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Activa Caché habilitada si la aplicación consulta este valor con mucha frecuencia"
   },
   {
     "id": "create-inactive",
@@ -94,70 +106,80 @@
       "tools.key-value.crear-una-clave-valor",
       "tools.key-value.eliminar-una-clave-valor"
     ],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Si lo desactivas, la aplicación lo ignora, pero se conserva en la lista"
   },
   {
     "id": "type-json",
     "question": "¿Cómo introduzco un valor de tipo objeto?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.elegir-el-tipo-y-escribir-el-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "introduces JSON válido"
   },
   {
     "id": "type-invalid-json",
     "question": "Me sale «JSON no válido», ¿qué hago?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.elegir-el-tipo-y-escribir-el-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "JSON no válido — corrige antes de guardar"
   },
   {
     "id": "type-boolean",
     "question": "¿Cómo se escribe un valor booleano?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.elegir-el-tipo-y-escribir-el-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "activado es verdadero, desactivado es falso"
   },
   {
     "id": "secret-how",
     "question": "¿Cómo guardo una contraseña de un servicio externo?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.guardar-un-valor-secreto"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Elige Secreto en Tipo"
   },
   {
     "id": "secret-show",
     "question": "¿Puedo ver lo que he escrito en un valor secreto?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.guardar-un-valor-secreto"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Pulsa Mostrar valor (el icono del ojo)"
   },
   {
     "id": "edit-steps",
     "question": "¿Cómo cambio el valor de una clave que ya existe?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.editar-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Puedes cambiar la Clave, el Tipo y el Valor"
   },
   {
     "id": "edit-cache-apply",
     "question": "Si cambio un valor con caché, ¿cuándo se aplica el cambio?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.editar-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "Los cambios se aplican en la aplicación al guardar, también si el valor tenía la Caché habilitada"
   },
   {
     "id": "delete-steps",
     "question": "¿Cómo elimino una clave-valor?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.eliminar-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "elige Eliminar"
   },
   {
     "id": "delete-undo",
     "question": "¿Se puede deshacer una eliminación?",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.eliminar-una-clave-valor"],
-    "expectedActionIds": []
+    "expectedActionIds": [],
+    "answerSnippet": "La acción no se puede deshacer"
   },
   {
     "id": "out-weather",

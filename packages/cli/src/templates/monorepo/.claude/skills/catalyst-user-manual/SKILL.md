@@ -252,7 +252,7 @@ declares in `cliter/<bc>/manual/actions.yaml`, one file per bounded context (not
 compiled with the manual. A screen without declaration offers nothing; nothing is inferred.
 
 ```yaml
-- id: create-account              # unique in the file
+- id: create-account              # unique in the whole manual, across BCs
   route: /iam/account             # a url of the navigation tree; its permission gates the action
   kind: create                    # open: the screen; create: its creation form
   tourId: iam.account             # optional: id of a compiled tour (the chapter id)
