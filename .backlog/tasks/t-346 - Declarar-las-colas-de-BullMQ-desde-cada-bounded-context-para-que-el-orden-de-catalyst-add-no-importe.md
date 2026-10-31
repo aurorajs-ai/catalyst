@@ -3,10 +3,10 @@ id: T-346
 title: >-
   Declarar las colas de BullMQ desde cada bounded context para que el orden de
   catalyst add no importe
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-30T18:52:00Z'
-updated_date: '2026-10-31T00:45:00Z'
+updated_date: '2026-10-31T01:15:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -54,6 +54,21 @@ Files to touch:
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #601
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -92,6 +107,22 @@ created: 2026-10-31T00:45:00Z
 ---
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/598
+
+---
+
+created: 2026-10-31T01:11:00Z
+
+---
+
+PR #598 fusionado. Archivo del change y sincronización de specs: https://github.com/avvale/aurora-catalyst/pull/601
+
+---
+
+created: 2026-10-31T01:15:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
