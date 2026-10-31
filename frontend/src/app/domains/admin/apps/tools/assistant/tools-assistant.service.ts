@@ -76,10 +76,13 @@ export class ToolsAssistantService {
   private statusAccountId: string | null = null;
   private nextMessageId = 0;
 
-  /** The account holds the permission AND the backend says the assistant switch is on. */
-  readonly isAvailable: Signal<boolean> = computed(
-    () => this._isStatusOn() && this.account.hasPermission(ASK_PERMISSION),
+  /** The account holds `tools.assistant.ask`; reactive, so the chat can load the status once it does. */
+  readonly isPermitted: Signal<boolean> = computed(() =>
+    this.account.hasPermission(ASK_PERMISSION),
   );
+
+  /** The account holds the permission AND the backend says the assistant switch is on. */
+  readonly isAvailable: Signal<boolean> = computed(() => this._isStatusOn() && this.isPermitted());
 
   /** The chat is on screen: available and no guided tour is running (D7, option A). */
   readonly isVisible: Signal<boolean> = computed(
@@ -103,7 +106,7 @@ export class ToolsAssistantService {
       this.statusAccountId = accountId;
       this.reset();
     }
-    if (!this.account.hasPermission(ASK_PERMISSION)) return;
+    if (!this.isPermitted()) return;
 
     this.apollo
       .query({ query: getAssistantStatusAssistantUsageQuery, fetchPolicy: 'network-only' })

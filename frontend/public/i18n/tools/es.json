@@ -282,5 +282,31 @@
     "NoAssistantConversationsFound": "No hay conversaciones almacenadas.",
     "Feedback.NOT_USEFUL": "No útil",
     "FeedbackReason.MISSING_INFO": "Falta información"
+  },
+  "assistant": {
+    "Launcher": "Abrir el asistente",
+    "Title": "Asistente",
+    "Minimize": "Minimizar el asistente",
+    "EmptyTitle": "Pregunta al manual",
+    "EmptyDescription": "Pregunta cómo funciona algo y el asistente responde con el manual de usuario. También puede llevarte a la pantalla y enseñártelo.",
+    "Example.WhatCanIDo": "¿Qué puedo hacer en esta pantalla?",
+    "Example.HowToCreate": "¿Cómo creo un registro nuevo?",
+    "Example.WhichPermissions": "¿Qué permisos necesito para ver una pantalla?",
+    "ConversationLabel": "Conversación con el asistente",
+    "JumpToLatest": "Ir al último mensaje",
+    "Step.ReadingManual": "Leyendo el manual",
+    "Step.WritingAnswer": "Redactando la respuesta",
+    "Step.PreparingAction": "Preparando la acción",
+    "Step.StartingTour": "Iniciando el recorrido",
+    "Useful": "Útil",
+    "NotUseful": "No útil",
+    "Rated.Useful": "Valorada como útil",
+    "Rated.NotUseful": "Valorada como no útil",
+    "ReasonPrompt": "¿Qué ha fallado?",
+    "Reason.MISSING_INFO": "Falta información",
+    "Reason.INCORRECT": "Incorrecta",
+    "Reason.UNCLEAR": "Poco clara",
+    "InputPlaceholder": "Haz una pregunta",
+    "Send": "Enviar pregunta"
   }
 }
