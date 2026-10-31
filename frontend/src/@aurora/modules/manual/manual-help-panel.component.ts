@@ -9,8 +9,9 @@ import {
   TranslocoService,
 } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideSearch, lucideX } from '@ng-icons/lucide';
+import { lucideChevronDown, lucideSearch, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
@@ -19,6 +20,7 @@ import { ManualChapterContent, type ManualChapterLink } from './manual-chapter-c
 import { injectManualChapter } from './manual-chapter.resource';
 import { ManualHelpService } from './manual-help.service';
 import { ManualSearchService } from './manual-search.service';
+import type { Tour } from './manual-tour';
 import { TourRunnerService } from './manual-tour-runner.service';
 import { ManualService } from './manual.service';
 
@@ -27,9 +29,9 @@ import { ManualService } from './manual.service';
  * the current screen (no navigation, so the screen keeps its state). Opened without a chapter (the
  * global help action), it shows only the search box, focused. A search box above the chapter
  * replaces it with the results until one is opened. When the screen has a guided tour
- * (`TourRunnerService.currentTour`), it offers to replay it. It is also where the tour of the
- * screen on display is registered and started, since it is the one manual piece mounted once in
- * the layout. Mount it once in the layout.
+ * tours (`TourRunnerService.currentTours`), a dropdown lists them by title and replays the chosen
+ * one. It is also where the tours of the screen on display are registered and started, since it is
+ * the one manual piece mounted once in the layout. Mount it once in the layout.
  */
 @Component({
   selector: 'au-manual-help-panel',
@@ -39,12 +41,16 @@ import { ManualService } from './manual.service';
     TranslocoPipe,
     NgIcon,
     HlmButtonImports,
+    HlmDropdownMenuImports,
     HlmEmptyImports,
     HlmInputImports,
     HlmSheetImports,
     ManualChapterContent,
   ],
-  providers: [provideTranslocoScope('manual'), provideIcons({ lucideSearch, lucideX })],
+  providers: [
+    provideTranslocoScope('manual'),
+    provideIcons({ lucideChevronDown, lucideSearch, lucideX }),
+  ],
   template: `
     <!-- autoFocus is read when the sheet opens: with no chapter, the search box takes the focus. The
          search form sits outside the scoped *transloco view (it only renders once the scope file
@@ -64,18 +70,34 @@ import { ManualService } from './manual.service';
           <hlm-sheet-header>
             <h2 hlmSheetTitle>{{ chapter.value()?.title ?? t('manual.help.Title') }}</h2>
             <p hlmSheetDescription>{{ t('manual.help.Description') }}</p>
-            @if (tours.currentTour()) {
+            @if (tours.currentTours().length > 0) {
               <button
                 data-testid="manual-replay-tour"
                 type="button"
                 class="self-start"
+                [hlmDropdownMenuTrigger]="tourMenu"
                 hlmBtn
                 variant="outline"
                 size="sm"
-                (click)="replayTour()"
+                align="start"
               >
                 {{ t('manual.help.ReplayTour') }}
+                <ng-icon name="lucideChevronDown" />
               </button>
+              <ng-template #tourMenu>
+                <hlm-dropdown-menu class="w-56">
+                  @for (tour of tours.currentTours(); track tour.id) {
+                    <button
+                      data-testid="manual-replay-tour-item"
+                      type="button"
+                      hlmDropdownMenuItem
+                      (click)="replayTour(tour)"
+                    >
+                      {{ tour.title }}
+                    </button>
+                  }
+                </hlm-dropdown-menu>
+              </ng-template>
             }
           </hlm-sheet-header>
         </ng-container>
@@ -184,15 +206,14 @@ export class ManualHelpPanel {
     // the first open. Loading the scope now, and on each language change, has them ready by then.
     inject(TranslocoService).selectTranslation('manual').pipe(takeUntilDestroyed()).subscribe();
 
-    // The tour of the screen on display: registered for the replay button, and started on the
+    // The tours of the screen on display: registered for the replay dropdown, and started on the
     // user's first visit. The index may arrive after the navigation, so this re-runs when it does.
     effect(() => {
-      const tour = this.manual.tourForRoute(this.screenRoute());
+      const tours = this.manual.toursForRoute(this.screenRoute());
       untracked(() => {
-        this.tours.register(tour);
-        if (!tour) return;
+        this.tours.register(tours);
         // The driver highlights elements that must already be in the DOM.
-        this.tours.startWhenRendered(tour);
+        this.tours.startWhenRendered(tours);
       });
     });
 
@@ -205,9 +226,9 @@ export class ManualHelpPanel {
   }
 
   /** Closes the panel first: the tour highlights elements of the screen the sheet is covering. */
-  protected replayTour(): void {
+  protected replayTour(tour: Tour): void {
     this.help.close();
-    this.tours.replayCurrent();
+    this.tours.replay(tour);
   }
 
   protected clear(input: HTMLInputElement): void {

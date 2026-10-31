@@ -4,7 +4,7 @@
 
 type ManualTourStep {
   """
-  Full value of a `data-tour` attribute on the screen.
+  Full value of a `data-tour` attribute (bounded-context tour) or a bare role (general tour).
   """
   target: String!
   title: String!
@@ -13,9 +13,17 @@ type ManualTourStep {
 
 type ManualTour {
   """
-  Id of the chapter that documents the screen.
+  Id of the chapter that documents the screen; `general.<screen>` for a general tour.
   """
   id: String!
+  """
+  Title of the chapter that holds the tour.
+  """
+  title: String!
+  """
+  Screen kind of a general tour (`list` or `form`); null for a bounded-context tour.
+  """
+  screen: String
   steps: [ManualTourStep!]!
 }
 
