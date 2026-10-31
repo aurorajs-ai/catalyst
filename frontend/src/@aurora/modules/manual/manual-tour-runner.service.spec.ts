@@ -32,8 +32,8 @@ function mount(...targets: string[]): void {
 }
 
 /** Fires the driver's `onDestroyed` hook, which it calls on finish AND on close. */
-function destroyed(config: Config): void {
-  config.onDestroyed?.(undefined, {} as DriveStep, {} as never);
+function destroyed(config: Config, reason: 'done' | 'close' = 'close'): void {
+  config.onDestroyed?.(undefined, {} as DriveStep, { reason } as never);
 }
 
 function setup(options: { seen?: string[]; accountId?: string | null } = {}) {
@@ -234,5 +234,55 @@ describe('TourRunnerService', () => {
     expect(addMetaItems).toHaveBeenCalledWith('tours', TOUR.id);
     expect(runner.startIfUnseen({ ...TOUR, id: 'iam.role.list' })).toBe(true);
     expect(drive).toHaveBeenCalledTimes(2);
+  });
+
+  it('isTourRunning is true from the start of a tour until the driver is destroyed', () => {
+    mount('iam.account.header');
+    const { runner, configs } = setup();
+    expect(runner.isTourRunning()).toBe(false);
+
+    runner.replay(TOUR);
+    expect(runner.isTourRunning()).toBe(true);
+
+    destroyed(configs[0]);
+    expect(runner.isTourRunning()).toBe(false);
+  });
+
+  it('isTourRunning stays false when the tour has no visible target', () => {
+    const { runner } = setup();
+
+    runner.replay(TOUR);
+
+    expect(runner.isTourRunning()).toBe(false);
+  });
+
+  it('replay tells its caller whether the tour was completed or closed', () => {
+    mount('iam.account.header');
+    const { runner, configs } = setup();
+    const ended = vi.fn();
+
+    runner.replay(TOUR, ended);
+    destroyed(configs[0], 'done');
+    runner.replay(TOUR, ended);
+    destroyed(configs[1], 'close');
+
+    expect(ended.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('replayWhenRendered waits for a target and then replays without recording', async () => {
+    const { runner, drive, configs, addMetaItems } = setup({ seen: [TOUR.id] });
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    runner.replayWhenRendered(TOUR, ended);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(drive).not.toHaveBeenCalled();
+
+    mount('iam.account.header');
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+    destroyed(configs[0], 'done');
+
+    expect(ended).toHaveBeenCalledWith(true);
+    expect(addMetaItems).not.toHaveBeenCalled();
   });
 });
