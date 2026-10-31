@@ -230,7 +230,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                                own; the icon tells an action apart from a citation. -->
                                           <div
                                             data-testid="assistant-actions"
-                                            class="flex basis-full flex-col gap-2"
+                                            class="mt-2 flex basis-full flex-col gap-2"
                                           >
                                             @for (
                                               action of message.actions;
@@ -239,7 +239,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                               <div
                                                 data-testid="assistant-action-group"
                                                 role="group"
-                                                class="flex flex-col gap-1"
+                                                class="flex flex-col"
                                                 [attr.aria-label]="action.label"
                                               >
                                                 <span class="text-xs font-medium">
