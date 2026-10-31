@@ -7,7 +7,7 @@ const sdk = vi.hoisted(() => ({ client: vi.fn(), create: vi.fn() }));
 
 vi.mock('@anthropic-ai/sdk', () => ({ default: sdk.client }));
 
-const PROVIDER_KEY = 'tools.assistant.providerKey';
+const API_KEY_ENV = 'ANTHROPIC_API_KEY';
 const MODEL_KEY = 'tools.assistant.model';
 const FICTITIOUS_MODEL = 'claude-fictitious-model';
 const FICTITIOUS_API_KEY = 'sk-ant-fictitious-0000';
@@ -53,8 +53,16 @@ describe('ToolsAnthropicAssistantModelService', () => {
     throw new Error('Expected the call to reject');
   };
 
+  const originalApiKey = process.env[API_KEY_ENV];
+
+  afterEach(() => {
+    if (originalApiKey === undefined) delete process.env[API_KEY_ENV];
+    else process.env[API_KEY_ENV] = originalApiKey;
+  });
+
   beforeEach(() => {
-    values = { [PROVIDER_KEY]: FICTITIOUS_API_KEY, [MODEL_KEY]: FICTITIOUS_MODEL };
+    process.env[API_KEY_ENV] = FICTITIOUS_API_KEY;
+    values = { [MODEL_KEY]: FICTITIOUS_MODEL };
     sdk.client.mockReset();
     sdk.create.mockReset();
     keyValueConfig.getKeyValue.mockImplementation((key: string) => Promise.resolve(values[key]));
@@ -97,11 +105,11 @@ describe('ToolsAnthropicAssistantModelService', () => {
     expect(output.usage).toEqual({ inputTokens: 120, outputTokens: 30 });
   });
 
-  it('reads the provider key from key-value on every call', async () => {
+  it('reads the API key from the environment on every call', async () => {
     const adapter = service();
 
     await adapter.ask(input);
-    values[PROVIDER_KEY] = 'sk-ant-fictitious-rotated';
+    process.env[API_KEY_ENV] = 'sk-ant-fictitious-rotated';
     await adapter.ask(input);
 
     expect(sdk.client).toHaveBeenNthCalledWith(1, { apiKey: FICTITIOUS_API_KEY });
@@ -144,19 +152,27 @@ describe('ToolsAnthropicAssistantModelService', () => {
     },
   );
 
-  it.each([undefined, null, '', '   ', 42])(
-    'fails without calling the provider when the key is %j',
+  it.each([undefined, '', '   '])(
+    'fails without calling the provider when the API key variable is %j',
     async (value) => {
-      values[PROVIDER_KEY] = value;
+      if (value === undefined) delete process.env[API_KEY_ENV];
+      else process.env[API_KEY_ENV] = value;
 
       const error = await rejection(service().ask(input));
 
       expect(error).toBeInstanceOf(ToolsAssistantModelError);
       expect(error.usage).toBeUndefined();
-      expect(error.message).toContain(PROVIDER_KEY);
+      expect(error.message).toContain(API_KEY_ENV);
       expect(sdk.create).not.toHaveBeenCalled();
+      expect(sdk.client).not.toHaveBeenCalled();
     },
   );
+
+  it('never reads the API key from key-value', async () => {
+    await service().ask(input);
+
+    expect(keyValueConfig.getKeyValue.mock.calls.map(([key]) => key)).toEqual([MODEL_KEY]);
+  });
 
   it('maps a failure of the SDK to an error without usage and without the key', async () => {
     sdk.create.mockRejectedValue(new Error(`401 invalid x-api-key ${FICTITIOUS_API_KEY}`));

@@ -497,15 +497,6 @@ export const keyValues = [
     description: 'Global monthly token cap across all accounts. Null means no global cap.',
   },
   {
-    id: '9659ac39-a63e-42b6-8368-858347d8d3f9',
-    key: 'tools.assistant.providerKey',
-    type: ToolsKeyValueTypeEnum.SECRET,
-    value: null,
-    isCached: true,
-    isActive: true,
-    description: 'API key of the assistant model provider.',
-  },
-  {
     id: '6cd416ca-fc32-47e8-bbc2-88a2d4c4c63f',
     key: 'tools.assistant.conversationRetentionDays',
     type: ToolsKeyValueTypeEnum.NUMBER,
