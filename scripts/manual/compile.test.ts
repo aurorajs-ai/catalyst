@@ -439,6 +439,21 @@ describe('compileManual', () => {
       );
     });
 
+    it('fails naming the id and both bounded contexts when two declare the same action id', async () => {
+      write(actionsPath, ACTIONS);
+      write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# Things\n\n## Use\n\nText\n'));
+      write(
+        'cliter/beta/manual/actions.yaml',
+        '- { id: open-widgets, route: /beta/thing, kind: open, label: { es: X } }\n',
+      );
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) =>
+          ['open-widgets', 'alpha', 'beta'].every((fragment) => error.message.includes(fragment)),
+      );
+    });
+
     it('fails naming the action and the key when a declaration has an unknown key', async () => {
       write(actionsPath, `${ACTIONS}- { id: x, route: /alpha/widget, kind: open, label: { es: X, en: X }, prefill: { a: 1 } }\n`);
 
