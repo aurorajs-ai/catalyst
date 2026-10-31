@@ -2,7 +2,6 @@ import type { FrontPackageInstallerContext } from '../../front-package-installer
 
 import {
   formatFrontWorkspaceFiles,
-  registerWidgetProviders,
   safeRun,
   swapCurrentAccountAdapter,
   wireToolsFrontend,
@@ -21,7 +20,7 @@ import {
  *    a. `declareFrontBoundedContext()` — wire lazy route in `routes.ts`.
  *    b. `registerFrontNavigation()` — add nav import + spread in `navigation-data.ts`.
  *    c. `registerBcAggregatorInNavMain(srcDirectory, bc)` — add icons spread in `nav-main.ts`.
- *    d. `registerWidgetProviders(ctx, bc)` — widgets import + spread in `aurora-widget.providers.ts`,
+ *    d. `registerWidgetProviders(srcDirectory, bc)` — widgets import + spread in `aurora-widget.providers.ts`,
  *       regardless of the dashboard. Outside `safeRun` on purpose: a missing aggregator fails the
  *       install instead of leaving the widgets silently unregistered. `tools` publishes none.
  * 2. Once (iam-specific): `swapCurrentAccountAdapter(ctx)` — swap provider in `aurora.provider.ts`.
@@ -58,7 +57,8 @@ export default async function install(
       cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc),
     );
 
-    registerWidgetProviders(ctx, bc);
+    // eslint-disable-next-line no-await-in-loop
+    await cw.registerWidgetProviders(ctx.srcDirectory, bc);
   }
 
   // 2. Swap the CurrentAccountService provider to use the IAM adapter (iam-specific, idempotent)
