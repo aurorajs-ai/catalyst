@@ -311,22 +311,58 @@ describe('ToolsAssistantChat', () => {
       expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account');
     });
 
-    it('runs an action with the action and the turn of its answer', async () => {
+    it('the main control of an action takes the user to the screen without a guide', async () => {
       const { fixture, service, run } = await open();
       service.ask('q');
       await settle(fixture);
 
       $$('assistant-action')[0].click();
 
-      expect(run).toHaveBeenCalledExactlyOnceWith(ACTION, 'turn-1');
+      expect(run).toHaveBeenCalledExactlyOnceWith(ACTION, 'turn-1', false);
     });
 
-    it('explains above the actions that a button takes the user to the screen', async () => {
+    it('offers no guide control for an action that declares no tour', async () => {
       const { fixture, service } = await open();
       service.ask('q');
       await settle(fixture);
 
-      expect($('assistant-actions')?.textContent).toContain('tools.assistant.ActionHint');
+      expect($$('assistant-action')).toHaveLength(1);
+      expect($$('assistant-action-guide')).toHaveLength(0);
+    });
+
+    it('the guide control of an action with a tour takes the user to the screen with the tour', async () => {
+      const guided = { ...ACTION, tourId: 'iam.account.list' };
+      const { fixture, service, run } = await open({ actions: [guided] });
+      service.ask('q');
+      await settle(fixture);
+
+      $$('assistant-action-guide')[0].click();
+
+      expect(run).toHaveBeenCalledExactlyOnceWith(guided, 'turn-1', true);
+    });
+
+    it('marks every action control with a decorative icon that citations lack', async () => {
+      const guided = { ...ACTION, tourId: 'iam.account.list' };
+      const { fixture, service } = await open({ actions: [guided] });
+      service.ask('q');
+      await settle(fixture);
+
+      for (const control of [$$('assistant-action')[0], $$('assistant-action-guide')[0]]) {
+        expect(control.querySelector('ng-icon')?.getAttribute('aria-hidden')).toBe('true');
+      }
+      expect($$('assistant-citation')[0].querySelector('ng-icon')).toBeNull();
+    });
+
+    it('explains the actions once per answer, whatever the number of controls', async () => {
+      const guided = { ...ACTION, tourId: 'iam.account.list' };
+      const other = { ...guided, actionId: 'iam.account.create', kind: 'create' as const };
+      const { fixture, service } = await open({ actions: [guided, other] });
+      service.ask('q');
+      await settle(fixture);
+
+      const text = $('assistant-actions')?.textContent ?? '';
+      expect(text.split('tools.assistant.ActionHint')).toHaveLength(2);
+      expect($$('assistant-action-guide')).toHaveLength(2);
     });
 
     it('shows no action hint when the answer offers no action', async () => {

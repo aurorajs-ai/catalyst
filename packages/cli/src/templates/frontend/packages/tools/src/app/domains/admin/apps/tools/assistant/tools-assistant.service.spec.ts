@@ -397,13 +397,17 @@ describe('ToolsAssistantService', () => {
   });
 
   describe('actions and citations', () => {
-    it('runs the action with the action and the turn id of the answer', async () => {
+    it('runs the action with the action, the turn id of the answer and the tour choice', async () => {
       const { service, run } = setup();
       service.ask('q');
 
-      await service.runAction('turn-1', ACTION);
+      await service.runAction('turn-1', ACTION, true);
+      await service.runAction('turn-1', ACTION, false);
 
-      expect(run).toHaveBeenCalledExactlyOnceWith(ACTION, 'turn-1');
+      expect(run.mock.calls).toEqual([
+        [ACTION, 'turn-1', true],
+        [ACTION, 'turn-1', false],
+      ]);
     });
 
     it('shows the preparing step while the runner works, then clears it', async () => {
@@ -411,7 +415,7 @@ describe('ToolsAssistantService', () => {
       let finish: () => void = () => undefined;
       run.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
 
-      const done = service.runAction('turn-1', ACTION);
+      const done = service.runAction('turn-1', ACTION, true);
       expect(service.steps()).toEqual([
         { key: 'PreparingAction', status: 'running' },
         { key: 'StartingTour', status: 'pending' },
@@ -426,7 +430,16 @@ describe('ToolsAssistantService', () => {
       const { service, run } = setup();
       run.mockReturnValue(new Promise<void>(() => undefined));
 
-      void service.runAction('turn-1', { ...ACTION, tourId: null });
+      void service.runAction('turn-1', { ...ACTION, tourId: null }, true);
+
+      expect(service.steps().map((step) => step.key)).toEqual(['PreparingAction']);
+    });
+
+    it('omits the tour step when the user chose no guide, even if the action has a tour', async () => {
+      const { service, run } = setup();
+      run.mockReturnValue(new Promise<void>(() => undefined));
+
+      void service.runAction('turn-1', ACTION, false);
 
       expect(service.steps().map((step) => step.key)).toEqual(['PreparingAction']);
     });

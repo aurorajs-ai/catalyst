@@ -201,14 +201,17 @@ export class ToolsAssistantService {
     });
   }
 
-  /** Runs a validated action of the answer of `turnId`, showing its phases while it works. */
-  async runAction(turnId: string, action: ToolsGuidedAction): Promise<void> {
+  /**
+   * Runs a validated action of the answer of `turnId`, showing its phases while it works.
+   * `withTour` is the user's choice: the guide control asks for the tour, the main one does not.
+   */
+  async runAction(turnId: string, action: ToolsGuidedAction, withTour: boolean): Promise<void> {
     this._steps.set([
       { key: 'PreparingAction', status: 'running' },
-      ...(action.tourId ? [{ key: 'StartingTour', status: 'pending' } as const] : []),
+      ...(withTour && action.tourId ? [{ key: 'StartingTour', status: 'pending' } as const] : []),
     ]);
     try {
-      await this.runner.run(action, turnId);
+      await this.runner.run(action, turnId, withTour);
     } finally {
       this._steps.set([]);
     }

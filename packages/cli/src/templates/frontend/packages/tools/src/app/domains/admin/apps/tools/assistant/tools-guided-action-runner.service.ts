@@ -23,7 +23,8 @@ const CREATE_CONTROL_TIMEOUT_MS = 5000;
 
 /**
  * Runs a validated guided action of the assistant: navigates to its screen, opens the creation
- * form for `create`, and starts the tour the declaration names. It never saves anything: the only
+ * form for `create`, and starts the tour the declaration names when the user chose the guide. It
+ * never saves anything: the only
  * mutation it sends is the turn's report (D14), which is the reporting channel, not a business write.
  */
 @Service()
@@ -33,8 +34,11 @@ export class ToolsGuidedActionRunner {
   private readonly manual = inject(ManualService);
   private readonly apollo = inject(Apollo);
 
-  /** Resolves once the screen is open (and the form, for `create`); the tour runs on its own. */
-  async run(action: ToolsGuidedAction, turnId: string): Promise<void> {
+  /**
+   * Resolves once the screen is open (and the form, for `create`); the tour, only when `withTour`,
+   * runs on its own.
+   */
+  async run(action: ToolsGuidedAction, turnId: string, withTour: boolean): Promise<void> {
     // `navigate` resolves `false` both for a refused navigation and for a same-URL one (ignored by
     // default), so being already on the screen is as good as having arrived.
     if (!(await this.router.navigate([action.route])) && !this.isOnRoute(action.route)) return;
@@ -42,7 +46,7 @@ export class ToolsGuidedActionRunner {
     if (action.kind === 'create') await this.openCreation();
 
     this.report({ id: turnId, openedActionId: action.actionId });
-    this.startTour(action, turnId);
+    if (withTour) this.startTour(action, turnId);
   }
 
   /**
