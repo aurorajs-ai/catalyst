@@ -1,9 +1,10 @@
 ---
 id: T-347
 title: Tours y capítulos generales del manual para listados y formularios
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-31T15:08:00Z'
+updated_date: '2026-10-31T15:22:00Z'
 labels:
   - tier:complex
   - lane:frontier
