@@ -23,6 +23,13 @@
     "mailboxMailerDisabled": "The platform mailer is disabled, so no e-mail can be sent through a mailbox",
     "mailboxInUse": "The mailbox is in use and cannot be deleted. Unlink it first",
     "keyValueSecretTypeChangeRequiresValue": "Changing the type from or to SECRET requires a new value in the same request",
-    "keyValueSecretAggregationNotAllowed": "Aggregating the value column or aliasing an aggregate as value or type is not allowed"
+    "keyValueSecretAggregationNotAllowed": "Aggregating the value column or aliasing an aggregate as value or type is not allowed",
+    "assistantDisabled": "The assistant is not available right now",
+    "assistantGlobalCap": "The assistant has reached its monthly usage limit. Try again next month",
+    "assistantAccountLimit": "You have reached your monthly assistant usage limit. Try again next month",
+    "assistantProvider": "The assistant could not answer your question. Try again later",
+    "assistantQuestionTooLong": "The question is too long. The maximum is {maxLength} characters",
+    "assistantInvalidInput": "The conversation or language of the request is not valid",
+    "assistantTurnNotStored": "The answer could not be stored. Try again later"
   }
 }

@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/assistant-conversation.aurora.yaml
+ */
+import { ToolsDrizzleAssistantConversationRepository } from '@app/tools/assistant-conversation/infrastructure/drizzle/tools-drizzle-assistant-conversation.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsCountAssistantConversationService {
+  constructor(private readonly repository: ToolsDrizzleAssistantConversationRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<number> {
+    return await this.repository.count({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+  }
+}

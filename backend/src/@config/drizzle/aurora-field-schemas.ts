@@ -136,6 +136,7 @@ import { SapIntegrationSapPullRecordFieldSchema } from '@app/sap-integration/sap
 import { SapIntegrationSapPullSourceFieldSchema } from '@app/sap-integration/sap-pull-source/domain/index.js';
 import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain/index.js';
 import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain/index.js';
+import { ToolsAssistantConversationFieldSchema } from '@app/tools/assistant-conversation/domain/index.js';
 import { ToolsAssistantUsagePolicyFieldSchema } from '@app/tools/assistant-usage-policy/domain/index.js';
 import { ToolsAssistantUsageFieldSchema } from '@app/tools/assistant-usage/domain/index.js';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
@@ -268,4 +269,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   QueueManagerQueueLoadSnapshot: QueueManagerQueueLoadSnapshotFieldSchema,
   ToolsAssistantUsagePolicy: ToolsAssistantUsagePolicyFieldSchema,
   ToolsAssistantUsage: ToolsAssistantUsageFieldSchema,
+  ToolsAssistantConversation: ToolsAssistantConversationFieldSchema,
 };

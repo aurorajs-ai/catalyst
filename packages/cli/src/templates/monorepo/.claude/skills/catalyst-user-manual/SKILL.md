@@ -2,11 +2,11 @@
 name: catalyst-user-manual
 description: >
   Writes and maintains the END-USER manual of an Aurora application: one Markdown chapter per screen
-  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), a release log per bounded context, and the PRD
+  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), a per-BC concepts chapter, the guided-action file (`actions.yaml`), a release log per bounded context, and the PRD
   reconciliation that precedes the first manual. Holds the content rules (user-visible behavior only,
   never internals), the chapter template, the release-log format and the four authoring stages run
   by the `/manual:*` commands. Trigger: `/manual:reconcile-prd`, `/manual:write`, `/manual:release`;
-  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; "manual de
+  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; concepts chapter, guided actions (`actions.yaml`); "manual de
   usuario", "user manual", "help chapter", "release notes", "novedades de la versión", "changelog
   for users", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
   Does NOT cover the manual reader, search or assistant code (see the change
@@ -209,6 +209,69 @@ steps:
   explain the screen: a short title and one or two sentences each.
 - Quote a `title` or `text` that contains `: ` or starts with a YAML symbol.
 
+## Concepts chapter
+
+One per bounded context and language: `cliter/<bc>/manual/<lang>/concepts.md`, with `route: /<bc>` like
+the release log, so it compiles with no extra code and only reaches users who may open the bounded
+context. Screen chapters answer «how do I»; this one answers «what is».
+
+```markdown
+---
+route: /invoicing
+---
+
+# Conceptos de facturación
+
+Una o dos frases: qué cubre este contexto y para quién.
+
+## Factura
+
+Definición en palabras del usuario. Relación con otros conceptos: [albarán](#albarán).
+
+## Estados de una factura
+
+| Estado | Qué significa | Cuándo pasa a este estado |
+| --- | --- | --- |
+| En revisión | ... | ... |
+```
+
+- Belongs: the business terms of the bounded context as the user sees them; states and what each
+  means; the cases that move a record into each state (when an invoice becomes blocked) with the
+  fixed business values they involve; relations between concepts; links to the screen chapters.
+- A configurable value (key-value, a setting) is named, never copied, so a change without a deploy
+  does not leave the chapter wrong.
+- Does not belong: steps (they live in the screen chapters), field names, data.
+- Source: read the BC's business rules (`cliter/<bc>/business-rules/`) to get the cases right and
+  rewrite them for the user, without `BR-` ids, internal names or implementation references.
+- Same template rules as a chapter: one H1, one H2 per concept or group of states.
+
+## Guided actions
+
+The help assistant may offer a button that takes the user to a screen. It offers only what the BC
+declares in `cliter/<bc>/manual/actions.yaml`, one file per bounded context (not per language),
+compiled with the manual. A screen without declaration offers nothing; nothing is inferred.
+
+```yaml
+- id: create-account              # unique in the whole manual, across BCs
+  route: /iam/account             # a url of the navigation tree; its permission gates the action
+  kind: create                    # open: the screen; create: its creation form
+  tourId: iam.account             # optional: id of a compiled tour (the chapter id)
+  label: { es: Crear una cuenta, en: Create an account }
+```
+
+- Top level is a list. Keys are exactly `id`, `route`, `kind`, `tourId` and `label`; any other key
+  fails the compile naming the action.
+- `route` must exist in the navigation tree. `kind` is `open` or `create`.
+- `tourId` must be the id of a tour (`tours/<chapter>.yaml`) compiled in EVERY language of the
+  bounded context; the tour comes from the declaration, never from the model.
+- `label` has one text per language in which the bounded context has a manual; a missing language
+  fails the compile. Write it as the button reads: a short verb phrase in the screen's words.
+- Each action reaches the sections of the chapter whose `route` equals the action's `route`; declare
+  the `/<bc>` route only for actions of the concepts chapter or the release log.
+- Belongs: actions that open a screen or its creation form, and the tour to start.
+- Does not belong: prefill values (a later change adds them), actions that write, delete or approve,
+  free-text values, record ids.
+
 ## Release log format
 
 One file per bounded context and language: `cliter/<bc>/manual/<lang>/releases.md`. Its `route` is
@@ -257,7 +320,7 @@ dossier and this skill's path. Sub-agents write files; a person reviews them in 
 | Stage | Command | Writes |
 | --- | --- | --- |
 | 1. Align the PRD | `/manual:reconcile-prd <prd-path>` | The PRD: what was built, what changed, what was not built |
-| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files |
+| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, `concepts.md` and `actions.yaml` |
 | 3. Release log | (part of stage 4) | `cliter/<bc>/manual/<lang>/releases.md` |
 | 4. Later releases | `/manual:release <vA>..<vB> [lang]` | Changed chapters + one release log entry per changed bounded context |
 
@@ -270,7 +333,7 @@ targets; their evidence still informs the chapters of the real modules.
 pnpm manual:dossier tools               # first release: all sources of the bounded context
 pnpm manual:dossier tools v1.0.0..v1.1.0 # later release: only what changed
 pnpm manual:record tools es             # record the videos of a bounded context, before the compile
-pnpm manual:compile                     # validate: routes, structure, sanitizing, markers, MP4 files and tours
+pnpm manual:compile                     # validate: routes, structure, sanitizing, markers, MP4 files, tours and guided actions
 pnpm test:manual                        # tests of the compile, dossier and record scripts
 ```
 

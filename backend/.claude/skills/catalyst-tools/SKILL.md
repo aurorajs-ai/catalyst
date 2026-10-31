@@ -167,6 +167,10 @@ boot → `TOOLS_KEY_VALUE_SEEDER`.**
 **Types.** `ARRAY | BOOLEAN | DATE | NUMBER | OBJECT | SECRET | STRING | TIME | TIMESTAMP`. Values are
 always stored as text; `type` drives parse/serialize. `SECRET` is transparently encrypted/decrypted.
 
+**Quality of the answers.** The on-demand contract suite (real model, real key, spends money, never
+in CI) lives in `backend/test/assistant-contract/`; its `README.md` explains the three failure
+layers and what each signal points at. Run it with `pnpm --filter aurora-back test:assistant-contract`.
+
 ### Gotchas
 
 - **NOT multi-tenant** (`hasTenant: false`). Keys are global per app instance. For per-tenant config

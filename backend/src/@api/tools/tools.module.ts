@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
+import { ToolsAssistantConversationRetentionService } from '@app/tools/assistant-conversation/shared/services/index.js';
 import {
   ToolsCustomFieldDefinitionResolverService,
   ToolsCustomFieldValueValidatorService,
@@ -36,7 +37,16 @@ import {
   ToolsMailboxSenderAdapter,
 } from '@bridges/tools/mailbox/adapters/index.js';
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
+// #region AI customizations — assistant model provider and manual reader
+import { ManualModule } from '@aurora/modules/manual/index.js';
+import { toolsAssistantProviderBindings } from '@config/tools-assistant/index.js';
+// #endregion
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
+import {
+  ToolsAssistantConversationApiControllers,
+  ToolsAssistantConversationApiResolvers,
+} from './assistant-conversation/index.js';
 import {
   ToolsAssistantUsagePolicyApiControllers,
   ToolsAssistantUsagePolicyApiResolvers,
@@ -71,7 +81,16 @@ import { ToolsSeeder } from './tools.seeder.js';
   // The mailbox modules are composition points (HR-PORTS-001): the catalog tests inbound
   // connections through the reading port and looks provider descriptors up by name, without
   // importing a single adapter.
-  imports: [SharedModule, MailboxReaderModule, MailboxCatalogProvidersModule],
+  // ScheduleModule without forRoot: the single registration comes from OAuthModule, always
+  // installed with `tools`; the import only declares that the retention @Cron relies on it.
+  // ManualModule offers the read port the assistant handler uses (HR-PORTS-001).
+  imports: [
+    SharedModule,
+    MailboxReaderModule,
+    MailboxCatalogProvidersModule,
+    ScheduleModule,
+    ManualModule,
+  ],
   controllers: [
     ...ToolsKeyValueApiControllers,
     ...ToolsProcedureApiControllers,
@@ -83,6 +102,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsMailboxApiControllers,
     ...ToolsAssistantUsagePolicyApiControllers,
     ...ToolsAssistantUsageApiControllers,
+    ...ToolsAssistantConversationApiControllers,
   ],
   providers: [
     {
@@ -109,6 +129,11 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsKeyValueSeederAdapter,
     // Seeds the tools.assistant key-values at boot through TOOLS_KEY_VALUE_SEEDER (global bridge).
     ToolsSeeder,
+    // Daily purge of the assistant's stored turns.
+    ToolsAssistantConversationRetentionService,
+    // #region AI customizations — assistant model provider (composition point, HR-PORTS-001)
+    ...toolsAssistantProviderBindings,
+    // #endregion
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
     // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService
     // (registered below). Zero-leak: only the adapter is exported; BridgesModule wires the port
@@ -147,6 +172,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsMailboxApiResolvers,
     ...ToolsAssistantUsagePolicyApiResolvers,
     ...ToolsAssistantUsageApiResolvers,
+    ...ToolsAssistantConversationApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,

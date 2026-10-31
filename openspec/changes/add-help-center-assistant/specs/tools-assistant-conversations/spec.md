@@ -9,8 +9,8 @@ the `tools` bounded context, under its «Assistant» navigation section.
 ### Requirement: Every question is stored as a turn with its quality signals
 
 The assistant SHALL store one turn per question it sends to the provider, for the token's account,
-holding: the question text, the answer text, the declared coverage (`answered`, `partial` or
-`not_found`), the section ids sent, the section ids cited, the input and output tokens, and the ids
+holding: the question text, the answer text, the declared coverage (`ANSWERED`, `PARTIAL` or
+`NOT_FOUND`), the section ids sent, the section ids cited, the input and output tokens, and the ids
 of the guided actions offered. Turns of the same chat conversation SHALL share a conversation id. No
 client payload SHALL name the account the turn belongs to (implements BR-IAM-ACCOUNT-009).
 
@@ -22,20 +22,20 @@ client payload SHALL name the account the turn belongs to (implements BR-IAM-ACC
 
 #### Scenario: A question the assistant declines is stored
 
-- **WHEN** the assistant declares `not_found` for a question
-- **THEN** a turn exists with coverage `not_found` and no cited section
+- **WHEN** the assistant declares `NOT_FOUND` for a question
+- **THEN** a turn exists with coverage `NOT_FOUND` and no cited section
 
 ### Requirement: The user can rate an answer and the chat reports what happened to its action
 
 The account that asked SHALL be able to mark a turn as useful or not useful; «not useful» SHALL
-carry one reason among `missingInfo`, `incorrect` and `unclear`. The chat SHALL report on the turn
+carry one reason among `MISSING_INFO`, `INCORRECT` and `UNCLEAR`. The chat SHALL report on the turn
 the guided action the user opened and whether its tour was completed. These updates SHALL only apply
 to a turn of the calling account.
 
 #### Scenario: The user marks an answer as not useful
 
-- **WHEN** the user marks an answer as not useful with the reason `missingInfo`
-- **THEN** the turn holds feedback `notUseful` and reason `missingInfo`
+- **WHEN** the user marks an answer as not useful with the reason `MISSING_INFO`
+- **THEN** the turn holds feedback `NOT_USEFUL` and reason `MISSING_INFO`
 
 #### Scenario: Another account's turn cannot be rated
 

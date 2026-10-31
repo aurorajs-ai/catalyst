@@ -30,8 +30,8 @@ screen, open its form and start its tour, from actions each screen declares.
 - **Conversation retention.** Turns are deleted (real delete) after the days held in key-value
   `tools.assistant.conversationRetentionDays` (seeded 90) by a daily job in the existing scheduler.
   Conversation text never reaches the logs.
-- **Quality evaluation.** The model declares the coverage of each answer (`answered`, `partial`,
-  `not_found`); each turn stores the sections sent and cited, tokens, the action offered and opened,
+- **Quality evaluation.** The model declares the coverage of each answer (`ANSWERED`, `PARTIAL`,
+  `NOT_FOUND`); each turn stores the sections sent and cited, tokens, the action offered and opened,
   the tour completed and the user's feedback (useful / not useful with a reason). The on-demand
   contract suite gains out-of-scope, false-refusal, retrieval, candidate-count and instruction
   ablation checks, so each failure maps to content, retrieval or harness. An LLM-as-judge over real

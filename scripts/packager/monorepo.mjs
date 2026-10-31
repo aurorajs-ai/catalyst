@@ -127,6 +127,17 @@ function normalizeGeneratedTimestamps() {
   console.log('✓ Normalized generated-catalog timestamps (harness-rules)');
 }
 
+/**
+ * Drop the ignore line of the assistant contract suite's results: the suite is this repository's
+ * evaluation tool and does not ship (`test/load/results/` stays, as it always has).
+ */
+function stripAssistantContractIgnore() {
+  const file = `${PUBLISH}/${mirrorPath('.gitignore')}`;
+  const content = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, content.replace(/^backend\/test\/assistant-contract\/results\/\n/m, ''), 'utf8');
+  console.log('✓ Stripped the assistant-contract ignore line');
+}
+
 export async function editPackageJson(publishDir = PUBLISH) {
   const pkg = await fse.readJson(`${publishDir}/package.json`);
 
@@ -239,6 +250,7 @@ if (invokedDirectly) {
   await copyMonorepo();
   createDirectories();
   normalizeGeneratedTimestamps();
+  stripAssistantContractIgnore();
   await editPackageJson();
   await editPnpmWorkspace();
   await copyToCLI(PUBLISH, CLI_DEST);

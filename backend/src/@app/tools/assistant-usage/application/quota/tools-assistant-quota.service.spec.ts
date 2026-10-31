@@ -1,6 +1,7 @@
 import { ToolsGetAssistantUsagePoliciesService } from '@app/tools/assistant-usage-policy/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { Test } from '@nestjs/testing';
+import { ToolsDrizzleAssistantUsageRepository } from '../../infrastructure/drizzle/tools-drizzle-assistant-usage.repository.js';
 import { ToolsFindAssistantUsageService } from '../find/tools-find-assistant-usage.service.js';
 import { ToolsSumAssistantUsageService } from '../sum/tools-sum-assistant-usage.service.js';
 import {
@@ -22,6 +23,7 @@ describe('ToolsAssistantQuotaService', () => {
   const sumService = { main: vi.fn() };
   const findService = { main: vi.fn() };
   const policiesService = { main: vi.fn() };
+  const repository = { increment: vi.fn() };
 
   const check = (roleIds: string[] = [ROLE_A]) => service.check({ accountId: ACCOUNT_ID, roleIds });
 
@@ -54,6 +56,7 @@ describe('ToolsAssistantQuotaService', () => {
         { provide: ToolsSumAssistantUsageService, useValue: sumService },
         { provide: ToolsFindAssistantUsageService, useValue: findService },
         { provide: ToolsGetAssistantUsagePoliciesService, useValue: policiesService },
+        { provide: ToolsDrizzleAssistantUsageRepository, useValue: repository },
       ],
     }).compile();
 
@@ -209,5 +212,18 @@ describe('ToolsAssistantQuotaService', () => {
     accountRow = { inputTokens: 10, outputTokens: 10 };
 
     await expect(check()).resolves.toBe(ASSISTANT_QUOTA_VERDICT.ALLOWED);
+  });
+
+  describe('record', () => {
+    it('adds the tokens to the account and the current UTC month', async () => {
+      await service.record(ACCOUNT_ID, { inputTokens: 120, outputTokens: 30 });
+
+      expect(repository.increment).toHaveBeenCalledWith({
+        accountId: ACCOUNT_ID,
+        period: '2026-10',
+        inputTokens: 120,
+        outputTokens: 30,
+      });
+    });
   });
 });

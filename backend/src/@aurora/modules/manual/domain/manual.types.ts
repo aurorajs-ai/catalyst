@@ -3,12 +3,25 @@
  * the script's own `ManualSection` / `ManualIndexEntry`; the backend does not import the script,
  * the JSON files are the contract between the two.
  */
+export interface ManualActionRecord {
+  id: string;
+  route: string;
+  kind: 'open' | 'create';
+  tourId?: string;
+  /** Already resolved to the language of the file. */
+  label: string;
+  /** Permission of the route in the navigation tree; `null` when it declares none. */
+  permission: string | null;
+}
+
 export interface ManualSectionRecord {
   id: string;
   chapterId: string;
   route: string | null;
   /** Permission of the screen the section documents; `null` for general chapters. */
   permission: string | null;
+  /** Guided actions of the chapter's route (`actions.yaml`); empty when it declares none. */
+  actions: ManualActionRecord[];
   title: string;
   html: string;
   text: string;

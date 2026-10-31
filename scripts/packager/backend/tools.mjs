@@ -3,9 +3,11 @@
  *
  * Standalone ESM script — run with: node scripts/packager/backend/tools.mjs
  *
- * Straight copy (no neutralization): `tools` imports neither `iam` nor `o-auth`, so the package
- * installs on an application without identity. The eight `tools-*.bridge.ts` files are the
- * composition-root bindings its installer wires into `bridges.module.ts`.
+ * Straight copy (no neutralization). The standalone package requires `identity` (the assistant
+ * usage policy references `iam` roles), so it does not install on an application without it.
+ * The eight `tools-*.bridge.ts` files are the composition-root bindings its installer wires into
+ * `bridges.module.ts`.
+ * `@config/tools-assistant` ships with it, never with the application.
  */
 import fse from 'fs-extra';
 import {
@@ -27,6 +29,9 @@ async function copyTools() {
     fse.copy('backend/src/@api/tools', `${PUBLISH}/src/@api/tools`),
     fse.copy('backend/src/@app/tools', `${PUBLISH}/src/@app/tools`),
     fse.copy('backend/src/@bridges/tools', `${PUBLISH}/src/@bridges/tools`),
+    // The assistant model composition point `ToolsModule` spreads: the application does not carry
+    // it, so it travels with the package (like `@config/storage-account` with its module).
+    fse.copy('backend/src/@config/tools-assistant', `${PUBLISH}/src/@config/tools-assistant`),
     fse.copy('backend/src/@bridges/providers/tools-key-value-config.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-key-value-config.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/tools-key-value-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-key-value-seeder.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts`),

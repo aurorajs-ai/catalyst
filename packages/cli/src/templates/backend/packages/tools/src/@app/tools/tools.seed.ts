@@ -435,6 +435,45 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.assistant */
+
+  /* #region tools.assistantConversation */
+  {
+    id: 'a61ddd52-c1da-5397-b576-36f189cb24c1',
+    name: 'tools.assistantConversation.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '6a617ddc-3afc-559d-afa4-f94e942ae4ce',
+    name: 'tools.assistantConversation.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'afd9af3a-cd64-5b70-9cd8-d520949eeac0',
+    name: 'tools.assistantConversation.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '232d1312-3d65-513b-920c-5edbee1d4459',
+    name: 'tools.assistantConversation.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '88289ada-7563-58eb-90aa-5f4476eedc90',
+    name: 'tools.assistantConversation.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'bdd815a0-874d-5f6e-ad0e-73cdd6207f57',
+    name: 'tools.assistantConversation.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.assistantConversation */
 ];
 
 // #region AI customizations — tools.assistant key-values, seeded through TOOLS_KEY_VALUE_SEEDER
@@ -465,6 +504,36 @@ export const keyValues = [
     isCached: true,
     isActive: true,
     description: 'API key of the assistant model provider.',
+  },
+  {
+    id: '6cd416ca-fc32-47e8-bbc2-88a2d4c4c63f',
+    key: 'tools.assistant.conversationRetentionDays',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '90',
+    isCached: true,
+    isActive: true,
+    description:
+      'Days a stored assistant conversation turn is kept before the daily purge deletes it. Null deletes nothing.',
+  },
+  {
+    id: 'ab6a4d23-5162-4cd4-97de-870ebe6ce6b6',
+    key: 'tools.assistant.maxQuestionLength',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '2000',
+    isCached: true,
+    isActive: true,
+    description:
+      'Maximum characters of a question to the assistant; a longer one is refused before any cost. Null means no limit.',
+  },
+  {
+    id: 'e6e29281-8af4-4973-a5b0-41722468d4c2',
+    key: 'tools.assistant.model',
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: 'claude-haiku-5-5',
+    isCached: true,
+    isActive: true,
+    description:
+      'Model id the assistant provider is asked to use. Null or empty makes every question fail until set.',
   },
 ];
 // #endregion
