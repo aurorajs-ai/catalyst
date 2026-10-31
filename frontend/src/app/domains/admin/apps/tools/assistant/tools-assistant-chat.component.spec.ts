@@ -41,7 +41,9 @@ const ANSWER = {
   actions: [ACTION],
 };
 
-function setup(options: { permitted?: boolean; available?: boolean } = {}) {
+function setup(
+  options: { permitted?: boolean; available?: boolean; actions?: ToolsGuidedAction[] } = {},
+) {
   const permitted = signal(options.permitted ?? true);
   const isTourRunning = signal(false);
   const query = vi.fn((request: { query: unknown }): Observable<unknown> =>
@@ -55,7 +57,14 @@ function setup(options: { permitted?: boolean; available?: boolean } = {}) {
   );
   const mutate = vi.fn((request: { mutation: unknown }): Observable<unknown> =>
     request.mutation === askAssistantAssistantUsageMutation
-      ? of({ data: { toolsAskAssistantAssistantUsage: ANSWER } })
+      ? of({
+          data: {
+            toolsAskAssistantAssistantUsage: {
+              ...ANSWER,
+              actions: options.actions ?? ANSWER.actions,
+            },
+          },
+        })
       : of({ data: { toolsRateAssistantAnswerAssistantConversation: true } }),
   );
   const run = vi.fn(() => Promise.resolve());
@@ -150,13 +159,13 @@ describe('ToolsAssistantChat', () => {
   });
 
   describe('with the assistant on', () => {
-    async function open(): Promise<
+    async function open(options: Parameters<typeof setup>[0] = {}): Promise<
       {
         fixture: ComponentFixture<ToolsAssistantChat>;
         service: ToolsAssistantService;
       } & ReturnType<typeof setup>
     > {
-      const mocks = setup();
+      const mocks = setup(options);
       const fixture = await mount();
       const service = TestBed.inject(ToolsAssistantService);
       service.loadStatus();
@@ -310,6 +319,23 @@ describe('ToolsAssistantChat', () => {
       $$('assistant-action')[0].click();
 
       expect(run).toHaveBeenCalledExactlyOnceWith(ACTION, 'turn-1');
+    });
+
+    it('explains above the actions that a button takes the user to the screen', async () => {
+      const { fixture, service } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      expect($('assistant-actions')?.textContent).toContain('tools.assistant.ActionHint');
+    });
+
+    it('shows no action hint when the answer offers no action', async () => {
+      const { fixture, service } = await open({ actions: [] });
+      service.ask('q');
+      await settle(fixture);
+
+      expect($('assistant-actions')).toBeNull();
+      expect($$('assistant-citation')).toHaveLength(1);
     });
 
     it('rates useful once and replaces the controls with the rating', async () => {
