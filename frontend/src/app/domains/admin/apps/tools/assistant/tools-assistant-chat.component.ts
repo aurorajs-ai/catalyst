@@ -4,7 +4,7 @@ import { CurrentAccountService } from '@aurora/modules/authentication';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideArrowRight,
+  lucideAppWindow,
   lucideBot,
   lucideCheck,
   lucideCircle,
@@ -65,7 +65,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
   providers: [
     provideTranslocoScope('tools'),
     provideIcons({
-      lucideArrowRight,
+      lucideAppWindow,
       lucideBot,
       lucideCheck,
       lucideCircle,
@@ -209,22 +209,27 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                           </button>
                                         }
                                         @if (message.actions.length > 0) {
-                                          <!-- The hint says what the controls do: nothing navigates on its own.
-                                               The icon tells an action apart from a citation. -->
+                                          <!-- Each action: its label as a title, then fixed-width controls. Nothing navigates on its
+                                               own; the icon tells an action apart from a citation. -->
                                           <div
                                             data-testid="assistant-actions"
                                             class="flex basis-full flex-col gap-2"
                                           >
-                                            <span class="text-muted-foreground text-xs">
-                                              {{ t('tools.assistant.ActionHint') }}
-                                            </span>
-                                            <div class="flex flex-wrap gap-x-4 gap-y-1">
-                                              @for (
-                                                action of message.actions;
-                                                track action.actionId
-                                              ) {
+                                            @for (
+                                              action of message.actions;
+                                              track action.actionId
+                                            ) {
+                                              <div
+                                                data-testid="assistant-action-group"
+                                                role="group"
+                                                class="flex flex-col gap-1"
+                                                [attr.aria-label]="action.label"
+                                              >
+                                                <span class="text-xs font-medium">
+                                                  {{ action.label }}
+                                                </span>
                                                 <!-- The main control never starts a tour; the guide is the user's choice. -->
-                                                <div class="flex flex-wrap items-center gap-1">
+                                                <div class="flex flex-wrap items-center gap-3">
                                                   <button
                                                     data-testid="assistant-action"
                                                     type="button"
@@ -235,10 +240,10 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                                     (click)="runAction(message, action, false)"
                                                   >
                                                     <ng-icon
-                                                      name="lucideArrowRight"
+                                                      name="lucideAppWindow"
                                                       aria-hidden="true"
                                                     />
-                                                    {{ action.label }}
+                                                    {{ t('tools.assistant.ActionGo') }}
                                                   </button>
                                                   @if (action.tourId) {
                                                     <button
@@ -258,8 +263,8 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                                     </button>
                                                   }
                                                 </div>
-                                              }
-                                            </div>
+                                              </div>
+                                            }
                                           </div>
                                         }
                                         <!-- The rating takes its own line, below the citations and the actions. -->
