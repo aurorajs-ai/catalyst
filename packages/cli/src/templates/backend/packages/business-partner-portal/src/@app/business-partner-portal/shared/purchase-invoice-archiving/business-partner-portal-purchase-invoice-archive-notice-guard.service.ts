@@ -40,7 +40,7 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService {
   /** `true` when the notice of the legal entity may be sent now (and the next 24 h are reserved). */
   async tryAcquire(legalEntityId: string): Promise<boolean> {
     try {
-      const client = await this.queue.client;
+      const client = await this.queue.getBackend().client;
 
       if (!this.definedOn.has(client)) {
         client.defineCommand(TRY_ACQUIRE_COMMAND, TRY_ACQUIRE_SCRIPT);
@@ -67,7 +67,7 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService {
   /** Forgets the notice of the legal entity, so the next configuration failure notifies again. */
   async release(legalEntityId: string): Promise<void> {
     try {
-      const client = await this.queue.client;
+      const client = await this.queue.getBackend().client;
 
       await client.del(this.keyOf(legalEntityId));
     } catch (error) {

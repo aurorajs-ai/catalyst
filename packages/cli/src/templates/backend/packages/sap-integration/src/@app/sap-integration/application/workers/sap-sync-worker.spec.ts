@@ -8,7 +8,7 @@
  * Strategy: instantiate SapSyncWorker with manually constructed mock deps and
  * call dispatch() / onWorkerFailed() directly.
  *
- * BullMQ attemptsMade semantics (verified from bullmq@5.79.0 source):
+ * BullMQ attemptsMade semantics (verified from bullmq@6.5.1 source):
  *  - Inside process(job): attemptsMade reflects prior completed attempts
  *    (i.e., 0 on first attempt, 1 after first retry, etc.) because moveToCompleted
  *    increments it AFTER process() returns. To get the 1-indexed human count we

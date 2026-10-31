@@ -3,9 +3,10 @@ id: T-344
 title: >-
   Instalar el dashboard como paquete y registrar los widgets de cada BC al
   instalarlo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-30T18:23:00Z'
+updated_date: '2026-10-30T19:47:00Z'
 labels:
   - tier:complex
   - lane:frontier
