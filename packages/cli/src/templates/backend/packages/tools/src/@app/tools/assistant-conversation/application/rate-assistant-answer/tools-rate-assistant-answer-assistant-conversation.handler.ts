@@ -4,6 +4,7 @@
  */
 import {
   ToolsAssistantConversationFeedbackEnum,
+  ToolsAssistantConversationFeedbackReasonEnum,
   ToolsRateAssistantAnswerInput,
 } from '@api/graphql.js';
 import { ToolsRateAssistantAnswerDto } from '@api/tools/assistant-conversation/index.js';
@@ -29,6 +30,13 @@ export class ToolsRateAssistantAnswerAssistantConversationHandler {
 
     if (feedback === ToolsAssistantConversationFeedbackEnum.NOT_USEFUL && !feedbackReason) {
       throw new BadRequestException('feedbackReason is required when feedback is NOT_USEFUL');
+    }
+
+    if (
+      feedback === ToolsAssistantConversationFeedbackEnum.NOT_USEFUL &&
+      !Object.values(ToolsAssistantConversationFeedbackReasonEnum).includes(feedbackReason!)
+    ) {
+      throw new BadRequestException('feedbackReason must be MISSING_INFO, INCORRECT or UNCLEAR');
     }
 
     // A useful rating drops the reason of a previous not useful one.

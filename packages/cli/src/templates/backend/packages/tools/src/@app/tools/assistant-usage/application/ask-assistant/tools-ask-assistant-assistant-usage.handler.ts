@@ -214,9 +214,14 @@ export class ToolsAskAssistantAssistantUsageHandler {
         error instanceof ToolsAssistantModelError ? error.usage : undefined;
       if (usage) await this.quota.record(accountId, usage);
 
-      this.logger.error(
-        `Assistant turn ${turnId} failed at the provider (${error instanceof Error ? error.name : 'unknown'})`,
-      );
+      // Only the adapter's own errors carry a log-safe message; any other message may echo the question.
+      const detail =
+        error instanceof ToolsAssistantModelError
+          ? `${error.name}: ${error.message}`
+          : error instanceof Error
+            ? error.name
+            : 'unknown';
+      this.logger.error(`Assistant turn ${turnId} failed at the provider (${detail})`);
       throw toolsAssistantProvider();
     }
   }
