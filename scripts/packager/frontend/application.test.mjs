@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { IndentationText, NewLineKind, Project, QuoteKind } from 'ts-morph';
-import { applyAuroraProviderClean } from './application.mjs';
+import { applyAuroraProviderClean, applyLayoutClean } from './application.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 const REAL_SOURCE_PATH = path.join(REPO_ROOT, 'frontend', 'src', 'app', 'aurora.provider.ts');
@@ -134,5 +134,57 @@ describe('the scaffold frontend dependency floor', () => {
     // Query DSL symbols (QueryStatement, WHERE_OPERATOR, ...) arrive with 2.0.1; the 1.x line lacks them.
     const atLeast201 = major > 2 || (major === 2 && (minor > 0 || patch >= 1));
     assert.ok(atLeast201, `core-front floor '${range}' resolves a version without the Query DSL`);
+  });
+});
+
+describe('applyLayoutClean — the tools assistant chat mount is stripped (task 2.15)', () => {
+  const LAYOUT_PATH = path.join(
+    REPO_ROOT,
+    'frontend',
+    'src',
+    'app',
+    'domains',
+    'admin',
+    'layout',
+    'layout.component.ts',
+  );
+
+  function cleanedLayout() {
+    const project = new Project({
+      useInMemoryFileSystem: true,
+      manipulationSettings: {
+        indentationText: IndentationText.TwoSpaces,
+        newLineKind: NewLineKind.LineFeed,
+        quoteKind: QuoteKind.Single,
+        useTrailingCommas: true,
+      },
+    });
+    const sourceFile = project.createSourceFile(
+      'layout.component.ts',
+      fs.readFileSync(LAYOUT_PATH, 'utf8'),
+    );
+    applyLayoutClean(sourceFile);
+    return sourceFile.getFullText();
+  }
+
+  it('the real layout mounts the chat (otherwise the strip would prove nothing)', () => {
+    const real = fs.readFileSync(LAYOUT_PATH, 'utf8');
+    assert.ok(real.includes('<au-tools-assistant-chat />'));
+    assert.ok(real.includes('ToolsAssistantChat'));
+  });
+
+  it('removes the import, the imports-array entry and the template element', () => {
+    const cleaned = cleanedLayout();
+    assert.ok(!cleaned.includes('ToolsAssistantChat'), 'class reference left behind');
+    assert.ok(!cleaned.includes('au-tools-assistant-chat'), 'template element left behind');
+    assert.ok(!cleaned.includes('apps/tools'), 'dangling apps/tools import left behind');
+  });
+
+  it('keeps the manual help panel and the rest of the layout', () => {
+    const cleaned = cleanedLayout();
+    assert.ok(cleaned.includes('<au-manual-help-panel />'));
+    assert.ok(cleaned.includes('ManualHelpPanel,'));
+    assert.ok(cleaned.includes('<hlm-toaster />'));
+    assert.ok(cleaned.includes("import { AppSidebar } from './sidebar/app-sidebar';"));
   });
 });
