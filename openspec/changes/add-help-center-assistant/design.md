@@ -238,6 +238,10 @@ binding. Data comes from the service calling our GraphQL (`toolsAskAssistant`,
 | prompt | `hlm-input-group`: `textarea[hlmInputGroupTextarea]` + send `button[hlmInputGroupButton]` | installed |
 | launcher | `hlmBtn` icon button, fixed bottom-right | installed |
 
+The chat picks the candidate sections with `manualSearch` and `isFailureLogged: false` (an optional
+argument, default `true`, that the help sheet leaves alone), so the question text never reaches the
+failed-search log.
+
 Citations render as links and actions as `hlmBtn` buttons in `hlmMessageFooter`, followed by two
 feedback buttons (useful / not useful); «not useful» asks for one reason (`MISSING_INFO`,
 `INCORRECT`, `UNCLEAR`) and the service sends it with the turn id (D14). The steps are
