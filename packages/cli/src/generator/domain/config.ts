@@ -460,7 +460,8 @@ export interface PackageDefinition {
  * (`common`, `storage-account`, `automation`, `fiscal`, `sap-integration`,
  * `business-partner-portal`) need `identity` and, per package, `queue-manager` or each other.
  * The standalone `tools` package needs `identity` too (the assistant usage policy references `iam`
- * roles). `storage-account` ships no frontend.
+ * roles). `storage-account` ships no frontend. `dashboard` needs `identity` (its backend imports IAM)
+ * and registers no widget: each widget-publishing package registers its own.
  */
 export const PACKAGES: PackageDefinition[] = [
   {
@@ -482,6 +483,11 @@ export const PACKAGES: PackageDefinition[] = [
     halves: ['back', 'front'],
     name: 'Common',
     packageFolder: 'common',
+  },
+  {
+    halves: ['back', 'front'],
+    name: 'Dashboard',
+    packageFolder: 'dashboard',
   },
   {
     halves: ['back', 'front'],

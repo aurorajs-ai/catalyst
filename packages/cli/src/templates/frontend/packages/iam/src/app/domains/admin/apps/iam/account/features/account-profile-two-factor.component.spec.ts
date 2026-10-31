@@ -213,7 +213,7 @@ describe('AccountProfileTwoFactor', () => {
 
     await click('deactivate');
     expect(fixture.nativeElement.querySelectorAll('hlm-input-otp-slot')).toHaveLength(6);
-    expect(fixture.nativeElement.querySelector('brn-input-otp').parentElement.classList).toContain(
+    expect(fixture.nativeElement.querySelector('hlm-input-otp').parentElement.classList).toContain(
       'justify-center',
     );
 

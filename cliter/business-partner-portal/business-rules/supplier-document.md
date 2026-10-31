@@ -458,9 +458,9 @@ La cola de extracción reintenta un job fallido con backoff exponencial; los int
 
 ### Implementa
 
-- `backend/src/@config/bullmq/business-partner-portal-queue.module.ts:22` — intentos y backoff exponencial desde el entorno
+- `backend/src/@config/bullmq/business-partner-portal-queue.module.ts:116` — intentos y backoff exponencial desde el entorno
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:178` — `onWorkerFailed()`: rastro del fallo y transición a `ERROR`, solo si el documento sigue en `UPLOADED`/`PROCESSING`
-- `backend/src/@app/queue-manager/queue-registry.providers.ts` — la cola figura en el registro y en Bull Board con su retención
+- `backend/src/@config/bullmq/business-partner-portal-queue.module.ts:57` — `businessPartnerPortalQueueDeclarations`: la cola se declara con su retención y figura en el registro y en Bull Board
 
 ### Tests
 

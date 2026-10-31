@@ -43,8 +43,6 @@ export {
   QueueManagerGetQueueLoadSnapshotsHandler,
 };
 
-// Manually maintained: the generated arrays omit the find-by-id pair, which the create handler
-// injects, so the module failed to boot ("Nest can't resolve dependencies").
 export const QueueManagerQueueLoadSnapshotHandlers = [
   QueueManagerCreateQueueLoadSnapshotHandler,
   QueueManagerGetQueueLoadSnapshotsHandler,

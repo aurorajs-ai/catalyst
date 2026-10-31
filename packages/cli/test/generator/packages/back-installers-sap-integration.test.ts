@@ -1,6 +1,6 @@
 /**
  * Backend `sap-integration` installer, end to end against a temp backend workspace on top of the
- * wiring `identity` and `queue-manager` leave behind. The helpers have their own suites; what is
+ * wiring `identity` leaves behind, with and without `queue-manager` installed before it. The helpers have their own suites; what is
  * pinned here is what only this installer decides: which composition-root files it touches, with
  * what, and what it tells the app owner. The package ships no bridge: its ports are consumed by the
  * portal, which wires them.
@@ -16,7 +16,9 @@ import { NewLineKind } from 'typescript';
 import type { PackageInstallerContext } from '../../../src/generator/packages/package-installer.js';
 
 import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.js';
+import installQueueManager from '../../../src/generator/packages/installers/queue-manager.js';
 import installSapIntegration from '../../../src/generator/packages/installers/sap-integration.js';
+import { BULLMQ_RUNTIME_DEPENDENCIES } from '../../../src/generator/packages/package-helpers.js';
 
 const APP_MODULE = `import { Module } from '@nestjs/common';
 
@@ -44,34 +46,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
 };
 `;
 
-/** The registry exactly as `scripts/packager/backend/queue-manager.mjs` ships it: empty. */
-const EMPTY_REGISTRY = `import { Provider } from '@nestjs/common';
-import type { QueueRetentionPolicy } from './domain/ports/index.js';
-import {
-  QUEUE_CONCURRENCY_TOKEN,
-  QUEUE_NAMES_TOKEN,
-  QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-  QUEUE_RETENTION_TOKEN,
-} from './domain/ports/index.js';
-
-export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
-  { provide: QUEUE_NAMES_TOKEN, useValue: [] as string[] },
-  {
-    provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
-    useFactory: (names: string[]) => [...new Set(names)],
-    inject: [QUEUE_NAMES_TOKEN],
-  },
-  {
-    provide: QUEUE_RETENTION_TOKEN,
-    useValue: {} satisfies Record<string, QueueRetentionPolicy>,
-  },
-  {
-    provide: QUEUE_CONCURRENCY_TOKEN,
-    useValue: {} satisfies Record<string, number>,
-  },
-];
-`;
-
+const lines = (text: string) => text.split('\n').filter(Boolean).sort();
 const squash = (text: string) => text.replaceAll(/\s+/g, ' ');
 
 describe('backend installer — sap-integration', () => {
@@ -79,6 +54,7 @@ describe('backend installer — sap-integration', () => {
   let originalCwd: string;
   let backendDir: string;
   let execCalls: string[];
+  let installed: string[][];
 
   const src = (...segments: string[]) => join(backendDir, 'src', ...segments);
   const read = (...segments: string[]) => fs.readFileSync(src(...segments), 'utf8');
@@ -116,7 +92,9 @@ describe('backend installer — sap-integration', () => {
       async exec(cmd: string, args: string[]) {
         execCalls.push([cmd, ...args].join(' '));
       },
-      async install() {},
+      async install(packages: string[]) {
+        installed.push(packages);
+      },
       project,
       sourceFile: (...segments: string[]) => project.addSourceFileAtPath(src(...segments)),
     };
@@ -127,9 +105,9 @@ describe('backend installer — sap-integration', () => {
     root = fs.mkdtempSync(join(tmpdir(), 'aurora-back-sap-integration-'));
     backendDir = join(root, 'backend');
     execCalls = [];
+    installed = [];
     write(APP_MODULE, 'app.module.ts');
     write('export {};\n', '@config', 'bullmq', 'index.ts');
-    write(EMPTY_REGISTRY, '@app', 'queue-manager', 'queue-registry.providers.ts');
     write(AGGREGATION, '@config', 'drizzle', 'aurora-drizzle-schema.ts');
     write(FIELD_SCHEMAS, '@config', 'drizzle', 'aurora-field-schemas.ts');
     fs.writeFileSync(join(backendDir, 'tsconfig.json'), '{}', 'utf8');
@@ -161,22 +139,37 @@ describe('backend installer — sap-integration', () => {
     ]);
   });
 
-  it('registers both queues with their retention and concurrency in the queue-manager registry', async () => {
+  it('finishes without a queue-manager tree and creates nothing under it', async () => {
     await installSapIntegration(buildContext());
 
-    const text = read('@app', 'queue-manager', 'queue-registry.providers.ts');
-    expect(text).to.include("from '@config/bullmq/sap-queue.constants.js'");
-    const squashed = squash(text);
-    expect(squashed).to.match(/useValue: \[\s*SAP_SYNC_QUEUE,\s*SAP_PULL_QUEUE\s*\]/);
-    expect(squashed).to.include(
-      '[SAP_SYNC_QUEUE]: { completed: SAP_SYNC_COMPLETED_RETENTION, failed: SAP_SYNC_FAILED_RETENTION }',
-    );
-    expect(squashed).to.include(
-      '[SAP_PULL_QUEUE]: { completed: SAP_PULL_COMPLETED_RETENTION, failed: SAP_PULL_FAILED_RETENTION }',
-    );
-    expect(squashed).to.include(
-      '{ [SAP_SYNC_QUEUE]: SAP_SYNC_CONCURRENCY, [SAP_PULL_QUEUE]: SAP_PULL_CONCURRENCY } satisfies Record<string, number>',
-    );
+    expect(fs.existsSync(src('@app', 'queue-manager'))).to.equal(false);
+    expect(fs.existsSync(src('@api', 'queue-manager'))).to.equal(false);
+  });
+
+  it('installs the BullMQ runtime it imports and neither ioredis nor bull-board', async () => {
+    await installSapIntegration(buildContext());
+
+    expect(installed).to.deep.equal([['@nestjs/bullmq', 'bullmq@^6.5.1']]);
+    expect(installed).to.deep.equal([[...BULLMQ_RUNTIME_DEPENDENCIES]]);
+  });
+
+  it('leaves the same @config/bullmq barrel whether queue-manager is installed before or after it', async () => {
+    await installSapIntegration(buildContext());
+    await installQueueManager(buildContext());
+    const sapFirst = read('@config', 'bullmq', 'index.ts');
+
+    write('export {};\n', '@config', 'bullmq', 'index.ts');
+    await installQueueManager(buildContext());
+    await installSapIntegration(buildContext());
+    const queueManagerFirst = read('@config', 'bullmq', 'index.ts');
+
+    expect(lines(sapFirst)).to.deep.equal(lines(queueManagerFirst));
+    expect(lines(sapFirst)).to.deep.equal([
+      "export * from './queue-manager-queue.constants.js';",
+      "export * from './sap-queue.constants.js';",
+      "export * from './sap-queue.module.js';",
+      'export {};',
+    ]);
   });
 
   it('registers the BC in both Drizzle aggregators with its five aggregates', async () => {
@@ -206,7 +199,6 @@ describe('backend installer — sap-integration', () => {
     const files = [
       ['app.module.ts'],
       ['@config', 'bullmq', 'index.ts'],
-      ['@app', 'queue-manager', 'queue-registry.providers.ts'],
       ['@config', 'drizzle', 'aurora-drizzle-schema.ts'],
       ['@config', 'drizzle', 'aurora-field-schemas.ts'],
     ];
@@ -225,18 +217,19 @@ describe('backend installer — sap-integration', () => {
     for (const file of [
       'src/app.module.ts',
       'src/@config/bullmq/index.ts',
-      'src/@app/queue-manager/queue-registry.providers.ts',
       'src/@config/drizzle/aurora-drizzle-schema.ts',
       'src/@config/drizzle/aurora-field-schemas.ts',
     ]) {
       expect(execCalls[0], file).to.include(file);
     }
 
+    expect(execCalls[0]).to.not.include('queue-manager');
+
     expect(execCalls[1]).to.equal('npx ts-node generate-typings');
   });
 
   describe('banner', () => {
-    it('names identity then queue-manager as the packages to install first', async () => {
+    it('names identity then queue-manager as the packages to install with it', async () => {
       const banner = squash(await installSapIntegration(buildContext()));
 
       expect(banner).to.include('catalyst add identity');
@@ -244,6 +237,13 @@ describe('backend installer — sap-integration', () => {
       expect(banner.indexOf('catalyst add identity')).to.be.lessThan(
         banner.indexOf('catalyst add queue-manager'),
       );
+    });
+
+    it('frees the position of queue-manager and says the backend fails at boot without it', async () => {
+      const banner = squash(await installSapIntegration(buildContext()));
+
+      expect(banner).to.match(/queue-manager may be installed before or after/i);
+      expect(banner).to.match(/without it the backend fails at boot/i);
     });
 
     it('lists the steps the app owner still has to do', async () => {

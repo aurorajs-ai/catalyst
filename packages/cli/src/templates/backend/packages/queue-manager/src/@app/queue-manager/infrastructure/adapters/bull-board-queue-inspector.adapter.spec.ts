@@ -71,14 +71,14 @@ describe('BullBoardQueueInspectorAdapter', () => {
   };
 
   const fakeRetention = {
-    'sap-sync': { completed: { count: 1000, age: 604800 }, failed: { count: 5000, age: 2592000 } },
+    'orders-sync': { completed: { count: 1000, age: 604800 }, failed: { count: 5000, age: 2592000 } },
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
 
     adapter = new BullBoardQueueInspectorAdapter(
-      ['sap-sync'], // injected via QUEUE_REGISTRY_AGGREGATOR_TOKEN
+      ['orders-sync'], // injected via QUEUE_REGISTRY_AGGREGATOR_TOKEN
       { host: '127.0.0.1', port: 6379 }, // connection options
       fakeRetention,
     );
@@ -88,12 +88,12 @@ describe('BullBoardQueueInspectorAdapter', () => {
     it('returns a QueueManagerQueueSummary array with correct counts and paused flag', async () => {
       mockBullMQAdapterInstance.getJobCounts.mockResolvedValue(fakeCounts);
       mockBullMQAdapterInstance.isPaused.mockResolvedValue(false);
-      mockBullMQAdapterInstance.getName.mockReturnValue('sap-sync');
+      mockBullMQAdapterInstance.getName.mockReturnValue('orders-sync');
 
       const queues: QueueManagerQueueSummary[] = await adapter.getQueues();
 
       expect(queues).toHaveLength(1);
-      expect(queues[0].name).toBe('sap-sync');
+      expect(queues[0].name).toBe('orders-sync');
       expect(queues[0].isPaused).toBe(false);
       expect(queues[0].counts.active).toBe(2);
       expect(queues[0].counts.waiting).toBe(5);
@@ -129,7 +129,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
       mockBullMQAdapterInstance.getJobs.mockResolvedValue([fakeJob]);
       mockBullMQAdapterInstance.getJobCounts.mockResolvedValue(fakeCounts);
 
-      const result = await adapter.paginateJobs('sap-sync', 'failed', 1, 20);
+      const result = await adapter.paginateJobs('orders-sync', 'failed', 1, 20);
 
       expect(result.jobs).toHaveLength(1);
       const job: QueueManagerJobJson = result.jobs[0];
@@ -169,10 +169,10 @@ describe('BullBoardQueueInspectorAdapter', () => {
   });
 
   describe('getQueues — includes retention policy from injected map', () => {
-    it('includes the retention policy for sap-sync in the queue summary', async () => {
+    it('includes the retention policy for orders-sync in the queue summary', async () => {
       mockBullMQAdapterInstance.getJobCounts.mockResolvedValue(fakeCounts);
       mockBullMQAdapterInstance.isPaused.mockResolvedValue(false);
-      mockBullMQAdapterInstance.getName.mockReturnValue('sap-sync');
+      mockBullMQAdapterInstance.getName.mockReturnValue('orders-sync');
 
       const queues: QueueManagerQueueSummary[] = await adapter.getQueues();
 
@@ -184,7 +184,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
   });
 
   describe('onApplicationShutdown — closes every underlying BullMQ Queue connection', () => {
-    const queueNames = ['sap-sync', 'iam-audit', 'hub-notifications'];
+    const queueNames = ['orders-sync', 'iam-audit', 'hub-notifications'];
 
     // The module-level `Queue` mock records every call, including the one the outer `beforeEach`
     // makes. Reading the results of THIS construction only keeps each test independent of how
@@ -268,10 +268,10 @@ describe('BullBoardQueueInspectorAdapter', () => {
       const pipeline = { hmget: vi.fn().mockReturnThis(), exec: vi.fn() };
       const client = { zrangebyscore: vi.fn(), pipeline: vi.fn().mockReturnValue(pipeline) };
       const fakeQueue = {
-        name: 'sap-sync',
-        client: Promise.resolve(client),
-        keys: { completed: 'bull:sap-sync:completed', failed: 'bull:sap-sync:failed' },
-        toKey: (id: string) => `bull:sap-sync:${id}`,
+        name: 'orders-sync',
+        getBackend: () => ({ client: Promise.resolve(client) }),
+        keys: { completed: 'bull:orders-sync:completed', failed: 'bull:orders-sync:failed' },
+        toKey: (id: string) => `bull:orders-sync:${id}`,
         getJobCounts: vi.fn().mockResolvedValue({
           active: 2,
           completed: 40,
@@ -290,7 +290,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
         return fakeQueue as never;
       });
       const loadAdapter = new BullBoardQueueInspectorAdapter(
-        ['sap-sync'],
+        ['orders-sync'],
         { host: '127.0.0.1', port: 6379 },
         fakeRetention,
       );
@@ -302,15 +302,15 @@ describe('BullBoardQueueInspectorAdapter', () => {
       client.zrangebyscore.mockResolvedValue([]);
       pipeline.exec.mockResolvedValue([]);
 
-      await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+      await loadAdapter.measureQueueLoad('orders-sync', bucketStart, bucketEnd);
 
       expect(client.zrangebyscore).toHaveBeenCalledWith(
-        'bull:sap-sync:completed',
+        'bull:orders-sync:completed',
         `(${bucketStart.getTime()}`,
         `${bucketEnd.getTime()}`,
       );
       expect(client.zrangebyscore).toHaveBeenCalledWith(
-        'bull:sap-sync:failed',
+        'bull:orders-sync:failed',
         `(${bucketStart.getTime()}`,
         `${bucketEnd.getTime()}`,
       );
@@ -327,15 +327,15 @@ describe('BullBoardQueueInspectorAdapter', () => {
         [null, ['1', '0', '2', '3', '1', '0']],
       ]);
 
-      await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+      await loadAdapter.measureQueueLoad('orders-sync', bucketStart, bucketEnd);
 
       expect(client.pipeline).toHaveBeenCalledTimes(1);
       expect(pipeline.exec).toHaveBeenCalledTimes(1);
       const fields = ['timestamp', 'delay', 'processedOn', 'finishedOn', 'atm', 'stc'];
       expect(pipeline.hmget.mock.calls).toEqual([
-        ['bull:sap-sync:1', ...fields],
-        ['bull:sap-sync:2', ...fields],
-        ['bull:sap-sync:9', ...fields],
+        ['bull:orders-sync:1', ...fields],
+        ['bull:orders-sync:2', ...fields],
+        ['bull:orders-sync:9', ...fields],
       ]);
     });
 
@@ -349,7 +349,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
         [null, ['2000', '0', '2100', '2600', '3', '2']],
       ]);
 
-      const measurement = await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+      const measurement = await loadAdapter.measureQueueLoad('orders-sync', bucketStart, bucketEnd);
 
       expect(measurement.completed).toEqual([
         {
@@ -378,9 +378,9 @@ describe('BullBoardQueueInspectorAdapter', () => {
       client.zrangebyscore.mockResolvedValue([]);
       pipeline.exec.mockResolvedValue([]);
 
-      const measurement = await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+      const measurement = await loadAdapter.measureQueueLoad('orders-sync', bucketStart, bucketEnd);
 
-      expect(measurement.queueName).toBe('sap-sync');
+      expect(measurement.queueName).toBe('orders-sync');
       expect(measurement.counts).toEqual({
         latest: 0,
         active: 2,
@@ -406,7 +406,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
         [null, [null, null, null, null, null, null]],
       ]);
 
-      const measurement = await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+      const measurement = await loadAdapter.measureQueueLoad('orders-sync', bucketStart, bucketEnd);
 
       expect(measurement.completed).toHaveLength(1);
       expect(measurement.missingJobHashes).toBe(1);
@@ -416,7 +416,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
       const { loadAdapter, client } = buildLoadAdapter();
       client.zrangebyscore.mockResolvedValue([]);
 
-      const measurement = await loadAdapter.measureQueueLoad('sap-sync', bucketStart, bucketEnd);
+      const measurement = await loadAdapter.measureQueueLoad('orders-sync', bucketStart, bucketEnd);
 
       expect(client.pipeline).not.toHaveBeenCalled();
       expect(measurement.completed).toEqual([]);

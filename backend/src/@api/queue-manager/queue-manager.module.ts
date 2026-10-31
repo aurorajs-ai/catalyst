@@ -5,13 +5,10 @@
  * Design D2: owns BullModule.forRootAsync (global Redis connection).
  *   @nestjs/bullmq sets global:true on forRoot so SAP and other BCs consume the
  *   connection WITHOUT importing this module.
- * Design D4 (revised): queue-manager is the single source of truth for the inspectable
- *   queue registry. Currently: [SAP_SYNC_QUEUE]. Both the token and its consumer
- *   (QUEUE_REGISTRY_AGGREGATOR_TOKEN) are co-located in the same module scope so
- *   NestJS can resolve the dependency at bootstrap.
- *   Future work: when a second queue is added, introduce a @Global registry service
- *   so each BC can contribute its own names — NestJS custom tokens have no multi:true
- *   equivalent and cannot be aggregated across module boundaries.
+ * Design D4 (revised): queue-manager builds the inspectable queue registry at boot from the
+ *   queues every bounded context declares with `QueueDeclarationModule.forFeature`, discovered
+ *   through `DiscoveryService`. It keeps no list of queues of its own. The registry tokens and
+ *   their consumers are co-located in the same module scope so NestJS can resolve them.
  *
  * HR-MODULES-001 COMPLY: real new BC module (not a shadow module).
  * HR-FLOWS-001 COMPLY: providers registered by barrel-and-spread.
@@ -45,12 +42,15 @@ import {
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { DiscoveryModule } from '@nestjs/core';
 import { QueueManagerFlowsApiResolvers } from './flows/index.js';
 import { QueueManagerQueueLoadSnapshotApiResolvers } from './queue-load-snapshot/index.js';
 
 @Module({
   imports: [
     SharedModule,
+    // Lets QUEUE_REGISTRY_PROVIDERS discover the queue declarations of the other bounded contexts.
+    DiscoveryModule,
     // Design D2: this is the one and only BullModule.forRootAsync in the application.
     // @nestjs/bullmq marks forRoot global (bull.module.js:70,90), so sap-integration
     // and all other BCs can registerQueueAsync without importing QueueManagerModule.
@@ -85,7 +85,7 @@ import { QueueManagerQueueLoadSnapshotApiResolvers } from './queue-load-snapshot
       useValue: new BoundedContextDeclaration(boundedContexts, permissions),
     },
 
-    // Queue registry (Design D4, single-source).
+    // Queue registry (Design D4): built from the queues bounded contexts declare.
     // QUEUE_REGISTRY_PROVIDERS is declared in @app/queue-manager/queue-registry.providers so it
     // can be imported by the registry spec without pulling in this module's heavy chain.
     ...QUEUE_REGISTRY_PROVIDERS,
