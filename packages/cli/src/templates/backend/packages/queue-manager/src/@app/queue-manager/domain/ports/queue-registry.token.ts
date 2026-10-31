@@ -1,14 +1,14 @@
 /**
- * QUEUE_NAMES_TOKEN — DI token for the list of inspectable queue names.
- *
- * Design D4 (revised): queue-manager owns a single-source registry of inspectable
- * queue names. Currently: [SAP_SYNC_QUEUE]. Both this token and its consumer
- * (QUEUE_REGISTRY_AGGREGATOR_TOKEN) are provided by QueueManagerModule so NestJS
- * can resolve the dependency at bootstrap.
- *
- * Future work: when a second queue is added, introduce a @Global registry service
- * so each BC can contribute its own names — NestJS custom tokens have no multi:true
- * equivalent; cross-module aggregation via this token is not possible.
+ * QUEUE_DECLARATIONS_TOKEN — DI token for every queue declaration the installed bounded contexts
+ * contribute through `QueueDeclarationModule.forFeature`, collected at boot by `DiscoveryService`.
+ * The other registry tokens are derived from it.
+ */
+export const QUEUE_DECLARATIONS_TOKEN = Symbol('QUEUE_DECLARATIONS_TOKEN');
+
+/**
+ * QUEUE_NAMES_TOKEN — DI token for the list of inspectable queue names: the name of every declared
+ * queue. Both this token and its consumer (QUEUE_REGISTRY_AGGREGATOR_TOKEN) are provided by
+ * QueueManagerModule so NestJS can resolve the dependency at bootstrap.
  */
 export const QUEUE_NAMES_TOKEN = Symbol('QUEUE_NAMES_TOKEN');
 
@@ -32,7 +32,7 @@ export const QUEUE_RETENTION_TOKEN = Symbol('QUEUE_RETENTION_TOKEN');
 /**
  * QUEUE_CONCURRENCY_TOKEN — DI token for the per-queue worker concurrency map.
  *
- * Holds a Record<string, number> keyed by queue name: the `concurrency` each queue's
- * `@Processor` declares. Slots = concurrency x workers is the denominator of the load measurement.
+ * Holds a Record<string, number> keyed by queue name: the `concurrency` each queue declares and
+ * its workers run with. Slots = concurrency x workers is the denominator of the load measurement.
  */
 export const QUEUE_CONCURRENCY_TOKEN = Symbol('QUEUE_CONCURRENCY_TOKEN');

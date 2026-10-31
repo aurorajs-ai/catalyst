@@ -9,14 +9,14 @@ Stateless inspector over the BullMQ/Redis queues of the application, plus one pe
 | Module | Responsibility |
 |--------|----------------|
 | queue-load-snapshot | Persisted measurement: one row per registered queue and 5-minute bucket, written only by the load sweep (insert-only, no CRUD API). Holds jobs finished, busy time, queue wait, retries, backlog gauges and worker capacity. |
-| queue | Declared in YAML but never generated. The inspector reads the queue list from the registry of `@config/bullmq` constants, not from a table. |
+| queue | Declared in YAML but never generated. The inspector reads the queue list from the registry that `queue-manager` builds at boot from the queues each bounded context declares, not from a table. |
 | job-registry | Declared in YAML but never generated. Job state is read live from Redis, never copied into a table. |
 
 ## Key Business Rules
 
 - **Live reads**: everything except the load measurement reads Redis on demand; no job state is persisted.
-- **Registry**: the inspectable queues are the names registered in `queue-registry.providers.ts`. The sweep queue itself is not registered: it is the meter, not a measured workload.
-- **Concurrency**: each queue declares one `<QUEUE>_CONCURRENCY` constant, used by its `@Processor` and as the capacity denominator.
+- **Registry**: the inspectable queues are the ones the bounded contexts declare with `QueueDeclarationModule.forFeature`, collected at boot; `queue-manager` keeps no list of its own and a duplicate queue name fails the boot. The sweep queue itself is not declared: it is the meter, not a measured workload.
+- **Concurrency**: each queue declares one `<QUEUE>_CONCURRENCY` constant, carried by its declaration, used by its `@Processor` and as the capacity denominator.
 - **Occupancy**: busy time divided by capacity (`slots x duration`) over the latest hour (12 rows).
 - **Load state**: `RELAXED` below 70 % occupancy; `BUSY` at or above it; `SATURATED` when also the pending backlog grows against one hour earlier; `NO_WORKERS` when no worker is connected.
 - **Global indicator**: the worst queue (highest occupancy, ties by larger backlog), never an average.
@@ -30,8 +30,8 @@ Stateless inspector over the BullMQ/Redis queues of the application, plus one pe
 
 ## Dependencies
 
-- **Uses**: Redis through BullMQ, the queue constants of `@config/bullmq`.
-- **Used by**: the system dashboard widgets (queue load, queue load history). Every bounded context with workers declares its queue in `@config/bullmq` and appears in the registry.
+- **Uses**: Redis through BullMQ, the queue declarations of the bounded contexts (`@aurora/modules/queue-declaration`).
+- **Used by**: the system dashboard widgets (queue load, queue load history). Every bounded context with workers declares its queues in its own `@config/bullmq` queue module (`QueueDeclarationModule.forFeature`) and appears in the registry.
 
 ## Technical Notes
 
