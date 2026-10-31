@@ -155,8 +155,11 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                       </hlm-empty-content>
                     </hlm-empty>
                   } @else {
+                    <!-- autoScroll keeps the end in view while an answer's footer grows (citations,
+                         actions, rating); scrolling up to read releases it. -->
                     <div
                       class="min-h-0 flex-1"
+                      autoScroll
                       hlmMessageScrollerProvider
                     >
                       <hlm-message-scroller>
