@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-30T18:52:00Z'
-updated_date: '2026-10-30T23:44:00Z'
+updated_date: '2026-10-31T00:25:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -39,18 +39,18 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada bounded context con colas las declara en su propio módulo, y ningún instalador edita un fichero de queue-manager
-- [ ] #2 catalyst add de sap-integration o business-partner-portal funciona antes o después de catalyst add queue-manager
-- [ ] #3 El panel de queue-manager muestra las colas declaradas con su retención, y la API de carga expone su concurrencia
-- [ ] #4 El scaffold de catalyst new no lleva dependencias de BullMQ ni de Redis
-- [ ] #5 Un README junto al módulo de @aurora y la skill que corresponda explican cómo declara sus colas un bounded context
+- [x] #1 Cada bounded context con colas las declara en su propio módulo, y ningún instalador edita un fichero de queue-manager
+- [x] #2 catalyst add de sap-integration o business-partner-portal funciona antes o después de catalyst add queue-manager
+- [x] #3 El panel de queue-manager muestra las colas declaradas con su retención, y la API de carga expone su concurrencia
+- [x] #4 El scaffold de catalyst new no lleva dependencias de BullMQ ni de Redis
+- [x] #5 Un README junto al módulo de @aurora y la skill que corresponda explican cómo declara sus colas un bounded context
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -70,6 +70,20 @@ created: 2026-10-30T23:44:00Z
 ---
 
 AC #3 reformulado por decisión del owner (2026-10-31): la concurrencia se expone en la API de carga y no se pinta en el panel (YAGNI; non-goal de design.md).
+
+---
+
+created: 2026-10-31T00:25:00Z
+
+---
+
+Evidencia de los criterios (rama task/T-346, change declare-bc-queues-via-forfeature):
+- #1: sap-queue.module.ts y business-partner-portal-queue.module.ts llaman a QueueDeclarationModule.forFeature; registerQueuesInQueueRegistry eliminado (rg vacío en packages/cli/src y test); tests back-installers-sap-integration.test.ts:142 y back-installers-business-partner-portal.test.ts:287.
+- #2: tests de los dos órdenes de instalación (sap :156, BPP :301); BullModule.forRoot es global, medido con un probe en los dos órdenes de imports.
+- #3: retención en QueueManagerQueueSummary.retention y queue-detail.component.ts:270-272; concurrencia en la instantánea de carga (graphql.ts concurrency); queue-registry.spec.ts cubre nombres, retención y concurrencia en los dos órdenes.
+- #4: el espejo de la aplicación no lleva bullmq, @nestjs/bullmq, @bull-board/api ni ioredis; @config/bullmq/index.ts = export {}; el módulo queue-declaration no importa BullMQ (queue-declaration.module.spec.ts).
+- #5: backend/src/@aurora/modules/queue-declaration/README.md; catalyst-cross-bounded-context-ports/SKILL.md:241 y catalyst-project-structure/SKILL.md:379.
+Verificación: spec conformity (8.1), judgment-day con dos jueces APPROVED (0 hallazgos), /code-review high (1 hallazgo verificado y corregido). Tests tras integrar main: backend acotado 177/177, pnpm cli:test 5098 passing (lint 0 errores), test:packager 450/450, br:validate válido, espejo del packager sin deriva.
 
 ---
 <!-- COMMENTS:END -->

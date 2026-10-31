@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-30T18:23:00Z'
-updated_date: '2026-10-31T00:15:00Z'
+updated_date: '2026-10-31T00:24:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -63,10 +63,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -80,4 +80,6 @@ Evidencia de los criterios (rama task/T-344, cambio OpenSpec install-dashboard-p
 - #5: medido en dos aplicaciones nuevas (A: queue-manager antes del dashboard; B: después). En ambas el catálogo 'Añadir widget' lista 'Carga de las colas' y 'Ocupación por hora'. Back build, carga del grafo de módulos y front build con exit 0.
 - #6: comentario de installers/front/reporting.ts reescrito.
 Verificación: CLI 5128 passing; test:packager 448/448; espejo idempotente; conformidad de spec sin defectos; security-review sin hallazgos; judgment-day APPROVED (2 jueces + re-juicio); code-review high: 4 hallazgos corregidos.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/597
 <!-- SECTION:NOTES:END -->
