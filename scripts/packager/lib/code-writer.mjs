@@ -429,40 +429,27 @@ export function unwrapArrayInitializer(initializer) {
  *
  * Iterates every top-level property of `returnObjectLiteral`; for each whose initializer
  * unwraps (via {@link unwrapArrayInitializer}) to an array literal, it removes the BC nav
- * spreads (`...<spreadName>`) and — when `urlsToRemove` is non-empty — the hardcoded items
- * matched by their `url` value. Iterating ALL arrays is the drift-proof choice: arrays with
- * no matching entries are left untouched, and items living outside `navMain` (e.g. the
- * Dashboard entry under `projects`) are still removed.
+ * spreads (`...<spreadName>`). Iterating ALL arrays is the drift-proof choice: arrays with
+ * no matching entries are left untouched, and spreads living outside `navMain` are still removed.
  *
  * @param {ObjectLiteralExpression} returnObjectLiteral - The `navigationData` return object.
- * @param {{ spreadNames: string[], urlsToRemove?: string[] }} options
- *   `spreadNames` are BC spread identifiers WITHOUT the `...` prefix (e.g. `'iamNavigation'`);
- *   `urlsToRemove` are `url` values of hardcoded items to drop (e.g. `'/dashboard'`).
- * @throws {Error} When a requested spread or url is held by no array of the object.
+ * @param {{ spreadNames: string[] }} options
+ *   `spreadNames` are BC spread identifiers WITHOUT the `...` prefix (e.g. `'iamNavigation'`).
+ * @throws {Error} When a requested spread is held by no array of the object.
  */
-export function removeBcEntriesFromNavObject(
-  returnObjectLiteral,
-  { spreadNames, urlsToRemove = [] },
-) {
+export function removeBcEntriesFromNavObject(returnObjectLiteral, { spreadNames }) {
   const spreadElements = spreadNames.map((name) => `...${name}`);
   const foundSpreads = new Set();
-  const foundUrls = new Set();
 
   for (const prop of returnObjectLiteral.getProperties()) {
     const arrayNode = unwrapArrayInitializer(prop.getInitializer?.());
     if (!arrayNode) continue;
 
     for (const name of deleteArrayItemsByValue(arrayNode, spreadElements)) foundSpreads.add(name);
-    if (urlsToRemove.length > 0) {
-      for (const url of deleteObjectItemsByPropertyValue(arrayNode, 'url', urlsToRemove)) {
-        foundUrls.add(url);
-      }
-    }
   }
 
   // A name only has to live in ONE of the arrays, so the check runs after walking all of them.
   assertAllFound('removeBcEntriesFromNavObject', returnObjectLiteral, spreadElements, foundSpreads);
-  assertAllFound('removeBcEntriesFromNavObject', returnObjectLiteral, urlsToRemove, foundUrls, ' (url)');
 }
 
 // ============================================================================
