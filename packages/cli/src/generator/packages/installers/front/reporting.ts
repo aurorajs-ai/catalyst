@@ -8,10 +8,11 @@ import { formatFrontWorkspaceFiles } from '../../front-package-helpers.js';
  * Runs after the `reporting` template tree has been copied by `addFrontPackage`. Wires the bounded
  * context into the three shared composition-root files via the idempotent CodeWriter methods: the
  * lazy route (`routes.ts`), the navigation spread (`navigation-data.ts`) and the icons spread
- * (`nav-main.ts`), then runs the consumer's Prettier over them (cosmetic, non-fatal).
+ * (`nav-main.ts`), registers the reporting widgets in `aurora-widget.providers.ts` (regardless of
+ * the dashboard: the widgets are a framework primitive and the registration does not need the host),
+ * then runs the consumer's Prettier over the touched files (cosmetic, non-fatal).
  *
- * MUST NOT add npm dependencies, nor register the reporting widgets: they need the dashboard host,
- * which no package installs.
+ * MUST NOT add npm dependencies.
  *
  * Returns a concise post-install message surfaced by the `add` command after `spinner.succeed()`.
  */
@@ -23,10 +24,13 @@ export default async function install(ctx: FrontPackageInstallerContext): Promis
   await cw.registerFrontNavigation();
   await cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc);
 
+  await cw.registerWidgetProviders(ctx.srcDirectory, bc);
+
   await formatFrontWorkspaceFiles(ctx, [
     'src/app/domains/admin/routes.ts',
     'src/app/domains/admin/navigation-data.ts',
     'src/app/domains/admin/layout/sidebar/nav-main.ts',
+    'src/app/aurora-widget.providers.ts',
   ]);
 
   return 'Reporting frontend installed — routed, in the sidebar, and its icons registered. It requires identity (catalyst add identity).';

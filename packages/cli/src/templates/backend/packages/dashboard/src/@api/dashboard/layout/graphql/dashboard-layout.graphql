@@ -1,0 +1,122 @@
+# @aurora-catalyst-generated
+# @source cliter/dashboard/layout.aurora.yaml
+
+type DashboardLayout {
+  """
+  Unique identifier for the dashboard layout. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier. Used for internal ordering and human-readable references. Not exposed in external APIs.
+  """
+  rowId: GraphQLInt!
+  """
+  Reference to the IamAccount that owns this layout (per-user case). Nullable because a role-template layout has no account. Resolved exclusively from the JWT principal via @CurrentAccount() — never fetched cross-BC from iam. avoidConstraint: true keeps dashboard and iam decoupled at the database level (no physical FK).
+  """
+  accountId: ID
+  account: IamAccount
+  """
+  Reference to the IamRole that owns this layout (role-template case, future). Nullable because a per-user layout has no role. avoidConstraint: true keeps dashboard and iam decoupled at the database level. The template resolution logic is deferred; only the column ships now so the model does not require a migration when templates arrive.
+  """
+  roleId: ID
+  role: IamRole
+  """
+  Human-readable label for this layout (e.g., "My dashboard"). Defaults to a localized "My dashboard" in the UI if null. Allows users to name multiple layouts if multi-layout UX is added later.
+  """
+  name: GraphQLString
+  """
+  The placed widgets that make up this layout. Each item records the widget identifier and its gridster geometry (x, y, cols, rows, sort). The geometry maps 1:1 to the gridster itemChange/itemResize callback payload.
+  """
+  items: [DashboardLayoutItem]
+  """
+  Timestamp when this layout record was created. Automatically set on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this layout. Automatically updated on any field change.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft-delete timestamp. NULL means the record is active. When set, the layout is excluded from normal queries but preserved for audit trail.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+# These input types are NOT exposed by any mutation (the generic create/update mutations are
+# suppressed for security — see layout.aurora.yaml excludedFiles). They are retained because the
+# CLI-generated Sequelize repository and the create SERVICE (reused by save-my-layout) type their
+# method signatures against them. Removing them breaks the build; exposing them would re-open the
+# IDOR. Keep them declared, keep them unexposed.
+input DashboardCreateLayoutInput {
+  id: ID!
+  accountId: ID
+  roleId: ID
+  name: GraphQLString
+}
+
+input DashboardUpdateLayoutByIdInput {
+  id: ID!
+  accountId: ID
+  roleId: ID
+  name: GraphQLString
+}
+
+input DashboardUpdateLayoutsInput {
+  id: ID
+  accountId: ID
+  roleId: ID
+  name: GraphQLString
+}
+
+"""
+Input for a single layout item sent by the gridster callback.
+widgetId is a soft reference (code-side only, no DB FK to a widgets table).
+"""
+input DashboardSaveMyLayoutItemInput {
+  # Optional: new items placed by the gridster have no id yet — the server generates one
+  # (see DashboardSaveMyLayoutLayoutHandler: `item.id ?? uuid()`). Existing items may send
+  # their id, but it is never used to authorize: items are always rebound to the
+  # server-resolved layout id.
+  id: ID
+  widgetId: GraphQLString!
+  x: GraphQLInt!
+  y: GraphQLInt!
+  cols: GraphQLInt!
+  rows: GraphQLInt!
+  sort: GraphQLInt
+  config: JSON
+}
+
+"""
+Custom input for the save-my-layout mutation. Carries the layout metadata and
+the full replacement list of items from the gridster callback payload.
+The accountId is always resolved from @CurrentAccount() on the server — the
+client MUST omit it; the server sets it before the XOR guard runs.
+"""
+input DashboardSaveMyLayoutInput {
+  # Optional: the handler IGNORES any client-supplied id (IDOR hardening) — the layout is
+  # always resolved server-side from @CurrentAccount(). The client MUST NOT send it; declaring
+  # it optional removes the dead `id: ID!` requirement the client could never satisfy safely.
+  id: ID
+  name: GraphQLString
+  items: [DashboardSaveMyLayoutItemInput!]!
+}
+
+type Query {
+  # The generic find/find-by-id/get/paginate queries are intentionally NOT exposed
+  # (see layout.aurora.yaml excludedFiles): they would let a caller read another owner's
+  # layout by id/constraint (IDOR). The only read path is dashboardMyLayoutLayout, which
+  # the resolver scopes to the @CurrentAccount() principal.
+
+  # additionalApis
+  # Returns the single layout owned by @CurrentAccount(); the resolver ignores any
+  # query/constraint and is arg-less.
+  dashboardMyLayoutLayout: DashboardLayout
+}
+
+type Mutation {
+  # additionalApis
+  dashboardSaveMyLayoutLayout(
+    payload: DashboardSaveMyLayoutInput!
+  ): Boolean!
+}

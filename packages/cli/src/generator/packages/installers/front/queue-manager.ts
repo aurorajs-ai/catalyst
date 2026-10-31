@@ -1,6 +1,9 @@
 import type { FrontPackageInstallerContext } from '../../front-package-installer.js';
 
-import { formatFrontWorkspaceFiles, safeRun } from '../../front-package-helpers.js';
+import {
+  formatFrontWorkspaceFiles,
+  safeRun,
+} from '../../front-package-helpers.js';
 
 /**
  * Queue Manager FRONTEND package installer.
@@ -12,7 +15,10 @@ import { formatFrontWorkspaceFiles, safeRun } from '../../front-package-helpers.
  * 1. `declareFrontBoundedContext()` — lazy route in `routes.ts`.
  * 2. `registerFrontNavigation()` — nav import + spread in `navigation-data.ts`.
  * 3. `registerBcAggregatorInNavMain(srcDirectory, bc)` — icons spread in `nav-main.ts`.
- * 4. Consumer-Prettier format pass on the three touched files (cosmetic, non-fatal).
+ * 4. `registerWidgetProviders(srcDirectory, bc)` — widgets import + spread in `aurora-widget.providers.ts`,
+ *    regardless of the dashboard. Outside `safeRun` on purpose: a skipped registration would be an
+ *    invisible failure, so a missing aggregator fails the install.
+ * 5. Consumer-Prettier format pass on the touched files (cosmetic, non-fatal).
  *
  * MUST NOT:
  * - Add npm dependencies.
@@ -41,10 +47,13 @@ export default async function install(
     cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc),
   );
 
+  await cw.registerWidgetProviders(ctx.srcDirectory, bc);
+
   await formatFrontWorkspaceFiles(ctx, [
     'src/app/domains/admin/routes.ts',
     'src/app/domains/admin/navigation-data.ts',
     'src/app/domains/admin/layout/sidebar/nav-main.ts',
+    'src/app/aurora-widget.providers.ts',
   ]);
 
   return 'Queue Manager frontend installed — routed, in the sidebar, and its icons registered.';
