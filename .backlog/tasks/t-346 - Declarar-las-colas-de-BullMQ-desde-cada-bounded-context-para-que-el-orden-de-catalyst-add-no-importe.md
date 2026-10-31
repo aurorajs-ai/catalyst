@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-30T18:52:00Z'
-updated_date: '2026-10-31T00:25:00Z'
+updated_date: '2026-10-31T00:45:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -51,7 +51,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Comments
@@ -84,6 +84,14 @@ Evidencia de los criterios (rama task/T-346, change declare-bc-queues-via-forfea
 - #4: el espejo de la aplicación no lleva bullmq, @nestjs/bullmq, @bull-board/api ni ioredis; @config/bullmq/index.ts = export {}; el módulo queue-declaration no importa BullMQ (queue-declaration.module.spec.ts).
 - #5: backend/src/@aurora/modules/queue-declaration/README.md; catalyst-cross-bounded-context-ports/SKILL.md:241 y catalyst-project-structure/SKILL.md:379.
 Verificación: spec conformity (8.1), judgment-day con dos jueces APPROVED (0 hallazgos), /code-review high (1 hallazgo verificado y corregido). Tests tras integrar main: backend acotado 177/177, pnpm cli:test 5098 passing (lint 0 errores), test:packager 450/450, br:validate válido, espejo del packager sin deriva.
+
+---
+
+created: 2026-10-31T00:45:00Z
+
+---
+
+PR abierto: https://github.com/avvale/aurora-catalyst/pull/598
 
 ---
 <!-- COMMENTS:END -->

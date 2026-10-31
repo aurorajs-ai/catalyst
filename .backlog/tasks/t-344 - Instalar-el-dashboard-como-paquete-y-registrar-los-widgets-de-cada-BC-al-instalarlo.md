@@ -3,10 +3,10 @@ id: T-344
 title: >-
   Instalar el dashboard como paquete y registrar los widgets de cada BC al
   instalarlo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-30T18:23:00Z'
-updated_date: '2026-10-31T00:24:00Z'
+updated_date: '2026-10-31T00:45:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -82,4 +82,27 @@ Evidencia de los criterios (rama task/T-344, cambio OpenSpec install-dashboard-p
 Verificación: CLI 5128 passing; test:packager 448/448; espejo idempotente; conformidad de spec sin defectos; security-review sin hallazgos; judgment-day APPROVED (2 jueces + re-juicio); code-review high: 4 hallazgos corregidos.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/597
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #597
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-31T00:45:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
