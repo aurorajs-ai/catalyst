@@ -1,3 +1,8 @@
+## RENAMED Requirements
+
+- FROM: `### Requirement: The switch, the monthly cap and the provider key live in key-value`
+- TO: `### Requirement: The switch and the monthly cap live in key-value, the provider key in the environment`
+
 ## MODIFIED Requirements
 
 ### Requirement: Every answer cites the sections it used
@@ -48,10 +53,14 @@ handler, the transport or the frontend (HR-PORTS-001, HR-ACL-001).
 - **WHEN** an adapter completes a call, whether the answer uses the sections or declines the question
 - **THEN** it returns the input and output tokens the provider reported for that call
 
-### Requirement: The switch, the monthly cap and the provider key live in key-value
+### Requirement: The switch and the monthly cap live in key-value, the provider key in the environment
 
-The assistant SHALL read its on/off switch, its global monthly token cap and its encrypted provider
-key from the `tools` key-value store through its existing ports (HR-BRIDGES-003). The cap SHALL be
+The assistant SHALL read its on/off switch and its global monthly token cap from the `tools`
+key-value store through its existing ports (HR-BRIDGES-003). Each provider adapter SHALL read its
+credential from its own environment variable on every question, never at boot (`ANTHROPIC_API_KEY`
+for the Anthropic adapter), so an installation that never turns the assistant on boots without it.
+A missing or blank variable SHALL make that question a provider error, with no provider call and no
+usage recorded; the logged message SHALL name the variable and never carry a value. The cap SHALL be
 counted in tokens, summed over every account for the current calendar month. When the switch is off,
 the assistant SHALL refuse the request without calling the provider, and the chat SHALL not be
 offered. The cap and the per-account limits are checked as `tools-assistant-usage-policies` states.
@@ -61,10 +70,15 @@ offered. The cap and the per-account limits are checked as `tools-assistant-usag
 - **WHEN** the switch is off and a user asks a question
 - **THEN** the request is refused with a translated message and no provider is called
 
-#### Scenario: The monthly token cap is reached
+#### Scenario: The monthly cap is reached
 
 - **WHEN** the tokens consumed this month by all accounts reach the cap
 - **THEN** the next request is refused with a translated message and no provider is called
+
+#### Scenario: The provider key is not configured
+
+- **WHEN** the switch is on and the adapter's environment variable is missing or blank
+- **THEN** the question fails as a provider error, no provider is called and no usage is recorded
 
 #### Scenario: The key never leaves the backend
 
