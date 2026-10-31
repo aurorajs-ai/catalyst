@@ -12919,6 +12919,7 @@ export type ManualIndexQuery = {
 export type ManualSearchQueryVariables = Exact<{
   lang: Scalars['String']['input'];
   query: Scalars['String']['input'];
+  isFailureLogged?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
 export type ManualSearchQuery = {
