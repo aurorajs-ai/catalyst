@@ -151,12 +151,63 @@ function bindCustomFieldCatalogAdapter(ctx: FrontPackageInstallerContext): void 
   sf.saveSync();
 }
 
+const CHAT_CLASS = 'ToolsAssistantChat';
+const CHAT_IMPORT = '../apps/tools/assistant';
+const CHAT_ELEMENT = '<au-tools-assistant-chat />';
+const CHAT_ANCHOR = '<au-manual-help-panel />';
+
+/**
+ * Idempotently mount the `tools` assistant chat in the admin layout, beside the manual help panel.
+ *
+ * The packager strips the mount from the scaffold (it has no `tools` to import), so installing
+ * `tools` has to add it back: the import, the entry in the component's `imports` array and the
+ * template element. Each is added only when absent.
+ */
+function mountAssistantChat(ctx: FrontPackageInstallerContext): void {
+  const sf = ctx.sourceFile('app', 'domains', 'admin', 'layout', 'layout.component.ts');
+
+  if (!sf.getImportDeclarations().some((d) => d.getModuleSpecifierValue() === CHAT_IMPORT)) {
+    sf.addImportDeclaration({ moduleSpecifier: CHAT_IMPORT, namedImports: [CHAT_CLASS] });
+  }
+
+  const options = sf
+    .getClasses()[0]
+    .getDecoratorOrThrow('Component')
+    .getArguments()[0]
+    .asKindOrThrow(SyntaxKind.ObjectLiteralExpression);
+  const imports = (options.getPropertyOrThrow('imports') as PropertyAssignment).getInitializerIfKindOrThrow(
+    SyntaxKind.ArrayLiteralExpression,
+  );
+  if (!imports.getElements().some((element) => element.getText() === CHAT_CLASS)) {
+    imports.addElement(CHAT_CLASS);
+  }
+
+  // Last: a raw text replacement invalidates every node reference held across it.
+  const text = sf.getFullText();
+  if (!text.includes(CHAT_ELEMENT)) {
+    if (!text.includes(CHAT_ANCHOR)) {
+      throw new Error(
+        `layout.component.ts in ${sf.getFilePath()} has no ${CHAT_ANCHOR}; cannot mount the assistant chat.`,
+      );
+    }
+    sf.replaceWithText(
+      text.replace(
+        new RegExp(`^([ \\t]*)${CHAT_ANCHOR}$`, 'm'),
+        (anchor, indentation: string) => `${anchor}\n${indentation}${CHAT_ELEMENT}`,
+      ),
+    );
+  }
+
+  sf.saveSync();
+}
+
 /**
  * Idempotently wire the `tools` bounded context into the frontend composition root. Shared by the
  * frontend `tools` and `identity` installers.
  *
  * 1. The three `CodeWriter` routing methods: lazy route, navigation spread, icons spread.
  * 2. The `CustomFieldCatalogService` binding in `aurora.provider.ts`.
+ * 3. The assistant chat mount in `layout.component.ts`.
  *
  * No step is wrapped in `safeRun`: a failed routing step or a missing binding fails the install,
  * at the step that broke, instead of leaving a half-wired `tools` behind a console warning.
@@ -172,6 +223,7 @@ export async function wireToolsFrontend(
   await cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc);
 
   bindCustomFieldCatalogAdapter(ctx);
+  mountAssistantChat(ctx);
 }
 
 /**

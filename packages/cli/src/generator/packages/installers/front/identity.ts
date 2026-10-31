@@ -67,13 +67,14 @@ export default async function install(
   // 3. Tools wiring, shared with the frontend `tools` installer (idempotent)
   await wireToolsFrontend(ctx);
 
-  // 4. Consumer-Prettier format pass on the five touched shared files (non-fatal)
+  // 4. Consumer-Prettier format pass on the touched shared files (non-fatal)
   await formatFrontWorkspaceFiles(ctx, [
     'src/app/domains/admin/routes.ts',
     'src/app/domains/admin/navigation-data.ts',
     'src/app/domains/admin/layout/sidebar/nav-main.ts',
     'src/app/aurora.provider.ts',
     'src/app/aurora-widget.providers.ts',
+    'src/app/domains/admin/layout/layout.component.ts',
   ]);
 
   return 'Identity (IAM + OAuth + Tools) frontend installed — iam, o-auth and tools routed and in the sidebar, the IAM current-account adapter is active, and the tools custom-field catalog adapter is bound.';
