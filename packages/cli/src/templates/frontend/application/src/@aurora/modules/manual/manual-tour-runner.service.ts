@@ -34,8 +34,11 @@ export class TourRunnerService {
   private readonly transloco = inject(TranslocoService);
   private pendingScreen: MutationObserver | null = null;
   private pendingScope: Subscription | null = null;
-  private running = false;
+  private readonly _isTourRunning = signal(false);
   private activeDriver: Pick<Driver, 'destroy'> | null = null;
+
+  /** Whether a tour is on screen: set at start, cleared when driver.js destroys it. */
+  readonly isTourRunning: Signal<boolean> = this._isTourRunning.asReadonly();
 
   /** Tour of the screen on display, `null` when it has none. Offered by the help action. */
   readonly currentTour: Signal<Tour | null> = this._currentTour.asReadonly();
@@ -44,7 +47,7 @@ export class TourRunnerService {
   register(tour: Tour | null): void {
     this.stopWaiting();
     // Leaving the screen ends its tour: otherwise the overlay stays over the new screen and
-    // `running` blocks that screen's own tour. Counts as closed (recorded once, like a close).
+    // `isTourRunning` blocks that screen's own tour. Counts as closed (recorded once, like a close).
     this.activeDriver?.destroy();
     this._currentTour.set(tour);
   }
@@ -58,6 +61,20 @@ export class TourRunnerService {
   startWhenRendered(tour: Tour): void {
     this.stopWaiting();
     if (!this.isUnseen(tour)) return;
+    this.whenRendered(tour, () => this.startIfUnseen(tour));
+  }
+
+  /**
+   * Like `startWhenRendered` but for a tour somebody asked for (the assistant's guided action):
+   * replays it whatever the user has seen once a target is on screen, and tells `onEnded`
+   * whether the user finished it (`true`) or closed it.
+   */
+  replayWhenRendered(tour: Tour, onEnded?: (completed: boolean) => void): void {
+    this.stopWaiting();
+    this.whenRendered(tour, () => this.replay(tour, onEnded));
+  }
+
+  private whenRendered(tour: Tour, start: () => void): void {
     // The popover buttons are translated, so the `manual` scope must be loaded before the driver is.
     this.pendingScope = this.transloco
       .selectTranslation('manual')
@@ -66,13 +83,13 @@ export class TourRunnerService {
         afterNextRender(
           () => {
             if (hasAnyTarget(tour)) {
-              this.startIfUnseen(tour);
+              start();
               return;
             }
             this.pendingScreen = new MutationObserver(() => {
               if (!hasAnyTarget(tour)) return;
               this.stopWaiting();
-              this.startIfUnseen(tour);
+              start();
             });
             this.pendingScreen.observe(document.body, { childList: true, subtree: true });
           },
@@ -87,8 +104,8 @@ export class TourRunnerService {
   }
 
   /** Starts the tour from its first step whatever the user has seen; records nothing. */
-  replay(tour: Tour): boolean {
-    return this.run(tour, false);
+  replay(tour: Tour, onEnded?: (completed: boolean) => void): boolean {
+    return this.run(tour, false, onEnded);
   }
 
   /** Replays the tour of the current screen; `false` when it has none. */
@@ -113,8 +130,8 @@ export class TourRunnerService {
     return this.seenTours().filter((id): id is string => typeof id === 'string');
   }
 
-  private run(tour: Tour, record: boolean): boolean {
-    if (this.running) return false;
+  private run(tour: Tour, record: boolean, onEnded?: (completed: boolean) => void): boolean {
+    if (this._isTourRunning()) return false;
     // A step whose target is not on screen (e.g. hidden by a permission) is skipped.
     const steps = tour.steps
       .filter((step) => document.querySelector(selectorOf(step.target)) !== null)
@@ -124,7 +141,7 @@ export class TourRunnerService {
       }));
     if (steps.length === 0) return false;
 
-    this.running = true;
+    this._isTourRunning.set(true);
     let recorded = false;
     const activeDriver = this.createDriver({
       steps,
@@ -133,9 +150,10 @@ export class TourRunnerService {
       doneBtnText: this.transloco.translate('manual.tour.Done'),
       popoverClass: 'au-tour-popover',
       // driver.js calls this on finish AND on close.
-      onDestroyed: () => {
-        this.running = false;
+      onDestroyed: (_element, _step, { reason }) => {
+        this._isTourRunning.set(false);
         this.activeDriver = null;
+        onEnded?.(reason === 'done');
         if (!record || recorded) return;
         recorded = true;
         this.account.addMetaItems(TOURS_META_KEY, tour.id);
