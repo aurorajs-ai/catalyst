@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-10-31T00:50:00Z'
+updated_date: '2026-10-31T01:11:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -33,10 +33,9 @@ LISTAS — sin dependencias abiertas
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-338.2 [In Progress] - Asistente, conversaciones y acciones guiadas en el backend de tools
+  T-338.3 [To Do] - Chat flotante del asistente y ejecución de acciones guiadas en el front
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure
   T-346 [In Progress] - Declarar las colas de BullMQ desde cada bounded context para que el orden de catalyst add no importe
 EN ESPERA
-  T-338.3 [To Do] - Chat flotante del asistente y ejecución de acciones guiadas en el front  espera a: T-338.2
-  T-338 [In Progress] - Asistente de la herramienta en tools: políticas de uso, conversaciones y acciones guiadas (fase A)  espera a: T-338.2, T-338.3
+  T-338 [In Progress] - Asistente de la herramienta en tools: políticas de uso, conversaciones y acciones guiadas (fase A)  espera a: T-338.3
 <!-- SECTION:DESCRIPTION:END -->
