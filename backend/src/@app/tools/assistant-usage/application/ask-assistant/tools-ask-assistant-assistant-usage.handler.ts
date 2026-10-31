@@ -23,11 +23,17 @@ import {
   toolsAssistantAccountLimit,
   toolsAssistantDisabled,
   toolsAssistantGlobalCap,
+  toolsAssistantInvalidInput,
   toolsAssistantProvider,
   toolsAssistantQuestionTooLong,
+  toolsAssistantTurnNotStored,
 } from './tools-assistant-errors.function.js';
 
 const KEY_MAX_QUESTION_LENGTH = 'tools.assistant.maxQuestionLength';
+
+/** Length of the `lang` column of the turn table. */
+const MAX_LANG_LENGTH = 10;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Most sections the model receives in one question: input tokens grow with every section. */
 export const MAX_ASSISTANT_SECTIONS = 10;
@@ -89,6 +95,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
   ): Promise<ToolsAskAssistantResult> {
     const turnId = randomUUID();
 
+    this.assertInput(payload);
     await this.assertQuestionLength(payload.question);
     await this.assertAllowed(principal);
 
@@ -131,7 +138,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
       offeredActionIds: [...offeredActions.keys()],
       isTourCompleted: false,
     };
-    await this.turns.main(turn, handlerMeta);
+    await this.storeTurn(turn, handlerMeta);
 
     return {
       turnId,
@@ -149,6 +156,13 @@ export class ToolsAskAssistantAssistantUsageHandler {
         tourId: action.tourId ?? null,
       })),
     };
+  }
+
+  // The turn row would reject these after the provider was already called and billed.
+  private assertInput({ conversationId, lang }: ToolsAskAssistantPayload): void {
+    if (!UUID_PATTERN.test(conversationId) || lang.length > MAX_LANG_LENGTH) {
+      throw toolsAssistantInvalidInput();
+    }
   }
 
   // First, before the quota and the provider: a refused question spends and stores nothing. A null
@@ -170,6 +184,21 @@ export class ToolsAskAssistantAssistantUsageHandler {
     if (verdict === ASSISTANT_QUOTA_VERDICT.DISABLED) throw toolsAssistantDisabled();
     if (verdict === ASSISTANT_QUOTA_VERDICT.GLOBAL_CAP) throw toolsAssistantGlobalCap();
     if (verdict === ASSISTANT_QUOTA_VERDICT.ACCOUNT_LIMIT) throw toolsAssistantAccountLimit();
+  }
+
+  // The driver error embeds every bound parameter, question and answer included: only its name is logged.
+  private async storeTurn(
+    turn: ToolsCreateAssistantConversationInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    try {
+      await this.turns.main(turn, handlerMeta);
+    } catch (error) {
+      this.logger.error(
+        `Assistant turn ${turn.id} could not be stored (${error instanceof Error ? error.name : 'unknown'})`,
+      );
+      throw toolsAssistantTurnNotStored();
+    }
   }
 
   private async askModel(
