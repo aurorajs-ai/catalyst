@@ -3,10 +3,10 @@ id: T-346
 title: >-
   Declarar las colas de BullMQ desde cada bounded context para que el orden de
   catalyst add no importe
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-30T18:52:00Z'
-updated_date: '2026-10-30T18:52:00Z'
+updated_date: '2026-10-30T22:17:00Z'
 labels:
   - tier:complex
   - lane:frontier
