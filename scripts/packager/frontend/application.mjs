@@ -231,17 +231,15 @@ function cleanAppRoutes(redirect) {
  * module (e.g. `nested-bc/workbench`) imports `nestedBcWorkbenchNavigation`, an identifier that
  * a name-derived `${camelName}Navigation` builder for BC `nested-bc` would never produce.
  *
- * Applies spread-removal and url-item-removal to EVERY top-level array property of the
- * `navigationData` return object (navMain, navSecondary, packages, projects). This is the
- * drift-proof choice: arrays with no matching entries are untouched, and the Dashboard item
- * (`{ url: '/dashboard' }`), which lives in `projects` rather than `navMain`, is still reached.
+ * Applies spread-removal to EVERY top-level array property of the `navigationData` return object
+ * (navMain, navSecondary, packages, projects). This is the drift-proof choice: arrays with no
+ * matching entries are untouched. The dashboard is a normal `...dashboardNavigation` spread, so
+ * the `apps/` import strip removes it like any other BC.
  *
- * @param options.urlsToRemove `url` values of hardcoded items to drop across ALL arrays — for
- *   dev-only entries the scaffold must not ship (e.g. the Dashboard item at `/dashboard`).
  * @param options.navMainItemsToAdd Literal NavItem object texts appended to navMain after the
- *   spreads and dev-only items are removed (scaffold-owned entries). Empty by default.
+ *   spreads are removed (scaffold-owned entries). Empty by default.
  */
-function cleanAdminNavigation({ urlsToRemove = [], navMainItemsToAdd = [] } = {}) {
+function cleanAdminNavigation({ navMainItemsToAdd = [] } = {}) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -260,12 +258,8 @@ function cleanAdminNavigation({ urlsToRemove = [], navMainItemsToAdd = [] } = {}
   const arrowFn = navigationData.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
   const returnObj = arrowFn.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)[0];
 
-  // Remove BC nav spreads from every array AND the dev-only `url`-matched items (the Dashboard
-  // entry lives in `projects`, not `navMain`). Iterating all arrays is the drift-proof choice.
-  codeWriter.removeBcEntriesFromNavObject(returnObj, {
-    spreadNames: removedSpreadNames,
-    urlsToRemove,
-  });
+  // Remove BC nav spreads from every array. Iterating all arrays is the drift-proof choice.
+  codeWriter.removeBcEntriesFromNavObject(returnObj, { spreadNames: removedSpreadNames });
 
   // Append scaffold-owned entries to navMain (none by default — intentionally empty in scaffold)
   if (navMainItemsToAdd.length > 0) {
