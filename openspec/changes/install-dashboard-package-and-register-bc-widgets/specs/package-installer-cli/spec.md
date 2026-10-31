@@ -15,6 +15,9 @@ the spread `...<bcCamel>WidgetProviders` to the `auroraWidgetProviders` array of
   and leaves the file byte-identical.
 - A missing `aurora-widget.providers.ts`, or a file without an `auroraWidgetProviders` array, SHALL
   fail the install at that step with an error naming the file. It SHALL NOT be skipped with a warning.
+- An `aurora-widget.providers.ts` marked with the `ignored file` sentinel (`catalyst origin ignore`)
+  SHALL be left untouched, as every patcher of a shared file does: the developer declared it
+  hand-maintained.
 - Entries already in the array, including ones the developer added, SHALL be kept unchanged and in
   order; the new spread is appended after them.
 

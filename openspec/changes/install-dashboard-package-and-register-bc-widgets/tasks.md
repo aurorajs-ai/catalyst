@@ -1,7 +1,7 @@
 ## 1. Widget registration helper (packages/cli)
 
 - [x] 1.1 Write the failing test `packages/cli/test/generator/packages/front-package-helpers.widgets.test.ts` for `registerWidgetProviders(ctx, bc)` over a tmpdir copy of the real scaffold `aurora-widget.providers.ts`: adds the named import from `./domains/admin/apps/<bc>/widgets/<bc>.widgets` and `...<bcCamel>WidgetProviders` (including `o-auth` → `oAuthWidgetProviders`); a second call leaves the file byte-identical; existing entries are kept in order; throws naming the file when it is missing, and when it has no `auroraWidgetProviders`. Verify it fails with `pnpm --dir packages/cli test`.
-- [x] 1.2 Implement `registerWidgetProviders` in `packages/cli/src/generator/packages/front-package-helpers.ts` per design D2/D3 (resolve with `getVariableDeclarationOrThrow`, never `ArrayDriver`'s silent string lookup). Verify 1.1 passes.
+- [x] 1.2 Implement `registerWidgetProviders` as a `CodeWriter` patcher per design D2/D3 (honours the `ignored file` sentinel; resolves the array node itself, never `ArrayDriver`'s silent string lookup). Verify 1.1 passes.
 
 ## 2. Widget-publishing front installers
 
@@ -38,4 +38,4 @@
 - [x] 6.3 Manual measurement (criterion 5): build the CLI (`pnpm cli:build`), create two new apps outside the repo with `catalyst new`; in app A run `add identity`, `add queue-manager`, `add dashboard`; in app B run `add identity`, `add dashboard`, `add queue-manager`. Generate the migrations, boot both, grant `dashboard.layout.access` to the admin role, open `/dashboard` and confirm the widget catalog lists the queue-manager widgets in both. Record the result in the PR.
 - [x] 6.4 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of `specs/package-installer-cli/spec.md`, classify each as implemented / partial / missing with file:line and covering test. Partial or missing items return to implementation before 6.5.
 - [x] 6.5 `/security-review` over the diff (fresh context): the package ships the dashboard API endpoints and their `@Auth` permissions into installed apps. Fix confirmed findings before 6.6.
-- [ ] 6.6 Final gate (fresh context, not the implementer): `judgment-day` with two blind judges, orchestrator verifies severe findings, fix, one scoped re-judge; plus `/code-review high` since the diff touches `packages/`.
+- [x] 6.6 Final gate (fresh context, not the implementer): `judgment-day` with two blind judges, orchestrator verifies severe findings, fix, one scoped re-judge; plus `/code-review high` since the diff touches `packages/`.

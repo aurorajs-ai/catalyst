@@ -38,24 +38,27 @@ See proposal.md (Why). Current state that shapes the approach:
 already states the runtime contract (multi-provider token, empty catalog when nobody registers). What
 changes is which installer writes the aggregator, which is installer behaviour.
 
-**D2 — One helper, `registerWidgetProviders(ctx, bc)`, in `front-package-helpers.ts`.** It derives
+**D2 — One `CodeWriter` patcher, `registerWidgetProviders(srcDirectory, bc)`.** It derives
 `<bcCamel>WidgetProviders` and the app-relative path from the BC name, adds the import with
 `ImportDriver.createImportItems` (dedupes by imported name) and the spread with
-`ArrayDriver.addArrayItem` (dedupes by whitespace-normalised text). Called by `identity` (for `iam`
-and `o-auth`), `queue-manager` and `reporting`, then `aurora-widget.providers.ts` joins each
-installer's Prettier list.
-- Alternative: a `CodeWriter` method. Rejected — `CodeWriter` serves `generate`, which never registers
-  widgets; the only callers are package installers, the same reason `swapCurrentAccountAdapter` is a
-  helper.
+`ArrayDriver.addArrayItem` (dedupes by whitespace-normalised text), and persists through
+`saveAndTrack`. Called by `identity` (for `iam` and `o-auth`), `queue-manager` and `reporting`, then
+`aurora-widget.providers.ts` joins each installer's Prettier list.
+- Why `CodeWriter` and not a package helper: every patcher of a shared file honours the
+  `ignored file` sentinel (`catalyst origin ignore`). The aggregator is a FULL-REWRITE target, like the
+  icons aggregator patched by `registerBcAggregatorInNavMain`: a marked file is skipped silently,
+  because the developer declared it hand-maintained. A first version as a helper in
+  `front-package-helpers.ts` bypassed the sentinel; the code review caught it.
 - Alternative: the dashboard installer scans installed BCs and registers their widgets. Rejected —
   the framework would infer from the file system what no declaration states (golden rule 1), and a BC
   installed after the dashboard would stay unregistered.
 - Alternative: a declarative table of BC → widgets in `config.ts`. Rejected — the call in each
   installer is already the declaration, and `identity` wires per member in a loop.
 
-**D3 — Fail loudly; no `safeRun` around the widget step.** The helper resolves the file through
-`ctx.sourceFile(...)` (throws when absent) and `getVariableDeclarationOrThrow('auroraWidgetProviders')`
-instead of `ArrayDriver`'s string lookup, which returns silently when the variable is missing. The step
+**D3 — Fail loudly; no `safeRun` around the widget step.** After the sentinel check, the patcher
+throws, naming the file, when the aggregator is absent or has no inline `auroraWidgetProviders` array.
+It resolves the array node itself and passes it to `ArrayDriver`, instead of `ArrayDriver`'s
+string-name lookup, which returns silently when the variable is missing. The step
 is NOT wrapped in `safeRun`, even in `queue-manager` and `identity`, which wrap their other steps: a
 skipped registration is exactly the invisible failure this change fixes (golden rule 2). Re-wrapping or
 un-wrapping the existing steps is out of scope.
