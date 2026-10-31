@@ -373,4 +373,22 @@ describe('TourRunnerService', () => {
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledWith(true);
   });
+
+  it('a requested tour closes a first-visit tour already on screen and replaces it', async () => {
+    mount('iam.account.header');
+    const { runner, drive, configs, destroys, addMetaItems } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    runner.startWhenRendered(TOUR);
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+
+    runner.replayWhenRendered({ ...TOUR, id: 'iam.account.detail' }, ended);
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(2));
+    destroyed(configs[1], 'done');
+
+    expect(destroys[0]).toHaveBeenCalledTimes(1);
+    expect(addMetaItems).toHaveBeenCalledWith('tours', TOUR.id);
+    expect(ended).toHaveBeenCalledWith(true);
+  });
 });
