@@ -55,12 +55,35 @@ hook or script reads or validates it.
 - `backlog-task-dispatcher`: the soft list that marks a pull request for human review includes
   `cliter/*/processes.yaml`.
 
+## Processes affected
+
+- `tools.set-up-custom-field` — added (`active`).
+- `iam.grant-access` — added (`active`).
+
 ## Business rules affected
 
-None. The catalog cites business rules by id and never restates or changes them. Rules cited by the
-pilot processes of `tools` and `iam` are referenced only (`mantiene`) and are listed here once the
-pilot catalogs are written. A «Key Business Rules» entry of a pilot `CONTEXT.md` that no catalog rule
-covers is declared under `Nuevas` here before `/business-rules:promote`.
+The catalogs cite rules by id and never restate or change them. Rules cited by the pilot processes:
+
+- `BR-TOOLS-CUSTOM-FIELD-001` — mantiene
+- `BR-TOOLS-CUSTOM-FIELD-004` — mantiene
+- `BR-TOOLS-CUSTOM-FIELD-005` — mantiene
+- `BR-TOOLS-CUSTOM-FIELD-006` — mantiene
+- `BR-TOOLS-CUSTOM-FIELD-008` — mantiene
+- `BR-IAM-ROLE-004` — mantiene
+- `BR-IAM-ACCOUNT-007` — mantiene
+- `BR-IAM-ACCOUNT-013` — mantiene
+- `BR-IAM-ACCOUNT-015` — mantiene
+
+### Nuevas
+
+Laws stated by the pilot `CONTEXT.md` files that no rule covered:
+
+- BR-TOOLS-MIGRATION en `tools/migration` — Solo se instalan las migraciones activas y no instaladas, por `executionOrder`, en una única operación de todo o nada; instalar o desinstalar nunca cambia `Activo`
+- BR-TOOLS-PROCEDURE en `tools/procedure` — Solo se despliegan los procedures activos nuevos o cambiados, y de cada nombre solo la versión más alta, en una única operación de todo o nada
+- BR-TOOLS-KEY-VALUE en `tools/key-value` — Un valor SECRET se guarda cifrado y ninguna lectura lo devuelve en claro; una clave inactiva se comporta como inexistente
+- en `iam/account` — El email, el username y el código de una cuenta son únicos al crearla y al actualizarla
+- en `iam/account` — Al crear una cuenta, quien la crea debe tener todos los permisos de los roles que asigna, salvo con SUDO
+- en `iam/account` — Al actualizar una cuenta USER, una contraseña vacía conserva la actual
 
 ## Harness rules applicable
 
