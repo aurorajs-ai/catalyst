@@ -118,13 +118,18 @@ Every composition change a package needs SHALL be expressed by a manifest field 
 
 ### Requirement: The CLI SHALL run the post-merge steps after a clean merge
 
-After a merge that completes without conflict, `catalyst add` and `catalyst upgrade` SHALL run the steps that live outside the branch: install the workspace dependencies, write each `.env` key a newly installed package declares when the key is absent from `backend/.env` (an existing value is kept), and regenerate the GraphQL types. They SHALL then print a banner that names `pnpm db:generate --name <package>` for every package whose rendering changed. The CLI SHALL NOT run a schema migration. After a conflicted merge, the CLI SHALL run none of these steps and SHALL name them in its output, to be run after the resolution.
+After a merge that completes without conflict, `catalyst add` and `catalyst upgrade` SHALL run the steps that live outside the branch: install the workspace dependencies, write each `.env` key a newly installed package declares when the key is absent from `backend/.env` (an existing value is kept), and regenerate the GraphQL types. They SHALL then print a banner that names `pnpm db:generate --name <package>` for every package whose rendering changed. The banner SHALL name only the post-merge steps the CLI runs and `db:generate`; it SHALL carry no package-specific guidance, which lives in the manifest's `env` field or in the package's manual chapter. The CLI SHALL NOT run a schema migration. After a conflicted merge, the CLI SHALL run none of these steps and SHALL name them in its output, to be run after the resolution.
 
 #### Scenario: A clean add ends with the migration banner
 
 - **WHEN** `catalyst add production-planning` merges without conflict
 - **THEN** dependencies are installed, GraphQL types are regenerated, and the banner names `pnpm db:generate --name production-planning`
 - **AND** no migration is generated or applied
+
+#### Scenario: The banner carries no package guidance
+
+- **WHEN** `catalyst add reporting` merges without conflict
+- **THEN** the banner names `pnpm db:generate --name reporting` and no `REPORTS_DATABASE_*` instruction, which the `reporting` manual chapter documents
 
 #### Scenario: An existing env value is kept
 
