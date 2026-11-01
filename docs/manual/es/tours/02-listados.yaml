@@ -1,0 +1,17 @@
+screen: list
+steps:
+  - target: header
+    title: La lista
+    text: Esta pantalla muestra todos los elementos en una tabla. Las herramientas de arriba son las mismas en todas las listas.
+  - target: filter
+    title: Filtros y herramientas
+    text: Con «Filtros» acotas la lista por columnas; el cuadro de búsqueda de al lado busca en todas. Con «Columnas» eliges qué ver y con «Exportar» descargas la lista.
+  - target: main-action
+    title: Crear un elemento
+    text: Pulsa este botón para abrir el formulario y añadir un elemento nuevo.
+  - target: table
+    title: La tabla
+    text: Pulsa el título de una columna para ordenar. El menú de los tres puntos de cada fila permite editarla o eliminarla.
+  - target: help
+    title: Ayuda
+    text: Abre el manual de esta pantalla. Desde ahí también puedes repetir este recorrido cuando quieras.

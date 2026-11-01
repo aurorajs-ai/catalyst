@@ -129,8 +129,18 @@ La cuenta aparece en la lista y recibe un correo para elegir su contraseña.
 - Write in the language of the folder (`es/` in Spanish, `en/` in English), with the terms the
   screen uses in that language.
 
-General chapters (getting started, concepts) live in `docs/manual/<lang>/`, carry no frontmatter,
-and are listed first in file-name order (`01-primeros-pasos.md`).
+General chapters (getting started, concepts, lists, forms) live in `docs/manual/<lang>/`, carry no
+frontmatter, and are listed first in file-name order (`01-primeros-pasos.md`). A chapter id is
+`general.<file base name>`: link `[Listados](/manual/general.02-listados)`.
+
+## Generic behavior is written once
+
+What every generated list and form share (search, filter, columns, export, row menu, create, edit,
+delete, save, cancel, the toasts) lives ONLY in the general chapters `02-listados.md` and
+`03-formularios.md`, with their general tours and video. A screen chapter documents its purpose,
+its fields and their values, its rules and its own processes, and links the general chapters for
+the generic actions instead of repeating them. Write a tour or a video for a screen only for what
+is specific to it; when every element is generic, write no tour file.
 
 ## Recorded examples
 
@@ -141,6 +151,10 @@ steps file holds what the recording does, and `pnpm manual:record` turns it into
 One steps file per video and language: `cliter/<bc>/manual/<lang>/videos/<slug>.yaml`. The slug is
 lowercase letters, digits and hyphens, and matches the marker `<!-- video: <slug> -->` of a chapter in
 the same bounded context and language.
+
+A general chapter declares videos the same way: steps in `docs/manual/<lang>/videos/<slug>.yaml`,
+MP4 in `docs/manual/media/<slug>.mp4`, recorded with `pnpm manual:record --general [lang]`. The
+general video of create, edit and delete runs on `/iam/account` (`iam` exists in every project).
 
 ```yaml
 route: /tools/key-value        # where the recording starts, session already open
@@ -199,15 +213,35 @@ steps:
 - Only the top-level key `steps`, a non-empty list in tour order. Each step has exactly `target`,
   `title` and `text`, all non-empty strings; a missing or unknown field fails the compile naming the
   file and the step.
-- `target` is the FULL value of a `data-tour` attribute that the screen's template already carries
+- In a bounded-context tour, `target` is the FULL value of a `data-tour` attribute that the screen's template already carries
   (`data-tour="tools.key-value.main-action"`). The generated templates carry six roles,
-  `<bc>.<module>.<role>`: `header`, `help`, `main-action`, `filter`, `table` and `save`. Read it from the frontend module under
+  `<bc>.<module>.<role>`: `header`, `help`, `main-action`, `filter` and `table` on lists, `header`, `help` and `save` on forms. Read it from the frontend module under
   `frontend/src/app/domains/admin/apps/<bc>/<module>/`; never invent a target the template lacks.
   A target missing on screen (for example hidden by a permission) is skipped at runtime.
 - `title` and `text` are end-user words in the language of the folder, with the labels the screen
   shows, and follow the same content rules as the chapter. Keep a tour to the handful of elements that
   explain the screen: a short title and one or two sentences each.
 - Quote a `title` or `text` that contains `: ` or starts with a YAML symbol.
+
+### General tours
+
+One general tour per screen kind and language, beside the general chapter that explains it:
+`docs/manual/<lang>/tours/<chapter>.yaml` (`02-listados.yaml`, `03-formularios.yaml`). It adds one
+top-level key, `screen: list | form`, and each `target` is a bare role (`header`, `help`,
+`main-action`, `filter`, `table`, `save`), so one tour fits every generated screen of that kind.
+
+```yaml
+screen: list
+steps:
+  - { target: filter, title: Buscar y acotar, text: Escribe aquí para buscar en todas las columnas. }
+```
+
+- The id is `general.list` or `general.form`, the same in every language. `screen` is required here
+  and rejected in a bounded-context tour; two general tours of one kind in one language fail.
+- A general tour runs on a screen of its kind: a `form` shows `save`; a `list` shows `table` and no
+  `save` (a list embedded in a form page does not make that page a list).
+- A screen offers its general tour plus its own tour (if any); the first visit runs the unseen ones
+  as one walk-through, and the help panel replays one chosen from a list of buttons.
 
 ## Release log format
 
@@ -270,6 +304,7 @@ targets; their evidence still informs the chapters of the real modules.
 pnpm manual:dossier tools               # first release: all sources of the bounded context
 pnpm manual:dossier tools v1.0.0..v1.1.0 # later release: only what changed
 pnpm manual:record tools es             # record the videos of a bounded context, before the compile
+pnpm manual:record --general es         # record the videos of the general chapters
 pnpm manual:compile                     # validate: routes, structure, sanitizing, markers, MP4 files and tours
 pnpm test:manual                        # tests of the compile, dossier and record scripts
 ```

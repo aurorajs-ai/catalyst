@@ -11,17 +11,42 @@ import { ManualService } from './manual.service';
 const TOUR = {
   __typename: 'ManualTour',
   id: 'iam.users',
+  title: 'Users',
+  screen: null,
   steps: [
     { __typename: 'ManualTourStep', target: 'iam.users.table', title: 'Table', text: 'The table' },
   ],
 };
 
+const GENERAL_LIST_TOUR = {
+  __typename: 'ManualTour',
+  id: 'general.list',
+  title: 'Lists',
+  screen: 'list',
+  steps: [{ __typename: 'ManualTourStep', target: 'table', title: 'Table', text: 'The rows' }],
+};
+
+const GENERAL_FORM_TOUR = {
+  __typename: 'ManualTour',
+  id: 'general.form',
+  title: 'Forms',
+  screen: 'form',
+  steps: [{ __typename: 'ManualTourStep', target: 'save', title: 'Save', text: 'Stores it' }],
+};
+
 const INDEX_BY_LANG: Record<
   string,
-  { id: string; title: string; route: string | null; tour?: typeof TOUR | null }[]
+  {
+    id: string;
+    title: string;
+    route: string | null;
+    tour?: typeof TOUR | typeof GENERAL_LIST_TOUR | null;
+  }[]
 > = {
   en: [
     { id: 'general.welcome', title: 'Welcome', route: null, tour: null },
+    { id: 'general.lists', title: 'Lists', route: null, tour: GENERAL_LIST_TOUR },
+    { id: 'general.forms', title: 'Forms', route: null, tour: GENERAL_FORM_TOUR },
     { id: 'iam.users', title: 'Users', route: '/iam/users', tour: TOUR },
     { id: 'iam.roles', title: 'Roles', route: '/iam/roles', tour: null },
   ],
@@ -88,30 +113,57 @@ describe('ManualService', () => {
     });
   });
 
-  describe('tourForRoute', () => {
-    it('returns the tour of the chapter whose route is the screen, without GraphQL typenames', () => {
+  describe('toursForRoute', () => {
+    it('returns every general tour and the own tour of the screen, without GraphQL typenames', () => {
       const { service, start } = setup();
       start();
 
-      expect(service.tourForRoute('/iam/users')).toEqual({
-        id: 'iam.users',
-        steps: [{ target: 'iam.users.table', title: 'Table', text: 'The table' }],
-      });
+      expect(service.toursForRoute('/iam/users')).toEqual([
+        {
+          id: 'general.list',
+          title: 'Lists',
+          screen: 'list',
+          steps: [{ target: 'table', title: 'Table', text: 'The rows' }],
+        },
+        {
+          id: 'general.form',
+          title: 'Forms',
+          screen: 'form',
+          steps: [{ target: 'save', title: 'Save', text: 'Stores it' }],
+        },
+        {
+          id: 'iam.users',
+          title: 'Users',
+          screen: null,
+          steps: [{ target: 'iam.users.table', title: 'Table', text: 'The table' }],
+        },
+      ]);
     });
 
-    it('returns null for a documented screen whose chapter has no tour', () => {
+    it('returns only the general tours for a documented screen whose chapter has no tour', () => {
       const { service, start } = setup();
       start();
 
-      expect(service.tourForRoute('/iam/roles')).toBeNull();
+      expect(service.toursForRoute('/iam/roles').map((tour) => tour.id)).toEqual([
+        'general.list',
+        'general.form',
+      ]);
     });
 
-    it('returns null for a route no chapter documents and before the index has loaded', () => {
+    it('returns the general tours for a route no chapter documents, so a form route gets them', () => {
       const { service, start } = setup();
-      expect(service.tourForRoute('/iam/users')).toBeNull();
-
       start();
-      expect(service.tourForRoute('/hr/payroll')).toBeNull();
+
+      expect(service.toursForRoute('/iam/users/new').map((tour) => tour.id)).toEqual([
+        'general.list',
+        'general.form',
+      ]);
+    });
+
+    it('returns no tour before the index has loaded', () => {
+      const { service } = setup();
+
+      expect(service.toursForRoute('/iam/users')).toEqual([]);
     });
 
     it('asks the index for the tour', () => {
@@ -121,6 +173,7 @@ describe('ManualService', () => {
       const document = JSON.stringify(query.mock.calls[0][0].query);
       expect(document).toContain('tour');
       expect(document).toContain('target');
+      expect(document).toContain('screen');
     });
   });
 
@@ -133,6 +186,8 @@ describe('ManualService', () => {
       expect(query.mock.calls[0][0].variables).toEqual({ lang: 'en' });
       expect(service.index().map((chapter) => chapter.title)).toEqual([
         'Welcome',
+        'Lists',
+        'Forms',
         'Users',
         'Roles',
       ]);
@@ -180,6 +235,8 @@ describe('ManualService', () => {
 
       expect(service.index().map((chapter) => chapter.title)).toEqual([
         'Welcome',
+        'Lists',
+        'Forms',
         'Users',
         'Roles',
       ]);

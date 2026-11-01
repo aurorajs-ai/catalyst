@@ -4929,14 +4929,18 @@ export type ManualSection = {
 
 export type ManualTour = {
   __typename?: 'ManualTour';
-  /** Id of the chapter that documents the screen. */
+  /** Id of the chapter that documents the screen; `general.<screen>` for a general tour. */
   id: Scalars['String']['output'];
+  /** Screen kind of a general tour (`list` or `form`); null for a bounded-context tour. */
+  screen?: Maybe<Scalars['String']['output']>;
   steps: Array<ManualTourStep>;
+  /** Title of the chapter that holds the tour. */
+  title: Scalars['String']['output'];
 };
 
 export type ManualTourStep = {
   __typename?: 'ManualTourStep';
-  /** Full value of a `data-tour` attribute on the screen. */
+  /** Full value of a `data-tour` attribute (bounded-context tour) or a bare role (general tour). */
   target: Scalars['String']['output'];
   text: Scalars['String']['output'];
   title: Scalars['String']['output'];
@@ -12482,6 +12486,8 @@ export type ManualIndexQuery = {
     tour?: {
       __typename?: 'ManualTour';
       id: string;
+      title: string;
+      screen?: string | null;
       steps: Array<{ __typename?: 'ManualTourStep'; target: string; title: string; text: string }>;
     } | null;
   }>;
