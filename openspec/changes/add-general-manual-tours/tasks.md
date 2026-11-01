@@ -41,5 +41,5 @@
 
 ## 8. Verification
 
-- [ ] 8.1 SPEC CONFORMITY: in fresh context, a read-only verifier walks every requirement and scenario of the delta specs (`guided-tours`, `in-app-user-manual`, `user-manual-authoring`) and classifies each as implemented, partial or missing, with file:line and the covering test. Any partial or missing item goes back to implementation before 8.2
+- [x] 8.1 SPEC CONFORMITY: in fresh context, a read-only verifier walks every requirement and scenario of the delta specs (`guided-tours`, `in-app-user-manual`, `user-manual-authoring`) and classifies each as implemented, partial or missing, with file:line and the covering test. Any partial or missing item goes back to implementation before 8.2
 - [ ] 8.2 Final verification in fresh context: `judgment-day` (two blind judges, verified findings fixed, one scoped re-judge) plus `/code-review high`, because the diff touches `packages/`. Verify no confirmed finding remains open
