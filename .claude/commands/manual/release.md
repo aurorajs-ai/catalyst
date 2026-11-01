@@ -73,6 +73,15 @@ created), and optionally `<lang>`.
 
    Then show the user the entries and the changed chapters.
 
+6. **Check the process coverage**
+
+   As in `/manual:write`, you run this step yourself, after every sub-agent has finished. Take only
+   the processes affected by the range: in the PRDs that the tasks merged in the range cite (the
+   `prds` of each range dossier), the processes whose steps those tasks build or change, by their
+   description and acceptance criteria. A process of the same PRD that no task of the range touches
+   stays out. List, for each one, the section that covers it or «sin cubrir» (see the skill,
+   "Process coverage"). The pull request body carries the list «Procesos sin cubrir».
+
 **Guardrails**
 - A bounded context with an empty dossier gets no entry and no chapter change, and keeps its MP4
   files unless one of its steps files changed.
