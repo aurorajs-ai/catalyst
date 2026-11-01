@@ -4,7 +4,59 @@ requires:
   - tools
 env:
   OAUTH_STRATEGY: local-provider
+  MAILER_ENABLED: null
+  MAILER_HOST: null
+  MAILER_PORT: null
+  MAILER_USER: null
+  MAILER_PASSWORD: null
+  MAILER_SECURE: null
+  MAILER_FROM: null
 backend:
+  aggregates:
+    iam:
+      - account
+      - bounded-context
+      - permission
+      - permission-role
+      - role
+      - role-account
+      - tag
+      - tenant
+      - tenant-account
+      - user
+    o-auth:
+      - access-token
+      - application
+      - application-client
+      - authorization-code
+      - client
+      - credential
+      - refresh-token
+      - scope
+      - session
+  relations:
+    iamAccount:
+      client: { one: oAuthClient, from: clientId, to: id }
+    oAuthCredential:
+      account: { one: iamAccount, from: accountId, to: id }
+      impersonatorAccount: { one: iamAccount, from: impersonatorAccountId, to: id }
+  bridges:
+    imports: [iam, o-auth]
+    providers:
+      - name: account-loader
+        token: { name: ACCOUNT_LOADER, from: '@aurora/modules/index.js' }
+      - name: credential-verifier
+        token: { name: CREDENTIAL_VERIFIER, from: '@aurora/modules/index.js' }
+      - name: iam-client-reader
+        token: { name: IAM_CLIENT_READER, from: '@bridges/iam/client/index.js' }
+      - name: account-cache-invalidator
+        token: { name: ACCOUNT_CACHE_INVALIDATOR, from: '@aurora/modules/index.js' }
+      - name: iam-account-session-revoker
+        token: { name: IAM_ACCOUNT_SESSION_REVOKER, from: '@bridges/iam/account-session/index.js' }
+      - name: access-token-state-reader
+        token: { name: ACCESS_TOKEN_STATE_READER, from: '@aurora/modules/index.js' }
+      - name: o-auth-second-factor
+        token: { name: OAUTH_SECOND_FACTOR, from: '@bridges/o-auth/second-factor/index.js' }
   paths:
     - src/@api/iam
     - src/@app/iam
@@ -26,6 +78,12 @@ backend:
     - src/@bridges/providers/o-auth-second-factor.bridge.ts
     - test/acceptance/o-auth
 frontend:
+  routes: [iam, o-auth]
+  navigation: { navMain: [iam, o-auth] }
+  widgets: [iam, o-auth]
+  bindings:
+    - token: { name: CurrentAccountService, from: '@aurora/modules/authentication' }
+      adapter: { name: CurrentAccountIamAdapter, from: ./domains/admin/apps/iam/account/adapters }
   paths:
     - src/app/domains/admin/apps/iam
     - public/i18n/iam

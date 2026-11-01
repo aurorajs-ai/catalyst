@@ -21,4 +21,25 @@ describe('composition parity — imperative installers vs generators', function 
 
     expect(report.isParity, formatReport(report)).to.equal(true);
   });
+
+  // The harness has no extractor for the authentication files `identity` rewrites
+  // (`auth.decorator.ts`, `authentication.module.ts`): tasks 5.1-5.2 add them, with their exceptions.
+  it('{tools, identity}: reproduces what the installers wire, authentication files aside', async () => {
+    const report = await runParity({
+      exceptions: [
+        ...DEVELOPER_COMPOSITION_SPREADS,
+        {
+          category: 'dependencies',
+          entry: 'drizzle-orm@1.0.0-rc.4',
+          file: 'backend/package.json',
+          presentIn: 'imperative',
+          reason:
+            'installer pins a stale version; the scaffold ships rc.5 (single source); removed with the installer in 5.10',
+        },
+      ],
+      packages: ['identity', 'tools'],
+    });
+
+    expect(report.isParity, formatReport(report)).to.equal(true);
+  });
 });
