@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-01T12:36:00Z'
+updated_date: '2026-11-01T16:06:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -33,7 +33,7 @@ LISTAS — sin dependencias abiertas
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-338.4 [To Do] - Adaptar el asistente a la estructura nueva del manual (común, por pantalla y procesos)
+  T-338.4 [In Progress] - Adaptar el asistente a la estructura nueva del manual (común, por pantalla y procesos)
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure
   T-349 [In Progress] - Estandarizar el empaquetado y la instalación de BCs con un manifest único y actualización por merge
 EN ESPERA
