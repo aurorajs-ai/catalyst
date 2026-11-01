@@ -3,9 +3,10 @@ id: T-350
 title: >-
   Catálogo de procesos por bounded context (processes.yaml) mantenido en todas
   las vías
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-01T19:13:00Z'
+updated_date: '2026-11-01T20:21:00Z'
 labels:
   - tier:complex
   - lane:frontier
