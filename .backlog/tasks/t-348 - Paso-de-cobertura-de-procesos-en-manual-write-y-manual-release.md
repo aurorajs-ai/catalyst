@@ -1,10 +1,10 @@
 ---
 id: T-348
 title: Paso de cobertura de procesos en /manual:write y /manual:release
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-01T00:39:00Z'
-updated_date: '2026-11-01T10:58:00Z'
+updated_date: '2026-11-01T11:40:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -59,4 +59,27 @@ Files to touch:
 Evidencia AC: #1 .claude/commands/manual/write.md paso 6 + SKILL.md «Process coverage»; #2 .claude/commands/manual/release.md paso 6 (solo procesos que las tareas del rango construyen o cambian); #3 SKILL.md «Process coverage» paso 3 (## Procesos sin cubrir en el cuerpo del PR); #4 SKILL.md «Processes across several screens» + write.md paso 3; #5 sin tipo de capítulo ni de fichero nuevo; name/description del skill sin cambios, REGISTRY.md al día (43/43). pnpm test:manual 77/77. Prettier y hr:lint-barrels fallan ya en origin/main, fuera del diff. Juez único: 5/5 presentes; 3 hallazgos corregidos y re-juzgados.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/605. DoD #2 sin marcar: Prettier y hr:lint-barrels ya fallan en origin/main (los tres ficheros .md y ficheros del backend fuera del diff).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #605
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-01T11:40:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
