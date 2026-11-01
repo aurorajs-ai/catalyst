@@ -26,24 +26,30 @@ Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, mig
 
    - One process per user goal that crosses screens, with ordered steps over navigation screens.
    - `goal` in Spanish, one sentence; `id` kebab-case English.
-   - `rules`: only existing, non-derogated rule ids that limit the process.
+   - `rules`: only existing, non-derogated rule ids that limit the process; a rule that only
+     describes presentation (layout, order, tabs) is not cited.
+   - A screen of another BC is narrated in the manual, never declared as a step.
    - `status: active` only when a navigation screen supports every step; a process decided in a PRD but
      not shipped is `planned`. Never mark `active` a process that no screen supports.
 
 3. **Migrate `CONTEXT.md`** (design D7)
 
-   - Remove «Key Business Rules». An entry covered by an existing rule: delete it. An entry no rule
-     covers: do not drop it silently; declare it as a new rule under `Nuevas` of the pull request's
-     proposal or description so it follows the `/business-rules:promote` flow, and list it in the
-     report.
-   - Split «Main Flows»: the user path goes to `processes.yaml`; a law goes to a rule (existing id in
-     `rules`, or `Nuevas` as above); handler orchestration goes to Technical Notes.
+   - Remove «Key Business Rules». An entry covered by an existing rule: delete it. A technical fact
+     (a hash, a signature, a storage detail): move it to Technical Notes. An entry about a module
+     that is declared but not implemented: keep it in Technical Notes as declared intent, with no
+     rule. Any other entry no rule covers: do not drop it silently; list it under `Nuevas` in the
+     report of this command, for whoever writes the proposal or the pull request description, so it
+     follows the `/business-rules:promote` flow.
+   - Split «Main Flows»: the user path across screens goes to `processes.yaml`; a law goes to a rule
+     (existing id in `rules`, or `Nuevas` as above); handler orchestration goes to Technical Notes. A
+     flow with no user path across screens (an API, a headless job, a single screen) goes to
+     Technical Notes only; its law, if any, goes to `Nuevas`.
    - Keep Purpose, Dependencies, Technical Notes and gotchas.
 
 4. **Add the markers**
 
    For each `active` process, put `<!-- process: <id> -->` on its own line under the H2 that narrates
-   it, in the chapter of the screen where it starts, in every language of the manual. If no section
+   it, in the chapter of the screen of its first mandatory step, in every language of the manual. If no section
    narrates an `active` process, write it with `/manual:write` conventions or leave the process
    `planned` and say so.
 

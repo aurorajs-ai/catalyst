@@ -36,8 +36,9 @@ Orientation map: `docs/processes/README.md` (it carries no format; the format li
 
 ## What a process is
 
-A **process** is a goal a user reaches across one or more screens of one BC, in an order (granting a
+A **process** is a goal a user reaches across several screens of one BC, in an order (granting a
 person access: optionally prepare a role, optionally create a tenant, then create the account).
+A task done on one screen belongs to the manual only, never to the catalog.
 The catalog is the current-state owner of that sequence. One owner per question:
 
 | Question | Owner |
@@ -64,7 +65,7 @@ processes. Each process has exactly the keys `id`, `goal`, `steps`, `rules`, `st
 ```yaml
 processes:
   - id: grant-access
-    goal: Una persona entra en la aplicacion y solo ve lo que su rol permite.
+    goal: Una persona entra en la aplicación y solo ve lo que su rol permite.
     steps:
       - { screen: iam.role, optional: true }
       - { screen: iam.tenant, optional: true }
@@ -79,11 +80,13 @@ processes:
 - `goal`: one sentence in Spanish (the language of the business rules). Identifiers in English,
   content in Spanish: do not harmonize.
 - `steps`: non-empty, ordered; list order is the order. `screen` is `<bc>.<module>` and must exist as
-  `/<bc>/<module>` in the BC navigation tree. A step names a screen only: do not bind it to a YAML
+  `/<bc>/<module>` in the BC navigation tree. A screen of another BC (where the result shows up) is
+  narrated in the manual, never declared as a step. A step names a screen only: do not bind it to a YAML
   operation (`create`, an `additionalApis` path); that was rejected in the design for lack of an
   incident.
 - `rules`: business-rule ids (possibly `[]`) that limit the process. They must exist in
-  `cliter/business-rules-index.json` and not be `derogated`.
+  `cliter/business-rules-index.json` and not be `derogated`. A rule that only describes presentation
+  (layout, order, tabs) limits no path and is not cited.
 - A process needs at least one screen; a BC without navigation screens declares no processes.
 
 ## Lifecycle
@@ -106,7 +109,7 @@ the user may do in the process, write or find the rule and cite it.
 ## The marker in the manual
 
 The H2 of the manual chapter that narrates a process carries `<!-- process: <id> -->` on its own line.
-The process is narrated in the chapter of the screen where it starts, linking the sections of the other
+The process is narrated in the chapter of the screen of its first mandatory step, linking the sections of the other
 screens (see `catalyst-user-manual`, «Processes across several screens»). `pnpm manual:compile` enforces
 it per language of a BC with a manual: every `active` process has exactly one marker; a marker for an
 unknown or non-`active` id fails. An `active` process in a BC with no manual folder is a warning until

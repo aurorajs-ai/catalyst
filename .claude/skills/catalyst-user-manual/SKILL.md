@@ -148,13 +148,13 @@ is specific to it; when every element is generic, write no tour file.
 
 Some processes of the catalog cross several screens: to plan a campaign so the operators see it, the
 user creates the campaign on one screen and assigns its lines on another. Explain such a process
-in the chapter of the screen where its first step is: one H2 with the whole sequence, carrying the
+in the chapter of the screen of its first mandatory step: one H2 with the whole sequence, carrying the
 marker `<!-- process: <id> -->` on its own line right under the heading (`<id>` is the process id of
 `cliter/<bc>/processes.yaml`), and at each step done
 on another screen, a link to the section of that screen's chapter
 (`[asignar las líneas](/manual/<bc>.<module>#<bc>.<module>.<slug>)`). The other chapters keep their
 own sections and do not repeat the process, and they carry no marker for it. There is no chapter or
-file type for processes. A process of one screen carries the marker on its H2 the same way.
+file type for processes. A task of one screen is no process: it stays in its chapter with no marker.
 
 ## Process coverage
 

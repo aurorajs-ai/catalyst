@@ -102,23 +102,6 @@ seeder.
 - **Out of scope.** System mail (password reset, notices) stays in `@config/mailer`.
 - Detail: `backend/.claude/skills/catalyst-tools/SKILL.md` § mailbox.
 
-## Key Business Rules
-
-- **Migration Workflow**: Create migration -> isActive=true to enable -> Run up-script -> isExecuted=true on success.
-- **Procedure Versioning**: Procedures tracked by version; hash comparison detects drift between code and database.
-- **Webhook Signatures**: HMAC-SHA signatures using secret field enable receivers to verify payload authenticity.
-- **Configuration Types**: key-value supports 9 types including SECRET for encrypted sensitive data.
-- **Mailbox Secrets**: validated by the provider's own parser, encrypted at rest, masked on every read; one status per direction.
-- **Append-Only Logs**: webhook-log excludes update operations to ensure audit trail integrity.
-
-## Main Flows
-
-1. **Run Migrations**: Query active, unexecuted migrations -> Execute up-scripts in order -> Mark isExecuted=true -> Set executedAt timestamp.
-2. **Deploy Procedure**: Create/update procedure record -> Run up-script API -> Mark isExecuted=true -> Hash stored for drift detection.
-3. **Rollback Migration**: Execute down-script -> Set isExecuted=false -> Migration can be re-run after fixes.
-4. **Send Webhook**: Event occurs -> Find matching webhook by events array -> POST to endpoint with HMAC signature -> Log response.
-5. **Get Configuration**: Query key-value by key -> Check isActive -> Parse value according to type -> Return (use cache if isCached=true).
-
 ## Dependencies
 
 - **Used by**: All bounded contexts (configuration), external systems (webhooks); `business-partner-portal` (legal entity references a mailbox by id)
@@ -128,6 +111,10 @@ seeder.
 - **Script Content**: upScript and downScript store raw SQL/DDL for direct database execution.
 - **Hash Verification**: procedure.hash is SHA-256 of upScript for detecting local vs. deployed differences.
 - **Event Patterns**: webhook.events supports wildcards (e.g., "user.*") for flexible event subscription.
-- **Secret Encryption**: key-value with type=SECRET should be encrypted at rest (application responsibility).
+- **Secret Encryption**: key-value with type=SECRET is encrypted and decrypted in one place, `ToolsKeyValueConfigService` (`Crypt.encryptWithAuroraPublicKey` / `Crypt.decryptWithAuroraPrivateKey`), and masked on API reads.
+- **Get Configuration**: `ToolsKeyValueConfigService.getKeyValue(key)` reads the cache first; on a miss it reads the row, treats an inactive row as absent (`null`), parses the value by `type`, and repopulates the cache only when `isCached` is true and the type is not SECRET.
+- **Run Migrations**: the `run-scripts` handler selects `isActive=true AND isExecuted=false`, ordered by `executionOrder` ASC (no version gate), runs every up-script in ONE all-or-nothing transaction and sets `isExecuted=true` + `executedAt`; it never touches `isActive`. The single `up-script` / `down-script` handlers set or clear `isExecuted` + `executedAt`, so an uninstalled migration can be re-run.
+- **Deploy Procedures**: the `run-scripts` handler selects `isActive=true AND (isExecuted=false OR isUpdated=true)`, keeps only the highest `version` per procedure name, and deploys them in ONE all-or-nothing transaction, resetting `isUpdated`.
+- **Webhook and webhook-log are declared only.** Their YAMLs exist but no backend module or screen is generated yet. The YAML intent: a POST to every webhook whose `events` match, signed with HMAC-SHA from its `secret` so the receiver can verify it; `webhook-log` excludes `update` (append-only audit trail).
 - **Execution Order**: migration.executionOrder and procedure.sort control execution sequence within same version.
 - **Webhook Digest**: digest API generates HMAC signatures for manual testing.
