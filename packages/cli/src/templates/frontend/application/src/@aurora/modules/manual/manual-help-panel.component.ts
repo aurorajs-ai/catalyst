@@ -45,10 +45,7 @@ import { ManualService } from './manual.service';
     HlmSheetImports,
     ManualChapterContent,
   ],
-  providers: [
-    provideTranslocoScope('manual'),
-    provideIcons({ lucideSearch, lucideX }),
-  ],
+  providers: [provideTranslocoScope('manual'), provideIcons({ lucideSearch, lucideX })],
   template: `
     <!-- autoFocus is read when the sheet opens: with no chapter, the search box takes the focus. The
          search form sits outside the scoped *transloco view (it only renders once the scope file
