@@ -13,7 +13,7 @@ Every package of the `catalyst add` catalog SHALL be described by exactly one ha
 - `requires`: the names of the packages that must be installed with it, without version ranges;
 - npm dependencies per half, each with a pinned exact version, and only those the application scaffold does not already ship (a dependency present in the scaffold `package.json` is never declared, so the scaffold stays the single source of its version);
 - the `.env` keys and default values the package needs, applied after the merge;
-- the widgets, queues, bridges and port/adapter bindings the package contributes to composition;
+- the routes, navigation entries, widgets, queues, bridges and port/adapter bindings the package contributes to composition;
 - the aggregates and the cross-BC relations the composition files register.
 
 The manifest SHALL NOT accept free-form hooks, scripts or code. A manifest that names an unknown field, an unknown package in `requires`, or a dependency without an exact version SHALL fail validation with a message naming the manifest and the field.
@@ -85,6 +85,48 @@ Validation SHALL fail, naming the manifest and the field, when:
 
 - **WHEN** a manifest declares a relation as the string `r.one.iamAccount({ from: r.reportingReportFavorite.accountId, to: r.iamAccount.id })`
 - **THEN** manifest validation fails, naming the manifest and the relation
+
+### Requirement: The frontend half SHALL declare its composition with four fields
+
+The `frontend` half of a manifest SHALL declare its contribution to frontend composition only through these fields:
+
+- `routes`: the bounded contexts whose lazy route `{ path: '<kebab(bc)>', loadChildren: ... <camel(bc)>Routes }` the admin routes register;
+- `navigation`: per sidebar section, `projects` or `navMain`, the bounded contexts whose `<camel(bc)>Navigation` that section spreads; the bounded context's `<camel(bc)>Icons` join the navigation icons;
+- `widgets`: the bounded contexts whose `<camel(bc)>WidgetProviders` the widget providers aggregate;
+- `bindings`: port/adapter bindings, each `{token: {name, from}, adapter: {name, from}}`.
+
+Validation SHALL fail, naming the manifest and the field, when:
+
+- a bounded context in `routes`, `navigation` or `widgets` has no `src/app/domains/admin/apps/<bc>` among the frontend copy paths;
+- a bounded context in `navigation` is not in `routes`;
+- `navigation` declares a section other than `projects` or `navMain`;
+- a `token.from` does not start with `@aurora` (HR-PORTS-001), or an `adapter.from` does not start with `./domains/admin/apps/<bc>/` for a bounded context the package owns;
+- two manifests of the same set bind the same token, naming both manifests.
+
+#### Scenario: A route of a bounded context the package does not ship is rejected
+
+- **WHEN** the `reporting` manifest declares `routes: [iam]`
+- **THEN** manifest validation fails, naming the `reporting` manifest, `routes` and `iam`
+
+#### Scenario: A navigation entry without a route is rejected
+
+- **WHEN** a manifest declares `navigation: { navMain: [reporting] }` and `routes: []`
+- **THEN** manifest validation fails, naming the manifest, `navigation` and `reporting`
+
+#### Scenario: An unknown navigation section is rejected
+
+- **WHEN** a manifest declares `navigation: { navSecondary: [reporting] }`
+- **THEN** manifest validation fails, naming the manifest and `navigation.navSecondary`
+
+#### Scenario: A binding whose token is not a framework port is rejected
+
+- **WHEN** a manifest declares a binding with `token.from: './domains/admin/apps/iam/account'`
+- **THEN** manifest validation fails, naming the manifest and `bindings`
+
+#### Scenario: Two packages binding the same token are rejected
+
+- **WHEN** two manifests of the resolved set both bind `CurrentAccountService`
+- **THEN** validation fails, naming both manifests and the token
 
 ### Requirement: The packager SHALL publish every package from its manifest through one generic pipeline
 
