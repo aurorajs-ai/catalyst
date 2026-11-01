@@ -20,7 +20,7 @@
 
 ## 3. Complete each manifest with its composition, one package at a time (parity)
 
-- [ ] 3.1 Build a parity harness test: install a package set on a fresh scaffold with the current imperative installers, render the same set with the generators, and compare the effective composition entry by entry; verify it runs for the empty set with `pnpm cli:test`
+- [x] 3.1 Build a parity harness test: install a package set on a fresh scaffold with the current imperative installers, render the same set with the generators, and compare the effective composition entry by entry; verify it runs for the empty set with `pnpm cli:test`
 - [ ] 3.2 `tools`: add modules, aggregates, bridges, routes, navigation, bindings (`CustomFieldCatalogService`) to its manifest; classify its banner hints into `env` or its manual chapter (D15); verify parity for `{tools}`
 - [ ] 3.3 `identity`: add modules, aggregates, relations, bridges, routes, navigation, the current-account binding and env keys (`OAUTH_STRATEGY`); classify its banner hints into `env` or its manual chapter (D15); verify parity for `{identity, tools}` except the authentication files, covered in 5.x
 - [ ] 3.4 `queue-manager`: add modules, aggregate, queue barrel entry and pinned BullMQ dependencies; measure its `requires` from its imports; classify its banner hints into `env` or its manual chapter (D15); verify parity for `{queue-manager}`
