@@ -381,6 +381,11 @@ function relationExpression(
   }
 
   const { through } = relation;
+
+  if (!through) {
+    return `${indent}${label}: r.many.${relation.many}({\n${property(inner, 'from', `r.${ownerKey}.${relation.from}`)}${property(inner, 'to', `r.${relation.many}.${relation.to}`)}${indent}}),\n`;
+  }
+
   const from = callProperty(
     inner,
     'from',
