@@ -1,8 +1,8 @@
 /**
  * Every composition file is a pure function of the package set: the same set rendered twice, or
- * presented in another order, yields byte-identical output. The 13 real manifests carry no
- * composition fields yet, so identity, tools and reporting get the declarations their installers
- * register today, overlaid in memory; the rest of the set exercises package.json and the ordering.
+ * presented in another order, yields byte-identical output. `tools` and `identity` declare their
+ * composition in their manifests; the packages still without one (dashboard, queue-manager,
+ * reporting, tools aside) get the declarations their installers register today, overlaid in memory.
  */
 
 import { expect } from 'chai';
@@ -33,26 +33,6 @@ const COMPOSITION_OVERLAY: Record<string, Overlay> = {
       navigation: { projects: ['dashboard'] },
       routes: ['dashboard'],
       widgets: ['dashboard'],
-    },
-  },
-  identity: {
-    backend: {
-      aggregates: { iam: ['account', 'tenant'], 'o-auth': ['client'] },
-      modules: ['iam', 'o-auth'],
-    },
-    frontend: {
-      bindings: [
-        {
-          adapter: {
-            from: './domains/admin/apps/iam/account/adapters',
-            name: 'CurrentAccountIamAdapter',
-          },
-          token: { from: '@aurora/modules/authentication', name: 'CurrentAccountService' },
-        },
-      ],
-      navigation: { navMain: ['iam', 'o-auth'] },
-      routes: ['iam', 'o-auth'],
-      widgets: ['iam', 'o-auth'],
     },
   },
   'queue-manager': {
@@ -124,7 +104,8 @@ describe('composition determinism', () => {
   const reference = renderEverything(manifests);
 
   it('renders the declared composition, so the comparison is not over empty files', () => {
-    expect(reference['src/app.module.ts']).to.include('OAuthModule').and.to.include('ReportingModule');
+    expect(reference['src/@bridges/bridges.module.ts']).to.include('OAuthModule');
+    expect(reference['src/app.module.ts']).to.include('ReportingModule');
     expect(reference['src/app/domains/admin/routes.ts']).to.include("path: 'o-auth'").and.to.include("path: 'dashboard'");
     expect(reference['src/app/aurora-port.providers.ts']).to.include('CurrentAccountIamAdapter');
     expect(Object.keys(reference)).to.have.lengthOf(12);
