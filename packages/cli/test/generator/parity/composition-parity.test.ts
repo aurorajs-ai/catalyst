@@ -29,59 +29,74 @@ const EXACT_PIN_EXCEPTIONS: ParityException[] = [
   reason: EXACT_PIN_REASON,
 }));
 
+const STALE_DRIZZLE_PIN: ParityException = {
+  category: 'dependencies',
+  entry: 'drizzle-orm@1.0.0-rc.4',
+  file: 'backend/package.json',
+  presentIn: 'imperative',
+  reason:
+    'installer pins a stale version; the scaffold ships rc.5 (single source); removed with the installer in 5.10',
+};
+
+/**
+ * The installers append every bounded context to `navMain`; the manifest declares the package in
+ * `projects` (D16), so the same entry sits in a different section on each side.
+ */
+const projectsSection = (spread: string): ParityException[] => [
+  {
+    category: 'navigation.navMain',
+    entry: spread,
+    file: 'frontend/src/app/domains/admin/navigation-data.ts',
+    presentIn: 'imperative',
+    reason: 'D16 parity exception: the installer appends to navMain, the manifest places it in projects',
+  },
+  {
+    category: 'navigation.projects',
+    entry: spread,
+    file: 'frontend/src/app/domains/admin/navigation-data.ts',
+    presentIn: 'generated',
+    reason: 'D16 parity exception: the installer appends to navMain, the manifest places it in projects',
+  },
+];
+
+/** A parity call over a package set; every call names its own extra exceptions. */
+async function expectParity(packages: string[], extra: ParityException[] = []): Promise<void> {
+  const report = await runParity({
+    exceptions: [...DEVELOPER_COMPOSITION_SPREADS, ...extra],
+    packages,
+  });
+
+  expect(report.isParity, formatReport(report)).to.equal(true);
+}
+
 describe('composition parity — imperative installers vs generators', function () {
   this.timeout(120_000);
 
   it('the empty set matches the bare scaffold, but for the developer-owned spreads', async () => {
-    const report = await runParity({ exceptions: DEVELOPER_COMPOSITION_SPREADS, packages: [] });
-
-    expect(report.isParity, formatReport(report)).to.equal(true);
+    await expectParity([]);
   });
 
   it('tools: the manifest composition reproduces what the installers wire', async () => {
-    const report = await runParity({ exceptions: DEVELOPER_COMPOSITION_SPREADS, packages: ['tools'] });
-
-    expect(report.isParity, formatReport(report)).to.equal(true);
+    await expectParity(['tools']);
   });
 
   // The harness has no extractor for the authentication files `identity` rewrites
   // (`auth.decorator.ts`, `authentication.module.ts`): tasks 5.1-5.2 add them, with their exceptions.
   it('{tools, identity}: reproduces what the installers wire, authentication files aside', async () => {
-    const report = await runParity({
-      exceptions: [
-        ...DEVELOPER_COMPOSITION_SPREADS,
-        {
-          category: 'dependencies',
-          entry: 'drizzle-orm@1.0.0-rc.4',
-          file: 'backend/package.json',
-          presentIn: 'imperative',
-          reason:
-            'installer pins a stale version; the scaffold ships rc.5 (single source); removed with the installer in 5.10',
-        },
-      ],
-      packages: ['identity', 'tools'],
-    });
-
-    expect(report.isParity, formatReport(report)).to.equal(true);
+    await expectParity(['identity', 'tools'], [STALE_DRIZZLE_PIN]);
   });
 
-  it('{tools, identity, queue-manager}: reproduces what the installers wire, authentication files aside', async () => {
-    const report = await runParity({
-      exceptions: [
-        ...DEVELOPER_COMPOSITION_SPREADS,
-        {
-          category: 'dependencies',
-          entry: 'drizzle-orm@1.0.0-rc.4',
-          file: 'backend/package.json',
-          presentIn: 'imperative',
-          reason:
-            'installer pins a stale version; the scaffold ships rc.5 (single source); removed with the installer in 5.10',
-        },
-        ...EXACT_PIN_EXCEPTIONS,
-      ],
-      packages: ['identity', 'queue-manager', 'tools'],
-    });
+  it('{tools, identity, queue-manager}: reproduces what the installers wire', async () => {
+    await expectParity(
+      ['identity', 'queue-manager', 'tools'],
+      [STALE_DRIZZLE_PIN, ...EXACT_PIN_EXCEPTIONS],
+    );
+  });
 
-    expect(report.isParity, formatReport(report)).to.equal(true);
+  it('{tools, identity, dashboard}: reproduces what the installers wire', async () => {
+    await expectParity(
+      ['dashboard', 'identity', 'tools'],
+      [STALE_DRIZZLE_PIN, ...projectsSection('...dashboardNavigation')],
+    );
   });
 });
