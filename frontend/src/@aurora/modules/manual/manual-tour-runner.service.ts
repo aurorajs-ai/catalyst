@@ -147,6 +147,8 @@ export class TourRunnerService {
       prevBtnText: this.transloco.translate('manual.tour.Previous'),
       nextBtnText: this.transloco.translate('manual.tour.Next'),
       doneBtnText: this.transloco.translate('manual.tour.Done'),
+      // driver.js fills {{current}}/{{total}} itself; kept out of the translation so Transloco never interpolates them.
+      progressText: `{{current}} ${this.transloco.translate('manual.tour.Of')} {{total}}`,
       popoverClass: 'au-tour-popover',
       // driver.js calls this on finish AND on close.
       onDestroyed: () => {

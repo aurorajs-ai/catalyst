@@ -10,7 +10,7 @@ import { TOUR_DRIVER_FACTORY, TourRunnerService } from './manual-tour-runner.ser
 
 class LabelsLoader implements TranslocoLoader {
   getTranslation() {
-    return of({ tour: { Previous: 'Anterior', Next: 'Siguiente', Done: 'Hecho' } });
+    return of({ tour: { Previous: 'Anterior', Next: 'Siguiente', Done: 'Hecho', Of: 'de' } });
   }
 }
 
@@ -136,6 +136,7 @@ describe('TourRunnerService', () => {
     expect(configs[0].prevBtnText).toBe('Anterior');
     expect(configs[0].nextBtnText).toBe('Siguiente');
     expect(configs[0].doneBtnText).toBe('Hecho');
+    expect(configs[0].progressText).toBe('{{current}} de {{total}}');
   });
 
   it('skips a step whose target is absent and keeps the rest', () => {
