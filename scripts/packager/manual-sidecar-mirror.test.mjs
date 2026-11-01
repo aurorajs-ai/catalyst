@@ -1,7 +1,8 @@
 /**
  * Coverage of the committed manual sidecar mirror: `packages/cli/src/templates/backend/manual/` holds exactly
  * the bounded contexts a catalog package installs AND that have a `cliter/<bc>/manual/` directory,
- * each folder identical to that directory. Inspects the real mirror, like
+ * a `processes.yaml` or a `CONTEXT.md`, each folder identical to those sources (the manual tree plus
+ * the root files that exist). Inspects the real mirror, like
  * `business-rules-sidecar-mirror.test.mjs`: a source chapter that changes without a packager run
  * fails here before `cli-template-drift-check.yml` says the same in CI.
  *
@@ -35,6 +36,22 @@ const PACKAGED_BOUNDED_CONTEXTS = [
 ];
 
 const manualDirOf = (boundedContext) => path.join(REPO_ROOT, 'cliter', boundedContext, 'manual');
+const ROOT_FILES = ['processes.yaml', 'CONTEXT.md'];
+const rootFilesOf = (boundedContext) =>
+  ROOT_FILES.filter((file) => fs.existsSync(path.join(REPO_ROOT, 'cliter', boundedContext, file)));
+
+/** Every file the sidecar of a bounded context must hold, as sidecar-relative path -> source path. */
+function expectedSidecar(boundedContext) {
+  const files = new Map();
+  const manualDir = manualDirOf(boundedContext);
+  if (fs.existsSync(manualDir)) {
+    for (const file of listFiles(manualDir)) files.set(file, path.join(manualDir, file));
+  }
+  for (const file of rootFilesOf(boundedContext)) {
+    files.set(file, path.join(REPO_ROOT, 'cliter', boundedContext, file));
+  }
+  return files;
+}
 
 function listFiles(dir, base = dir) {
   return fs
@@ -47,23 +64,27 @@ function listFiles(dir, base = dir) {
     .sort();
 }
 
-const shipped = PACKAGED_BOUNDED_CONTEXTS.filter((boundedContext) => fs.existsSync(manualDirOf(boundedContext)));
+const shipped = PACKAGED_BOUNDED_CONTEXTS.filter((boundedContext) => expectedSidecar(boundedContext).size > 0);
 
 describe('the committed manual sidecar', () => {
-  it('has a folder for exactly the packaged bounded contexts that hold a manual', () => {
+  it('has a folder for exactly the packaged bounded contexts that hold a manual, a processes.yaml or a CONTEXT.md', () => {
     const present = fs.existsSync(SIDECAR_DIR) ? fs.readdirSync(SIDECAR_DIR).sort() : [];
     assert.deepEqual(present, shipped);
   });
 
+  it('ships the process catalog of tools, the one that has a processes.yaml', () => {
+    assert.ok(fs.existsSync(path.join(SIDECAR_DIR, 'tools', 'processes.yaml')));
+  });
+
   for (const boundedContext of shipped) {
     it(`${boundedContext} is byte-identical to its source`, () => {
-      const sourceDir = manualDirOf(boundedContext);
+      const expected = expectedSidecar(boundedContext);
       const sidecarDir = path.join(SIDECAR_DIR, boundedContext);
 
-      assert.deepEqual(listFiles(sidecarDir), listFiles(sourceDir));
-      for (const file of listFiles(sourceDir)) {
+      assert.deepEqual(listFiles(sidecarDir), [...expected.keys()].sort());
+      for (const [file, source] of expected) {
         assert.ok(
-          fs.readFileSync(path.join(sidecarDir, file)).equals(fs.readFileSync(path.join(sourceDir, file))),
+          fs.readFileSync(path.join(sidecarDir, file)).equals(fs.readFileSync(source)),
           `${boundedContext}/${file} differs from its source`,
         );
       }
