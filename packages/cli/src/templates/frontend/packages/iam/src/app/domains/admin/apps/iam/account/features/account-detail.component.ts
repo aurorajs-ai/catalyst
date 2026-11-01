@@ -73,13 +73,13 @@ import { AccountFormComponent } from './account-form.component';
           @if (!isManaged()) {
             <button
               type="submit"
-              data-tour="iam.account.save"
               [disabled]="
                 form.signalForm().invalid() ||
                 form.signalForm().pending() ||
                 !form.signalForm().dirty() ||
                 shell.loading()
               "
+              data-tour="iam.account.save"
               hlmBtn
               size="sm"
               form="account-form"
