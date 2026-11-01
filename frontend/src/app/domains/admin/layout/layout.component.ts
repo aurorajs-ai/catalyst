@@ -4,6 +4,7 @@ import { ManualHelpPanel } from '@aurora/modules/manual';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 
+import { ToolsAssistantChat } from '../apps/tools/assistant';
 import { AppSidebar } from './sidebar/app-sidebar';
 import { SiteHeader } from './site-header';
 
@@ -14,6 +15,7 @@ import { SiteHeader } from './site-header';
     HlmSidebarImports,
     HlmToasterImports,
     ManualHelpPanel,
+    ToolsAssistantChat,
     AppSidebar,
     SiteHeader,
   ],
@@ -30,6 +32,7 @@ import { SiteHeader } from './site-header';
       </main>
     </app-sidebar>
     <au-manual-help-panel />
+    <au-tools-assistant-chat />
     <hlm-toaster />
   `,
 })

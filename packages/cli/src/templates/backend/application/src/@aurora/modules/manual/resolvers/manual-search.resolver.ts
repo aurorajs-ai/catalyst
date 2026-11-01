@@ -19,7 +19,13 @@ export class ManualSearchResolver {
     @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Args('lang') lang: string,
     @Args('query') query: string,
+    @Args('isFailureLogged') isFailureLogged: boolean | null,
   ): Promise<ManualSearchResult[]> {
-    return this.handler.main({ lang, query, permissions: currentAccount.dPermissions.all });
+    return this.handler.main({
+      lang,
+      query,
+      permissions: currentAccount.dPermissions.all,
+      isFailureLogged: isFailureLogged ?? true,
+    });
   }
 }

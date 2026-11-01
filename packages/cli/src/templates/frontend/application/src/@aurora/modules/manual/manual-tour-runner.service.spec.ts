@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { provideTransloco, TranslocoService, type TranslocoLoader } from '@jsverse/transloco';
 import { type Config, type DriveStep } from 'driver.js';
@@ -32,8 +33,8 @@ function mount(...targets: string[]): void {
 }
 
 /** Fires the driver's `onDestroyed` hook, which it calls on finish AND on close. */
-function destroyed(config: Config): void {
-  config.onDestroyed?.(undefined, {} as DriveStep, {} as never);
+function destroyed(config: Config, reason: 'done' | 'close' = 'close'): void {
+  config.onDestroyed?.(undefined, {} as DriveStep, { reason } as never);
 }
 
 function setup(options: { seen?: string[]; accountId?: string | null } = {}) {
@@ -56,6 +57,7 @@ function setup(options: { seen?: string[]; accountId?: string | null } = {}) {
           addMetaItems,
         },
       },
+      provideRouter([{ path: 'other', children: [] }]),
       provideTransloco({
         config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
         loader: LabelsLoader,
@@ -234,5 +236,159 @@ describe('TourRunnerService', () => {
     expect(addMetaItems).toHaveBeenCalledWith('tours', TOUR.id);
     expect(runner.startIfUnseen({ ...TOUR, id: 'iam.role.list' })).toBe(true);
     expect(drive).toHaveBeenCalledTimes(2);
+  });
+
+  it('isTourRunning is true from the start of a tour until the driver is destroyed', () => {
+    mount('iam.account.header');
+    const { runner, configs } = setup();
+    expect(runner.isTourRunning()).toBe(false);
+
+    runner.replay(TOUR);
+    expect(runner.isTourRunning()).toBe(true);
+
+    destroyed(configs[0]);
+    expect(runner.isTourRunning()).toBe(false);
+  });
+
+  it('isTourRunning stays false when the tour has no visible target', () => {
+    const { runner } = setup();
+
+    runner.replay(TOUR);
+
+    expect(runner.isTourRunning()).toBe(false);
+  });
+
+  it('replay tells its caller whether the tour was completed or closed', () => {
+    mount('iam.account.header');
+    const { runner, configs } = setup();
+    const ended = vi.fn();
+
+    runner.replay(TOUR, ended);
+    destroyed(configs[0], 'done');
+    runner.replay(TOUR, ended);
+    destroyed(configs[1], 'close');
+
+    expect(ended.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('replayWhenRendered waits for a target and then replays without recording', async () => {
+    const { runner, drive, configs, addMetaItems } = setup({ seen: [TOUR.id] });
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    runner.replayWhenRendered(TOUR, ended);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(drive).not.toHaveBeenCalled();
+
+    mount('iam.account.header');
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+    destroyed(configs[0], 'done');
+
+    expect(ended).toHaveBeenCalledWith(true);
+    expect(addMetaItems).not.toHaveBeenCalled();
+  });
+
+  it('a first-visit wait does not replace a requested one: the tour starts once and reports', async () => {
+    const { runner, drive, configs } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    // The assistant's replay and the help panel's first-visit start overlap on the same screen.
+    runner.replayWhenRendered(TOUR, ended);
+    runner.startWhenRendered(TOUR);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(drive).not.toHaveBeenCalled();
+
+    mount('iam.account.header');
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+    destroyed(configs[0], 'done');
+
+    mount('iam.account.table');
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(drive).toHaveBeenCalledTimes(1);
+    expect(ended).toHaveBeenCalledWith(true);
+  });
+
+  it('a requested tour survives the register and first-visit start of its own screen', async () => {
+    const { runner, drive, configs } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    // The real order: the assistant asks after the navigation, then the help panel's effect runs.
+    runner.replayWhenRendered(TOUR, ended);
+    runner.register(TOUR);
+    runner.startWhenRendered(TOUR);
+    mount('iam.account.header');
+
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(drive).toHaveBeenCalledTimes(1);
+    destroyed(configs[0], 'done');
+
+    expect(ended).toHaveBeenCalledWith(true);
+  });
+
+  it('a requested tour the user already saw still starts after its screen registers', async () => {
+    const { runner, drive } = setup({ seen: [TOUR.id] });
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+
+    runner.replayWhenRendered(TOUR, vi.fn());
+    runner.register(TOUR);
+    runner.startWhenRendered(TOUR);
+    mount('iam.account.header');
+
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+  });
+
+  it('register() on another screen cancels a requested tour', async () => {
+    const { runner, drive } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    runner.replayWhenRendered(TOUR, ended);
+    await TestBed.inject(Router).navigateByUrl('/other');
+    runner.register(null);
+    mount('iam.account.header');
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(drive).not.toHaveBeenCalled();
+    expect(ended).not.toHaveBeenCalled();
+  });
+
+  it('a new requested tour cancels the previous request', async () => {
+    const { runner, drive, configs } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const first = vi.fn();
+    const second = vi.fn();
+
+    runner.replayWhenRendered(TOUR, first);
+    runner.replayWhenRendered(TOUR, second);
+    mount('iam.account.header');
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve));
+    destroyed(configs[0], 'done');
+
+    expect(drive).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledWith(true);
+  });
+
+  it('a requested tour closes a first-visit tour already on screen and replaces it', async () => {
+    mount('iam.account.header');
+    const { runner, drive, configs, destroys, addMetaItems } = setup();
+    await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+    const ended = vi.fn();
+
+    runner.startWhenRendered(TOUR);
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+
+    runner.replayWhenRendered({ ...TOUR, id: 'iam.account.detail' }, ended);
+    await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(2));
+    destroyed(configs[1], 'done');
+
+    expect(destroys[0]).toHaveBeenCalledTimes(1);
+    expect(addMetaItems).toHaveBeenCalledWith('tours', TOUR.id);
+    expect(ended).toHaveBeenCalledWith(true);
   });
 });

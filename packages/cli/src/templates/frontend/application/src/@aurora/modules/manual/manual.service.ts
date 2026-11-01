@@ -101,12 +101,15 @@ export class ManualService {
    * `chapterForRoute`. The GraphQL `__typename`s are dropped, so the runner gets a plain `Tour`.
    */
   tourForRoute(route: string): Tour | null {
-    const tour = this._index().find((chapter) => chapter.route === route)?.tour;
-    if (!tour) return null;
-    return {
-      id: tour.id,
-      steps: tour.steps.map(({ target, title, text }) => ({ target, title, text })),
-    };
+    return toTour(this._index().find((chapter) => chapter.route === route)?.tour);
+  }
+
+  /**
+   * Tour with that id from any chapter of the index (the assistant's guided action declares a tour
+   * by id, not by route); `null` when none has it or the index has not loaded. Reactive.
+   */
+  tourById(id: string): Tour | null {
+    return toTour(this._index().find((chapter) => chapter.tour?.id === id)?.tour);
   }
 
   /**
@@ -125,3 +128,14 @@ export class ManualService {
       );
   }
 }
+
+type IndexTour = NonNullable<ManualIndexChapter['tour']>;
+
+/** Drops the GraphQL `__typename`s, so the runner gets a plain `Tour`. */
+const toTour = (tour: IndexTour | null | undefined): Tour | null =>
+  tour
+    ? {
+        id: tour.id,
+        steps: tour.steps.map(({ target, title, text }) => ({ target, title, text })),
+      }
+    : null;

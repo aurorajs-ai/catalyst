@@ -151,6 +151,23 @@ describe('ManualSearchHandler', () => {
         expect(Number.isNaN(Date.parse(line.at as string))).toBe(false);
       });
 
+      it('does not log a failed search when isFailureLogged is false', async () => {
+        await handler.main({
+          lang: 'es',
+          query: 'xyzzy',
+          permissions: [],
+          isFailureLogged: false,
+        });
+
+        expect(log).not.toHaveBeenCalled();
+      });
+
+      it('logs a failed search when isFailureLogged is true', async () => {
+        await handler.main({ lang: 'es', query: 'xyzzy', permissions: [], isFailureLogged: true });
+
+        expect(log).toHaveBeenCalledTimes(1);
+      });
+
       it('logs when the only matches were forbidden: the user saw no result', async () => {
         engine.search.mockResolvedValue([{ id: 'accounts', excerpt: 'a' }]);
 

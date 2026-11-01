@@ -53,14 +53,26 @@ screen.
 
 ### Requirement: Navigate, open the form and start the tour
 
-The chat SHALL show each validated action as a button labelled with its declared label. Running it
-SHALL navigate to the declared route, open the creation form when the kind says so, and start the
-declared tour when one is declared, without reloading the application.
+The chat SHALL show each validated action under its declared label, with a control that goes to the
+screen and, only when the action declares a tour, a second control that goes to the screen with the
+guide. Either control SHALL navigate to the declared route and open the creation form when the kind
+says so, without reloading the application. Only the guide control SHALL start the declared tour.
 
-#### Scenario: The user runs an action with a tour
+#### Scenario: The user runs an action with the guide
 
-- **WHEN** the user presses an action that opens the account creation form and declares its tour
+- **WHEN** the user chooses the guide of an action that opens the account creation form and declares
+  its tour
 - **THEN** the application shows the account creation form and the tour of that screen starts
+
+#### Scenario: The user runs an action without the guide
+
+- **WHEN** the user chooses to go to the screen of an action that declares a tour
+- **THEN** the application shows the screen, and the declared tour does not start
+
+#### Scenario: An action without a tour offers no guide
+
+- **WHEN** the chat shows an action that declares no tour
+- **THEN** the action offers only the control that goes to the screen
 
 #### Scenario: The model does not invent the tour
 

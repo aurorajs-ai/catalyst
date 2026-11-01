@@ -448,11 +448,11 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     });
 
     it('logs the message of a ToolsAssistantModelError, which is written to be log-safe', async () => {
-      model.ask.mockRejectedValue(new ToolsAssistantModelError('The model has no providerKey.'));
+      model.ask.mockRejectedValue(new ToolsAssistantModelError('ANTHROPIC_API_KEY has no value.'));
 
       await rejection(ask());
 
-      expect(logged()).toContain('The model has no providerKey.');
+      expect(logged()).toContain('ANTHROPIC_API_KEY has no value.');
     });
 
     it('logs only the name of any other provider error, never its message', async () => {
