@@ -47,6 +47,7 @@
 - [ ] 5.8 Write failing tests for `catalyst upgrade` rendering the locked packages and refusing without a lockfile; implement until they pass; verify `upgrade.handler.test.ts` stays green
 - [ ] 5.9 Write failing tests for the post-merge steps (dependency install, `.env` keys written only when absent, GraphQL types, business-rules index, `db:generate` banner per changed package, nothing run after a conflict); implement until they pass
 - [ ] 5.10 Delete every catalog installer under `generator/packages/installers/` and `installers/front/`, the `members` field, the skip-existing package copy and the helpers left without callers; verify `pnpm cli:test` and `pnpm --dir packages/cli lint` pass
+- [ ] 5.13 (after 5.7) Make `hub` an installable package: write `cliter/packages/hub.yaml` with its copy paths (from `scripts/packager/{backend,frontend}/hub.mjs`), its `requires` measured from its imports, and its composition; publish it through the manifest pipeline and delete both `hub.mjs` scripts (published files unchanged except the added `package.yaml`); add `hub` to the `PACKAGES` catalog; verify `catalyst add hub` on a fresh scaffold merges, and the backend and frontend build
 - [ ] 5.11 Update the `catalyst upgrade` and `catalyst add` command help texts to describe the package lockfile and the vendor branch; verify with `./bin/dev.js add --help` and `./bin/dev.js upgrade --help` after `pnpm cli:build`
 
 ## 6. Adoption of installed projects (manual, documented)
