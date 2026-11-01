@@ -430,11 +430,37 @@ describe('backend composition fields', () => {
       .and.to.include('backend.relations.reportingReportFavorite.account');
   });
 
-  it('rejects malformed relation mappings: unknown field, many without through, both one and many', () => {
+  it('accepts a many relation without a through table', () => {
+    const [manifest] = parsePackageManifests([
+      source('reporting', {
+        backend: {
+          ...reportingBackend,
+          relations: {
+            reportingReport: {
+              histories: { from: 'id', many: 'reportingReportFavorite', to: 'reportId' },
+            },
+          },
+        },
+      }),
+    ]);
+
+    expect(manifest.backend.relations.reportingReport.histories).to.deep.equal({
+      from: 'id',
+      many: 'reportingReportFavorite',
+      to: 'reportId',
+    });
+  });
+
+  it('rejects a malformed through, an unknown field, and both one and many', () => {
     expect(relationError({ expression: 'x', from: 'a', one: 'iamAccount', to: 'id' })).to.include(
       'expression',
     );
-    expect(relationError({ from: 'a', many: 'iamAccount', to: 'id' })).to.include('through');
+    expect(
+      relationError({ from: 'a', many: 'iamAccount', through: 'pivot', to: 'id' }),
+    ).to.include('through');
+    expect(
+      relationError({ from: 'a', many: 'iamAccount', through: { table: 't' }, to: 'id' }),
+    ).to.include('through');
     expect(relationError({ from: 'a', many: 'iamAccount', one: 'iamAccount', to: 'id' })).to.include(
       'backend.relations.reportingReportFavorite.account',
     );

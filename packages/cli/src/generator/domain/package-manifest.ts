@@ -43,7 +43,8 @@ export interface PackageManifestRelationThrough {
 export interface PackageManifestManyRelation {
   from: string;
   many: string;
-  through: PackageManifestRelationThrough;
+  /** Absent for a to-many relation that joins on a column of the target, with no pivot table. */
+  through?: PackageManifestRelationThrough;
   to: string;
 }
 
@@ -357,7 +358,7 @@ function readRelation(
 
   let through: PackageManifestRelationThrough | undefined;
 
-  if (isMany) {
+  if (isMany && value.through !== undefined) {
     const raw = value.through;
 
     if (
@@ -371,9 +372,7 @@ function readRelation(
     ) {
       through = { from: raw.from, table: raw.table, to: raw.to };
     } else {
-      problems.push(
-        `${at(field)}: "through" is required for "many", a mapping {table, from, to}`,
-      );
+      problems.push(`${at(field)}: "through" must be a mapping {table, from, to}`);
       valid = false;
     }
   }
@@ -384,7 +383,7 @@ function readRelation(
 
   return isOne
     ? { ...base, one: value.one as string }
-    : { ...base, many: value.many as string, through: through! };
+    : { ...base, many: value.many as string, ...(through ? { through } : {}) };
 }
 
 function readRelations(

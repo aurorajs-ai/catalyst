@@ -39,7 +39,7 @@ The `backend` half of a manifest SHALL declare its contribution to backend compo
 
 - `modules`: the bounded contexts whose module `<Pascal(bc)>Module` from `@api/<bc>/<bc>.module.js` the application module imports;
 - `aggregates`: per bounded context, its module names, each either a plain name or `{name, customFields: true}`; the aggregate name is `Pascal(bc) + Pascal(module)`, the naming convention `catalyst generate` uses;
-- `relations`: per owning schema key, per relation label, either `{one, from, to}` or `{many, from, to, through: {table, from, to}}`; no code expression;
+- `relations`: per owning schema key, per relation label, either `{one, from, to}`, `{many, from, to}` (a to-many joined on a column of the target) or `{many, from, to, through: {table, from, to}}` (through a pivot table); no code expression;
 - `bridges`: `imports`, the bounded contexts whose modules the bridges module imports, and `providers`, each `{name, token: {name, from}, adapter?: {name, from}}`;
 - `queues`: the file stems under `src/@config/bullmq/` the queue barrel exports.
 
@@ -75,6 +75,11 @@ Validation SHALL fail, naming the manifest and the field, when:
 
 - **WHEN** a manifest declares `queues: [sap-queue.constants]` and its backend paths do not include `src/@config/bullmq/sap-queue.constants.ts`
 - **THEN** manifest validation fails, naming the manifest, `queues` and the missing file
+
+#### Scenario: A many relation without a through table is accepted
+
+- **WHEN** a manifest declares the relation `{many: automationStateMachineHistory, from: id, to: itemId}` with no `through`
+- **THEN** manifest validation passes for that entry
 
 #### Scenario: A relation written as code is rejected
 

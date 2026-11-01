@@ -452,4 +452,32 @@ export * from './reporting-queue.module.js';
       to: r.iamRole.id.through(r.automationStateMachineTransitionRole.roleId),
     }),`);
   });
+
+  it('renders a many relation without a through table as plain from and to columns', () => {
+    const [manifest] = parsePackageManifests([
+      source('automation', {
+        backend: {
+          aggregates: { automation: ['state-machine-history'] },
+          paths: ['src/@api/automation', 'src/@app/automation'],
+          relations: {
+            automationStateMachineHistory: {
+              histories: {
+                from: 'id',
+                many: 'automationStateMachineHistory',
+                to: 'itemId',
+              },
+            },
+          },
+        },
+      }),
+    ]);
+    const schema = generateBackendComposition([manifest])[
+      'src/@config/drizzle/aurora-drizzle-schema.ts'
+    ];
+
+    expect(schema).to.include(`    histories: r.many.automationStateMachineHistory({
+      from: r.automationStateMachineHistory.id,
+      to: r.automationStateMachineHistory.itemId,
+    }),`);
+  });
 });
