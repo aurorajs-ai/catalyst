@@ -154,4 +154,9 @@ describe('composition parity — imperative installers vs generators', function 
       ],
     );
   });
+
+  // The authentication files (`auth.decorator.ts`) have no extractor in the harness: tasks 5.1-5.2.
+  it('{authorization-code}: reproduces what the installers wire, authentication files aside', async () => {
+    await expectParity(['authorization-code']);
+  });
 });

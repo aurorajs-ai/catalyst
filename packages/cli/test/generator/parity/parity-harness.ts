@@ -420,11 +420,11 @@ export async function runParity(options: ParityOptions): Promise<ParityReport> {
         file,
       }));
 
-    const scaffoldDependencies = (
-      JSON.parse(fs.readFileSync(scaffoldFile('backend/package.json'), 'utf8')) as {
-        dependencies?: Record<string, string>;
-      }
-    ).dependencies;
+    const scaffoldManifest = JSON.parse(fs.readFileSync(scaffoldFile('backend/package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const scaffoldDependencies = scaffoldManifest.dependencies;
 
     // Frontend installers have no `install`: their dependencies, if any, are not installed by them.
     const imperativeDependencies = (file: string): ParityEntry[] => {
@@ -436,7 +436,7 @@ export async function runParity(options: ParityOptions): Promise<ParityReport> {
           entry,
           file,
         })),
-        ...dependencyEntries(installs.backend.dev, new Map(), scaffoldDependencies).map((entry) => ({
+        ...dependencyEntries(installs.backend.dev, new Map(), scaffoldManifest.devDependencies).map((entry) => ({
           category: 'devDependencies',
           entry,
           file,
