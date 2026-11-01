@@ -8,13 +8,13 @@ An account is what lets a person or a system sign in to the application. Adminis
 
 ## View the accounts
 
-Open **Accounts** in the **IAM** menu. To search, filter, sort, choose columns and export, see [Listados](/manual/general.02-listados).
+Open **Accounts** in the **IAM** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each account, its **Tenants**, **Tags** and **Scopes** (with the number of items; hover to see their names), **Email**, **Name**, **Surname**, **Code**, **Username**, whether it is **Active**, its **Type** and **Managed by**. When nothing matches, the message "No accounts found." appears.
 
 ## Create an account
 
-To open the form and save it, see [Formularios](/manual/general.03-formularios). These are the steps specific to this screen:
+To open the form and save it, see [Forms](/manual/general.03-formularios). These are the steps specific to this screen:
 
 1. Click **New Account**.
 2. Choose the **Type**: **User** for a person, **Service** for an integration or an automated system. The type cannot be changed later: if you get it wrong, delete the account and create another one.
@@ -38,6 +38,8 @@ These fields appear only when they make sense:
 | **User** (name, surname, language, password) | Only for accounts of type **User**. |
 
 ## Give a person access to the application
+
+<!-- process: grant-access -->
 
 For a person to sign in and see what applies to them, you prepare a role, create an account and decide which tenants it belongs to.
 
@@ -104,4 +106,4 @@ When the **Managed by** column shows a value, another module of the application 
 
 ## Delete an account
 
-See [Eliminar una fila](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Delete an account only when it is no longer needed; to stop a person from signing in without deleting their account, [deactivate it](/manual/iam.account#iam.account.deactivate-an-account).
+See [Delete a row](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Delete an account only when it is no longer needed; to stop a person from signing in without deleting their account, [deactivate it](/manual/iam.account#iam.account.deactivate-an-account).
