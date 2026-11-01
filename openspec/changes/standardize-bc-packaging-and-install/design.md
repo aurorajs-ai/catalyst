@@ -96,7 +96,10 @@ See `proposal.md` (Why) for the problem. Measured state that shapes the approach
 | `runGraphqlTypes`, `formatWorkspaceFiles` | post-merge GraphQL types; generated files are emitted already formatted |
 | `installPackageBusinessRules`, `installPackageManual` | sidecars copied in the render; business-rules index regenerated post-merge |
 | production-planning raw SQL migration | D5 channel 3, inside its copy paths |
-| `addToSharedModule` (authorization-code), business-partner-portal invoice-number SQL | case by case during that package's migration (D7) |
+| `addToSharedModule` (authorization-code) | decided in 3.7 (below): `HttpModule` is imported by the package's own module |
+| business-partner-portal invoice-number SQL | case by case during that package's migration (D7) |
+
+**D7 case: `authorization-code` and `HttpModule` (task 3.7).** The installer added `HttpModule` from `@nestjs/axios` to the imports and exports of `SharedModule`. The package instead imports `HttpModule` in its own `AuthorizationCodeModule`, and `@aurora/shared.module.ts` is untouched. Reasons: the only `HttpService` consumer of the package is its own `auth.controller.ts`; `sap-integration.module.ts` already imports `HttpModule` in its own module (precedent); no new manifest field is needed; and D10 forbids a package from editing a file outside its own paths. `@nestjs/axios` is already in the scaffold, so the package declares no dependency. The `UseGuards` rewrite of `auth.decorator.ts` is not part of this decision: it belongs to the authentication composition point, tasks 5.1-5.2.
 
 ### Backend composition fields (D13)
 
