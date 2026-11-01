@@ -56,7 +56,7 @@ import { ManualService } from './manual.service';
         >
           @for (item of index(); track item.id) {
             <a
-              class="justify-start"
+              class="h-auto min-h-9 justify-start py-2 text-start whitespace-normal"
               [attr.aria-current]="item.id === selectedId() ? 'page' : null"
               [class.bg-accent]="item.id === selectedId()"
               [routerLink]="['/manual', item.id]"
