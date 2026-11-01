@@ -3,10 +3,10 @@ id: T-350
 title: >-
   Catálogo de procesos por bounded context (processes.yaml) mantenido en todas
   las vías
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-01T19:13:00Z'
-updated_date: '2026-11-01T20:21:00Z'
+updated_date: '2026-11-01T20:25:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -73,3 +73,30 @@ Allowed new artifacts: cliter/<bc>/processes.yaml, skill processes-guard, comand
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #607
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-01T20:25:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
