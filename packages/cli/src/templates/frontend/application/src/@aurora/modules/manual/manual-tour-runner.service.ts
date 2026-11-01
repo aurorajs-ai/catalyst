@@ -11,7 +11,7 @@ import { CurrentAccountService } from '@aurora/modules/authentication';
 import { TranslocoService } from '@jsverse/transloco';
 import { driver, type Config, type Driver } from 'driver.js';
 import { take, type Subscription } from 'rxjs';
-import type { Tour } from './manual-tour';
+import type { Tour, TourScreen } from './manual-tour';
 
 /** Builds the driver.js instance; a token so specs can inspect the config it receives. */
 export const TOUR_DRIVER_FACTORY = new InjectionToken<
@@ -19,16 +19,20 @@ export const TOUR_DRIVER_FACTORY = new InjectionToken<
 >('TOUR_DRIVER_FACTORY', { factory: () => driver });
 
 /**
- * Runs an already-loaded `Tour` with driver.js. Source-agnostic: whoever loads a screen's tour
- * hands it over (`startIfUnseen` on the first visit, `register` so the help action can replay it).
- * What the user has seen lives in the account (`CurrentAccountService.metaList('tours')`), so it follows
- * the user across devices.
+ * Runs already-loaded `Tour`s with driver.js. Source-agnostic: whoever loads a screen's tours
+ * hands them over (`startWhenRendered` on the first visit, `register` so the help action can
+ * replay each one). What the user has seen lives in the account
+ * (`CurrentAccountService.metaList('tours')`), so it follows the user across devices.
+ *
+ * A general tour (`screen` set) targets roles, not full `data-tour` values, and applies to the
+ * screen on display only when the anchor role of its kind is there: `table` on a list, `save` on a
+ * form. Those roles are exclusive to their kind in the generated templates.
  */
 @Service()
 export class TourRunnerService {
   private readonly account = inject(CurrentAccountService);
   private readonly createDriver = inject(TOUR_DRIVER_FACTORY);
-  private readonly _currentTour = signal<Tour | null>(null);
+  private readonly _currentTours = signal<Tour[]>([]);
   private readonly seenTours = this.account.metaList(TOURS_META_KEY);
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
@@ -37,27 +41,28 @@ export class TourRunnerService {
   private running = false;
   private activeDriver: Pick<Driver, 'destroy'> | null = null;
 
-  /** Tour of the screen on display, `null` when it has none. Offered by the help action. */
-  readonly currentTour: Signal<Tour | null> = this._currentTour.asReadonly();
+  /** Tours that apply to the screen on display, general ones first. Offered by the help action. */
+  readonly currentTours: Signal<Tour[]> = this._currentTours.asReadonly();
 
-  /** A screen's loader declares its tour on enter and clears it (`null`) on leave. */
-  register(tour: Tour | null): void {
+  /** A screen's loader declares its candidate tours on enter and clears them (`[]`) on leave. */
+  register(tours: Tour[]): void {
     this.stopWaiting();
     // Leaving the screen ends its tour: otherwise the overlay stays over the new screen and
     // `running` blocks that screen's own tour. Counts as closed (recorded once, like a close).
     this.activeDriver?.destroy();
-    this._currentTour.set(tour);
+    this._currentTours.set(applicableTours(tours));
   }
 
   /**
-   * First-visit trigger for the tour of the screen on display: starts it (`startIfUnseen`) once
-   * the screen has its targets in the DOM. A screen's content can arrive after the render that
-   * followed the navigation (e.g. behind `*transloco`, which waits for the scope file), so when no
-   * target is there yet this observes the DOM until one appears. `register` cancels the wait.
+   * First-visit trigger for the tours of the screen on display: once the screen has its targets
+   * in the DOM, lists the tours that apply (`currentTours`) and starts the unseen ones
+   * (`startIfUnseen`). A screen's content can arrive after the render that followed the navigation
+   * (e.g. behind `*transloco`, which waits for the scope file), so when no target is there yet
+   * this observes the DOM until one appears. `register` cancels the wait.
    */
-  startWhenRendered(tour: Tour): void {
+  startWhenRendered(tours: Tour[]): void {
     this.stopWaiting();
-    if (!this.isUnseen(tour)) return;
+    if (tours.length === 0) return;
     // The popover buttons are translated, so the `manual` scope must be loaded before the driver is.
     this.pendingScope = this.transloco
       .selectTranslation('manual')
@@ -65,14 +70,14 @@ export class TourRunnerService {
       .subscribe(() =>
         afterNextRender(
           () => {
-            if (hasAnyTarget(tour)) {
-              this.startIfUnseen(tour);
+            if (this.screenRendered(tours)) {
+              this.begin(tours);
               return;
             }
             this.pendingScreen = new MutationObserver(() => {
-              if (!hasAnyTarget(tour)) return;
+              if (!this.screenRendered(tours)) return;
               this.stopWaiting();
-              this.startIfUnseen(tour);
+              this.begin(tours);
             });
             this.pendingScreen.observe(document.body, { childList: true, subtree: true });
           },
@@ -81,20 +86,28 @@ export class TourRunnerService {
       );
   }
 
-  /** Starts the tour on the user's first visit; `false` when it did not start. */
-  startIfUnseen(tour: Tour): boolean {
-    return this.isUnseen(tour) && this.run(tour, true);
+  /**
+   * Starts, as one driver run, the unseen tours among those that apply to the screen: general
+   * steps first, then the own ones. Closing the run records every tour of it as seen. `false`
+   * when nothing started.
+   */
+  startIfUnseen(tours: Tour[]): boolean {
+    const unseen = applicableTours(tours).filter((tour) => this.isUnseen(tour));
+    return this.run(unseen, true);
   }
 
-  /** Starts the tour from its first step whatever the user has seen; records nothing. */
+  /** Starts one tour from its first step whatever the user has seen; records nothing. */
   replay(tour: Tour): boolean {
-    return this.run(tour, false);
+    return this.run([tour], false);
   }
 
-  /** Replays the tour of the current screen; `false` when it has none. */
-  replayCurrent(): boolean {
-    const tour = this._currentTour();
-    return tour ? this.replay(tour) : false;
+  private begin(tours: Tour[]): void {
+    this._currentTours.set(applicableTours(tours));
+    this.startIfUnseen(tours);
+  }
+
+  private screenRendered(tours: Tour[]): boolean {
+    return applicableTours(tours).some(hasAnyTarget);
   }
 
   private isUnseen(tour: Tour): boolean {
@@ -113,13 +126,16 @@ export class TourRunnerService {
     return this.seenTours().filter((id): id is string => typeof id === 'string');
   }
 
-  private run(tour: Tour, record: boolean): boolean {
+  private run(tours: Tour[], record: boolean): boolean {
     if (this.running) return false;
     // A step whose target is not on screen (e.g. hidden by a permission) is skipped.
-    const steps = tour.steps
-      .filter((step) => document.querySelector(selectorOf(step.target)) !== null)
-      .map((step) => ({
-        element: selectorOf(step.target),
+    const steps = tours
+      .flatMap((tour) =>
+        tour.steps.map((step) => ({ step, selector: selectorOf(tour, step.target) })),
+      )
+      .filter(({ selector }) => document.querySelector(selector) !== null)
+      .map(({ step, selector }) => ({
+        element: selector,
         popover: { title: step.title, description: step.text },
       }));
     if (steps.length === 0) return false;
@@ -131,6 +147,8 @@ export class TourRunnerService {
       prevBtnText: this.transloco.translate('manual.tour.Previous'),
       nextBtnText: this.transloco.translate('manual.tour.Next'),
       doneBtnText: this.transloco.translate('manual.tour.Done'),
+      // driver.js fills {{current}}/{{total}} itself; kept out of the translation so Transloco never interpolates them.
+      progressText: `{{current}} ${this.transloco.translate('manual.tour.Of')} {{total}}`,
       popoverClass: 'au-tour-popover',
       // driver.js calls this on finish AND on close.
       onDestroyed: () => {
@@ -138,7 +156,11 @@ export class TourRunnerService {
         this.activeDriver = null;
         if (!record || recorded) return;
         recorded = true;
-        this.account.addMetaItems(TOURS_META_KEY, tour.id);
+        // One write: two concurrent ones would each replace the list with the server's answer.
+        this.account.addMetaItems(
+          TOURS_META_KEY,
+          tours.map((tour) => tour.id),
+        );
       },
     });
     this.activeDriver = activeDriver;
@@ -150,7 +172,23 @@ export class TourRunnerService {
 /** Owner-writable `meta` list that holds the ids of the tours the user already saw. */
 const TOURS_META_KEY = 'tours';
 
-const hasAnyTarget = (tour: Tour): boolean =>
-  tour.steps.some((step) => document.querySelector(selectorOf(step.target)) !== null);
+/** Role that only the screens of a kind carry, so its presence tells the kind of the screen. */
+const ANCHOR_ROLE: Record<TourScreen, string> = { list: 'table', form: 'save' };
 
-const selectorOf = (target: string): string => `[data-tour="${target}"]`;
+const roleSelector = (role: string): string => `[data-tour$=".${role}"]`;
+
+const selectorOf = (tour: Tour, target: string): string =>
+  tour.screen === null ? `[data-tour="${target}"]` : roleSelector(target);
+
+/** The own tour always applies; a general one when the anchor role of its kind is on screen. */
+const applicableTours = (tours: Tour[]): Tour[] =>
+  tours
+    .filter(
+      (tour) =>
+        tour.screen === null ||
+        document.querySelector(roleSelector(ANCHOR_ROLE[tour.screen])) !== null,
+    )
+    .sort((a, b) => Number(a.screen === null) - Number(b.screen === null));
+
+const hasAnyTarget = (tour: Tour): boolean =>
+  tour.steps.some((step) => document.querySelector(selectorOf(tour, step.target)) !== null);

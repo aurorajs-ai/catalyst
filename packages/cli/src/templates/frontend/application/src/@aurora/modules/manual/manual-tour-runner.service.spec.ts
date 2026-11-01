@@ -10,16 +10,39 @@ import { TOUR_DRIVER_FACTORY, TourRunnerService } from './manual-tour-runner.ser
 
 class LabelsLoader implements TranslocoLoader {
   getTranslation() {
-    return of({ tour: { Previous: 'Anterior', Next: 'Siguiente', Done: 'Hecho' } });
+    return of({ tour: { Previous: 'Anterior', Next: 'Siguiente', Done: 'Hecho', Of: 'de' } });
   }
 }
 
 const TOUR: Tour = {
   id: 'iam.account.list',
+  title: 'Accounts',
+  screen: null,
   steps: [
     { target: 'iam.account.header', title: 'Header', text: 'The header' },
     { target: 'iam.account.filter', title: 'Filter', text: 'The filter' },
     { target: 'iam.account.table', title: 'Table', text: 'The table' },
+  ],
+};
+
+const GENERAL_LIST: Tour = {
+  id: 'general.list',
+  title: 'Lists',
+  screen: 'list',
+  steps: [
+    { target: 'header', title: 'List header', text: 'The list header' },
+    { target: 'filter', title: 'List filter', text: 'The list filter' },
+    { target: 'table', title: 'List table', text: 'The list table' },
+  ],
+};
+
+const GENERAL_FORM: Tour = {
+  id: 'general.form',
+  title: 'Forms',
+  screen: 'form',
+  steps: [
+    { target: 'header', title: 'Form header', text: 'The form header' },
+    { target: 'save', title: 'Form save', text: 'The save button' },
   ],
 };
 
@@ -113,6 +136,7 @@ describe('TourRunnerService', () => {
     expect(configs[0].prevBtnText).toBe('Anterior');
     expect(configs[0].nextBtnText).toBe('Siguiente');
     expect(configs[0].doneBtnText).toBe('Hecho');
+    expect(configs[0].progressText).toBe('{{current}} de {{total}}');
   });
 
   it('skips a step whose target is absent and keeps the rest', () => {
@@ -138,7 +162,7 @@ describe('TourRunnerService', () => {
     mount('iam.account.header');
     const { runner, drive } = setup({ seen: ['other.screen.list'] });
 
-    expect(runner.startIfUnseen(TOUR)).toBe(true);
+    expect(runner.startIfUnseen([TOUR])).toBe(true);
     expect(drive).toHaveBeenCalledTimes(1);
   });
 
@@ -146,7 +170,7 @@ describe('TourRunnerService', () => {
     mount('iam.account.header');
     const { runner, drive } = setup({ seen: [TOUR.id] });
 
-    expect(runner.startIfUnseen(TOUR)).toBe(false);
+    expect(runner.startIfUnseen([TOUR])).toBe(false);
     expect(drive).not.toHaveBeenCalled();
   });
 
@@ -154,31 +178,31 @@ describe('TourRunnerService', () => {
     mount('iam.account.header');
     const { runner, drive } = setup({ accountId: null });
 
-    expect(runner.startIfUnseen(TOUR)).toBe(false);
+    expect(runner.startIfUnseen([TOUR])).toBe(false);
     expect(drive).not.toHaveBeenCalled();
   });
 
   it('records the tour once when it is closed or finished, even if the driver reports it twice', () => {
     mount('iam.account.header');
     const { runner, configs, addMetaItems } = setup();
-    runner.startIfUnseen(TOUR);
+    runner.startIfUnseen([TOUR]);
     expect(addMetaItems).not.toHaveBeenCalled();
 
     destroyed(configs[0]);
     destroyed(configs[0]);
 
     expect(addMetaItems).toHaveBeenCalledTimes(1);
-    expect(addMetaItems).toHaveBeenCalledWith('tours', TOUR.id);
+    expect(addMetaItems).toHaveBeenCalledWith('tours', [TOUR.id]);
   });
 
   it('does not start the same tour again once the server answered with it in the list', () => {
     mount('iam.account.header');
     const { runner, configs, drive, answer } = setup();
-    runner.startIfUnseen(TOUR);
+    runner.startIfUnseen([TOUR]);
     destroyed(configs[0]);
     answer([TOUR.id]);
 
-    expect(runner.startIfUnseen(TOUR)).toBe(false);
+    expect(runner.startIfUnseen([TOUR])).toBe(false);
     expect(drive).toHaveBeenCalledTimes(1);
   });
 
@@ -186,16 +210,16 @@ describe('TourRunnerService', () => {
     mount('iam.account.header');
     const { runner } = setup({ seen: [42 as unknown as string] });
 
-    expect(runner.startIfUnseen(TOUR)).toBe(true);
+    expect(runner.startIfUnseen([TOUR])).toBe(true);
   });
 
   it('does not start a second tour while one is running', () => {
     mount('iam.account.header');
     const { runner, drive } = setup();
 
-    runner.startIfUnseen(TOUR);
+    runner.startIfUnseen([TOUR]);
 
-    expect(runner.startIfUnseen({ ...TOUR, id: 'iam.role.list' })).toBe(false);
+    expect(runner.startIfUnseen([{ ...TOUR, id: 'iam.role.list' }])).toBe(false);
     expect(drive).toHaveBeenCalledTimes(1);
   });
 
@@ -210,29 +234,189 @@ describe('TourRunnerService', () => {
     expect(addMetaItems).not.toHaveBeenCalled();
   });
 
-  it('replayCurrent replays the tour registered for the current screen', () => {
-    mount('iam.account.header');
-    const { runner, drive } = setup();
-
-    expect(runner.currentTour()).toBeNull();
-    expect(runner.replayCurrent()).toBe(false);
-
-    runner.register(TOUR);
-    expect(runner.currentTour()).toBe(TOUR);
-    expect(runner.replayCurrent()).toBe(true);
-    expect(drive).toHaveBeenCalledTimes(1);
-  });
-
   it('register() during a running tour destroys it and frees the runner for the next tour', () => {
     mount('iam.account.header');
     const { runner, destroys, drive, addMetaItems } = setup();
-    runner.startIfUnseen(TOUR);
+    runner.startIfUnseen([TOUR]);
 
-    runner.register(null);
+    runner.register([]);
 
     expect(destroys[0]).toHaveBeenCalledTimes(1);
-    expect(addMetaItems).toHaveBeenCalledWith('tours', TOUR.id);
-    expect(runner.startIfUnseen({ ...TOUR, id: 'iam.role.list' })).toBe(true);
+    expect(addMetaItems).toHaveBeenCalledWith('tours', [TOUR.id]);
+    expect(runner.startIfUnseen([{ ...TOUR, id: 'iam.role.list' }])).toBe(true);
     expect(drive).toHaveBeenCalledTimes(2);
+  });
+
+  describe('general tours', () => {
+    it('resolves a role target to the data-tour value that ends with that role', () => {
+      mount('iam.account.header', 'hr.payroll.filter', 'hr.payroll.table');
+      const { runner, lastSteps } = setup();
+
+      runner.replay(GENERAL_LIST);
+
+      expect(lastSteps().map((step) => step.element)).toEqual([
+        '[data-tour$=".header"]',
+        '[data-tour$=".filter"]',
+        '[data-tour$=".table"]',
+      ]);
+    });
+
+    it('does not match a role that is only the tail of a longer name', () => {
+      mount('hr.payroll.subtable');
+      const { runner, drive } = setup();
+
+      expect(runner.replay(GENERAL_LIST)).toBe(false);
+      expect(drive).not.toHaveBeenCalled();
+    });
+
+    it('lists as current only the general tours whose anchor role is on screen, plus the own tour', () => {
+      mount('iam.account.header', 'iam.account.table');
+      const { runner } = setup();
+
+      runner.register([GENERAL_LIST, GENERAL_FORM, TOUR]);
+
+      expect(runner.currentTours().map((tour) => tour.id)).toEqual([
+        'general.list',
+        'iam.account.list',
+      ]);
+    });
+
+    it('lists the form tour on a screen that has the save role and no table', () => {
+      mount('iam.account.header', 'iam.account.save');
+      const { runner } = setup();
+
+      runner.register([GENERAL_LIST, GENERAL_FORM]);
+
+      expect(runner.currentTours().map((tour) => tour.id)).toEqual(['general.form']);
+    });
+
+    it('lists nothing when no tour applies, and register([]) clears the list', () => {
+      mount('iam.account.header');
+      const { runner } = setup();
+
+      runner.register([GENERAL_LIST, GENERAL_FORM]);
+      expect(runner.currentTours()).toEqual([]);
+
+      mount('iam.account.table');
+      runner.register([GENERAL_LIST]);
+      expect(runner.currentTours()).toHaveLength(1);
+      runner.register([]);
+      expect(runner.currentTours()).toEqual([]);
+    });
+  });
+
+  describe('first visit', () => {
+    it('runs the unseen tours as ONE driver run, general steps first, then own steps', () => {
+      mount('iam.account.header', 'iam.account.filter', 'iam.account.table');
+      const { runner, configs, drive } = setup();
+
+      expect(runner.startIfUnseen([TOUR, GENERAL_LIST])).toBe(true);
+
+      expect(drive).toHaveBeenCalledTimes(1);
+      expect(configs).toHaveLength(1);
+      expect(configs[0].steps?.map((step) => step.popover?.title)).toEqual([
+        'List header',
+        'List filter',
+        'List table',
+        'Header',
+        'Filter',
+        'Table',
+      ]);
+    });
+
+    it('records every tour id of the run once, when the run is closed', () => {
+      mount('iam.account.header', 'iam.account.table');
+      const { runner, configs, addMetaItems } = setup();
+      runner.startIfUnseen([TOUR, GENERAL_LIST]);
+      expect(addMetaItems).not.toHaveBeenCalled();
+
+      destroyed(configs[0]);
+      destroyed(configs[0]);
+
+      expect(addMetaItems).toHaveBeenCalledTimes(1);
+      expect(addMetaItems).toHaveBeenCalledWith('tours', ['general.list', 'iam.account.list']);
+    });
+
+    it('drops the seen tours: a later screen runs only its own steps', () => {
+      mount('iam.account.header', 'iam.account.table');
+      const { runner, configs, addMetaItems } = setup({ seen: ['general.list'] });
+
+      expect(runner.startIfUnseen([GENERAL_LIST, TOUR])).toBe(true);
+      destroyed(configs[0]);
+
+      expect(configs[0].steps?.map((step) => step.popover?.title)).toEqual(['Header', 'Table']);
+      expect(addMetaItems).toHaveBeenCalledTimes(1);
+      expect(addMetaItems).toHaveBeenCalledWith('tours', ['iam.account.list']);
+    });
+
+    it('starts nothing when every tour was seen, and records nothing', () => {
+      mount('iam.account.header', 'iam.account.table');
+      const { runner, drive, addMetaItems } = setup({ seen: ['general.list', 'iam.account.list'] });
+
+      expect(runner.startIfUnseen([GENERAL_LIST, TOUR])).toBe(false);
+      expect(drive).not.toHaveBeenCalled();
+      expect(addMetaItems).not.toHaveBeenCalled();
+    });
+
+    it('leaves a general tour out of the run when its anchor role is not on screen', () => {
+      mount('iam.account.header');
+      const { runner, configs, addMetaItems } = setup();
+
+      expect(runner.startIfUnseen([GENERAL_LIST, TOUR])).toBe(true);
+      destroyed(configs[0]);
+
+      expect(configs[0].steps?.map((step) => step.popover?.title)).toEqual(['Header']);
+      expect(addMetaItems).toHaveBeenCalledTimes(1);
+      expect(addMetaItems).toHaveBeenCalledWith('tours', ['iam.account.list']);
+    });
+
+    it('replay runs one chosen tour with only its steps and records nothing', () => {
+      mount('iam.account.header', 'iam.account.table');
+      const { runner, configs, addMetaItems } = setup();
+      runner.register([GENERAL_LIST, TOUR]);
+
+      expect(runner.replay(GENERAL_LIST)).toBe(true);
+      destroyed(configs[0]);
+
+      expect(configs[0].steps?.map((step) => step.popover?.title)).toEqual([
+        'List header',
+        'List table',
+      ]);
+      expect(addMetaItems).not.toHaveBeenCalled();
+    });
+
+    it('startWhenRendered runs the unseen tours once the screen rendered, as one run', async () => {
+      mount('iam.account.header', 'iam.account.table');
+      const { runner, configs, drive } = setup();
+      await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+
+      runner.startWhenRendered([TOUR, GENERAL_LIST]);
+      TestBed.tick();
+
+      expect(drive).toHaveBeenCalledTimes(1);
+      expect(configs[0].steps).toHaveLength(4);
+      expect(runner.currentTours().map((tour) => tour.id)).toEqual([
+        'general.list',
+        'iam.account.list',
+      ]);
+    });
+
+    it('startWhenRendered refreshes the listed tours even when every tour was seen', async () => {
+      mount('iam.account.header');
+      const { runner, drive } = setup({ seen: ['general.list', 'iam.account.list'] });
+      await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+      runner.register([GENERAL_LIST, TOUR]);
+      expect(runner.currentTours().map((tour) => tour.id)).toEqual(['iam.account.list']);
+      mount('iam.account.table');
+
+      runner.startWhenRendered([GENERAL_LIST, TOUR]);
+      TestBed.tick();
+
+      expect(drive).not.toHaveBeenCalled();
+      expect(runner.currentTours().map((tour) => tour.id)).toEqual([
+        'general.list',
+        'iam.account.list',
+      ]);
+    });
   });
 });

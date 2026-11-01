@@ -37,7 +37,7 @@
 
 ## 7. Template mirror
 
-- [ ] 7.1 Run `node scripts/packager/publish.mjs` as the last content step and commit the mirror (`templates/monorepo/docs/manual/`, `templates/monorepo/scripts/manual/`, `templates/backend/manual/tools/`, the frontend and backend `@aurora/modules/manual/`, the skill and the command). Verify a second run leaves `git status --porcelain packages/cli/src/templates` empty and `pnpm test:packager` passes
+- [x] 7.1 Run `node scripts/packager/publish.mjs` as the last content step and commit the mirror (`templates/monorepo/docs/manual/`, `templates/monorepo/scripts/manual/`, `templates/backend/manual/tools/`, the frontend and backend `@aurora/modules/manual/`, the skill and the command). Verify a second run leaves `git status --porcelain packages/cli/src/templates` empty and `pnpm test:packager` passes
 
 ## 8. Verification
 

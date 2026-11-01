@@ -13,13 +13,21 @@ import {
   type Observable,
   type Subscription,
 } from 'rxjs';
-import type { Tour } from './manual-tour';
+import { TOUR_SCREEN, type Tour } from './manual-tour';
 import {
   manualChapterQuery,
   manualIndexQuery,
   type ManualChapter,
   type ManualIndexChapter,
+  type ManualTour,
 } from './manual.graphql';
+
+const toTour = (tour: ManualTour): Tour => ({
+  id: tour.id,
+  title: tour.title,
+  screen: Object.values(TOUR_SCREEN).find((screen) => screen === tour.screen) ?? null,
+  steps: tour.steps.map(({ target, title, text }) => ({ target, title, text })),
+});
 
 /**
  * Data access for the in-app manual. The backend filters both operations by the caller's
@@ -96,17 +104,18 @@ export class ManualService {
   }
 
   /**
-   * Guided tour of the screen at `route`: the tour of the chapter that documents it, `null` when
-   * there is no such chapter, it has no tour, or the index has not loaded. Reactive like
-   * `chapterForRoute`. The GraphQL `__typename`s are dropped, so the runner gets a plain `Tour`.
+   * Guided tours that may apply to the screen at `route`: every general tour (they run on any
+   * screen of their kind; the runner keeps the ones whose anchor is on screen), then the own tour
+   * of the chapter that documents the screen. Empty before the index has loaded. Reactive like
+   * `chapterForRoute`. The GraphQL `__typename`s are dropped, so the runner gets plain `Tour`s.
    */
-  tourForRoute(route: string): Tour | null {
-    const tour = this._index().find((chapter) => chapter.route === route)?.tour;
-    if (!tour) return null;
-    return {
-      id: tour.id,
-      steps: tour.steps.map(({ target, title, text }) => ({ target, title, text })),
-    };
+  toursForRoute(route: string): Tour[] {
+    const index = this._index();
+    const general = index
+      .filter((chapter) => chapter.route === null)
+      .map((chapter) => chapter.tour);
+    const own = index.find((chapter) => chapter.route === route)?.tour;
+    return [...general, own].filter((tour) => tour != null).map(toTour);
   }
 
   /**
