@@ -33,6 +33,54 @@ The manifest SHALL NOT accept free-form hooks, scripts or code. A manifest that 
 - **WHEN** a manifest declares `requires: [identty]` and no manifest named `identty` exists
 - **THEN** manifest validation fails, naming the manifest and the unknown package
 
+### Requirement: The backend half SHALL declare its composition with five fields
+
+The `backend` half of a manifest SHALL declare its contribution to backend composition only through these fields:
+
+- `modules`: the bounded contexts whose module `<Pascal(bc)>Module` from `@api/<bc>/<bc>.module.js` the application module imports;
+- `aggregates`: per bounded context, its module names, each either a plain name or `{name, customFields: true}`; the aggregate name is `Pascal(bc) + Pascal(module)`, the naming convention `catalyst generate` uses;
+- `relations`: per owning schema key, per relation label, either `{one, from, to}` or `{many, from, to, through: {table, from, to}}`; no code expression;
+- `bridges`: `imports`, the bounded contexts whose modules the bridges module imports, and `providers`, each `{name, token: {name, from}, adapter?: {name, from}}`;
+- `queues`: the file stems under `src/@config/bullmq/` the queue barrel exports.
+
+Validation SHALL fail, naming the manifest and the field, when:
+
+- a bounded context in `modules` or `aggregates` is not owned by the package;
+- a `relations` key is not the schema key of an aggregate the manifest declares;
+- a bounded context in `bridges.imports` is owned neither by the package nor by a package in its transitive `requires` closure;
+- the file `src/@bridges/providers/<name>.bridge.ts` of a provider, or `src/@config/bullmq/<stem>.ts` of a queue, is not among the backend copy paths;
+- an `adapter.from` does not end in `/adapters/index.js`, or a `token.from` does (HR-BARRELS-002).
+
+#### Scenario: A module of a bounded context the package does not own is rejected
+
+- **WHEN** the `reporting` manifest declares `modules: [iam]`
+- **THEN** manifest validation fails, naming the `reporting` manifest, `modules` and `iam`
+
+#### Scenario: A bridge import outside the requires closure is rejected
+
+- **WHEN** the `production-planning` manifest, whose `requires` closure is `identity` and `tools`, declares `bridges.imports: [common]`
+- **THEN** manifest validation fails, naming the manifest, `bridges.imports` and `common`
+
+#### Scenario: A bridge import inside the requires closure is accepted
+
+- **WHEN** the `business-partner-portal` manifest, which requires `common`, declares `bridges.imports: [common]`
+- **THEN** manifest validation passes for that entry
+
+#### Scenario: A provider file not shipped by the package is rejected
+
+- **WHEN** a manifest declares the bridge provider `account-loader` and its backend paths do not include `src/@bridges/providers/account-loader.bridge.ts`
+- **THEN** manifest validation fails, naming the manifest, `bridges.providers` and the missing file
+
+#### Scenario: A queue file not shipped by the package is rejected
+
+- **WHEN** a manifest declares `queues: [sap-queue.constants]` and its backend paths do not include `src/@config/bullmq/sap-queue.constants.ts`
+- **THEN** manifest validation fails, naming the manifest, `queues` and the missing file
+
+#### Scenario: A relation written as code is rejected
+
+- **WHEN** a manifest declares a relation as the string `r.one.iamAccount({ from: r.reportingReportFavorite.accountId, to: r.iamAccount.id })`
+- **THEN** manifest validation fails, naming the manifest and the relation
+
 ### Requirement: The packager SHALL publish every package from its manifest through one generic pipeline
 
 `pnpm` packaging of a package SHALL copy exactly the backend and frontend paths its manifest declares into `packages/cli/src/templates/{backend,frontend}/packages/<package>`, together with the manifest itself, the business-rule sidecar and the manual sidecar of its bounded contexts. No per-package packager script SHALL remain once every package is migrated. The published tree SHALL stay under the CI drift gate that already covers `packages/cli/src/templates/` (HR-ARTIFACTS-001).

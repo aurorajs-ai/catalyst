@@ -11,9 +11,9 @@
 
 ## 2. Composition generators (tested library, not wired)
 
-- [ ] 2.1 Write failing byte-exact tests for the backend composition generators (module wiring, `aurora-drizzle-schema.ts` with `crossBcRelations` per HR-BRIDGES-003 E2, `aurora-field-schemas.ts`, `bridges.module.ts`, `@bridges/providers/index.ts`, queue barrel) for the empty set and a two-package set; verify they fail with scoped `pnpm cli:test`
-- [ ] 2.2 Implement the backend generators (header `@aurora-catalyst-generated`, barrel imports per HR-BARRELS-002, import of the developer-owned counterpart) until 2.1 passes
-- [ ] 2.3 Write failing byte-exact tests for the frontend composition generators (`routes.ts`, `navigation-data.ts` with icons, `aurora-widget.providers.ts`, provider bindings in `aurora.provider.ts` per HR-PORTS-001, deciding here its developer-owned counterpart for `swapCurrentAccountAdapter`) for the empty set and a two-package set; verify they fail
+- [ ] 2.1 Write failing byte-exact tests for the backend composition generators (module wiring, `aurora-drizzle-schema.ts` with `crossBcRelations` per HR-BRIDGES-003 E2, `aurora-field-schemas.ts`, `bridges.module.ts`, `@bridges/providers/index.ts`, queue barrel) from the D13 manifest fields, for the empty set and a two-package set; verify they fail with scoped `pnpm cli:test`
+- [ ] 2.2 Implement the backend generators (header `@aurora-catalyst-generated`, barrel imports per HR-BARRELS-002, imports of `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas` and `projectBridges` from `backend/src/project.composition.ts` per D14, no developer counterpart for the two barrels) and the D13 validator cross-checks until 2.1 passes
+- [ ] 2.3 Write failing byte-exact tests for the frontend composition generators (`routes.ts`, `navigation-data.ts` with icons, `aurora-widget.providers.ts`, provider bindings in `aurora.provider.ts` per HR-PORTS-001, deciding here the single frontend developer-owned composition file (D14), which also holds the project's `swapCurrentAccountAdapter`-style bindings) for the empty set and a two-package set; verify they fail
 - [ ] 2.4 Implement the frontend generators until 2.3 passes
 - [ ] 2.5 Write failing tests for `package.json` rendering (scaffold dependencies plus the union of manifest dependencies, deterministic order) and implement it until they pass
 - [ ] 2.6 Write a failing determinism test (same set rendered twice is byte-identical) and make it pass
@@ -39,7 +39,8 @@
 - [ ] 5.12 (runs first in this phase) Publish `identity` through the manifest pipeline as `packages/identity`, delete the `iam` and `o-auth` publisher scripts, and make `catalyst add identity` read that single tree; verify parity of the copied files
 - [ ] 5.1 Write failing tests for the authentication composition point: with `identity` the generated file selects JWT + permissions guards and no local defaults; without it, the disabled guards and the anonymous/null defaults; `authentication.module.ts` imports only `PassportModule` (HR-MODGRAPH-001); verify they fail
 - [ ] 5.2 Add the generated `@config/authentication/` composition file to the scaffold and make `auth.decorator.ts` and `authentication.module.ts` read from it, until 5.1 passes; verify a fresh scaffold with no package boots its `app.e2e` probe and a project with `identity` rejects an unauthenticated `@Auth` request with 401
-- [ ] 5.3 Add the developer-owned composition files to the scaffold, each with a header comment stating what belongs there; verify the scaffold renders and the generated files import them
+- [ ] 5.3 Add the single developer-owned composition file per stack to the scaffold (`backend/src/project.composition.ts` exporting empty `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas`, `projectBridges`, and the frontend file decided in 2.3), each with a header comment stating what belongs there; verify the scaffold renders and the generated files import them
+- [ ] 5.14 (runs after 5.3, before 5.4) Write failing tests, then make `catalyst generate` register project modules, aggregates/field schemas and Drizzle schema/relations in `project.composition.ts` instead of `app.module.ts`, `aurora-drizzle-schema.ts` and `aurora-field-schemas.ts` (`back.handler.ts:909-912`, `code-writer.ts:387,537,558`), and the frontend equivalents (navigation, routes) in the frontend counterpart; verify generating a module on a fresh scaffold leaves every `@aurora-catalyst-generated` composition file unchanged
 - [ ] 5.4 Replace the scaffold's hand-written composition files with the generators' empty-set output; verify `pnpm test:packager` drift checks and the scaffold build verification pass
 - [ ] 5.5 Write failing tests for `requires` resolution and plan printing in `catalyst add` (transitive, already-installed skipped, unknown package and cycle fail before any git write); verify they fail
 - [ ] 5.6 Write failing integration tests on temporary git repositories for `catalyst add` through the vendor branch: add merges, re-add is a no-op, developer edit survives, conflict stops with files listed, version mismatch refuses naming `catalyst upgrade`; verify they fail
@@ -54,12 +55,13 @@
 
 - [ ] 6.1 Write the adoption guide in the CLI `README.md`: empty-lockfile path (`acme-business-partner-portal`) and the `-s ours` path, with the warning that the base must be rendered with the CLI version that installed the packages, and the check of an empty diff on package trees before the `-s ours` merge
 - [ ] 6.2 Adopt `acme-business-partner-portal`: commit an empty `aurora.lock.yaml`, run `catalyst upgrade`, resolve conflicts; verify the backend and frontend build
-- [ ] 6.3 Adopt `globex-pp-aurora`: render base with CLI 2.1.0 + `identity`, `production-planning`, `reporting` on `aurora/scaffold`, `git merge -s ours`, commit the lockfile, run `catalyst upgrade`, move custom wiring into the developer-owned files; verify the backend boots and the frontend builds
+- [ ] 6.3 Adopt `globex-pp-aurora`: render base with CLI 2.1.0 + `identity`, `production-planning`, `reporting` on `aurora/scaffold`, `git merge -s ours`, commit the lockfile, run `catalyst upgrade`, move custom wiring into `project.composition.ts`; verify the backend boots and the frontend builds
+- [ ] 6.4 In `globex-pp-aurora`, move its custom-module registrations from the composition files to `project.composition.ts`; verify the backend boots and the frontend builds
 
 ## 7. Documentation and skills
 
 - [ ] 7.1 Add `README.md` beside the manifest schema in `packages/cli/` (what belongs in a manifest, what does not, no hooks) and a packager `scripts/packager/README.md` pointing to it; verify both are linked from the `catalyst-cli` skill
-- [ ] 7.2 Update `packages/cli/CLAUDE.md` with the present state (manifest, lockfile, vendor-branch install, generated vs developer-owned composition files); verify no past-tense migration prose
+- [ ] 7.2 Update `packages/cli/CLAUDE.md` with the present state (manifest, lockfile, vendor-branch install, generated composition files vs the developer-owned `project.composition.ts`); verify no past-tense migration prose
 - [ ] 7.3 Update `.claude/skills/catalyst-cli/SKILL.md` and run the `catalyst-update-skill-registry` skill; verify `REGISTRY.md` regenerated
 
 ## 8. Verification gates

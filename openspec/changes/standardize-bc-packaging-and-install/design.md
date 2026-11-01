@@ -43,6 +43,8 @@ See `proposal.md` (Why) for the problem. Measured state that shapes the approach
 | D10 | A package ships only its own BCs' subtrees and shared zones (`@config`, `assets`, migrations/procedures dirs); the packager rejects a path inside another BC's subtree, naming it. A BC is a directory of `backend/src/@app/`; a package owns the BCs named by its backend `@api/<bc>` and `@app/<bc>` paths, and a BC has at most one owner across `cliter/packages/` (two manifests declaring it fail the packager). No pruning, no exclude list, no conditional files. | Measured: the package pruning drops nothing today (Context). Cross-BC needs go through `@bridges/` with the adapter shipped by its consumer (HR-BRIDGES-003 E3), so a bad import fails compilation visibly and is fixed by moving the adapter (golden rules 2 and 3). No measured case needs a conditional file. | Exclude list + conditional files replacing the pruning: machinery for zero measured cases. Keep the pruning: a safety net over a visible compile error. |
 | D11 | Lockfile is part of every render and reaches `main` through the merge; the CLI reads it from the checked-out branch. | An aborted merge leaves `main`'s lockfile unchanged, so `main` never claims a package it does not have; re-running the command re-renders the same tree and offers the merge again (existing `scaffoldIsMerged` logic). | Write the lockfile on `main` directly: diverges from the tree when the merge is aborted. |
 | D12 | `--force` is removed from `catalyst add` (BREAKING). A developer restores a pristine package file with `git checkout aurora/scaffold -- <path>`. | The vendor branch holds the pristine rendering, so git restores it without overwriting the rest of the project. | Keep `--force` as a re-copy: bypasses the merge and discards developer edits. |
+| D13 | The backend half of a manifest declares its composition with five fields: `modules`, `aggregates`, `relations`, `bridges`, `queues` (see "Backend composition fields"). Symbol names follow the naming convention `catalyst generate` already uses; what is registered, and where, is always declared. | Each field replaces one measured installer operation, and parity is checked field by field. Deriving a name from a declared BC or module follows a fixed naming rule; deriving a registration from a copy path would guess intent (golden rule 1). | Raw TS `expression` strings for relations: code in a manifest. Deriving `modules` from `@api/<bc>` paths: wrongly adds `IamModule`/`OAuthModule`/`ToolsModule` to `AppModule`. Deriving `queues` from files under `@config/bullmq/`: shipping a file does not declare it public. Deriving aggregates from `*.aurora.yaml`: `queue-manager` has 3 YAMLs and registers 1 aggregate, `reporting` has 2 and registers 3. |
+| D14 | ONE developer-owned composition file per stack. Backend: `backend/src/project.composition.ts`, exporting `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas` and `projectBridges`; each generated composition file imports only what it needs from it. The frontend counterpart is decided in task 2.3. The generated barrels (`@bridges/providers/index.ts`, `@config/bullmq/index.ts`) have no developer counterpart: the developer imports their own provider and queue files directly. `catalyst generate` registers project modules in this file. | One place holds every developer registration, so the developer and `catalyst generate` never edit a generated composition file. | One `project-*` file per generated file (six or more files): more files to find and keep, for the same content. |
 
 ### Render pipeline
 
@@ -80,10 +82,10 @@ See `proposal.md` (Why) for the problem. Measured state that shapes the approach
 | `registerBcInDrizzleAggregation`, `registerModuleInFieldSchemaRegistry`, hand-copied `AGGREGATES` | manifest `aggregates` → generated `aurora-drizzle-schema.ts` / `aurora-field-schemas.ts` |
 | `upsertCrossBcRelationEntries`, `CROSS_BC_RELATIONS` | manifest `relations` → generated `crossBcRelations` in `aurora-drizzle-schema.ts` (HR-BRIDGES-003 E2) |
 | `wireBridgesModule`, `wireBridgeEntry`, `ensureBridgesProvidersExports` | manifest `bridges` → generated `bridges.module.ts` and `@bridges/providers/index.ts` |
-| `ensureBarrelExports` on `@config/bullmq/index.ts` | manifest `queues` → generated queue barrel |
+| `ensureBarrelExports` on `@config/bullmq/index.ts` | manifest `queues` → generated queue barrel (D13) |
 | `declareFrontBoundedContext`, `registerFrontNavigation`, `registerBcAggregatorInNavMain` | manifest front `routes`/`navigation`/`icons` → generated `routes.ts`, `navigation-data.ts` |
 | `registerWidgetProviders` | manifest `widgets` → generated `aurora-widget.providers.ts` |
-| `swapCurrentAccountAdapter`, `CustomFieldCatalogService` binding (`wireToolsFrontend`) | manifest `bindings` → generated provider composition (HR-PORTS-001); the frontend developer-owned counterpart of `aurora.provider.ts` is decided in the task that implements it |
+| `swapCurrentAccountAdapter`, `CustomFieldCatalogService` binding (`wireToolsFrontend`) | manifest `bindings` → generated provider composition (HR-PORTS-001); the frontend developer-owned composition file (D14) is decided in task 2.3 |
 | `restoreAuthGuards`, `removeLocalAuthenticationDefaults` | scaffold authentication composition point (below) |
 | `ctx.install([...])` | manifest npm dependencies the scaffold does not ship, pinned exact → rendered into `package.json`; `pnpm install` post-merge |
 | `setEnvValue` | manifest env keys → post-merge, written only when absent |
@@ -92,9 +94,85 @@ See `proposal.md` (Why) for the problem. Measured state that shapes the approach
 | production-planning raw SQL migration | D5 channel 3, inside its copy paths |
 | `addToSharedModule` (authorization-code), business-partner-portal invoice-number SQL | case by case during that package's migration (D7) |
 
+### Backend composition fields (D13)
+
+Fields of the `backend` half, next to `paths` and `dependencies`. Values below are measured from today's installers.
+
+| Field | Replaces | Generated output |
+| --- | --- | --- |
+| `modules: [<bc>]` | `declareBackPackageModule` | `<Pascal(bc)>Module` from `@api/<bc>/<bc>.module.js` in `AppModule.imports` |
+| `aggregates: { <bc>: [<module> \| {name: <module>, customFields: true}] }` | `registerBcInDrizzleAggregation`, `registerModuleInFieldSchemaRegistry`, hand-copied `AGGREGATES` | one `<bc>Schema`/`<bc>Relations` spread per BC key; one `<Aggregate>: <Aggregate>FieldSchema` entry per module from `@app/<bc>/<module>/domain/index.js`, plus the custom-field-value entry when `customFields: true` |
+| `relations: { <ownerKey>: { <label>: <relation> } }` | `upsertCrossBcRelationEntries`, `CROSS_BC_RELATIONS` | `crossBcRelations` entries and the per-`ownerKey` override in `auroraDrizzleRelations` (HR-BRIDGES-003 E2) |
+| `bridges: { imports: [<bc>], providers: [{name, token: {name, from}, adapter?: {name, from}}] }` | `wireBridgesModule`, `wireBridgeEntry`, `wireToolsBackend`, `ensureBridgesProvidersExports` | `BridgesModule.imports` (`<Pascal(bc)>Module`), `providers` (adapter when declared, then `camel(name)Bridge`), `exports` (token only); one `export * from './<name>.bridge.js'` line per provider in `@bridges/providers/index.ts` |
+| `queues: [<file stem>]` | `ensureBarrelExports` on `@config/bullmq/index.ts` | one `export * from './<stem>.js'` line per entry |
+
+A `<relation>` takes one of the two shapes measured across the 37 current entries: `{ one: <targetKey>, from: <column>, to: <column> }`, or `{ many: <targetKey>, from: <column>, to: <column>, through: { table: <pivotKey>, from: <column>, to: <column> } }`. The generator renders `r.one.<target>({ from: r.<owner>.<from>, to: r.<target>.<to> })` and its `.through(...)` form. The owner BC of an `ownerKey` is the BC whose declared aggregate has that schema key.
+
+Derivation conventions. Each is the naming rule `catalyst generate` already applies, never a guess about what to register:
+
+- Module class: `<Pascal(bc)>Module` from `@api/<bc>/<bc>.module.js`.
+- Aggregate name: `Pascal(bc) + Pascal(module)`. It matches all 94 aggregates the installers register today.
+- BC spreads in `aurora-drizzle-schema.ts`: one per key of `aggregates`.
+- Bridge constant: `camel(name) + 'Bridge'`, exported by `src/@bridges/providers/<name>.bridge.ts`.
+
+Validator cross-checks, each failing with the manifest and the field named:
+
+- every BC in `modules`, `aggregates` and the owner of every `relations` key is owned by the package (an `@api/<bc>` or `@app/<bc>` copy path, D10);
+- every `relations` key is the schema key of an aggregate the manifest declares;
+- every BC in `bridges.imports` is owned by the package or by a package in its transitive `requires` closure;
+- every `bridges.providers[].name` has its file `src/@bridges/providers/<name>.bridge.ts`, and every `queues` entry its file `src/@config/bullmq/<stem>.ts`, among the backend `paths`;
+- `adapter.from` ends in `/adapters/index.js` (wiring surface) and `token.from` does not (consumption surface, HR-BARRELS-002).
+
+Byte-identical output. Packages come first in `requires` order (a required package before the one that needs it), ties broken by name. Within a package, entries keep manifest order. Import declarations are one per path, sorted by path, with names sorted (organize-imports compatible). Duplicates across packages, such as `CommonModule` in `bridges.imports` of both `fiscal` and `business-partner-portal`, are emitted once. Developer entries from `project.composition.ts` are spread last. The output is already formatted with the scaffold's Prettier.
+
+Source fix. `production-planning` imports its token from `@bridges/production-planning/operator-account/ports/index.js` today. Its manifest declares the module barrel `@bridges/production-planning/operator-account/index.js` instead: it re-exports `./ports/index.js`, so the symbol is the same and HR-BARRELS-002 case 1 holds.
+
+```yaml
+# cliter/packages/queue-manager.yaml (backend half)
+backend:
+  modules: [queue-manager]
+  aggregates:
+    queue-manager: [queue-load-snapshot]
+  queues: [queue-manager-queue.constants]
+
+# cliter/packages/reporting.yaml (backend half)
+backend:
+  modules: [reporting]
+  aggregates:
+    reporting: [report, report-category, report-favorite]
+  relations:
+    reportingReport:
+      favorites: { many: iamAccount, from: id, to: id,
+                   through: { table: reportingReportFavorite, from: reportId, to: accountId } }
+    reportingReportFavorite:
+      account: { one: iamAccount, from: accountId, to: id }
+
+# bridges, from identity and production-planning
+  bridges:
+    imports: [iam, o-auth]
+    providers:
+      - name: account-loader
+        token: { name: ACCOUNT_LOADER, from: '@aurora/modules/index.js' }
+      - name: production-planning-operator-account-reader
+        token: { name: PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER, from: '@bridges/production-planning/operator-account/index.js' }
+        adapter: { name: IamOperatorAccountReaderAdapter, from: '@bridges/production-planning/operator-account/adapters/index.js' }
+```
+
 ### Generated and developer-owned composition files
 
-Each backend and frontend composition concern above gets one generated file and, where the developer registers entries, one developer-owned counterpart the generated file imports. Exact file names are fixed in phase 2 (mechanical). `package.json` is the exception: JSON cannot import, so the render writes the scaffold's `package.json` plus the manifests' dependencies, and developer additions on `main` merge through git as they do today.
+Each backend and frontend composition concern above gets one generated file. The developer's entries live in one developer-owned file per stack (D14), which the generated files import:
+
+| Generated whole (`@aurora-catalyst-generated`) | Imports from `backend/src/project.composition.ts` |
+| --- | --- |
+| `src/app.module.ts` | `projectModules`, spread last into `AppModule.imports` |
+| `src/@bridges/bridges.module.ts` | `projectBridges` (`imports`, `providers`, `exports`), each spread last into its array |
+| `src/@config/drizzle/aurora-drizzle-schema.ts` | `projectDrizzleSchema`, `projectDrizzleRelations`, spread last |
+| `src/@config/drizzle/aurora-field-schemas.ts` | `projectFieldSchemas`, spread last |
+| `src/@bridges/providers/index.ts`, `src/@config/bullmq/index.ts` | nothing: generated barrels with no developer counterpart |
+
+Cross-BC Drizzle relations of developer modules have no slot in `project.composition.ts`. HR-BRIDGES-003 E2 keeps every cross-BC relation in `aurora-drizzle-schema.ts`, and no installed project has a developer cross-BC relation today (`globex-pp-aurora`: package entries only; `acme-business-partner-portal`: none). Such entries stay as editable lines of the generated file (HR-CODEGEN-001), merged by git, until a real conflict justifies another design (golden rule 3).
+
+`package.json` is the exception: JSON cannot import, so the render writes the scaffold's `package.json` plus the manifests' dependencies, and developer additions on `main` merge through git as they do today.
 
 ### Authentication composition point (most delicate migration item)
 
@@ -129,15 +207,15 @@ Hand-written logic is test-first (`superpowers:test-driven-development`).
 - Impact: scaffold templates change for every listed file; existing projects see these files rewritten on their first render.
 - Documentation: `packages/cli/CLAUDE.md` (present state) and the `catalyst-cli` skill.
 
-**4. Developer-owned composition files and the authentication composition point.**
+**4. Developer-owned composition file (`project.composition.ts`, one per stack) and the authentication composition point.**
 - Reason: the developer needs a registration point a render never rewrites; authentication needs a declarative switch instead of a script.
-- Conflict check: `@config/lang/lang.providers.ts` is the existing precedent of a composition point; this generalizes the same idiom. Not a shadow module (HR-MODULES-001): it holds the developer's entries only and is imported by the generated file.
-- Impact: projects move their custom wiring into these files once (manual for `globex-pp-aurora`).
-- Documentation: header comment in each file stating what belongs there, plus the upgrade guide.
+- Conflict check: `@config/lang/lang.providers.ts` is the existing precedent of a composition point; this generalizes the same idiom. Not a shadow module (HR-MODULES-001): it exports plain arrays and objects of the developer's entries, and the generated files import them.
+- Impact: projects move their custom wiring into this file once (manual for `globex-pp-aurora`).
+- Documentation: header comment in the file stating what belongs there, plus the upgrade guide.
 
 ## Risks / Trade-offs
 
-- [The first render after adoption rewrites every composition file] → expected conflicts on files the project edited; the adoption guide lists them and the developer moves custom lines into the developer-owned files.
+- [The first render after adoption rewrites every composition file] → expected conflicts on files the project edited; the adoption guide lists them and the developer moves custom lines into `project.composition.ts`.
 - [`git merge -s ours` adoption with the wrong base version silently marks newer content as merged] → the adoption guide requires rendering the base with the exact CLI version that installed the packages (2.1.0 for `globex-pp-aurora`) and verifying an empty diff on package trees before the `-s ours` merge.
 - [A package's composition needs something no manifest field expresses] → D7: decided case by case during that package's migration; never a hook.
 - [Single version forces rebuilding every package on every release] → accepted; the packager already republishes everything on each run.
@@ -147,7 +225,7 @@ Hand-written logic is test-first (`superpowers:test-driven-development`).
 1. Phases ship in order (see `tasks.md`). Phases 1–3 change no command behavior: the generic packager reproduces today's published trees, manifests are written package by package with a parity test against the still-active installer, and the composition generators are a tested library not yet wired.
 2. The switch (phase 5) lands as one step because the scaffold's composition files, the authentication composition point and the installer helpers are coupled: the scaffold changes shape, `add`/`upgrade` move to the vendor branch, and every catalog installer is deleted together. The lockfile lands earlier (phase 4) because writing it in `catalyst new` changes nothing else.
 3. `acme-business-partner-portal`: commit an empty `aurora.lock.yaml` naming its current CLI version, then `catalyst upgrade`.
-4. `globex-pp-aurora` (manual, once): render scaffold + `identity`, `production-planning`, `reporting` with CLI 2.1.0 (the version that installed them) on `aurora/scaffold`, merge it with `git merge -s ours`, commit the lockfile, then `catalyst upgrade` to the new CLI and move custom wiring into the developer-owned files while resolving conflicts.
+4. `globex-pp-aurora` (manual, once): render scaffold + `identity`, `production-planning`, `reporting` with CLI 2.1.0 (the version that installed them) on `aurora/scaffold`, merge it with `git merge -s ours`, commit the lockfile, then `catalyst upgrade` to the new CLI and move custom wiring into `project.composition.ts` while resolving conflicts.
 5. Rollback: a project rolls back with `git merge --abort` or by reverting the merge commit; `aurora/scaffold` history is untouched by a revert on `main`.
 
 ## Open Questions
