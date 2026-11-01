@@ -84,6 +84,9 @@ Laws stated by the pilot `CONTEXT.md` files that no rule covered:
 - en `iam/account` — El email, el username y el código de una cuenta son únicos al crearla y al actualizarla
 - en `iam/account` — Al crear una cuenta, quien la crea debe tener todos los permisos de los roles que asigna, salvo con SUDO
 - en `iam/account` — Al actualizar una cuenta USER, una contraseña vacía conserva la actual
+- en `tools/custom-field` — Cada valor de campo personalizado se valida contra su definición al guardarse: una definición desconocida o no asociada a la entidad se rechaza, el valor debe ser del tipo de la definición, un NUMBER se redondea a su `scale` y las opciones de SELECT y MULTISELECT deben estar entre las activas de la definición
+- en `tools/custom-field` — `createBatch` y `upsert` rechazan cualquier elemento que traiga valores de campos personalizados
+- en `tools/mailbox` — Un buzón que otro contexto referencia no se puede borrar, y el error no dice quién lo usa
 
 ## Harness rules applicable
 

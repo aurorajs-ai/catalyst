@@ -19,7 +19,7 @@ Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, mig
    - Navigation tree: `frontend/src/app/domains/admin/apps/<bc>/<bc>.navigation.ts` (the screens).
    - Manual chapters: `cliter/<bc>/manual/<lang>/*.md`, for every language.
    - Dossier PRDs: `pnpm manual:dossier <bc>`.
-   - `cliter/<bc>/CONTEXT.md`, the «Main Flows» and «Key Business Rules» sections.
+   - `cliter/<bc>/CONTEXT.md`, every section.
    - Business rules: `cliter/<bc>/business-rules/*.md` and `cliter/business-rules-index.json`.
 
 2. **Draft the catalog** following the skill (format, lifecycle, what is a process and what is not)
@@ -47,8 +47,17 @@ Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, mig
      flow with no user path across screens (an API, a headless job, a single screen) goes to
      Technical Notes only. When a flow moves to Technical Notes, replace each law sentence with the id
      of its rule, or list it under `Nuevas`.
-   - Keep every other section: Purpose, Modules, Dependencies, Technical Notes and the gotcha
-     sections.
+   - Sweep every other section (Purpose, Modules, Dependencies, Technical Notes, the capability and
+     gotcha sections) sentence by sentence for laws: a behavior the system enforces on users or data
+     (a rejection, a uniqueness, an encryption or a value never returned, a state transition, a
+     permission check). Each law takes the same branch as a «Key Business Rules» entry: covered by a
+     rule → replace the sentence, or its law clause, with the rule id, or delete it; a technical fact →
+     it stays; declared but not enforced → declared intent; contradicted by the code → drop it or
+     restate the true fact, with file:line in the report; anything else → `Nuevas`, and the law
+     leaves `CONTEXT.md` (a handler description of the same behavior stays as orchestration).
+     Developer facts stay as they are: where the code lives, which port to inject, how to wire it,
+     gotchas. Edit the least text that removes the law, in current-state voice.
+   - Keep every section; only the sentences above change.
 
 4. **Add the markers**
 
