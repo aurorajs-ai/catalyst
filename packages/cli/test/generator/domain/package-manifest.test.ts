@@ -297,6 +297,14 @@ describe('parsePackageManifests', () => {
     expect(env).to.include('env.PORT');
   });
 
+  it('accepts null as the value of a required env key with no valid default', () => {
+    const [manifest] = parsePackageManifests([
+      source('x', { env: { MAILER_HOST: null, PORT: '3000' } }),
+    ]);
+
+    expect(manifest.env).to.deep.equal({ MAILER_HOST: null, PORT: '3000' });
+  });
+
   it('rejects a manifest that is not a mapping', () => {
     const message = errorOf([
       { content: ['a'], file: 'cliter/packages/x.yaml' },
