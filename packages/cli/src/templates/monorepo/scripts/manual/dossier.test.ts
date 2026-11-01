@@ -284,3 +284,92 @@ describe('buildDossier without a range (first release)', () => {
     );
   });
 });
+
+const processEntry = (id: string, status: string, screen = 'tools.key-value', goal = `Goal of ${id}`): string => `  - id: ${id}
+    goal: ${goal}
+    steps:
+      - screen: ${screen}
+    rules: [BR-TOOLS-KV-001]
+    status: ${status}
+`;
+
+const processesFile = (...entries: string[]): string => `processes:\n${entries.join('')}`;
+
+describe('buildDossier processes', () => {
+  it('holds every process of the catalog with no release, with steps, rules and status', () => {
+    write('cliter/tools/processes.yaml', processesFile(processEntry('b-flow', 'planned'), processEntry('a-flow', 'active')));
+    commit('base');
+    const dossier = buildDossier({ repoRoot: repo, bc: 'tools' });
+    assert.deepEqual(dossier.processes, [
+      {
+        id: 'a-flow',
+        goal: 'Goal of a-flow',
+        status: 'active',
+        steps: [{ screen: 'tools.key-value' }],
+        rules: ['BR-TOOLS-KV-001'],
+      },
+      {
+        id: 'b-flow',
+        goal: 'Goal of b-flow',
+        status: 'planned',
+        steps: [{ screen: 'tools.key-value' }],
+        rules: ['BR-TOOLS-KV-001'],
+      },
+    ]);
+  });
+
+  it('is empty when the bounded context has no catalog', () => {
+    write('cliter/tools/a.aurora.yaml', 'x\n');
+    commit('base');
+    assert.deepEqual(buildDossier({ repoRoot: repo, bc: 'tools' }).processes, []);
+  });
+
+  it('holds only the added, changed and retired processes within a range', () => {
+    write(
+      'cliter/tools/processes.yaml',
+      processesFile(
+        processEntry('stays', 'active'),
+        processEntry('gets-edited', 'active'),
+        processEntry('gets-retired', 'active'),
+        processEntry('gets-removed', 'active'),
+        processEntry('was-retired', 'retired'),
+      ),
+    );
+    commit('base');
+    git('tag', 'v1.0.0');
+    write(
+      'cliter/tools/processes.yaml',
+      processesFile(
+        processEntry('stays', 'active'),
+        processEntry('gets-edited', 'active', 'tools.other', 'New goal'),
+        processEntry('gets-retired', 'retired'),
+        processEntry('was-retired', 'retired'),
+        processEntry('brand-new', 'planned'),
+      ),
+    );
+    commit('change');
+    git('tag', 'v1.1.0');
+    const dossier = buildDossier({ repoRoot: repo, bc: 'tools', range: { from: 'v1.0.0', to: 'v1.1.0' } });
+    assert.deepEqual(
+      dossier.processes.map((entry) => [entry.id, entry.change, entry.status]),
+      [
+        ['brand-new', 'added', 'planned'],
+        ['gets-edited', 'changed', 'active'],
+        ['gets-removed', 'retired', 'active'],
+        ['gets-retired', 'retired', 'retired'],
+      ],
+    );
+    assert.deepEqual(dossier.processes[1]?.steps, [{ screen: 'tools.other' }]);
+  });
+
+  it('reads a catalog that exists only at the end of the range as all added', () => {
+    write('cliter/tools/a.aurora.yaml', 'x\n');
+    commit('base');
+    git('tag', 'v1.0.0');
+    write('cliter/tools/processes.yaml', processesFile(processEntry('one', 'active')));
+    commit('catalog');
+    git('tag', 'v1.1.0');
+    const dossier = buildDossier({ repoRoot: repo, bc: 'tools', range: { from: 'v1.0.0', to: 'v1.1.0' } });
+    assert.deepEqual(dossier.processes.map((entry) => [entry.id, entry.change]), [['one', 'added']]);
+  });
+});

@@ -11,12 +11,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { parseProcesses, type CatalogProcess } from '../processes/catalog';
 
 /** Pseudo-module for files and tasks that belong to the bounded context but to no module. */
 const BC_MODULE = '_bc';
 
 export type FileStatus = 'A' | 'M' | 'D';
 export type RuleChange = 'added' | 'changed' | 'derogated';
+export type ProcessChange = 'added' | 'changed' | 'retired';
 
 export interface DossierFile {
   path: string;
@@ -41,6 +43,10 @@ export interface DossierRule {
   change?: RuleChange;
 }
 
+export interface DossierProcess extends CatalogProcess {
+  change?: ProcessChange;
+}
+
 export interface DossierRange {
   from: string;
   to: string;
@@ -55,6 +61,7 @@ export interface Dossier {
   tasks: Record<string, DossierTask[]>;
   prds: DossierPrd[];
   rules: Record<string, DossierRule[]>;
+  processes: DossierProcess[];
 }
 
 export interface BuildDossierOptions {
@@ -188,6 +195,33 @@ const readRulesAt = (repoRoot: string, bc: string, ref: string | null): ParsedRu
   return names.flatMap((name) => parseRules(name.slice(directory.length, -3), git(repoRoot, ['show', `${ref}:${name}`])));
 };
 
+const readProcessesAt = (repoRoot: string, bc: string, ref: string | null): CatalogProcess[] => {
+  const path = `cliter/${bc}/processes.yaml`;
+  if (ref === null) {
+    const absolute = join(repoRoot, path);
+    return existsSync(absolute) ? parseProcesses(readFileSync(absolute, 'utf8')) : [];
+  }
+  const present = git(repoRoot, ['ls-tree', '--name-only', ref, '--', path]).trim() !== '';
+  return present ? parseProcesses(git(repoRoot, ['show', `${ref}:${path}`])) : [];
+};
+
+const rangeProcesses = (repoRoot: string, bc: string, from: string, to: string): DossierProcess[] => {
+  const before = new Map(readProcessesAt(repoRoot, bc, from).map((process) => [process.id, process]));
+  const after = new Map(readProcessesAt(repoRoot, bc, to).map((process) => [process.id, process]));
+  const processes: DossierProcess[] = [];
+  for (const id of new Set([...before.keys(), ...after.keys()])) {
+    const old = before.get(id);
+    const current = after.get(id);
+    let change: ProcessChange | null = null;
+    if (old === undefined) change = 'added';
+    else if (old.status !== 'retired' && (current === undefined || current.status === 'retired')) change = 'retired';
+    else if (current !== undefined && JSON.stringify(current) !== JSON.stringify(old)) change = 'changed';
+    const process = current ?? old;
+    if (change !== null && process !== undefined) processes.push({ ...process, change });
+  }
+  return processes.sort((a, b) => compare(a.id, b.id));
+};
+
 const buildPrds = (tasks: TaskRecord[]): DossierPrd[] => {
   const byPath = new Map<string, string[]>();
   for (const task of tasks) {
@@ -281,6 +315,7 @@ export const buildDossier = ({ repoRoot, bc, range }: BuildDossierOptions): Doss
           .map((rule) => ({ module: rule.module, value: { id: rule.id, title: rule.title } })),
         (a, b) => compare(a.id, b.id),
       ),
+      processes: readProcessesAt(repoRoot, bc, null).sort((a, b) => compare(a.id, b.id)),
     };
   }
 
@@ -300,6 +335,7 @@ export const buildDossier = ({ repoRoot, bc, range }: BuildDossierOptions): Doss
     tasks: groupTasks(tasks),
     prds: buildPrds(tasks),
     rules: rangeRules(repoRoot, bc, range.from, range.to),
+    processes: rangeProcesses(repoRoot, bc, range.from, range.to),
   };
 };
 
