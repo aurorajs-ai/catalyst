@@ -101,8 +101,11 @@ export interface PackageManifestFrontendHalf extends PackageManifestHalf {
 
 export interface PackageManifest {
   backend: PackageManifestBackendHalf;
-  /** `.env` keys and default values the package needs, applied after the merge. */
-  env: Record<string, string>;
+  /**
+   * `.env` keys the package needs, applied after the merge: a value is a development default written
+   * when the key is absent; `null` is a required key with no valid default, only reported when missing.
+   */
+  env: Record<string, null | string>;
   frontend: PackageManifestFrontendHalf;
   label: string;
   name: string;
@@ -941,15 +944,15 @@ function readManifest(
     }
   }
 
-  const env: Record<string, string> = {};
+  const env: Record<string, null | string> = {};
 
   if (content.env !== undefined) {
     if (isRecord(content.env)) {
       for (const [key, value] of Object.entries(content.env)) {
-        if (typeof value === 'string') {
+        if (typeof value === 'string' || value === null) {
           env[key] = value;
         } else {
-          problems.push(`${at(`env.${key}`)}: must be a string`);
+          problems.push(`${at(`env.${key}`)}: must be a string, or null for a required key`);
         }
       }
     } else {

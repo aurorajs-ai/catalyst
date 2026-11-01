@@ -9,6 +9,7 @@ import {
   barrelExports,
   decoratorArrayEntries,
   dependencyEntries,
+  envEntries,
   navigationEntries,
   navigationIconEntries,
   nestedObjectEntries,
@@ -152,5 +153,21 @@ export class AppModule {}`;
         new Map([['@nestjs/bullmq', '^11.0.0']]),
       ),
     ).to.deep.equal(['@nestjs/bullmq@^11.0.0', '@scope/pkg@^2', 'bullmq@5.1.0']);
+  });
+
+  it('dependencyEntries skips an install the scaffold already satisfies and keeps one that changes it', () => {
+    expect(
+      dependencyEntries(
+        ['passport', 'drizzle-orm@1.0.0-rc.4', 'zod@3.0.0', 'same@1.0.0'],
+        new Map(),
+        { 'drizzle-orm': '1.0.0-rc.5', passport: '^0.7.0', same: '1.0.0' },
+      ),
+    ).to.deep.equal(['drizzle-orm@1.0.0-rc.4', 'zod@3.0.0']);
+  });
+
+  it('envEntries lists KEY=value of each assignment, dropping comments and spacing', () => {
+    expect(
+      envEntries('# header\nOAUTH_STRATEGY = none # options\n\nPORT=9080\nEMPTY=\n'),
+    ).to.deep.equal(['OAUTH_STRATEGY=none', 'PORT=9080', 'EMPTY=']);
   });
 });

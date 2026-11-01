@@ -29,6 +29,7 @@ import {
 } from '../../../src/generator/domain/backend-composition.js';
 import { API_CONTAINER, APP_CONTAINER, PACKAGES } from '../../../src/generator/domain/config.js';
 import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.js';
+import { envValuesToWrite } from '../../../src/generator/domain/package-env.js';
 import { renderPackageJson } from '../../../src/generator/domain/package-json-composition.js';
 import { loadPackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
 import { type PackageManifest } from '../../../src/generator/domain/package-manifest.js';
@@ -38,6 +39,7 @@ import {
   barrelExports,
   decoratorArrayEntries,
   dependencyEntries,
+  envEntries,
   navigationEntries,
   navigationIconEntries,
   nestedObjectEntries,
@@ -344,6 +346,8 @@ function collectEntries(
     portBindingEntries([read(auroraProvider), read('frontend/src/app/aurora-port.providers.ts', true)]),
   );
 
+  add('backend/.env', 'env', envEntries(read('backend/.env')));
+
   entries.push(
     ...dependencyEntriesOf('backend/package.json'),
     ...dependencyEntriesOf('frontend/package.json'),
@@ -367,6 +371,19 @@ function declaredDependencies(half: 'backend' | 'frontend', manifests: PackageMa
   );
 }
 
+/**
+ * The backend `.env` the render yields: the scaffold's, plus each manifest `env` key written only
+ * when absent (D15), the rule the post-merge step applies.
+ */
+function renderEnv(manifests: PackageManifest[]): string {
+  const base = readText(join(TEMPLATES, 'backend', 'env', '.env'), 'backend/env/.env', false);
+  const added = Object.entries(envValuesToWrite(manifests, base)).map(
+    ([key, value]) => `${key}=${value}\n`,
+  );
+
+  return `${base.endsWith('\n') ? base : `${base}\n`}${added.join('')}`;
+}
+
 /** Runs one package set through both paths and classifies the differences against the call's exceptions. */
 export async function runParity(options: ParityOptions): Promise<ParityReport> {
   const manifests = selectManifests(options.packages);
@@ -374,7 +391,9 @@ export async function runParity(options: ParityOptions): Promise<ParityReport> {
 
   try {
     const installs = await installImperatively(root, manifests);
-    const generatedFiles: Record<string, string> = {};
+    const generatedFiles: Record<string, string> = {
+      'backend/.env': renderEnv(manifests),
+    };
 
     for (const [path, content] of Object.entries(generateBackendComposition(manifests))) {
       generatedFiles[`backend/${path}`] = content;
@@ -401,17 +420,23 @@ export async function runParity(options: ParityOptions): Promise<ParityReport> {
         file,
       }));
 
+    const scaffoldDependencies = (
+      JSON.parse(fs.readFileSync(scaffoldFile('backend/package.json'), 'utf8')) as {
+        dependencies?: Record<string, string>;
+      }
+    ).dependencies;
+
     // Frontend installers have no `install`: their dependencies, if any, are not installed by them.
     const imperativeDependencies = (file: string): ParityEntry[] => {
       if (!file.startsWith('backend')) return [];
 
       return [
-        ...dependencyEntries(installs.backend.runtime, declared.backend).map((entry) => ({
+        ...dependencyEntries(installs.backend.runtime, declared.backend, scaffoldDependencies).map((entry) => ({
           category: 'dependencies',
           entry,
           file,
         })),
-        ...dependencyEntries(installs.backend.dev, new Map()).map((entry) => ({
+        ...dependencyEntries(installs.backend.dev, new Map(), scaffoldDependencies).map((entry) => ({
           category: 'devDependencies',
           entry,
           file,

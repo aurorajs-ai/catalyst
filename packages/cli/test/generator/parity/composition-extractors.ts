@@ -228,12 +228,24 @@ export function portBindingEntries(texts: string[]): string[] {
 }
 
 /**
- * `name@version` of every package an installer asked `pnpm add` for. A specifier with no version
- * resolves to whatever is latest, so it can only be compared by name: it takes the version the
- * other side declares for it, when it declares one.
+ * `name@version` of every package an installer asked `pnpm add` for that changes the scaffold's
+ * `package.json`: `pnpm add` of a package the scaffold already ships at that version (or at any
+ * version, when the specifier has none) is a no-op. A specifier with no version resolves to
+ * whatever is latest, so it can only be compared by name: it takes the version the other side
+ * declares for it, when it declares one.
  */
-export function dependencyEntries(specifiers: string[], declared: Map<string, string>): string[] {
+export function dependencyEntries(
+  specifiers: string[],
+  declared: Map<string, string>,
+  scaffold: Record<string, string> = {},
+): string[] {
   return specifiers
+    .filter((specifier) => {
+      const at = specifier.lastIndexOf('@');
+      const name = at > 0 ? specifier.slice(0, at) : specifier;
+
+      return !(name in scaffold) || (at > 0 && scaffold[name] !== specifier.slice(at + 1));
+    })
     .map((specifier) => {
       const at = specifier.lastIndexOf('@');
 
@@ -244,4 +256,17 @@ export function dependencyEntries(specifiers: string[], declared: Map<string, st
       return version ? `${specifier}@${version}` : `${specifier}@(unpinned)`;
     })
     .sort();
+}
+
+/** `KEY=value` of every assignment of a `.env` file, without comments or spacing around `=`. */
+export function envEntries(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.replace(/#.*$/, '').trim())
+    .filter((line) => line.includes('='))
+    .map((line) => {
+      const at = line.indexOf('=');
+
+      return `${line.slice(0, at).trim()}=${line.slice(at + 1).trim()}`;
+    });
 }
