@@ -142,6 +142,39 @@ its fields and their values, its rules and its own processes, and links the gene
 the generic actions instead of repeating them. Write a tour or a video for a screen only for what
 is specific to it; when every element is generic, write no tour file.
 
+## Processes across several screens
+
+Some processes of the PRD cross several screens: to plan a campaign so the operators see it, the
+user creates the campaign on one screen and assigns its lines on another. Explain such a process
+in the chapter of the screen where it starts: one H2 with the whole sequence, and at each step done
+on another screen, a link to the section of that screen's chapter
+(`[asignar las líneas](/manual/<bc>.<module>#<bc>.<module>.<slug>)`). The other chapters keep their
+own sections and do not repeat the process. There is no chapter or file type for processes.
+
+## Process coverage
+
+Each sub-agent sees one module, so nobody inside stages 2 and 4 sees a whole process. The
+orchestrator closes `/manual:write` and `/manual:release` with a coverage check, after every
+sub-agent has finished:
+
+1. List the processes the aligned PRD describes: each user task that the PRD names as a sequence
+   of steps or as a goal of a role («aprovisionar una campaña», «aprobar un pedido»). A document of
+   the dossier's `prds` that is not a PRD gives no processes.
+2. For each process, find the H2 section that explains it, by the rule above. When the process
+   crosses several screens, check that each of its links points to an H2 that exists in the other
+   chapter: the chapters were written in parallel and the compile does not check anchors. Send a
+   broken link back to the sub-agent of the screen where the process starts.
+3. Write the list for the user, and put the processes with no section in the pull request body:
+
+```markdown
+## Procesos sin cubrir
+
+- Aprovisionar una campaña para los operarios — PRD `doc-12`, sección «Planificación».
+```
+
+The orchestrator writes no section to close the list: the owner decides whether the manual must
+cover each process. Leave the list out of the pull request body when every process is covered.
+
 ## Recorded examples
 
 A video is recorded by a script from a steps file, never by hand. The chapter holds the marker, the
@@ -286,7 +319,8 @@ with an empty dossier for a release gets no entry.
 ## The four stages
 
 Each command runs the dossier script, then one sub-agent per module with that module's slice of the
-dossier and this skill's path. Sub-agents write files; a person reviews them in the pull request.
+dossier and this skill's path. Sub-agents write files; stages 2 and 4 end with the coverage check
+(see "Process coverage"); a person reviews them in the pull request.
 
 | Stage | Command | Writes |
 | --- | --- | --- |
