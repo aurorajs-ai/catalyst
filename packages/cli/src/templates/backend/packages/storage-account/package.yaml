@@ -1,0 +1,13 @@
+name: storage-account
+label: Storage Account
+requires:
+  - identity
+backend:
+  paths:
+    - src/@api/storage-account
+    - src/@app/storage-account
+    - src/@bridges/storage-account
+    - src/@config/storage-account
+    - src/@bridges/providers/storage-account-file-manager.bridge.ts
+    - src/@bridges/providers/storage-account-signed-url.bridge.ts
+    - test/acceptance/storage-account
