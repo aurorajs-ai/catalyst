@@ -16,15 +16,13 @@ Los valores de tipo **Secreto** se muestran siempre como puntos. Ese valor no se
 
 ## Crear una clave-valor
 
-Pulsa **Nueva Clave-valor** y rellena el formulario (el funcionamiento general está en [Formularios](/manual/general.03-formularios)). Estos son los campos de esta pantalla:
+Para abrir el formulario, rellenarlo y guardarlo, consulta [Formularios](/manual/general.03-formularios). Estos son los campos de esta pantalla:
 
-1. Escribe la **Clave**. Debe ser única y no superar los 64 caracteres. Para ordenarlas, usa puntos y camelCase, con el formato `área.apartado.nombre` (por ejemplo, `email.smtp.host`).
-2. Elige el **Tipo** del valor. El campo **Valor** cambia según el tipo elegido (consulta las secciones siguientes).
-3. Escribe el **Valor**.
-4. Activa **Caché habilitada** si la aplicación consulta este valor con mucha frecuencia y quieres que responda más rápido.
-5. Deja activado **Activo** para que la aplicación use el valor. Si lo desactivas, la aplicación lo ignora, pero se conserva en la lista.
-6. Si quieres, explica para qué sirve en **Descripción**.
-7. Pulsa **Crear**.
+1. **Clave**: debe ser única y no superar los 64 caracteres. Para ordenarlas, usa puntos y camelCase, con el formato `área.apartado.nombre` (por ejemplo, `email.smtp.host`).
+2. **Tipo**: decide cómo se escribe el **Valor**. El campo **Valor** cambia según el tipo elegido (consulta las secciones siguientes).
+3. **Caché habilitada**: actívala si la aplicación consulta este valor con mucha frecuencia y quieres que responda más rápido.
+4. **Activo**: déjalo activado para que la aplicación use el valor. Si lo desactivas, la aplicación lo ignora, pero se conserva en la lista.
+5. **Descripción**: opcional; explica para qué sirve el valor.
 
 Si la clave ya existe, la pantalla te avisa de que ya hay un registro con esa clave y no se guarda nada.
 
@@ -55,7 +53,7 @@ Usa el tipo **Secreto** para contraseñas, claves de acceso y otros datos sensib
 1. Elige **Secreto** en **Tipo**.
 2. Escribe el **Valor**. Aparece oculto mientras escribes.
 3. Pulsa **Mostrar valor** (el icono del ojo) si necesitas comprobar lo que has escrito, y **Ocultar valor** para volver a taparlo.
-4. Pulsa **Crear** (o **Guardar**, si estás editando).
+4. Guarda el formulario, como se explica en [Formularios](/manual/general.03-formularios).
 
 El valor se guarda cifrado. En la lista aparece siempre como puntos.
 

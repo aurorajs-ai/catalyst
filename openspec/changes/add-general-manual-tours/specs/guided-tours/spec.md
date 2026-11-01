@@ -30,7 +30,7 @@ break the tour.
 
 #### Scenario: The tour highlights each step in order
 
-- **WHEN** the tour of the `tools` key-value list runs
+- **WHEN** the own tour of a list screen runs
 - **THEN** each step highlights its target element in the declared order
 
 #### Scenario: A missing target is skipped
@@ -54,9 +54,9 @@ its first step. When no tour applies to the screen, the help action SHALL NOT of
 
 #### Scenario: The first list shows the general and the own steps together
 
-- **WHEN** a user who saw no tour opens the key-value list, which has an own tour
+- **WHEN** a user who saw no tour opens a list screen whose chapter declares an own tour
 - **THEN** one walk-through shows the steps of the general list tour and then the steps of the
-  key-value tour
+  own tour of that screen
 - **AND** after the user closes it, both tours count as seen
 
 #### Scenario: A later list shows only its own steps
@@ -67,8 +67,8 @@ its first step. When no tour applies to the screen, the help action SHALL NOT of
 
 #### Scenario: The user replays the tour
 
-- **WHEN** the user opens the help action on the key-value list and chooses the general list tour
-- **THEN** the help action lists the general list tour and the key-value tour by their titles
+- **WHEN** the user opens the help action on a list screen with an own tour and chooses the general list tour
+- **THEN** the help action lists the general list tour and the own tour by their titles
 - **AND** only the general list tour starts, from its first step
 
 ## ADDED Requirements
@@ -91,7 +91,7 @@ outside the list, or when two general tours of one language declare the same kin
 
 #### Scenario: The general form tour runs on a form page
 
-- **WHEN** a user opens the form to create a key-value for the first time and has not seen
+- **WHEN** a user opens a form page for the first time and has not seen
   `general.form`
 - **THEN** the general form tour highlights the header and the save button of that form
 
