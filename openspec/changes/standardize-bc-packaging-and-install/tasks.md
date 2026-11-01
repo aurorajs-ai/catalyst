@@ -21,13 +21,13 @@
 ## 3. Complete each manifest with its composition, one package at a time (parity)
 
 - [ ] 3.1 Build a parity harness test: install a package set on a fresh scaffold with the current imperative installers, render the same set with the generators, and compare the effective composition entry by entry; verify it runs for the empty set with `pnpm cli:test`
-- [ ] 3.2 `tools`: add modules, aggregates, bridges, routes, navigation, bindings (`CustomFieldCatalogService`) to its manifest; verify parity for `{tools}`
-- [ ] 3.3 `identity`: add modules, aggregates, relations, bridges, routes, navigation, the current-account binding and env keys (`OAUTH_STRATEGY`); verify parity for `{identity, tools}` except the authentication files, covered in 5.x
-- [ ] 3.4 `queue-manager`: add modules, aggregate, queue barrel entry and pinned BullMQ dependencies; measure its `requires` from its imports; verify parity for `{queue-manager}`
-- [ ] 3.5 `dashboard`, `reporting`, `production-planning`: complete each manifest (widgets, aggregates, relations, production-planning SQL inside its copy paths per D5 channel 3); verify parity for each with `identity`
-- [ ] 3.6 `common`, `storage-account`, `automation`, `fiscal`, `sap-integration`, `business-partner-portal`: complete each manifest, replacing the hand-copied `AGGREGATES`/`CROSS_BC_RELATIONS`; verify parity for the full supplier-portal set
-- [ ] 3.7 `authorization-code`: decide the mapping of `addToSharedModule` (HttpModule) case by case (D7), record it in `design.md`, measure its `requires`; verify parity for `{authorization-code}` plus its requirements
-- [ ] 3.8 `business-partner-portal` invoice-number SQL: decide its channel case by case (D7), record it in `design.md`, and rewrite the "ship its invoice-number SQL" requirement in the `package-installer-cli` delta if its wording changes; verify `openspec validate standardize-bc-packaging-and-install`
+- [ ] 3.2 `tools`: add modules, aggregates, bridges, routes, navigation, bindings (`CustomFieldCatalogService`) to its manifest; classify its banner hints into `env` or its manual chapter (D15); verify parity for `{tools}`
+- [ ] 3.3 `identity`: add modules, aggregates, relations, bridges, routes, navigation, the current-account binding and env keys (`OAUTH_STRATEGY`); classify its banner hints into `env` or its manual chapter (D15); verify parity for `{identity, tools}` except the authentication files, covered in 5.x
+- [ ] 3.4 `queue-manager`: add modules, aggregate, queue barrel entry and pinned BullMQ dependencies; measure its `requires` from its imports; classify its banner hints into `env` or its manual chapter (D15); verify parity for `{queue-manager}`
+- [ ] 3.5 `dashboard`, `reporting`, `production-planning`: complete each manifest (widgets, aggregates, relations, production-planning SQL inside its copy paths per D5 channel 3); classify its banner hints into `env` or its manual chapter (D15); verify parity for each with `identity`
+- [ ] 3.6 `common`, `storage-account`, `automation`, `fiscal`, `sap-integration`, `business-partner-portal`: complete each manifest, replacing the hand-copied `AGGREGATES`/`CROSS_BC_RELATIONS`; classify its banner hints into `env` or its manual chapter (D15); verify parity for the full supplier-portal set
+- [ ] 3.7 `authorization-code`: decide the mapping of `addToSharedModule` (HttpModule) case by case (D7), record it in `design.md`, measure its `requires`; classify its banner hints into `env` or its manual chapter (D15); verify parity for `{authorization-code}` plus its requirements
+- [ ] 3.8 `business-partner-portal` invoice-number SQL: decide its channel case by case (D7), record it in `design.md`, and rewrite the "ship its invoice-number SQL" requirement in the `package-installer-cli` delta if its wording changes; classify its banner hints into `env` or its manual chapter (D15); verify `openspec validate standardize-bc-packaging-and-install`
 
 ## 4. Project lockfile
 
