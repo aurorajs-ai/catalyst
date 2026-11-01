@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-01T01:24:00Z'
-updated_date: '2026-11-01T09:47:00Z'
+updated_date: '2026-11-01T21:34:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -58,3 +58,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Coordinación con T-350 (#608): T-350 amplía writeManualSidecar (scripts/packager/lib/manual-sidecar.mjs) e installPackageManual (packages/cli/src/generator/handlers/add-package.handler.ts) para distribuir también cliter/<bc>/processes.yaml y cliter/<bc>/CONTEXT.md. El sidecar queda templates/backend/manual/<bc>/{<lang>/,media/,processes.yaml,CONTEXT.md}; los dos ficheros raíz se instalan en cliter/<bc>/. Al integrar main, el render de 5.7 debe conservar ese reparto.
+<!-- SECTION:NOTES:END -->
