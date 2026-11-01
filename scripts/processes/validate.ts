@@ -128,7 +128,10 @@ export const validateReferences = (files: readonly RawProcessFile[], context: Re
       for (const step of Array.isArray(process.steps) ? process.steps : []) {
         if (!isRecord(step) || typeof step.screen !== 'string') continue;
         const [stepBc, module, ...rest] = step.screen.split('.');
-        const known = stepBc === bc && module && rest.length === 0 && context.navigationUrls.has(`/${bc}/${module}`);
+        const shaped = stepBc === bc && module && rest.length === 0;
+        // Only an active process must be backed by a screen that exists; a planned one precedes it
+        // and a retired one outlives it.
+        const known = shaped && (process.status !== 'active' || context.navigationUrls.has(`/${bc}/${module}`));
         if (!known) errors.push(`${at}: screen "${step.screen}" is not a module of the "${bc}" navigation tree`);
       }
 
@@ -136,7 +139,7 @@ export const validateReferences = (files: readonly RawProcessFile[], context: Re
         if (typeof rule !== 'string') continue;
         const entry = context.rulesById[rule];
         if (!entry) errors.push(`${at}: rule "${rule}" is not in the business-rules index`);
-        else if (entry.state === 'derogated') errors.push(`${at}: rule "${rule}" is derogated`);
+        else if (entry.state === 'derogated' && process.status === 'active') errors.push(`${at}: rule "${rule}" is derogated`);
       }
     });
   }

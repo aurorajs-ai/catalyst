@@ -80,12 +80,14 @@ processes:
 - `goal`: one sentence in Spanish (the language of the business rules). Identifiers in English,
   content in Spanish: do not harmonize.
 - `steps`: non-empty, ordered; list order is the order. `screen` is `<bc>.<module>` and must exist as
-  `/<bc>/<module>` in the BC navigation tree. A screen of another BC (where the result shows up) is
+  `/<bc>/<module>` in the BC navigation tree while the process is `active`; a `planned` or `retired`
+  process keeps the `<bc>.<module>` shape of its own BC but its screen need not exist. A screen of another BC (where the result shows up) is
   narrated in the manual, never declared as a step. A step names a screen only: do not bind it to a YAML
   operation (`create`, an `additionalApis` path); that was rejected in the design for lack of an
   incident.
 - `rules`: business-rule ids (possibly `[]`) that limit the process. They must exist in
-  `cliter/business-rules-index.json` and not be `derogated`. A rule that only describes presentation
+  `cliter/business-rules-index.json` for every status; an `active` process may not cite a `derogated`
+  rule (a `retired` one may cite a rule derogated after it). A rule that only describes presentation
   (layout, order, tabs) limits no path and is not cited.
 - A process needs at least one screen; a BC without navigation screens declares no processes.
 
@@ -155,7 +157,7 @@ is no `proposed` state.
 | `/processes:document <bc>` | Drafts the catalog of a BC from its evidence and migrates its `CONTEXT.md` |
 
 ```bash
-pnpm processes:validate   # schema, unique ids, screens in navigation, rules in the index
+pnpm processes:validate   # schema, unique ids, screens in navigation (active), rules in the index
 pnpm manual:compile       # marker coverage per language
 pnpm manual:dossier <bc>  # the dossier holds the BC processes
 pnpm test:processes       # validator tests

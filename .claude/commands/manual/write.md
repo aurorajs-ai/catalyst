@@ -44,7 +44,7 @@ the folders of `frontend/public/i18n/`).
    own processes. It links the general chapters (`/manual/general.02-listados`,
    `/manual/general.03-formularios`) for search, filter, columns, export, create, edit and delete,
    and never repeats them. A process that crosses several screens is explained in the chapter of the
-   screen where its first step is, under an H2 that carries the marker `<!-- process: <id> -->` for
+   screen of its first mandatory step, under an H2 that carries the marker `<!-- process: <id> -->` for
    each process of the dossier's `processes` that it narrates (see the skill, "Processes across
    several screens").
 

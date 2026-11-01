@@ -145,6 +145,40 @@ describe('validateReferences', () => {
     assert.match(error, /BR-TOOLS-MAILBOX-003/);
     assert.match(error, /derogated/);
   });
+
+  it('passes a planned process over a screen not yet in the navigation tree', () => {
+    const process = validProcess({ status: 'planned', steps: [{ screen: 'iam.user' }] });
+    assert.deepEqual(validateReferences([file('iam', [process])], context), []);
+  });
+
+  it('passes a retired process over a screen no longer in the navigation tree', () => {
+    const process = validProcess({ status: 'retired', steps: [{ screen: 'iam.user' }] });
+    assert.deepEqual(validateReferences([file('iam', [process])], context), []);
+  });
+
+  it('keeps the screen shape check for planned and retired processes', () => {
+    for (const status of ['planned', 'retired']) {
+      const other = validProcess({ status, steps: [{ screen: 'tools.mailbox' }] });
+      assert.equal(validateReferences([file('iam', [other])], context).length, 1, `${status}: other bc`);
+      const deep = validProcess({ status, steps: [{ screen: 'iam.role.extra' }] });
+      assert.equal(validateReferences([file('iam', [deep])], context).length, 1, `${status}: extra segment`);
+    }
+  });
+
+  it('fails an unknown rule for every status', () => {
+    for (const status of ['planned', 'active', 'retired']) {
+      const errors = validateReferences([file('iam', [validProcess({ status, rules: ['BR-IAM-NOPE-001'] })])], context);
+      assert.equal(errors.length, 1, status);
+    }
+  });
+
+  it('fails a derogated rule only for an active process', () => {
+    const errorsFor = (status: string): string[] =>
+      validateReferences([file('iam', [validProcess({ status, rules: ['BR-TOOLS-MAILBOX-003'] })])], context);
+    assert.equal(errorsFor('active').length, 1);
+    assert.deepEqual(errorsFor('retired'), []);
+    assert.deepEqual(errorsFor('planned'), []);
+  });
 });
 
 describe('validateCatalog', () => {
