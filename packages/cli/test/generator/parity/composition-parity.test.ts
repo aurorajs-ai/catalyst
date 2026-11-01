@@ -133,4 +133,25 @@ describe('composition parity — imperative installers vs generators', function 
       [STALE_DRIZZLE_PIN, ...EXACT_PIN_EXCEPTIONS],
     );
   });
+
+  it('the supplier-portal set: business-partner-portal and its transitive requires', async () => {
+    await expectParity(
+      [
+        'automation',
+        'business-partner-portal',
+        'common',
+        'fiscal',
+        'identity',
+        'queue-manager',
+        'sap-integration',
+        'storage-account',
+        'tools',
+      ],
+      [
+        STALE_DRIZZLE_PIN,
+        ...EXACT_PIN_EXCEPTIONS,
+        ...projectsSection('...businessPartnerPortalNavigation'),
+      ],
+    );
+  });
 });
