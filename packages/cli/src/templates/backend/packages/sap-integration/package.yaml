@@ -1,0 +1,20 @@
+name: sap-integration
+label: SAP Integration
+requires:
+  - identity
+  - queue-manager
+backend:
+  paths:
+    - src/@api/sap-integration
+    - src/@app/sap-integration
+    - src/@bridges/sap-integration
+    - src/@config/bullmq/sap-queue.constants.ts
+    - src/@config/bullmq/sap-queue.module.ts
+    - src/@config/bullmq/sap-queue.module.spec.ts
+  dependencies:
+    '@nestjs/bullmq': 12.0.0
+    bullmq: 6.5.1
+frontend:
+  paths:
+    - src/app/domains/admin/apps/sap-integration
+    - public/i18n/sap-integration
