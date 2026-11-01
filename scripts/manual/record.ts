@@ -24,6 +24,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Locator, type Page } from 'playwright';
 import { parse } from 'yaml';
+import { collectTourIds } from './compile';
 
 export type Target = { role: string; name: string } | { label: string };
 
@@ -397,6 +398,29 @@ interface RecordContext {
   workDir: string;
 }
 
+/**
+ * Marks every tour of the manual as seen for the signed-in account, through the mutation the tour
+ * runner itself calls, so no driver.js overlay covers the screen while recording.
+ */
+const markToursSeen = async (page: Page, tourIds: string[]): Promise<void> => {
+  const errors = await page.evaluate(
+    async ({ port, items }) => {
+      const credentials = JSON.parse(atob(localStorage.getItem('credentials') ?? ''));
+      const response = await fetch(`http://localhost:${port}/graphql`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credentials.accessToken}` },
+        body: JSON.stringify({
+          query: 'mutation($payload: IamMeMetaItemsInput!) { iamAddMeMetaItems(payload: $payload) }',
+          variables: { payload: { key: 'tours', items } },
+        }),
+      });
+      return (await response.json()).errors ?? null;
+    },
+    { port: BACKEND_PORT, items: tourIds },
+  );
+  if (errors) throw new Error(`Could not mark the manual tours as seen: ${JSON.stringify(errors)}`);
+};
+
 const recordVideo = async (video: VideoSource, context: RecordContext): Promise<string> => {
   const steps = parseVideoSteps(readFileSync(video.file, 'utf8'), video.file);
   const database = `aurora_manual_${video.slug.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_${process.pid}`;
@@ -435,6 +459,7 @@ const recordVideo = async (video: VideoSource, context: RecordContext): Promise<
     await setupPage.locator('input[type="password"]').fill(ADMIN_PASSWORD);
     await setupPage.locator('button[type="submit"]').click();
     await setupPage.waitForURL((url) => !url.pathname.startsWith('/auth/'));
+    await markToursSeen(setupPage, collectTourIds(context, video.lang));
     await setupPage.goto(`${context.frontendOrigin}${steps.route}`);
     await runSteps(setupPage, video, 'setup', steps.setup, false);
     const storageState = await setupContext.storageState();

@@ -38,7 +38,7 @@ A chapter marks a video with `<!-- video: <slug> -->`. Its steps live in
    1. Creates an empty database `aurora_manual_<slug>_<pid>` with the connection of `backend/.env`.
    2. Starts the built backend on 9480 against it (migrations and seeders at boot, bootstrap
       administrator `admin@aurora.dev`), with Redis database 15 (`REDIS_DB`) for its queues.
-   3. Signs in and runs `setup` in a context without video.
+   3. Signs in, marks every tour of the manual as seen for the administrator (so no guided tour covers the screen) and runs `setup` in a context without video.
    4. Opens `route` in a context with video and the same session, and runs `steps`.
    5. Converts the recording to MP4 (H.264) at `cliter/<bc>/manual/media/<slug>.mp4`.
    6. Stops the backend and drops the database.

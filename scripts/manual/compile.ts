@@ -409,6 +409,24 @@ const listMarkdown = (directory: string): string[] =>
     ? readdirSync(directory).filter((name) => name.endsWith('.md')).sort()
     : [];
 
+/**
+ * Ids of every tour one language declares, read from the tour files alone (no chapter, no video),
+ * with the same id rule the compile applies: `general.<screen>` and `<bc>.<chapter>`.
+ */
+export const collectTourIds = (roots: Pick<ManualCompileRoots, 'boundedContextsDir' | 'generalDir'>, lang: string): string[] => {
+  const tourFiles = (langDir: string): string[] => {
+    const toursDir = join(langDir, 'tours');
+    return existsSync(toursDir)
+      ? readdirSync(toursDir).filter((name) => name.endsWith('.yaml')).sort().map((name) => join(toursDir, name))
+      : [];
+  };
+  const general = tourFiles(join(roots.generalDir, lang)).map((file) => readTour(file, null, file).id);
+  const boundedContexts = listDirectories(roots.boundedContextsDir).flatMap((bc) =>
+    tourFiles(join(roots.boundedContextsDir, bc, 'manual', lang)).map((file) => `${bc}.${basename(file, '.yaml')}`),
+  );
+  return [...general, ...boundedContexts];
+};
+
 export const compileManual = async (roots: ManualCompileRoots): Promise<CompiledManual> => {
   const navigation = readNavigationTree(roots.navigationFile);
   const root = dirname(roots.boundedContextsDir);
