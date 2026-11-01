@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-01T01:24:00Z'
-updated_date: '2026-11-01T21:34:00Z'
+updated_date: '2026-11-01T22:18:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -63,4 +63,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Coordinación con T-350 (#608): T-350 amplía writeManualSidecar (scripts/packager/lib/manual-sidecar.mjs) e installPackageManual (packages/cli/src/generator/handlers/add-package.handler.ts) para distribuir también cliter/<bc>/processes.yaml y cliter/<bc>/CONTEXT.md. El sidecar queda templates/backend/manual/<bc>/{<lang>/,media/,processes.yaml,CONTEXT.md}; los dos ficheros raíz se instalan en cliter/<bc>/. Al integrar main, el render de 5.7 debe conservar ese reparto.
+
+Caso de prueba para el merge (hallazgo de judgment-day en T-350): con el add actual, reinstalar un paquete en un proyecto que ya tiene sus capítulos salta el capítulo existente (sin marcador <!-- process: -->) pero copia el processes.yaml nuevo; manual:compile falla con 'active but has no marker'. El merge desde aurora/scaffold debe traer capítulo y catálogo juntos.
 <!-- SECTION:NOTES:END -->
