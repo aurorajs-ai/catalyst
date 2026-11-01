@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { compileManual, writeManual, type ManualCompileRoots } from './compile';
+import { collectTourIds, compileManual, writeManual, type ManualCompileRoots } from './compile';
 
 const NAVIGATION_DATA = `
 import { alphaNavigation } from './apps/alpha';
@@ -530,6 +530,25 @@ describe('compileManual', () => {
       const entry = (await compileManual(roots)).es.index.find((candidate) => candidate.id === 'alpha.widget');
 
       assert.equal(entry?.tour?.screen, null);
+    });
+  });
+
+  describe('collectTourIds', () => {
+    const tour = (screen: string | null): string =>
+      `${screen ? `screen: ${screen}\n` : ''}steps:\n  - { target: ${screen ? 'save' : 'a.b'}, title: T, text: X }\n`;
+
+    it('lists general.<screen> and <bc>.<chapter> of one language, without compiling', () => {
+      write('docs/manual/es/tours/02-listados.yaml', tour('list'));
+      write('docs/manual/es/tours/03-formularios.yaml', tour('form'));
+      write('docs/manual/en/tours/02-lists.yaml', tour('list'));
+      write('cliter/alpha/manual/es/tours/widget.yaml', tour(null));
+      write('cliter/alpha/manual/en/tours/gadget.yaml', tour(null));
+
+      assert.deepEqual(collectTourIds(roots, 'es'), ['general.list', 'general.form', 'alpha.widget']);
+    });
+
+    it('is empty when the language has no tour files', () => {
+      assert.deepEqual(collectTourIds(roots, 'fr'), []);
     });
   });
 });
