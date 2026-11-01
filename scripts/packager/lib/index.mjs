@@ -7,3 +7,4 @@ export { copyIfExists } from './copy-if-exists.mjs';
 export { copyToCLI } from './copy-to-cli.mjs';
 export { writeNavigationI18nFragment } from './navigation-i18n.mjs';
 export { mirrorPath, SCAFFOLD_DOTFILES } from './scaffold-dotfiles.mjs';
+export { publishPackage } from './package-pipeline.mjs';

@@ -84,3 +84,13 @@ describe('the drift-check workflow paths: filter stays in lockstep with copyMono
     );
   });
 });
+
+describe('the drift-check workflow covers the package manifests', () => {
+  it("lists cliter/packages/**, so a PR that changes only a manifest's copy paths runs the check", () => {
+    assert.ok(
+      extractWorkflowPaths().includes('cliter/packages/**'),
+      'the packager publishes each package from cliter/packages/<package>.yaml, but the ' +
+        "workflow's paths: filter does not list it",
+    );
+  });
+});
