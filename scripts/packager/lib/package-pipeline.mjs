@@ -1,0 +1,155 @@
+import fse from 'fs-extra';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { tsImport } from 'tsx/esm/api';
+
+import { listBoundedContexts } from './bc-pruning.mjs';
+import { writeBusinessRulesSidecar } from './business-rules-sidecar.mjs';
+import { cleanPublish } from './clean-publish.mjs';
+import { copyToCLI } from './copy-to-cli.mjs';
+import { writeManualSidecar } from './manual-sidecar.mjs';
+import { writeNavigationI18nFragment } from './navigation-i18n.mjs';
+
+// The one validator of the manifest contract lives in the CLI; the packager imports it instead of
+// restating its rules. `tsImport` runs the TypeScript source from plain `node`, no flags needed.
+const LOADER = path.resolve(
+  import.meta.dirname,
+  '../../../packages/cli/src/generator/domain/package-manifest-loader.ts',
+);
+
+// Backend (`@api`, `@app`, `@bridges`) and frontend (`i18n`, `apps`) subtrees keyed by bounded
+// context. `@config`, `assets`, migrations and procedures are shared zones and never match.
+const BC_SUBTREE =
+  /^(?:src\/@api|src\/@app|src\/@bridges|public\/i18n|src\/app\/domains\/admin\/apps)\/([^/]+)/;
+const OWNED_BACKEND_SUBTREE = /^src\/@(?:api|app)\/([^/]+)/;
+const FRONTEND_APPS = 'src/app/domains/admin/apps/';
+
+/** Reads and validates every manifest of `cliter/packages/` (the set `requires` resolves against). */
+export async function loadManifests(directory) {
+  const { loadPackageManifests } = await tsImport(pathToFileURL(LOADER).href, import.meta.url);
+  return loadPackageManifests(directory);
+}
+
+/** Bounded contexts a package owns: the `<bc>` of its backend `@api/<bc>` and `@app/<bc>` paths. */
+export function ownedBoundedContexts(manifest) {
+  const owned = new Set();
+  for (const declared of manifest.backend.paths) {
+    const match = OWNED_BACKEND_SUBTREE.exec(declared);
+    if (match) owned.add(match[1]);
+  }
+  return [...owned].sort();
+}
+
+/** Bounded contexts declared (`@api/<bc>`, `@app/<bc>`) by more than one manifest of the set. */
+export function findBoundedContextCollisions(manifests) {
+  const owners = new Map();
+  for (const manifest of manifests) {
+    for (const boundedContext of ownedBoundedContexts(manifest)) {
+      owners.set(boundedContext, [...(owners.get(boundedContext) ?? []), manifest.name]);
+    }
+  }
+  return [...owners]
+    .filter(([, names]) => names.length > 1)
+    .map(([boundedContext, names]) => ({ boundedContext, manifests: names }))
+    .sort((a, b) => a.boundedContext.localeCompare(b.boundedContext));
+}
+
+/**
+ * The declared paths that sit inside the subtree of a bounded context the package does not own.
+ * `boundedContexts` is the list of directories of `backend/src/@app/`.
+ */
+export function findForeignBoundedContextPaths({ boundedContexts, manifest }) {
+  const owned = new Set(ownedBoundedContexts(manifest));
+  const known = new Set(boundedContexts);
+  const foreign = [];
+  for (const half of ['backend', 'frontend']) {
+    for (const declared of manifest[half].paths) {
+      const bc = BC_SUBTREE.exec(declared)?.[1];
+      if (bc && known.has(bc) && !owned.has(bc)) foreign.push({ boundedContext: bc, path: declared });
+    }
+  }
+  return foreign;
+}
+
+/**
+ * Publish one package from its manifest into `<templatesRoot>/{backend,frontend}/packages/<name>`:
+ * the declared paths (every one must exist), the manifest, and the sidecars of the package's own
+ * bounded contexts. Ownership is validated before anything is written. `root` is the source
+ * monorepo; every other location derives from it so a test can point it at a fixture tree.
+ */
+export async function publishPackage({
+  name,
+  root = '.',
+  manifestsDir = `${root}/cliter/packages`,
+  appDir = `${root}/backend/src/@app`,
+  templatesRoot = `${root}/packages/cli/src/templates`,
+  publishDir = `${root}/publish`,
+}) {
+  const manifests = await loadManifests(manifestsDir);
+  const collisions = findBoundedContextCollisions(manifests);
+  if (collisions.length > 0) {
+    throw new Error(
+      `A bounded context must be owned by one manifest in ${manifestsDir}:\n` +
+        collisions
+          .map(({ boundedContext, manifests: names }) => `  - ${boundedContext}: ${names.map((owner) => `${owner}.yaml`).join(', ')}`)
+          .join('\n'),
+    );
+  }
+  const manifest = manifests.find((candidate) => candidate.name === name);
+  if (!manifest) throw new Error(`No manifest named "${name}" in ${manifestsDir}`);
+
+  const manifestFile = `${manifestsDir}/${name}.yaml`;
+  const foreign = findForeignBoundedContextPaths({
+    boundedContexts: listBoundedContexts(appDir),
+    manifest,
+  });
+  if (foreign.length > 0) {
+    throw new Error(
+      `${manifestFile} declares paths inside bounded contexts it does not own:\n` +
+        foreign.map(({ boundedContext, path: declared }) => `  - ${declared} (${boundedContext})`).join('\n'),
+    );
+  }
+
+  for (const half of ['backend', 'frontend']) {
+    const dest = `${templatesRoot}/${half}/packages/${name}`;
+    if (manifest[half].paths.length === 0) {
+      fs.rmSync(dest, { recursive: true, force: true });
+      continue;
+    }
+    fs.rmSync(publishDir, { recursive: true, force: true });
+    for (const declared of manifest[half].paths) {
+      await fse.copy(`${root}/${half}/${declared}`, `${publishDir}/${declared}`);
+    }
+    await fse.copy(manifestFile, `${publishDir}/package.yaml`);
+    await copyToCLI(publishDir, dest);
+    cleanPublish(publishDir);
+  }
+
+  if (manifest.backend.paths.length > 0) {
+    for (const boundedContext of ownedBoundedContexts(manifest)) {
+      writeBusinessRulesSidecar({
+        boundedContext,
+        outRoot: `${templatesRoot}/backend/business-rules`,
+        sourceRoot: `${root}/cliter`,
+      });
+      writeManualSidecar({
+        boundedContext,
+        outRoot: `${templatesRoot}/backend/manual`,
+        sourceRoot: `${root}/cliter`,
+      });
+    }
+  }
+
+  const sourceDirs = manifest.frontend.paths
+    .filter((declared) => declared.startsWith(FRONTEND_APPS))
+    .map((declared) => `${root}/frontend/${declared}`);
+  if (sourceDirs.length > 0) {
+    await writeNavigationI18nFragment({
+      dictionaryDir: `${root}/frontend/public/i18n/navigation`,
+      outDir: `${templatesRoot}/frontend/navigation-i18n/${name}`,
+      packageFolder: name,
+      sourceDirs,
+    });
+  }
+}
