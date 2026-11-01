@@ -99,4 +99,8 @@ describe('composition parity — imperative installers vs generators', function 
       [STALE_DRIZZLE_PIN, ...projectsSection('...dashboardNavigation')],
     );
   });
+
+  it('{tools, identity, reporting}: reproduces what the installers wire', async () => {
+    await expectParity(['identity', 'reporting', 'tools'], [STALE_DRIZZLE_PIN]);
+  });
 });

@@ -1,8 +1,8 @@
 /**
  * Every composition file is a pure function of the package set: the same set rendered twice, or
- * presented in another order, yields byte-identical output. `tools`, `identity`, `queue-manager`
- * and `dashboard` declare their composition in their manifests; the packages still without one
- * (reporting) get the declarations their installers register today, overlaid in memory.
+ * presented in another order, yields byte-identical output. The manifests are the real ones, so
+ * the packages that declare their composition (tools, identity, queue-manager, dashboard, reporting)
+ * are exercised as shipped; the rest of the set exercises package.json and the ordering.
  */
 
 import { expect } from 'chai';
@@ -24,48 +24,14 @@ const MANIFESTS_DIRECTORY = fileURLToPath(
   new URL('../../../../../cliter/packages', import.meta.url),
 );
 
-type Overlay = Record<string, Record<string, unknown>>;
-
-const COMPOSITION_OVERLAY: Record<string, Overlay> = {
-  reporting: {
-    backend: {
-      aggregates: { reporting: ['report', { customFields: true, name: 'report-favorite' }] },
-      modules: ['reporting'],
-      relations: {
-        reportingReportFavorite: {
-          account: { from: 'accountId', one: 'iamAccount', to: 'id' },
-        },
-      },
-    },
-    frontend: {
-      navigation: { projects: ['reporting'] },
-      routes: ['reporting'],
-      widgets: ['reporting'],
-    },
-  },
-  tools: {
-    backend: { modules: ['tools'] },
-    frontend: { navigation: { navMain: ['tools'] }, routes: ['tools'] },
-  },
-};
-
 function realSources(): PackageManifestSource[] {
   return readdirSync(MANIFESTS_DIRECTORY)
     .filter((entry) => entry.endsWith('.yaml'))
     .sort()
     .map((entry) => {
       const file = join(MANIFESTS_DIRECTORY, entry);
-      const content = parse(readFileSync(file, 'utf8')) as Record<string, Record<string, unknown>>;
-      const overlay = COMPOSITION_OVERLAY[String(content.name)] ?? {};
 
-      return {
-        content: {
-          ...content,
-          backend: { ...content.backend, ...overlay.backend },
-          frontend: { ...content.frontend, ...overlay.frontend },
-        },
-        file,
-      };
+      return { content: parse(readFileSync(file, 'utf8')) as unknown, file };
     });
 }
 
