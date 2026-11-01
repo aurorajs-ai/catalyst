@@ -1,8 +1,8 @@
 /**
  * Every composition file is a pure function of the package set: the same set rendered twice, or
- * presented in another order, yields byte-identical output. `tools`, `identity` and `queue-manager`
- * declare their composition in their manifests; the packages still without one (dashboard,
- * reporting) get the declarations their installers register today, overlaid in memory.
+ * presented in another order, yields byte-identical output. `tools`, `identity`, `queue-manager`
+ * and `dashboard` declare their composition in their manifests; the packages still without one
+ * (reporting) get the declarations their installers register today, overlaid in memory.
  */
 
 import { expect } from 'chai';
@@ -27,14 +27,6 @@ const MANIFESTS_DIRECTORY = fileURLToPath(
 type Overlay = Record<string, Record<string, unknown>>;
 
 const COMPOSITION_OVERLAY: Record<string, Overlay> = {
-  dashboard: {
-    backend: { aggregates: { dashboard: ['layout'] }, modules: ['dashboard'] },
-    frontend: {
-      navigation: { projects: ['dashboard'] },
-      routes: ['dashboard'],
-      widgets: ['dashboard'],
-    },
-  },
   reporting: {
     backend: {
       aggregates: { reporting: ['report', { customFields: true, name: 'report-favorite' }] },
@@ -103,7 +95,8 @@ describe('composition determinism', () => {
     expect(reference['src/@bridges/bridges.module.ts']).to.include('OAuthModule');
     expect(reference['src/app.module.ts'])
       .to.include('ReportingModule')
-      .and.to.include('QueueManagerModule');
+      .and.to.include('QueueManagerModule')
+      .and.to.include('DashboardModule');
     expect(reference['src/app/domains/admin/routes.ts']).to.include("path: 'o-auth'").and.to.include("path: 'dashboard'");
     expect(reference['src/app/aurora-port.providers.ts']).to.include('CurrentAccountIamAdapter');
     expect(Object.keys(reference)).to.have.lengthOf(12);
