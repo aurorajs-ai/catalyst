@@ -44,7 +44,8 @@ See `proposal.md` (Why) for the problem. Measured state that shapes the approach
 | D11 | Lockfile is part of every render and reaches `main` through the merge; the CLI reads it from the checked-out branch. | An aborted merge leaves `main`'s lockfile unchanged, so `main` never claims a package it does not have; re-running the command re-renders the same tree and offers the merge again (existing `scaffoldIsMerged` logic). | Write the lockfile on `main` directly: diverges from the tree when the merge is aborted. |
 | D12 | `--force` is removed from `catalyst add` (BREAKING). A developer restores a pristine package file with `git checkout aurora/scaffold -- <path>`. | The vendor branch holds the pristine rendering, so git restores it without overwriting the rest of the project. | Keep `--force` as a re-copy: bypasses the merge and discards developer edits. |
 | D13 | The backend half of a manifest declares its composition with five fields: `modules`, `aggregates`, `relations`, `bridges`, `queues` (see "Backend composition fields"). Symbol names follow the naming convention `catalyst generate` already uses; what is registered, and where, is always declared. | Each field replaces one measured installer operation, and parity is checked field by field. Deriving a name from a declared BC or module follows a fixed naming rule; deriving a registration from a copy path would guess intent (golden rule 1). | Raw TS `expression` strings for relations: code in a manifest. Deriving `modules` from `@api/<bc>` paths: wrongly adds `IamModule`/`OAuthModule`/`ToolsModule` to `AppModule`. Deriving `queues` from files under `@config/bullmq/`: shipping a file does not declare it public. Deriving aggregates from `*.aurora.yaml`: `queue-manager` has 3 YAMLs and registers 1 aggregate, `reporting` has 2 and registers 3. |
-| D14 | ONE developer-owned composition file per stack. Backend: `backend/src/project.composition.ts`, exporting `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas` and `projectBridges`; each generated composition file imports only what it needs from it. The frontend counterpart is decided in task 2.3. The generated barrels (`@bridges/providers/index.ts`, `@config/bullmq/index.ts`) have no developer counterpart: the developer imports their own provider and queue files directly. `catalyst generate` registers project modules in this file. | One place holds every developer registration, so the developer and `catalyst generate` never edit a generated composition file. | One `project-*` file per generated file (six or more files): more files to find and keep, for the same content. |
+| D14 | ONE developer-owned composition file per stack. Backend: `backend/src/project.composition.ts`, exporting `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas` and `projectBridges`; each generated composition file imports only what it needs from it. Frontend: `frontend/src/app/project.composition.ts` (D16). The generated barrels (`@bridges/providers/index.ts`, `@config/bullmq/index.ts`) have no developer counterpart: the developer imports their own provider and queue files directly. `catalyst generate` registers project modules in this file. | One place holds every developer registration, so the developer and `catalyst generate` never edit a generated composition file. | One `project-*` file per generated file (six or more files): more files to find and keep, for the same content. |
+| D16 | The frontend half of a manifest declares its composition with four fields: `routes`, `navigation` (`projects`/`navMain`), `widgets`, `bindings` (see "Frontend composition fields"). Icons follow `navigation`. A port the scaffold gives a default adapter keeps it until a manifest binds the token; the generator holds that default table and emits one provider per token. | Each field replaces one measured CodeWriter step of the front installers. The sidebar section is a real decision: the monorepo places `dashboard`, `business-partner-portal` and `production-planning` in `projects`, and `tradichem-pp-aurora` moved `production-planning` there by hand. Rendering the default from a table keeps one visible provider per token, as the backend authentication composition point does. | Deriving routes from backend `modules`: `identity` has no `AppModule` module but two frontend routes. A single field for route and navigation: two facts (golden rule 1). Keeping the anonymous default in `aurora.provider.ts` before the generated spread (Angular last-provider-wins): leaves a shadowed provider on screen. Generating `aurora.provider.ts` whole: it holds hand-written framework wiring and its own spec. |
 | D15 | Installer banner hints are classified, never carried as free text. A `.env` key with a valid development default goes to the manifest's `env` field, written after the merge only when absent. Anything that depends on the environment or on a decision (production-only keys such as `REPORTS_DATABASE_*`, running `catalyst keys`) goes to the package's manual chapter under `cliter/<bc>/manual/`, already shipped by the manual sidecar. The banner names only the post-merge steps the CLI runs and `db:generate`. | Each hint lands where it acts: a default the CLI can write is data, and a decision belongs in documentation the developer keeps. The manifest stays a data contract. | A `notes` field: free text in a data contract that the CLI only prints. |
 
 ### Render pipeline
@@ -84,9 +85,11 @@ See `proposal.md` (Why) for the problem. Measured state that shapes the approach
 | `upsertCrossBcRelationEntries`, `CROSS_BC_RELATIONS` | manifest `relations` → generated `crossBcRelations` in `aurora-drizzle-schema.ts` (HR-BRIDGES-003 E2) |
 | `wireBridgesModule`, `wireBridgeEntry`, `ensureBridgesProvidersExports` | manifest `bridges` → generated `bridges.module.ts` and `@bridges/providers/index.ts` |
 | `ensureBarrelExports` on `@config/bullmq/index.ts` | manifest `queues` → generated queue barrel (D13) |
-| `declareFrontBoundedContext`, `registerFrontNavigation`, `registerBcAggregatorInNavMain` | manifest front `routes`/`navigation`/`icons` → generated `routes.ts`, `navigation-data.ts` |
+| `declareFrontBoundedContext`, `registerFrontNavigation`, `registerBcAggregatorInNavMain` | manifest front `routes`/`navigation` → generated `routes.ts`, `navigation-data.ts` (with `navigationIcons`) (D16) |
 | `registerWidgetProviders` | manifest `widgets` → generated `aurora-widget.providers.ts` |
-| `swapCurrentAccountAdapter`, `CustomFieldCatalogService` binding (`wireToolsFrontend`) | manifest `bindings` → generated provider composition (HR-PORTS-001); the frontend developer-owned composition file (D14) is decided in task 2.3 |
+| `swapCurrentAccountAdapter`, `CustomFieldCatalogService` binding (`wireToolsFrontend`) | manifest `bindings` → generated `aurora-port.providers.ts` (HR-PORTS-001, D16) |
+| `mergeNavigationI18n` | navigation-i18n sidecar rendered into `public/i18n/navigation/{lang}.json` (D16) |
+| `formatFrontWorkspaceFiles`, `safeRun` | removed: generated files are emitted already formatted |
 | `restoreAuthGuards`, `removeLocalAuthenticationDefaults` | scaffold authentication composition point (below) |
 | `ctx.install([...])` | manifest npm dependencies the scaffold does not ship, pinned exact → rendered into `package.json`; `pnpm install` post-merge |
 | `setEnvValue` | manifest env keys → post-merge, written only when absent |
@@ -159,6 +162,53 @@ backend:
         adapter: { name: IamOperatorAccountReaderAdapter, from: '@bridges/production-planning/operator-account/adapters/index.js' }
 ```
 
+### Frontend composition fields (D16)
+
+Fields of the `frontend` half, next to `paths` and `dependencies`. Values are measured from today's front installers and the monorepo placement.
+
+| Field | Replaces | Generated output |
+| --- | --- | --- |
+| `routes: [<bc>]` | `declareFrontBoundedContext` | `{ path: '<kebab(bc)>', loadChildren: () => import('./apps/<kebab>/<kebab>.routes').then((m) => m.<camel(bc)>Routes) }` in the layout route's `children` of `routes.ts` |
+| `navigation: { projects: [<bc>], navMain: [<bc>] }` | `registerFrontNavigation`, `registerBcAggregatorInNavMain` | `...<camel>Navigation` (from `./apps/<kebab>`) in that section of `navigationData`; `...<camel>Icons` (from `./apps/<kebab>/<kebab>-icons.providers`) in `navigationIcons` |
+| `widgets: [<bc>]` | `registerWidgetProviders` | `...<camel>WidgetProviders` from `./domains/admin/apps/<bc>/widgets/<bc>.widgets` in `auroraWidgetProviders` |
+| `bindings: [{token: {name, from}, adapter: {name, from}}]` | `swapCurrentAccountAdapter`, `bindCustomFieldCatalogAdapter` | `{ provide: <token>, useClass: <adapter> }` in `auroraPortProviders` |
+
+Icons follow `navigation`: the per-BC icons aggregator exists only to render that BC's navigation entries. Specifiers are written as they appear in a generated file under `src/app/` (no `.js` extension). Values: `identity` routes, navigation (`navMain`) and widgets `[iam, o-auth]`; `reporting` and `queue-manager` declare their own BC in all three; `tools` routes and navigation `[tools]`, no widgets. `dashboard`, `business-partner-portal` and `production-planning` declare `projects`, every other package `navMain`. Those three are deliberate parity exceptions: the installers append every BC to `navMain`.
+
+```yaml
+# cliter/packages/identity.yaml (frontend half)
+frontend:
+  routes: [iam, o-auth]
+  navigation: { navMain: [iam, o-auth] }
+  widgets: [iam, o-auth]
+  bindings:
+    - token: { name: CurrentAccountService, from: '@aurora/modules/authentication' }
+      adapter: { name: CurrentAccountIamAdapter, from: './domains/admin/apps/iam/account/adapters' }
+
+# cliter/packages/tools.yaml (binding)
+    - token: { name: CustomFieldCatalogService, from: '@aurora/components/custom-field-capture-form/custom-field-catalog.service' }
+      adapter: { name: CustomFieldCatalogToolsAdapter, from: './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter' }
+```
+
+Default bindings. The generator holds one table of the scaffold's default adapters: `CurrentAccountService` → `AnonymousCurrentAccountAdapter`, both from `@aurora/modules/authentication`. A token in the table renders its default unless a manifest of the set binds it; then the manifest's adapter replaces it. `CustomFieldCatalogService` has no default: without `tools` no provider exists, as today.
+
+Validator cross-checks, each failing with the manifest and the field named:
+
+- every BC in `routes`, `navigation` and `widgets` has `src/app/domains/admin/apps/<bc>` among the frontend `paths`;
+- every BC in `navigation` is also in `routes`;
+- `navigation` keys are only `projects` and `navMain`;
+- `token.from` starts with `@aurora` (HR-PORTS-001), and `adapter.from` starts with `./domains/admin/apps/<bc>/` for a BC the package owns;
+- a token is bound by at most one manifest of the set (set-level check, both manifests named).
+
+Ordering and formatting are those of D13 (packages in `requires` order, manifest order within a package, duplicates once, developer entries last). The import and wrapping helpers of `backend-composition.ts` are shared with the frontend generator, which adds `import type`.
+
+Navigation i18n. A package's `navigation.<Key>` translations ship as a sidecar (`templates/frontend/navigation-i18n/<package>/`). The render writes `public/i18n/navigation/{lang}.json` as the scaffold dictionary plus each fragment's missing keys, in package order; developer keys merge through git, as `package.json` does. No manifest field.
+
+Unmeasured risks, each with the measurement that closes it:
+
+- Initial bundle: `aurora.provider.ts` is eager and reaches `project.composition.ts` through the generated providers, so the project's navigation and icons, lazy today through the layout, may join the initial chunk. Measured in 5.3 with `ng build --stats-json` before and after.
+- Navigation i18n conflict: `catalyst generate` (`generateFrontNavigationTranslation`) and the render both append at the end of the same JSON, so a package added after a generated module may conflict there. Shown by the parity harness (3.1).
+
 ### Generated and developer-owned composition files
 
 Each backend and frontend composition concern above gets one generated file. The developer's entries live in one developer-owned file per stack (D14), which the generated files import:
@@ -170,6 +220,15 @@ Each backend and frontend composition concern above gets one generated file. The
 | `src/@config/drizzle/aurora-drizzle-schema.ts` | `projectDrizzleSchema`, `projectDrizzleRelations`, spread last |
 | `src/@config/drizzle/aurora-field-schemas.ts` | `projectFieldSchemas`, spread last |
 | `src/@bridges/providers/index.ts`, `src/@config/bullmq/index.ts` | nothing: generated barrels with no developer counterpart |
+
+| Generated whole (`@aurora-catalyst-generated`) | Imports from `frontend/src/app/project.composition.ts` |
+| --- | --- |
+| `src/app/domains/admin/routes.ts` | `projectRoutes: Routes`, after the package routes and before the fixed `manual` routes |
+| `src/app/domains/admin/navigation-data.ts` (exports `navigationData` and `navigationIcons`) | `projectNavigation` (`projects`, `navMain`, `navSecondary`, `packages`, each `NavItem[]`, spread last per section) and `projectNavigationIcons` |
+| `src/app/aurora-widget.providers.ts` | `projectWidgetProviders: EnvironmentProviders[]` |
+| `src/app/aurora-port.providers.ts` (new; exports `auroraPortProviders`) | `projectProviders: Array<Provider \| EnvironmentProviders>` |
+
+`nav-main.ts` and `aurora.provider.ts` leave the composition set after one scaffold edit each: `nav-main.ts` spreads `...navigationIcons` into `provideIcons`, and `aurora.provider.ts` replaces its `CurrentAccountService` provider with `...auroraPortProviders`. No rendering step edits either file afterwards. `catalyst generate` cannot run on a package bounded context in a project, because no published template ships a `*.aurora.yaml`, so a BC is never registered twice.
 
 Cross-BC Drizzle relations of developer modules have no slot in `project.composition.ts`. HR-BRIDGES-003 E2 keeps every cross-BC relation in `aurora-drizzle-schema.ts`, and no installed project has a developer cross-BC relation today (`tradichem-pp-aurora`: package entries only; `iag7-business-partner-portal`: none). Such entries stay as editable lines of the generated file (HR-CODEGEN-001), merged by git, until a real conflict justifies another design (golden rule 3).
 
