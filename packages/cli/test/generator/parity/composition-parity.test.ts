@@ -126,4 +126,11 @@ describe('composition parity — imperative installers vs generators', function 
   it('{tools, identity, common, fiscal}: reproduces what the installers wire', async () => {
     await expectParity(['common', 'fiscal', 'identity', 'tools'], [STALE_DRIZZLE_PIN]);
   });
+
+  it('{tools, identity, queue-manager, sap-integration}: reproduces what the installers wire', async () => {
+    await expectParity(
+      ['identity', 'queue-manager', 'sap-integration', 'tools'],
+      [STALE_DRIZZLE_PIN, ...EXACT_PIN_EXCEPTIONS],
+    );
+  });
 });
