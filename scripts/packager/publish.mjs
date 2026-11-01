@@ -28,7 +28,7 @@ const REPO_ROOT = path.resolve(PACKAGER_DIR, '..', '..');
 // Packages published from their manifest (`cliter/packages/<name>.yaml`) by the generic pipeline,
 // after the scripts above. They run in this process: the pipeline owns the shared `publish/`
 // scratch directory for the whole run, and awaiting each package keeps the sequence.
-const MANIFEST_PACKAGES = ['queue-manager', 'tools', 'automation'];
+const MANIFEST_PACKAGES = ['queue-manager', 'tools', 'automation', 'common'];
 
 const DRY_RUN = process.argv.slice(2).some((arg) => arg === '--dry-run' || arg === '-n');
 
