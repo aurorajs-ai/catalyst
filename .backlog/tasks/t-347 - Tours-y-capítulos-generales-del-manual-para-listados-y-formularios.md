@@ -1,10 +1,10 @@
 ---
 id: T-347
 title: Tours y capítulos generales del manual para listados y formularios
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-31T15:08:00Z'
-updated_date: '2026-11-01T09:51:00Z'
+updated_date: '2026-11-01T10:45:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -59,6 +59,21 @@ Files to touch:
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #604
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -85,6 +100,14 @@ created: 2026-11-01T09:51:00Z
 ---
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/604
+
+---
+
+created: 2026-11-01T10:45:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->

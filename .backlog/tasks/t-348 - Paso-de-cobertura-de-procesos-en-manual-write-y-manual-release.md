@@ -1,9 +1,10 @@
 ---
 id: T-348
 title: Paso de cobertura de procesos en /manual:write y /manual:release
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-01T00:39:00Z'
+updated_date: '2026-11-01T10:58:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -37,17 +38,25 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `/manual:write` tiene un paso final de cobertura: el orquestador lista los procesos del PRD alineado (etapa 1) y, para cada uno, la sección del manual que lo cubre o «sin cubrir»
-- [ ] #2 `/manual:release` aplica el mismo paso a los procesos afectados por las tareas del rango de versiones
-- [ ] #3 Los procesos sin cubrir aparecen en una lista «Procesos sin cubrir» del cuerpo del PR, para que el responsable decida
-- [ ] #4 Un proceso que recorre varias pantallas se explica en el capítulo de la pantalla donde empieza, con enlaces a las secciones de las demás pantallas; el skill recoge esta regla
-- [ ] #5 No se crea un tipo de capítulo ni de fichero nuevo; el registro de skills queda al día tras editar el skill
+- [x] #1 `/manual:write` tiene un paso final de cobertura: el orquestador lista los procesos del PRD alineado (etapa 1) y, para cada uno, la sección del manual que lo cubre o «sin cubrir»
+- [x] #2 `/manual:release` aplica el mismo paso a los procesos afectados por las tareas del rango de versiones
+- [x] #3 Los procesos sin cubrir aparecen en una lista «Procesos sin cubrir» del cuerpo del PR, para que el responsable decida
+- [x] #4 Un proceso que recorre varias pantallas se explica en el capítulo de la pantalla donde empieza, con enlaces a las secciones de las demás pantallas; el skill recoge esta regla
+- [x] #5 No se crea un tipo de capítulo ni de fichero nuevo; el registro de skills queda al día tras editar el skill
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia AC: #1 .claude/commands/manual/write.md paso 6 + SKILL.md «Process coverage»; #2 .claude/commands/manual/release.md paso 6 (solo procesos que las tareas del rango construyen o cambian); #3 SKILL.md «Process coverage» paso 3 (## Procesos sin cubrir en el cuerpo del PR); #4 SKILL.md «Processes across several screens» + write.md paso 3; #5 sin tipo de capítulo ni de fichero nuevo; name/description del skill sin cambios, REGISTRY.md al día (43/43). pnpm test:manual 77/77. Prettier y hr:lint-barrels fallan ya en origin/main, fuera del diff. Juez único: 5/5 presentes; 3 hallazgos corregidos y re-juzgados.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/605. DoD #2 sin marcar: Prettier y hr:lint-barrels ya fallan en origin/main (los tres ficheros .md y ficheros del backend fuera del diff).
+<!-- SECTION:NOTES:END -->
