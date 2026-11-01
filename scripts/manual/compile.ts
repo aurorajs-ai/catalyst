@@ -471,7 +471,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       const langDir = join(manualDir, lang);
       const chapterNames = listMarkdown(langDir);
       const toursDir = join(langDir, 'tours');
-      const tours = new Map<string, ManualTour>();
+      const tours = new Map<string, ManualTourDraft>();
       if (existsSync(toursDir)) {
         for (const name of readdirSync(toursDir).filter((entry) => entry.endsWith('.yaml')).sort()) {
           const baseName = basename(name, '.yaml');

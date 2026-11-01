@@ -4,8 +4,8 @@ steps:
     title: La lista
     text: Esta pantalla muestra todos los elementos en una tabla. Las herramientas de arriba son las mismas en todas las listas.
   - target: filter
-    title: Buscar y acotar
-    text: Escribe aquí para buscar en todas las columnas. Con «Filtros» acotas por columnas, con «Columnas» eliges qué ver y con «Exportar» descargas la lista.
+    title: Filtros y herramientas
+    text: Con «Filtros» acotas la lista por columnas; el cuadro de búsqueda de al lado busca en todas. Con «Columnas» eliges qué ver y con «Exportar» descargas la lista.
   - target: main-action
     title: Crear un elemento
     text: Pulsa este botón para abrir el formulario y añadir un elemento nuevo.

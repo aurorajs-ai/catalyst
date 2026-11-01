@@ -25,8 +25,8 @@ export const TOUR_DRIVER_FACTORY = new InjectionToken<
  * (`CurrentAccountService.metaList('tours')`), so it follows the user across devices.
  *
  * A general tour (`screen` set) targets roles, not full `data-tour` values, and applies to the
- * screen on display only when the anchor role of its kind is there: `table` on a list, `save` on a
- * form. Those roles are exclusive to their kind in the generated templates.
+ * screen on display only when the screen is of its kind: a form shows `save`; a list shows `table` and
+ * no `save` (a generated list embedded in a form page keeps its `table` mark).
  */
 @Service()
 export class TourRunnerService {
@@ -172,22 +172,27 @@ export class TourRunnerService {
 /** Owner-writable `meta` list that holds the ids of the tours the user already saw. */
 const TOURS_META_KEY = 'tours';
 
-/** Role that only the screens of a kind carry, so its presence tells the kind of the screen. */
-const ANCHOR_ROLE: Record<TourScreen, string> = { list: 'table', form: 'save' };
-
 const roleSelector = (role: string): string => `[data-tour$=".${role}"]`;
 
 const selectorOf = (tour: Tour, target: string): string =>
   tour.screen === null ? `[data-tour="${target}"]` : roleSelector(target);
 
-/** The own tour always applies; a general one when the anchor role of its kind is on screen. */
+const isOnScreen = (role: string): boolean => document.querySelector(roleSelector(role)) !== null;
+
+/**
+ * Whether the screen on display is of each kind. A form shows `save`. A list shows `table` and no
+ * `save`: a list embedded in a detail page keeps its `table` mark inside a page that also has
+ * `save`, and that page is a form.
+ */
+const SCREEN_IS: Record<TourScreen, () => boolean> = {
+  list: () => isOnScreen('table') && !isOnScreen('save'),
+  form: () => isOnScreen('save'),
+};
+
+/** The own tour always applies; a general one when the screen on display is of its kind. */
 const applicableTours = (tours: Tour[]): Tour[] =>
   tours
-    .filter(
-      (tour) =>
-        tour.screen === null ||
-        document.querySelector(roleSelector(ANCHOR_ROLE[tour.screen])) !== null,
-    )
+    .filter((tour) => tour.screen === null || SCREEN_IS[tour.screen]())
     .sort((a, b) => Number(a.screen === null) - Number(b.screen === null));
 
 const hasAnyTarget = (tour: Tour): boolean =>
