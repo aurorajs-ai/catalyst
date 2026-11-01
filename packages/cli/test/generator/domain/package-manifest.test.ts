@@ -16,6 +16,13 @@ function source(
   };
 }
 
+const EMPTY_FRONTEND_COMPOSITION = {
+  bindings: [],
+  navigation: { navMain: [], projects: [] },
+  routes: [],
+  widgets: [],
+};
+
 const EMPTY_COMPOSITION = {
   aggregates: {},
   bridges: { imports: [], providers: [] },
@@ -103,6 +110,16 @@ function relationError(relation: unknown): string {
 }
 
 
+function binding(token: Record<string, string>, adapter?: Record<string, string>): unknown {
+  return {
+  adapter: adapter ?? {
+    from: './domains/admin/apps/reporting/adapters',
+    name: 'ReportingAdapter',
+  },
+  token,
+  };
+}
+
 describe('parsePackageManifests', () => {
   it('accepts a manifest declaring every contract field', () => {
     const manifests = parsePackageManifests([
@@ -132,6 +149,7 @@ describe('parsePackageManifests', () => {
       },
       env: { QUEUE_PREFIX: 'aurora' },
       frontend: {
+        ...EMPTY_FRONTEND_COMPOSITION,
         dependencies: {},
         paths: ['src/app/domains/admin/bounded-contexts/queue-manager'],
       },
@@ -149,7 +167,11 @@ describe('parsePackageManifests', () => {
       dependencies: {},
       paths: [],
     });
-    expect(manifest.frontend).to.deep.equal({ dependencies: {}, paths: [] });
+    expect(manifest.frontend).to.deep.equal({
+      ...EMPTY_FRONTEND_COMPOSITION,
+      dependencies: {},
+      paths: [],
+    });
     expect(manifest.requires).to.deep.equal([]);
     expect(manifest.env).to.deep.equal({});
   });
@@ -555,12 +577,164 @@ describe('backend composition fields', () => {
     ).to.not.throw();
   });
 
-  it('does not accept the composition fields in the frontend half', () => {
+  it('does not accept the backend composition fields in the frontend half', () => {
     const message = errorOf([
       source('reporting', { frontend: { modules: ['reporting'], paths: [] } }),
     ]);
 
     expect(message).to.include('frontend.modules');
+  });
+
+  it('does not accept the frontend composition fields in the backend half', () => {
+    const message = errorOf([source('reporting', { backend: { routes: ['reporting'] } })]);
+
+    expect(message).to.include('backend.routes');
+  });
+});
+
+describe('frontend composition fields', () => {
+  const APPS = 'src/app/domains/admin/apps';
+  const frontendOf = (extra: Record<string, unknown>): PackageManifestSource[] => [
+    source('reporting', {
+      frontend: { paths: [`${APPS}/reporting`], ...extra },
+    }),
+  ];
+
+  it('types every frontend composition field', () => {
+    const [manifest] = parsePackageManifests([
+      source('identity', {
+        frontend: {
+          bindings: [
+            {
+              adapter: {
+                from: './domains/admin/apps/iam/account/adapters',
+                name: 'CurrentAccountIamAdapter',
+              },
+              token: { from: '@aurora/modules/authentication', name: 'CurrentAccountService' },
+            },
+          ],
+          navigation: { navMain: ['iam'] },
+          paths: [`${APPS}/iam`],
+          routes: ['iam'],
+          widgets: ['iam'],
+        },
+      }),
+    ]);
+
+    expect(manifest.frontend.routes).to.deep.equal(['iam']);
+    expect(manifest.frontend.navigation).to.deep.equal({ navMain: ['iam'], projects: [] });
+    expect(manifest.frontend.widgets).to.deep.equal(['iam']);
+    expect(manifest.frontend.bindings[0].token.name).to.equal('CurrentAccountService');
+  });
+
+  it('rejects a route of a bounded context the package does not ship', () => {
+    const message = errorOf(frontendOf({ routes: ['iam'] }));
+
+    expect(message)
+      .to.include('cliter/packages/reporting.yaml')
+      .and.to.include('frontend.routes')
+      .and.to.include('iam');
+  });
+
+  it('rejects a widget or navigation bounded context the package does not ship', () => {
+    expect(errorOf(frontendOf({ widgets: ['iam'] }))).to.include('frontend.widgets');
+    expect(
+      errorOf(frontendOf({ navigation: { navMain: ['iam'] }, routes: ['reporting'] })),
+    ).to.include('frontend.navigation');
+  });
+
+  it('accepts a bounded context shipped through a parent directory of its app folder', () => {
+    expect(() =>
+      parsePackageManifests([
+        source('reporting', { frontend: { paths: [APPS], routes: ['reporting'] } }),
+      ]),
+    ).to.not.throw();
+  });
+
+  it('rejects a navigation entry without a route', () => {
+    const message = errorOf(frontendOf({ navigation: { navMain: ['reporting'] }, routes: [] }));
+
+    expect(message)
+      .to.include('cliter/packages/reporting.yaml')
+      .and.to.include('frontend.navigation')
+      .and.to.include('reporting');
+  });
+
+  it('rejects an unknown navigation section', () => {
+    const message = errorOf(
+      frontendOf({ navigation: { navSecondary: ['reporting'] }, routes: ['reporting'] }),
+    );
+
+    expect(message)
+      .to.include('cliter/packages/reporting.yaml')
+      .and.to.include('frontend.navigation.navSecondary');
+  });
+
+  it('rejects a binding whose token is not a framework port', () => {
+    const message = errorOf(
+      frontendOf({
+        bindings: [
+          binding({ from: './domains/admin/apps/iam/account', name: 'CurrentAccountService' }),
+        ],
+      }),
+    );
+
+    expect(message)
+      .to.include('cliter/packages/reporting.yaml')
+      .and.to.include('frontend.bindings')
+      .and.to.include('CurrentAccountService');
+  });
+
+  it('rejects a binding whose adapter is not under an owned bounded context app folder', () => {
+    const outside = errorOf(
+      frontendOf({
+        bindings: [
+          binding(
+            { from: '@aurora/modules/authentication', name: 'CurrentAccountService' },
+            { from: './domains/admin/apps/iam/adapters', name: 'IamAdapter' },
+          ),
+        ],
+      }),
+    );
+
+    expect(outside).to.include('frontend.bindings').and.to.include('IamAdapter');
+  });
+
+  it('rejects malformed bindings and unknown binding fields', () => {
+    const token = { from: '@aurora/x', name: 'X' };
+
+    expect(errorOf(frontendOf({ bindings: [{ token }] }))).to.include('adapter');
+    expect(
+      errorOf(frontendOf({ bindings: [{ ...(binding(token) as object), hooks: 'x' }] })),
+    ).to.include('hooks');
+  });
+
+  it('rejects two manifests of the set binding the same token, naming both', () => {
+    const token = { from: '@aurora/modules/authentication', name: 'CurrentAccountService' };
+    const message = errorOf([
+      source('identity', {
+        frontend: {
+          bindings: [
+            binding(token, {
+              from: './domains/admin/apps/iam/adapters',
+              name: 'CurrentAccountIamAdapter',
+            }),
+          ],
+          paths: [`${APPS}/iam`],
+        },
+      }),
+      ...frontendOf({ bindings: [binding(token)] }),
+    ]);
+
+    expect(message)
+      .to.include('cliter/packages/identity.yaml')
+      .and.to.include('cliter/packages/reporting.yaml')
+      .and.to.include('CurrentAccountService');
+  });
+
+  it('rejects frontend composition fields that are not lists of bounded contexts', () => {
+    expect(errorOf(frontendOf({ routes: 'reporting' }))).to.include('frontend.routes');
+    expect(errorOf(frontendOf({ navigation: ['reporting'] }))).to.include('frontend.navigation');
   });
 });
 });

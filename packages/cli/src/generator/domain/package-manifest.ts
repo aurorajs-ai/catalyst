@@ -78,11 +78,32 @@ export interface PackageManifestBackendHalf extends PackageManifestHalf {
   relations: Record<string, Record<string, PackageManifestRelation>>;
 }
 
+export interface PackageManifestBinding {
+  /** Imported from the app's `domains/admin/apps/<bc>/` tree, as written in a file under `src/app/`. */
+  adapter: PackageManifestSymbol;
+  /** A framework port, imported from `@aurora*` (HR-PORTS-001). */
+  token: PackageManifestSymbol;
+}
+
+export interface PackageManifestNavigation {
+  navMain: string[];
+  projects: string[];
+}
+
+export interface PackageManifestFrontendHalf extends PackageManifestHalf {
+  bindings: PackageManifestBinding[];
+  navigation: PackageManifestNavigation;
+  /** Bounded contexts whose lazy route the admin routes register. */
+  routes: string[];
+  /** Bounded contexts whose `<bc>WidgetProviders` the widget providers aggregate. */
+  widgets: string[];
+}
+
 export interface PackageManifest {
   backend: PackageManifestBackendHalf;
   /** `.env` keys and default values the package needs, applied after the merge. */
   env: Record<string, string>;
-  frontend: PackageManifestHalf;
+  frontend: PackageManifestFrontendHalf;
   label: string;
   name: string;
   /** Names of the packages that must be installed with this one; never version ranges. */
@@ -113,7 +134,17 @@ const MANIFEST_FIELDS = new Set([
   'name',
   'requires',
 ]);
-const HALF_FIELDS = new Set(['dependencies', 'paths']);
+const FRONTEND_FIELDS = new Set([
+  'bindings',
+  'dependencies',
+  'navigation',
+  'paths',
+  'routes',
+  'widgets',
+]);
+const NAVIGATION_SECTIONS = ['navMain', 'projects'] as const;
+const FRONTEND_APPS_ROOT = 'src/app/domains/admin/apps';
+const OWNED_FRONTEND_BOUNDED_CONTEXT = /^src\/app\/domains\/admin\/apps\/([^/]+)/;
 const BACKEND_FIELDS = new Set([
   'aggregates',
   'bridges',
@@ -157,7 +188,7 @@ function readHalf(
     return result;
   }
 
-  const knownFields = halfName === 'backend' ? BACKEND_FIELDS : HALF_FIELDS;
+  const knownFields = halfName === 'backend' ? BACKEND_FIELDS : FRONTEND_FIELDS;
 
   for (const key of Object.keys(half)) {
     if (!knownFields.has(key))
@@ -517,6 +548,198 @@ function readBackendHalf(
   };
 }
 
+function readNavigation(
+  value: unknown,
+  at: (field: string) => string,
+  problems: string[],
+): PackageManifestNavigation {
+  const result: PackageManifestNavigation = { navMain: [], projects: [] };
+
+  if (value === undefined) return result;
+
+  if (!isRecord(value)) {
+    problems.push(
+      `${at('frontend.navigation')}: must be a mapping of section (projects, navMain) to bounded contexts`,
+    );
+
+    return result;
+  }
+
+  for (const key of Object.keys(value)) {
+    if (!(NAVIGATION_SECTIONS as readonly string[]).includes(key))
+      problems.push(`${at(`frontend.navigation.${key}`)}: unknown section`);
+  }
+
+  for (const section of NAVIGATION_SECTIONS) {
+    result[section] = readStringList(
+      value[section],
+      `frontend.navigation.${section}`,
+      at,
+      problems,
+    );
+  }
+
+  return result;
+}
+
+function readBindings(
+  value: unknown,
+  at: (field: string) => string,
+  problems: string[],
+): PackageManifestBinding[] {
+  const result: PackageManifestBinding[] = [];
+  const field = 'frontend.bindings';
+
+  if (value === undefined) return result;
+
+  if (!Array.isArray(value)) {
+    problems.push(`${at(field)}: must be a list`);
+
+    return result;
+  }
+
+  for (const entry of value) {
+    if (!isRecord(entry)) {
+      problems.push(`${at(field)}: an entry must be a mapping {token, adapter}`);
+      continue;
+    }
+
+    for (const key of Object.keys(entry)) {
+      if (key !== 'token' && key !== 'adapter')
+        problems.push(`${at(field)}: unknown field "${key}" in a binding`);
+    }
+
+    const token = readSymbol(entry.token, `${field}.token`, at, problems);
+    const adapter = readSymbol(entry.adapter, `${field}.adapter`, at, problems);
+
+    if (token && adapter) result.push({ adapter, token });
+  }
+
+  return result;
+}
+
+function readFrontendHalf(
+  half: unknown,
+  at: (field: string) => string,
+  problems: string[],
+): PackageManifestFrontendHalf {
+  const base = readHalf(half, 'frontend', at, problems);
+  const fields = isRecord(half) ? half : {};
+
+  return {
+    ...base,
+    bindings: readBindings(fields.bindings, at, problems),
+    navigation: readNavigation(fields.navigation, at, problems),
+    routes: readStringList(fields.routes, 'frontend.routes', at, problems),
+    widgets: readStringList(fields.widgets, 'frontend.widgets', at, problems),
+  };
+}
+
+/** Bounded contexts whose app folder a package ships: the `apps/<bc>` roots of its frontend copy paths. */
+export function shippedFrontendBoundedContexts(manifest: PackageManifest): Set<string> {
+  const shipped = new Set<string>();
+
+  for (const path of manifest.frontend.paths) {
+    const match = OWNED_FRONTEND_BOUNDED_CONTEXT.exec(path);
+
+    if (match) shipped.add(match[1]);
+  }
+
+  return shipped;
+}
+
+function validateFrontendBoundedContexts(
+  manifest: PackageManifest,
+  at: (field: string) => string,
+  problems: string[],
+): void {
+  const { frontend } = manifest;
+  const declared: [string, string[]][] = [
+    ['frontend.routes', frontend.routes],
+    ['frontend.navigation', [...frontend.navigation.projects, ...frontend.navigation.navMain]],
+    ['frontend.widgets', frontend.widgets],
+  ];
+
+  for (const [field, boundedContexts] of declared) {
+    for (const boundedContext of boundedContexts) {
+      if (!isShipped(frontend.paths, `${FRONTEND_APPS_ROOT}/${boundedContext}`)) {
+        problems.push(
+          `${at(field)}: "${boundedContext}" needs ${FRONTEND_APPS_ROOT}/${boundedContext} among the frontend paths`,
+        );
+      }
+    }
+  }
+
+  for (const boundedContext of [...frontend.navigation.projects, ...frontend.navigation.navMain]) {
+    if (!frontend.routes.includes(boundedContext)) {
+      problems.push(`${at('frontend.navigation')}: "${boundedContext}" is not in routes`);
+    }
+  }
+}
+
+function validateFrontendBindings(
+  manifest: PackageManifest,
+  at: (field: string) => string,
+  problems: string[],
+): void {
+  const shipped = shippedFrontendBoundedContexts(manifest);
+
+  for (const { adapter, token } of manifest.frontend.bindings) {
+    if (!token.from.startsWith('@aurora')) {
+      problems.push(
+        `${at('frontend.bindings')}: token ${token.name} must be imported from @aurora* (HR-PORTS-001), not "${token.from}"`,
+      );
+    }
+
+    const underOwnedApp = [...shipped].some((boundedContext) =>
+      adapter.from.startsWith(`./domains/admin/apps/${boundedContext}/`),
+    );
+
+    if (!underOwnedApp) {
+      problems.push(
+        `${at('frontend.bindings')}: adapter ${adapter.name} must be imported from ./domains/admin/apps/<bc>/ of a bounded context the package ships, not "${adapter.from}"`,
+      );
+    }
+  }
+}
+
+function validateUniqueBindings(
+  manifests: PackageManifest[],
+  fileByName: Map<string, string>,
+  problems: string[],
+): void {
+  const boundBy = new Map<string, string>();
+
+  for (const manifest of manifests) {
+    for (const { token } of manifest.frontend.bindings) {
+      const first = boundBy.get(token.name);
+
+      if (first) {
+        problems.push(
+          `${fileByName.get(manifest.name)} frontend.bindings: token ${token.name} is already bound by ${fileByName.get(first)}`,
+        );
+      } else {
+        boundBy.set(token.name, manifest.name);
+      }
+    }
+  }
+}
+
+function validateFrontendComposition(
+  manifests: PackageManifest[],
+  fileByName: Map<string, string>,
+  problems: string[],
+): void {
+  for (const manifest of manifests) {
+    const at = (field: string): string => `${fileByName.get(manifest.name)} ${field}`;
+
+    validateFrontendBoundedContexts(manifest, at, problems);
+    validateFrontendBindings(manifest, at, problems);
+  }
+
+  validateUniqueBindings(manifests, fileByName, problems);
+}
+
 /** Bounded contexts a package owns: the `@api/<bc>` and `@app/<bc>` roots of its backend copy paths. */
 export function ownedBoundedContexts(manifest: PackageManifest): Set<string> {
   const owned = new Set<string>();
@@ -737,7 +960,7 @@ function readManifest(
   return {
     backend: readBackendHalf(content.backend, at, problems),
     env,
-    frontend: readHalf(content.frontend, 'frontend', at, problems),
+    frontend: readFrontendHalf(content.frontend, at, problems),
     label: typeof label === 'string' ? label : '',
     name: typeof name === 'string' ? name : '',
     requires,
@@ -817,7 +1040,10 @@ export function parsePackageManifests(
 
   if (cycle) problems.push(`requires cycle: ${cycle.join(' -> ')}`);
 
-  if (!cycle) validateBackendComposition(manifests, fileByName, problems);
+  if (!cycle) {
+    validateBackendComposition(manifests, fileByName, problems);
+    validateFrontendComposition(manifests, fileByName, problems);
+  }
 
   if (problems.length > 0) throw new PackageManifestError(problems);
 
