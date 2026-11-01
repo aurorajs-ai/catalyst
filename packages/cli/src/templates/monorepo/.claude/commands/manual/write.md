@@ -43,7 +43,8 @@ the folders of `frontend/public/i18n/`).
    A chapter documents what is specific to its screen: purpose, fields and their values, rules and its
    own processes. It links the general chapters (`/manual/general.02-listados`,
    `/manual/general.03-formularios`) for search, filter, columns, export, create, edit and delete,
-   and never repeats them.
+   and never repeats them. A process that crosses several screens is explained in the chapter of the
+   screen where it starts (see the skill, "Processes across several screens").
 
    Where a task of several steps gains from a process example, the sub-agent also places the marker
    `<!-- video: <slug> -->` in the chapter and writes its steps file
@@ -76,10 +77,18 @@ the folders of `frontend/public/i18n/`).
 
    A failure names the file (chapter, steps file or tour file); send it back to that module's sub-agent.
 
-6. **Review with the user**
+6. **Check the process coverage**
 
-   Show the list of chapters written and the sections of each. The user reads them in `/manual`
-   (`pnpm dev`), and watches the MP4 files in `cliter/<bc>/manual/media/`, before the pull request.
+   You run this step yourself, after every sub-agent has finished: only you see all the chapters.
+   List the processes of the aligned PRDs (the `prds` of the dossier, aligned by stage 1) and, for
+   each one, the section that covers it or «sin cubrir». The format and the rules are in the skill,
+   "Process coverage".
+
+7. **Review with the user**
+
+   Show the list of chapters written, the sections of each and the coverage list. The user reads them
+   in `/manual` (`pnpm dev`), and watches the MP4 files in `cliter/<bc>/manual/media/`, before the
+   pull request. The pull request body carries the list «Procesos sin cubrir».
 
 **Guardrails**
 - Internal names, thresholds and permission keys never reach a chapter (see the skill's table).
