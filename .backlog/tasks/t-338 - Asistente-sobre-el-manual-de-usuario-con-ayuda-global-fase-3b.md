@@ -3,10 +3,10 @@ id: T-338
 title: >-
   Asistente de la herramienta en tools: políticas de uso, conversaciones y
   acciones guiadas (fase A)
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-10-29T12:54:00Z'
-updated_date: '2026-11-01T00:31:00Z'
+updated_date: '2026-11-01T00:32:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -66,6 +66,14 @@ created: 2026-10-30T00:42:00Z
 ---
 
 2026-10-30: alcance rediseñado con el propietario en sesión. El asistente pasa al BC tools (sección Assistant), con políticas de tokens por rol, conversaciones guardadas y acciones guiadas (fase A). La fase B se aplaza. Se divide en tres subtareas; la tarea vuelve a To Do porque su estado deriva de ellas.
+
+---
+
+created: 2026-11-01T00:32:00Z
+
+---
+
+Bloqueado: la tarea está declarada mode:supervised — necesita una persona en sesión, nunca se despacha a un worker headless. Dos salidas: trabájala en una sesión interactiva, o quítale la etiqueta y ponle la otra en el MISMO edit — backlog task edit <id> --remove-label mode:supervised --add-label mode:headless — y vuelve a encolarla (--add-label por sí solo AÑADE, no sustituye, y dejaría las dos etiquetas mode: puestas a la vez).
 
 ---
 <!-- COMMENTS:END -->
