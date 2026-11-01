@@ -1,0 +1,457 @@
+import '@angular/compiler';
+import { signal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { CurrentAccountService } from '@aurora/modules/authentication';
+import { ManualHelpService, TourRunnerService } from '@aurora/modules/manual';
+import { provideTransloco, TranslocoService, type TranslocoLoader } from '@jsverse/transloco';
+import { Apollo } from 'apollo-angular';
+import { NEVER, of, type Observable } from 'rxjs';
+import { vi } from 'vitest';
+import { rateAssistantAnswerAssistantConversationMutation } from '../assistant-conversation/data-access';
+import {
+  askAssistantAssistantUsageMutation,
+  getAssistantStatusAssistantUsageQuery,
+} from '../assistant-usage/data-access';
+import { ToolsAssistantChat } from './tools-assistant-chat.component';
+import { ToolsAssistantService } from './tools-assistant.service';
+import {
+  ToolsGuidedActionRunner,
+  type ToolsGuidedAction,
+} from './tools-guided-action-runner.service';
+
+class EmptyLoader implements TranslocoLoader {
+  getTranslation() {
+    return of({});
+  }
+}
+
+const ACTION: ToolsGuidedAction = {
+  actionId: 'iam.account.open',
+  label: 'Open accounts',
+  route: '/iam/account',
+  kind: 'open',
+  tourId: null,
+};
+
+const ANSWER = {
+  turnId: 'turn-1',
+  answer: 'Open the accounts screen.',
+  coverage: 'ANSWERED',
+  citations: [{ sectionId: 'iam.account.intro', chapterId: 'iam.account', title: 'Accounts' }],
+  actions: [ACTION],
+};
+
+function setup(
+  options: { permitted?: boolean; available?: boolean; actions?: ToolsGuidedAction[] } = {},
+) {
+  const permitted = signal(options.permitted ?? true);
+  const isTourRunning = signal(false);
+  const query = vi.fn((request: { query: unknown }): Observable<unknown> =>
+    request.query === getAssistantStatusAssistantUsageQuery
+      ? of({
+          data: {
+            toolsGetAssistantStatusAssistantUsage: { isAvailable: options.available ?? true },
+          },
+        })
+      : of({ data: { manualSearch: [{ id: 'iam.account.intro' }] } }),
+  );
+  const mutate = vi.fn((request: { mutation: unknown }): Observable<unknown> =>
+    request.mutation === askAssistantAssistantUsageMutation
+      ? of({
+          data: {
+            toolsAskAssistantAssistantUsage: {
+              ...ANSWER,
+              actions: options.actions ?? ANSWER.actions,
+            },
+          },
+        })
+      : of({ data: { toolsRateAssistantAnswerAssistantConversation: true } }),
+  );
+  const run = vi.fn(() => Promise.resolve());
+  const openHelp = vi.fn();
+
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: Apollo, useValue: { query, mutate } },
+      {
+        provide: CurrentAccountService,
+        useValue: {
+          accountId: signal('a1'),
+          hasPermission: (key: string) => permitted() && key === 'tools.assistant.ask',
+          permissionsLoaded: signal(true),
+        },
+      },
+      { provide: ManualHelpService, useValue: { openHelp } },
+      { provide: ToolsGuidedActionRunner, useValue: { run } },
+      { provide: TourRunnerService, useValue: { isTourRunning } },
+      provideTransloco({
+        config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
+        loader: EmptyLoader,
+      }),
+    ],
+  });
+  TestBed.inject(TranslocoService).setActiveLang('en');
+  return { permitted, isTourRunning, query, mutate, run, openHelp };
+}
+
+async function mount(): Promise<ComponentFixture<ToolsAssistantChat>> {
+  const fixture = TestBed.createComponent(ToolsAssistantChat);
+  await fixture.whenStable();
+  return fixture;
+}
+
+const $ = <T extends HTMLElement>(testId: string): T | null =>
+  document.querySelector<T>(`[data-testid="${testId}"]`);
+const $$ = (testId: string): HTMLElement[] =>
+  Array.from(document.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`));
+
+async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  await new Promise((resolve) => setTimeout(resolve));
+  fixture.detectChanges();
+}
+
+describe('ToolsAssistantChat', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.body.replaceChildren();
+  });
+
+  it('shows the launcher when the account may ask and the switch is on', async () => {
+    setup();
+    const fixture = await mount();
+    TestBed.inject(ToolsAssistantService).loadStatus();
+    await settle(fixture);
+
+    expect($('assistant-launcher')).not.toBeNull();
+  });
+
+  it('shows neither launcher nor chat without the permission', async () => {
+    setup({ permitted: false });
+    const fixture = await mount();
+    TestBed.inject(ToolsAssistantService).loadStatus();
+    TestBed.inject(ToolsAssistantService).open();
+    await settle(fixture);
+
+    expect($('assistant-launcher')).toBeNull();
+    expect($('assistant-chat')).toBeNull();
+  });
+
+  it('shows neither launcher nor chat when the switch is off', async () => {
+    setup({ available: false });
+    const fixture = await mount();
+    TestBed.inject(ToolsAssistantService).loadStatus();
+    await settle(fixture);
+
+    expect($('assistant-launcher')).toBeNull();
+  });
+
+  it('asks the status by itself once the permission is there', async () => {
+    const { query } = setup();
+    const fixture = await mount();
+    await settle(fixture);
+
+    expect(
+      query.mock.calls.some(([request]) => request.query === getAssistantStatusAssistantUsageQuery),
+    ).toBe(true);
+    expect($('assistant-launcher')).not.toBeNull();
+  });
+
+  describe('with the assistant on', () => {
+    async function open(options: Parameters<typeof setup>[0] = {}): Promise<
+      {
+        fixture: ComponentFixture<ToolsAssistantChat>;
+        service: ToolsAssistantService;
+      } & ReturnType<typeof setup>
+    > {
+      const mocks = setup(options);
+      const fixture = await mount();
+      const service = TestBed.inject(ToolsAssistantService);
+      service.loadStatus();
+      await settle(fixture);
+      $('assistant-launcher')?.click();
+      await settle(fixture);
+      return { fixture, service, ...mocks };
+    }
+
+    it('opens from the launcher with an empty state and example questions', async () => {
+      await open();
+
+      expect($('assistant-chat')).not.toBeNull();
+      expect($('assistant-empty')).not.toBeNull();
+      expect($$('assistant-example').length).toBeGreaterThan(0);
+    });
+
+    it('asks the example question that the user chooses', async () => {
+      const { fixture, mutate } = await open();
+
+      $$('assistant-example')[0].click();
+      await settle(fixture);
+
+      expect(
+        mutate.mock.calls.some(
+          ([request]) => request.mutation === askAssistantAssistantUsageMutation,
+        ),
+      ).toBe(true);
+      expect($('assistant-empty')).toBeNull();
+      expect($$('assistant-message').length).toBe(2);
+    });
+
+    it('sends the typed question with Enter', async () => {
+      const { fixture, service } = await open();
+      const input = $<HTMLTextAreaElement>('assistant-input')!;
+
+      input.value = 'How do I create an account?';
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await settle(fixture);
+
+      expect(service.messages()[0].text).toBe('How do I create an account?');
+    });
+
+    it('renders no backdrop and lets a click on the page through without closing the chat', async () => {
+      const { fixture, service } = await open();
+      const pageButton = document.createElement('button');
+      const clicked = vi.fn();
+      pageButton.addEventListener('click', clicked);
+      document.body.append(pageButton);
+
+      expect(document.querySelector('.cdk-overlay-backdrop')).toBeNull();
+      pageButton.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      pageButton.click();
+      await settle(fixture);
+
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(service.isOpen()).toBe(true);
+      expect($('assistant-chat')).not.toBeNull();
+    });
+
+    it('collapses with Escape and with the minimize button, keeping the conversation', async () => {
+      const { fixture, service } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await settle(fixture);
+      expect(service.isOpen()).toBe(false);
+      expect($('assistant-chat')).toBeNull();
+
+      $('assistant-launcher')?.click();
+      await settle(fixture);
+      expect($$('assistant-message').length).toBe(2);
+
+      $('assistant-minimize')?.click();
+      await settle(fixture);
+      expect(service.isOpen()).toBe(false);
+    });
+
+    it('survives destroying and recreating the component', async () => {
+      const { fixture, service } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      fixture.destroy();
+      expect($('assistant-chat')).toBeNull();
+      const next = await mount();
+      await settle(next);
+
+      expect($('assistant-chat')).not.toBeNull();
+      expect($$('assistant-message').length).toBe(2);
+    });
+
+    it('hides the launcher and the chat while a tour runs and restores them after', async () => {
+      const { fixture, isTourRunning } = await open();
+
+      isTourRunning.set(true);
+      await settle(fixture);
+      expect($('assistant-launcher')).toBeNull();
+      expect($('assistant-chat')).toBeNull();
+
+      isTourRunning.set(false);
+      await settle(fixture);
+      expect($('assistant-launcher')).not.toBeNull();
+      expect($('assistant-chat')).not.toBeNull();
+    });
+
+    it('takes the focus when opened from the launcher but not when restored after a tour', async () => {
+      const { fixture, isTourRunning } = await open();
+      expect($('assistant-chat')?.contains(document.activeElement)).toBe(true);
+
+      isTourRunning.set(true);
+      await settle(fixture);
+      $('assistant-launcher')?.focus();
+      isTourRunning.set(false);
+      await settle(fixture);
+
+      expect($('assistant-chat')).not.toBeNull();
+      expect($('assistant-chat')?.contains(document.activeElement)).toBe(false);
+    });
+
+    it('shows the steps of a pending request', async () => {
+      const { fixture, mutate } = await open();
+      mutate.mockReturnValue(NEVER);
+
+      TestBed.inject(ToolsAssistantService).ask('q');
+      await settle(fixture);
+
+      expect($$('assistant-step').map((step) => step.getAttribute('data-step-status'))).toEqual([
+        'done',
+        'running',
+      ]);
+    });
+
+    it('lists the citations and opens the help sheet on the cited chapter', async () => {
+      const { fixture, service, openHelp } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      $$('assistant-citation')[0].click();
+
+      expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account');
+    });
+
+    it('labels the citations as the manual, apart from the actions', async () => {
+      const { fixture, service } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      const citations = $('assistant-citations');
+      expect(citations?.textContent).toContain('tools.assistant.CitationsLabel');
+      expect(citations?.contains($$('assistant-citation')[0])).toBe(true);
+      expect(citations?.contains($$('assistant-action')[0])).toBe(false);
+    });
+
+    it('the main control of an action takes the user to the screen without a guide', async () => {
+      const { fixture, service, run } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      $$('assistant-action')[0].click();
+
+      expect(run).toHaveBeenCalledExactlyOnceWith(ACTION, 'turn-1', false);
+    });
+
+    it('offers no guide control for an action that declares no tour', async () => {
+      const { fixture, service } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      expect($$('assistant-action')).toHaveLength(1);
+      expect($$('assistant-action-guide')).toHaveLength(0);
+    });
+
+    it('the guide control of an action with a tour takes the user to the screen with the tour', async () => {
+      const guided = { ...ACTION, tourId: 'iam.account.list' };
+      const { fixture, service, run } = await open({ actions: [guided] });
+      service.ask('q');
+      await settle(fixture);
+
+      $$('assistant-action-guide')[0].click();
+
+      expect(run).toHaveBeenCalledExactlyOnceWith(guided, 'turn-1', true);
+    });
+
+    it('marks every action control with a decorative icon that citations lack', async () => {
+      const guided = { ...ACTION, tourId: 'iam.account.list' };
+      const { fixture, service } = await open({ actions: [guided] });
+      service.ask('q');
+      await settle(fixture);
+
+      for (const control of [$$('assistant-action')[0], $$('assistant-action-guide')[0]]) {
+        expect(control.querySelector('ng-icon')?.getAttribute('aria-hidden')).toBe('true');
+      }
+      expect($$('assistant-citation')[0].querySelector('ng-icon')).toBeNull();
+    });
+
+    it('titles each action with its label and gives its controls a fixed text', async () => {
+      const guided = { ...ACTION, tourId: 'iam.account.list' };
+      const other = {
+        ...guided,
+        actionId: 'iam.account.create',
+        label: 'Create an account',
+        kind: 'create' as const,
+      };
+      const { fixture, service } = await open({ actions: [guided, other] });
+      service.ask('q');
+      await settle(fixture);
+
+      const groups = $$('assistant-action-group');
+      expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual([
+        'Open accounts',
+        'Create an account',
+      ]);
+      expect(groups.map((group) => group.textContent)).toEqual([
+        expect.stringContaining('Open accounts'),
+        expect.stringContaining('Create an account'),
+      ]);
+      for (const control of $$('assistant-action')) {
+        expect(control.textContent?.trim()).toBe('tools.assistant.ActionGo');
+      }
+      expect($$('assistant-action-guide')).toHaveLength(2);
+    });
+
+    it('shows no action block when the answer offers no action', async () => {
+      const { fixture, service } = await open({ actions: [] });
+      service.ask('q');
+      await settle(fixture);
+
+      expect($('assistant-actions')).toBeNull();
+      expect($$('assistant-citation')).toHaveLength(1);
+    });
+
+    it('rates useful once and replaces the controls with the rating', async () => {
+      const { fixture, service, mutate } = await open();
+      service.ask('q');
+      await settle(fixture);
+
+      $('assistant-useful')?.click();
+      await settle(fixture);
+
+      const rates = mutate.mock.calls.filter(
+        ([request]) => request.mutation === rateAssistantAnswerAssistantConversationMutation,
+      );
+      expect(rates).toHaveLength(1);
+      expect($('assistant-useful')).toBeNull();
+      expect($('assistant-not-useful')).toBeNull();
+      expect($('assistant-rated')).not.toBeNull();
+    });
+
+    it('asks for a reason before sending «not useful» and then sends it', async () => {
+      const { fixture, service, mutate } = await open();
+      service.ask('q');
+      await settle(fixture);
+      const rates = () =>
+        mutate.mock.calls.filter(
+          ([request]) => request.mutation === rateAssistantAnswerAssistantConversationMutation,
+        );
+
+      $('assistant-not-useful')?.click();
+      await settle(fixture);
+      expect(rates()).toHaveLength(0);
+      expect($$('assistant-reason').length).toBe(3);
+
+      $$('assistant-reason')
+        .find((button) => button.dataset['reason'] === 'INCORRECT')
+        ?.click();
+      await settle(fixture);
+
+      expect(rates()).toHaveLength(1);
+      expect(rates()[0][0]).toMatchObject({
+        variables: {
+          payload: { id: 'turn-1', feedback: 'NOT_USEFUL', feedbackReason: 'INCORRECT' },
+        },
+      });
+      expect($('assistant-rated')).not.toBeNull();
+    });
+
+    it('offers the rating only on assistant answers', async () => {
+      const { fixture, service, mutate } = await open();
+      mutate.mockReturnValue(NEVER);
+      service.ask('q');
+      await settle(fixture);
+
+      expect($('assistant-useful')).toBeNull();
+    });
+  });
+});

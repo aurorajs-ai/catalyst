@@ -3,7 +3,6 @@ import { RouterOutlet } from '@angular/router';
 import { ManualHelpPanel } from '@aurora/modules/manual';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
-
 import { AppSidebar } from './sidebar/app-sidebar';
 import { SiteHeader } from './site-header';
 

@@ -11,6 +11,11 @@ export interface ManualSearchInput {
   query: string;
   /** The principal's `dPermissions.all`. */
   permissions: string[];
+  /**
+   * Whether a search with no result writes the failed-search line (default `true`). A caller whose
+   * query is a private question (the assistant chat) passes `false`, so its text never reaches a log.
+   */
+  isFailureLogged?: boolean;
 }
 
 export interface ManualSearchResult {
@@ -38,7 +43,12 @@ export class ManualSearchHandler implements OnApplicationBootstrap {
     }
   }
 
-  async main({ lang, query, permissions }: ManualSearchInput): Promise<ManualSearchResult[]> {
+  async main({
+    lang,
+    query,
+    permissions,
+    isFailureLogged = true,
+  }: ManualSearchInput): Promise<ManualSearchResult[]> {
     const term = query.trim();
     if (!term) return [];
 
@@ -58,7 +68,7 @@ export class ManualSearchHandler implements OnApplicationBootstrap {
       if (results.length === MAX_RESULTS) break;
     }
 
-    if (results.length === 0) logManualSearchFailure('no-result', lang, term);
+    if (results.length === 0 && isFailureLogged) logManualSearchFailure('no-result', lang, term);
     return results;
   }
 }

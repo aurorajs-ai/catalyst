@@ -21,8 +21,7 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       its `navigation.Assistant` keys in en/es, and move the two generated entries inside it.
 - [x] 1.5 Add `#region tools.assistant` to `backend/src/@app/tools/tools.seed.ts`: permissions
       `tools.assistant.access` and `tools.assistant.ask` (`roleIds: []`), key-value keys
-      `tools.assistant.isEnabled`, `tools.assistant.monthlyTokenCap`, `tools.assistant.providerKey`
-      (D10). The key values are seeded at boot by `backend/src/@api/tools/tools.seeder.ts`
+      `tools.assistant.isEnabled`, `tools.assistant.monthlyTokenCap` (D10). The key values are seeded at boot by `backend/src/@api/tools/tools.seeder.ts`
       (`ToolsSeeder`, registered in `ToolsModule`), without `value` in `conflictUpdateFields`.
 - [x] 1.6 Failing tests, then implementation, of the atomic increment in the `assistant-usage`
       repository (`INSERT … ON CONFLICT DO UPDATE`, two concurrent records both added, new period
@@ -97,23 +96,23 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 - [x] 2.11 Packager and installers: the `tools` composition point and the chat mount are stripped
       from the scaffold and restored by the `tools` / Identity installers; `pnpm cli:test` and
       `pnpm test:packager` green; the scaffold without `tools` has no assistant operation.
-- [ ] 2.12 From `frontend/`, install `ng g @spartan-ng/cli:ui --name=message`, `message-scroller` and
-      `bubble` (CLI 1.5.0). For `trace`, measure the first Spartan CLI/brain version that ships it and
-      ask the owner for the bump; if refused, render the steps as message-footer lines (D7, open
-      question).
-- [ ] 2.13 Failing tests (`pnpm --filter aurora-front test --include='**/tools/assistant*/**'`), then
+- [x] 2.12 From `frontend/`, install `ng g @spartan-ng/cli:ui --name=message`, `message-scroller`,
+      `bubble` and `trace` (CLI 1.9.0 ships all four; measured). The steps render with `hlm-trace`
+      (D7).
+- [x] 2.13 Failing tests (`pnpm --filter aurora-front test --include='**/tools/assistant*/**'`), then
       implementation, of `ToolsAssistantService` and the chat (D7): launcher only with permission and
       switch on; empty state with example questions that ask; steps while pending; jump-to-latest
       button; no backdrop and page clicks reach the page; minimize keeps the conversation; Escape
       collapses; citation opens the help sheet on the chapter; hidden while `isTourRunning` and
       restored after; useful / not useful with a reason sends the rating once per answer.
-- [ ] 2.14 Failing tests, then implementation, of `ToolsGuidedActionRunner` (D8): navigate, open the
-      creation route per detail mode, start the declared tour once the route is active, never call a
+- [x] 2.14 Failing tests, then implementation, of `ToolsGuidedActionRunner` (D8): navigate, open the
+      creation route per detail mode, start the declared tour once the route is active only when the
+      user chose the guide, never call a
       mutation; reports the opened action and the completed tour on the turn. Expose
       `isTourRunning` from the T-327 tour runner.
-- [ ] 2.15 Mount the chat in `frontend/src/app/domains/admin/layout/layout.component.ts` beside
+- [x] 2.15 Mount the chat in `frontend/src/app/domains/admin/layout/layout.component.ts` beside
       `<au-manual-help-panel />`.
-- [ ] 2.16 SPEC CONFORMITY against `tools-assistant-guided-actions`, `tools-assistant-chat`,
+- [x] 2.16 SPEC CONFORMITY against `tools-assistant-guided-actions`, `tools-assistant-chat`,
       `tools-assistant-conversations` and `user-manual-assistant`; `/security-review` covering the
       new endpoints, the secret, the data sent to a provider and the conversation store (its own read
       permission, owner-only rating, retention deletes for real, no conversation text in logs);

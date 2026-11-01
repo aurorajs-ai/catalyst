@@ -43,6 +43,7 @@ const SHARED_FILES = [
   ['domains', 'admin', 'routes.ts'],
   ['domains', 'admin', 'navigation-data.ts'],
   ['domains', 'admin', 'layout', 'sidebar', 'nav-main.ts'],
+  ['domains', 'admin', 'layout', 'layout.component.ts'],
 ];
 
 const count = (text: string, pattern: RegExp): number => (text.match(pattern) ?? []).length;
@@ -103,6 +104,15 @@ describe('frontend tools wiring', () => {
 
     const navMain = read('domains', 'admin', 'layout', 'sidebar', 'nav-main.ts');
     expect(count(navMain, /\.\.\.toolsIcons/g), 'toolsIcons spread').to.equal(1);
+
+    const layout = read('domains', 'admin', 'layout', 'layout.component.ts');
+    expect(count(layout, /<au-tools-assistant-chat \/>/g), 'chat mount').to.equal(1);
+    expect(count(layout, /^\s+ToolsAssistantChat,?$/gm), 'chat in imports').to.equal(1);
+    expect(
+      count(layout, /import \{ ToolsAssistantChat \} from '\.\.\/apps\/tools\/assistant'/g),
+      'chat import',
+    ).to.equal(1);
+    expect(layout).to.include('<au-manual-help-panel />');
 
     const provider = read('aurora.provider.ts');
     expect(

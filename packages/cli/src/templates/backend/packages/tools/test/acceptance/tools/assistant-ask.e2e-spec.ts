@@ -15,7 +15,6 @@
  * Runs against the shared database: it is executed by the owner, not by CI.
  */
 
-import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
 import { ToolsAssistantConversationRetentionService } from '@app/tools/assistant-conversation/shared/services/index.js';
 import {
@@ -71,13 +70,13 @@ const PERMISSION_ADMIN_ACTION = 'e2e.assistant.adminAction';
 const PERMISSION_RESTRICTED_SECTION = 'e2e.assistant.restrictedSection';
 const LANG = 'es';
 
+const API_KEY_ENV = 'ANTHROPIC_API_KEY';
 const PROVIDER_KEY_CANARY = `sk-ant-e2e-canary-${RUN_KEY}`;
 const USAGE = { inputTokens: 120, outputTokens: 30 };
 
 const KEYS = [
   'tools.assistant.isEnabled',
   'tools.assistant.monthlyTokenCap',
-  'tools.assistant.providerKey',
   'tools.assistant.conversationRetentionDays',
   'tools.assistant.maxQuestionLength',
 ] as const;
@@ -180,6 +179,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
   let tmpKeysDir: string;
   let manualDir: string;
   let snapshot: { key: string; value: string | null; is_active: boolean }[] = [];
+  let originalApiKey: string | undefined;
   let tokens: Record<string, string> = {};
   /** Every response body of the suite, searched for the provider key at the end. */
   const responses: string[] = [];
@@ -398,12 +398,8 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
     await setKey('tools.assistant.isEnabled', 'true');
     await setKey('tools.assistant.monthlyTokenCap', null);
     await setKey('tools.assistant.maxQuestionLength', '2000');
-    await keyValue.setKeyValue(
-      'tools.assistant.providerKey',
-      PROVIDER_KEY_CANARY,
-      ToolsKeyValueTypeEnum.SECRET,
-    );
-    await keyValue.invalidateCache('tools.assistant.providerKey');
+    originalApiKey = process.env[API_KEY_ENV];
+    process.env[API_KEY_ENV] = PROVIDER_KEY_CANARY;
 
     await insertAccount(ASKER_ID, 'asker', ['tools.assistant.ask']);
     await insertAccount(OTHER_ASKER_ID, 'other', ['tools.assistant.ask']);
@@ -479,6 +475,8 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
       delete process.env.OAUTH_STRATEGY;
       delete process.env.OAUTH_PRIVATE_KEY_PATH;
       delete process.env.OAUTH_PUBLIC_KEY_PATH;
+      if (originalApiKey === undefined) delete process.env[API_KEY_ENV];
+      else process.env[API_KEY_ENV] = originalApiKey;
       rmSync(tmpKeysDir, { recursive: true, force: true });
       rmSync(manualDir, { recursive: true, force: true });
       await app?.close();
@@ -743,7 +741,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
       expect(responses.length).toBeGreaterThan(0);
       for (const body of responses) {
         expect(body).not.toContain(PROVIDER_KEY_CANARY);
-        expect(body).not.toContain('tools.assistant.providerKey');
+        expect(body).not.toContain(API_KEY_ENV);
       }
     });
   });

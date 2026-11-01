@@ -1,0 +1,5 @@
+- id: create-key-value
+  route: /tools/key-value
+  kind: create
+  tourId: tools.key-value
+  label: { es: Crear una clave-valor }

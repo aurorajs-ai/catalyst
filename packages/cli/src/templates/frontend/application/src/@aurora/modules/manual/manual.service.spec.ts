@@ -124,6 +124,26 @@ describe('ManualService', () => {
     });
   });
 
+  describe('tourById', () => {
+    it('returns the tour with that id, wherever its chapter lives', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.tourById('iam.users')).toEqual({
+        id: 'iam.users',
+        steps: [{ target: 'iam.users.table', title: 'Table', text: 'The table' }],
+      });
+    });
+
+    it('returns null for an unknown id and before the index has loaded', () => {
+      const { service, start } = setup();
+      expect(service.tourById('iam.users')).toBeNull();
+
+      start();
+      expect(service.tourById('hr.payroll')).toBeNull();
+    });
+  });
+
   describe('index loading', () => {
     it('loads the index of the active language when started', () => {
       const { service, query, start } = setup();

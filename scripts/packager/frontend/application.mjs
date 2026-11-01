@@ -507,6 +507,56 @@ function cleanAuroraProvider() {
 }
 
 /**
+ * Applies the scaffold edit of `layout.component.ts` to an already-loaded source file: strips the
+ * mount of the `tools` assistant chat (add-help-center-assistant, task 2.15). The scaffold carries
+ * no `tools` bounded context, so the `apps/` import would dangle. Same signal as every other
+ * wiring clean-step: every `apps/` import goes, and the identifiers it bound leave the component's
+ * `imports` array. The template element is the one thing no import reveals, so its selector is
+ * named here; the `tools` frontend installer puts all three back (`wireToolsFrontend`).
+ *
+ * Exported so `application.test.mjs` can drive it over an in-memory copy of the real file.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile
+ */
+export function applyLayoutClean(sourceFile) {
+  const removedNames = codeWriter.removeAppsImports(sourceFile);
+
+  const componentOptions = sourceFile
+    .getClasses()[0]
+    .getDecoratorOrThrow('Component')
+    .getArguments()[0]
+    .asKindOrThrow(SyntaxKind.ObjectLiteralExpression);
+  const importsArray = componentOptions
+    .getPropertyOrThrow('imports')
+    .asKindOrThrow(SyntaxKind.PropertyAssignment)
+    .getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+  codeWriter.removeArrayItemsByValue(importsArray, removedNames);
+
+  // Last: a raw text replacement invalidates every node reference held across it.
+  sourceFile.replaceWithText(
+    sourceFile.getFullText().replace(/\n[ \t]*<au-tools-assistant-chat \/>/, ''),
+  );
+}
+
+function cleanAdminLayout() {
+  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
+  const sourceFile = codeWriter.createSourceFile(project, [
+    PUBLISH,
+    'src',
+    'app',
+    'domains',
+    'admin',
+    'layout',
+    'layout.component.ts',
+  ]);
+
+  applyLayoutClean(sourceFile);
+
+  sourceFile.saveSync();
+  console.log('✓ Cleaned layout.component.ts — removed the tools assistant chat mount');
+}
+
+/**
  * Drop per-bounded-context widget providers from `aurora-widget.providers.ts`.
  *
  * That file is the composition-root aggregator: it imports each publishing BC's `<bc>.widgets.ts`
@@ -626,6 +676,7 @@ if (invokedDirectly) {
   cleanEnvironments();
   cleanNavMainIcons();
   cleanAuroraProvider();
+  cleanAdminLayout();
   cleanAuroraWidgetProviders();
   await cleanNavigationI18n();
 
@@ -637,6 +688,7 @@ if (invokedDirectly) {
     `${PUBLISH}/src/app/domains/admin/routes.ts`,
     `${PUBLISH}/src/app/domains/admin/navigation-data.ts`,
     `${PUBLISH}/src/app/domains/admin/layout/sidebar/nav-main.ts`,
+    `${PUBLISH}/src/app/domains/admin/layout/layout.component.ts`,
     `${PUBLISH}/src/app/aurora.provider.ts`,
     `${PUBLISH}/src/app/aurora-widget.providers.ts`,
   ];
