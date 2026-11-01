@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import {
   discoverGeneralVideos,
   discoverVideos,
+  findLangId,
   generalMediaFile,
   labelPattern,
   mediaFile,
@@ -293,5 +294,23 @@ describe('stepFailureMessage', () => {
     assert.ok(message.includes('button'), message);
     assert.ok(message.includes('Create'), message);
     assert.ok(message.includes('locator timed out'), message);
+  });
+});
+
+describe('findLangId', () => {
+  const langs = [
+    { id: 'id-es', iso6392: 'es' },
+    { id: 'id-en', iso6392: 'en' },
+  ];
+
+  it('returns the id of the language whose iso6392 is the video folder name', () => {
+    assert.equal(findLangId(langs, 'en'), 'id-en');
+  });
+
+  it('fails naming the language when the catalog does not hold it', () => {
+    assert.throws(
+      () => findLangId(langs, 'de'),
+      (error: Error) => error.message.includes("'de'"),
+    );
   });
 });
