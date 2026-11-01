@@ -1,0 +1,15 @@
+name: fiscal
+label: Fiscal
+requires:
+  - identity
+  - common
+backend:
+  paths:
+    - src/@api/fiscal
+    - src/@app/fiscal
+    - src/@bridges/fiscal
+    - src/@bridges/providers/fiscal-geography-reader.bridge.ts
+frontend:
+  paths:
+    - src/app/domains/admin/apps/fiscal
+    - public/i18n/fiscal

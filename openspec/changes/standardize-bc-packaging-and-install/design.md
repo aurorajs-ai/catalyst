@@ -85,7 +85,7 @@ See `proposal.md` (Why) for the problem. Measured state that shapes the approach
 | `registerWidgetProviders` | manifest `widgets` → generated `aurora-widget.providers.ts` |
 | `swapCurrentAccountAdapter`, `CustomFieldCatalogService` binding (`wireToolsFrontend`) | manifest `bindings` → generated provider composition (HR-PORTS-001); the frontend developer-owned counterpart of `aurora.provider.ts` is decided in the task that implements it |
 | `restoreAuthGuards`, `removeLocalAuthenticationDefaults` | scaffold authentication composition point (below) |
-| `ctx.install([...])` | manifest npm dependencies, pinned exact → rendered into `package.json`; `pnpm install` post-merge |
+| `ctx.install([...])` | manifest npm dependencies the scaffold does not ship, pinned exact → rendered into `package.json`; `pnpm install` post-merge |
 | `setEnvValue` | manifest env keys → post-merge, written only when absent |
 | `runGraphqlTypes`, `formatWorkspaceFiles` | post-merge GraphQL types; generated files are emitted already formatted |
 | `installPackageBusinessRules`, `installPackageManual` | sidecars copied in the render; business-rules index regenerated post-merge |

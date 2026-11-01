@@ -115,6 +115,16 @@ describe('parsePackageManifests', () => {
     expect(message).to.include('backend.hooks');
   });
 
+  it('rejects devDependencies: a manifest declares only dependencies the scaffold does not ship', () => {
+    const message = errorOf([
+      source('x', { backend: { devDependencies: { '@types/x': '4.0.1' } } }),
+    ]);
+
+    expect(message)
+      .to.include('cliter/packages/x.yaml')
+      .and.to.include('backend.devDependencies');
+  });
+
   it('rejects a requires entry naming no package, naming the manifest and the package', () => {
     const message = errorOf([
       source('identity'),

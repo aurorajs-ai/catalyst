@@ -1,0 +1,20 @@
+name: automation
+label: Automation
+requires:
+  - identity
+backend:
+  paths:
+    - src/@api/automation
+    - src/@app/automation
+    - src/@bridges/automation
+    - src/@bridges/providers/automation-rules-engine-evaluator.bridge.ts
+    - src/@bridges/providers/automation-rules-engine-registrar.bridge.ts
+    - src/@bridges/providers/automation-state-machine-reader.bridge.ts
+    - src/@bridges/providers/automation-state-machine-registrar.bridge.ts
+    - src/@bridges/providers/automation-state-machine-transitioner.bridge.ts
+    - src/i18n/en/automation.json
+    - src/i18n/es/automation.json
+frontend:
+  paths:
+    - src/app/domains/admin/apps/automation
+    - public/i18n/automation

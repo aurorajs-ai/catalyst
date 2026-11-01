@@ -1,0 +1,20 @@
+name: production-planning
+label: Production Planning
+requires:
+  - identity
+backend:
+  paths:
+    - src/@api/production-planning
+    - src/@app/production-planning
+    - src/@bridges/production-planning
+    - src/@bridges/providers/production-planning-operator-account-reader.bridge.ts
+    - src/database/migrations/0003_create_production_order_header_code_sequence.sql
+    - src/database/procedures/production_planning_set_production_order_header_code
+    - src/database/procedures/production_planning_set_production_order_position_code
+    - src/database/procedures/production_planning_trg_set_production_order_header_code
+    - src/database/procedures/production_planning_trg_set_production_order_position_code
+    - test/acceptance/production-planning
+frontend:
+  paths:
+    - src/app/domains/admin/apps/production-planning
+    - public/i18n/production-planning
