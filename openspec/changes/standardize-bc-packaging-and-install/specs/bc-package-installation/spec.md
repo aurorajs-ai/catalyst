@@ -1,0 +1,146 @@
+## Purpose
+
+Installs and updates bounded-context packages in an Aurora project through the `aurora/scaffold` vendor branch, driven by a project lockfile and the package manifests, so installed packages receive updates through git's three-way merge instead of overwrites.
+
+## ADDED Requirements
+
+### Requirement: An installed project SHALL record its packages in a lockfile
+
+An installed project SHALL keep one lockfile at its root, under version control, that records the names of the installed packages and the CLI version that rendered the current tip of `aurora/scaffold`. The CLI SHALL write the lockfile; it SHALL be part of every rendered tree, so it reaches the project's branch through the merge. The CLI SHALL determine the installed packages only from the lockfile of the checked-out branch, never by inspecting folders. The lockfile records no per-package version: CLI version, core version and package version are one version.
+
+#### Scenario: A new project starts with an empty package list
+
+- **WHEN** `catalyst new <app>` finishes
+- **THEN** the lockfile exists at the root of `<app>`, lists no package, records the CLI version, and is part of the `aurora/scaffold` commit
+
+#### Scenario: Folders do not declare a package
+
+- **WHEN** the project contains `backend/src/@app/reporting` but its lockfile does not list `reporting`
+- **THEN** every render treats `reporting` as not installed
+
+### Requirement: `catalyst add` SHALL install through the vendor branch
+
+`catalyst add <package>` SHALL compute the new package set (the locked packages, the requested package and its resolved requirements), render the scaffold plus that set into a temporary directory, commit the rendering on `aurora/scaffold` as a child of its tip without touching the working tree, and merge `aurora/scaffold` into the checked-out branch with git's own merge. It SHALL reuse the commit and merge behavior of `catalyst upgrade`: an unchanged rendering creates no commit; a rendering whose tip is not yet merged is merged again; a conflict stops the command with the merge in progress and lists the conflicted files.
+
+#### Scenario: Adding a package merges it into the project
+
+- **WHEN** `catalyst add reporting` runs on a project whose lockfile lists `identity`
+- **THEN** `aurora/scaffold` gains one commit whose tree is the scaffold plus `identity` and `reporting`, and the checked-out branch contains the merged result with `reporting` listed in the lockfile
+
+#### Scenario: Adding an installed package is a no-op
+
+- **WHEN** `catalyst add identity` runs with the same CLI version on a project whose lockfile already lists `identity` and whose `aurora/scaffold` tip is merged
+- **THEN** no commit is created, no merge runs, and the command reports that nothing changed
+
+#### Scenario: Developer edits to a package file survive
+
+- **WHEN** the developer changed a file of an installed package and a later render changes a different part of that file
+- **THEN** after the merge the file contains both changes
+
+#### Scenario: Conflicts stop the command
+
+- **WHEN** the developer and a new rendering change the same lines of a file
+- **THEN** the command exits non-zero, leaves the merge in progress and lists the conflicted files
+
+### Requirement: `catalyst add` SHALL resolve requirements transitively and show the plan first
+
+`catalyst add <package>` SHALL resolve the `requires` of the requested package transitively and SHALL add every resolved package missing from the lockfile in the same rendering and the same merge. Before any git write it SHALL print the plan: the requested package and each package added as a requirement. It SHALL NOT ask for confirmation; the developer undoes the result with `git merge --abort` while a conflicted merge is in progress, or `git reset --hard ORIG_HEAD` after a completed one. A requirement cycle or an unknown package SHALL fail before any git write, naming the packages involved.
+
+#### Scenario: Missing requirements are installed in the same merge
+
+- **WHEN** `catalyst add fiscal` runs on a project whose lockfile lists `identity` only, and `fiscal` requires `identity` and `common`
+- **THEN** the plan names `fiscal` and `common`, and one commit on `aurora/scaffold` adds both
+
+#### Scenario: Unknown package fails before any write
+
+- **WHEN** `catalyst add unknown` runs
+- **THEN** the command fails naming the valid packages, and neither `aurora/scaffold` nor the working tree changes
+
+### Requirement: `catalyst add` SHALL render with the version recorded in the lockfile
+
+`catalyst add` SHALL refuse to run, changing nothing, when the running CLI version differs from the CLI version recorded in the lockfile, and its error SHALL name both versions and `catalyst upgrade`. A package is only ever rendered at the lockfile's version, so `add` never upgrades installed packages as a side effect.
+
+#### Scenario: A newer CLI does not upgrade through add
+
+- **WHEN** the lockfile records CLI version `2.1.0` and `catalyst add reporting` runs with CLI `2.2.0`
+- **THEN** the command exits non-zero naming `2.1.0`, `2.2.0` and `catalyst upgrade`, and nothing changes
+
+### Requirement: Composition files SHALL be generated whole from the installed manifests
+
+Every rendering SHALL generate the project's composition files from the manifests of the resolved package set: backend module wiring, the Drizzle schema and field-schema aggregators, the cross-BC Drizzle relations, the bridges module and its providers barrel, the frontend routes, navigation and navigation icons, the widget providers, the port/adapter bindings, and the package-level npm dependencies of `backend/package.json` and `frontend/package.json`. Each generated composition file SHALL carry the `@aurora-catalyst-generated` header. A rendering with no package SHALL produce the scaffold's composition files. Cross-BC Drizzle relations SHALL stay in `backend/src/@config/drizzle/aurora-drizzle-schema.ts` (HR-BRIDGES-003, E2), and generated files SHALL import package modules through their barrels (HR-BARRELS-002).
+
+#### Scenario: Composition follows the package set
+
+- **WHEN** the resolved set is `identity` and `reporting`
+- **THEN** the generated composition files register exactly the modules, aggregates, relations, routes, navigation entries, widgets, bindings and dependencies those two manifests declare
+
+#### Scenario: Composition is deterministic
+
+- **WHEN** the same package set is rendered twice with the same CLI
+- **THEN** the two renderings are byte-identical
+
+### Requirement: The developer SHALL register project wiring in developer-owned composition files
+
+The scaffold SHALL ship one developer-owned composition file per generated composition concern that the developer extends (backend module wiring, Drizzle aggregators, routes, navigation, widget providers, provider bindings, bridges). Each generated composition file SHALL import its developer-owned counterpart and include its entries. Developer-owned files SHALL NOT carry the `@aurora-catalyst-generated` header and SHALL never be rewritten by a rendering after `catalyst new` creates them. Generated composition files stay editable (HR-CODEGEN-001): an edit survives the merge or surfaces as a conflict.
+
+#### Scenario: A custom module survives a package install
+
+- **WHEN** the developer registered a custom module in the developer-owned backend composition file and then runs `catalyst add reporting`
+- **THEN** the merge completes without conflict and the custom module is still registered
+
+### Requirement: Package-specific composition SHALL be declared, never scripted
+
+Every composition change a package needs SHALL be expressed by a manifest field (module, aggregate, relation, route, navigation, widget, queue, bridge, binding, dependency, environment value) or by a composition point the scaffold provides. A default-adapter swap SHALL be a binding declared in the manifest. The selection of the authentication guards and of the local authentication defaults SHALL be a scaffold composition point outside `@aurora/modules/authentication/authentication.module.ts`, which stays a leaf (HR-MODGRAPH-001).
+
+#### Scenario: Identity binds the current-account adapter by declaration
+
+- **WHEN** `identity` is in the resolved set
+- **THEN** the generated frontend provider composition binds the IAM current-account adapter to its port, and no rendering step edits `aurora.provider.ts` by script
+
+#### Scenario: Identity enables the authentication guards through the composition point
+
+- **WHEN** `identity` is in the resolved set
+- **THEN** the rendered project protects `@Auth` endpoints with the JWT and permissions guards and resolves the IAM account loader and access-token state reader instead of the scaffold's local defaults
+
+#### Scenario: Without identity the scaffold defaults hold
+
+- **WHEN** the resolved set does not contain `identity`
+- **THEN** the rendered project keeps the scaffold's disabled guards and local authentication defaults
+
+### Requirement: The CLI SHALL run the post-merge steps after a clean merge
+
+After a merge that completes without conflict, `catalyst add` and `catalyst upgrade` SHALL run the steps that live outside the branch: install the workspace dependencies, write each `.env` key a newly installed package declares when the key is absent from `backend/.env` (an existing value is kept), and regenerate the GraphQL types. They SHALL then print a banner that names `pnpm db:generate --name <package>` for every package whose rendering changed. The CLI SHALL NOT run a schema migration. After a conflicted merge, the CLI SHALL run none of these steps and SHALL name them in its output, to be run after the resolution.
+
+#### Scenario: A clean add ends with the migration banner
+
+- **WHEN** `catalyst add production-planning` merges without conflict
+- **THEN** dependencies are installed, GraphQL types are regenerated, and the banner names `pnpm db:generate --name production-planning`
+- **AND** no migration is generated or applied
+
+#### Scenario: An existing env value is kept
+
+- **WHEN** a newly installed package declares `OAUTH_STRATEGY=local-provider` and `backend/.env` already sets `OAUTH_STRATEGY`
+- **THEN** the existing value is unchanged
+
+### Requirement: Packages SHALL change the database only through the three declared channels
+
+A package SHALL ship no schema migration. Schema changes SHALL reach the database through migrations the project generates after the merge. Permissions, queues and configuration SHALL keep reaching it through the package's boot seeders and declarations. Data changes between versions SHALL ship as tools `.sql` migrations inside the package's copied paths and run through the tools migrations capability.
+
+#### Scenario: The published package carries no schema migration
+
+- **WHEN** the packager publishes any package
+- **THEN** the published tree contains no file under the project's schema-migration output directory
+
+### Requirement: A migrated package SHALL keep its installed outcome
+
+A project rendered from a package's manifest SHALL contain the same package files and the same effective composition (modules, aggregates, relations, bridges, routes, navigation, icons, widgets, bindings, dependencies, environment keys) that the package's imperative installer produces. Once `catalyst add` installs through the vendor branch, no imperative per-package installer SHALL remain.
+
+#### Scenario: Parity of a migrated package
+
+- **WHEN** a test renders a fresh scaffold with `identity` and `reporting` from their manifests
+- **THEN** the effective composition equals the one the imperative installers produce on the same scaffold, entry by entry
+
+#### Scenario: No imperative installer remains
+
+- **WHEN** `catalyst add` installs through the vendor branch
+- **THEN** `packages/cli/src/generator/packages/installers/` contains no installer of a catalog package

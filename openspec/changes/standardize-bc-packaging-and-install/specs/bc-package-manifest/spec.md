@@ -1,0 +1,72 @@
+## Purpose
+
+Defines the declarative manifest of an installable package in the source monorepo and the generic packager pipeline it drives, so packaging and installing a package are governed by one declaration instead of per-package scripts.
+
+## ADDED Requirements
+
+### Requirement: Each installable package SHALL have exactly one hand-written manifest
+
+Every package of the `catalyst add` catalog SHALL be described by exactly one hand-written manifest at `cliter/packages/<package>.yaml` in the source monorepo. `cliter/packages/` is not a bounded context: every reader that iterates `cliter/*` as bounded contexts SHALL skip it. The manifest SHALL be the single declaration that both the packager and the installer read. It SHALL declare only the following, and nothing the CLI infers:
+
+- the package name and its human-readable label;
+- the backend copy paths and the frontend copy paths; a half with no copy paths is not installed;
+- `requires`: the names of the packages that must be installed with it, without version ranges;
+- npm dependencies per half, each with a pinned exact version;
+- the `.env` keys and default values the package needs, applied after the merge;
+- the widgets, queues, bridges and port/adapter bindings the package contributes to composition;
+- the aggregates and the cross-BC relations the composition files register.
+
+The manifest SHALL NOT accept free-form hooks, scripts or code. A manifest that names an unknown field, an unknown package in `requires`, or a dependency without an exact version SHALL fail validation with a message naming the manifest and the field.
+
+#### Scenario: A manifest with an unpinned dependency is rejected
+
+- **WHEN** a manifest declares the npm dependency `bullmq@^6.5.1`
+- **THEN** manifest validation fails, naming the manifest file and the dependency
+
+#### Scenario: A manifest with a script field is rejected
+
+- **WHEN** a manifest declares a field that is not part of the manifest contract (for example `postInstall`)
+- **THEN** manifest validation fails, naming the manifest file and the unknown field
+
+#### Scenario: A requires entry naming no package is rejected
+
+- **WHEN** a manifest declares `requires: [identty]` and no manifest named `identty` exists
+- **THEN** manifest validation fails, naming the manifest and the unknown package
+
+### Requirement: The packager SHALL publish every package from its manifest through one generic pipeline
+
+`pnpm` packaging of a package SHALL copy exactly the backend and frontend paths its manifest declares into `packages/cli/src/templates/{backend,frontend}/packages/<package>`, together with the manifest itself, the business-rule sidecar and the manual sidecar of its bounded contexts. No per-package packager script SHALL remain once every package is migrated. The published tree SHALL stay under the CI drift gate that already covers `packages/cli/src/templates/` (HR-ARTIFACTS-001).
+
+#### Scenario: A declared path is published
+
+- **WHEN** a manifest declares the backend path `src/@bridges/storage-account` and the packager runs
+- **THEN** `packages/cli/src/templates/backend/packages/storage-account/src/@bridges/storage-account` equals the source directory
+
+#### Scenario: An undeclared path is not published
+
+- **WHEN** a bounded context gains a source directory that its manifest does not declare
+- **THEN** the packager does not publish it, and the drift gate shows no difference caused by it
+
+#### Scenario: The manifest travels with the package
+
+- **WHEN** the packager publishes a package
+- **THEN** the published package directory contains the manifest the installer reads
+
+### Requirement: A package SHALL ship only its own bounded contexts and shared zones
+
+A manifest SHALL declare copy paths only inside the subtrees of the bounded contexts the package owns, or inside shared zones (`@config`, `assets`, and the migrations and procedures directories used today). It SHALL NOT declare a path inside another bounded context's subtree (`@api/<other>`, `@app/<other>`, `@bridges/<other>`, `public/i18n/<other>`, frontend `apps/<other>`), so a package never ships or modifies another bounded context's files. A cross-BC need SHALL go through a port and adapter under `@bridges/` (HR-BRIDGES-003); an adapter whose consumer ships in another package ships with that consumer (E3). The packager SHALL reject a manifest that declares a path inside another bounded context's subtree, naming the manifest and the path. No packaging-time pruning SHALL remain: a file that imports a bounded context its package does not ship fails compilation, and the fix is to move it to its consumer.
+
+#### Scenario: A path in another bounded context is rejected
+
+- **WHEN** the `identity` manifest declares the backend path `src/@bridges/production-planning/operator-account`
+- **THEN** the packager fails, naming the `identity` manifest and that path, and publishes nothing for it
+
+#### Scenario: A shared-zone path is accepted
+
+- **WHEN** the `storage-account` manifest declares the backend path `src/@config/storage-account`
+- **THEN** the packager publishes it
+
+#### Scenario: No pruning step runs
+
+- **WHEN** the packager publishes `identity`
+- **THEN** the published tree equals the declared source paths, with no file removed by an import analysis
