@@ -8,6 +8,15 @@
 
 import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
 import {
+  arrayProperty,
+  callProperty,
+  HEADER_WITH_DEVELOPER_COUNTERPART,
+  ImportBlock,
+  INDENT,
+  property,
+  unique,
+} from './composition-format.js';
+import {
   aggregateName,
   aggregateSchemaKey,
   type PackageManifest,
@@ -15,9 +24,6 @@ import {
   type PackageManifestBridgeProvider,
   type PackageManifestRelation,
 } from './package-manifest.js';
-
-const PRINT_WIDTH = 100;
-const INDENT = '  ';
 
 export const BACKEND_COMPOSITION_PATHS = [
   'src/app.module.ts',
@@ -32,15 +38,6 @@ export type BackendCompositionPath = (typeof BACKEND_COMPOSITION_PATHS)[number];
 
 /** Generated file content keyed by its path relative to `backend/`. */
 export type BackendCompositionFiles = Record<BackendCompositionPath, string>;
-
-const HEADER_WITH_DEVELOPER_COUNTERPART = `/**
- * @aurora-catalyst-generated
- * @source cliter/packages
- *
- * Composed from the installed package manifests on every render. Register project entries in
- * project.composition.ts instead of editing this file.
- */
-`;
 
 const HEADER_BARREL = `/**
  * @aurora-catalyst-generated
@@ -133,93 +130,6 @@ export function orderPackageManifests(
   }
 
   return ordered;
-}
-
-function compareIgnoringCase(a: string, b: string): number {
-  const left = a.toUpperCase();
-  const right = b.toUpperCase();
-
-  if (left < right) return -1;
-
-  return left > right ? 1 : 0;
-}
-
-function isRelative(specifier: string): boolean {
-  return specifier.startsWith('.');
-}
-
-/** Import declarations ordered and wrapped as the organize-imports Prettier plugin leaves them. */
-class ImportBlock {
-  private readonly namesBySpecifier = new Map<string, Set<string>>();
-
-  add(specifier: string, name: string): void {
-    const names = this.namesBySpecifier.get(specifier) ?? new Set<string>();
-
-    names.add(name);
-    this.namesBySpecifier.set(specifier, names);
-  }
-
-  render(): string {
-    const specifiers = [...this.namesBySpecifier.keys()].sort((a, b) => {
-      if (isRelative(a) !== isRelative(b)) return isRelative(a) ? 1 : -1;
-
-      return compareIgnoringCase(a, b);
-    });
-
-    return specifiers
-      .map((specifier) => {
-        const names = [...this.namesBySpecifier.get(specifier)!].sort(
-          compareIgnoringCase,
-        );
-        const single = `import { ${names.join(', ')} } from '${specifier}';`;
-
-        if (names.length === 1 || single.length <= PRINT_WIDTH)
-          return `${single}\n`;
-
-        const lines = names.map((name) => `${INDENT}${name},\n`).join('');
-
-        return `import {\n${lines}} from '${specifier}';\n`;
-      })
-      .join('');
-  }
-}
-
-/** `key: value,` that moves the value to its own line when the property does not fit. */
-function property(indent: string, key: string, value: string): string {
-  const line = `${indent}${key}: ${value},`;
-
-  if (line.length <= PRINT_WIDTH) return `${line}\n`;
-
-  return `${indent}${key}:\n${indent}${INDENT}${value},\n`;
-}
-
-/** `key: [a, b],` that expands one element per line when the array does not fit. */
-function arrayProperty(indent: string, key: string, items: string[]): string {
-  const line = `${indent}${key}: [${items.join(', ')}],`;
-
-  if (line.length <= PRINT_WIDTH) return `${line}\n`;
-
-  const elements = items.map((item) => `${indent}${INDENT}${item},\n`).join('');
-
-  return `${indent}${key}: [\n${elements}${indent}],\n`;
-}
-
-/** `key: head(argument),` that breaks the call arguments when the property does not fit. */
-function callProperty(
-  indent: string,
-  key: string,
-  head: string,
-  argument: string,
-): string {
-  const line = `${indent}${key}: ${head}(${argument}),`;
-
-  if (line.length <= PRINT_WIDTH) return `${line}\n`;
-
-  return `${indent}${key}: ${head}(\n${indent}${INDENT}${argument},\n${indent}),\n`;
-}
-
-function unique<T>(items: T[]): T[] {
-  return [...new Set(items)];
 }
 
 function moduleClass(boundedContext: string): string {
