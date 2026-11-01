@@ -57,7 +57,7 @@ A general chapter (`docs/manual/<lang>/*.md`) declares a video with the same mar
 `docs/manual/<lang>/videos/<slug>.yaml` and `pnpm manual:record --general [<lang>]` writes
 `docs/manual/media/<slug>.mp4`, with the same cycle as above. The compile publishes it to
 `frontend/public/manual/general/<slug>.mp4` and fails on a marker without its MP4 and on a steps file
-without its marker. Record on a route every installed project has (`/tools/key-value`).
+without its marker. Record on a route every installed project has (`/iam/account`).
 
 ## Requirements
 

@@ -9,9 +9,8 @@ import {
   TranslocoService,
 } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown, lucideSearch, lucideX } from '@ng-icons/lucide';
+import { lucideSearch, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
@@ -28,9 +27,9 @@ import { ManualService } from './manual.service';
  * Contextual help: the chapter requested through `ManualHelpService.openHelp` in a side sheet, over
  * the current screen (no navigation, so the screen keeps its state). Opened without a chapter (the
  * global help action), it shows only the search box, focused. A search box above the chapter
- * replaces it with the results until one is opened. When the screen has a guided tour
- * tours (`TourRunnerService.currentTours`), a dropdown lists them by title and replays the chosen
- * one. It is also where the tours of the screen on display are registered and started, since it is
+ * replaces it with the results until one is opened. When the screen has guided tours
+ * (`TourRunnerService.currentTours`, at most two: the general one and its own), one button per tour
+ * replays it, labelled with its title. It is also where the tours of the screen on display are registered and started, since it is
  * the one manual piece mounted once in the layout. Mount it once in the layout.
  */
 @Component({
@@ -41,7 +40,6 @@ import { ManualService } from './manual.service';
     TranslocoPipe,
     NgIcon,
     HlmButtonImports,
-    HlmDropdownMenuImports,
     HlmEmptyImports,
     HlmInputImports,
     HlmSheetImports,
@@ -49,7 +47,7 @@ import { ManualService } from './manual.service';
   ],
   providers: [
     provideTranslocoScope('manual'),
-    provideIcons({ lucideChevronDown, lucideSearch, lucideX }),
+    provideIcons({ lucideSearch, lucideX }),
   ],
   template: `
     <!-- autoFocus is read when the sheet opens: with no chapter, the search box takes the focus. The
@@ -71,33 +69,20 @@ import { ManualService } from './manual.service';
             <h2 hlmSheetTitle>{{ chapter.value()?.title ?? t('manual.help.Title') }}</h2>
             <p hlmSheetDescription>{{ t('manual.help.Description') }}</p>
             @if (tours.currentTours().length > 0) {
-              <button
-                data-testid="manual-replay-tour"
-                type="button"
-                class="self-start"
-                [hlmDropdownMenuTrigger]="tourMenu"
-                hlmBtn
-                variant="outline"
-                size="sm"
-                align="start"
-              >
-                {{ t('manual.help.ReplayTour') }}
-                <ng-icon name="lucideChevronDown" />
-              </button>
-              <ng-template #tourMenu>
-                <hlm-dropdown-menu class="w-56">
-                  @for (tour of tours.currentTours(); track tour.id) {
-                    <button
-                      data-testid="manual-replay-tour-item"
-                      type="button"
-                      hlmDropdownMenuItem
-                      (click)="replayTour(tour)"
-                    >
-                      {{ tour.title }}
-                    </button>
-                  }
-                </hlm-dropdown-menu>
-              </ng-template>
+              <div class="flex flex-wrap gap-2">
+                @for (tour of tours.currentTours(); track tour.id) {
+                  <button
+                    data-testid="manual-replay-tour"
+                    type="button"
+                    hlmBtn
+                    variant="outline"
+                    size="sm"
+                    (click)="replayTour(tour)"
+                  >
+                    {{ t('manual.help.ReplayTour') }}: {{ tour.title }}
+                  </button>
+                }
+              </div>
             }
           </hlm-sheet-header>
         </ng-container>
@@ -206,7 +191,7 @@ export class ManualHelpPanel {
     // the first open. Loading the scope now, and on each language change, has them ready by then.
     inject(TranslocoService).selectTranslation('manual').pipe(takeUntilDestroyed()).subscribe();
 
-    // The tours of the screen on display: registered for the replay dropdown, and started on the
+    // The tours of the screen on display: registered for the replay buttons, and started on the
     // user's first visit. The index may arrive after the navigation, so this re-runs when it does.
     effect(() => {
       const tours = this.manual.toursForRoute(this.screenRoute());

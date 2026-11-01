@@ -18,7 +18,7 @@ content (fields, rules, processes) gets lost in the repetition. Task: T-347.
 - On the first visit, the screen runs the unseen tours as one walk-through. A general tour is seen
   once per user, on the first list or form the user opens; after that, only the screen's own steps
   run.
-- The help panel replaces the single "replay" action with a dropdown that lists each tour available
+- The help panel replaces the single "replay" action with one replay button per tour available
   on the screen.
 - New general content in the scaffold (`docs/manual/es/`): one chapter for lists and forms, the two
   general tours, and one video for create, edit and delete, recorded on `/tools/key-value`.
@@ -43,7 +43,7 @@ None.
 ### Modified Capabilities
 
 - `guided-tours`: general tours that target elements by role; a screen offers a list of tours; the
-  first visit merges unseen tours; the help action replays one tour chosen from a dropdown.
+  first visit merges unseen tours; the help action replays one tour chosen from a list of buttons.
 - `in-app-user-manual`: general chapters may carry recorded videos, compiled and published like the
   videos of a bounded-context chapter.
 - `user-manual-authoring`: generic list and form behavior is written once in the general chapter; a
