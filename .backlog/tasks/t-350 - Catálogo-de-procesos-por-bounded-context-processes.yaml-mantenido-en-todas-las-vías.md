@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-01T19:13:00Z'
-updated_date: '2026-11-01T22:33:00Z'
+updated_date: '2026-11-01T22:55:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -68,10 +68,10 @@ Allowed new artifacts: cliter/<bc>/processes.yaml, skill processes-guard, comand
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -96,6 +96,8 @@ Evidencia de los criterios (PR #608, commit be5234da2):
 #5 openspec/config.yaml, regla de ## Processes affected (openspec instructions proposal la devuelve).
 #6 cliter/{tools,iam}/processes.yaml (processes:validate: 2 ficheros), marcadores en es y en, CONTEXT.md sin Key Business Rules ni Main Flows.
 Verificación: conformidad 7.1 sin huecos; judgment-day APPROVED; code-review high corregido.
+
+DoD: tests test:processes 27, test:manual 92, test:backlog 1565, test:packager 471 en verde. Prettier/barrels: el diff no toca backend/ ni frontend/; scripts/ y cliter/ quedan fuera de Prettier; los dos ficheros de packages/cli ya fallaban Prettier en main. Promoción de reglas en 1709063d6.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
