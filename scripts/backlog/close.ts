@@ -665,20 +665,27 @@ export function parseMirroredRoots(workflowYaml: string): string[] {
 
 /**
  * Whether this attempt changed anything the packager reads. A `backend/**`-shaped root matches its
- * whole subtree; every other entry (`package.json`, `openspec/config.yaml`, `.prettierrc`) is an
- * EXACT path — the packager copies that one file and no other, so matching it as a prefix would
- * regenerate the whole mirror over an unrelated `backend-tools/package.json.bak`.
+ * whole subtree; a `*` stands for exactly one path segment (`cliter/*\/processes.yaml` matches
+ * `cliter/iam/processes.yaml`, never `cliter/iam/x/processes.yaml`); every other entry
+ * (`package.json`, `openspec/config.yaml`, `.prettierrc`) is an EXACT path — the packager copies
+ * that one file and no other, so matching it as a prefix would regenerate the whole mirror over an
+ * unrelated `backend-tools/package.json.bak`.
  */
 export function touchesMirroredRoot(
   changedFiles: readonly string[],
   roots: readonly string[],
 ): boolean {
+  const segmentPattern = (glob: string): string =>
+    glob
+      .split('*')
+      .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+      .join('[^/]+');
   const matches = (file: string, root: string): boolean => {
     if (!root.endsWith(SUBTREE_GLOB_SUFFIX)) {
-      return file === root;
+      return new RegExp(`^${segmentPattern(root)}$`).test(file);
     }
     const directory = `${root.slice(0, -SUBTREE_GLOB_SUFFIX.length)}/`;
-    return file.startsWith(directory);
+    return new RegExp(`^${segmentPattern(directory)}`).test(file);
   };
   return changedFiles.some((file) => roots.some((root) => matches(file, root)));
 }

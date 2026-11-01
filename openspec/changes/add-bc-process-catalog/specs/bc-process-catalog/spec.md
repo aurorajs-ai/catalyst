@@ -45,9 +45,11 @@ SHALL NOT be reused for another process.
 
 ### Requirement: Every reference of a process is checked
 
-Validation SHALL fail when a step `screen` is not a module url of the bounded context navigation tree
-(`<bc>.<module>` for `/<bc>/<module>`), when a `rules` entry is not an identifier of the business-rules
-index, or when it names a `derogated` rule. Validation SHALL be deterministic and SHALL run in CI where
+Validation SHALL fail when a step `screen` is not shaped `<bc>.<module>` of the file's own bounded context,
+for a process of any status. For a process with status `active` it SHALL also fail when `/<bc>/<module>`
+is not a module url of the bounded context navigation tree; a `planned` or `retired` process is not
+checked for existence. Validation SHALL fail when a `rules` entry is not an identifier of the
+business-rules index, for any status, and when an `active` process names a `derogated` rule. Validation SHALL be deterministic and SHALL run in CI where
 the business-rules validation runs.
 
 #### Scenario: A screen that is not in the navigation tree
@@ -55,9 +57,14 @@ the business-rules validation runs.
 - **WHEN** a step declares `screen: iam.user` and `/iam/user` is not in `iam.navigation.ts`
 - **THEN** validation fails naming the process and the screen
 
+#### Scenario: A planned process over a screen not yet in navigation
+
+- **WHEN** a `planned` process declares `screen: iam.user` and `/iam/user` is not yet in `iam.navigation.ts`
+- **THEN** validation passes
+
 #### Scenario: A derogated rule
 
-- **WHEN** a process cites `BR-TOOLS-MAILBOX-003`, which is `derogated`
+- **WHEN** an `active` process cites `BR-TOOLS-MAILBOX-003`, which is `derogated`
 - **THEN** validation fails naming the process and the rule
 
 ### Requirement: A process cites business rules and never restates them

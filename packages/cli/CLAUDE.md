@@ -302,9 +302,9 @@ The scaffold carries no business-rules index: neither `cliter/business-rules-ind
 
 ## Package manual
 
-A package ships, beside its template trees, `templates/backend/manual/<bc>/<lang>/*.md`: the in-app manual of its bounded contexts (same set as the business rules), copied verbatim by the packager (`scripts/packager/lib/manual-sidecar.mjs`, called from each backend publisher) from `cliter/<bc>/manual/`. A bounded context without that directory has no folder.
+A package ships, beside its template trees, `templates/backend/manual/<bc>/<lang>/*.md`: the in-app manual of its bounded contexts (same set as the business rules), copied verbatim by the packager (`scripts/packager/lib/manual-sidecar.mjs`, called from each backend publisher) from `cliter/<bc>/manual/`. The same folder also carries `processes.yaml` and `CONTEXT.md` of `cliter/<bc>/` when they exist (`SIDECAR_ROOT_FILES`). A bounded context with neither a manual directory nor one of those files has no folder.
 
-`catalyst add` runs `installPackageManual` (`add-package.handler.ts`) after the business rules: it copies each sidecar into the project's `cliter/<bc>/manual/` (existing files are skipped and reported; `--force` overwrites them). The manual has no index to regenerate. A file the sidecar does not carry, such as the project's `releases.md`, is never touched. A failing half skips the step.
+`catalyst add` runs `installPackageManual` (`add-package.handler.ts`) after the business rules: it copies each sidecar's chapters into the project's `cliter/<bc>/manual/` and its `processes.yaml` and `CONTEXT.md` into `cliter/<bc>/` (not `manual/`); in both cases existing files are skipped and reported, and `--force` overwrites them. The manual has no index to regenerate. A file the sidecar does not carry, such as the project's `releases.md`, is never touched. A failing half skips the step.
 
 ## Scaffold dotfiles
 
