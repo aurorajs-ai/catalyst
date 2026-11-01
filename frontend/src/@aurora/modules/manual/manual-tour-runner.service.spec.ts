@@ -370,6 +370,31 @@ describe('TourRunnerService', () => {
       expect(addMetaItems).toHaveBeenCalledWith('tours', ['iam.account.list']);
     });
 
+    it('runs the general form tour as one walk-through on a form screen and records it on close', () => {
+      mount('iam.account.header', 'iam.account.save');
+      const { runner, configs, drive, addMetaItems } = setup();
+
+      expect(runner.startIfUnseen([GENERAL_LIST, GENERAL_FORM])).toBe(true);
+      expect(drive).toHaveBeenCalledTimes(1);
+      expect(configs[0].steps?.map((step) => step.popover?.title)).toEqual([
+        'Form header',
+        'Form save',
+      ]);
+      destroyed(configs[0]);
+
+      expect(addMetaItems).toHaveBeenCalledTimes(1);
+      expect(addMetaItems).toHaveBeenCalledWith('tours', ['general.form']);
+    });
+
+    it('starts nothing on a list whose general tour was seen and that has no own tour', () => {
+      mount('iam.account.header', 'iam.account.table');
+      const { runner, drive, addMetaItems } = setup({ seen: ['general.list'] });
+
+      expect(runner.startIfUnseen([GENERAL_LIST])).toBe(false);
+      expect(drive).not.toHaveBeenCalled();
+      expect(addMetaItems).not.toHaveBeenCalled();
+    });
+
     it('replay runs one chosen tour with only its steps and records nothing', () => {
       mount('iam.account.header', 'iam.account.table');
       const { runner, configs, addMetaItems } = setup();

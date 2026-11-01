@@ -1,8 +1,8 @@
 ## Why
 
 Every chapter and every guided tour of the user manual repeats how a list and a form work: search,
-filter, columns, export, create, edit and delete. The tour of `tools.key-value` has five steps, and all
-five are generic; its chapter spends four of six sections on common actions. With one manual per
+filter, columns, export, create, edit and delete. The tour of `tools.key-value` is made only of generic steps, so it is
+removed; its chapter spends four of six sections on common actions. With one manual per
 module, the end user reads and sees the same explanation on every screen, and the screen-specific
 content (fields, rules, processes) gets lost in the repetition. Task: T-347.
 
@@ -21,9 +21,9 @@ content (fields, rules, processes) gets lost in the repetition. Task: T-347.
 - The help panel replaces the single "replay" action with one replay button per tour available
   on the screen.
 - New general content in the scaffold (`docs/manual/es/`): one chapter for lists and forms, the two
-  general tours, and one video for create, edit and delete, recorded on `/tools/key-value`.
-- The `tools.key-value` chapter and tour keep only what is specific to that screen (fields, types,
-  secret values, its rules). The generic sections move to the general chapter.
+  general tours, and one video for create, edit and delete, recorded on `/iam/account`.
+- The `tools.key-value` tour is removed, and its chapter keeps only what is specific to that screen
+  (fields, types, secret values, its rules). The generic sections move to the general chapter.
 - The authoring rules (`catalyst-user-manual` skill, `/manual:write`) send generic list and form
   behavior to the general chapter; a screen chapter documents only its own fields, rules and
   processes.
@@ -66,7 +66,7 @@ None.
   tests.
 - `frontend/src/@aurora/modules/manual/` (tour model, runner, `ManualService`, help panel) and the
   `manual` i18n scope.
-- `docs/manual/es/` (new) and `cliter/tools/manual/es/` (Key Values chapter and tour revised).
+- `docs/manual/es/` (new) and `cliter/tools/manual/es/` (Key Values chapter revised, its tour removed).
 - `.claude/skills/catalyst-user-manual/SKILL.md` and `.claude/commands/manual/write.md`.
 - `packages/cli/src/templates/` (monorepo scripts, frontend `@aurora/modules/manual`, scaffold
   `docs/manual`, `tools` manual, skill and commands).
