@@ -4,6 +4,9 @@
  * declares data only; there is no field for hooks, scripts or code, and an unknown field is an error.
  */
 
+/** Folder of `cliter/` that holds the manifests; it is not a bounded context. */
+export const PACKAGE_MANIFESTS_FOLDER = 'packages';
+
 export interface PackageManifestHalf {
   /** npm dependencies the half adds, each pinned to an exact version. */
   dependencies: Record<string, string>;
