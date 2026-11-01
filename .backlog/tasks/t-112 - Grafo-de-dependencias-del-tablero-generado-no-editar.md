@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-01T11:55:00Z'
+updated_date: '2026-11-01T20:59:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -33,7 +33,10 @@ LISTAS — sin dependencias abiertas
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-338 [Blocked] - Asistente de la herramienta en tools: políticas de uso, conversaciones y acciones guiadas (fase A)
+  T-338.4 [In Progress] - Adaptar el asistente a la estructura nueva del manual (común, por pantalla y procesos)
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure
   T-349 [In Progress] - Estandarizar el empaquetado y la instalación de BCs con un manifest único y actualización por merge
+  T-350 [In Progress] - Catálogo de procesos por bounded context (processes.yaml) mantenido en todas las vías
+EN ESPERA
+  T-338 [In Progress] - Asistente de la herramienta en tools: políticas de uso, conversaciones y acciones guiadas (fase A)  espera a: T-338.4
 <!-- SECTION:DESCRIPTION:END -->
