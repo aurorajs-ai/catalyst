@@ -3,10 +3,10 @@ id: T-338
 title: >-
   Asistente de la herramienta en tools: políticas de uso, conversaciones y
   acciones guiadas (fase A)
-status: In Progress
+status: Queued
 assignee: []
 created_date: '2026-10-29T12:54:00Z'
-updated_date: '2026-10-30T06:58:00Z'
+updated_date: '2026-11-01T00:31:00Z'
 labels:
   - tier:complex
   - lane:frontier
