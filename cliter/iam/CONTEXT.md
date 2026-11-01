@@ -9,8 +9,8 @@ Core identity and access management domain handling authentication, authorizatio
 | Module | Responsibility |
 |--------|----------------|
 | account | Core authentication entity. Manages user/service accounts with OAuth client associations, role assignments, and denormalized permissions for fast authorization. Supports USER (person) and SERVICE (API integration) types. |
-| user | User profile and authentication credentials. Stores personal information (name, surname, avatar, mobile), passwords (bcrypt hashed), the TOTP two-factor state (all `readOnly` columns, written only by the dedicated two-factor operations) and the password-reset link state (`rememberToken` digest and `rememberTokenExpiresAt`). Serves the public password-reset REST endpoints. |
-| role | Role-based access control. Groups permissions into reusable sets assignable to accounts. Supports master roles (system-defined, non-deletable) and custom roles. Controls UI navigation visibility. |
+| user | User profile and authentication credentials. Stores personal information (name, surname, avatar, mobile), passwords (bcrypt hashed), the TOTP two-factor state (BR-IAM-USER-017) and the password-reset link state (`rememberToken` digest and `rememberTokenExpiresAt`). Serves the public password-reset REST endpoints. |
+| role | Role-based access control. Groups permissions into reusable sets assignable to accounts. Supports master roles (`isMaster`, system-defined; see Technical Notes) and custom roles. Controls UI navigation visibility. |
 | permission | Fine-grained capabilities for API access control. Each permission represents a specific action (e.g., "Iam.CreateUser"). Organized by bounded context for structured authorization. |
 | tag | Lightweight labeling system for categorizing accounts. Simple name-based tags for filtering and grouping without complex taxonomies. |
 | tenant | Multi-tenancy organizational units. Represents isolated organizations with hierarchical parent-child relationships. Controls data isolation and cross-organizational access. |
@@ -72,7 +72,8 @@ has a role, so the output means something when it appears.
 ### 3. Sign out and sign in again
 
 `denormalizedPermissions` is a snapshot on the account, recomputed only when the account loader asks
-for `refreshPermissions` — which happens when the token is issued, that is, at sign-in. A permission
+for `refreshPermissions` — which happens when the token is issued, that is, at sign-in
+(BR-IAM-ACCOUNT-007). A permission
 linked mid-session is invisible until the person signs out and signs in again. This is the designed
 behaviour, specified in `openspec/specs/account-loader-permission-refresh`; the role detail screen
 states it beside the Permissions card.
