@@ -3,9 +3,10 @@ id: T-349
 title: >-
   Estandarizar el empaquetado y la instalación de BCs con un manifest único y
   actualización por merge
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-01T01:24:00Z'
+updated_date: '2026-11-01T09:47:00Z'
 labels:
   - tier:complex
   - lane:frontier
