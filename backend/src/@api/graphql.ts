@@ -6742,6 +6742,8 @@ export interface ManualTourStep {
 
 export interface ManualTour {
     id: string;
+    title: string;
+    screen?: Nullable<string>;
     steps: ManualTourStep[];
 }
 
