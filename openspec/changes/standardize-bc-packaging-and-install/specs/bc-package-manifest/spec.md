@@ -12,7 +12,7 @@ Every package of the `catalyst add` catalog SHALL be described by exactly one ha
 - the backend copy paths and the frontend copy paths; a half with no copy paths is not installed;
 - `requires`: the names of the packages that must be installed with it, without version ranges;
 - npm dependencies per half, each with a pinned exact version, and only those the application scaffold does not already ship (a dependency present in the scaffold `package.json` is never declared, so the scaffold stays the single source of its version);
-- the `.env` keys and default values the package needs, applied after the merge;
+- the `.env` keys the package needs, applied after the merge: a string is a development default, written when the key is absent; `null` marks a required key with no valid default, which the CLI never writes and reports when missing;
 - the routes, navigation entries, widgets, queues, bridges and port/adapter bindings the package contributes to composition;
 - the aggregates and the cross-BC relations the composition files register.
 
