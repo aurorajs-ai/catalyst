@@ -24,7 +24,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Locator, type Page } from 'playwright';
 import { parse } from 'yaml';
-import { collectTourIds } from './compile';
+import { collectTourIds, GENERAL_MEDIA_DIR, GENERAL_VIDEO_FOLDER } from './compile';
 
 export type Target = { role: string; name: string } | { label: string };
 
@@ -141,9 +141,6 @@ export const parseVideoSteps = (source: string, file: string): VideoSteps => {
   };
 };
 
-/** Name of the pseudo bounded context that the videos of the general chapters report. */
-export const GENERAL_SCOPE = 'general';
-
 const stepsFilesOf = (languagesDir: string, scope: string, lang?: string): VideoSource[] => {
   const languages = existsSync(languagesDir)
     ? readdirSync(languagesDir, { withFileTypes: true })
@@ -172,7 +169,7 @@ export const discoverVideos = (boundedContextsDir: string, bc: string, lang?: st
   assertFound(stepsFilesOf(join(boundedContextsDir, bc, 'manual'), bc, lang), `bounded context "${bc}"`, lang);
 
 export const discoverGeneralVideos = (generalDir: string, lang?: string): VideoSource[] =>
-  assertFound(stepsFilesOf(generalDir, GENERAL_SCOPE, lang), 'the general chapters', lang);
+  assertFound(stepsFilesOf(generalDir, GENERAL_VIDEO_FOLDER, lang), 'the general chapters', lang);
 
 export type RecordArgs = { general: true; lang: string | undefined } | { general: false; bc: string; lang: string | undefined };
 
@@ -197,7 +194,7 @@ export const mediaFile = (boundedContextsDir: string, bc: string, slug: string):
   join(boundedContextsDir, bc, 'manual', 'media', `${slug}.mp4`);
 
 export const generalMediaFile = (generalDir: string, slug: string): string =>
-  join(generalDir, 'media', `${slug}.mp4`);
+  join(generalDir, GENERAL_MEDIA_DIR, `${slug}.mp4`);
 
 const describeTarget = (target: Target): string =>
   'label' in target ? `label "${target.label}"` : `${target.role} "${target.name}"`;
@@ -426,7 +423,7 @@ const recordVideo = async (video: VideoSource, context: RecordContext): Promise<
   const database = `aurora_manual_${video.slug.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_${process.pid}`;
   const videoDir = join(context.workDir, `${video.lang}-${video.slug}`);
   const output =
-    video.bc === GENERAL_SCOPE
+    video.bc === GENERAL_VIDEO_FOLDER
       ? generalMediaFile(context.generalDir, video.slug)
       : mediaFile(context.boundedContextsDir, video.bc, video.slug);
 

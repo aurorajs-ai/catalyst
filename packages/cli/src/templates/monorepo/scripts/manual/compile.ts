@@ -248,8 +248,8 @@ interface VideoLocations {
   publicManualDir: string;
 }
 
-/** Folder of `publicManualDir` that holds the videos of the general chapters. */
-const GENERAL_VIDEO_FOLDER = 'general';
+/** The `general` namespace of the videos: their folder in `publicManualDir` and the scope the recorder reports. */
+export const GENERAL_VIDEO_FOLDER = 'general';
 
 const compileChapter = async (
   source: ChapterSource,
@@ -338,7 +338,7 @@ const compileChapter = async (
 };
 
 /** Folder of `generalDir` that holds the recorded videos; it is not a language. */
-const GENERAL_MEDIA_DIR = 'media';
+export const GENERAL_MEDIA_DIR = 'media';
 
 const listDirectories = (directory: string): string[] =>
   existsSync(directory)
