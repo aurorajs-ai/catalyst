@@ -1,0 +1,13 @@
+name: reporting
+label: Reporting
+requires:
+  - identity
+backend:
+  paths:
+    - src/@api/reporting
+    - src/@app/reporting
+    - test/acceptance/reporting
+frontend:
+  paths:
+    - src/app/domains/admin/apps/reporting
+    - public/i18n/reporting
