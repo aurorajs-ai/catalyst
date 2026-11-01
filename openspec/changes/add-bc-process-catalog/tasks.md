@@ -42,5 +42,5 @@
 ## 7. Verification
 
 - [x] 7.1 SPEC CONFORMITY, in fresh context by a read-only verifier: walk every requirement and scenario of the four delta specs and classify each as implemented, partial or missing with file:line and the covering test; any partial or missing item returns to implementation before 7.2
-- [ ] 7.2 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; fix verified findings and verify `pnpm test:processes`, `pnpm test:manual`, `pnpm processes:validate` and `pnpm manual:compile` pass
+- [x] 7.2 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; fix verified findings and verify `pnpm test:processes`, `pnpm test:manual`, `pnpm processes:validate` and `pnpm manual:compile` pass
 - [ ] 7.3 After `/opsx:archive`, run `/business-rules:promote` if 6.3 declared any `Nuevas` rule; verify the new rules exist with state `proposed`

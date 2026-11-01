@@ -170,7 +170,9 @@ manual folder is reported as a warning, not as a failure. The orchestrator close
 2. When a process crosses several screens, check that each of its links points to an H2 that exists
    in the other chapter: the chapters were written in parallel and the compile does not check
    anchors. Send a broken link back to the sub-agent of the screen where the process starts.
-3. Put the compile warnings in the pull request body, as the processes with no section:
+3. Put the compile warnings in the pull request body. A warning exists only for a bounded context
+   with no manual folder (a missing marker in a bounded context with a manual is a failure, fixed
+   in step 1), and lists its `active` processes:
 
 ```markdown
 ## Procesos sin cubrir

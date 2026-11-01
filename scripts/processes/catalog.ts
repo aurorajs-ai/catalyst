@@ -20,7 +20,7 @@ export interface CatalogProcess {
   rules: string[];
 }
 
-const STATUSES: readonly string[] = ['planned', 'active', 'retired'];
+export const STATUSES: readonly string[] = ['planned', 'active', 'retired'];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
