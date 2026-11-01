@@ -73,7 +73,7 @@ roles and kinds are framework vocabulary.
 
 `ManualTour` (compile output, backend GraphQL type and its records) gains:
 
-- `title`: the H1 of the tour's chapter, shown in the replay dropdown;
+- `title`: the H1 of the tour's chapter, shown on the replay button;
 - `screen`: `list`, `form`, or `null` for a bounded-context tour.
 
 `ManualService.tourForRoute(route)` becomes `toursForRoute(route)`, which returns the own tour of the
@@ -94,12 +94,13 @@ The replay action runs one tour, chosen by the user, and records nothing (as tod
 the first visit: two tours in a row would show two "Done" buttons for what the user perceives as one
 introduction.
 
-### D5. The help panel offers a dropdown of the screen's tours
+### D5. The help panel lists one replay button per tour of the screen
 
 `currentTour` becomes `currentTours`: the tours that apply to the screen on display (D4 step 1,
-without the seen filter). The panel shows one replay control: a Spartan dropdown menu with one entry
-per tour, labelled with its `title`. With no applicable tour, the control is hidden. The panel keeps
-closing itself before a tour starts.
+without the seen filter). The panel shows a plain list of Spartan buttons, one per tour, each labelled
+"Replay the tour: <title>". With no applicable tour, the list is hidden. The panel keeps closing
+itself before a tour starts. Why buttons and not a menu: a screen has at most two tours (the general
+one and its own), and a dropdown menu would add its Spartan import to the initial bundle for no gain.
 
 ### D6. Videos in general chapters
 
@@ -110,8 +111,10 @@ closing itself before a tour starts.
 - Recording: `pnpm manual:record --general [lang]`. A flag and not a `general` bounded-context name,
   so the recorder never confuses it with a real bounded context.
 
-The general video records create, edit and delete on `/tools/key-value`, because `tools` is a core
-bounded context and exists in every installed project.
+The general video records create, edit and delete on the accounts screen (`/iam/account`), because
+`iam` is a core bounded context present in every installed project, and every end user understands
+the list, create, edit and delete of a user account even without access to that screen. The general
+content is written once in aurora-catalyst and shipped identical to every project.
 
 ### D7. Distribution needs no packager change
 
@@ -129,15 +132,15 @@ Test-first on every hand-written piece:
   videos accepted, `screen` and role validation, `general.<screen>` ids, publication path.
 - Frontend: `pnpm --filter aurora-front test` scoped with `--include` to
   `src/@aurora/modules/manual/` (runner, `ManualService`, help panel specs): anchor detection, merged
-  first-visit run, recorded ids, dropdown entries, replay of one tour.
+  first-visit run, recorded ids, replay buttons, replay of one tour.
 - Backend: `pnpm --filter aurora-back test src/@aurora/modules/manual/` (index handler returns
   `title` and `screen`).
 
 ## Risks / Trade-offs
 
 - [A form in a dialog (`dialog-frame`) opens without a navigation, so the general form tour does not
-  start there] → Accepted: the user meets the form tour on the first page form, and the dropdown
-  lists it only on screens where the anchor is present. Revisit when a user reports it.
+  start there] → Accepted: the user meets the form tour on the first page form, and the replay
+  buttons list it only on screens where the anchor is present. Revisit when a user reports it.
 - [A project edits a generated template and removes the `table` or `save` mark] → The general tour
   simply does not apply on that screen; the screen still works. Visible in the screen, no net added.
 - [The general chapters describe the controls of the templates; a template change can make them

@@ -232,10 +232,8 @@ describe('ManualHelpPanel', () => {
       screen: null,
       steps: [{ target: 'iam.users.table', title: 't', text: 'd' }],
     };
-    const trigger = () =>
-      overlay().querySelector<HTMLButtonElement>('[data-testid="manual-replay-tour"]');
-    const items = () => [
-      ...overlay().querySelectorAll<HTMLElement>('[data-testid="manual-replay-tour-item"]'),
+    const buttons = () => [
+      ...overlay().querySelectorAll<HTMLButtonElement>('[data-testid="manual-replay-tour"]'),
     ];
 
     afterEach(() => document.body.replaceChildren());
@@ -246,7 +244,7 @@ describe('ManualHelpPanel', () => {
       help.openHelp('iam.users');
       await settle(fixture);
 
-      expect(trigger()).toBeNull();
+      expect(buttons()).toEqual([]);
     });
 
     it('offers no replay for a general tour whose anchor role is not on the screen', async () => {
@@ -256,10 +254,10 @@ describe('ManualHelpPanel', () => {
       help.openHelp('iam.users');
       await settle(fixture);
 
-      expect(trigger()).toBeNull();
+      expect(buttons()).toEqual([]);
     });
 
-    it('lists every applicable tour by its title in a dropdown', async () => {
+    it('shows one button per applicable tour, labelled with its title', async () => {
       const { fixture, help } = await setup();
       const anchor = document.createElement('div');
       anchor.setAttribute('data-tour', 'iam.users.table');
@@ -268,10 +266,10 @@ describe('ManualHelpPanel', () => {
 
       help.openHelp('iam.users');
       await settle(fixture);
-      trigger()?.click();
-      await settle(fixture);
 
-      expect(items().map((item) => item.textContent?.trim())).toEqual(['Lists', 'Users']);
+      expect(buttons()).toHaveLength(2);
+      expect(buttons()[0].textContent).toContain('Lists');
+      expect(buttons()[1].textContent).toContain('Users');
     });
 
     it('closes the panel and replays only the tour that was chosen', async () => {
@@ -285,9 +283,7 @@ describe('ManualHelpPanel', () => {
 
       help.openHelp('iam.users');
       await settle(fixture);
-      trigger()?.click();
-      await settle(fixture);
-      items()[1].click();
+      buttons()[1].click();
       await settle(fixture);
 
       expect(replay).toHaveBeenCalledTimes(1);
