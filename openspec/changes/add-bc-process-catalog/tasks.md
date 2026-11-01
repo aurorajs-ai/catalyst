@@ -35,8 +35,8 @@
 
 ## 6. Pilots
 
-- [ ] 6.1 Run `/processes:document tools` after the `tools` manual is on `main`; verify `pnpm processes:validate` and `pnpm manual:compile` pass with the markers in both languages and `cliter/tools/CONTEXT.md` has no «Key Business Rules» or «Main Flows»
-- [ ] 6.2 Run `/processes:document iam` the same way and verify the same three conditions for `iam`
+- [x] 6.1 Run `/processes:document tools` after the `tools` manual is on `main`; verify `pnpm processes:validate` and `pnpm manual:compile` pass with the markers in both languages and `cliter/tools/CONTEXT.md` has no «Key Business Rules» or «Main Flows»
+- [x] 6.2 Run `/processes:document iam` the same way and verify the same three conditions for `iam`
 - [ ] 6.3 Update the proposal's `## Business rules affected` with the rules the pilot processes cite (`mantiene`) and any `CONTEXT.md` statement declared as a new rule (`Nuevas`); verify every rule id of the pilot catalogs is listed
 
 ## 7. Verification

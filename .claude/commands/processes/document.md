@@ -36,15 +36,19 @@ Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, mig
 
    - Remove «Key Business Rules». An entry covered by an existing rule: delete it. A technical fact
      (a hash, a signature, a storage detail): move it to Technical Notes. An entry about a module
-     that is declared but not implemented: keep it in Technical Notes as declared intent, with no
-     rule. Any other entry no rule covers: do not drop it silently; list it under `Nuevas` in the
+     that is declared but not implemented, or a behavior the YAML declares but no code enforces: keep
+     it in Technical Notes as declared intent, with no rule. An entry the code contradicts: drop it, or
+     restate the true fact in Technical Notes when it is a gotcha, and list it in the report with
+     file:line evidence. Any other entry no rule covers: do not drop it silently; list it under `Nuevas` in the
      report of this command, for whoever writes the proposal or the pull request description, so it
      follows the `/business-rules:promote` flow.
    - Split «Main Flows»: the user path across screens goes to `processes.yaml`; a law goes to a rule
      (existing id in `rules`, or `Nuevas` as above); handler orchestration goes to Technical Notes. A
      flow with no user path across screens (an API, a headless job, a single screen) goes to
-     Technical Notes only; its law, if any, goes to `Nuevas`.
-   - Keep Purpose, Dependencies, Technical Notes and gotchas.
+     Technical Notes only. When a flow moves to Technical Notes, replace each law sentence with the id
+     of its rule, or list it under `Nuevas`.
+   - Keep every other section: Purpose, Modules, Dependencies, Technical Notes and the gotcha
+     sections.
 
 4. **Add the markers**
 
@@ -58,9 +62,11 @@ Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, mig
    ```bash
    pnpm processes:validate
    pnpm manual:compile
+   node scripts/packager/publish.mjs
    ```
 
-   Both must pass before the pull request.
+   Both checks must pass before the pull request. The packager mirrors `processes.yaml`, `CONTEXT.md`
+   and the manual into `packages/cli`; commit that diff in the same pull request.
 
 6. **Present for review**
 

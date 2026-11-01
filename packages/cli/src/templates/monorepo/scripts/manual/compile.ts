@@ -346,13 +346,16 @@ const compileChapter = async (
   };
 };
 
-/** Folder of `generalDir` that holds the recorded videos; it is not a language. */
+/** Folder of a manual root (`generalDir` or `<bc>/manual`) that holds the recorded videos; it is not a language. */
 export const GENERAL_MEDIA_DIR = 'media';
 
 const listDirectories = (directory: string): string[] =>
   existsSync(directory)
     ? readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
     : [];
+
+const listLanguages = (manualDir: string): string[] =>
+  listDirectories(manualDir).filter((name) => name !== GENERAL_MEDIA_DIR);
 
 const TOUR_STEP_FIELDS = ['target', 'title', 'text'] as const;
 
@@ -442,7 +445,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
   const displayPath = (file: string): string => relative(root, file);
 
   const generalSources = new Map<string, ChapterSource[]>();
-  for (const lang of listDirectories(roots.generalDir).filter((name) => name !== GENERAL_MEDIA_DIR)) {
+  for (const lang of listLanguages(roots.generalDir)) {
     const langDir = join(roots.generalDir, lang);
     const chapterNames = listMarkdown(langDir);
     const toursDir = join(langDir, 'tours');
@@ -476,7 +479,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
   const boundedContextSources = new Map<string, ChapterSource[]>();
   for (const bc of listDirectories(roots.boundedContextsDir)) {
     const manualDir = join(roots.boundedContextsDir, bc, 'manual');
-    for (const lang of listDirectories(manualDir)) {
+    for (const lang of listLanguages(manualDir)) {
       const langDir = join(manualDir, lang);
       const chapterNames = listMarkdown(langDir);
       const toursDir = join(langDir, 'tours');
@@ -568,7 +571,7 @@ const assertProcessCoverage = (
     const processesFile = join(roots.boundedContextsDir, bc, 'processes.yaml');
     const processes = existsSync(processesFile) ? parseProcesses(readFileSync(processesFile, 'utf8')) : [];
     const active = processes.filter((process) => process.status === 'active');
-    const languages = listDirectories(join(roots.boundedContextsDir, bc, 'manual'));
+    const languages = listLanguages(join(roots.boundedContextsDir, bc, 'manual'));
 
     if (languages.length === 0) {
       if (active.length > 0) {
@@ -605,12 +608,12 @@ const assertEveryStepsFileHasMarker = (
   displayPath: (file: string) => string,
 ): void => {
   const stepsDirs: { owner: string; lang: string; videosDir: string }[] = [];
-  for (const lang of listDirectories(roots.generalDir).filter((name) => name !== GENERAL_MEDIA_DIR)) {
+  for (const lang of listLanguages(roots.generalDir)) {
     stepsDirs.push({ owner: GENERAL_VIDEO_FOLDER, lang, videosDir: join(roots.generalDir, lang, 'videos') });
   }
   for (const bc of listDirectories(roots.boundedContextsDir)) {
     const manualDir = join(roots.boundedContextsDir, bc, 'manual');
-    for (const lang of listDirectories(manualDir)) {
+    for (const lang of listLanguages(manualDir)) {
       stepsDirs.push({ owner: bc, lang, videosDir: join(manualDir, lang, 'videos') });
     }
   }

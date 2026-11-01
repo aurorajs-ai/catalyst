@@ -39,6 +39,8 @@ Estos campos aparecen solo cuando tienen sentido:
 
 ## Dar acceso a una persona a la aplicación
 
+<!-- process: grant-access -->
+
 Para que una persona pueda entrar en la aplicación y ver lo que le corresponde, hay que prepararle un rol, crearle una cuenta y decidir a qué tenants pertenece.
 
 1. Comprueba si ya existe un rol con los permisos que necesita esa persona. Si no existe, créalo y asígnale sus permisos: consulta [Asignar permisos a un rol](/manual/iam.role#iam.role.asignar-permisos-a-un-rol).

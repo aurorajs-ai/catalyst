@@ -276,6 +276,15 @@ describe('compileManual', () => {
       assert.doesNotMatch(compiled.es.sections.map((section) => section.html).join(''), /process:/);
     });
 
+    it('does not read the media folder of a bounded context as a language', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/en/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/media/demo.mp4', 'mp4-bytes');
+
+      assert.deepEqual(Object.keys(await compileManual(roots)).sort(), ['en', 'es']);
+    });
+
     it('fails naming the process and the language when an active process has no marker', async () => {
       write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
       write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
