@@ -4,6 +4,8 @@
  * declares data only; there is no field for hooks, scripts or code, and an unknown field is an error.
  */
 
+import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
+
 /** Folder of `cliter/` that holds the manifests; it is not a bounded context. */
 export const PACKAGE_MANIFESTS_FOLDER = 'packages';
 
@@ -14,8 +16,69 @@ export interface PackageManifestHalf {
   paths: string[];
 }
 
+/** A named symbol and the barrel specifier that exports it. */
+export interface PackageManifestSymbol {
+  from: string;
+  name: string;
+}
+
+/** A module of a bounded context; `customFields` also registers its custom-field-value aggregate. */
+export interface PackageManifestAggregate {
+  customFields: boolean;
+  name: string;
+}
+
+export interface PackageManifestOneRelation {
+  from: string;
+  one: string;
+  to: string;
+}
+
+export interface PackageManifestRelationThrough {
+  from: string;
+  table: string;
+  to: string;
+}
+
+export interface PackageManifestManyRelation {
+  from: string;
+  many: string;
+  through: PackageManifestRelationThrough;
+  to: string;
+}
+
+export type PackageManifestRelation =
+  | PackageManifestManyRelation
+  | PackageManifestOneRelation;
+
+export interface PackageManifestBridgeProvider {
+  /** Present when the adapter lives in the consumer's `@bridges/` and `BridgesModule` provides it. */
+  adapter?: PackageManifestSymbol;
+  /** Stem of `src/@bridges/providers/<name>.bridge.ts`; the exported constant is `camel(name) + 'Bridge'`. */
+  name: string;
+  token: PackageManifestSymbol;
+}
+
+export interface PackageManifestBridges {
+  /** Bounded contexts whose module `BridgesModule` imports. */
+  imports: string[];
+  providers: PackageManifestBridgeProvider[];
+}
+
+export interface PackageManifestBackendHalf extends PackageManifestHalf {
+  /** Per bounded context, the modules whose aggregates the Drizzle and field-schema aggregators register. */
+  aggregates: Record<string, PackageManifestAggregate[]>;
+  bridges: PackageManifestBridges;
+  /** Bounded contexts whose module `AppModule` imports. */
+  modules: string[];
+  /** File stems under `src/@config/bullmq/` the queue barrel exports. */
+  queues: string[];
+  /** Cross-BC relations per owning schema key, per relation label. */
+  relations: Record<string, Record<string, PackageManifestRelation>>;
+}
+
 export interface PackageManifest {
-  backend: PackageManifestHalf;
+  backend: PackageManifestBackendHalf;
   /** `.env` keys and default values the package needs, applied after the merge. */
   env: Record<string, string>;
   frontend: PackageManifestHalf;
@@ -50,6 +113,17 @@ const MANIFEST_FIELDS = new Set([
   'requires',
 ]);
 const HALF_FIELDS = new Set(['dependencies', 'paths']);
+const BACKEND_FIELDS = new Set([
+  'aggregates',
+  'bridges',
+  'dependencies',
+  'modules',
+  'paths',
+  'queues',
+  'relations',
+]);
+const ADAPTERS_BARREL_SUFFIX = '/adapters/index.js';
+const OWNED_BOUNDED_CONTEXT = /^src\/@(?:api|app)\/([^/]+)/;
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\dA-Za-z.-]+)?(?:\+[\dA-Za-z.-]+)?$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -82,8 +156,10 @@ function readHalf(
     return result;
   }
 
+  const knownFields = halfName === 'backend' ? BACKEND_FIELDS : HALF_FIELDS;
+
   for (const key of Object.keys(half)) {
-    if (!HALF_FIELDS.has(key))
+    if (!knownFields.has(key))
       problems.push(`${at(`${halfName}.${key}`)}: unknown field`);
   }
 
@@ -121,6 +197,481 @@ function readHalf(
   }
 
   return result;
+}
+
+function readStringList(
+  value: unknown,
+  field: string,
+  at: (field: string) => string,
+  problems: string[],
+): string[] {
+  if (value === undefined) return [];
+
+  if (Array.isArray(value) && value.every((entry) => isNonEmptyString(entry)))
+    return value as string[];
+
+  problems.push(`${at(field)}: must be a list of non-empty strings`);
+
+  return [];
+}
+
+function readSymbol(
+  value: unknown,
+  field: string,
+  at: (field: string) => string,
+  problems: string[],
+): PackageManifestSymbol | undefined {
+  if (!isRecord(value)) {
+    problems.push(`${at(field)}: must be a mapping {name, from}`);
+
+    return undefined;
+  }
+
+  for (const key of Object.keys(value)) {
+    if (key !== 'name' && key !== 'from')
+      problems.push(`${at(`${field}.${key}`)}: unknown field`);
+  }
+
+  if (!isNonEmptyString(value.name) || !isNonEmptyString(value.from)) {
+    problems.push(`${at(field)}: name and from are required non-empty strings`);
+
+    return undefined;
+  }
+
+  return { from: value.from, name: value.name };
+}
+
+function readAggregates(
+  value: unknown,
+  at: (field: string) => string,
+  problems: string[],
+): Record<string, PackageManifestAggregate[]> {
+  const result: Record<string, PackageManifestAggregate[]> = {};
+
+  if (value === undefined) return result;
+
+  if (!isRecord(value)) {
+    problems.push(
+      `${at('backend.aggregates')}: must be a mapping of bounded context to modules`,
+    );
+
+    return result;
+  }
+
+  for (const [boundedContext, entries] of Object.entries(value)) {
+    const field = `backend.aggregates.${boundedContext}`;
+
+    if (!Array.isArray(entries)) {
+      problems.push(`${at(field)}: must be a list of modules`);
+      continue;
+    }
+
+    const modules: PackageManifestAggregate[] = [];
+
+    for (const entry of entries) {
+      if (isNonEmptyString(entry)) {
+        modules.push({ customFields: false, name: entry });
+      } else if (isRecord(entry)) {
+        for (const key of Object.keys(entry)) {
+          if (key !== 'name' && key !== 'customFields')
+            problems.push(`${at(field)}: unknown field "${key}" in an entry`);
+        }
+
+        if (!isNonEmptyString(entry.name)) {
+          problems.push(`${at(field)}: an entry requires a non-empty name`);
+        } else if (
+          entry.customFields !== undefined &&
+          entry.customFields !== true
+        ) {
+          problems.push(
+            `${at(field)}: customFields of "${entry.name}" must be true when declared`,
+          );
+        } else {
+          modules.push({
+            customFields: entry.customFields === true,
+            name: entry.name,
+          });
+        }
+      } else {
+        problems.push(
+          `${at(field)}: an entry must be a module name or {name, customFields: true}`,
+        );
+      }
+    }
+
+    result[boundedContext] = modules;
+  }
+
+  return result;
+}
+
+const RELATION_COLUMN_FIELDS = ['from', 'to'] as const;
+
+function readRelation(
+  value: unknown,
+  field: string,
+  at: (field: string) => string,
+  problems: string[],
+): PackageManifestRelation | undefined {
+  if (!isRecord(value)) {
+    problems.push(
+      `${at(field)}: must be a mapping {one|many, from, to}, never a code expression`,
+    );
+
+    return undefined;
+  }
+
+  const isOne = value.one !== undefined;
+  const isMany = value.many !== undefined;
+  const allowed = new Set(['from', isOne ? 'one' : 'many', 'to']);
+
+  if (isMany) allowed.add('through');
+
+  if (isOne === isMany) {
+    problems.push(`${at(field)}: declare exactly one of "one" or "many"`);
+
+    return undefined;
+  }
+
+  let valid = true;
+
+  for (const key of Object.keys(value)) {
+    if (!allowed.has(key)) {
+      problems.push(`${at(field)}: unknown field "${key}"`);
+      valid = false;
+    }
+  }
+
+  const target = isOne ? value.one : value.many;
+
+  for (const [label, content] of [
+    ['one|many', target],
+    ['from', value.from],
+    ['to', value.to],
+  ] as const) {
+    if (!isNonEmptyString(content)) {
+      problems.push(`${at(field)}: "${label}" is required, a non-empty string`);
+      valid = false;
+    }
+  }
+
+  let through: PackageManifestRelationThrough | undefined;
+
+  if (isMany) {
+    const raw = value.through;
+
+    if (
+      isRecord(raw) &&
+      isNonEmptyString(raw.table) &&
+      isNonEmptyString(raw.from) &&
+      isNonEmptyString(raw.to) &&
+      Object.keys(raw).every(
+        (key) => key === 'table' || RELATION_COLUMN_FIELDS.includes(key as 'from' | 'to'),
+      )
+    ) {
+      through = { from: raw.from, table: raw.table, to: raw.to };
+    } else {
+      problems.push(
+        `${at(field)}: "through" is required for "many", a mapping {table, from, to}`,
+      );
+      valid = false;
+    }
+  }
+
+  if (!valid) return undefined;
+
+  const base = { from: value.from as string, to: value.to as string };
+
+  return isOne
+    ? { ...base, one: value.one as string }
+    : { ...base, many: value.many as string, through: through! };
+}
+
+function readRelations(
+  value: unknown,
+  at: (field: string) => string,
+  problems: string[],
+): Record<string, Record<string, PackageManifestRelation>> {
+  const result: Record<string, Record<string, PackageManifestRelation>> = {};
+
+  if (value === undefined) return result;
+
+  if (!isRecord(value)) {
+    problems.push(
+      `${at('backend.relations')}: must be a mapping of schema key to relations`,
+    );
+
+    return result;
+  }
+
+  for (const [ownerKey, labels] of Object.entries(value)) {
+    if (!isRecord(labels)) {
+      problems.push(
+        `${at(`backend.relations.${ownerKey}`)}: must be a mapping of label to relation`,
+      );
+      continue;
+    }
+
+    result[ownerKey] = {};
+
+    for (const [label, relation] of Object.entries(labels)) {
+      const read = readRelation(
+        relation,
+        `backend.relations.${ownerKey}.${label}`,
+        at,
+        problems,
+      );
+
+      if (read) result[ownerKey][label] = read;
+    }
+  }
+
+  return result;
+}
+
+function readBridges(
+  value: unknown,
+  at: (field: string) => string,
+  problems: string[],
+): PackageManifestBridges {
+  const result: PackageManifestBridges = { imports: [], providers: [] };
+
+  if (value === undefined) return result;
+
+  if (!isRecord(value)) {
+    problems.push(`${at('backend.bridges')}: must be a mapping`);
+
+    return result;
+  }
+
+  for (const key of Object.keys(value)) {
+    if (key !== 'imports' && key !== 'providers')
+      problems.push(`${at(`backend.bridges.${key}`)}: unknown field`);
+  }
+
+  result.imports = readStringList(
+    value.imports,
+    'backend.bridges.imports',
+    at,
+    problems,
+  );
+
+  if (value.providers === undefined) return result;
+
+  if (!Array.isArray(value.providers)) {
+    problems.push(`${at('backend.bridges.providers')}: must be a list`);
+
+    return result;
+  }
+
+  const field = 'backend.bridges.providers';
+
+  for (const entry of value.providers) {
+    if (!isRecord(entry)) {
+      problems.push(`${at(field)}: an entry must be a mapping`);
+      continue;
+    }
+
+    for (const key of Object.keys(entry)) {
+      if (key !== 'name' && key !== 'token' && key !== 'adapter')
+        problems.push(`${at(field)}: unknown field "${key}" in a provider`);
+    }
+
+    const label = isNonEmptyString(entry.name) ? entry.name : '?';
+
+    if (!isNonEmptyString(entry.name))
+      problems.push(`${at(field)}: a provider requires a non-empty name`);
+
+    const token = readSymbol(entry.token, `${field}[${label}].token`, at, problems);
+    const adapter =
+      entry.adapter === undefined
+        ? undefined
+        : readSymbol(entry.adapter, `${field}[${label}].adapter`, at, problems);
+
+    if (isNonEmptyString(entry.name) && token) {
+      result.providers.push({
+        ...(adapter ? { adapter } : {}),
+        name: entry.name,
+        token,
+      });
+    }
+  }
+
+  return result;
+}
+
+function readBackendHalf(
+  half: unknown,
+  at: (field: string) => string,
+  problems: string[],
+): PackageManifestBackendHalf {
+  const base = readHalf(half, 'backend', at, problems);
+  const fields = isRecord(half) ? half : {};
+
+  return {
+    ...base,
+    aggregates: readAggregates(fields.aggregates, at, problems),
+    bridges: readBridges(fields.bridges, at, problems),
+    modules: readStringList(fields.modules, 'backend.modules', at, problems),
+    queues: readStringList(fields.queues, 'backend.queues', at, problems),
+    relations: readRelations(fields.relations, at, problems),
+  };
+}
+
+/** Bounded contexts a package owns: the `@api/<bc>` and `@app/<bc>` roots of its backend copy paths. */
+export function ownedBoundedContexts(manifest: PackageManifest): Set<string> {
+  const owned = new Set<string>();
+
+  for (const path of manifest.backend.paths) {
+    const match = OWNED_BOUNDED_CONTEXT.exec(path);
+
+    if (match) owned.add(match[1]);
+  }
+
+  return owned;
+}
+
+/** Schema key of an aggregate: the camel-cased `Pascal(bc) + Pascal(module)` that `catalyst generate` uses. */
+export function aggregateSchemaKey(
+  boundedContext: string,
+  moduleName: string,
+): string {
+  return toCamelCase(aggregateName(boundedContext, moduleName));
+}
+
+export function aggregateName(
+  boundedContext: string,
+  moduleName: string,
+): string {
+  return toPascalCase(boundedContext) + toPascalCase(moduleName);
+}
+
+function isShipped(paths: string[], file: string): boolean {
+  return paths.some((path) => path === file || file.startsWith(`${path}/`));
+}
+
+function transitiveRequires(
+  name: string,
+  byName: Map<string, PackageManifest>,
+): Set<string> {
+  const closure = new Set<string>();
+  const pending = [...(byName.get(name)?.requires ?? [])];
+
+  while (pending.length > 0) {
+    const next = pending.pop()!;
+
+    if (closure.has(next)) continue;
+
+    closure.add(next);
+    pending.push(...(byName.get(next)?.requires ?? []));
+  }
+
+  return closure;
+}
+
+function validateBridgeProviders(
+  backend: PackageManifestBackendHalf,
+  at: (field: string) => string,
+  problems: string[],
+): void {
+  for (const provider of backend.bridges.providers) {
+    const file = `src/@bridges/providers/${provider.name}.bridge.ts`;
+
+    if (!isShipped(backend.paths, file)) {
+      problems.push(
+        `${at('backend.bridges.providers')}: "${provider.name}" needs ${file} among the backend paths`,
+      );
+    }
+
+    if (provider.adapter && !provider.adapter.from.endsWith(ADAPTERS_BARREL_SUFFIX)) {
+      problems.push(
+        `${at('backend.bridges.providers')}: adapter.from of "${provider.name}" must end in ${ADAPTERS_BARREL_SUFFIX}`,
+      );
+    }
+
+    if (provider.token.from.endsWith(ADAPTERS_BARREL_SUFFIX)) {
+      problems.push(
+        `${at('backend.bridges.providers')}: token.from of "${provider.name}" must not end in ${ADAPTERS_BARREL_SUFFIX} (HR-BARRELS-002)`,
+      );
+    }
+  }
+}
+
+function validateBackendComposition(
+  manifests: PackageManifest[],
+  fileByName: Map<string, string>,
+  problems: string[],
+): void {
+  const byName = new Map(
+    manifests.map((manifest) => [manifest.name, manifest]),
+  );
+
+  for (const manifest of manifests) {
+    const at = (field: string): string =>
+      `${fileByName.get(manifest.name)} ${field}`;
+    const { backend } = manifest;
+    const owned = ownedBoundedContexts(manifest);
+
+    for (const boundedContext of backend.modules) {
+      if (!owned.has(boundedContext)) {
+        problems.push(
+          `${at('backend.modules')}: "${boundedContext}" is not a bounded context the package owns`,
+        );
+      }
+    }
+
+    const declaredKeys = new Set<string>();
+
+    for (const [boundedContext, modules] of Object.entries(backend.aggregates)) {
+      if (!owned.has(boundedContext)) {
+        problems.push(
+          `${at('backend.aggregates')}: "${boundedContext}" is not a bounded context the package owns`,
+        );
+      }
+
+      for (const { name } of modules)
+        declaredKeys.add(aggregateSchemaKey(boundedContext, name));
+    }
+
+    for (const ownerKey of Object.keys(backend.relations)) {
+      if (!declaredKeys.has(ownerKey)) {
+        problems.push(
+          `${at('backend.relations')}: "${ownerKey}" is not the schema key of an aggregate the manifest declares`,
+        );
+      }
+    }
+
+    const reachable = new Set(owned);
+
+    for (const required of transitiveRequires(manifest.name, byName)) {
+      const requiredManifest = byName.get(required);
+
+      if (!requiredManifest) continue;
+
+      for (const boundedContext of ownedBoundedContexts(requiredManifest))
+        reachable.add(boundedContext);
+    }
+
+    for (const boundedContext of backend.bridges.imports) {
+      if (!reachable.has(boundedContext)) {
+        problems.push(
+          `${at('backend.bridges.imports')}: "${boundedContext}" is owned neither by the package nor by its requires closure`,
+        );
+      }
+    }
+
+    validateBridgeProviders(backend, at, problems);
+
+    for (const stem of backend.queues) {
+      const file = `src/@config/bullmq/${stem}.ts`;
+
+      if (!isShipped(backend.paths, file)) {
+        problems.push(
+          `${at('backend.queues')}: "${stem}" needs ${file} among the backend paths`,
+        );
+      }
+    }
+  }
 }
 
 function readManifest(
@@ -185,7 +736,7 @@ function readManifest(
   }
 
   return {
-    backend: readHalf(content.backend, 'backend', at, problems),
+    backend: readBackendHalf(content.backend, at, problems),
     env,
     frontend: readHalf(content.frontend, 'frontend', at, problems),
     label: typeof label === 'string' ? label : '',
@@ -266,6 +817,8 @@ export function parsePackageManifests(
   const cycle = findRequiresCycle(manifests);
 
   if (cycle) problems.push(`requires cycle: ${cycle.join(' -> ')}`);
+
+  if (!cycle) validateBackendComposition(manifests, fileByName, problems);
 
   if (problems.length > 0) throw new PackageManifestError(problems);
 
