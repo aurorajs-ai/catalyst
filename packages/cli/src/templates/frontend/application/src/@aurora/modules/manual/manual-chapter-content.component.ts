@@ -52,7 +52,7 @@ const MANUAL_LINK_PREFIX = '/manual/';
                 <h3 class="mb-2 text-lg font-semibold tracking-tight">{{ section.title }}</h3>
               }
               <div
-                class="[&_code]:bg-muted text-sm leading-relaxed [&_a]:underline [&_code]:rounded [&_code]:px-1 [&_img]:max-w-full [&_img]:rounded-md [&_li]:my-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:my-2 [&_ul]:list-disc [&_ul]:ps-5 [&_video]:max-w-full [&_video]:rounded-md"
+                class="[&_code]:bg-muted [&_th]:bg-muted/50 text-sm leading-relaxed [&_a]:underline [&_code]:rounded [&_code]:px-1 [&_img]:max-w-full [&_img]:rounded-md [&_li]:my-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:my-2 [&_table]:my-4 [&_table]:w-full [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:overflow-hidden [&_table]:rounded-lg [&_table]:border [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_th]:border-b [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:align-middle [&_th]:font-medium [&_tr:not(:last-child)_td]:border-b [&_ul]:list-disc [&_ul]:ps-5 [&_video]:max-w-full [&_video]:rounded-md"
                 [innerHTML]="section.html | auManualHtml"
                 [auManualVideos]="section.html"
               ></div>
