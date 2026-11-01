@@ -132,6 +132,21 @@
       ]
     },
     {
+      "name": "processes-guard",
+      "path": ".claude/skills/processes-guard/SKILL.md",
+      "triggers": [
+        "processes.yaml",
+        "proceso de negocio",
+        "proceso",
+        "procesos",
+        "process catalog",
+        "catálogo de procesos",
+        "processes:check",
+        "processes:document",
+        "Processes affected"
+      ]
+    },
+    {
       "name": "catalyst-storage-account",
       "path": "backend/.claude/skills/catalyst-storage-account/SKILL.md",
       "triggers": [

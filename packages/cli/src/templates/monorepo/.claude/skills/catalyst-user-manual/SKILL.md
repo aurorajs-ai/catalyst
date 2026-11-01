@@ -53,7 +53,9 @@ A chapter id is `<bc>.<module>`; a section link is `/manual/<chapterId>#<chapter
 The dossier (`pnpm manual:dossier <bc> [vA..vB]`) lists the evidence per module. Read it in this
 order, and let the later source win when two disagree:
 
-1. **PRD** (aligned by stage 1) — the intent and the vocabulary of the business.
+1. **PRD** (aligned by stage 1) — the intent and the vocabulary of the business. The `processes` of
+   the dossier (`cliter/<bc>/processes.yaml`) are the list of processes the manual must cover; a PRD
+   is evidence for them, never the list.
 2. **Tasks** — what was decided while building; acceptance criteria are good raw material for steps.
 3. **Business rules** (`cliter/<bc>/business-rules/<module>.md`) — behavior in Spanish prose, ready to
    rephrase for the user. Use the `Enunciado`; skip `Implementa` and `Tests`.
@@ -144,36 +146,40 @@ is specific to it; when every element is generic, write no tour file.
 
 ## Processes across several screens
 
-Some processes of the PRD cross several screens: to plan a campaign so the operators see it, the
+Some processes of the catalog cross several screens: to plan a campaign so the operators see it, the
 user creates the campaign on one screen and assigns its lines on another. Explain such a process
-in the chapter of the screen where it starts: one H2 with the whole sequence, and at each step done
+in the chapter of the screen where its first step is: one H2 with the whole sequence, carrying the
+marker `<!-- process: <id> -->` on its own line right under the heading (`<id>` is the process id of
+`cliter/<bc>/processes.yaml`), and at each step done
 on another screen, a link to the section of that screen's chapter
 (`[asignar las líneas](/manual/<bc>.<module>#<bc>.<module>.<slug>)`). The other chapters keep their
-own sections and do not repeat the process. There is no chapter or file type for processes.
+own sections and do not repeat the process, and they carry no marker for it. There is no chapter or
+file type for processes. A process of one screen carries the marker on its H2 the same way.
 
 ## Process coverage
 
-Each sub-agent sees one module, so nobody inside stages 2 and 4 sees a whole process. The
-orchestrator closes `/manual:write` and `/manual:release` with a coverage check, after every
-sub-agent has finished:
+Coverage is the result of `pnpm manual:compile` over `cliter/<bc>/processes.yaml`, not a list the
+orchestrator drafts. The compile fails when an `active` process has no marker in a language of a
+bounded context with a manual, when a marker appears twice in a language, or when a marker names an
+id that is not in the catalog or is not `active`. A bounded context with `active` processes and no
+manual folder is reported as a warning, not as a failure. The orchestrator closes `/manual:write` and
+`/manual:release` after every sub-agent has finished:
 
-1. List the processes the aligned PRD describes: each user task that the PRD names as a sequence
-   of steps or as a goal of a role («aprovisionar una campaña», «aprobar un pedido»). A document of
-   the dossier's `prds` that is not a PRD gives no processes.
-2. For each process, find the H2 section that explains it, by the rule above. When the process
-   crosses several screens, check that each of its links points to an H2 that exists in the other
-   chapter: the chapters were written in parallel and the compile does not check anchors. Send a
-   broken link back to the sub-agent of the screen where the process starts.
-3. Write the list for the user, and put the processes with no section in the pull request body:
+1. Run `pnpm manual:compile`. A failure names the process (`<bc>.<id>`) and the language, or the
+   chapter: send it back to the sub-agent of the screen where the process starts.
+2. When a process crosses several screens, check that each of its links points to an H2 that exists
+   in the other chapter: the chapters were written in parallel and the compile does not check
+   anchors. Send a broken link back to the sub-agent of the screen where the process starts.
+3. Put the compile warnings in the pull request body, as the processes with no section:
 
 ```markdown
 ## Procesos sin cubrir
 
-- Aprovisionar una campaña para los operarios — PRD `doc-12`, sección «Planificación».
+- tools.rotate-secret — el bounded context no tiene manual.
 ```
 
 The orchestrator writes no section to close the list: the owner decides whether the manual must
-cover each process. Leave the list out of the pull request body when every process is covered.
+cover each process. Leave the list out of the pull request body when the compile reports no warning.
 
 ## Recorded examples
 

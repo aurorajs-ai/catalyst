@@ -21,6 +21,7 @@ import remarkRehype from 'remark-rehype';
 import { Node, Project, ts, type Expression, type ObjectLiteralExpression } from 'ts-morph';
 import { unified } from 'unified';
 import { parse as parseYaml } from 'yaml';
+import { parseProcesses } from '../processes/catalog';
 
 export interface ManualCompileRoots {
   /** Directory holding `<bc>/manual/<lang>/*.md`. */
@@ -31,6 +32,8 @@ export interface ManualCompileRoots {
   navigationFile: string;
   /** Directory the frontend publishes as `/manual`; video MP4 files are copied to `<bc>/<slug>.mp4` (`general/<slug>.mp4` for general chapters). */
   publicManualDir: string;
+  /** Receives non-fatal findings (e.g. a bounded context with active processes and no manual); defaults to `console.warn`. */
+  warn?: (message: string) => void;
 }
 
 export interface ManualSection {
@@ -203,6 +206,8 @@ const INTRO_SLUG = 'intro';
 
 const VIDEO_MARKER = /^<!--\s*video:\s*([a-z0-9-]+)\s*-->$/;
 
+const PROCESS_MARKER = /^<!--\s*process:\s*([a-z0-9-]+)\s*-->$/;
+
 const slugify = (text: string): string =>
   text
     .normalize('NFD')
@@ -256,11 +261,14 @@ const compileChapter = async (
   permission: string | null,
   displayPath: string,
   locations: VideoLocations,
-): Promise<{ sections: ManualSection[]; entry: ManualIndexEntry; videoSlugs: string[] }> => {
+): Promise<{ sections: ManualSection[]; entry: ManualIndexEntry; videoSlugs: string[]; processIds: string[] }> => {
   const { content } = matter(readFileSync(source.file, 'utf8'));
   const tree = markdownParser.parse(content) as unknown as MdastNode;
   const videoSlugs: string[] = [];
+  const processIds: string[] = [];
   const body = (tree.children?.filter((node) => node.type !== 'yaml') ?? []).map((node) => {
+    const processId = node.type === 'html' ? PROCESS_MARKER.exec(node.value ?? '')?.[1] : undefined;
+    if (processId) processIds.push(processId);
     const slug = node.type === 'html' ? VIDEO_MARKER.exec(node.value ?? '')?.[1] : undefined;
     if (!slug) return node;
 
@@ -334,6 +342,7 @@ const compileChapter = async (
       tour: source.tour ? { ...source.tour, title: chapterTitle } : null,
     },
     videoSlugs,
+    processIds,
   };
 };
 
@@ -503,6 +512,8 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
 
   // `<bc>/<lang>` (`general/<lang>` for general chapters) -> slugs its chapters declare with a marker.
   const declaredVideos = new Map<string, Set<string>>();
+  // `<bc>/<lang>` -> process markers found there, each with the chapter that carries it.
+  const declaredProcesses = new Map<string, { id: string; chapter: string }[]>();
 
   const languages = [...new Set([...generalSources.keys(), ...boundedContextSources.keys()])].sort();
   const compiled: CompiledManual = {};
@@ -531,12 +542,61 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       index.push(chapter.entry);
       const key = `${source.boundedContext ?? GENERAL_VIDEO_FOLDER}/${lang}`;
       declaredVideos.set(key, new Set([...(declaredVideos.get(key) ?? []), ...chapter.videoSlugs]));
+      if (source.boundedContext) {
+        const chapterName = displayPath(source.file);
+        declaredProcesses.set(key, [
+          ...(declaredProcesses.get(key) ?? []),
+          ...chapter.processIds.map((id) => ({ id, chapter: chapterName })),
+        ]);
+      }
     }
     compiled[lang] = { sections, index };
   }
 
   assertEveryStepsFileHasMarker(roots, declaredVideos, displayPath);
+  assertProcessCoverage(roots, declaredProcesses);
   return compiled;
+};
+
+/** Every `active` process has exactly one marker per language; a marker names an `active` process of its catalog. */
+const assertProcessCoverage = (
+  roots: ManualCompileRoots,
+  declaredProcesses: Map<string, { id: string; chapter: string }[]>,
+): void => {
+  const warn = roots.warn ?? ((message: string) => console.warn(message));
+  for (const bc of listDirectories(roots.boundedContextsDir)) {
+    const processesFile = join(roots.boundedContextsDir, bc, 'processes.yaml');
+    const processes = existsSync(processesFile) ? parseProcesses(readFileSync(processesFile, 'utf8')) : [];
+    const active = processes.filter((process) => process.status === 'active');
+    const languages = listDirectories(join(roots.boundedContextsDir, bc, 'manual'));
+
+    if (languages.length === 0) {
+      if (active.length > 0) {
+        warn(`Bounded context "${bc}" has no manual; processes with no section: ${active.map((process) => `${bc}.${process.id}`).join(', ')}`);
+      }
+      continue;
+    }
+
+    for (const lang of languages) {
+      const markers = declaredProcesses.get(`${bc}/${lang}`) ?? [];
+      for (const { id, chapter } of markers) {
+        const process = processes.find((candidate) => candidate.id === id);
+        if (process?.status !== 'active') {
+          const reason = process ? `is ${process.status}, not active` : 'is not in the catalog';
+          throw new Error(`Manual chapter ${chapter} has a marker <!-- process: ${id} --> for ${bc}.${id}, which ${reason}`);
+        }
+      }
+      for (const process of active) {
+        const count = markers.filter((marker) => marker.id === process.id).length;
+        if (count === 0) {
+          throw new Error(`Process ${bc}.${process.id} is active but has no marker <!-- process: ${process.id} --> in "${lang}"`);
+        }
+        if (count > 1) {
+          throw new Error(`Process ${bc}.${process.id} has its marker more than once in "${lang}"`);
+        }
+      }
+    }
+  }
 };
 
 const assertEveryStepsFileHasMarker = (

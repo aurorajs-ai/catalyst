@@ -43,6 +43,7 @@ on:
       - 'scripts/catalyst/**'
       - 'scripts/harness-rules/**'
       - 'scripts/manual/**'
+      - 'scripts/processes/**'
       - '.envrc'
       - '.gitignore'
       - '.mcp.json'

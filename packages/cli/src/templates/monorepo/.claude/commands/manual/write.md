@@ -36,7 +36,7 @@ the folders of `frontend/public/i18n/`).
    two contract blocks). Each sub-agent receives:
    - the skill path `.claude/skills/catalyst-user-manual/SKILL.md`;
    - its module's slice of the dossier (`files`, `tasks`, `rules` of that module, plus the `prds`
-     those tasks cite, plus the `_bc` evidence);
+     those tasks cite, plus the `_bc` evidence), and the dossier's `processes`;
    - the module's navigation url (the chapter `route`);
    - the target file `cliter/<bc>/manual/<lang>/<module>.md` for each language.
 
@@ -44,7 +44,9 @@ the folders of `frontend/public/i18n/`).
    own processes. It links the general chapters (`/manual/general.02-listados`,
    `/manual/general.03-formularios`) for search, filter, columns, export, create, edit and delete,
    and never repeats them. A process that crosses several screens is explained in the chapter of the
-   screen where it starts (see the skill, "Processes across several screens").
+   screen where its first step is, under an H2 that carries the marker `<!-- process: <id> -->` for
+   each process of the dossier's `processes` that it narrates (see the skill, "Processes across
+   several screens").
 
    Where a task of several steps gains from a process example, the sub-agent also places the marker
    `<!-- video: <slug> -->` in the chapter and writes its steps file
@@ -80,13 +82,12 @@ the folders of `frontend/public/i18n/`).
 6. **Check the process coverage**
 
    You run this step yourself, after every sub-agent has finished: only you see all the chapters.
-   List the processes of the aligned PRDs (the `prds` of the dossier, aligned by stage 1) and, for
-   each one, the section that covers it or «sin cubrir». The format and the rules are in the skill,
-   "Process coverage".
+   Run `pnpm manual:compile`: coverage is its result over `cliter/<bc>/processes.yaml`. The rules and
+   the pull request list are in the skill, "Process coverage".
 
 7. **Review with the user**
 
-   Show the list of chapters written, the sections of each and the coverage list. The user reads them
+   Show the list of chapters written, the sections of each and the compile warnings. The user reads them
    in `/manual` (`pnpm dev`), and watches the MP4 files in `cliter/<bc>/manual/media/`, before the
    pull request. The pull request body carries the list «Procesos sin cubrir».
 

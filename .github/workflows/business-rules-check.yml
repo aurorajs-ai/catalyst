@@ -20,6 +20,9 @@ on:
       - 'cliter/business-rules-index.json'
       - 'docs/business-rules/**'
       - 'scripts/business-rules/**'
+      - 'cliter/*/processes.yaml'
+      - 'scripts/processes/**'
+      - 'frontend/src/app/domains/admin/navigation-data.ts'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/business-rules-check.yml'
@@ -48,6 +51,9 @@ jobs:
 
       - name: Validate catalog (frontmatter, IDs, metadata)
         run: pnpm br:validate
+
+      - name: Validate process catalogs (schema, screens, rules)
+        run: pnpm processes:validate
 
       - name: Verify index is in sync with source markdown
         run: |
