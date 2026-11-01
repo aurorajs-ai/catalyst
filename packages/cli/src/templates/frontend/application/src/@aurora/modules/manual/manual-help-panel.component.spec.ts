@@ -9,6 +9,7 @@ import { map, of, Subject, take } from 'rxjs';
 import { vi } from 'vitest';
 import { ManualHelpPanel } from './manual-help-panel.component';
 import { ManualHelpService } from './manual-help.service';
+import type { Tour } from './manual-tour';
 import { TourRunnerService } from './manual-tour-runner.service';
 
 const CHAPTERS: Record<string, unknown> = {
@@ -219,31 +220,74 @@ describe('ManualHelpPanel', () => {
     expect(overlay().querySelector('[data-testid="manual-help-panel"]')).toBeNull();
   });
   describe('replay the tour', () => {
-    const tour = { id: 'iam.users.list', steps: [{ target: 'x', title: 't', text: 'd' }] };
-    const replayButton = () =>
-      overlay().querySelector<HTMLButtonElement>('[data-testid="manual-replay-tour"]');
+    const LISTS_TOUR: Tour = {
+      id: 'general.list',
+      title: 'Lists',
+      screen: 'list',
+      steps: [{ target: 'table', title: 't', text: 'd' }],
+    };
+    const USERS_TOUR: Tour = {
+      id: 'iam.users',
+      title: 'Users',
+      screen: null,
+      steps: [{ target: 'iam.users.table', title: 't', text: 'd' }],
+    };
+    const buttons = () => [
+      ...overlay().querySelectorAll<HTMLButtonElement>('[data-testid="manual-replay-tour"]'),
+    ];
 
-    it('offers no replay when the current screen has no tour', async () => {
+    afterEach(() => document.body.replaceChildren());
+
+    it('offers no replay when the current screen has no applicable tour', async () => {
       const { fixture, help } = await setup();
 
       help.openHelp('iam.users');
       await settle(fixture);
 
-      expect(replayButton()).toBeNull();
+      expect(buttons()).toEqual([]);
     });
 
-    it('closes the panel and replays the tour of the screen when the button is pressed', async () => {
+    it('offers no replay for a general tour whose anchor role is not on the screen', async () => {
       const { fixture, help } = await setup();
-      const runner = TestBed.inject(TourRunnerService);
-      const replay = vi.spyOn(runner, 'replayCurrent').mockReturnValue(true);
-      runner.register(tour);
+      TestBed.inject(TourRunnerService).register([LISTS_TOUR]);
 
       help.openHelp('iam.users');
       await settle(fixture);
-      replayButton()?.click();
+
+      expect(buttons()).toEqual([]);
+    });
+
+    it('shows one button per applicable tour, labelled with its title', async () => {
+      const { fixture, help } = await setup();
+      const anchor = document.createElement('div');
+      anchor.setAttribute('data-tour', 'iam.users.table');
+      document.body.append(anchor);
+      TestBed.inject(TourRunnerService).register([LISTS_TOUR, USERS_TOUR]);
+
+      help.openHelp('iam.users');
+      await settle(fixture);
+
+      expect(buttons()).toHaveLength(2);
+      expect(buttons()[0].textContent).toContain('Lists');
+      expect(buttons()[1].textContent).toContain('Users');
+    });
+
+    it('closes the panel and replays only the tour that was chosen', async () => {
+      const { fixture, help } = await setup();
+      const anchor = document.createElement('div');
+      anchor.setAttribute('data-tour', 'iam.users.table');
+      document.body.append(anchor);
+      const runner = TestBed.inject(TourRunnerService);
+      const replay = vi.spyOn(runner, 'replay').mockReturnValue(true);
+      runner.register([LISTS_TOUR, USERS_TOUR]);
+
+      help.openHelp('iam.users');
+      await settle(fixture);
+      buttons()[1].click();
       await settle(fixture);
 
       expect(replay).toHaveBeenCalledTimes(1);
+      expect(replay).toHaveBeenCalledWith(USERS_TOUR);
       expect(help.isOpen()).toBe(false);
     });
   });

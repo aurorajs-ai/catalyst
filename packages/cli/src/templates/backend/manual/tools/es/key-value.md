@@ -8,10 +8,7 @@ Esta pantalla guarda los valores de configuración de la aplicación (por ejempl
 
 ## Consultar los valores de configuración
 
-1. Abre **Key Values** en el menú de la herramienta.
-2. Escribe en el campo **Filtrar por todas las columnas...** para buscar por **Clave** o **Descripción**.
-3. Pulsa **Filtros** para acotar la lista por una o varias columnas.
-4. Pulsa **Columnas** para mostrar u ocultar columnas, y **Exportar** para descargar la lista.
+Abre **Key Values** en el menú de la herramienta. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada valor, su **Clave**, su **Tipo**, su **Valor**, si tiene la **Caché habilitada**, si está **Activo** y su **Descripción**. Si no hay resultados, aparece el mensaje «No se encontraron valores de configuración.»
 
@@ -19,20 +16,19 @@ Los valores de tipo **Secreto** se muestran siempre como puntos. Ese valor no se
 
 ## Crear una clave-valor
 
-1. Pulsa **Nueva Clave-valor**.
-2. Escribe la **Clave**. Debe ser única y no superar los 64 caracteres. Para ordenarlas, usa puntos y camelCase, con el formato `área.apartado.nombre` (por ejemplo, `email.smtp.host`).
-3. Elige el **Tipo** del valor. El campo **Valor** cambia según el tipo elegido (consulta las secciones siguientes).
-4. Escribe el **Valor**.
-5. Activa **Caché habilitada** si la aplicación consulta este valor con mucha frecuencia y quieres que responda más rápido.
-6. Deja activado **Activo** para que la aplicación use el valor. Si lo desactivas, la aplicación lo ignora, pero se conserva en la lista.
-7. Si quieres, explica para qué sirve en **Descripción**.
-8. Pulsa **Crear**.
+Pulsa **Nueva Clave-valor** y rellena el formulario (el funcionamiento general está en [Formularios](/manual/general.03-formularios)). Estos son los campos de esta pantalla:
 
-Aparece el aviso «Creada correctamente» y vuelves a la lista, donde está la nueva clave-valor.
-
-<!-- video: crear-una-clave-valor -->
+1. Escribe la **Clave**. Debe ser única y no superar los 64 caracteres. Para ordenarlas, usa puntos y camelCase, con el formato `área.apartado.nombre` (por ejemplo, `email.smtp.host`).
+2. Elige el **Tipo** del valor. El campo **Valor** cambia según el tipo elegido (consulta las secciones siguientes).
+3. Escribe el **Valor**.
+4. Activa **Caché habilitada** si la aplicación consulta este valor con mucha frecuencia y quieres que responda más rápido.
+5. Deja activado **Activo** para que la aplicación use el valor. Si lo desactivas, la aplicación lo ignora, pero se conserva en la lista.
+6. Si quieres, explica para qué sirve en **Descripción**.
+7. Pulsa **Crear**.
 
 Si la clave ya existe, la pantalla te avisa de que ya hay un registro con esa clave y no se guarda nada.
+
+Para ver el proceso completo de crear, editar y eliminar, mira el vídeo de [Listados](/manual/general.02-listados).
 
 ## Elegir el tipo y escribir el valor
 
@@ -63,22 +59,8 @@ Usa el tipo **Secreto** para contraseñas, claves de acceso y otros datos sensib
 
 El valor se guarda cifrado. En la lista aparece siempre como puntos.
 
-## Editar una clave-valor
+## Editar o eliminar una clave-valor
 
-1. En la lista, pulsa el menú de la fila (los tres puntos) y elige **Editar**.
-2. Cambia los campos que necesites. Puedes cambiar la **Clave**, el **Tipo** y el **Valor**.
-3. Pulsa **Guardar**. El botón se activa cuando has cambiado algo y el formulario es válido.
-
-Aparece el aviso «Guardada correctamente» y vuelves a la lista.
-
-Los cambios se aplican en la aplicación al guardar, también si el valor tenía la **Caché habilitada**.
-
-## Eliminar una clave-valor
-
-1. En la lista, pulsa el menú de la fila (los tres puntos) y elige **Eliminar**.
-2. Lee el aviso de confirmación. La acción no se puede deshacer.
-3. Pulsa **Eliminar** para confirmar, o **Cancelar** para dejarlo como está.
-
-Aparece el aviso «Eliminada correctamente» y la fila desaparece de la lista.
+Edita una clave-valor desde el menú de su fila, como se explica en [Listados](/manual/general.02-listados). Puedes cambiar la **Clave**, el **Tipo** y el **Valor**. Los cambios se aplican en la aplicación al guardar, también si el valor tenía la **Caché habilitada**.
 
 Antes de eliminar una clave-valor, piensa si otra parte de la aplicación la usa. Si solo quieres que se deje de usar, desactiva **Activo** en lugar de eliminarla.
