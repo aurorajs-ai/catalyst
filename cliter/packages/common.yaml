@@ -1,0 +1,13 @@
+name: common
+label: Common
+requires:
+  - identity
+backend:
+  paths:
+    - src/@api/common
+    - src/@app/common
+    - test/acceptance/common
+frontend:
+  paths:
+    - src/app/domains/admin/apps/common
+    - public/i18n/common

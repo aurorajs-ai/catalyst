@@ -1,0 +1,12 @@
+name: dashboard
+label: Dashboard
+requires:
+  - identity
+backend:
+  paths:
+    - src/@api/dashboard
+    - src/@app/dashboard
+frontend:
+  paths:
+    - src/app/domains/admin/apps/dashboard
+    - public/i18n/dashboard

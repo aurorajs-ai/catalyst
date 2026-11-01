@@ -1,0 +1,33 @@
+name: identity
+label: Identity (IAM + OAuth)
+requires:
+  - tools
+env:
+  OAUTH_STRATEGY: local-provider
+backend:
+  paths:
+    - src/@api/iam
+    - src/@app/iam
+    - src/@bridges/iam
+    - src/@bridges/providers/account-loader.bridge.ts
+    - src/@bridges/providers/credential-verifier.bridge.ts
+    - src/i18n/en/iam.json
+    - src/i18n/es/iam.json
+    - src/assets/email/templates/base-layout.mjml
+    - src/assets/email/templates/forgot-password.mjml
+    - test/acceptance/iam
+    - src/@api/o-auth
+    - src/@app/o-auth
+    - src/@bridges/o-auth
+    - src/@bridges/providers/iam-client-reader.bridge.ts
+    - src/@bridges/providers/account-cache-invalidator.bridge.ts
+    - src/@bridges/providers/iam-account-session-revoker.bridge.ts
+    - src/@bridges/providers/access-token-state-reader.bridge.ts
+    - src/@bridges/providers/o-auth-second-factor.bridge.ts
+    - test/acceptance/o-auth
+frontend:
+  paths:
+    - src/app/domains/admin/apps/iam
+    - public/i18n/iam
+    - src/app/domains/admin/apps/o-auth
+    - public/i18n/o-auth

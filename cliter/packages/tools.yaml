@@ -1,0 +1,20 @@
+name: tools
+label: Tools
+backend:
+  paths:
+    - src/@api/tools
+    - src/@app/tools
+    - src/@bridges/tools
+    - src/@bridges/providers/tools-key-value-config.bridge.ts
+    - src/@bridges/providers/tools-key-value-seeder.bridge.ts
+    - src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts
+    - src/@bridges/providers/tools-custom-field-entity-registrar.bridge.ts
+    - src/@bridges/providers/tools-custom-field-seeder.bridge.ts
+    - src/@bridges/providers/tools-custom-field-value-store.bridge.ts
+    - src/@bridges/providers/tools-mailbox-inbound.bridge.ts
+    - src/@bridges/providers/tools-mailbox-sender.bridge.ts
+    - test/acceptance/tools
+frontend:
+  paths:
+    - src/app/domains/admin/apps/tools
+    - public/i18n/tools
