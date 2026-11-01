@@ -33,7 +33,7 @@
 
 ## 6. Authoring rules
 
-- [ ] 6.1 Update `.claude/skills/catalyst-user-manual/SKILL.md` (general tours: `screen`, roles, ids; general videos and `--general`; generic behavior goes only in the general chapters) and `.claude/commands/manual/write.md` (a screen chapter documents its own fields, rules and processes; no tour file when every element is generic). Run the `catalyst-update-skill-registry` skill. Verify `REGISTRY.md` is current
+- [x] 6.1 Update `.claude/skills/catalyst-user-manual/SKILL.md` (general tours: `screen`, roles, ids; general videos and `--general`; generic behavior goes only in the general chapters) and `.claude/commands/manual/write.md` (a screen chapter documents its own fields, rules and processes; no tour file when every element is generic). Run the `catalyst-update-skill-registry` skill. Verify `REGISTRY.md` is current
 
 ## 7. Template mirror
 
