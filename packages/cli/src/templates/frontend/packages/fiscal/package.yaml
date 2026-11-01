@@ -4,12 +4,30 @@ requires:
   - identity
   - common
 backend:
+  modules: [fiscal]
+  aggregates:
+    fiscal: [position, tax, tax-group, tax-position]
+  relations:
+    fiscalTax:
+      administrativeAreaLevel1:
+        { one: commonAdministrativeAreaLevel1, from: administrativeAreaLevel1Id, to: id }
+      country: { one: commonCountry, from: countryId, to: id }
+  bridges:
+    imports: [common]
+    providers:
+      - name: fiscal-geography-reader
+        token: { name: FISCAL_GEOGRAPHY_READER, from: '@bridges/fiscal/geography/index.js' }
+        adapter:
+          name: CommonGeographyReaderAdapter
+          from: '@bridges/fiscal/geography/adapters/index.js'
   paths:
     - src/@api/fiscal
     - src/@app/fiscal
     - src/@bridges/fiscal
     - src/@bridges/providers/fiscal-geography-reader.bridge.ts
 frontend:
+  routes: [fiscal]
+  navigation: { navMain: [fiscal] }
   paths:
     - src/app/domains/admin/apps/fiscal
     - public/i18n/fiscal
