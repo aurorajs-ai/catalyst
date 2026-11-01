@@ -2,35 +2,35 @@
 route: /tools/key-value
 ---
 
-# Key Values
+# Valores de configuración
 
-Esta pantalla guarda los valores de configuración de la aplicación (por ejemplo, un interruptor, un límite o una contraseña de un servicio externo) para cambiarlos sin esperar a una nueva versión.
+Esta pantalla guarda los valores de configuración de la aplicación (un interruptor, un límite, una contraseña de un servicio externo) para cambiarlos sin esperar a una nueva versión. La usa quien administra la aplicación.
 
 ## Consultar los valores de configuración
 
-Abre **Key Values** en el menú de la herramienta. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Abre **Clave-Valor** en el menú **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
-La lista muestra, para cada valor, su **Clave**, su **Tipo**, su **Valor**, si tiene la **Caché habilitada**, si está **Activo** y su **Descripción**. Si no hay resultados, aparece el mensaje «No se encontraron valores de configuración.»
+La lista muestra, para cada valor, su **ID de fila**, **Clave**, **Tipo**, **Valor**, si tiene la **Caché habilitada**, si está **Activo** y su **Descripción**. Si no hay resultados, aparece «No se encontraron valores de configuración.»
 
-Los valores de tipo **Secreto** se muestran siempre como puntos. Ese valor no se puede buscar, ordenar ni exportar.
+Dos particularidades de la columna **Valor**:
+
+- Los valores de tipo **Secreto** se muestran siempre como puntos.
+- No se puede buscar, ordenar ni exportar por **Valor**; sí puedes filtrar por esa columna.
 
 ## Crear una clave-valor
 
-Para abrir el formulario, rellenarlo y guardarlo, consulta [Formularios](/manual/general.03-formularios). Estos son los campos de esta pantalla:
+1. Pulsa **Nueva Clave-valor**.
+2. Escribe la **Clave**. Debe ser única y no superar los 64 caracteres. Para mantenerlas ordenadas, usa puntos y camelCase con el formato `área.apartado.nombre` (por ejemplo, `email.smtp.host`).
+3. Elige el **Tipo**. Decide qué control aparece en **Valor** (consulta la sección siguiente).
+4. Escribe el **Valor**.
+5. Activa **Caché habilitada** si la aplicación consulta este valor con mucha frecuencia y quieres que responda más rápido.
+6. Deja **Activo** activado para que la aplicación use el valor. Si lo desactivas, la aplicación lo ignora, pero se conserva en la lista.
+7. Si quieres, explica para qué sirve en **Descripción**.
+8. Pulsa **Crear**.
 
-1. **Clave**: debe ser única y no superar los 64 caracteres. Para ordenarlas, usa puntos y camelCase, con el formato `área.apartado.nombre` (por ejemplo, `email.smtp.host`).
-2. **Tipo**: decide cómo se escribe el **Valor**. El campo **Valor** cambia según el tipo elegido (consulta las secciones siguientes).
-3. **Caché habilitada**: actívala si la aplicación consulta este valor con mucha frecuencia y quieres que responda más rápido.
-4. **Activo**: déjalo activado para que la aplicación use el valor. Si lo desactivas, la aplicación lo ignora, pero se conserva en la lista.
-5. **Descripción**: opcional; explica para qué sirve el valor.
-
-Si la clave ya existe, la pantalla te avisa de que ya hay un registro con esa clave y no se guarda nada.
-
-Para ver el proceso completo de crear, editar y eliminar, mira el vídeo de [Listados](/manual/general.02-listados).
+La clave-valor aparece en la lista. Si la clave ya existe, la pantalla avisa y no se guarda nada. El resto del comportamiento del formulario está en [Formularios](/manual/general.03-formularios).
 
 ## Elegir el tipo y escribir el valor
-
-El **Tipo** decide qué control aparece en **Valor**:
 
 | Tipo | Cómo se escribe el valor |
 | --- | --- |
@@ -44,7 +44,7 @@ El **Tipo** decide qué control aparece en **Valor**:
 | **Array (JSON)** | Un cuadro de texto donde introduces una lista en JSON, por ejemplo `["a", "b"]`. |
 | **Secreto** | Un campo con el contenido oculto (consulta la sección siguiente). |
 
-En **Objeto (JSON)** y **Array (JSON)**, si el contenido no es JSON válido aparece el mensaje «JSON no válido — corrige antes de guardar» y no puedes guardar hasta corregirlo.
+En **Objeto (JSON)** y **Array (JSON)**, si el contenido no es JSON válido aparece «JSON no válido — corrige antes de guardar» y no puedes guardar hasta corregirlo.
 
 ## Guardar un valor secreto
 
@@ -52,13 +52,21 @@ Usa el tipo **Secreto** para contraseñas, claves de acceso y otros datos sensib
 
 1. Elige **Secreto** en **Tipo**.
 2. Escribe el **Valor**. Aparece oculto mientras escribes.
-3. Pulsa **Mostrar valor** (el icono del ojo) si necesitas comprobar lo que has escrito, y **Ocultar valor** para volver a taparlo.
-4. Guarda el formulario, como se explica en [Formularios](/manual/general.03-formularios).
+3. Pulsa **Mostrar valor** (el icono del ojo) para comprobar lo que has escrito, y **Ocultar valor** para taparlo de nuevo.
+4. Pulsa **Crear**.
 
-El valor se guarda cifrado. En la lista aparece siempre como puntos.
+En la lista, el valor aparece siempre como puntos.
 
-## Editar o eliminar una clave-valor
+## Editar una clave-valor
 
-Edita una clave-valor desde el menú de su fila, como se explica en [Listados](/manual/general.02-listados). Puedes cambiar la **Clave**, el **Tipo** y el **Valor**. Los cambios se aplican en la aplicación al guardar, también si el valor tenía la **Caché habilitada**.
+1. En la fila, abre el menú de los tres puntos y elige **Editar**.
+2. Cambia **Clave**, **Tipo**, **Valor** o cualquier otro campo.
+3. Pulsa **Guardar**.
 
-Antes de eliminar una clave-valor, piensa si otra parte de la aplicación la usa. Si solo quieres que se deje de usar, desactiva **Activo** en lugar de eliminarla.
+Los cambios se aplican en la aplicación al guardar, también si el valor tenía la **Caché habilitada**.
+
+Con un valor **Secreto**, la pantalla nunca muestra el valor guardado. Si dejas **Valor** vacío, aparece «Déjalo vacío para conservar el secreto actual.» y se conserva el secreto. Si cambias el **Tipo** a **Secreto**, o de **Secreto** a otro tipo, debes escribir un valor nuevo.
+
+## Eliminar una clave-valor
+
+Elimínala desde el menú de su fila, como se explica en [Listados](/manual/general.02-listados). Antes de hacerlo, piensa si otra parte de la aplicación usa esa clave. Si solo quieres que se deje de usar, desactiva **Activo** en lugar de eliminarla.

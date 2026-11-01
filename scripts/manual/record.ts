@@ -418,6 +418,44 @@ const markToursSeen = async (page: Page, tourIds: string[]): Promise<void> => {
   if (errors) throw new Error(`Could not mark the manual tours as seen: ${JSON.stringify(errors)}`);
 };
 
+/** The catalog id of the language whose `iso6392` is `iso` (the video folder name); fails when absent. */
+export const findLangId = (langs: { id: string; iso6392: string }[], iso: string): string => {
+  const lang = langs.find((candidate) => candidate.iso6392 === iso);
+  if (!lang) throw new Error(`Language '${iso}' is not in the lang catalog (coreGetLangs.iso6392)`);
+  return lang.id;
+};
+
+/**
+ * Sets the signed-in account's profile language to `iso`, through the mutation the profile dialog
+ * calls. The app ignores the browser locale and loads in the profile language, so this is what
+ * makes a video record the screen in its own language.
+ */
+const setProfileLang = async (page: Page, iso: string): Promise<void> => {
+  const graphql = (query: string, variables?: object) =>
+    page.evaluate(
+      async ({ port, body }) => {
+        const credentials = JSON.parse(atob(localStorage.getItem('credentials') ?? ''));
+        const response = await fetch(`http://localhost:${port}/graphql`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credentials.accessToken}` },
+          body,
+        });
+        return response.json();
+      },
+      { port: BACKEND_PORT, body: JSON.stringify({ query, variables }) },
+    );
+
+  const catalog = await graphql('query { coreGetLangs { id iso6392 } }');
+  if (catalog.errors) throw new Error(`Could not read the lang catalog: ${JSON.stringify(catalog.errors)}`);
+  const langId = findLangId(catalog.data.coreGetLangs, iso);
+
+  const update = await graphql(
+    'mutation($payload: IamUpdateMeAccountInput!) { iamUpdateMeAccount(payload: $payload) { id } }',
+    { payload: { user: { langId } } },
+  );
+  if (update.errors) throw new Error(`Could not set the profile language '${iso}': ${JSON.stringify(update.errors)}`);
+};
+
 const recordVideo = async (video: VideoSource, context: RecordContext): Promise<string> => {
   const steps = parseVideoSteps(readFileSync(video.file, 'utf8'), video.file);
   const database = `aurora_manual_${video.slug.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_${process.pid}`;
@@ -457,6 +495,8 @@ const recordVideo = async (video: VideoSource, context: RecordContext): Promise<
     await setupPage.locator('button[type="submit"]').click();
     await setupPage.waitForURL((url) => !url.pathname.startsWith('/auth/'));
     await markToursSeen(setupPage, collectTourIds(context, video.lang));
+    await setProfileLang(setupPage, video.lang);
+    // Reload so the app boots with the new profile language before setup steps run.
     await setupPage.goto(`${context.frontendOrigin}${steps.route}`);
     await runSteps(setupPage, video, 'setup', steps.setup, false);
     const storageState = await setupContext.storageState();
