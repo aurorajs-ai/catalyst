@@ -16,21 +16,9 @@ describe('composition parity — imperative installers vs generators', function 
     expect(report.isParity, formatReport(report)).to.equal(true);
   });
 
-  // `tools` has no composition in its manifest yet (task 3.2), so the generators register nothing
-  // for it while the installer wires it. This test pins that the harness SEES that gap: it is the
-  // proof that a parity call can fail. Task 3.2 replaces it with a parity call.
-  it('detects the tools wiring the generators do not produce yet', async () => {
+  it('tools: the manifest composition reproduces what the installers wire', async () => {
     const report = await runParity({ exceptions: DEVELOPER_COMPOSITION_SPREADS, packages: ['tools'] });
 
-    expect(report.isParity).to.equal(false);
-
-    const missingFromGenerated = report.unexpected
-      .filter((difference) => difference.presentIn === 'imperative')
-      .map((difference) => `${difference.file} [${difference.category}] ${difference.entry}`);
-
-    expect(missingFromGenerated).to.include(
-      'backend/src/@bridges/bridges.module.ts [imports] ToolsModule',
-    );
-    expect(report.stale, 'the developer-spread exceptions still apply').to.deep.equal([]);
+    expect(report.isParity, formatReport(report)).to.equal(true);
   });
 });
