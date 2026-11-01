@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-01T00:41:00Z'
+updated_date: '2026-11-01T00:51:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,4 +36,6 @@ LISTAS — sin dependencias abiertas
   T-338 [Blocked] - Asistente de la herramienta en tools: políticas de uso, conversaciones y acciones guiadas (fase A)
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure
   T-347 [In Progress] - Tours y capítulos generales del manual para listados y formularios
+EN ESPERA
+  T-348 [To Do] - Paso de cobertura de procesos en /manual:write y /manual:release  espera a: T-347
 <!-- SECTION:DESCRIPTION:END -->
