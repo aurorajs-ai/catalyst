@@ -79,14 +79,23 @@ Every rendering SHALL generate the project's composition files from the manifest
 - **WHEN** the same package set is rendered twice with the same CLI
 - **THEN** the two renderings are byte-identical
 
-### Requirement: The developer SHALL register project wiring in developer-owned composition files
+### Requirement: The developer SHALL register project wiring in one developer-owned composition file per stack
 
-The scaffold SHALL ship one developer-owned composition file per generated composition concern that the developer extends (backend module wiring, Drizzle aggregators, routes, navigation, widget providers, provider bindings, bridges). Each generated composition file SHALL import its developer-owned counterpart and include its entries. Developer-owned files SHALL NOT carry the `@aurora-catalyst-generated` header and SHALL never be rewritten by a rendering after `catalyst new` creates them. Generated composition files stay editable (HR-CODEGEN-001): an edit survives the merge or surfaces as a conflict.
+The scaffold SHALL ship exactly one developer-owned composition file per stack. The backend file is `backend/src/project.composition.ts` and SHALL export `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas` and `projectBridges`. The frontend file covers routes, navigation, widget providers and provider bindings. Each generated composition file SHALL import from it only the exports it needs and include their entries after the packages' entries. The generated barrels `@bridges/providers/index.ts` and `@config/bullmq/index.ts` SHALL have no developer counterpart: the developer imports their own provider and queue files directly. The developer-owned file SHALL NOT carry the `@aurora-catalyst-generated` header and SHALL never be rewritten by a rendering after `catalyst new` creates it. Generated composition files stay editable (HR-CODEGEN-001): an edit survives the merge or surfaces as a conflict. Cross-BC Drizzle relations of developer modules stay in `aurora-drizzle-schema.ts` (HR-BRIDGES-003, E2).
 
 #### Scenario: A custom module survives a package install
 
-- **WHEN** the developer registered a custom module in the developer-owned backend composition file and then runs `catalyst add reporting`
+- **WHEN** the developer registered a custom module in `backend/src/project.composition.ts` and then runs `catalyst add reporting`
 - **THEN** the merge completes without conflict and the custom module is still registered
+
+### Requirement: `catalyst generate` SHALL register project modules in the developer-owned composition file
+
+When `catalyst generate` creates or regenerates a module of the project, it SHALL register the module, the aggregate field schemas and the Drizzle schema and relations spreads in `backend/src/project.composition.ts`. It SHALL register navigation and routes in the frontend developer-owned composition file. It SHALL NOT edit `app.module.ts`, `aurora-drizzle-schema.ts` (except its cross-BC relations, E2), `aurora-field-schemas.ts` or the generated frontend composition files.
+
+#### Scenario: Generating a module leaves generated composition files unchanged
+
+- **WHEN** `catalyst generate` creates a module with no cross-BC relation on a fresh scaffold
+- **THEN** every composition file with the `@aurora-catalyst-generated` header is byte-identical to before, and `project.composition.ts` registers the module
 
 ### Requirement: Package-specific composition SHALL be declared, never scripted
 
