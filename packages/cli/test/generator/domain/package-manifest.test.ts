@@ -16,6 +16,14 @@ function source(
   };
 }
 
+const EMPTY_COMPOSITION = {
+  aggregates: {},
+  bridges: { imports: [], providers: [] },
+  modules: [],
+  queues: [],
+  relations: {},
+};
+
 function errorOf(sources: PackageManifestSource[]): string {
   try {
     parsePackageManifests(sources);
@@ -26,6 +34,74 @@ function errorOf(sources: PackageManifestSource[]): string {
 
   throw new Error('expected parsePackageManifests to throw');
 }
+
+const reportingBackend = {
+  aggregates: {
+    reporting: [
+      'report',
+      'report-category',
+      { customFields: true, name: 'report-favorite' },
+    ],
+  },
+  modules: ['reporting'],
+  paths: ['src/@api/reporting', 'src/@app/reporting'],
+  relations: {
+    reportingReport: {
+      favorites: {
+        from: 'id',
+        many: 'iamAccount',
+        through: { from: 'reportId', table: 'reportingReportFavorite', to: 'accountId' },
+        to: 'id',
+      },
+    },
+    reportingReportFavorite: {
+      account: { from: 'accountId', one: 'iamAccount', to: 'id' },
+    },
+  },
+};
+
+
+const production = (imports: string[]): PackageManifestSource[] => [
+  source('tools', { backend: { paths: ['src/@api/tools', 'src/@app/tools'] } }),
+  source('common', { backend: { paths: ['src/@api/common', 'src/@app/common'] } }),
+  source('identity', {
+    backend: { paths: ['src/@api/iam', 'src/@app/iam', 'src/@api/o-auth'] },
+    requires: ['tools'],
+  }),
+  source('production-planning', {
+    backend: {
+      bridges: { imports },
+      paths: ['src/@api/production-planning', 'src/@app/production-planning'],
+    },
+    requires: ['identity'],
+  }),
+];
+
+
+const provider = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
+  name: 'account-loader',
+  token: { from: '@aurora/modules/index.js', name: 'ACCOUNT_LOADER' },
+  ...extra,
+});
+const withProvider = (
+  entry: unknown,
+  paths: string[] = ['src/@bridges/providers/account-loader.bridge.ts'],
+): PackageManifestSource[] => [
+  source('identity', { backend: { bridges: { providers: [entry] }, paths } }),
+];
+
+
+function relationError(relation: unknown): string {
+  return errorOf([
+    source('reporting', {
+      backend: {
+        ...reportingBackend,
+        relations: { reportingReportFavorite: { account: relation } },
+      },
+    }),
+  ]);
+}
+
 
 describe('parsePackageManifests', () => {
   it('accepts a manifest declaring every contract field', () => {
@@ -50,6 +126,7 @@ describe('parsePackageManifests', () => {
     ]);
     expect(manifests[1]).to.deep.equal({
       backend: {
+        ...EMPTY_COMPOSITION,
         dependencies: { '@nestjs/bullmq': '11.0.4', bullmq: '5.58.0-beta.1' },
         paths: ['src/@app/queue-manager', 'src/@config/bullmq'],
       },
@@ -67,7 +144,11 @@ describe('parsePackageManifests', () => {
   it('defaults an undeclared half to no paths and no dependencies', () => {
     const [manifest] = parsePackageManifests([source('storage-account')]);
 
-    expect(manifest.backend).to.deep.equal({ dependencies: {}, paths: [] });
+    expect(manifest.backend).to.deep.equal({
+      ...EMPTY_COMPOSITION,
+      dependencies: {},
+      paths: [],
+    });
     expect(manifest.frontend).to.deep.equal({ dependencies: {}, paths: [] });
     expect(manifest.requires).to.deep.equal([]);
     expect(manifest.env).to.deep.equal({});
@@ -212,4 +293,248 @@ describe('parsePackageManifests', () => {
       .to.include('cliter/packages/a.yaml')
       .and.to.include('cliter/packages/b.yaml');
   });
+
+describe('backend composition fields', () => {
+  it('types every composition field and normalizes plain aggregate names', () => {
+    const [manifest] = parsePackageManifests([
+      source('reporting', {
+        backend: {
+          ...reportingBackend,
+          bridges: {
+            imports: ['reporting'],
+            providers: [
+              {
+                adapter: {
+                  from: '@bridges/reporting/x/adapters/index.js',
+                  name: 'XAdapter',
+                },
+                name: 'reporting-x',
+                token: { from: '@bridges/reporting/x/index.js', name: 'REPORTING_X' },
+              },
+            ],
+          },
+          paths: [
+            ...reportingBackend.paths,
+            'src/@bridges/providers/reporting-x.bridge.ts',
+            'src/@config/bullmq/reporting-queue.constants.ts',
+          ],
+          queues: ['reporting-queue.constants'],
+        },
+      }),
+    ]);
+
+    expect(manifest.backend.modules).to.deep.equal(['reporting']);
+    expect(manifest.backend.aggregates).to.deep.equal({
+      reporting: [
+        { customFields: false, name: 'report' },
+        { customFields: false, name: 'report-category' },
+        { customFields: true, name: 'report-favorite' },
+      ],
+    });
+    expect(manifest.backend.relations).to.deep.equal(reportingBackend.relations);
+    expect(manifest.backend.bridges.providers[0].name).to.equal('reporting-x');
+    expect(manifest.backend.queues).to.deep.equal(['reporting-queue.constants']);
+  });
+
+  it('rejects a module of a bounded context the package does not own', () => {
+    const message = errorOf([
+      source('reporting', { backend: { ...reportingBackend, modules: ['iam'] } }),
+    ]);
+
+    expect(message)
+      .to.include('cliter/packages/reporting.yaml')
+      .and.to.include('backend.modules')
+      .and.to.include('iam');
+  });
+
+  it('rejects aggregates of a bounded context the package does not own', () => {
+    const message = errorOf([
+      source('reporting', {
+        backend: { ...reportingBackend, aggregates: { iam: ['account'] } },
+      }),
+    ]);
+
+    expect(message)
+      .to.include('backend.aggregates')
+      .and.to.include('iam');
+  });
+
+  it('counts a bounded context owned through a path below its @api or @app root', () => {
+    const manifests = parsePackageManifests([
+      source('reporting', {
+        backend: {
+          modules: ['reporting'],
+          paths: ['src/@api/reporting/report'],
+        },
+      }),
+    ]);
+
+    expect(manifests[0].backend.modules).to.deep.equal(['reporting']);
+  });
+
+  it('rejects an aggregate entry with an unknown field or customFields other than true', () => {
+    const unknownField = errorOf([
+      source('reporting', {
+        backend: {
+          ...reportingBackend,
+          aggregates: { reporting: [{ hooks: 'x', name: 'report' }] },
+        },
+      }),
+    ]);
+    const falseFlag = errorOf([
+      source('reporting', {
+        backend: {
+          ...reportingBackend,
+          aggregates: { reporting: [{ customFields: false, name: 'report' }] },
+        },
+      }),
+    ]);
+
+    expect(unknownField).to.include('backend.aggregates.reporting').and.to.include('hooks');
+    expect(falseFlag).to.include('backend.aggregates.reporting').and.to.include('customFields');
+  });
+
+  it('rejects a relations key that is not the schema key of a declared aggregate', () => {
+    const message = errorOf([
+      source('reporting', {
+        backend: {
+          ...reportingBackend,
+          relations: { reportingTypo: { account: { from: 'a', one: 'iamAccount', to: 'id' } } },
+        },
+      }),
+    ]);
+
+    expect(message)
+      .to.include('cliter/packages/reporting.yaml')
+      .and.to.include('backend.relations')
+      .and.to.include('reportingTypo');
+  });
+
+  it('rejects a relation written as code', () => {
+    const message = errorOf([
+      source('reporting', {
+        backend: {
+          ...reportingBackend,
+          relations: {
+            reportingReportFavorite: {
+              account:
+                'r.one.iamAccount({ from: r.reportingReportFavorite.accountId, to: r.iamAccount.id })',
+            },
+          },
+        },
+      }),
+    ]);
+
+    expect(message)
+      .to.include('cliter/packages/reporting.yaml')
+      .and.to.include('backend.relations.reportingReportFavorite.account');
+  });
+
+  it('rejects malformed relation mappings: unknown field, many without through, both one and many', () => {
+    expect(relationError({ expression: 'x', from: 'a', one: 'iamAccount', to: 'id' })).to.include(
+      'expression',
+    );
+    expect(relationError({ from: 'a', many: 'iamAccount', to: 'id' })).to.include('through');
+    expect(relationError({ from: 'a', many: 'iamAccount', one: 'iamAccount', to: 'id' })).to.include(
+      'backend.relations.reportingReportFavorite.account',
+    );
+    expect(relationError({ from: 'a', one: 'iamAccount' })).to.include('to');
+  });
+
+  describe('bridges', () => {
+    it('rejects a bridge import outside the requires closure', () => {
+      const message = errorOf(production(['common']));
+
+      expect(message)
+        .to.include('cliter/packages/production-planning.yaml')
+        .and.to.include('backend.bridges.imports')
+        .and.to.include('common');
+    });
+
+    it('accepts bridge imports owned by the package or anywhere in its transitive requires closure', () => {
+      expect(() => parsePackageManifests(production(['production-planning', 'iam', 'tools']))).to.not.throw();
+    });
+
+    it('accepts a bridge import owned by a direct requirement', () => {
+      expect(() =>
+        parsePackageManifests([
+          source('common', { backend: { paths: ['src/@api/common'] } }),
+          source('business-partner-portal', {
+            backend: { bridges: { imports: ['common'] } },
+            requires: ['common'],
+          }),
+        ]),
+      ).to.not.throw();
+    });
+
+    it('rejects a provider whose bridge file is not among the backend paths', () => {
+      const message = errorOf(withProvider(provider(), ['src/@api/iam']));
+
+      expect(message)
+        .to.include('cliter/packages/identity.yaml')
+        .and.to.include('backend.bridges.providers')
+        .and.to.include('src/@bridges/providers/account-loader.bridge.ts');
+    });
+
+    it('accepts a provider file shipped as a file or under a declared directory', () => {
+      expect(() => parsePackageManifests(withProvider(provider()))).to.not.throw();
+      expect(() =>
+        parsePackageManifests(withProvider(provider(), ['src/@bridges/providers'])),
+      ).to.not.throw();
+    });
+
+    it('rejects an adapter that is not imported from an adapters barrel, and a token that is', () => {
+      const adapter = errorOf(
+        withProvider(provider({ adapter: { from: '@bridges/x/index.js', name: 'XAdapter' } })),
+      );
+      const token = errorOf(
+        withProvider(
+          provider({ token: { from: '@bridges/x/adapters/index.js', name: 'ACCOUNT_LOADER' } }),
+        ),
+      );
+
+      expect(adapter).to.include('backend.bridges.providers').and.to.include('adapter.from');
+      expect(token).to.include('backend.bridges.providers').and.to.include('token.from');
+    });
+
+    it('rejects a provider without a token, an unknown provider field and an unknown bridges field', () => {
+      expect(errorOf(withProvider({ name: 'account-loader' }))).to.include('token');
+      expect(errorOf(withProvider(provider({ hooks: 'x' })))).to.include('hooks');
+      expect(
+        errorOf([source('identity', { backend: { bridges: { exports: [] } } })]),
+      ).to.include('backend.bridges.exports');
+    });
+  });
+
+  it('rejects a queue file that is not among the backend paths', () => {
+    const message = errorOf([
+      source('sap-integration', {
+        backend: { paths: ['src/@api/sap-integration'], queues: ['sap-queue.constants'] },
+      }),
+    ]);
+
+    expect(message)
+      .to.include('cliter/packages/sap-integration.yaml')
+      .and.to.include('backend.queues')
+      .and.to.include('src/@config/bullmq/sap-queue.constants.ts');
+  });
+
+  it('accepts a queue file shipped under a declared directory', () => {
+    expect(() =>
+      parsePackageManifests([
+        source('sap-integration', {
+          backend: { paths: ['src/@config/bullmq'], queues: ['sap-queue.constants'] },
+        }),
+      ]),
+    ).to.not.throw();
+  });
+
+  it('does not accept the composition fields in the frontend half', () => {
+    const message = errorOf([
+      source('reporting', { frontend: { modules: ['reporting'], paths: [] } }),
+    ]);
+
+    expect(message).to.include('frontend.modules');
+  });
+});
 });
