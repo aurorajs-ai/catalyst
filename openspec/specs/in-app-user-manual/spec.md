@@ -156,12 +156,13 @@ videos SHALL NOT start on their own.
 
 Every video example SHALL come from a recording script that runs declared steps against the
 application; no video SHALL be recorded by hand. A chapter SHALL declare a video with the marker
-`<!-- video: <slug> -->`, and its steps SHALL live in `cliter/<bc>/manual/<lang>/videos/<slug>.yaml`,
-in the language of the chapter. The steps SHALL find each control by its role and its visible label,
-the same words the chapter uses. Each recording SHALL start from an empty database with only its
-declared setup steps applied, outside the video, so that a video shows demonstration data only. The
-compile script SHALL replace each marker with the video of its slug, and SHALL fail when a marker has
-no video or a steps file has no marker.
+`<!-- video: <slug> -->`, and its steps SHALL live in the `videos/<slug>.yaml` file beside the chapter,
+in the language of the chapter: `cliter/<bc>/manual/<lang>/videos/` for a bounded-context chapter,
+`docs/manual/<lang>/videos/` for a general chapter. The steps SHALL find each control by its role and
+its visible label, the same words the chapter uses. Each recording SHALL start from an empty database
+with only its declared setup steps applied, outside the video, so that a video shows demonstration
+data only. The compile script SHALL replace each marker with the video of its slug, and SHALL fail
+when a marker has no video or a steps file has no marker.
 
 #### Scenario: A declared video is recorded
 
@@ -169,6 +170,13 @@ no video or a steps file has no marker.
   steps file
 - **THEN** it writes `cliter/<bc>/manual/media/<slug>.mp4` from those steps, starting at the declared
   route with the session already open
+
+#### Scenario: A video of a general chapter is recorded
+
+- **WHEN** the recording script runs for the general chapters and a general chapter declares a video
+  with its steps file
+- **THEN** it writes `docs/manual/media/<slug>.mp4` from those steps
+- **AND** the compiled general chapter shows that video in place of its marker
 
 #### Scenario: A renamed label breaks the recording
 
@@ -183,8 +191,7 @@ no video or a steps file has no marker.
 
 #### Scenario: A marker without its video fails the compile
 
-- **WHEN** a chapter declares `<!-- video: <slug> -->` and `cliter/<bc>/manual/media/<slug>.mp4` does
-  not exist
+- **WHEN** a chapter declares `<!-- video: <slug> -->` and its MP4 file does not exist
 - **THEN** the compile script fails and names the chapter and the slug
 
 #### Scenario: A release checks every video and keeps only the needed changes
