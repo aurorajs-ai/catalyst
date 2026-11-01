@@ -15,8 +15,8 @@
 - [x] 2.2 Implement the backend generators (header `@aurora-catalyst-generated`, barrel imports per HR-BARRELS-002, imports of `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas` and `projectBridges` from `backend/src/project.composition.ts` per D14, no developer counterpart for the two barrels) and the D13 validator cross-checks until 2.1 passes
 - [x] 2.3 Write failing tests for the D16 frontend fields (`routes`, `navigation` with `projects`/`navMain`, `widgets`, `bindings`) and their validator cross-checks, and byte-exact tests for the frontend generators (`routes.ts`, `navigation-data.ts` with `navigationIcons`, `aurora-widget.providers.ts`, `aurora-port.providers.ts` with the default-binding table, each importing from `frontend/src/app/project.composition.ts`) for the empty set and a two-package set; verify they fail with scoped `pnpm cli:test`
 - [x] 2.4 Implement the frontend fields, validator cross-checks and generators until 2.3 passes, sharing the import and wrapping helpers of `backend-composition.ts` (adding `import type`)
-- [ ] 2.5 Write failing tests for `package.json` rendering (scaffold dependencies plus the union of manifest dependencies, deterministic order) and implement it until they pass
-- [ ] 2.6 Write a failing determinism test (same set rendered twice is byte-identical) and make it pass
+- [x] 2.5 Write failing tests for `package.json` rendering (scaffold dependencies plus the union of manifest dependencies, deterministic order) and implement it until they pass
+- [x] 2.6 Write a failing determinism test (same set rendered twice is byte-identical) and make it pass
 
 ## 3. Complete each manifest with its composition, one package at a time (parity)
 
