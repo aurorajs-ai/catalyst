@@ -80,8 +80,8 @@ The general chapters of the manual MAY declare one tour per language for each sc
 declare its screen kind, `list` or `form`, and each step SHALL target an element by its role, one of
 `header`, `help`, `main-action`, `filter`, `table` or `save`, so that one tour fits every generated
 screen of that kind. Its id SHALL be `general.<kind>`, the same in every language. A general tour
-SHALL apply to a screen when the screen shows the anchor role of its kind: `table` for `list`, `save`
-for `form`. The compile SHALL fail when a general tour has no screen kind, an unknown kind, a role
+SHALL apply to a screen of its kind: a `form` screen shows `save`; a `list` screen shows `table` and
+no `save`, so a list embedded in a form page does not make that page a list. The compile SHALL fail when a general tour has no screen kind, an unknown kind, a role
 outside the list, or when two general tours of one language declare the same kind.
 
 #### Scenario: The general list tour runs on a generated list

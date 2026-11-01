@@ -238,7 +238,8 @@ steps:
 
 - The id is `general.list` or `general.form`, the same in every language. `screen` is required here
   and rejected in a bounded-context tour; two general tours of one kind in one language fail.
-- A general tour runs on a screen that shows its anchor role: `table` for `list`, `save` for `form`.
+- A general tour runs on a screen of its kind: a `form` shows `save`; a `list` shows `table` and no
+  `save` (a list embedded in a form page does not make that page a list).
 - A screen offers its general tour plus its own tour (if any); the first visit runs the unseen ones
   as one walk-through, and the help panel replays one chosen from a list of buttons.
 

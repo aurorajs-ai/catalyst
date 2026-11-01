@@ -64,10 +64,11 @@ Why the screen kind is declared and not derived from the targets: `header` and `
 kinds, so the steps alone cannot tell which screen the tour is for.
 
 The runner resolves a role to the selector `[data-tour$=".<role>"]`. A general tour applies to the
-screen on display when the anchor role of its kind is present: `table` for `list`, `save` for
-`form`. These two roles are exclusive to their template kind, so the anchor is a contract with the
-generated templates, not a guess. HR-PORTS-001: the runner stays free of any bounded-context name;
-roles and kinds are framework vocabulary.
+screen on display by its kind: a `form` screen is one that shows `save`; a `list` screen is one that
+shows `table` and no `save`. `save` is exclusive to the form template, but `table` is not: a generated
+list in `mode="embed"` keeps its `table` mark inside a parent detail page, which also has `save`, and
+that page is a form. The rule is a contract with the generated templates, not a guess.
+HR-PORTS-001: the runner stays free of any bounded-context name; roles and kinds are framework vocabulary.
 
 ### D3. The index carries the tour title and kind; the frontend resolves a list of tours
 

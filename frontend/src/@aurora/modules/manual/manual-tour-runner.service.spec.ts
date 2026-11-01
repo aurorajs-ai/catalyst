@@ -290,6 +290,20 @@ describe('TourRunnerService', () => {
       expect(runner.currentTours().map((tour) => tour.id)).toEqual(['general.form']);
     });
 
+    it('treats a page with both table and save as a form: a list embedded in a detail page', () => {
+      mount('iam.account.header', 'iam.account.save', 'iam.account.table');
+      const { runner, lastSteps } = setup();
+
+      runner.register([GENERAL_LIST, GENERAL_FORM]);
+
+      expect(runner.currentTours().map((tour) => tour.id)).toEqual(['general.form']);
+      runner.replay(GENERAL_FORM);
+      expect(lastSteps().map((step) => step.element)).toEqual([
+        '[data-tour$=".header"]',
+        '[data-tour$=".save"]',
+      ]);
+    });
+
     it('lists nothing when no tour applies, and register([]) clears the list', () => {
       mount('iam.account.header');
       const { runner } = setup();
