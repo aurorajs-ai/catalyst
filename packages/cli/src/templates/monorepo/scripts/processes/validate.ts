@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { findRepoRoot } from '../_catalog-runtime/repo-root';
 import { readNavigationTree } from '../manual/compile';
+import { STATUSES } from './catalog';
 
 export interface RawProcessFile {
   bc: string;
@@ -31,7 +32,6 @@ export interface CatalogResult {
 
 const PROCESS_KEYS = ['id', 'goal', 'steps', 'rules', 'status'];
 const STEP_KEYS = ['screen', 'optional'];
-const STATUSES = ['planned', 'active', 'retired'];
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

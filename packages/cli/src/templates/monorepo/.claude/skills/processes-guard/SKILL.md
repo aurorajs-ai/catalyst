@@ -10,12 +10,10 @@ license: MIT
 metadata:
   author: aurora
   version: '1.0'
-  auto_invoke: 'Mentioning proceso / procesos de negocio, processes.yaml, /processes:check, /processes:document, process catalog, files under cliter/<bc>/processes.yaml.'
+  auto_invoke: 'Mentioning proceso de negocio, processes.yaml, /processes:check, /processes:document, process catalog, files under cliter/<bc>/processes.yaml.'
   triggers:
     - processes.yaml
     - proceso de negocio
-    - proceso
-    - procesos
     - process catalog
     - catálogo de procesos
     - processes:check

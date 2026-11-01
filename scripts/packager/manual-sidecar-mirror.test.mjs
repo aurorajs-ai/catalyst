@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { SIDECAR_ROOT_FILES } from './lib/index.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SIDECAR_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'manual');
@@ -36,9 +37,8 @@ const PACKAGED_BOUNDED_CONTEXTS = [
 ];
 
 const manualDirOf = (boundedContext) => path.join(REPO_ROOT, 'cliter', boundedContext, 'manual');
-const ROOT_FILES = ['processes.yaml', 'CONTEXT.md'];
 const rootFilesOf = (boundedContext) =>
-  ROOT_FILES.filter((file) => fs.existsSync(path.join(REPO_ROOT, 'cliter', boundedContext, file)));
+  SIDECAR_ROOT_FILES.filter((file) => fs.existsSync(path.join(REPO_ROOT, 'cliter', boundedContext, file)));
 
 /** Every file the sidecar of a bounded context must hold, as sidecar-relative path -> source path. */
 function expectedSidecar(boundedContext) {
