@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { BUSINESS_RULES_SOURCE_GLOB, MANUAL_SOURCE_GLOB } from './lib/index.mjs';
+import { BUSINESS_RULES_SOURCE_GLOB, MANUAL_SOURCE_GLOB, SIDECAR_ROOT_FILE_GLOBS } from './lib/index.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const MONOREPO_PACKAGER_PATH = path.join(REPO_ROOT, 'scripts', 'packager', 'monorepo.mjs');
@@ -65,6 +65,15 @@ describe('the drift-check workflow covers the manual sidecar', () => {
       `the manual sidecar is built from ${MANUAL_SOURCE_GLOB}, but the workflow's paths: filter ` +
         'does not list it',
     );
+  });
+});
+
+describe('the drift-check workflow covers the sidecar root files', () => {
+  it('lists every SIDECAR_ROOT_FILE_GLOBS entry in paths:, so a PR that changes only processes.yaml or CONTEXT.md runs the check', () => {
+    assert.deepEqual(SIDECAR_ROOT_FILE_GLOBS, ['cliter/*/processes.yaml', 'cliter/*/CONTEXT.md']);
+    const workflowPaths = extractWorkflowPaths();
+    const missing = SIDECAR_ROOT_FILE_GLOBS.filter((glob) => !workflowPaths.includes(glob));
+    assert.deepEqual(missing, [], `the sidecar ships these sources, but paths: does not list ${missing}`);
   });
 });
 

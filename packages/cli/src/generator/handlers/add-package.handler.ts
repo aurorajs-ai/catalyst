@@ -72,11 +72,17 @@ export async function installPackageBusinessRules(
   return undefined;
 }
 
+/** Sidecar files that belong to `cliter/<bc>/`, not to its `manual/` (mirrors the packager's `SIDECAR_ROOT_FILES`). */
+const MANUAL_SIDECAR_ROOT_FILES = new Set(['CONTEXT.md', 'processes.yaml']);
+
 /**
- * Copies the manual of every bounded context of the package (same set as the business rules) from
- * `templates/backend/manual/<bc>/` into the project's `cliter/<bc>/manual/`. Existing files are skipped and
- * reported; `--force` overwrites them. A file the sidecar does not carry, such as the project's
- * `releases.md`, is never touched. The manual has no index, so nothing is regenerated.
+ * Copies the sidecar of every bounded context of the package (same set as the business rules) from
+ * `templates/backend/manual/<bc>/`: `processes.yaml` and `CONTEXT.md` go to the project's
+ * `cliter/<bc>/`, everything else (language folders, `media/`) to `cliter/<bc>/manual/`. The
+ * manual's `<!-- process: <id> -->` markers need the catalog next to it, or `manual:compile` fails.
+ * Existing files are skipped and reported in one count; `--force` overwrites them. A file the sidecar does
+ * not carry, such as the project's `releases.md`, is never touched. The manual has no index, so
+ * nothing is regenerated.
  */
 export async function installPackageManual(
   definition: PackageDefinition,
@@ -91,9 +97,27 @@ export async function installPackageManual(
     const sidecar = join(sidecarRoot, boundedContext);
     if (!fs.existsSync(sidecar)) continue;
 
-    skipped.push(
-      ...copyDirRecursive(sidecar, join(monorepoRoot, 'cliter', boundedContext, 'manual'), force),
-    );
+    const boundedContextDir = join(monorepoRoot, 'cliter', boundedContext);
+    const manualDir = join(boundedContextDir, 'manual');
+
+    for (const entry of fs.readdirSync(sidecar, { withFileTypes: true })) {
+      const source = join(sidecar, entry.name);
+
+      if (entry.isDirectory()) {
+        skipped.push(...copyDirRecursive(source, join(manualDir, entry.name), force));
+        continue;
+      }
+
+      const targetDir = MANUAL_SIDECAR_ROOT_FILES.has(entry.name) ? boundedContextDir : manualDir;
+      const target = join(targetDir, entry.name);
+      if (!force && fs.existsSync(target)) {
+        skipped.push(target);
+        continue;
+      }
+
+      fs.mkdirSync(targetDir, { recursive: true });
+      fs.copyFileSync(source, target);
+    }
   }
 
   if (skipped.length > 0 && !force) {

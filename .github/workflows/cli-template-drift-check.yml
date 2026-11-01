@@ -32,6 +32,8 @@ on:
       - '.vscode/**'
       - 'cliter/*/business-rules/*.md'
       - 'cliter/*/manual/**'
+      - 'cliter/*/processes.yaml'
+      - 'cliter/*/CONTEXT.md'
       - 'cliter/harness-rules-index.json'
       - 'cliter/harness-rules/**'
       - 'docs/**'

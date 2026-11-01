@@ -1,5 +1,5 @@
 export { BUSINESS_RULES_SOURCE_GLOB, writeBusinessRulesSidecar } from './business-rules-sidecar.mjs';
-export { MANUAL_SOURCE_GLOB, writeManualSidecar } from './manual-sidecar.mjs';
+export { MANUAL_SOURCE_GLOB, SIDECAR_ROOT_FILE_GLOBS, writeManualSidecar } from './manual-sidecar.mjs';
 export { cleanPublish } from './clean-publish.mjs';
 export { cleanSourceDirectory } from './clean-source-directory.mjs';
 export { copyDirectoriesStartingWith } from './copy-directories-starting-with.mjs';
