@@ -51,7 +51,6 @@ describe('bootstrapScaffoldRepository', () => {
       'package.json',
     ]);
   });
-});
 
 describe('catalyst new lockfile', () => {
   let tempDir: string;
@@ -82,4 +81,5 @@ describe('catalyst new lockfile', () => {
       'cliVersion: 2.1.0\npackages: []',
     );
   });
+});
 });

@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
-  PROJECT_LOCKFILE_FILE,
-  parseProjectLockfile,
-  serializeProjectLockfile,
-} from '../../../src/generator/domain/project-lockfile.js';
-import {
   readProjectLockfile,
   writeProjectLockfile,
 } from '../../../src/generator/domain/project-lockfile-io.js';
+import {
+  parseProjectLockfile,
+  PROJECT_LOCKFILE_FILE,
+  serializeProjectLockfile,
+} from '../../../src/generator/domain/project-lockfile.js';
 
 describe('project lockfile', () => {
   describe('serializeProjectLockfile', () => {
