@@ -11,9 +11,9 @@ export interface PackageInstallPlan {
   added: string[];
   /** The full package set after the run: the locked packages plus `added`, sorted. */
   packages: string[];
+  requested: string;
   /** The packages `added` brings in because the requested one needs them. */
   requirements: string[];
-  requested: string;
 }
 
 function sortedNames(manifests: PackageManifest[]): string {
@@ -21,6 +21,13 @@ function sortedNames(manifests: PackageManifest[]): string {
     .map((manifest) => manifest.name)
     .sort()
     .join(', ');
+}
+
+/** Fails naming the valid packages when `name` is not in the catalog. */
+export function assertKnownPackage(catalog: PackageManifest[], name: string): void {
+  if (!catalog.some((manifest) => manifest.name === name)) {
+    throw new Error(`Unknown package "${name}". Valid packages: ${sortedNames(catalog)}.`);
+  }
 }
 
 /**
@@ -35,9 +42,7 @@ export function resolveInstallPlan(
 ): PackageInstallPlan {
   const byName = new Map(catalog.map((manifest) => [manifest.name, manifest]));
 
-  if (!byName.has(requested)) {
-    throw new Error(`Unknown package "${requested}". Valid packages: ${sortedNames(catalog)}.`);
-  }
+  assertKnownPackage(catalog, requested);
 
   for (const name of installed) {
     if (!byName.has(name)) {
@@ -78,9 +83,9 @@ export function resolveInstallPlan(
 
   return {
     added,
-    packages: [...new Set([...installed, ...added])].sort(),
-    requirements: added.filter((name) => name !== requested),
+    packages: [...new Set([...added, ...installed])].sort(),
     requested,
+    requirements: added.filter((name) => name !== requested),
   };
 }
 

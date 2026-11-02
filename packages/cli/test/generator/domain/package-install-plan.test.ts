@@ -46,7 +46,8 @@ const CATALOG = [
   manifest('tools'),
 ];
 
-describe('resolveInstallPlan', () => {
+describe('package install plan', () => {
+  describe('resolveInstallPlan', () => {
   it('adds the requested package alone when it has no requirements', () => {
     const plan = resolveInstallPlan(CATALOG, [], 'tools');
 
@@ -105,7 +106,7 @@ describe('resolveInstallPlan', () => {
   });
 });
 
-describe('formatInstallPlan', () => {
+  describe('formatInstallPlan', () => {
   it('lists the requirements, then the requested package', () => {
     const plan = resolveInstallPlan(CATALOG, ['tools'], 'fiscal');
 
@@ -121,4 +122,5 @@ describe('formatInstallPlan', () => {
 
     expect(formatInstallPlan(plan)).to.equal('Nothing to add: "identity" is already installed.');
   });
+});
 });
