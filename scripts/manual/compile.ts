@@ -139,6 +139,25 @@ const stringProperty = (object: ObjectLiteralExpression, name: string): string |
     : null;
 };
 
+const variableInitializer = (identifier: Node): Expression | undefined => {
+  const [definition] = identifier.asKindOrThrow(ts.SyntaxKind.Identifier).getDefinitionNodes();
+  return definition?.asKind(ts.SyntaxKind.VariableDeclaration)?.getInitializer();
+};
+
+/** The array a spread stands for: `...xNavigation`, or `...project.section` of an object literal. */
+const resolveSpread = (expression: Node): Expression | undefined => {
+  if (!Node.isPropertyAccessExpression(expression)) return variableInitializer(expression);
+
+  const owner = variableInitializer(expression.getExpression());
+  const object = owner ? unwrapExpression(owner) : undefined;
+  if (!object || !Node.isObjectLiteralExpression(object)) return undefined;
+
+  return object
+    .getProperty(expression.getName())
+    ?.asKind(ts.SyntaxKind.PropertyAssignment)
+    ?.getInitializer();
+};
+
 const collectFromArray = (expression: Expression, into: NavigationEntry[]): void => {
   const array = unwrapExpression(expression);
   if (!Node.isArrayLiteralExpression(array)) {
@@ -147,8 +166,7 @@ const collectFromArray = (expression: Expression, into: NavigationEntry[]): void
 
   for (const element of array.getElements()) {
     if (Node.isSpreadElement(element)) {
-      const [definition] = element.getExpression().asKindOrThrow(ts.SyntaxKind.Identifier).getDefinitionNodes();
-      const initializer = definition?.asKind(ts.SyntaxKind.VariableDeclaration)?.getInitializer();
+      const initializer = resolveSpread(element.getExpression());
       if (!initializer) {
         throw new Error(`Navigation: cannot resolve spread "${element.getText()}" in ${element.getSourceFile().getFilePath()}`);
       }
