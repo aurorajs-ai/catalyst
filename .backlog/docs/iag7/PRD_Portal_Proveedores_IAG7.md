@@ -31,7 +31,7 @@ El PRD cubre la totalidad del alcance funcional del proyecto principal, organiza
 - **Envío a SAP:** por API de SAP BTP mediante un conector propio. El protocolo concreto (OData u otro) se confirma en un spike de descubrimiento incluido en la estimación.
 - **Sincronización de proveedores:** desde SAP por OData con extracción periódica por delta (fechas de creación y modificación; intervalo configurable por fuente, 15 min por defecto), incluyendo la asignación de cada Business Partner a sus sociedades.
 - **Sociedades:** tabla de configuración (no tenant ni sincronización): CIF, código de sociedad en SAP, país, buzón de correo de recepción, SFTP de archivado, contactos y suscripción a avisos. Una única instalación para todo el holding; sin aislamiento de datos entre sociedades.
-- **Motor de reglas:** acumulativo con orden de ejecución configurable. Tras una corrección manual la factura se re-evalúa y las acciones se re-ejecutan (incluido el reenvío por correo).
+- **Motor de reglas:** acumulativo con orden de ejecución configurable y corte opcional por fila («Para aquí»): la regla marcada que se cumple ejecuta sus acciones y termina la evaluación. Tras una corrección manual la factura se re-evalúa y las acciones se re-ejecutan (incluido el reenvío por correo).
 - **Configuración de reglas:** el equipo deja configuradas las reglas genéricas (validación proveedor–sociedad y las plantillas de equivalencia de CIF, reparto por código y retención). Las reglas concretas por proveedor las configura IAG7 desde los módulos de gestión tras una sesión de formación incluida en la partida de UAT.
 - **Máquina de estados:** configurable (estados y transiciones en tablas) sobre un conjunto fijo de categorías de sistema. La configuración inicial tiene diez estados; el estado dice dónde está la factura y una lista de motivos («issues») dice por qué está ahí (sección 3).
 - **Impuestos multi-país:** catálogo configurable de impuestos por país (IVA, retenciones, otros) y posiciones fiscales, en el BC `fiscal`. Las facturas pueden venir en otras monedas: se representa la moneda leída, sin conversión de divisas.
@@ -120,23 +120,23 @@ Pasos programáticos que se ejecutan en el procesamiento de la factura (estado �
 
 #### F8. Motor de reglas genérico
 
-Evalúa cada factura contra un conjunto de reglas configurables y ejecuta todas las acciones cuyas condiciones se cumplen (acumulativo), respetando un orden de ejecución definido para resolver dependencias entre reglas.
+Evalúa cada factura contra un conjunto de reglas configurables y ejecuta todas las acciones cuyas condiciones se cumplen (acumulativo), hasta la primera regla que se cumple con la marca «Para aquí», respetando un orden de ejecución definido para resolver dependencias entre reglas.
 
 - Elementos a comparar: campos de la factura, campos del proveedor, existencia o no del proveedor, y pertenencia del proveedor a la sociedad de la factura.
-- Operadores: existe / no existe / igual / distinto.
+- Operadores: existe / no existe / igual / distinto / es uno de / no es ninguno de; cada operador solo admite ciertos tipos de campo (un booleano solo admite igual y distinto).
 - Acciones: reenviar el PDF a uno o varios buzones, borrar, aprobar, enviar a revisión, asociar a proveedor (equivalencias de CIF, p. ej. CIF extranjero → proveedor español), retener N días (configurable por proveedor).
-- Orden de ejecución: prioridad numérica por regla; la asociación a proveedor se ejecuta antes que las reglas que dependen del proveedor.
+- Orden de ejecución: se deriva de la posición de la tabla de decisión y de la fila, y se cambia arrastrando, no escribiendo un número; las filas de una tabla se ejecutan todas antes que las de la siguiente; la asociación a proveedor se ejecuta antes que las reglas que dependen del proveedor.
 - Posición en el flujo: la tabla de reglas de negocio se evalúa la última, en el procesamiento, y solo si la factura no tiene ningún motivo de revisión; así ninguna regla puede aprobar o retener un duplicado, una factura con error de impuestos o sin proveedor. Que toda factura sin problemas se apruebe es una regla final sin condiciones, configurada por el equipo.
 - Discrepancias del paso 2: cada campo extraíble tiene un campo del motor que indica si el paso 2 lo leyó distinto del OCR, para que el cliente decida (revisar, retener o ignorar) por campo.
-- Re-evaluación: tras una corrección manual y «Reprocesar» la factura vuelve a procesarse, la tabla se evalúa de nuevo y las acciones se re-ejecutan (incluido el reenvío por correo). Guardar no evalúa el motor. Cada ejecución queda en el registro de trazabilidad (F14).
+- Re-evaluación: tras una corrección manual y «Reprocesar» la factura vuelve a procesarse, la tabla se evalúa de nuevo y las acciones se re-ejecutan (incluido el reenvío por correo). Guardar no evalúa el motor. El motor no guarda historial: devuelve el resultado de cada evaluación y el portal lo registra en la trazabilidad (F14).
 - Ejemplos: reenviar a 1@ y 2@contoso.com si «operador» = 1; reenviar a 2@ y 3@ si no existe «registro cod»; reenviar a 4@ y 5@ si «operador» ≠ 5; si CIF = X asociar al proveedor Y; retener 7 días las facturas del proveedor Z.
 
 #### F9. Máquina de estados configurable
 
-El ciclo de vida de la factura se define en tablas, no en código, para que el cliente pueda añadir o retirar estados sin despliegue. El código razona sobre categorías de sistema fijas; los estados concretos y sus transiciones son configurables.
+El ciclo de vida de la factura se define en tablas, no en código, para que el cliente pueda añadir o retirar estados sin despliegue. Solo se puede retirar un estado que no es mínimo, que no es el inicial y que no aparece en el historial. El código razona sobre categorías de sistema fijas; los estados concretos y sus transiciones son configurables.
 
 - Categorías de sistema: entrada, revisión, espera, listo_envío, enviado, error, archivado.
-- Estados: nombre, categoría, color, inicial. Transiciones: origen → destino, automática o manual, rol autorizado.
+- Estados: nombre, categoría, color, inicial. Transiciones: origen → destino, automática o manual, rol autorizado; el rol solo cuenta en las manuales, y una manual sin roles no la ejecuta nadie.
 - Conjunto mínimo no eliminable: un estado de entrada, uno de listo_envío, enviado, error y archivado.
 - La vista de listado se alimenta de esta misma configuración. El motor de reglas no mueve libremente la factura entre estados: sus acciones de estado son revisar, retener y aprobar, y solo actúan desde el procesamiento.
 - La sección 3 describe el flujo y muestra el diagrama de estados propuesto.
@@ -191,9 +191,9 @@ Tras la confirmación del envío a SAP, la factura se archiva en el SFTP de arch
 - Estructura de carpetas: año / mes / proveedor / sociedad, con un nivel opcional adicional por forma de pago cuando el dato existe.
 - Implementado como manejador enganchado al evento de confirmación de envío, desacoplado del estándar del producto.
 
-#### F16. Panel de administración del motor de reglas (Fase 2)
+#### F16. Panel de administración del motor de reglas
 
-Interfaz para que IAG7 gestione de forma autónoma reglas, condiciones, acciones, orden de ejecución, correos y códigos, sin depender del equipo de desarrollo. En Fase 1 el motor se administra mediante los módulos generados y la configuración inicial del equipo.
+Construido: la pantalla «Reglas» permite a IAG7 gestionar de forma autónoma las tablas de decisión (condiciones, acciones, orden de ejecución y la marca «Para aquí»), sin depender del equipo de desarrollo. Los correos y los códigos no forman parte del motor.
 
 #### F17. Despliegue y aprovisionamiento
 
@@ -263,7 +263,7 @@ La Fase 1 entrega el sistema funcional de extremo a extremo, incluido el envío 
 | F15 | Archivado en SFTP por sociedad | Fase 1 |
 | F17 | Despliegue (Coolify en VM) | Fase 1 |
 | F16 | Panel de administración del motor de reglas | Fase 2 |
-| F8+ | Motor de reglas: acciones avanzadas y encadenado | Fase 2 |
+| F8+ | Motor de reglas: acciones avanzadas (el encadenado no se construye: la evaluación es de una sola pasada y una acción no dispara otra evaluación) | Fase 2 |
 | F4+ | Extracción IA: campos personalizados avanzados | Fase 2 |
 | — | Hardening y optimización de volumen | Fase 2 |
 
