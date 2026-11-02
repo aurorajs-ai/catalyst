@@ -267,6 +267,13 @@ Every task carries all five labels, no exceptions:
 | `mode:` | `headless` \| `supervised` | Whether the task may run with no person present. Declared, never inferred: a task with no `mode` has an incomplete triage, and guard 1 blocks it "sin triage" the same as a missing `tier`/`lane`/`path` — it does not default to either value. See section 2.3 for what forces `supervised` and what only raises it as a signal |
 | `bc:` | free text | The bounded context this task's work lives in; not enumerated — there is no fixed BC list |
 
+**One review criterion per `bc:` label.** A task labelled `bc:<bc>` is created with the acceptance
+criterion «Procesos y reglas de negocio de `<bc>` revisados: procesos con `/processes:check`, reglas
+con `/business-rules:check` — sin cambios | actualizados <ids>» (`--ac`, one per `bc:` label: `bc:iam`
+and `bc:tools` carry two). It is ticked with its outcome before the pull request opens, on every path;
+the dispatched close refuses the PR while it is unticked (`evaluateAcceptanceGate`). The process half
+is owned by the `processes-guard` skill.
+
 A **Complex task queued on `lane:local` is a dispatcher guard failure** (`Blocked`, not a silent
 downgrade) — never label a Complex task `lane:local` to "make it fit."
 
@@ -501,6 +508,9 @@ A request larger than one change becomes a PRD, not a single task:
 2. Decompose the PRD into pieces. For EACH piece, dry-run the head: Intent Gate, Task-Weight
    Triage, feature/bug, direct/SDD, lane, mode (section 2.3's floor and signals), files, AC, DoD,
    allowed new artifacts.
+   If the PRD names business processes of a bounded context, add them to `cliter/<bc>/processes.yaml`
+   as `planned` (via the `processes-guard` skill). The piece that ships one turns it `active` in its
+   own PR.
 3. Create every piece as a `To Do` task linked to that milestone by ID (`-m m-4`) — **including
    Minor pieces**, not just Medium/Complex ones. A PRD is the clearest case of gate 2 in section
    2.2, not an exception to it: the PRD is simply the case where the answer is already obvious.

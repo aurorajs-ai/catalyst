@@ -40,6 +40,7 @@ async function copyMonorepo() {
       'scripts/harness-rules/**',
       // The backend `prebuild` and `start:dev` call `manual:compile`, so the compiler must travel with it.
       'scripts/manual/**',
+      'scripts/processes/**',
       '.envrc',
       '.gitignore',
       '.mcp.json',

@@ -23,6 +23,7 @@ import {
   SUPERVISED_ONLY_PATHS,
   isDeadBashRule,
   LOCAL_FORBIDDEN_PATHS,
+  matchesAnyPathPattern,
   matchesPathSegment,
   resolveTaskBase,
   resolveTestCommand,
@@ -138,8 +139,15 @@ describe('the split path criteria', () => {
     assert.ok(!HUMAN_REVIEW_PATHS.some((pattern) => 'scripts/packager/'.includes(pattern)));
   });
 
-  it('HUMAN_REVIEW_PATHS holds the generator package, and nothing else', () => {
-    assert.deepEqual(HUMAN_REVIEW_PATHS, ['packages/cli/']);
+  it('HUMAN_REVIEW_PATHS holds the generator package and the process catalog, and nothing else', () => {
+    assert.deepEqual(HUMAN_REVIEW_PATHS, ['packages/cli/', '/processes.yaml']);
+  });
+
+  // Approval of a process-catalog change is the pull request, so a diff touching a BC's catalog is
+  // admitted and marked for human review instead of refused.
+  it('reports cliter/<bc>/processes.yaml as soft (human review)', () => {
+    assert.ok(matchesAnyPathPattern('cliter/iam/processes.yaml', HUMAN_REVIEW_PATHS));
+    assert.ok(!matchesAnyPathPattern('cliter/iam/iam.aurora.yaml', HUMAN_REVIEW_PATHS));
   });
 
   // `CLAUDE.md` is HARD on both lanes (T-31 round 2). The premise that demoted it — "a soft-list

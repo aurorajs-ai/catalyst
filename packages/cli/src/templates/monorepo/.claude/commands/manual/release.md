@@ -30,9 +30,14 @@ created), and optionally `<lang>`.
 
    Read `.claude/skills/catalyst-delegation/SKILL.md` first and follow it. Each sub-agent receives
    the skill path, its module's slice of the range dossier (the `A`/`M`/`D` files, the tasks merged
-   in the range, the rules `added`/`changed`/`derogated`, the evolution PRDs those tasks cite), the
+   in the range, the rules `added`/`changed`/`derogated`, the processes `added`/`changed`/`retired` with their `status`, the evolution
+   PRDs those tasks cite), the
    current chapter file, and the instruction to add, change or remove only what the evidence shows.
    A new module gets a new chapter; a removed module's chapter is deleted.
+   Only `active` processes are narrated and carry a `<!-- process: <id> -->` marker. A process whose
+   `status` became `active` in the range is narrated as new for the user, whatever its `change` label
+   (`added` may be `planned`, a `planned`-to-`active` move is labelled `changed`); a `planned` one is
+   not narrated; a `retired` one loses its section and its marker.
 
    Each sub-agent also returns, in its report, the user-visible items for the release log:
    new, changed and removed behavior, one line each.
@@ -75,12 +80,13 @@ created), and optionally `<lang>`.
 
 6. **Check the process coverage**
 
-   As in `/manual:write`, you run this step yourself, after every sub-agent has finished. Take only
-   the processes affected by the range: in the PRDs that the tasks merged in the range cite (the
-   `prds` of each range dossier), the processes whose steps those tasks build or change, by their
-   description and acceptance criteria. A process of the same PRD that no task of the range touches
-   stays out. List, for each one, the section that covers it or «sin cubrir» (see the skill,
-   "Process coverage"). The pull request body carries the list «Procesos sin cubrir».
+   As in `/manual:write`, you run this step yourself, after every sub-agent has finished. Run
+   `pnpm manual:compile`: coverage is its result over `cliter/<bc>/processes.yaml`, for the whole
+   catalog, so a process the range did not touch is checked too (see the skill, "Process
+   coverage"). An `active` process without its marker in a bounded context with a manual fails the
+   compile naming the process and the language: fix it before the pull request. Only a bounded
+   context with no manual folder produces a warning; the pull request body carries those as the list
+   «Procesos sin cubrir».
 
 **Guardrails**
 - A bounded context with an empty dossier gets no entry and no chapter change, and keeps its MP4
