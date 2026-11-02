@@ -4,7 +4,7 @@ title: Retirar /manual:release y el registro de novedades del manual
 status: In Progress
 assignee: []
 created_date: '2026-11-02T12:20:00Z'
-updated_date: '2026-11-02T12:20:00Z'
+updated_date: '2026-11-02T14:36:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -44,11 +44,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No existe .claude/commands/manual/release.md ni ninguna referencia viva a /manual:release
-- [ ] #2 La skill catalyst-user-manual describe tres etapas, sin registro de novedades ni releases.md, y explica cómo se actualiza un capítulo (merge de paquete o edición asistida en el PR)
-- [ ] #3 Las specs user-manual-authoring, in-app-user-manual y package-installer-cli no exigen registro de novedades ni /manual:release
-- [ ] #4 El dossier sin rango (usado por /manual:write) sigue funcionando; el modo de rango se retira solo si no tiene otro consumidor
-- [ ] #5 pnpm test:manual, pnpm manual:compile y node scripts/packager/publish.mjs pasan; REGISTRY.md regenerado
+- [x] #1 No existe .claude/commands/manual/release.md ni ninguna referencia viva a /manual:release
+- [x] #2 La skill catalyst-user-manual describe tres etapas, sin registro de novedades ni releases.md, y explica cómo se actualiza un capítulo (merge de paquete o edición asistida en el PR)
+- [x] #3 Las specs user-manual-authoring, in-app-user-manual y package-installer-cli no exigen registro de novedades ni /manual:release
+- [x] #4 El dossier sin rango (usado por /manual:write) sigue funcionando; el modo de rango se retira solo si no tiene otro consumidor
+- [x] #5 pnpm test:manual, pnpm manual:compile y node scripts/packager/publish.mjs pasan; REGISTRY.md regenerado
 <!-- AC:END -->
 
 ## Definition of Done
@@ -58,3 +58,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia: release.md borrado y sin referencias vivas (rg fuera de .backlog y del archivo de OpenSpec); SKILL.md con tres etapas y la sección «Keeping a chapter current»; specs sin registro de novedades; dossier sin rango, write.md llama a `pnpm manual:dossier <bc>`; test:manual 81 pass, test:skills-index 21 pass, manual:compile OK, publish OK (31 scripts); REGISTRY.md y el índice del pie de CLAUDE.md regenerados. Verificación: juez ciego (5 criterios presentes, sin defectos graves) y /code-review medium (3 hallazgos corregidos, 6 descartados).
+<!-- SECTION:NOTES:END -->
