@@ -1,0 +1,10 @@
+processes:
+  - id: complete-country-geography
+    goal: Un administrador completa la geografía de un país, dándolo de alta y añadiendo después sus áreas administrativas, de la más general a la más detallada.
+    steps:
+      - { screen: common.country }
+      - { screen: common.administrative-area-level-1, optional: true }
+      - { screen: common.administrative-area-level-2, optional: true }
+      - { screen: common.administrative-area-level-3, optional: true }
+    rules: []
+    status: active
