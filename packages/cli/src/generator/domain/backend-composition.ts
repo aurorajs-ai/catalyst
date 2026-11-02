@@ -17,6 +17,10 @@ import {
   unique,
 } from './composition-format.js';
 import {
+  getCustomFieldValueAggregateName,
+  getCustomFieldValueFieldSchemaSymbol,
+} from './custom-field-value.js';
+import {
   aggregateName,
   aggregateSchemaKey,
   type PackageManifest,
@@ -410,9 +414,11 @@ function fieldSchemaEntries(
   const entries = [{ key, symbol: `${key}FieldSchema` }];
 
   if (aggregate.customFields) {
+    const parent = { aggregateName: key };
+
     entries.push({
-      key: `${key}CustomFieldValue`,
-      symbol: `${key}CustomFieldValueFieldSchema`,
+      key: getCustomFieldValueAggregateName(parent),
+      symbol: getCustomFieldValueFieldSchemaSymbol(parent),
     });
   }
 
