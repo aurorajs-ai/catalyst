@@ -82,7 +82,7 @@ USAGE
 | No package installed (`backend/src/@app` holds only `.gitkeep`) | A: empty lockfile | `iag7-business-partner-portal` |
 | Packages installed by an older CLI | B: `git merge -s ours` | `tradichem-pp-aurora` |
 
-Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/scaffold`; a fresh clone gets it with `git fetch origin aurora/scaffold:aurora/scaffold`), `main` checked out with no tracked changes (untracked install and codegen output, such as `pnpm-lock.yaml` or `backend/src/@api/graphql.ts`, does not block), and the current CLI installed (`npm install -g @aurorajs.dev/catalyst-cli`).
+Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/scaffold`; a fresh clone gets it with `git fetch origin aurora/scaffold:aurora/scaffold`), `main` checked out with no changes other than install and codegen output (such as `pnpm-lock.yaml` or `backend/src/@api/graphql.ts`, tracked or not; the post-merge steps rewrite it, so commit it after the upgrade), and the current CLI installed (`npm install -g @aurorajs.dev/catalyst-cli`).
 
 ## Path A: empty lockfile
 
@@ -135,7 +135,7 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
    PREV=$(git rev-parse aurora/scaffold) && echo "previous tip: $PREV"
    export GIT_INDEX_FILE=$(mktemp -u)
    git --work-tree=../base add -A
-   git rm -q --cached --ignore-unmatch pnpm-lock.yaml backend/src/@api/graphql.ts \
+   git rm -q -f --cached --ignore-unmatch pnpm-lock.yaml backend/src/@api/graphql.ts \
      cliter/business-rules-index.json docs/business-rules/INDEX.md
    COMMIT=$(git commit-tree "$(git write-tree)" -p aurora/scaffold -m "chore(scaffold): catalyst-cli V with its packages")
    git update-ref refs/heads/aurora/scaffold "$COMMIT" "$PREV"
@@ -144,7 +144,7 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
 
    Keep `$PREV`: `git update-ref refs/heads/aurora/scaffold <previous tip>` restores the branch.
 
-4. Check that the package trees are identical on `main` and on the base. The package trees are the paths each locked package declares under `backend.paths` and `frontend.paths` in its `package.yaml`, which the installed CLI ships:
+4. Check that the package trees are identical on `main` and on the base. The package trees are the paths each locked package declares under `backend.paths` and `frontend.paths` in its `package.yaml`. Read them from the CLI you run `catalyst upgrade` with (a CLI older than the lockfile ships none); `M` below assumes a global npm install:
 
    ```sh
    M="$(npm root -g)/@aurorajs.dev/catalyst-cli/dist/templates/backend/packages"
@@ -161,7 +161,7 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
 5. Merge the base without taking its content: `git merge -s ours --no-edit aurora/scaffold`. `main` keeps its tree and `aurora/scaffold` becomes an ancestor of it.
 6. Commit the lockfile on `main`, with the bytes the base holds: `git show aurora/scaffold:aurora.lock.yaml > aurora.lock.yaml && git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
 7. Run `catalyst upgrade` with the current CLI. It renders the scaffold plus the locked packages at the current version and merges. Every composition file is rewritten as generated, so expect conflicts on the files the project edited.
-8. Resolve each conflict taking the generated side, and move the project's own registrations (modules, providers, routes, navigation) into `project.composition.ts` of each stack. Then `git add`, `git commit` and run the post-merge steps the command printed. To discard the attempt: `git merge --abort`.
+8. Resolve each conflict taking the generated side, and move the project's own registrations (modules, providers, routes, navigation) into `project.composition.ts` of each stack. Then `git add`, `git commit` and run the post-merge steps the command printed (on conflict it names them without running them), and commit the tracked output they change. The order of entries inside a generated file is not a registration: a reordering the project made there is lost. To discard the attempt: `git merge --abort`.
 9. Push both branches: `git push origin main aurora/scaffold`.
 10. Remove the scratch project: `rm -rf ../base`.
 
