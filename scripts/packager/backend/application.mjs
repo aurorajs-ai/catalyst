@@ -269,8 +269,11 @@ createDirectories();
 createMigrationsPlaceholder();
 await editPackageJson();
 await editNestCli();
-const { backend: composition } = await loadScaffoldComposition();
+const { backend: composition, project } = await loadScaffoldComposition();
 await writeScaffoldComposition(composition, PUBLISH);
+// The monorepo's own project.composition.ts registers its project bounded contexts: the scaffold
+// ships the empty one instead.
+await writeScaffoldComposition(project.backend, PUBLISH);
 console.log(`✓ Wrote ${Object.keys(composition).length} composition files from the CLI generator`);
 cleanBarrels(composition);
 cleanSharedModule();

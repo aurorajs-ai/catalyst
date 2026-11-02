@@ -4,10 +4,10 @@
  * `aurora-drizzle-schema.ts`, `aurora-field-schemas.ts`) import these exports and spread them after
  * the entries of the installed packages, so an install never rewrites what you put here.
  *
- * Belongs here: the modules of your bounded contexts, their Drizzle schema and relations, their
- * aggregate field schemas and the bridge providers they need.
- * Does NOT belong here: anything owned by a package (`catalyst add` registers it for you), and
- * cross-bounded-context Drizzle relations, which stay in `aurora-drizzle-schema.ts` (HR-BRIDGES-003).
+ * Belongs here: the modules of your bounded contexts, their Drizzle schema and relations (their
+ * cross-bounded-context relations included), their aggregate field schemas and the bridge
+ * providers they need. `catalyst generate` registers your modules here.
+ * Does NOT belong here: anything owned by a package (`catalyst add` registers it for you).
  */
 import type { FieldSchema } from '@aurorajs.dev/core-back';
 import type { ModuleMetadata } from '@nestjs/common';

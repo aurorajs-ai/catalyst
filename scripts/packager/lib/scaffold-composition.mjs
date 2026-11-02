@@ -10,16 +10,31 @@ const DOMAIN = path.resolve(import.meta.dirname, '../../../packages/cli/src/gene
 
 /**
  * The composition files of a project with no package installed, keyed by path relative to
- * `backend/` and `frontend/`.
+ * `backend/` and `frontend/`, and, under `project`, the empty developer-owned
+ * `project.composition.ts` of each stack (never a copy of the monorepo's own, which registers the
+ * monorepo's project bounded contexts).
  *
- * @returns {Promise<{ backend: Record<string, string>, frontend: Record<string, string> }>}
+ * @returns {Promise<{
+ *   backend: Record<string, string>,
+ *   frontend: Record<string, string>,
+ *   project: { backend: Record<string, string>, frontend: Record<string, string> },
+ * }>}
  */
 export async function loadScaffoldComposition() {
-  const [{ generateBackendComposition }, { generateFrontendComposition }] = await Promise.all([
+  const [
+    { generateBackendComposition },
+    { generateFrontendComposition },
+    { EMPTY_PROJECT_COMPOSITION },
+  ] = await Promise.all([
     tsImport(pathToFileURL(path.join(DOMAIN, 'backend-composition.ts')).href, import.meta.url),
     tsImport(pathToFileURL(path.join(DOMAIN, 'frontend-composition.ts')).href, import.meta.url),
+    tsImport(pathToFileURL(path.join(DOMAIN, 'project-composition.ts')).href, import.meta.url),
   ]);
-  return { backend: generateBackendComposition([]), frontend: generateFrontendComposition([]) };
+  return {
+    backend: generateBackendComposition([]),
+    frontend: generateFrontendComposition([]),
+    project: EMPTY_PROJECT_COMPOSITION,
+  };
 }
 
 /**
