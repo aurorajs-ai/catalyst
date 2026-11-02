@@ -10,8 +10,6 @@
  *  - R2 (composition) {@link pruneCompositionFile}: in a composition file, every import that no longer
  *                     resolves is removed together with the top-level array/object member that uses
  *                     it. A use anywhere else throws: that file is BC code and belongs in R1.
- *  - R3 (relations)   {@link pruneCrossBcRelations}: the `crossBcRelations` entries that name a table
- *                     the pruned schema no longer provides are removed.
  */
 
 import fg from 'fast-glob';
@@ -416,67 +414,4 @@ export function isBarrel(sourceFile) {
     statements.length > 0 &&
     statements.every((statement) => statement.getKind() === SyntaxKind.ExportDeclaration)
   );
-}
-
-// ============================================================================
-// R3. Cross-BC relations
-// ============================================================================
-
-/**
- * Remove the entries of `crossBcRelations` that name a table the (already pruned) schema no longer
- * provides. The tables the schema provides are read with the type checker from `auroraDrizzleSchema`,
- * never guessed from a name prefix. An entry names a table through its key and through every
- * `r.<table>`, `r.one.<table>` and `r.many.<table>` it reads.
- *
- * @param {import('ts-morph').SourceFile} sourceFile
- * @param {{ schemaVariable?: string, relationsVariable?: string }} [options]
- * @throws {Error} When the declarations do not have the `defineRelationsPart(schema, (r) => ({ … }))` shape.
- */
-export function pruneCrossBcRelations(
-  sourceFile,
-  { schemaVariable = 'auroraDrizzleSchema', relationsVariable = 'crossBcRelations' } = {},
-) {
-  const tables = new Set(
-    sourceFile
-      .getVariableDeclarationOrThrow(schemaVariable)
-      .getType()
-      .getProperties()
-      .map((property) => property.getName()),
-  );
-
-  const call = sourceFile
-    .getVariableDeclarationOrThrow(relationsVariable)
-    .getInitializerIfKindOrThrow(SyntaxKind.CallExpression);
-  const builder = call.getArguments()[1];
-  if (builder?.getKind() !== SyntaxKind.ArrowFunction) {
-    throw new Error(
-      `pruneCrossBcRelations: '${relationsVariable}' is not defineRelationsPart(schema, (r) => ({ … })) in ${sourceFile.getFilePath()}`,
-    );
-  }
-  const entries = unwrapExpression(builder.getBody());
-  if (entries?.getKind() !== SyntaxKind.ObjectLiteralExpression) {
-    throw new Error(
-      `pruneCrossBcRelations: the relations builder of '${relationsVariable}' does not return an object literal in ${sourceFile.getFilePath()}`,
-    );
-  }
-  const relationsParameter = builder.getParameters()[0].getName();
-
-  const tablesNamedBy = (entry) => {
-    const named = new Set([entry.getName()]);
-    for (const access of entry.getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)) {
-      if (access.getExpression().getText() !== relationsParameter) continue;
-      const member = access.getName();
-      if (member === 'one' || member === 'many') {
-        const target = access.getParentIfKind(SyntaxKind.PropertyAccessExpression);
-        if (target) named.add(target.getName());
-      } else {
-        named.add(member);
-      }
-    }
-    return named;
-  };
-
-  for (const entry of entries.getProperties()) {
-    if ([...tablesNamedBy(entry)].some((table) => !tables.has(table))) entry.remove();
-  }
 }
