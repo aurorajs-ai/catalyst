@@ -39,6 +39,7 @@ const TEMPLATE_APP = join(
 
 const SHARED_FILES = [
   ['aurora.provider.ts'],
+  ['aurora-port.providers.ts'],
   ['aurora-widget.providers.ts'],
   ['domains', 'admin', 'routes.ts'],
   ['domains', 'admin', 'navigation-data.ts'],
@@ -243,7 +244,7 @@ describe('frontend tools wiring', () => {
       expect(count(routes, /path: 'iam'/g), 'iam route').to.equal(1);
       expect(count(routes, /path: 'o-auth'/g), 'o-auth route').to.equal(1);
       expectToolsWiredOnce();
-      expect(read('aurora.provider.ts')).to.include('CurrentAccountIamAdapter');
+      expect(read('aurora-port.providers.ts')).to.include('CurrentAccountIamAdapter');
       expect(message).to.match(/tools/i);
     });
 
@@ -252,7 +253,7 @@ describe('frontend tools wiring', () => {
       await installIdentity(buildContext());
 
       expectToolsWiredOnce();
-      expect(count(read('aurora.provider.ts'), /useClass: CurrentAccountIamAdapter/g)).to.equal(1);
+      expect(count(read('aurora-port.providers.ts'), /useClass: CurrentAccountIamAdapter/g)).to.equal(1);
     });
   });
 
