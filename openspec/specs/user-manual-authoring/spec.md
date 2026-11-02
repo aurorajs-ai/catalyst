@@ -15,7 +15,9 @@ With two releases `vA` and `vB`, the dossier SHALL hold only what changed betwee
 added, changed or removed under the paths of the bounded context (`cliter/<bc>`, its backend folder,
 its frontend folder), the business rules added, changed or derogated in that range, the `Done` tasks
 labelled `bc:<bc>` whose branch (`task/T-nn`) was merged in that range, and the PRDs those tasks
-reference. The script SHALL be
+reference. In both cases the dossier SHALL also hold the processes of the bounded context catalog
+(`cliter/<bc>/processes.yaml`): all of them with no previous release, and those added, changed or
+retired in the range with two releases. The script SHALL be
 deterministic: the same repository state and arguments SHALL produce the same dossier.
 
 #### Scenario: A release range limits the dossier
@@ -34,6 +36,12 @@ deterministic: the same repository state and arguments SHALL produce the same do
 
 - **WHEN** no file of a bounded context changed between two releases and no task of it was completed
 - **THEN** the dossier of that bounded context is empty
+
+#### Scenario: The processes of the bounded context reach the dossier
+
+- **WHEN** the script runs for `iam` with no previous release and `cliter/iam/processes.yaml` declares
+  `grant-access`
+- **THEN** the dossier lists `grant-access` with its steps, rules and status
 
 ### Requirement: The manual describes user-visible behavior only
 
@@ -121,3 +129,22 @@ link to the general chapter instead of repeating a generic action.
 
 - **WHEN** the authoring mechanism writes the tour of a screen whose elements are all generic
 - **THEN** it writes no tour file for that screen
+
+### Requirement: The manual narrates every active process once per language
+
+The section of the manual that narrates a process SHALL carry the marker `<!-- process: <id> -->` on its
+own line. The manual compile SHALL fail when an `active` process of a bounded context with a manual in a
+language has no marker in that language, when a process has more than one marker in one language, or
+when a marker names an id that is not in the catalog or is not `active`. A bounded context with no
+manual folder SHALL be reported, not failed. The process coverage check of the first manual and of each
+release SHALL be this compile result, listing the processes with no section.
+
+#### Scenario: An active process without its section
+
+- **WHEN** `grant-access` is `active` and `cliter/iam/manual/en/` has no section with its marker
+- **THEN** the compile fails naming `iam.grant-access` and the language `en`
+
+#### Scenario: A marker for a planned process
+
+- **WHEN** a chapter carries `<!-- process: approve-order -->` and that process is `planned`
+- **THEN** the compile fails naming the chapter and the process

@@ -64,6 +64,8 @@ Para eliminar un grupo, consulta [Listados](/manual/general.02-listados).
 
 ## Dar de alta un campo personalizado de principio a fin
 
+<!-- process: set-up-custom-field -->
+
 Este es el proceso completo, desde crear el grupo hasta ver el campo en el formulario de una entidad. Cada paso se hace en una pantalla distinta del menú **Campos**.
 
 1. **Comprueba que la entidad está disponible.** En **Entidades**, la entidad debe estar **Activa**; si no, no se podrá elegir en el grupo. Consulta [Activar o desactivar una entidad](/manual/tools.custom-field-entity#tools.custom-field-entity.activar-o-desactivar-una-entidad).

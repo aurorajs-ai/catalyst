@@ -256,6 +256,118 @@ describe('compileManual', () => {
     });
   });
 
+  describe('process markers', () => {
+    const processEntry = (id: string, status: string): string =>
+      `  - id: ${id}\n    goal: Goal of ${id}\n    steps:\n      - screen: alpha.widget\n    rules: []\n    status: ${status}\n`;
+    const catalog = (...entries: string[]): string => `processes:\n${entries.join('')}`;
+    const withMarkers = (...ids: string[]): string =>
+      chapter(
+        '/alpha/widget',
+        `# Widgets\n\n${ids.map((id) => `## Flow ${id}\n\n<!-- process: ${id} -->\n\nText\n`).join('\n')}`,
+      );
+
+    it('accepts one marker per active process and per language, and leaves it out of the html', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/en/widget.md', withMarkers('make-widget'));
+
+      const compiled = await compileManual(roots);
+
+      assert.doesNotMatch(compiled.es.sections.map((section) => section.html).join(''), /process:/);
+    });
+
+    it('does not read the media folder of a bounded context as a language', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/en/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/media/demo.mp4', 'mp4-bytes');
+
+      assert.deepEqual(Object.keys(await compileManual(roots)).sort(), ['en', 'es']);
+    });
+
+    it('fails naming the process and the language when an active process has no marker', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => error.message.includes('alpha.make-widget') && /"en"/.test(error.message),
+      );
+    });
+
+    it('does not require a marker for a planned or retired process', async () => {
+      write(
+        'cliter/alpha/processes.yaml',
+        catalog(processEntry('later', 'planned'), processEntry('gone', 'retired')),
+      );
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
+
+      await compileManual(roots);
+    });
+
+    it('fails naming the process and the language when the marker appears twice, even across chapters', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write(
+        'cliter/alpha/manual/es/gadget.md',
+        chapter('/alpha/gadget', '# Gadgets\n\n## Flow\n\n<!-- process: make-widget -->\n'),
+      );
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => error.message.includes('alpha.make-widget') && /"es"/.test(error.message) && /more than once/.test(error.message),
+      );
+    });
+
+    it('fails naming the chapter and the process when the marker names an unknown id', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget', 'ghost'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /widget\.md/.test(error.message) && error.message.includes('alpha.ghost'),
+      );
+    });
+
+    it('fails naming the chapter and the process when the marker names a planned process', async () => {
+      write(
+        'cliter/alpha/processes.yaml',
+        catalog(processEntry('make-widget', 'active'), processEntry('approve-order', 'planned')),
+      );
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget', 'approve-order'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /widget\.md/.test(error.message) && error.message.includes('alpha.approve-order'),
+      );
+    });
+
+    it('reports without failing a bounded context with active processes and no manual folder', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      const warnings: string[] = [];
+
+      await compileManual({ ...roots, warn: (message) => warnings.push(message) });
+
+      assert.equal(warnings.length, 1);
+      assert.ok(warnings[0].includes('alpha.make-widget'));
+    });
+
+    it('does not report a bounded context without active processes or with a manual', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('later', 'planned')));
+      write('cliter/beta/processes.yaml', catalog(processEntry('make-thing', 'active')));
+      write(
+        'cliter/beta/manual/es/thing.md',
+        chapter('/beta/thing', '# Thing\n\n## Flow\n\n<!-- process: make-thing -->\n'),
+      );
+      const warnings: string[] = [];
+
+      await compileManual({ ...roots, warn: (message) => warnings.push(message) });
+
+      assert.deepEqual(warnings, []);
+    });
+  });
+
   describe('general video markers', () => {
     const generalChapter = (slug: string): string => chapter(null, `# Lists\n\n## Create\n\nText\n\n<!-- video: ${slug} -->\n`);
 

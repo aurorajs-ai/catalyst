@@ -64,6 +64,8 @@ To delete a group, see [Lists](/manual/general.02-listados).
 
 ## Set up a custom field from start to finish
 
+<!-- process: set-up-custom-field -->
+
 This is the whole process, from creating the group to seeing the field on the form of an entity. Each step is done on a different screen of the **Fields** menu.
 
 1. **Check that the entity is available.** In **Entities**, the entity must be **Active**; otherwise it cannot be chosen in the group. See [Activate or deactivate an entity](/manual/tools.custom-field-entity#tools.custom-field-entity.activate-or-deactivate-an-entity).

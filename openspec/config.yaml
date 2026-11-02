@@ -152,6 +152,11 @@ context: |
 # Per-artifact rules.
 rules:
   proposal:
+    - The proposal MUST include a top-level section `## Processes affected`
+      placed immediately before `## Business rules affected`. List the process
+      ids `<bc>.<id>` (from `cliter/<bc>/processes.yaml`) that the change adds,
+      changes or retires, with the action; write `None` when it touches no
+      process. Format and judgment live in the `processes-guard` skill.
     - The proposal MUST include a top-level section `## Business rules affected`
       placed immediately before `## Impact`.
     - For every existing rule that this change touches, list its identifier and
