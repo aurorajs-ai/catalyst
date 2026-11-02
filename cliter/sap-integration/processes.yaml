@@ -1,0 +1,14 @@
+processes:
+  - id: extract-business-object
+    goal: Un administrador configura la extracción periódica de un objeto de negocio de SAP y comprueba que sus registros llegan y que no hay errores.
+    steps:
+      - { screen: sap-integration.sap-pull-source }
+      - { screen: sap-integration.sap-pull-record }
+      - { screen: sap-integration.sap-sync-state }
+      - { screen: sap-integration.sap-sync-error, optional: true }
+    rules:
+      - BR-SAP-PULL-SOURCE-001
+      - BR-SAP-PULL-SOURCE-002
+      - BR-SAP-PULL-SOURCE-003
+      - BR-SAP-PULL-RECORD-001
+    status: active

@@ -29,7 +29,7 @@ El PRD cubre la totalidad del alcance funcional del proyecto principal, organiza
 - **Extracción IA:** Azure Document Intelligence + OpenAI. La extracción estándar (cabecera, líneas, impuestos) es producto, en dos pasos: OCR y, si el perfil del proveedor lo pide, un modelo de IA (F5). El localizador y el código de agencia son datos de perfil, sin código específico del cliente.
 - **Ingesta:** dos canales: buzón de correo por sociedad (el portal se conecta al buzón y procesa los adjuntos de los correos nuevos) y carga manual. Se aceptan PDF, JPG y PNG; lo que no es factura se aparta como descartado. El SFTP se usa únicamente para el archivado.
 - **Envío a SAP:** por API de SAP BTP mediante un conector propio. El protocolo concreto (OData u otro) se confirma en un spike de descubrimiento incluido en la estimación.
-- **Sincronización de proveedores:** desde SAP por OData con cron diario y estrategia delta (fechas de creación y modificación), incluyendo la asignación de cada Business Partner a sus sociedades.
+- **Sincronización de proveedores:** desde SAP por OData con extracción periódica por delta (fechas de creación y modificación; intervalo configurable por fuente, 15 min por defecto), incluyendo la asignación de cada Business Partner a sus sociedades.
 - **Sociedades:** tabla de configuración (no tenant ni sincronización): CIF, código de sociedad en SAP, país, buzón de correo de recepción, SFTP de archivado, contactos y suscripción a avisos. Una única instalación para todo el holding; sin aislamiento de datos entre sociedades.
 - **Motor de reglas:** acumulativo con orden de ejecución configurable. Tras una corrección manual la factura se re-evalúa y las acciones se re-ejecutan (incluido el reenvío por correo).
 - **Configuración de reglas:** el equipo deja configuradas las reglas genéricas (validación proveedor–sociedad y las plantillas de equivalencia de CIF, reparto por código y retención). Las reglas concretas por proveedor las configura IAG7 desde los módulos de gestión tras una sesión de formación incluida en la partida de UAT.
@@ -154,12 +154,12 @@ Permite revisar y corregir una factura leída incorrectamente: cabecera, líneas
 
 #### F11. Sincronización de proveedores desde SAP
 
-Mantiene actualizado el maestro de proveedores del portal desde SAP mediante consulta OData con cron diario e incremental.
+Mantiene actualizado el maestro de proveedores del portal desde SAP mediante consulta OData incremental y periódica (intervalo configurable por fuente, 15 min por defecto).
 
-- Estrategia delta: filtro por CreationDate, CreationTime, LastChangeDate y LastChangeTime; se persiste la última fecha sincronizada.
+- Estrategia delta: filtro por CreationDate, CreationTime, LastChangeDate y LastChangeTime; se persiste una marca de agua (fecha y hora) por pasada, una para los registros modificados y otra para los nunca modificados, con un solape de ventana.
 - Asignación a sociedades: se sincroniza a qué sociedades (company codes) está asignado cada Business Partner, casando el código de sociedad SAP con la tabla de sociedades. Alimenta la relación Proveedor–Sociedad.
-- Escalabilidad: los jobs se encolan en el Queue Manager de la plataforma.
-- Latencia de hasta ~24 h con cron diario, parametrizable a mayor frecuencia.
+- Escalabilidad: los jobs se encolan en el Queue Manager de la plataforma (cola `sap-pull`), con un candado por fuente que impide dos extracciones simultáneas.
+- Latencia de hasta el intervalo configurado de la fuente (15 min por defecto).
 
 #### F12. Envío de facturas a SAP (API BTP)
 

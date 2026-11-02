@@ -8,7 +8,7 @@ la dirigida por eventos de SAP Event Mesh (CDC) y la extracción programada por
 delta sobre OData (ruta pull). Proporciona observabilidad completa de la tubería
 de integración: registro de eventos, estados de sincronización y detalle de errores.
 
-El dashboard de monitorización expone tres vistas de solo lectura: **Event Logs**
+El panel de monitorización expone tres vistas de consulta (sin alta ni edición; sus filas se pueden eliminar): **Event Logs**
 (inbox de CloudEvents con estado RECEIVED/PROCESSED/DEAD_LETTERED), **Sync States**
 (contadores de éxito/fallo por entidad) y **Sync Errors** (detalle de cada fallo,
 filtrable por origen (`source`: EVENT_MESH|POLLING) y tipo de entidad, con la fase
@@ -23,17 +23,17 @@ SAP por lo que cambió desde la última extracción.
 
 | Module           | Aggregate                   | Responsibility                                                                                                                                                |
 | ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sap-event-log`  | SapIntegrationSapEventLog   | Log append-only de eventos CloudEvents recibidos de SAP Event Mesh. Clave de idempotencia: eventId UNIQUE (D3). Estados: RECEIVED → PROCESSED / DEAD_LETTERED. |
+| `sap-event-log`  | SapIntegrationSapEventLog   | Log append-only de eventos CloudEvents recibidos de SAP Event Mesh. Índice único en eventId (D3). Estados: RECEIVED → PROCESSED / DEAD_LETTERED. |
 | `sap-sync-state` | SapIntegrationSapSyncState  | Estado de sincronización por (connectionId, entityType). Contadores de éxito/fallo y timestamp de última sincronización. Fuente de datos del dashboard de monitorización. |
 | `sap-sync-error` | SapIntegrationSapSyncError  | Almacén unificado de fallos de sincronización de AMBAS rutas (EVENT_MESH y POLLING, esta última es la ruta pull), etiquetadas por `source`. Persiste causa, fase (`stage`: FETCH\|PROJECT), entidad y payload de error para autodiagnóstico. Vinculado a SapEventLog por `eventId` (nullable) cuando source=EVENT_MESH. Los contadores agregados siguen en SapSyncState; este módulo aporta el detalle. |
-| `sap-pull-source` | SapIntegrationSapPullSource | Configuración de la extracción por delta de UN objeto de negocio (una fila por `businessObjectCode`), editable desde el panel. Contiene el servicio OData, el entity set, la clave, los cuatro campos de fecha/hora, el paginado, el solape y una marca de agua por pasada (`watermarkDate` + `watermarkTime` para la pasada A, `creationWatermarkDate` + `creationWatermarkTime` para la B). Solo las filas con `isActive = true` tienen job programado. |
-| `sap-pull-record` | SapIntegrationSapPullRecord | Un registro extraído por fila, con su `payload` OData crudo y su `status` (PENDING \| PROCESSED \| FAILED). La tabla es la cola: un consumidor lee las filas pendientes y las marca; el extractor solo inserta. Sin relación con la fuente: borrar una fuente no arrastra filas sin procesar. |
+| `sap-pull-source` | SapIntegrationSapPullSource | Configuración de la extracción por delta de UN objeto de negocio (una fila por `businessObjectCode`), editable desde el panel. Contiene el servicio OData, el entity set, la clave, los cuatro campos de fecha/hora, el paginado, el solape y una marca de agua por pasada (`watermarkDate` + `watermarkTime` para la pasada A, `creationWatermarkDate` + `creationWatermarkTime` para la B). El scheduler programa un job por fuente activa (`isActive`). |
+| `sap-pull-record` | SapIntegrationSapPullRecord | Un registro extraído por fila, con su `payload` OData crudo y su `status` (PENDING \| PROCESSED \| FAILED). La tabla es la cola: un consumidor lee las filas pendientes y las marca; el extractor solo inserta (BR-SAP-PULL-RECORD-001). `businessObjectCode` es escalar, sin FK a la fuente. |
 
 ## Key Design Decisions
 
 - **D1**: Aurora ejecuta el fetch OData (push-then-pull), no SAP Integration Suite.
 - **D2**: Entrada por cola pull de SAP Event Mesh (BullMQ), no webhook push.
-- **D3**: Idempotencia por UNIQUE(eventId); orden por time; sin coalescing en slice 1.
+- **D3**: Idempotencia sobre el índice único de eventId; orden por time; sin coalescing en slice 1.
   connectionId es una etiqueta lógica opcional (env `SAP_CONNECTION_ID`, no un FK a
   tabla; ver abajo). Se persiste en EventLog y SyncState para filtrado de monitorización.
 - **D8**: Cola interna BullMQ (Redis confirmado en infra). No NATS.
@@ -48,9 +48,9 @@ SAP por lo que cambió desde la última extracción.
 - `@config/bullmq/` — colas `sap-sync` y `sap-pull`
 
 ### Used by (potential consumers)
-- `business-partner-portal` BC — proyecta los proveedores SAP (IamTenant, business-partner, sus sociedades y partner-address) via BusinessPartnerPortalBusinessPartnerProjectorAdapter
-- Dashboard frontend — visualización de EventLog y SyncState
-- Consumidores de registros pull — leen `SapPullRecord` y escuchan el evento timbre de su objeto de negocio
+- BCs consumidores de la ruta de eventos — registran un proyector que implementa el puerto `SapEventProjector` de `@bridges/sap-integration/sap-event/` (el worker lo descubre por `@Handler`); este BC no conoce a sus consumidores
+- Frontend del panel — pantallas de monitorización y de configuración de fuentes
+- Consumidores de registros pull — escuchan el evento timbre de su objeto de negocio (`sapPullPendingEvent` de `@bridges/sap-integration/sap-pull-record/`) y leen `SapPullRecord`
 
 ## Configuration — SAP Connection (SOPS-managed)
 
@@ -200,15 +200,15 @@ objeto de negocio es crear una fila, no escribir código.
 | Pieza | Ubicación | Papel |
 | ----- | --------- | ----- |
 | `SapPullScheduler` | `application/consumers/sap-pull.scheduler.ts` | Mantiene un job scheduler de BullMQ `sap-pull:<sourceId>` (cada `intervalMinutes`) por fuente activa y elimina los `sap-pull:*` sobrantes. Reconcilia en `onApplicationBootstrap` y en los eventos `sapIntegration.sapPullSource.created\|updated\|upserted\|deleted`. |
-| `SapPullWorker` | `application/workers/sap-pull-worker.ts` | `@Processor('sap-pull')`. Toma un `pg_try_advisory_lock(int4, int4)` de sesión por fuente en un cliente dedicado; si no lo obtiene, omite el ciclo. Delega en el extractor, emite el timbre y libera el bloqueo. Al agotar los reintentos escribe `SapSyncState` (fallo) y `SapSyncError` (`source=POLLING`, `stage` de la etapa que falló). |
-| `SapPullExtractorService` | `application/services/sap-pull-extractor.service.ts` | Un ciclo: lee las páginas, guarda cada una como filas `PENDING`, escribe la marca de agua al final, actualiza `SapSyncState` y purga los `PROCESSED` más antiguos que `retentionDays`. Escribe por los servicios generados, nunca por handlers, para no emitir `sapPullSource.updated` en cada ciclo. |
+| `SapPullWorker` | `application/workers/sap-pull-worker.ts` | `@Processor('sap-pull')`. Toma un `pg_try_advisory_lock(int4, int4)` de sesión por fuente en un cliente dedicado (BR-SAP-PULL-SOURCE-003). Delega en el extractor, emite el timbre y libera el bloqueo. Al agotar los reintentos escribe `SapSyncState` (fallo) y `SapSyncError` (`source=POLLING`, `stage` de la etapa que falló). |
+| `SapPullExtractorService` | `application/services/sap-pull-extractor.service.ts` | Un ciclo: lee las páginas, guarda cada una como filas `PENDING`, escribe la marca de agua al final (BR-SAP-PULL-SOURCE-001), actualiza `SapSyncState` y purga por retención (BR-SAP-PULL-RECORD-001). Escribe por los servicios generados, nunca por handlers, para no emitir `sapPullSource.updated` en cada ciclo. |
 | `sap-pull-delta.ts` | `application/services/` | Funciones puras: filtro delta, `$orderby`, posición de paginado, solape y marca de agua. |
 | `sapPullLockKey` | `application/workers/sap-pull-lock.ts` | Clave del bloqueo: namespace fijo + primeros 4 bytes de `sha256(sourceId)`. |
 
 ### Cola
 
 `sap-pull` se registra en `SapQueueModule` junto a `sap-sync` y aparece en el Queue Manager
-(una entrada de nombre y una de retención en `QUEUE_REGISTRY_PROVIDERS`). Opciones por defecto
+(declarada en `sapQueueDeclarations`, vía `QueueDeclarationModule.forFeature`). Opciones por defecto
 del job: `SAP_PULL_MAX_ATTEMPTS` (3) y `SAP_PULL_BACKOFF_MS` (60000, exponencial); retención
 igual a la de `sap-sync`.
 
@@ -218,19 +218,19 @@ igual a la de `sap-sync`.
 | ----- | ------- | ----------- |
 | `businessObjectCode` | — | Clave única del objeto de negocio; es el `entityType` de los registros de monitorización y el sufijo del evento timbre. |
 | `service`, `entitySet` | — | Segmento de ruta del servicio OData y entity set. |
-| `keyField` | — | Propiedad clave de la entidad: último criterio de `$orderby` y `sapKey` de cada fila. Única, nunca nula y de tipo `Edm.String`: el filtro keyset la entrecomilla, así que una clave numérica falla el ciclo. |
+| `keyField` | — | Propiedad clave de la entidad: último criterio de `$orderby` y `sapKey` de cada fila. Única, nunca nula y de tipo `Edm.String` (el filtro keyset la entrecomilla; BR-SAP-PULL-SOURCE-002). |
 | `expand`, `select` | `NULL` | Sintaxis OData con comas. Con `select`, la petición añade `keyField` y los cuatro campos de fecha/hora. |
 | `creationDateField`, `creationTimeField`, `changeDateField`, `changeTimeField` | — | Nombres de las propiedades de fecha y hora de creación y de cambio. |
 | `pageSize` | 500 | `$top` por página. |
 | `intervalMinutes` | 15 | Frecuencia del job scheduler. |
 | `overlapSeconds` | 600 | Se resta a la marca de agua en la primera página de cada pasada. |
-| `maxAttempts` | 5 | Intentos máximos de un registro `FAILED` antes de dejar de ser reintentable. |
+| `maxAttempts` | 5 | Intentos máximos de un registro `FAILED` antes de dejar de ser reintentable; intención declarada: ningún código de este BC lo lee, lo aplica el consumidor. |
 | `retentionDays` | 30 | Antigüedad a partir de la cual se purgan los registros `PROCESSED`. |
 | `isActive` | `false` | Solo las fuentes activas tienen job programado. |
-| `watermarkDate`, `watermarkTime` | `NULL` | Marca de agua de la pasada A: fecha y hora (`HH:MM:SS`) en el marco de tiempo de SAP del último cambio guardado por esa pasada. Ambas nulas = la pasada nunca corrió: su primer ciclo es una carga completa. Reescribirlas desde el panel fuerza una reextracción. |
+| `watermarkDate`, `watermarkTime` | `NULL` | Marca de agua de la pasada A: fecha y hora (`HH:MM:SS`) en el marco de tiempo de SAP del último cambio guardado por esa pasada. Ambas nulas = la pasada nunca corrió (BR-SAP-PULL-SOURCE-001). Reescribirlas desde el panel fuerza una reextracción. |
 | `creationWatermarkDate`, `creationWatermarkTime` | `NULL` | Marca de agua de la pasada B: igual que la anterior, pero de la última creación guardada por la pasada B (registros nunca modificados). Cada pasada avanza solo la suya. |
 
-Si solo una de las dos mitades de la marca de agua está informada, el ciclo falla (`stage=PROJECT`) en lugar de adivinar.
+Una marca con una sola mitad informada: ver BR-SAP-PULL-SOURCE-001.
 
 #### Ejemplo: `A_BusinessPartner`
 
@@ -259,9 +259,9 @@ Un ciclo ejecuta **dos pasadas**, cada una con su propio orden total y su propio
 | B | sin fecha de cambio | `<creationDate>,<creationTime>,<keyField>` |
 
 Una pasada termina cuando una página devuelve menos de `pageSize` registros. La marca de agua
-nueva es el máximo de la última posición de cada pasada y se escribe solo cuando ambas han
-guardado todas sus páginas: un ciclo parcial se relee, nunca se salta. Un registro con fecha
-en la pasada pero sin su hora rompe el keyset, y el ciclo falla nombrando el campo y la clave.
+nueva se escribe según BR-SAP-PULL-SOURCE-001. Un registro con fecha
+en la pasada pero sin su hora rompe el keyset, y el ciclo falla nombrando el campo y la clave
+(`readPassPosition`, `sap-pull-delta.ts:90`).
 Las duplicidades por solape o por cambios a mitad de ciclo son esperadas: el consumidor debe
 ser idempotente y procesar por `rowId` ascendente.
 
@@ -269,8 +269,8 @@ ser idempotente y procesar por `rowId` ascendente.
 
 Al final de cada ciclo con el bloqueo tomado, éxito o fallo, el worker emite en proceso
 `sapIntegration.sapPullRecord.pending.<businessObjectCode>` (p. ej. `…pending.BusinessPartner`)
-sin datos, construido por `sapPullPendingEvent`. Un timbre perdido lo repara el ciclo siguiente.
-Este BC no publica puerto ni `@bridges` para los consumidores.
+sin datos (BR-SAP-PULL-RECORD-002), con el nombre construido por `sapPullPendingEvent`, función
+exportada en `@bridges/sap-integration/sap-pull-record/` (no es un puerto).
 
 ### Monitorización de la ruta pull
 
