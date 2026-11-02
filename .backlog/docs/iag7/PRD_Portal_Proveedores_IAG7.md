@@ -29,12 +29,12 @@ El PRD cubre la totalidad del alcance funcional del proyecto principal, organiza
 - **Extracción IA:** Azure Document Intelligence + OpenAI. La extracción estándar (cabecera, líneas, impuestos) es producto, en dos pasos: OCR y, si el perfil del proveedor lo pide, un modelo de IA (F5). El localizador y el código de agencia son datos de perfil, sin código específico del cliente.
 - **Ingesta:** dos canales: buzón de correo por sociedad (el portal se conecta al buzón y procesa los adjuntos de los correos nuevos) y carga manual. Se aceptan PDF, JPG y PNG; lo que no es factura se aparta como descartado. El SFTP se usa únicamente para el archivado.
 - **Envío a SAP:** por API de SAP BTP mediante un conector propio. El protocolo concreto (OData u otro) se confirma en un spike de descubrimiento incluido en la estimación.
-- **Sincronización de proveedores:** desde SAP por OData con cron diario y estrategia delta (fechas de creación y modificación), incluyendo la asignación de cada Business Partner a sus sociedades.
+- **Sincronización de proveedores:** desde SAP por OData con extracción periódica por delta (fechas de creación y modificación; intervalo configurable por fuente, 15 min por defecto), incluyendo la asignación de cada Business Partner a sus sociedades.
 - **Sociedades:** tabla de configuración (no tenant ni sincronización): CIF, código de sociedad en SAP, país, buzón de correo de recepción, SFTP de archivado, contactos y suscripción a avisos. Una única instalación para todo el holding; sin aislamiento de datos entre sociedades.
 - **Motor de reglas:** acumulativo con orden de ejecución configurable. Tras una corrección manual la factura se re-evalúa y las acciones se re-ejecutan (incluido el reenvío por correo).
 - **Configuración de reglas:** el equipo deja configuradas las reglas genéricas (validación proveedor–sociedad y las plantillas de equivalencia de CIF, reparto por código y retención). Las reglas concretas por proveedor las configura IAG7 desde los módulos de gestión tras una sesión de formación incluida en la partida de UAT.
 - **Máquina de estados:** configurable (estados y transiciones en tablas) sobre un conjunto fijo de categorías de sistema. La configuración inicial tiene diez estados; el estado dice dónde está la factura y una lista de motivos («issues») dice por qué está ahí (sección 3).
-- **Impuestos multi-país:** catálogo configurable de impuestos por país (IVA, retenciones, otros) y tipos de operación. Las facturas pueden venir en otras monedas: se representa la moneda leída, sin conversión de divisas.
+- **Impuestos multi-país:** catálogo configurable de impuestos por país (IVA, retenciones, otros) y posiciones fiscales, en el BC `fiscal`. Las facturas pueden venir en otras monedas: se representa la moneda leída, sin conversión de divisas.
 - **Despliegue:** Coolify con contenedores en una máquina virtual del tenant Azure del cliente, ejecutado por nuestro equipo, con consideraciones de cumplimiento (Esquema Nacional de Seguridad). No incluye certificación ENS formal.
 - **Equipo:** 1 perfil senior + 1 perfil junior trabajando con Claude Code (Opus); las horas de calibración ya lo incorporan.
 
@@ -67,7 +67,7 @@ Cada documento se analiza con Azure Document Intelligence + OpenAI. La extracci�
 - Clasificación previa factura / no factura con umbral de confianza: lo que no es factura va a descartados; lo dudoso, a revisión.
 - Cabecera: proveedor (CIF/NIF, nombre), cliente (CIF de la sociedad), número, fechas, forma de pago, moneda, base, impuestos y total.
 - Líneas: descripción, cantidad, precio unitario, importe y tipos de impuesto aplicables por línea.
-- Casado de impuestos con el catálogo (F6) por porcentaje, país y tipo de operación; si hay ambigüedad, la factura pasa a revisión.
+- Casado de impuestos con el catálogo (F6) por porcentaje, país y posición fiscal; si hay ambigüedad, la factura pasa a revisión.
 - Validación aritmética: suma de líneas = base; base + IVA − retenciones + suplidos = total. Si falla, la factura pasa a revisión.
 - Se conserva la extracción original (JSON) inmutable a efectos de trazabilidad, además de la copia estructurada editable.
 - Campos personalizados configurables (Fase 2 para la configuración avanzada).
@@ -104,9 +104,9 @@ El código de agencia (también llamado código de reparto) es otro dato de IAG7
 La factura se modela como cabecera, líneas y desglose de impuestos, apoyada en catálogos configurables que permiten operar con varios países.
 
 - Entidades: Factura (cabecera), Línea de factura, Impuesto por línea (relación n:m), Desglose de impuestos por tipo, y Extracción original.
-- Catálogo de impuestos (maestro): código, nombre, porcentaje, categoría (IVA / retención / otros), país, deducible, tipos de operación a los que aplica. Cada país tiene sus impuestos asociados.
-- Tipos de operación (maestro): nacional, intracomunitaria, extracomunitaria… Determinan qué impuestos son elegibles; se preselecciona por país del proveedor y de la sociedad, editable.
-- Signo: el IVA suma, las retenciones (IRPF, alquiler urbano) restan, los suplidos van fuera de la base. Flag de cabecera «IVA no deducible».
+- Catálogo de impuestos (maestro, BC `fiscal`): código, nombre, porcentaje, grupo (maestro), categoría funcional (14 valores), ámbito (compras o ventas), país, territorio opcional, código de impuesto SAP y posiciones fiscales elegibles. Cada país tiene sus impuestos asociados. Sin campo de deducibilidad: lo decide SAP.
+- Posiciones fiscales (maestro, BC `fiscal`): la relación fiscal con la otra parte (empresa nacional, intracomunitaria, extracomunitaria, inversión del sujeto pasivo, profesional con retención…). Determinan qué impuestos son elegibles; se preselecciona por país del proveedor y de la sociedad, editable.
+- Signo: el IVA suma, las retenciones (IRPF, alquiler urbano) restan, los suplidos van fuera de la base.
 - Moneda: se guarda el código de la divisa leída; no hay conversión.
 
 #### F7. Identificación de proveedor y sociedad, y control de duplicados
@@ -146,20 +146,20 @@ El ciclo de vida de la factura se define en tablas, no en código, para que el c
 Permite revisar y corregir una factura leída incorrectamente: cabecera, líneas, impuestos y proveedor, con el documento original al lado. Es la herramienta de la revisión humana.
 
 - Modo lectura y modo edición. Solo se edita una factura «En revisión» o en «Error»; en cualquier otro estado, incluido tras el envío a SAP, la pantalla es de solo lectura.
-- Cabecera editable: proveedor (selector, filtrado o priorizado por sociedad), número de documento, fecha de registro, fecha de factura, vencimiento, forma de pago, tipo de operación, notas. «Datos de facturación» del proveedor en solo lectura desde el maestro.
-- Líneas: grid editable (añadir, modificar, borrar) con descripción, cantidad, precio, importe, localizador e impuestos por línea mediante selector múltiple alimentado por el catálogo (IVA nacional, retenciones, otros; flag IVA no deducible).
+- Cabecera editable: proveedor (selector, filtrado o priorizado por sociedad), número de documento, fecha de registro, fecha de factura, vencimiento, forma de pago, posición fiscal, notas. «Datos de facturación» del proveedor en solo lectura desde el maestro.
+- Líneas: grid editable (añadir, modificar, borrar) con descripción, cantidad, precio, importe, localizador e impuestos por línea mediante selector múltiple alimentado por el catálogo, con secciones por grupo de impuesto (IVA nacional, retenciones, otros).
 - Totales: subtotal, tabla de impuestos (base imponible y cuota por tipo) y total, recalculados en vivo con las validaciones aritméticas.
 - Visor del PDF/imagen con miniaturas y paginación junto al formulario.
 - Guardar solo guarda: no cambia el estado ni los motivos de la factura y no evalúa el motor de reglas. La pantalla muestra los motivos de la factura y ofrece, según el caso, «Reprocesar» (la factura vuelve a pasar por el flujo; el sistema elige si repite el paso 2), «Aceptar duplicada» y «Liberar retención». Los conceptos de pago del ERP (registrar pago, vencimientos, cuotas) no forman parte del alcance; la forma de pago sí.
 
 #### F11. Sincronización de proveedores desde SAP
 
-Mantiene actualizado el maestro de proveedores del portal desde SAP mediante consulta OData con cron diario e incremental.
+Mantiene actualizado el maestro de proveedores del portal desde SAP mediante consulta OData incremental y periódica (intervalo configurable por fuente, 15 min por defecto).
 
-- Estrategia delta: filtro por CreationDate, CreationTime, LastChangeDate y LastChangeTime; se persiste la última fecha sincronizada.
+- Estrategia delta: filtro por CreationDate, CreationTime, LastChangeDate y LastChangeTime; se persiste una marca de agua (fecha y hora) por pasada, una para los registros modificados y otra para los nunca modificados, con un solape de ventana.
 - Asignación a sociedades: se sincroniza a qué sociedades (company codes) está asignado cada Business Partner, casando el código de sociedad SAP con la tabla de sociedades. Alimenta la relación Proveedor–Sociedad.
-- Escalabilidad: los jobs se encolan en el Queue Manager de la plataforma.
-- Latencia de hasta ~24 h con cron diario, parametrizable a mayor frecuencia.
+- Escalabilidad: los jobs se encolan en el Queue Manager de la plataforma (cola `sap-pull`), con un candado por fuente que impide dos extracciones simultáneas.
+- Latencia de hasta el intervalo configurado de la fuente (15 min por defecto).
 
 #### F12. Envío de facturas a SAP (API BTP)
 
@@ -302,7 +302,7 @@ Las piezas CRUD (bucket A) se clasifican en seis niveles. El número de campos f
 | T5 | CRUD con procesos complejos fuera del codegen: relaciones + pantallas personalizadas + flujos fuera del patrón. | 40 h |
 | T6 | Pantalla extremadamente compleja: editores, wizards o pantallas a medida. | 56 h |
 
-- **T1 —** Buzones/Códigos, Tipos de operación.
+- **T1 —** Buzones/Códigos, Posiciones fiscales.
 - **T2 —** Contactos de sociedad, relación Proveedor–Sociedad.
 - **T3 —** Proveedores, Sociedades, catálogo de Impuestos, Estados y Transiciones.
 - **T4 —** Líneas de factura (maestro-detalle con impuestos), Reglas (con orden y buzones).
@@ -323,8 +323,8 @@ Las piezas CRUD (bucket A) se clasifican en seis niveles. El número de campos f
 | Relación Proveedor–Sociedad (pivote generada + UI) | A · T2 | Junior | 8 h |
 | Módulo Sociedades (CIF, código SAP, país, buzón, SFTP de archivado, credenciales) | A · T3 | Junior | 16 h |
 | Módulo Contactos de sociedad + suscripción a avisos | A · T2 | Junior | 8 h |
-| Módulo Impuestos (catálogo por país, categoría, tipo de operación, deducible) | A · T3 | Junior | 16 h |
-| Módulo Tipos de operación | A · T1 | Junior | 4 h |
+| BC fiscal: grupos de impuesto, impuestos y pivote de posiciones (catálogo por país, categoría, ámbito; ES/PT/IT sembrado al arrancar) | A · T3 | Junior | 16 h |
+| Módulo Posiciones fiscales (sustituye a Tipos de operación) | A · T1 | Junior | 4 h |
 | Módulo Estados y Transiciones (configuración de la máquina) | A · T3 | Junior | 16 h |
 | Módulo Buzones / Códigos de destino | A · T1 | Junior | 4 h |
 | Motor de reglas — evaluación con orden y acciones (reenviar, borrar, aprobar, revisar, retener, asociar proveedor) | C | Senior | 40 h |
@@ -374,7 +374,7 @@ Los subtotales por fase son esfuerzo de desarrollo. Sobre ese desarrollo se aña
 
 Reparto por bucket (desarrollo, sin coeficiente):
 
-- **Bucket A (generado):** 184 h — módulos CRUD de Facturas, Líneas, Reglas, Proveedores, Sociedades, Contactos, Impuestos, Tipos de operación, Estados, Buzones, pivote Proveedor–Sociedad y setup.
+- **Bucket A (generado):** 184 h — módulos CRUD de Facturas, Líneas, Reglas, Proveedores, Sociedades, Contactos, Impuestos, Posiciones fiscales, Estados, Buzones, pivote Proveedor–Sociedad y setup.
 - **Bucket B (plataforma):** coste marginal — IAM, Queue Manager, Storage, Mailer y utilidades de integración ya construidos.
 - **Bucket C (custom):** ~480 h — motor de reglas, máquina de estados, extracción IA y localizador, ingesta por correo, pantalla de edición, sincronización y envío a SAP, trazabilidad, notificaciones, archivado y ampliaciones de Fase 2. Aquí está el verdadero coste del proyecto.
 
@@ -423,6 +423,7 @@ El flujo de aprobación de facturas previo al envío a SAP no forma parte de est
 
 - Validar este PRD con IAG7 y actualizar la propuesta económica al nuevo alcance.
 - Ejecutar el spike de descubrimiento de la API de SAP/BTP para cerrar el diseño del conector.
-- Acordar el catálogo inicial de países, impuestos y tipos de operación, los buzones de recepción y la estructura de carpetas del SFTP de archivado.
+- Catálogo inicial de países, impuestos y posiciones fiscales: acordado y sembrado (T-213, ES/PT/IT con 84 impuestos). Quedan fuera, por no estar validados: IPSI, IGIC 9,5/15/20, retención profesional de Portugal, reducido de Madeira, OSS, importación con DUA e intracomunitario sin VIES.
+- Acordar los buzones de recepción y la estructura de carpetas del SFTP de archivado.
 - Asegurar los accesos a Azure, SAP/BTP, buzones y SFTP de archivado de las sociedades antes del arranque.
 - Revisar el PRD independiente del evolutivo de aprobación si se decide abordarlo.
