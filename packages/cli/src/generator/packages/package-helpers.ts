@@ -7,7 +7,6 @@ import { dirname, join } from 'node:path';
 import type { PackageInstallerContext } from './package-installer.js';
 
 import { ArrayDriver } from '../engine/code-writer/drivers/array.driver.js';
-import { CallExpressionDriver } from '../engine/code-writer/drivers/call-expression.driver.js';
 import { DecoratorDriver } from '../engine/code-writer/drivers/decorator.driver.js';
 import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
 import { getInitializer } from '../engine/code-writer/helpers.js';

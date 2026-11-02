@@ -547,10 +547,10 @@ export function generateBackendComposition(
   manifests: PackageManifest[],
 ): BackendCompositionFiles {
   return {
-    'src/@config/authentication/authentication.composition.ts':
-      generateAuthenticationComposition(manifests),
     'src/@bridges/bridges.module.ts': generateBridgesModule(manifests),
     'src/@bridges/providers/index.ts': generateBridgeProvidersBarrel(manifests),
+    'src/@config/authentication/authentication.composition.ts':
+      generateAuthenticationComposition(manifests),
     'src/@config/bullmq/index.ts': generateQueueBarrel(manifests),
     'src/@config/drizzle/aurora-drizzle-schema.ts': generateDrizzleSchema(manifests),
     'src/@config/drizzle/aurora-field-schemas.ts': generateFieldSchemas(manifests),

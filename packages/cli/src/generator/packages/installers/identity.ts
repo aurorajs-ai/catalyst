@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import type { PackageInstallerContext } from '../package-installer.js';
 
 import { authenticationComposition } from '../../domain/backend-composition.js';
-
 import {
   ensureBridgesProvidersExports,
   formatWorkspaceFiles,
