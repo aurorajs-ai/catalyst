@@ -39,7 +39,7 @@ export const projectDrizzleSchema = {
 
 /**
  * Cross-bounded-context relations of your modules, merged into `projectDrizzleRelations` below. The
- * schema holds your tables plus those of every bounded context they point to (HR-BRIDGES-003).
+ * schema holds your tables plus those of every bounded context they point to (HR-BRIDGES-004).
  */
 const projectCrossBcRelations = defineRelationsPart(
   { ...projectDrizzleSchema, ...automationSchema },
