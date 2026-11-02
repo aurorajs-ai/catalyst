@@ -4,7 +4,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
+import { loadTemplatePackageManifests } from '../domain/package-manifest-loader.js';
+import { formatSkippedPostMergeSteps } from '../domain/post-merge-banner.js';
+import { readProjectLockfile } from '../domain/project-lockfile-io.js';
+import { PROJECT_LOCKFILE_FILE } from '../domain/project-lockfile.js';
 import { renderScaffold } from './monorepo.handler.js';
+import {
+  currentHead,
+  type PostMergeContext,
+  type PostMergeSteps,
+  readMergeChanges,
+  runPostMergeSteps,
+} from './post-merge.handler.js';
+import { renderProject } from './render-project.js';
 
 export interface UpgradeResult {
   conflicts: string[];
@@ -136,6 +148,74 @@ export function upgradeScaffold(
     renderScaffold(templatesDir, renderedDir, cliVersion);
 
     return commitAndMergeRendering(projectDir, renderedDir, cliVersion);
+  } finally {
+    fs.rmSync(renderedDir, { force: true, recursive: true });
+  }
+}
+
+export interface UpgradeProjectOptions {
+  /** Runs once after a merge that completed without conflict; never after a conflicted one. */
+  afterMerge?: (context: PostMergeContext) => void;
+  cliVersion: string;
+  log?: (message: string) => void;
+  /** Replaces the real install and codegen steps of the default post-merge flow (tests). */
+  postMergeSteps?: PostMergeSteps;
+  projectDir: string;
+  templatesDir: string;
+}
+
+/**
+ * `catalyst upgrade`: renders the scaffold plus every package the lockfile lists, with the running
+ * CLI (so the lockfile ends up naming its version), commits it on `aurora/scaffold`, merges it and
+ * runs the post-merge steps. A project without the lockfile, or one that locks a package this CLI no
+ * longer ships, is refused before any git write: rendering a subset would delete the missing files.
+ */
+export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
+  const { cliVersion, projectDir, templatesDir } = options;
+  const log = options.log ?? (() => {});
+
+  const lockfile = readProjectLockfile(projectDir);
+
+  if (!lockfile) {
+    throw new Error(
+      `${PROJECT_LOCKFILE_FILE} not found at the project root: without it the installed packages are unknown, so nothing was changed.`,
+    );
+  }
+
+  const catalog = loadTemplatePackageManifests(templatesDir);
+  const unshipped = lockfile.packages.filter(
+    (name) => !catalog.some((manifest) => manifest.name === name),
+  );
+
+  if (unshipped.length > 0) {
+    throw new Error(
+      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed.`,
+    );
+  }
+
+  const manifests = catalog.filter((manifest) => lockfile.packages.includes(manifest.name));
+  const renderedDir = fs.mkdtempSync(join(tmpdir(), 'catalyst-upgrade-'));
+
+  try {
+    renderProject(templatesDir, renderedDir, cliVersion, manifests);
+
+    const beforeHead = currentHead(projectDir);
+    const result = commitAndMergeRendering(projectDir, renderedDir, cliVersion);
+
+    if (result.status === 'conflicts') log(formatSkippedPostMergeSteps());
+
+    if (result.status === 'merged') {
+      (options.afterMerge ?? runPostMergeSteps)({
+        changes: readMergeChanges(projectDir, beforeHead),
+        log,
+        manifests,
+        newlyInstalled: [],
+        projectDir,
+        steps: options.postMergeSteps,
+      });
+    }
+
+    return result;
   } finally {
     fs.rmSync(renderedDir, { force: true, recursive: true });
   }
