@@ -22,23 +22,17 @@ const LOADER = path.resolve(
 // context. `@config`, `assets`, migrations and procedures are shared zones and never match.
 const BC_SUBTREE =
   /^(?:src\/@api|src\/@app|src\/@bridges|public\/i18n|src\/app\/domains\/admin\/apps)\/([^/]+)/;
-const OWNED_BACKEND_SUBTREE = /^src\/@(?:api|app)\/([^/]+)/;
+const MANIFEST_MODULE = path.resolve(
+  import.meta.dirname,
+  '../../../packages/cli/src/generator/domain/package-manifest.ts',
+);
+const { ownedBoundedContexts } = await tsImport(pathToFileURL(MANIFEST_MODULE).href, import.meta.url);
 const FRONTEND_APPS = 'src/app/domains/admin/apps/';
 
 /** Reads and validates every manifest of `cliter/packages/` (the set `requires` resolves against). */
 export async function loadManifests(directory) {
   const { loadPackageManifests } = await tsImport(pathToFileURL(LOADER).href, import.meta.url);
   return loadPackageManifests(directory);
-}
-
-/** Bounded contexts a package owns: the `<bc>` of its backend `@api/<bc>` and `@app/<bc>` paths. */
-export function ownedBoundedContexts(manifest) {
-  const owned = new Set();
-  for (const declared of manifest.backend.paths) {
-    const match = OWNED_BACKEND_SUBTREE.exec(declared);
-    if (match) owned.add(match[1]);
-  }
-  return [...owned].sort();
 }
 
 /** Bounded contexts declared (`@api/<bc>`, `@app/<bc>`) by more than one manifest of the set. */
@@ -60,7 +54,7 @@ export function findBoundedContextCollisions(manifests) {
  * `boundedContexts` is the list of directories of `backend/src/@app/`.
  */
 export function findForeignBoundedContextPaths({ boundedContexts, manifest }) {
-  const owned = new Set(ownedBoundedContexts(manifest));
+  const owned = ownedBoundedContexts(manifest);
   const known = new Set(boundedContexts);
   const foreign = [];
   for (const half of ['backend', 'frontend']) {
@@ -127,7 +121,7 @@ export async function publishPackage({
   }
 
   if (manifest.backend.paths.length > 0) {
-    for (const boundedContext of ownedBoundedContexts(manifest)) {
+    for (const boundedContext of [...ownedBoundedContexts(manifest)].sort()) {
       writeBusinessRulesSidecar({
         boundedContext,
         outRoot: `${templatesRoot}/backend/business-rules`,
