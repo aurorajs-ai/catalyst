@@ -102,6 +102,22 @@ export function decoratorArrayEntries(text: string, className: string, property:
   return array ? arrayElements(array) : [];
 }
 
+/** The elements of `const <name>[: Type] = [ ... ]`. */
+export function variableArrayEntries(text: string, name: string): string[] {
+  const array = variableInitializer(text, name)?.asKind(SyntaxKind.ArrayLiteralExpression);
+
+  return array ? arrayElements(array) : [];
+}
+
+/** The arguments of the first `UseGuards(...)` call: the guards an `@Auth` endpoint runs. */
+export function useGuardsEntries(text: string): string[] {
+  const call = parse(text)
+    .getDescendantsOfKind(SyntaxKind.CallExpression)
+    .find((candidate) => candidate.getExpression().getText() === 'UseGuards');
+
+  return call ? call.getArguments().map((argument) => normalise(argument)) : [];
+}
+
 /** The spreads and properties of `const <name> = { ... }`, with each property's value. */
 export function objectEntries(text: string, name: string): string[] {
   const object = variableInitializer(text, name)?.asKind(SyntaxKind.ObjectLiteralExpression);

@@ -16,10 +16,30 @@ import {
   objectEntries,
   portBindingEntries,
   routeEntries,
+  useGuardsEntries,
+  variableArrayEntries,
   widgetProviderEntries,
 } from './composition-extractors.js';
 
 describe('parity harness — entry extractors', () => {
+  it('variableArrayEntries lists the elements of a typed array constant', () => {
+    const text = `export const providers: Provider[] = [
+  A, // comment
+  { provide: T, useExisting: A },
+];`;
+
+    expect(variableArrayEntries(text, 'providers')).to.deep.equal(['A', '{provide: T,useExisting: A}']);
+    expect(variableArrayEntries(text, 'missing')).to.deep.equal([]);
+  });
+
+  it('useGuardsEntries lists the arguments of the UseGuards call, spreads included', () => {
+    const text = `export function Auth() {
+  return applyDecorators(Permissions(), UseGuards(...authenticationGuards));
+}`;
+
+    expect(useGuardsEntries(text)).to.deep.equal(['...authenticationGuards']);
+  });
+
   it('decoratorArrayEntries lists the elements of an @Module array, ignoring comments and layout', () => {
     const text = `@Module({
   imports: [

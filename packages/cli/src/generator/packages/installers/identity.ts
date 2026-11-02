@@ -1,11 +1,14 @@
+import * as fs from 'node:fs';
+import { join } from 'node:path';
+
 import type { PackageInstallerContext } from '../package-installer.js';
+
+import { authenticationComposition } from '../../domain/backend-composition.js';
 
 import {
   ensureBridgesProvidersExports,
   formatWorkspaceFiles,
-  removeLocalAuthenticationDefaults,
   renderBanner,
-  restoreAuthGuards,
   runGraphqlTypes,
   setEnvValue,
   wireBridgesModule,
@@ -22,10 +25,9 @@ import {
  * 1. Installing the union of runtime dependencies.
  * 2. Wiring `@bridges/bridges.module.ts` to the golden-reference shape.
  * 3. Extending the `@bridges/providers/index.ts` barrel with the seven identity bridges.
- * 4. Undoing the no-IAM defaults the application packager wrote: the disabled guards of
- *    `@aurora/decorators/auth.decorator.ts` and the local `ACCOUNT_LOADER` /
- *    `ACCESS_TOKEN_STATE_READER` bindings of `AuthenticationModule`. Any unexpected state fails
- *    naming the file (a silent skip would ship open endpoints).
+ * 4. Switching the authentication composition point (`@config/authentication`) to its identity
+ *    variant: the JWT and permissions guards, and no local `ACCOUNT_LOADER` /
+ *    `ACCESS_TOKEN_STATE_READER` defaults.
  * 5. Wiring `tools` through `wireToolsBackend`, the function the `tools` installer also runs
  *    (`o-auth` reads the `tools` key-value store at runtime).
  * 6. Registering `iam` and `o-auth` in both Drizzle aggregators and declaring their three cross-BC relations.
@@ -72,12 +74,17 @@ export default async function install(
     'o-auth-second-factor.bridge',
   ]);
 
-  // 4. Undo the no-IAM defaults the application packager wrote: the disabled guards of `@Auth`
-  //    and the local ACCOUNT_LOADER / ACCESS_TOKEN_STATE_READER bindings of AuthenticationModule.
-  restoreAuthGuards(ctx.sourceFile('@aurora', 'decorators', 'auth.decorator.ts'));
-  removeLocalAuthenticationDefaults(
-    ctx.sourceFile('@aurora', 'modules', 'authentication', 'authentication.module.ts'),
+  // 4. Switch the authentication composition point to its identity variant (D2: the file is
+  //    generated whole, so it is overwritten, not edited).
+  const authenticationFile = join(
+    ctx.cwd,
+    'src',
+    '@config',
+    'authentication',
+    'authentication.composition.ts',
   );
+  fs.mkdirSync(join(authenticationFile, '..'), { recursive: true });
+  fs.writeFileSync(authenticationFile, authenticationComposition(true));
 
   // 5. Tools wiring: bridges, tokens, barrel lines and Drizzle aggregators (idempotent).
   await wireToolsBackend(ctx);
@@ -93,8 +100,6 @@ export default async function install(
     'src/@bridges/providers/index.ts',
     'src/@config/drizzle/aurora-drizzle-schema.ts',
     'src/@config/drizzle/aurora-field-schemas.ts',
-    'src/@aurora/decorators/auth.decorator.ts',
-    'src/@aurora/modules/authentication/authentication.module.ts',
   ]);
 
   // 8. Set OAUTH_STRATEGY=local-provider in .env (idempotent line rewrite).

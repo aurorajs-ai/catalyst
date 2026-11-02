@@ -32,6 +32,7 @@ export const BACKEND_COMPOSITION_PATHS = [
   'src/@config/drizzle/aurora-drizzle-schema.ts',
   'src/@config/drizzle/aurora-field-schemas.ts',
   'src/@config/bullmq/index.ts',
+  'src/@config/authentication/authentication.composition.ts',
 ] as const;
 
 export type BackendCompositionPath = (typeof BACKEND_COMPOSITION_PATHS)[number];
@@ -448,11 +449,106 @@ ${registry}${INDENT}...projectFieldSchemas,
 `;
 }
 
+/** The package whose presence turns the authentication guards on and removes the local defaults. */
+const IDENTITY_PACKAGE = 'identity';
+
+const AUTHENTICATION_GUARDS_DOC = {
+  disabled: `/**
+ * Guards behind \`@Auth\`: \`identity\` is not installed, so both guards are the disabled ones and
+ * every endpoint is open. Read by \`@aurora/decorators/auth.decorator.ts\`.
+ */
+`,
+  identity: `/**
+ * Guards behind \`@Auth\`: \`identity\` is installed, so the JWT and permissions guards protect every
+ * endpoint. Read by \`@aurora/decorators/auth.decorator.ts\`.
+ */
+`,
+};
+
+const AUTHENTICATION_PROVIDERS_DOC = {
+  disabled: `/**
+ * Local defaults of \`AuthenticationModule\`: an anonymous account loader and a null access-token
+ * state reader that fails closed (the scaffold has no access-token table). Spread by
+ * \`authentication.module.ts\`, which stays a leaf (HR-MODGRAPH-001).
+ */
+`,
+  identity: `/**
+ * Local defaults of \`AuthenticationModule\`: none. \`identity\` binds the real \`ACCOUNT_LOADER\` and
+ * \`ACCESS_TOKEN_STATE_READER\` through \`BridgesModule\`, and a provider declared inside the module
+ * would shadow the global one. Spread by \`authentication.module.ts\`, which stays a leaf
+ * (HR-MODGRAPH-001).
+ */
+`,
+};
+
+/**
+ * The authentication composition point, selected by whether `identity` is installed. The imports go
+ * to the leaf files, never to the `authentication` barrel: that barrel re-exports
+ * `authentication.module.ts`, which spreads this file's providers at decoration time, so reaching
+ * it from here would close an import cycle.
+ */
+export function authenticationComposition(withIdentity: boolean): string {
+  const imports = new ImportBlock();
+  const variant = withIdentity ? 'identity' : 'disabled';
+
+  imports.add('@nestjs/common', 'Provider');
+
+  let guards: string;
+  let providers: string;
+
+  if (withIdentity) {
+    const guardsBarrel = '@aurora/modules/authentication/infrastructure/guards/index.js';
+
+    imports.add(guardsBarrel, 'AuthenticationJwtGuard');
+    imports.add(guardsBarrel, 'AuthorizationPermissionsGuard');
+    guards = 'export const authenticationGuards = [AuthenticationJwtGuard, AuthorizationPermissionsGuard];\n';
+    providers = 'export const authenticationLocalProviders: Provider[] = [];\n';
+  } else {
+    const authentication = '@aurora/modules/authentication';
+    const localProvider = `${authentication}/infrastructure/strategies/local-provider`;
+
+    imports.add(`${authentication}/domain/ports/index.js`, 'ACCESS_TOKEN_STATE_READER');
+    imports.add(`${authentication}/domain/ports/index.js`, 'ACCOUNT_LOADER');
+    imports.add(`${localProvider}/anonymous-account-loader.adapter.js`, 'AnonymousAccountLoaderAdapter');
+    imports.add(
+      `${localProvider}/null-access-token-state-reader.adapter.js`,
+      'NullAccessTokenStateReaderAdapter',
+    );
+    imports.add('@aurorajs.dev/core-back', 'AuthenticationDisabledAdapterGuard');
+    imports.add('@aurorajs.dev/core-back', 'AuthorizationDisabledAdapterGuard');
+    guards = `export const authenticationGuards = [
+${INDENT}AuthenticationDisabledAdapterGuard,
+${INDENT}AuthorizationDisabledAdapterGuard,
+];
+`;
+    providers = `export const authenticationLocalProviders: Provider[] = [
+${INDENT}AnonymousAccountLoaderAdapter,
+${INDENT}{ provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter },
+${INDENT}NullAccessTokenStateReaderAdapter,
+${INDENT}{ provide: ACCESS_TOKEN_STATE_READER, useExisting: NullAccessTokenStateReaderAdapter },
+];
+`;
+  }
+
+  return `${HEADER_BARREL}${imports.render()}
+${AUTHENTICATION_GUARDS_DOC[variant]}${guards}
+${AUTHENTICATION_PROVIDERS_DOC[variant]}${providers}`;
+}
+
+/** `@config/authentication/authentication.composition.ts`: guards and local defaults for the set. */
+export function generateAuthenticationComposition(manifests: PackageManifest[]): string {
+  return authenticationComposition(
+    manifests.some((manifest) => manifest.name === IDENTITY_PACKAGE),
+  );
+}
+
 /** Every backend composition file for the package set, keyed by its path relative to `backend/`. */
 export function generateBackendComposition(
   manifests: PackageManifest[],
 ): BackendCompositionFiles {
   return {
+    'src/@config/authentication/authentication.composition.ts':
+      generateAuthenticationComposition(manifests),
     'src/@bridges/bridges.module.ts': generateBridgesModule(manifests),
     'src/@bridges/providers/index.ts': generateBridgeProvidersBarrel(manifests),
     'src/@config/bullmq/index.ts': generateQueueBarrel(manifests),

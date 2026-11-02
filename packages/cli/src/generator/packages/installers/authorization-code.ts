@@ -1,6 +1,5 @@
 import type { PackageInstallerContext } from '../package-installer.js';
 
-import { CallExpressionDriver } from '../../engine/code-writer/drivers/call-expression.driver.js';
 import { ImportDriver } from '../../engine/code-writer/drivers/import.driver.js';
 import {
   addToSharedModule,
@@ -34,31 +33,6 @@ export default async function install(
   addToSharedModule(sharedModule, 'imports', 'HttpModule');
   addToSharedModule(sharedModule, 'exports', 'HttpModule');
   sharedModule.saveSync();
-
-  // Replace `UseGuards` arg in auth.decorator with the new guards.
-  const authDecorator = ctx.sourceFile(
-    '@aurora',
-    'decorators',
-    'auth.decorator.ts',
-  );
-
-  ImportDriver.createImportItems(
-    authDecorator,
-    '@app/authorization-code/index.js',
-    ['AuthenticationJwtGuard', 'AuthorizationPermissionsGuard'],
-  );
-
-  const callExpr = CallExpressionDriver.findCallExpression(
-    authDecorator,
-    'UseGuards',
-  );
-  if (callExpr) {
-    CallExpressionDriver.removeAllArguments(callExpr);
-    CallExpressionDriver.addArgument(callExpr, 'AuthenticationJwtGuard');
-    CallExpressionDriver.addArgument(callExpr, 'AuthorizationPermissionsGuard');
-  }
-
-  authDecorator.saveSync();
 
   await runGraphqlTypes(ctx);
 }
