@@ -6,6 +6,7 @@ import { SCAFFOLD_BRANCH } from '../domain/config.js';
 import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
 import { getBaseTemplatesDir } from '../engine/template-engine.js';
 import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
+import { writeOAuthKeyPair } from './oauth-key-pair.js';
 
 /**
  * Renders the scaffold (monorepo root, `backend/` and `frontend/` applications) into `dest`.
@@ -88,7 +89,11 @@ export async function newMonorepo(
     fs.copyFileSync(envSrc, join(appName, 'backend', '.env'));
   }
 
-  // 6. Generate GraphQL types
+  // 6. Generate the OAuth key pair like `catalyst keys`; `backend/.gitignore` ignores `.keys`, and
+  // the scaffold commit already exists, so the keys never enter it
+  writeOAuthKeyPair(join(appName, 'backend', '.keys'));
+
+  // 7. Generate GraphQL types
   execSync('pnpm --filter aurora-back graphql:types', {
     cwd: appName,
     env: cleanEnv,
