@@ -3,10 +3,10 @@ id: T-350
 title: >-
   Catálogo de procesos por bounded context (processes.yaml) mantenido en todas
   las vías
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-01T19:13:00Z'
-updated_date: '2026-11-01T22:55:00Z'
+updated_date: '2026-11-02T08:15:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -104,6 +104,14 @@ DoD: tests test:processes 27, test:manual 92, test:backlog 1565, test:packager 4
 
 <!-- COMMENTS:BEGIN -->
 created: 2026-11-01T20:25:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-02T08:15:00Z
 
 ---
 
