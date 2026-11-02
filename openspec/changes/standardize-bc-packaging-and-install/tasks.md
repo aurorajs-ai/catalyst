@@ -60,9 +60,9 @@
 
 ## 7. Documentation and skills
 
-- [ ] 7.1 Add `README.md` beside the manifest schema in `packages/cli/` (what belongs in a manifest, what does not, no hooks) and a packager `scripts/packager/README.md` pointing to it; verify both are linked from the `catalyst-cli` skill
-- [ ] 7.2 Update `packages/cli/CLAUDE.md` with the present state (manifest, lockfile, vendor-branch install, generated composition files vs the developer-owned `project.composition.ts`); verify no past-tense migration prose
-- [ ] 7.3 Update `.claude/skills/catalyst-cli/SKILL.md` and run the `catalyst-update-skill-registry` skill; verify `REGISTRY.md` regenerated
+- [x] 7.1 Add `README.md` beside the manifest schema in `packages/cli/` (what belongs in a manifest, what does not, no hooks) and a packager `scripts/packager/README.md` pointing to it; verify both are linked from the `catalyst-cli` skill
+- [x] 7.2 Update `packages/cli/CLAUDE.md` with the present state (manifest, lockfile, vendor-branch install, generated composition files vs the developer-owned `project.composition.ts`); verify no past-tense migration prose
+- [x] 7.3 Update `.claude/skills/catalyst-cli/SKILL.md` and run the `catalyst-update-skill-registry` skill; verify `REGISTRY.md` regenerated
 
 ## 8. Verification gates
 
