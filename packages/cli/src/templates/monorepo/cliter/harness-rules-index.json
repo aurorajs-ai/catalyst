@@ -1,9 +1,9 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 12,
-  "totalRules": 18,
+  "totalRules": 19,
   "activeRules": 12,
-  "derogatedRules": 6,
+  "derogatedRules": 7,
   "proposedRules": 0,
   "byId": {
     "HR-BARRELS-001": {
@@ -240,6 +240,7 @@
       "paths": [
         "backend/src/@bridges/**",
         "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/project.composition.ts",
         "backend/src/@app/**/domain/**/*.field-schema.ts",
         "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
       ],
@@ -254,11 +255,13 @@
         "dependency inversion entre BCs",
         "app no importa otro app",
         "crossBcRelations",
-        "aurora-drizzle-schema"
+        "aurora-drizzle-schema",
+        "projectCrossBcRelations",
+        "project.composition"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-27"
+      "last_updated": "2026-11-03"
     },
     "HR-BRIDGES-002": {
       "id": "HR-BRIDGES-002",
@@ -269,6 +272,7 @@
       "paths": [
         "backend/src/@bridges/**",
         "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/project.composition.ts",
         "backend/src/@app/**/domain/**/*.field-schema.ts",
         "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
       ],
@@ -283,11 +287,13 @@
         "dependency inversion entre BCs",
         "app no importa otro app",
         "crossBcRelations",
-        "aurora-drizzle-schema"
+        "aurora-drizzle-schema",
+        "projectCrossBcRelations",
+        "project.composition"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-27"
+      "last_updated": "2026-11-03"
     },
     "HR-BRIDGES-003": {
       "id": "HR-BRIDGES-003",
@@ -298,6 +304,7 @@
       "paths": [
         "backend/src/@bridges/**",
         "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/project.composition.ts",
         "backend/src/@app/**/domain/**/*.field-schema.ts",
         "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
       ],
@@ -312,11 +319,45 @@
         "dependency inversion entre BCs",
         "app no importa otro app",
         "crossBcRelations",
-        "aurora-drizzle-schema"
+        "aurora-drizzle-schema",
+        "projectCrossBcRelations",
+        "project.composition"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
+    "HR-BRIDGES-004": {
+      "id": "HR-BRIDGES-004",
+      "title": "Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas en dos puntos de ensamblado y adaptador del lado del paquete opcional",
+      "filePath": "cliter/harness-rules/bridges.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@bridges/**",
+        "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/project.composition.ts",
+        "backend/src/@app/**/domain/**/*.field-schema.ts",
+        "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
+      ],
+      "keywords": [
+        "cross-bc",
+        "cross-bounded-context",
+        "puente entre bounded contexts",
+        "port",
+        "adapter",
+        "adaptador",
+        "bridges",
+        "dependency inversion entre BCs",
+        "app no importa otro app",
+        "crossBcRelations",
+        "aurora-drizzle-schema",
+        "projectCrossBcRelations",
+        "project.composition"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-27"
+      "last_updated": "2026-11-03"
     },
     "HR-MODES-001": {
       "id": "HR-MODES-001",
@@ -769,60 +810,83 @@
     "cross-bc": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
-      "HR-BRIDGES-003"
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
     ],
     "cross-bounded-context": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
-      "HR-BRIDGES-003"
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
     ],
     "puente entre bounded contexts": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
-      "HR-BRIDGES-003"
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
     ],
     "port": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
       "HR-BRIDGES-003",
+      "HR-BRIDGES-004",
       "HR-PORTS-001"
     ],
     "adapter": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
       "HR-BRIDGES-003",
+      "HR-BRIDGES-004",
       "HR-PORTS-001"
     ],
     "adaptador": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
       "HR-BRIDGES-003",
+      "HR-BRIDGES-004",
       "HR-PORTS-001"
     ],
     "bridges": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
-      "HR-BRIDGES-003"
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
     ],
     "dependency inversion entre bcs": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
-      "HR-BRIDGES-003"
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
     ],
     "app no importa otro app": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
-      "HR-BRIDGES-003"
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
     ],
     "crossbcrelations": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
-      "HR-BRIDGES-003"
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
     ],
     "aurora-drizzle-schema": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
-      "HR-BRIDGES-003"
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "projectcrossbcrelations": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "project.composition": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
     ],
     "solution mode": [
       "HR-MODES-001"
@@ -1149,6 +1213,7 @@
         "HR-BRIDGES-001",
         "HR-BRIDGES-002",
         "HR-BRIDGES-003",
+        "HR-BRIDGES-004",
         "HR-ACL-001"
       ]
     },
@@ -1189,7 +1254,17 @@
       "ruleIds": [
         "HR-BRIDGES-001",
         "HR-BRIDGES-002",
-        "HR-BRIDGES-003"
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/project.composition.ts",
+      "ruleIds": [
+        "HR-BRIDGES-001",
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004"
       ]
     },
     {
@@ -1197,7 +1272,8 @@
       "ruleIds": [
         "HR-BRIDGES-001",
         "HR-BRIDGES-002",
-        "HR-BRIDGES-003"
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004"
       ]
     },
     {
@@ -1205,7 +1281,8 @@
       "ruleIds": [
         "HR-BRIDGES-001",
         "HR-BRIDGES-002",
-        "HR-BRIDGES-003"
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004"
       ]
     },
     {
