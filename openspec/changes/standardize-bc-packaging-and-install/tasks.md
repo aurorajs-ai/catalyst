@@ -55,8 +55,8 @@
 
 - [x] 6.1 Write the adoption guide in the CLI `README.md`: empty-lockfile path (`acme-business-partner-portal`) and the `-s ours` path, with the warning that the base must be rendered with the CLI version that installed the packages, and the check of an empty diff on package trees before the `-s ours` merge
 - [x] 6.2 Adopt `acme-business-partner-portal`: commit an empty `aurora.lock.yaml`, run `catalyst upgrade`, resolve conflicts; verify the backend and frontend build
-- [ ] 6.3 Adopt `globex-pp-aurora`: render base with CLI 2.1.0 + `identity`, `production-planning`, `reporting` on `aurora/scaffold`, `git merge -s ours`, commit the lockfile, run `catalyst upgrade`, move custom wiring into `project.composition.ts`; verify the backend boots and the frontend builds
-- [ ] 6.4 In `globex-pp-aurora`, move its custom-module registrations from the composition files to `project.composition.ts`; verify the backend boots and the frontend builds
+- [x] 6.3 Adopt `globex-pp-aurora`: render base with CLI 2.1.0 + `identity`, `production-planning`, `reporting` on `aurora/scaffold`, `git merge -s ours`, commit the lockfile, run `catalyst upgrade`, move custom wiring into `project.composition.ts`; verify the backend boots and the frontend builds
+- [x] 6.4 In `globex-pp-aurora`, move its custom-module registrations from the composition files to `project.composition.ts`; verify the backend boots and the frontend builds
 
 ## 7. Documentation and skills
 
