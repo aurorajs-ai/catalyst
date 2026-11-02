@@ -36,7 +36,7 @@ The "${SCAFFOLD_BRANCH}" branch is the merge base of "catalyst upgrade", which i
   public async run(): Promise<void> {
     const { args, flags } = await this.parse(New);
 
-    await newMonorepo(args.name, flags);
+    await newMonorepo(args.name, flags, this.config.version);
     this.log(`Project "${args.name}" created successfully.`);
     this.log(newNextSteps(args.name));
   }

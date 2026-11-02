@@ -31,8 +31,8 @@
 
 ## 4. Project lockfile
 
-- [ ] 4.1 Write failing tests for lockfile read/write (package names, CLI version, stable formatting) and for `catalyst new` committing an empty lockfile on `aurora/scaffold`; verify they fail
-- [ ] 4.2 Implement the lockfile module and add it to the scaffold render of `catalyst new` until 4.1 passes; verify `bootstrap-scaffold-repository.test.ts` and `render-scaffold.test.ts` stay green
+- [x] 4.1 Write failing tests for lockfile read/write (package names, CLI version, stable formatting) and for `catalyst new` committing an empty lockfile on `aurora/scaffold`; verify they fail
+- [x] 4.2 Implement the lockfile module and add it to the scaffold render of `catalyst new` until 4.1 passes; verify `bootstrap-scaffold-repository.test.ts` and `render-scaffold.test.ts` stay green
 
 ## 5. Switch: scaffold composition, authentication point and vendor-branch install
 

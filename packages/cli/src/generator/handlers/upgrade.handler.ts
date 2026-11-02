@@ -112,7 +112,7 @@ export function upgradeScaffold(
   const renderedDir = fs.mkdtempSync(join(tmpdir(), 'catalyst-scaffold-'));
 
   try {
-    renderScaffold(templatesDir, renderedDir);
+    renderScaffold(templatesDir, renderedDir, cliVersion);
 
     // The tip advances before the merge, so an equal rendering only means up to date once HEAD holds it
     if (

@@ -8,7 +8,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { bootstrapScaffoldRepository } from '../../../src/generator/handlers/monorepo.handler.js';
+import { bootstrapScaffoldRepository, renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
 import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
 
 describe('bootstrapScaffoldRepository', () => {
@@ -50,5 +50,36 @@ describe('bootstrapScaffoldRepository', () => {
       'frontend/src/main.ts',
       'package.json',
     ]);
+  });
+});
+
+describe('catalyst new lockfile', () => {
+  let tempDir: string;
+
+  beforeEach(() => {
+    tempDir = fs.mkdtempSync(join(tmpdir(), 'aurora-new-lockfile-'));
+    setGitIdentityEnv();
+  });
+
+  afterEach(() => {
+    clearGitIdentityEnv();
+    fs.rmSync(tempDir, { force: true, recursive: true });
+  });
+
+  it('commits an empty lockfile with the CLI version on aurora/scaffold', () => {
+    const templates = join(tempDir, 'templates');
+    writeTree(templates, {
+      'backend/application/src/main.ts': '// back',
+      'frontend/application/src/main.ts': '// front',
+      'monorepo/package.json': '{}',
+    });
+    const project = join(tempDir, 'app');
+
+    renderScaffold(templates, project, '2.1.0');
+    bootstrapScaffoldRepository(project);
+
+    expect(git(project, 'show', 'aurora/scaffold:aurora.lock.yaml')).to.equal(
+      'cliVersion: 2.1.0\npackages: []',
+    );
   });
 });

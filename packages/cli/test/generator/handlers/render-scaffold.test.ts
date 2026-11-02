@@ -37,7 +37,7 @@ describe('renderScaffold', () => {
     });
     const dest = join(tempDir, 'out');
 
-    renderScaffold(templates, dest);
+    renderScaffold(templates, dest, '2.1.0');
 
     expect(fs.readFileSync(join(dest, 'package.json'), 'utf8')).to.equal('{"name":"root"}');
     expect(fs.readFileSync(join(dest, '.gitignore'), 'utf8')).to.equal('node_modules\n');
@@ -49,11 +49,27 @@ describe('renderScaffold', () => {
     expect(fs.existsSync(join(dest, 'pnpm-lock.yaml'))).to.equal(false);
   });
 
+  it('writes the package lockfile with no package and the CLI version', () => {
+    const templates = join(tempDir, 'templates');
+    writeTree(templates, {
+      'backend/application/src/main.ts': '// back',
+      'frontend/application/src/main.ts': '// front',
+      'monorepo/package.json': '{}',
+    });
+    const dest = join(tempDir, 'out');
+
+    renderScaffold(templates, dest, '2.1.0');
+
+    expect(fs.readFileSync(join(dest, 'aurora.lock.yaml'), 'utf8')).to.equal(
+      'cliVersion: 2.1.0\npackages: []\n',
+    );
+  });
+
   it('fails naming the missing template tree', () => {
     const templates = join(tempDir, 'templates');
     writeTree(templates, { 'monorepo/package.json': '{}' });
 
-    expect(() => renderScaffold(templates, join(tempDir, 'out'))).to.throw(
+    expect(() => renderScaffold(templates, join(tempDir, 'out'), '2.1.0')).to.throw(
       /Backend application template not found/,
     );
   });
