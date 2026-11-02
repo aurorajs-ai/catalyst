@@ -57,6 +57,8 @@ documento.
 
 - Arreglos posteriores al merge, contados a posteriori: commits `fix` sobre los mismos ficheros en las
   4 semanas siguientes.
-- Rondas de judgment-day y hallazgos graves.
+- Rondas de judgment-day y hallazgos graves. Cada tarea del experimento anota en sus notas, por ronda,
+  cuántos hallazgos graves verificó el orquestador: el «Registro de ejecución» guarda las rondas, no
+  la gravedad.
 - Tiempo de ciclo.
 - Por tier y por vía: directa sin plan (histórico Medium), SDD (histórico Complex), vía nueva.
