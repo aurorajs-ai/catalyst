@@ -484,6 +484,11 @@ export const PACKAGES: PackageDefinition[] = [
   },
   {
     halves: ['back', 'front'],
+    name: 'Hub',
+    packageFolder: 'hub',
+  },
+  {
+    halves: ['back', 'front'],
     name: 'Identity (IAM + OAuth + Tools)',
     packageFolder: 'identity',
   },

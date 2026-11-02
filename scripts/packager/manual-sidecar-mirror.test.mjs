@@ -24,6 +24,7 @@ const PACKAGED_BOUNDED_CONTEXTS = [
   'business-partner-portal',
   'common',
   'fiscal',
+  'hub',
   'iam',
   'o-auth',
   'production-planning',

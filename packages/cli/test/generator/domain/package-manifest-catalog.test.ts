@@ -81,6 +81,19 @@ describe('cliter/packages manifests', () => {
     expect(identity?.backend.paths).to.not.include('src/@app/tools');
   });
 
+  it('make hub a package that requires identity and ships its own bounded context only', () => {
+    const hub = loadPackageManifests(MANIFESTS_DIRECTORY).find(
+      (manifest) => manifest.name === 'hub',
+    );
+
+    expect(hub?.requires).to.deep.equal(['identity']);
+    expect(hub?.backend.paths)
+      .to.include('src/@app/hub')
+      .and.to.include('src/@api/hub');
+    expect(hub?.backend.paths).to.not.include('src/@app/iam');
+    expect(hub?.frontend.paths).to.include('src/app/domains/admin/apps/hub');
+  });
+
   it('declare only npm dependencies the scaffold does not already ship', () => {
     const shipped = {
       backend: scaffoldDependencies('backend'),
