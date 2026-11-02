@@ -41,14 +41,39 @@ export function formatPostMergeBanner(input: PostMergeBannerInput): string {
   return lines.join('\n');
 }
 
-/** What a conflicted merge leaves undone, to run once the conflicts are resolved and committed. */
-export function formatSkippedPostMergeSteps(): string {
-  return [
-    'The post-merge steps did not run. After resolving the conflicts and committing, run:',
-    '  pnpm install',
-    '  pnpm back:graphql:types',
-    '  pnpm br:generate',
-    '  pnpm db:generate --name <package> for each package that changed',
-    'and set in backend/.env the keys the added packages require.',
-  ].join('\n');
+export interface PendingPostMergeInput {
+  /** Why the steps are pending: the first line of the output. */
+  leadIn: string;
+  /** Required (`null`) keys missing or empty in `backend/.env`. */
+  requiredEnvKeys: string[];
+  /** Commands still to run, in order. */
+  steps: string[];
+  /** Keys with a value that `backend/.env` lacks, to write as given. */
+  valuedEnvKeys: Record<string, string>;
+}
+
+/**
+ * What a conflicted merge or a failed post-merge step leaves undone: the commands still to run and
+ * the `.env` keys of the installed packages, so the developer can finish by hand.
+ */
+export function formatPendingPostMergeSteps(input: PendingPostMergeInput): string {
+  const { leadIn, requiredEnvKeys, steps, valuedEnvKeys } = input;
+  const lines = [leadIn];
+
+  for (const step of steps) lines.push(`  ${step}`);
+  lines.push('  pnpm db:generate --name <package> for each package that changed');
+
+  const valued = Object.entries(valuedEnvKeys);
+
+  if (valued.length > 0) {
+    lines.push('Add these keys to backend/.env:');
+    for (const [key, value] of valued) lines.push(`  ${key}=${value}`);
+  }
+
+  if (requiredEnvKeys.length > 0) {
+    lines.push('Set a value for these required keys in backend/.env:');
+    for (const key of requiredEnvKeys) lines.push(`  ${key}`);
+  }
+
+  return lines.join('\n');
 }

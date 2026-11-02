@@ -15,7 +15,7 @@ import {
   missingRequiredEnvKeys,
 } from '../domain/package-env.js';
 import { packagesWithChangedBackend } from '../domain/package-rendering-change.js';
-import { formatPostMergeBanner } from '../domain/post-merge-banner.js';
+import { formatPendingPostMergeSteps, formatPostMergeBanner } from '../domain/post-merge-banner.js';
 import { regenerateBusinessRulesIndex } from './handler-utils.js';
 
 /** The side-effecting steps, injectable so a test spawns no install. */
@@ -33,11 +33,11 @@ export interface MergeChanges {
 
 export interface PostMergeContext {
   changes: MergeChanges;
+  /** Names of the packages whose `.env` keys this run writes (`add`: the added; `upgrade`: every locked one). */
+  envPackages: string[];
   log?: (message: string) => void;
   /** The whole installed set after the merge. */
   manifests: PackageManifest[];
-  /** Names of the packages this run installed; only these may write `.env` keys. */
-  newlyInstalled: string[];
   projectDir: string;
   steps?: PostMergeSteps;
 }
@@ -84,44 +84,122 @@ export function readMergeChanges(projectDir: string, beforeHead: string): MergeC
   return { added: list('A'), changed: list() };
 }
 
-/** Appends the keys with a value that `backend/.env` lacks; an existing value is never touched. */
-function writeMissingEnvKeys(projectDir: string, manifests: PackageManifest[]): string {
+function readEnvContent(projectDir: string): string {
   const file = join(projectDir, 'backend', '.env');
-  const content = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+}
+
+/** Appends the keys with a value that `backend/.env` lacks; an existing value is never touched. */
+function writeMissingEnvKeys(projectDir: string, manifests: PackageManifest[]): void {
+  const content = readEnvContent(projectDir);
   const toWrite = Object.entries(envValuesToWrite(manifests, content));
 
-  if (toWrite.length === 0) return content;
+  if (toWrite.length === 0) return;
 
   const separator = content === '' || content.endsWith('\n') ? '' : '\n';
   const next = `${content}${separator}${toWrite.map(([key, value]) => `${key}=${value}\n`).join('')}`;
+  const file = join(projectDir, 'backend', '.env');
 
   fs.mkdirSync(dirname(file), { recursive: true });
   fs.writeFileSync(file, next);
-  return next;
+}
+
+/** The commands the post-merge steps stand for, in order; a conflicted merge leaves all of them. */
+const POST_MERGE_COMMANDS = ['pnpm install', 'pnpm back:graphql:types', 'pnpm br:generate'];
+
+/**
+ * Prints what is left to do by hand: `steps`, plus the `.env` keys of `envPackages` that
+ * `backend/.env` still lacks (valued ones with their value, required ones to set). Reads the file,
+ * writes nothing.
+ */
+export function logPendingPostMergeSteps(
+  context: Pick<PostMergeContext, 'envPackages' | 'log' | 'manifests' | 'projectDir'>,
+  leadIn: string,
+  steps: string[] = POST_MERGE_COMMANDS,
+): void {
+  const log = context.log ?? (() => {});
+  const envContent = readEnvContent(context.projectDir);
+  const withKeys = context.manifests.filter((manifest) => context.envPackages.includes(manifest.name));
+
+  log(
+    formatPendingPostMergeSteps({
+      leadIn,
+      requiredEnvKeys: missingRequiredEnvKeys(withKeys, envContent),
+      steps,
+      valuedEnvKeys: envValuesToWrite(withKeys, envContent),
+    }),
+  );
+}
+
+interface PostMergeStep {
+  /** The command the developer runs by hand; absent for the `.env` write, which the key list covers. */
+  command?: string;
+  name: string;
+  run: () => void;
 }
 
 /**
  * Runs the post-merge steps in order (install, `.env` keys, GraphQL types, rules index) and prints
- * the banner. Call it only after a merge without conflict.
+ * the banner. Call it only after a merge without conflict. A step that throws stops the run: the
+ * merge is already committed, so a rerun would be "up to date" and skip them; the failed and the
+ * remaining steps and the pending `.env` keys are printed, and the error names them.
  */
 export function runPostMergeSteps(context: PostMergeContext): void {
-  const { changes, manifests, newlyInstalled, projectDir } = context;
+  const { changes, envPackages, manifests, projectDir } = context;
   const log = context.log ?? (() => {});
   const steps = context.steps ?? DEFAULT_POST_MERGE_STEPS;
 
-  steps.installDependencies(projectDir);
+  const pipeline: PostMergeStep[] = [
+    {
+      command: 'pnpm install',
+      name: 'pnpm install',
+      run: () => steps.installDependencies(projectDir),
+    },
+    {
+      name: 'write the backend/.env keys',
+      run: () =>
+        writeMissingEnvKeys(
+          projectDir,
+          manifests.filter((manifest) => envPackages.includes(manifest.name)),
+        ),
+    },
+    {
+      command: 'pnpm back:graphql:types',
+      name: 'pnpm back:graphql:types',
+      run: () => steps.regenerateGraphqlTypes(projectDir),
+    },
+    {
+      command: 'pnpm br:generate',
+      name: 'pnpm br:generate',
+      run: () => steps.regenerateBusinessRulesIndex(projectDir),
+    },
+  ];
 
-  const envContent = writeMissingEnvKeys(
-    projectDir,
-    manifests.filter((manifest) => newlyInstalled.includes(manifest.name)),
-  );
+  for (const [index, step] of pipeline.entries()) {
+    try {
+      step.run();
+    } catch (error) {
+      const pending = pipeline.slice(index);
+      const reason = error instanceof Error ? error.message : String(error);
+      const remaining = pending.slice(1).map((next) => next.name);
 
-  steps.regenerateGraphqlTypes(projectDir);
-  steps.regenerateBusinessRulesIndex(projectDir);
+      logPendingPostMergeSteps(
+        context,
+        `Post-merge step "${step.name}" failed. Fix it, then run what is left:`,
+        pending.flatMap((next) => (next.command ? [next.command] : [])),
+      );
+
+      throw new Error(
+        `Post-merge step "${step.name}" failed: ${reason}.${remaining.length > 0 ? ` Not run: ${remaining.join(', ')}.` : ''}`,
+        { cause: error },
+      );
+    }
+  }
 
   const banner = formatPostMergeBanner({
     changedPackages: packagesWithChangedBackend(manifests, changes.changed),
-    missingEnvKeys: missingRequiredEnvKeys(manifests, envContent),
+    missingEnvKeys: missingRequiredEnvKeys(manifests, readEnvContent(projectDir)),
     scripts: addedToolsSqlScripts(manifests, changes.added),
   });
 
