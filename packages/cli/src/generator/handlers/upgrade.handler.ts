@@ -103,6 +103,27 @@ export function mergeScaffold(projectDir: string): string[] {
   return conflicts;
 }
 
+/**
+ * Commits the rendering in `renderedDir` on `aurora/scaffold` and merges it into the checked-out
+ * branch. The tip advances before the merge, so an equal rendering only means up to date once HEAD
+ * holds it; otherwise the merge runs again.
+ */
+export function commitAndMergeRendering(
+  projectDir: string,
+  renderedDir: string,
+  cliVersion: string,
+): UpgradeResult {
+  if (
+    commitScaffold(projectDir, renderedDir, cliVersion) === 'up-to-date' &&
+    scaffoldIsMerged(projectDir)
+  ) {
+    return { conflicts: [], status: 'up-to-date' };
+  }
+
+  const conflicts = mergeScaffold(projectDir);
+  return { conflicts, status: conflicts.length > 0 ? 'conflicts' : 'merged' };
+}
+
 /** Renders the scaffold of `templatesDir` into a temporary directory, commits it and merges it. */
 export function upgradeScaffold(
   projectDir: string,
@@ -114,17 +135,8 @@ export function upgradeScaffold(
   try {
     renderScaffold(templatesDir, renderedDir, cliVersion);
 
-    // The tip advances before the merge, so an equal rendering only means up to date once HEAD holds it
-    if (
-      commitScaffold(projectDir, renderedDir, cliVersion) === 'up-to-date' &&
-      scaffoldIsMerged(projectDir)
-    ) {
-      return { conflicts: [], status: 'up-to-date' };
-    }
+    return commitAndMergeRendering(projectDir, renderedDir, cliVersion);
   } finally {
     fs.rmSync(renderedDir, { force: true, recursive: true });
   }
-
-  const conflicts = mergeScaffold(projectDir);
-  return { conflicts, status: conflicts.length > 0 ? 'conflicts' : 'merged' };
 }
