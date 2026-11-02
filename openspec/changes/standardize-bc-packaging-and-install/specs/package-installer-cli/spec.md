@@ -64,15 +64,16 @@ too (owner rule). The catalog SHALL be:
 
 | Package | Halves | `requires` |
 | --- | --- | --- |
-| `authorization-code` | back | none declared today; measured from its imports when its manifest is written |
+| `authorization-code` | back | — |
 | `automation` | back, front | `identity` |
 | `business-partner-portal` | back, front | `identity`, `queue-manager`, `common`, `storage-account`, `automation`, `fiscal`, `sap-integration` |
 | `common` | back, front | `identity` |
 | `dashboard` | back, front | `identity` |
 | `fiscal` | back, front | `identity`, `common` |
+| `hub` | back, front | `identity` |
 | `identity` | back, front | `tools` |
 | `production-planning` | back, front | `identity` |
-| `queue-manager` | back, front | none declared today; measured from its imports when its manifest is written |
+| `queue-manager` | back, front | — |
 | `reporting` | back, front | `identity` |
 | `sap-integration` | back, front | `identity`, `queue-manager` |
 | `storage-account` | back | `identity` |
@@ -91,7 +92,7 @@ also installable on its own. No manifest declares members: grouping is expressed
 #### Scenario: One catalog with declared halves
 
 - **WHEN** the catalog is inspected
-- **THEN** it contains exactly the thirteen packages of the table, each declaring copy paths for at
+- **THEN** it contains exactly the fourteen packages of the table, each declaring copy paths for at
   least one half
 - **AND** it contains no package named `iam` or `o-auth`
 
