@@ -12,22 +12,6 @@ Stateless inspector over the BullMQ/Redis queues of the application, plus one pe
 | queue | Declared in YAML but never generated. The inspector reads the queue list from the registry that `queue-manager` builds at boot from the queues each bounded context declares, not from a table. |
 | job-registry | Declared in YAML but never generated. Job state is read live from Redis, never copied into a table. |
 
-## Key Business Rules
-
-- **Live reads**: everything except the load measurement reads Redis on demand; no job state is persisted.
-- **Registry**: the inspectable queues are the ones the bounded contexts declare with `QueueDeclarationModule.forFeature`, collected at boot; `queue-manager` keeps no list of its own and a duplicate queue name fails the boot. The sweep queue itself is not declared: it is the meter, not a measured workload.
-- **Concurrency**: each queue declares one `<QUEUE>_CONCURRENCY` constant, carried by its declaration, used by its `@Processor` and as the capacity denominator.
-- **Occupancy**: busy time divided by capacity (`slots x duration`) over the latest hour (12 rows).
-- **Load state**: `RELAXED` below 70 % occupancy; `BUSY` at or above it; `SATURATED` when also the pending backlog grows against one hour earlier; `NO_WORKERS` when no worker is connected.
-- **Global indicator**: the worst queue (highest occupancy, ties by larger backlog), never an average.
-
-## Main Flows
-
-1. **Sweep**: a scheduler enqueues a job every 5 minutes (cron aligned to :00, :05, ...). The worker measures each registered queue through the reader port (finished jobs of the bucket plus gauges) and inserts one `queue-load-snapshot` row per queue. After downtime the next sweep writes one row spanning the gap.
-2. **Current load**: the read model takes the latest rows per queue and computes occupancy, state, pending trend and time to drain.
-3. **History**: hourly occupancy points for 1 and 7 days, daily peaks for 15 and 30 days, rolled up in SQL.
-4. **Inspect and operate**: queue summaries, job lists, metrics and Redis stats read live; pause, resume, retry and remove through the operate permission.
-
 ## Dependencies
 
 - **Uses**: Redis through BullMQ, the queue declarations of the bounded contexts (`@aurora/modules/queue-declaration`).
@@ -40,3 +24,10 @@ Stateless inspector over the BullMQ/Redis queues of the application, plus one pe
 - **Retention ceiling**: a queue that finishes more jobs in 5 minutes than its retention count loses jobs before the sweep reads them; `hasPossibleRetentionLoss` flags the row.
 - **Retried attempts**: BullMQ overwrites `processedOn` per attempt, so the busy time of earlier attempts is not measured; `retryAttempts` shows how much is missing.
 - **No backfill**: history starts when the sweep first runs.
+- **Live reads**: everything except the load measurement reads Redis on demand; no job state is persisted.
+- **Registry**: the inspectable queues are the ones the bounded contexts declare with `QueueDeclarationModule.forFeature`, collected at boot (`queue-manager-collect-queue-declarations.function.ts`); `queue-manager` keeps no list of its own. The sweep queue itself is not declared: it is the meter, not a measured workload.
+- **Concurrency**: each queue declares one `<QUEUE>_CONCURRENCY` constant, carried by its declaration, used by its `@Processor` and as the capacity denominator.
+- **Sweep (orchestration)**: a scheduler enqueues a job every 5 minutes (cron `*/5 * * * *`, aligned to :00, :05, ...). The worker measures each registered queue through the reader port (finished jobs of the bucket plus gauges) and inserts one `queue-load-snapshot` row per queue. After downtime the next sweep writes one row spanning the gap (the cursor is the queue's last row).
+- **Current load (read model)**: takes the latest rows per queue and computes occupancy, state, pending trend and time to drain. Laws: BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001, BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002.
+- **History (read model)**: hourly occupancy points for 1 and 7 days, daily peaks for 15 and 30 days, rolled up in SQL (`queue-manager-get-queue-load-history.service.ts`).
+- **Inspect and operate**: queue summaries, job lists, metrics and Redis stats read live. The API is split into one resolver class per permission in `queue-manager.resolver.ts` (read, operate, author, destroy).
