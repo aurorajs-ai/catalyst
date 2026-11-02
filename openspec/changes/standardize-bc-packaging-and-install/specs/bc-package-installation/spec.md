@@ -67,7 +67,7 @@ An installed project SHALL keep one lockfile at its root, under version control,
 
 ### Requirement: Composition files SHALL be generated whole from the installed manifests
 
-Every rendering SHALL generate the project's composition files from the manifests of the resolved package set: backend module wiring, the Drizzle schema and field-schema aggregators, the cross-BC Drizzle relations, the bridges module and its providers barrel, the frontend routes, navigation and navigation icons, the widget providers, the port/adapter bindings, and the package-level npm dependencies of `backend/package.json` and `frontend/package.json`. Each generated composition file SHALL carry the `@aurora-catalyst-generated` header. A rendering with no package SHALL produce the scaffold's composition files. Cross-BC Drizzle relations SHALL stay in `backend/src/@config/drizzle/aurora-drizzle-schema.ts` (HR-BRIDGES-003, E2), and generated files SHALL import package modules through their barrels (HR-BARRELS-002).
+Every rendering SHALL generate the project's composition files from the manifests of the resolved package set: backend module wiring, the Drizzle schema and field-schema aggregators, the cross-BC Drizzle relations, the bridges module and its providers barrel, the frontend routes, navigation and navigation icons, the widget providers, the port/adapter bindings, and the package-level npm dependencies of `backend/package.json` and `frontend/package.json`. Each generated composition file SHALL carry the `@aurora-catalyst-generated` header. A rendering with no package SHALL produce the scaffold's composition files. The cross-BC Drizzle relations the manifests declare SHALL be generated in `backend/src/@config/drizzle/aurora-drizzle-schema.ts`, and generated files SHALL import package modules through their barrels (HR-BARRELS-002).
 
 The generated frontend set SHALL be `src/app/domains/admin/routes.ts`, `src/app/domains/admin/navigation-data.ts` (exporting `navigationData` and `navigationIcons`), `src/app/aurora-widget.providers.ts` and `src/app/aurora-port.providers.ts` (exporting `auroraPortProviders`). `nav-main.ts` SHALL read the icons from `navigationIcons`, and `aurora.provider.ts` SHALL spread `auroraPortProviders`; no rendering step edits either file. The generator SHALL hold the table of the scaffold's default adapters (`CurrentAccountService` → `AnonymousCurrentAccountAdapter`) and SHALL render exactly one provider per token: the manifest binding when one of the set declares it, the default otherwise. A port with no default and no binding (`CustomFieldCatalogService` without `tools`) SHALL get no provider. The rendering SHALL write `public/i18n/navigation/{lang}.json` as the scaffold dictionary plus the missing keys of each package's navigation-i18n fragment.
 
@@ -93,21 +93,58 @@ The generated frontend set SHALL be `src/app/domains/admin/routes.ts`, `src/app/
 
 ### Requirement: The developer SHALL register project wiring in one developer-owned composition file per stack
 
-The scaffold SHALL ship exactly one developer-owned composition file per stack. The backend file is `backend/src/project.composition.ts` and SHALL export `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas` and `projectBridges`. The frontend file is `frontend/src/app/project.composition.ts` and SHALL export `projectRoutes`, `projectNavigation` (`projects`, `navMain`, `navSecondary`, `packages`), `projectNavigationIcons`, `projectWidgetProviders` and `projectProviders`. Each generated composition file SHALL import from it only the exports it needs and include their entries after the packages' entries. The generated barrels `@bridges/providers/index.ts` and `@config/bullmq/index.ts` SHALL have no developer counterpart: the developer imports their own provider and queue files directly. The developer-owned file SHALL NOT carry the `@aurora-catalyst-generated` header and SHALL never be rewritten by a rendering after `catalyst new` creates it. Generated composition files stay editable (HR-CODEGEN-001): an edit survives the merge or surfaces as a conflict. Cross-BC Drizzle relations of developer modules stay in `aurora-drizzle-schema.ts` (HR-BRIDGES-003, E2).
+The scaffold SHALL ship exactly one developer-owned composition file per stack. The backend file is `backend/src/project.composition.ts` and SHALL export `projectModules`, `projectDrizzleSchema`, `projectDrizzleRelations`, `projectFieldSchemas` and `projectBridges`. The frontend file is `frontend/src/app/project.composition.ts` and SHALL export `projectRoutes`, `projectNavigation` (`projects`, `navMain`, `navSecondary`, `packages`), `projectNavigationIcons`, `projectWidgetProviders` and `projectProviders`. Each generated composition file SHALL import from it only the exports it needs and include their entries after the packages' entries, except `routes.ts`, which SHALL include `projectRoutes` first among the layout's children, before the scaffold's placeholder home route and the package routes, so a project route can claim `/`. `catalyst new` SHALL write each file empty: the scaffold SHALL NOT carry the monorepo's own registrations. The generated barrels `@bridges/providers/index.ts` and `@config/bullmq/index.ts` SHALL have no developer counterpart: the developer imports their own provider and queue files directly. The developer-owned file SHALL NOT carry the `@aurora-catalyst-generated` header and SHALL never be rewritten by a rendering after `catalyst new` creates it. Generated composition files stay editable (HR-CODEGEN-001): an edit survives the merge or surfaces as a conflict. Cross-BC Drizzle relations of project modules SHALL live in `backend/src/project.composition.ts`.
 
 #### Scenario: A custom module survives a package install
 
 - **WHEN** the developer registered a custom module in `backend/src/project.composition.ts` and then runs `catalyst add reporting`
 - **THEN** the merge completes without conflict and the custom module is still registered
 
-### Requirement: `catalyst generate` SHALL register project modules in the developer-owned composition file
+### Requirement: `catalyst generate` SHALL register a bounded context by its owner
 
-When `catalyst generate` creates or regenerates a module of the project, it SHALL register the module, the aggregate field schemas and the Drizzle schema and relations spreads in `backend/src/project.composition.ts`. It SHALL register the bounded context's route in `projectRoutes`, its navigation in `projectNavigation.navMain` and its icons in `projectNavigationIcons` of `frontend/src/app/project.composition.ts`, each once per bounded context. It SHALL NOT edit `app.module.ts`, `aurora-drizzle-schema.ts` (except its cross-BC relations, E2), `aurora-field-schemas.ts` or the generated frontend composition files.
+`catalyst generate` SHALL read the owner of each bounded context from `aurora.lock.yaml` and the manifests the CLI ships, never from the project's folders. A bounded context that a locked package ships (its backend `@api/<bc>` or `@app/<bc>` paths, or its frontend `apps/<bc>` paths) is package-owned; any other is project-owned. Without `aurora.lock.yaml`, `catalyst generate` SHALL refuse with the message that names `catalyst add` and `catalyst upgrade`, and write nothing. A lockfile that locks a package the CLI does not ship SHALL make `catalyst generate` refuse, naming the package.
+
+For a project-owned bounded context, `catalyst generate` SHALL register the module, the aggregate field schemas and the Drizzle schema and relations spreads in `backend/src/project.composition.ts`, and the route in `projectRoutes`, the navigation in `projectNavigation.navMain` and the icons in `projectNavigationIcons` of `frontend/src/app/project.composition.ts`, each once per bounded context. A cross-BC relation of a project-owned module SHALL be written in `backend/src/project.composition.ts`: an entry in `projectCrossBcRelations`, a `defineRelationsPart` over `projectDrizzleSchema` plus the target bounded context's schema, and an override of the owner in `projectDrizzleRelations` that merges its own relations with `projectCrossBcRelations.<owner>.relations`.
+
+For a package-owned bounded context, `catalyst generate` SHALL register nothing in any composition file, except the field schema of an aggregate the owner's manifest does not declare, which it SHALL register in `projectFieldSchemas`. A cross-BC relation whose owner is package-owned SHALL be skipped with a log line that names the package.
+
+`catalyst generate` SHALL NOT edit a generated composition file (`@aurora-catalyst-generated` header).
 
 #### Scenario: Generating a module leaves generated composition files unchanged
 
 - **WHEN** `catalyst generate` creates a module with no cross-BC relation on a fresh scaffold
 - **THEN** every composition file with the `@aurora-catalyst-generated` header is byte-identical to before, and `project.composition.ts` registers the module
+
+#### Scenario: A project module's cross-BC relation lands in project.composition.ts
+
+- **WHEN** `identity` is installed and `catalyst generate` creates `sales/order` with a many-to-one relation to `iam/account`
+- **THEN** `backend/src/project.composition.ts` holds `projectCrossBcRelations` over `projectDrizzleSchema` and `iamSchema` with the `account` relation of `salesOrder`, and a `salesOrder` override in `projectDrizzleRelations`
+- **AND** every generated composition file is byte-identical to before, and a second run changes nothing
+
+#### Scenario: An undeclared aggregate of a package-owned bounded context registers only its field schema
+
+- **WHEN** `identity` is installed and `catalyst generate` creates `iam/badge`, an aggregate the `identity` manifest does not declare
+- **THEN** `projectFieldSchemas` registers `IamBadge`, no module, schema, relation, route, navigation or icon of `iam` is registered, and every generated composition file is byte-identical to before
+
+#### Scenario: A declared aggregate of a package-owned bounded context changes no composition file
+
+- **WHEN** `identity` is installed and `catalyst generate` regenerates `iam/tag`, an aggregate the `identity` manifest declares
+- **THEN** no composition file changes
+
+#### Scenario: A cross-BC relation owned by a package-owned bounded context is skipped
+
+- **WHEN** `catalyst generate` creates `iam/badge` with a many-to-one relation to `tools/key-value`
+- **THEN** no cross-BC relation is written and the log names the package `identity`
+
+#### Scenario: No lockfile
+
+- **WHEN** `catalyst generate` runs in a project without `aurora.lock.yaml`
+- **THEN** it refuses with the message that names `catalyst add` and `catalyst upgrade`, and writes nothing
+
+#### Scenario: A project route claims the landing path
+
+- **WHEN** `projectRoutes` declares `{ path: '', redirectTo: 'hub/launchpad', pathMatch: 'full' }`
+- **THEN** the generated `routes.ts` includes `projectRoutes` before the placeholder home route, so `/` redirects to `hub/launchpad`
 
 ### Requirement: Package-specific composition SHALL be declared, never scripted
 

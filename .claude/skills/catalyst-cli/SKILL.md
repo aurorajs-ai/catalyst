@@ -400,6 +400,7 @@ A package is declared by one manifest, `cliter/packages/<package>.yaml`. What it
 | Both commands render the scaffold plus the whole package set and merge it | Developer edits survive the three-way merge; overlapping lines are a conflict to resolve, then `git add` and `git commit` |
 | `catalyst add` has no `--force` | Restore a pristine file with `git checkout aurora/scaffold -- <path>`; undo with `git merge --abort` (conflict) or `git reset --hard ORIG_HEAD` (completed merge) |
 | Composition files (`app.module.ts`, bridges, Drizzle aggregators, routes, navigation, widget and port providers) are generated whole and carry `@aurora-catalyst-generated` | Never register your own wiring in them. `catalyst generate` and the developer use `backend/src/project.composition.ts` and `frontend/src/app/project.composition.ts`, which no render rewrites |
+| `catalyst generate` reads the owner of each bounded context from `aurora.lock.yaml` and the shipped manifests, and refuses without the lockfile | A project-owned bounded context, its cross-BC relations included, registers in `project.composition.ts`. A package-owned one registers nowhere, except the field schema of an aggregate its manifest does not declare; a cross-BC relation it owns is skipped with a log line naming the package |
 | Schema migrations are never generated or run by the commands | After a merge, run the `pnpm db:generate --name <package>` the banner names, and set the required `.env` keys it lists |
 
 ## Anti-patterns to call out
