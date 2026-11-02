@@ -125,4 +125,4 @@ A queue with no data yet (for example, a new one) is shown with "—".
 
 **Occupancy per hour** plots the occupancy of every queue over time, with the 70 % threshold line. Choose the period with the **1 d**, **7 d**, **15 d** or **30 d** buttons: the first two show one point per hour; the other two show the peak of each day. The history starts when the measurement was switched on, so there is no earlier data.
 
-To add, move or remove widgets, see the dashboard manual.
+To add, move or remove widgets, see the [dashboard manual](/manual/dashboard.layout).

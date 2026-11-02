@@ -125,4 +125,4 @@ Una cola sin datos todavía (por ejemplo, recién creada) se muestra con «—»
 
 **Ocupación por hora** dibuja la evolución de la ocupación de cada cola, con la línea del umbral del 70 %. Elige el periodo con los botones **1 d**, **7 d**, **15 d** o **30 d**: los dos primeros muestran un punto por hora; los otros dos, el pico de cada día. El historial empieza cuando se activó la medición, así que no hay datos anteriores.
 
-Para añadir, mover o quitar widgets, consulta el manual del dashboard.
+Para añadir, mover o quitar widgets, consulta el [manual del dashboard](/manual/dashboard.layout).
