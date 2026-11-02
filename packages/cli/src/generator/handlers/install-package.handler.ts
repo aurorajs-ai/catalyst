@@ -1,21 +1,10 @@
-import * as fs from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import type { PostMergeContext, PostMergeSteps } from './post-merge.handler.js';
 
 import { assertKnownPackage, formatInstallPlan, type PackageInstallPlan, resolveInstallPlan } from '../domain/package-install-plan.js';
 import { loadTemplatePackageManifests } from '../domain/package-manifest-loader.js';
-import { formatSkippedPostMergeSteps } from '../domain/post-merge-banner.js';
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
 import { PROJECT_LOCKFILE_FILE, PROJECT_LOCKFILE_NOT_FOUND } from '../domain/project-lockfile.js';
-import {
-  currentHead,
-  type PostMergeContext,
-  type PostMergeSteps,
-  readMergeChanges,
-  runPostMergeSteps,
-} from './post-merge.handler.js';
-import { renderProject } from './render-project.js';
-import { commitAndMergeRendering, type UpgradeResult } from './upgrade.handler.js';
+import { renderAndMergeProject, type UpgradeResult } from './upgrade.handler.js';
 
 export interface InstallPackageOptions {
   /** Runs once after a merge that completed without conflict; never after a conflicted one. */
@@ -64,30 +53,17 @@ export function installPackage(options: InstallPackageOptions): InstallPackageRe
 
   const manifests = catalog.filter((manifest) => plan.packages.includes(manifest.name));
 
-  const renderedDir = fs.mkdtempSync(join(tmpdir(), 'catalyst-add-'));
+  const result = renderAndMergeProject({
+    afterMerge: options.afterMerge,
+    cliVersion,
+    envPackages: plan.added,
+    log,
+    manifests,
+    postMergeSteps: options.postMergeSteps,
+    projectDir,
+    templatesDir,
+    tempPrefix: 'catalyst-add-',
+  });
 
-  try {
-    renderProject(templatesDir, renderedDir, cliVersion, manifests);
-
-    const beforeHead = currentHead(projectDir);
-
-    const result = commitAndMergeRendering(projectDir, renderedDir, cliVersion);
-
-    if (result.status === 'conflicts') log(formatSkippedPostMergeSteps());
-
-    if (result.status === 'merged') {
-      (options.afterMerge ?? runPostMergeSteps)({
-        changes: readMergeChanges(projectDir, beforeHead),
-        log,
-        manifests,
-        newlyInstalled: plan.added,
-        projectDir,
-        steps: options.postMergeSteps,
-      });
-    }
-
-    return { ...result, plan };
-  } finally {
-    fs.rmSync(renderedDir, { force: true, recursive: true });
-  }
+  return { ...result, plan };
 }

@@ -35,14 +35,14 @@ describe('runPostMergeSteps', () => {
   function run(options: {
     added?: string[];
     changed?: string[];
+    envPackages: string[];
     manifests: PackageManifest[];
-    newlyInstalled: string[];
   }): void {
     runPostMergeSteps({
       changes: { added: options.added ?? [], changed: options.changed ?? [] },
+      envPackages: options.envPackages,
       log: (message) => lines.push(message),
       manifests: options.manifests,
-      newlyInstalled: options.newlyInstalled,
       projectDir,
       steps,
     });
@@ -64,7 +64,7 @@ describe('runPostMergeSteps', () => {
   });
 
   it('installs the dependencies, regenerates the GraphQL types and the rules index, in that order', () => {
-    run({ manifests: [manifest('alpha', {})], newlyInstalled: ['alpha'] });
+    run({ envPackages: ['alpha'], manifests: [manifest('alpha', {})] });
 
     expect(calls).to.deep.equal(['install', 'graphql', 'business-rules']);
   });
@@ -73,8 +73,8 @@ describe('runPostMergeSteps', () => {
     writeEnv('OAUTH_STRATEGY=custom\n');
 
     run({
+      envPackages: ['identity'],
       manifests: [manifest('identity', { MAILER_HOST: null, OAUTH_STRATEGY: 'local-provider', PORT: '9080' })],
-      newlyInstalled: ['identity'],
     });
 
     const env = readEnv();
@@ -84,7 +84,7 @@ describe('runPostMergeSteps', () => {
   });
 
   it('creates backend/.env when it does not exist', () => {
-    run({ manifests: [manifest('a', { PORT: '9080' })], newlyInstalled: ['a'] });
+    run({ envPackages: ['a'], manifests: [manifest('a', { PORT: '9080' })] });
 
     expect(readEnv()).to.equal('PORT=9080\n');
   });
@@ -92,7 +92,7 @@ describe('runPostMergeSteps', () => {
   it('writes no key of a package that was already installed', () => {
     writeEnv('A=1\n');
 
-    run({ manifests: [manifest('old', { NEW_KEY: 'x' })], newlyInstalled: [] });
+    run({ envPackages: [], manifests: [manifest('old', { NEW_KEY: 'x' })] });
 
     expect(readEnv()).to.equal('A=1\n');
   });
@@ -100,11 +100,11 @@ describe('runPostMergeSteps', () => {
   it('names db:generate for each package whose backend rendering changed, and no other', () => {
     run({
       changed: ['backend/src/@app/alpha/alpha.ts', 'frontend/src/app/beta/b.ts'],
+      envPackages: [],
       manifests: [
         manifest('alpha', {}, ['src/@app/alpha']),
         manifest('beta', {}, ['src/@app/beta']),
       ],
-      newlyInstalled: [],
     });
 
     const banner = lines.join('\n');
@@ -116,8 +116,8 @@ describe('runPostMergeSteps', () => {
     writeEnv('REPORTS_DATABASE_USER=\nREPORTS_DATABASE_PASSWORD=secret\n');
 
     run({
+      envPackages: ['reporting'],
       manifests: [manifest('reporting', { REPORTS_DATABASE_PASSWORD: null, REPORTS_DATABASE_USER: null })],
-      newlyInstalled: ['reporting'],
     });
 
     const banner = lines.join('\n');
@@ -131,13 +131,13 @@ describe('runPostMergeSteps', () => {
         'backend/src/database/migrations/0003_seq.sql',
         'backend/src/database/procedures/pp_set_code/definition.sql',
       ],
+      envPackages: ['pp'],
       manifests: [
         manifest('pp', {}, [
           'src/database/migrations/0003_seq.sql',
           'src/database/procedures/pp_set_code',
         ]),
       ],
-      newlyInstalled: ['pp'],
     });
 
     const banner = lines.join('\n');
@@ -147,8 +147,45 @@ describe('runPostMergeSteps', () => {
   });
 
   it('prints nothing when the banner has nothing to name', () => {
-    run({ manifests: [manifest('alpha', {}, ['src/@app/alpha'])], newlyInstalled: ['alpha'] });
+    run({ envPackages: ['alpha'], manifests: [manifest('alpha', {}, ['src/@app/alpha'])] });
 
     expect(lines).to.deep.equal([]);
+  });
+
+  describe('a step that fails', () => {
+    const IDENTITY = manifest('identity', { MAILER_HOST: null, OAUTH_STRATEGY: 'local-provider' });
+
+    it('stops, names the failed and the remaining steps, prints the pending keys and throws', () => {
+      steps.installDependencies = () => {
+        throw new Error('ENOTFOUND registry');
+      };
+
+      expect(() => run({ envPackages: ['identity'], manifests: [IDENTITY] })).to.throw(
+        /"pnpm install" failed: ENOTFOUND registry.*pnpm back:graphql:types.*pnpm br:generate/s,
+      );
+
+      expect(calls).to.deep.equal([]);
+      const output = lines.join('\n');
+      expect(output).to.contain('pnpm back:graphql:types').and.to.contain('pnpm br:generate');
+      expect(output).to.contain('OAUTH_STRATEGY=local-provider');
+      expect(output).to.match(/required keys[^\n]*\n {2}MAILER_HOST/);
+      expect(fs.existsSync(envFile())).to.equal(false);
+    });
+
+    it('lists only what is still pending once the .env keys are written', () => {
+      steps.regenerateGraphqlTypes = () => {
+        throw new Error('codegen down');
+      };
+
+      expect(() => run({ envPackages: ['identity'], manifests: [IDENTITY] })).to.throw(
+        /"pnpm back:graphql:types" failed: codegen down.*pnpm br:generate/s,
+      );
+
+      expect(readEnv()).to.contain('OAUTH_STRATEGY=local-provider');
+      const output = lines.join('\n');
+      expect(output).to.not.contain('Add these keys');
+      expect(output).to.contain('MAILER_HOST');
+      expect(calls).to.deep.equal(['install']);
+    });
   });
 });

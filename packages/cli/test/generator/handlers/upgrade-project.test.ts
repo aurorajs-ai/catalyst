@@ -198,4 +198,66 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
     expect(calls).to.deep.equal([]);
     expect(lines.join('\n')).to.contain('pnpm install').and.to.contain('pnpm back:graphql:types');
   });
+
+  describe('.env keys of the locked packages', () => {
+    const ALPHA_WITH_ENV = [
+      'name: alpha',
+      'label: Alpha',
+      'env:',
+      '  ALPHA_EXISTING: theirs',
+      '  ALPHA_NEW: fresh',
+      '  ALPHA_REQUIRED: null',
+      'backend:',
+      '  paths: [src/@app/alpha]',
+      '',
+    ].join('\n');
+
+    it('writes the valued keys a locked package lacks, keeps an existing value and writes no required key', () => {
+      createInstalledProject();
+      writeTree(templates, { 'backend/packages/alpha/package.yaml': ALPHA_WITH_ENV });
+      fs.mkdirSync(join(project, 'backend'), { recursive: true });
+      fs.writeFileSync(join(project, 'backend', '.env'), 'ALPHA_EXISTING=mine\n');
+      const lines: string[] = [];
+
+      upgrade({ log: (message) => lines.push(message) });
+
+      const env = fs.readFileSync(join(project, 'backend', '.env'), 'utf8');
+      expect(env).to.contain('ALPHA_EXISTING=mine').and.to.contain('ALPHA_NEW=fresh');
+      expect(env).to.not.contain('theirs').and.to.not.contain('ALPHA_REQUIRED');
+      expect(lines.join('\n')).to.match(/required keys[^\n]*\n {2}ALPHA_REQUIRED/);
+    });
+
+    it('names the keys to write and to set after a conflicted merge, writing none', () => {
+      createInstalledProject();
+      writeTree(templates, {
+        'backend/packages/alpha/package.yaml': ALPHA_WITH_ENV,
+        'backend/packages/alpha/src/@app/alpha/alpha.ts': '// alpha v2',
+      });
+      fs.writeFileSync(join(project, ALPHA_FILE), '// developer alpha');
+      git(project, 'commit', '-am', 'feat: developer edit');
+      const lines: string[] = [];
+
+      const result = upgrade({ log: (message) => lines.push(message) });
+
+      expect(result.status).to.equal('conflicts');
+      const output = lines.join('\n');
+      expect(output).to.contain('  ALPHA_NEW=fresh').and.to.contain('  ALPHA_EXISTING=theirs');
+      expect(output).to.match(/required keys[^\n]*\n {2}ALPHA_REQUIRED/);
+      expect(fs.existsSync(join(project, 'backend', '.env'))).to.equal(false);
+    });
+  });
+
+  it('reports the conflicted paths, and merges again after an abort without a second scaffold commit', () => {
+    createInstalledProject();
+    fs.writeFileSync(join(project, ALPHA_FILE), '// developer alpha');
+    git(project, 'commit', '-am', 'feat: developer edit');
+    writeTree(templates, { 'backend/packages/alpha/src/@app/alpha/alpha.ts': '// alpha v2' });
+
+    expect(upgrade()).to.deep.equal({ conflicts: [ALPHA_FILE], status: 'conflicts' });
+    git(project, 'merge', '--abort');
+    const scaffoldCommits = git(project, 'rev-list', '--count', 'aurora/scaffold');
+
+    expect(upgrade()).to.deep.equal({ conflicts: [ALPHA_FILE], status: 'conflicts' });
+    expect(git(project, 'rev-list', '--count', 'aurora/scaffold')).to.equal(scaffoldCommits);
+  });
 });

@@ -28,7 +28,9 @@ export default class Add extends Command {
 
 A package already installed is not rendered again: adding it is a no-op. It refuses to run when the CLI version differs from the one recorded in the lockfile: run "catalyst upgrade" first.
 
-Installed files are never overwritten: git's three-way merge keeps your changes and adds the package's own delta. When you and a rendering change the same lines, the command exits non-zero, lists the conflicted files, names the post-merge steps without running them and leaves the merge in progress. Resolve the markers, then "git add" and "git commit" and run those steps, or discard the add with "git merge --abort".
+Installed files are never overwritten: git's three-way merge keeps your changes and adds the package's own delta. When you and a rendering change the same lines, the command exits non-zero, lists the conflicted files, names the post-merge steps without running them, with the backend/.env keys of the added packages (valued keys with their value, required keys to set), and leaves the merge in progress. Resolve the markers, then "git add" and "git commit" and run those steps, or discard the add with "git merge --abort".
+
+A post-merge step that fails (for example the install without network) stops the command with a non-zero exit after the merge commit: it names the failed step and the ones not run, and prints the pending backend/.env keys, because a rerun finds the package already installed.
 
 To restore a package file to its pristine rendering: git checkout ${SCAFFOLD_BRANCH} -- <path>
 To undo a conflicted add: git merge --abort

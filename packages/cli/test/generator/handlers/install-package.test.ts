@@ -224,6 +224,45 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
       expect(banner).to.contain('POST /tools/migration/run-scripts');
     });
 
+    it('names the .env keys of the added package after a conflicted merge: valued with their value, required to set', () => {
+      createProject();
+      writeTree(templates, GAMMA);
+      writeTree(project, { 'backend/src/@app/gamma/gamma.ts': '// developer gamma' });
+      git(project, 'add', '-A');
+      git(project, 'commit', '-qm', 'feat: developer gamma');
+      const lines: string[] = [];
+
+      const result = add('gamma', { log: (message) => lines.push(message) });
+
+      expect(result.status).to.equal('conflicts');
+      const output = lines.join('\n');
+      expect(output).to.contain('  GAMMA_DEFAULT=dev');
+      expect(output).to.match(/required keys[^\n]*\n {2}GAMMA_REQUIRED/);
+      expect(fs.existsSync(join(project, 'backend', '.env'))).to.equal(false);
+    });
+
+    it('names the failed and the remaining steps and the pending keys when a step throws, then throws', () => {
+      createProject();
+      writeTree(templates, GAMMA);
+      const lines: string[] = [];
+
+      expect(() =>
+        add('gamma', {
+          log: (message) => lines.push(message),
+          steps: {
+            ...NO_STEPS,
+            installDependencies() {
+              throw new Error('ENOTFOUND registry');
+            },
+          },
+        }),
+      ).to.throw(/"pnpm install" failed: ENOTFOUND registry.*Not run: .*pnpm back:graphql:types/s);
+
+      const output = lines.join('\n');
+      expect(output).to.contain('  GAMMA_DEFAULT=dev').and.to.contain('GAMMA_REQUIRED');
+      expect(output).to.contain('pnpm br:generate');
+    });
+
     it('runs none of them after a conflicted merge and names them in the output', () => {
       createProject();
       add('alpha');

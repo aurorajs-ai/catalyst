@@ -3,14 +3,15 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { PackageManifest } from '../domain/package-manifest.js';
+
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
 import { loadTemplatePackageManifests } from '../domain/package-manifest-loader.js';
-import { formatSkippedPostMergeSteps } from '../domain/post-merge-banner.js';
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
 import { PROJECT_LOCKFILE_FILE, PROJECT_LOCKFILE_NOT_FOUND } from '../domain/project-lockfile.js';
-import { renderScaffold } from './monorepo.handler.js';
 import {
   currentHead,
+  logPendingPostMergeSteps,
   type PostMergeContext,
   type PostMergeSteps,
   readMergeChanges,
@@ -136,18 +137,59 @@ export function commitAndMergeRendering(
   return { conflicts, status: conflicts.length > 0 ? 'conflicts' : 'merged' };
 }
 
-/** Renders the scaffold of `templatesDir` into a temporary directory, commits it and merges it. */
-export function upgradeScaffold(
-  projectDir: string,
-  templatesDir: string,
-  cliVersion: string,
-): UpgradeResult {
-  const renderedDir = fs.mkdtempSync(join(tmpdir(), 'catalyst-scaffold-'));
+export interface RenderAndMergeOptions {
+  /** Runs once after a merge that completed without conflict; never after a conflicted one. */
+  afterMerge?: (context: PostMergeContext) => void;
+  cliVersion: string;
+  /** Names of the packages whose valued `.env` keys the post-merge steps write. */
+  envPackages: string[];
+  log?: (message: string) => void;
+  /** The whole package set the rendering holds. */
+  manifests: PackageManifest[];
+  /** Replaces the real install and codegen steps of the default post-merge flow (tests). */
+  postMergeSteps?: PostMergeSteps;
+  projectDir: string;
+  templatesDir: string;
+  /** Prefix of the temporary directory the rendering goes through. */
+  tempPrefix: string;
+}
+
+/**
+ * The tail `catalyst add` and `catalyst upgrade` share: renders the scaffold plus `manifests` into a
+ * temporary directory, commits and merges it, then either runs the post-merge steps (clean merge) or
+ * prints what is left to do by hand, `.env` keys included (conflicted merge: the steps and the keys
+ * wait for the developer, because a rerun after the resolution is "up to date").
+ */
+export function renderAndMergeProject(options: RenderAndMergeOptions): UpgradeResult {
+  const { cliVersion, envPackages, manifests, projectDir, templatesDir } = options;
+  const log = options.log ?? (() => {});
+  const renderedDir = fs.mkdtempSync(join(tmpdir(), options.tempPrefix));
 
   try {
-    renderScaffold(templatesDir, renderedDir, cliVersion);
+    renderProject(templatesDir, renderedDir, cliVersion, manifests);
 
-    return commitAndMergeRendering(projectDir, renderedDir, cliVersion);
+    const beforeHead = currentHead(projectDir);
+    const result = commitAndMergeRendering(projectDir, renderedDir, cliVersion);
+
+    if (result.status === 'conflicts') {
+      logPendingPostMergeSteps(
+        { envPackages, log, manifests, projectDir },
+        'The post-merge steps did not run. After resolving the conflicts and committing, run:',
+      );
+    }
+
+    if (result.status === 'merged') {
+      (options.afterMerge ?? runPostMergeSteps)({
+        changes: readMergeChanges(projectDir, beforeHead),
+        envPackages,
+        log,
+        manifests,
+        projectDir,
+        steps: options.postMergeSteps,
+      });
+    }
+
+    return result;
   } finally {
     fs.rmSync(renderedDir, { force: true, recursive: true });
   }
@@ -167,13 +209,11 @@ export interface UpgradeProjectOptions {
 /**
  * `catalyst upgrade`: renders the scaffold plus every package the lockfile lists, with the running
  * CLI (so the lockfile ends up naming its version), commits it on `aurora/scaffold`, merges it and
- * runs the post-merge steps. A project without the lockfile, or one that locks a package this CLI no
+ * runs the post-merge steps; the valued `.env` keys of every locked package are written when absent. A project without the lockfile, or one that locks a package this CLI no
  * longer ships, is refused before any git write: rendering a subset would delete the missing files.
  */
 export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
   const { cliVersion, projectDir, templatesDir } = options;
-  const log = options.log ?? (() => {});
-
   const lockfile = readProjectLockfile(projectDir);
 
   if (!lockfile) {
@@ -192,29 +232,16 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
   }
 
   const manifests = catalog.filter((manifest) => lockfile.packages.includes(manifest.name));
-  const renderedDir = fs.mkdtempSync(join(tmpdir(), 'catalyst-upgrade-'));
 
-  try {
-    renderProject(templatesDir, renderedDir, cliVersion, manifests);
-
-    const beforeHead = currentHead(projectDir);
-    const result = commitAndMergeRendering(projectDir, renderedDir, cliVersion);
-
-    if (result.status === 'conflicts') log(formatSkippedPostMergeSteps());
-
-    if (result.status === 'merged') {
-      (options.afterMerge ?? runPostMergeSteps)({
-        changes: readMergeChanges(projectDir, beforeHead),
-        log,
-        manifests,
-        newlyInstalled: [],
-        projectDir,
-        steps: options.postMergeSteps,
-      });
-    }
-
-    return result;
-  } finally {
-    fs.rmSync(renderedDir, { force: true, recursive: true });
-  }
+  return renderAndMergeProject({
+    afterMerge: options.afterMerge,
+    cliVersion,
+    envPackages: lockfile.packages,
+    log: options.log,
+    manifests,
+    postMergeSteps: options.postMergeSteps,
+    projectDir,
+    templatesDir,
+    tempPrefix: 'catalyst-upgrade-',
+  });
 }

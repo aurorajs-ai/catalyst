@@ -1,5 +1,5 @@
 /**
- * Tests for the scaffold upgrade (`commitScaffold`, `mergeScaffold`, `upgradeScaffold`). Real git
+ * Tests for the scaffold upgrade (`commitScaffold`, `mergeScaffold`). Real git
  * repositories in temp dirs; the templates are small fixture trees.
  */
 
@@ -15,7 +15,6 @@ import {
 import {
   commitScaffold,
   mergeScaffold,
-  upgradeScaffold,
 } from '../../../src/generator/handlers/upgrade.handler.js';
 import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
 
@@ -46,7 +45,7 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
     return dest;
   }
 
-  /** Commits the new rendering on aurora/scaffold, as `upgradeScaffold` does before merging. */
+  /** Commits the new rendering on aurora/scaffold, as `upgradeProject` does before merging. */
   function commitNewScaffold(): void {
     commitScaffold(project, renderInto(join(tempDir, 'render')), '9.9.9');
   }
@@ -159,55 +158,6 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
       expect(conflicts).to.deep.equal(['backend/src/@aurora/lib.ts']);
       expect(fs.existsSync(join(project, '.git', 'MERGE_HEAD'))).to.equal(true);
       expect(fs.readFileSync(join(project, 'backend/src/@aurora/lib.ts'), 'utf8')).to.contain('<<<<<<<');
-    });
-  });
-
-  describe('upgradeScaffold', () => {
-    it('renders, commits and merges a newer scaffold, then reports it', () => {
-      createProject();
-      writeTree(templates, { 'backend/application/src/@aurora/lib.ts': '// lib v2' });
-
-      const result = upgradeScaffold(project, templates, '9.9.9');
-
-      expect(result).to.deep.equal({ conflicts: [], status: 'merged' });
-      expect(fs.readFileSync(join(project, 'backend/src/@aurora/lib.ts'), 'utf8')).to.equal('// lib v2');
-      expect(git(project, 'merge-base', '--is-ancestor', 'aurora/scaffold', 'main')).to.equal('');
-    });
-
-    it('reports up-to-date and runs no merge when the scaffold has not changed', () => {
-      createProject();
-      const mainBefore = git(project, 'rev-parse', 'main');
-
-      const result = upgradeScaffold(project, templates, '2.1.0');
-
-      expect(result).to.deep.equal({ conflicts: [], status: 'up-to-date' });
-      expect(git(project, 'rev-parse', 'main')).to.equal(mainBefore);
-    });
-
-    it('reports the conflicted paths', () => {
-      createProject();
-      fs.writeFileSync(join(project, 'backend/src/@aurora/lib.ts'), '// lib project');
-      git(project, 'commit', '-am', 'feat: customize lib');
-      writeTree(templates, { 'backend/application/src/@aurora/lib.ts': '// lib v2' });
-
-      const result = upgradeScaffold(project, templates, '9.9.9');
-
-      expect(result).to.deep.equal({ conflicts: ['backend/src/@aurora/lib.ts'], status: 'conflicts' });
-    });
-
-    it('merges again after an aborted merge, without a second scaffold commit', () => {
-      createProject();
-      fs.writeFileSync(join(project, 'backend/src/@aurora/lib.ts'), '// lib project');
-      git(project, 'commit', '-am', 'feat: customize lib');
-      writeTree(templates, { 'backend/application/src/@aurora/lib.ts': '// lib v2' });
-      upgradeScaffold(project, templates, '9.9.9');
-      git(project, 'merge', '--abort');
-      const scaffoldCommits = git(project, 'rev-list', '--count', 'aurora/scaffold');
-
-      const result = upgradeScaffold(project, templates, '9.9.9');
-
-      expect(result).to.deep.equal({ conflicts: ['backend/src/@aurora/lib.ts'], status: 'conflicts' });
-      expect(git(project, 'rev-list', '--count', 'aurora/scaffold')).to.equal(scaffoldCommits);
     });
   });
 });
