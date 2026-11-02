@@ -27,9 +27,9 @@ DESCRIPTION
   commit and leaves main checked out. pnpm-lock.yaml, backend/.env and the GraphQL codegen output are created
   afterwards, so they are not part of that commit. git must be on the PATH.
 
-  The "aurora/scaffold" branch is the merge base of "catalyst upgrade", which is its only writer. It exists only in the
-  clone that ran "catalyst new" until it is pushed with main: "git push origin main aurora/scaffold". A fresh clone gets
-  it with "git fetch origin aurora/scaffold:aurora/scaffold".
+  The "aurora/scaffold" branch is the merge base of "catalyst add" and "catalyst upgrade", the only commands that write
+  to it. It exists only in the clone that ran "catalyst new" until it is pushed with main: "git push origin main
+  aurora/scaffold". A fresh clone gets it with "git fetch origin aurora/scaffold:aurora/scaffold".
 
 EXAMPLES
   $ catalyst new my-project
