@@ -3,8 +3,8 @@
  * `project.composition.ts` of each stack and leaves every `@aurora-catalyst-generated` composition
  * file byte-identical (standardize-bc-packaging-and-install, task 5.14).
  *
- * The scaffold's composition files are still hand-written (task 5.4 replaces them), so the test
- * overlays the generators' empty-set output, which is what a rendered project carries.
+ * The project is the rendered scaffold as is: its composition files are the generators' empty-set
+ * output (task 5.4), so the test proves the real scaffold.
  */
 
 import { expect } from 'chai';
@@ -15,8 +15,6 @@ import { fileURLToPath } from 'node:url';
 
 import type { GenerationContext, ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
-import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.js';
-import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.js';
 import { generateBackModule } from '../../../src/generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../../src/generator/handlers/front.handler.js';
 import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
@@ -86,15 +84,6 @@ describe('catalyst generate registers modules in project.composition.ts', functi
     project = fs.mkdtempSync(join(tmpdir(), 'aurora-generate-project-composition-'));
     renderScaffold(TEMPLATES, project, '0.0.0-test');
 
-    const overlay = (stack: 'backend' | 'frontend', files: Record<string, string>): void => {
-      for (const [path, content] of Object.entries(files)) {
-        fs.mkdirSync(join(project, stack, path, '..'), { recursive: true });
-        fs.writeFileSync(join(project, stack, path), content);
-      }
-    };
-
-    overlay('backend', generateBackendComposition([]));
-    overlay('frontend', generateFrontendComposition([]));
 
     process.chdir(project);
   });

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { SyntaxKind } from 'ts-morph';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from '../lib/index.mjs';
+import { loadScaffoldComposition, writeScaffoldComposition } from '../lib/scaffold-composition.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/frontend/application';
@@ -23,10 +24,9 @@ const CLI_DEST = 'packages/cli/src/templates/frontend/application';
  * Reads directory names under `frontend/src/app/domains/admin/apps/`. This is the ONE place the
  * packager still needs a BC name list: `copyApplication()` uses it to build the fast-glob ignore
  * patterns that exclude each BC's source and i18n tree from the scaffold copy — there is no AST
- * signal to key that off (it runs on the filesystem, before any file is even parsed). Every
- * *wiring* clean-step (routes, navigation, icons, widgets) instead keys off the `apps/` import
- * signal directly (see `removeAppsImports`/`removeAppsReferencingElements` in `code-writer.mjs`),
- * so it needs no name list and is correct for nested BC modules (e.g. `nested-bc/workbench`).
+ * signal to key that off (it runs on the filesystem, before any file is even parsed). The routes,
+ * navigation, widget and port composition files need no name list: the CLI generator renders them
+ * empty.
  *
  * Discover from the SOURCE tree (`frontend/`) because the `publish/` directory may not yet exist
  * when this is called.
@@ -106,8 +106,8 @@ async function editPackageJson() {
 
 /**
  * Source of the scaffold's placeholder home page. The dev app lands `/` on a bounded context the
- * scaffold strips, so the scaffold ships this minimal standalone component instead — `cleanAppRoutes`
- * rewrites the root route to load it. It is meant to be replaced by the user's first generated BC.
+ * scaffold strips, so the scaffold ships this minimal standalone component instead — the generated
+ * `routes.ts` loads it at `/`. It is meant to be replaced by the user's first generated BC.
  * Default-exported so the route's `loadComponent: () => import('./home/home.component')` resolves it.
  */
 const HOME_COMPONENT_SOURCE = `import { Component } from '@angular/core';
@@ -138,173 +138,6 @@ async function writeHomePlaceholder() {
     HOME_COMPONENT_SOURCE,
   );
   console.log('✓ Wrote placeholder home component');
-}
-
-/**
- * Strip bounded-context routes and rewrite the root redirect into the placeholder home page.
- *
- * The dev app redirects `/` to a bounded context (the app launcher) that the scaffold strips, so
- * `/` is rewritten to directly load the placeholder home component that `writeHomePlaceholder()`
- * ships. The redirect's leading comment references a dev-only decision — meaningless in a clean
- * scaffold — so it is replaced too.
- *
- * Every OTHER child route is removed if — and only if — it loads a bounded context via a dynamic
- * `import('./apps/…')`. That is the actual signal a BC route carries; a BC's `path` is not
- * guaranteed to equal its directory name (a nested module like `nested-bc/workbench` owns a
- * route whose `path` doesn't match any BC name), so removal keys off the import instead of a
- * name list — see `removeAppsReferencingElements` in `code-writer.mjs`.
- *
- * @param redirect `{ from, comment, replaceWith }` — locate the child whose `redirectTo` equals
- *   `from`, replace its leading comment block with `comment`, and replace the object node itself
- *   with the `replaceWith` route literal.
- */
-function cleanAppRoutes(redirect) {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'domains',
-    'admin',
-    'routes.ts',
-  ]);
-
-  // Walk `export default [...] satisfies Routes` → root route { path: '', children: [...] } and
-  // return its children array plus the root redirect child (matched by `redirectTo === from`).
-  // Re-run after every positional replaceText(), which re-parses the file and forgets held nodes.
-  const locate = () => {
-    const defaultExport = sourceFile.getExportAssignment((e) => !e.isExportEquals());
-    const routesArray = codeWriter.unwrapArrayInitializer(defaultExport.getExpression());
-    const rootRoute = routesArray.getElements()[0];
-    const childrenArray = rootRoute
-      .getPropertyOrThrow('children')
-      .getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
-    const redirectChild = childrenArray
-      .getElements()
-      .find(
-        (element) =>
-          element.getKind() === SyntaxKind.ObjectLiteralExpression &&
-          element.getProperty('redirectTo')?.getInitializer()?.getText() === `'${redirect.from}'`,
-      );
-    return { childrenArray, redirectChild };
-  };
-
-  codeWriter.removeAppsReferencingElements(locate().childrenArray);
-
-  // Fail loudly if the redirect child is missing: the dev app changed its root redirect and this
-  // config is stale. A silently skipped rewrite would ship a scaffold whose `/` resolves to nothing.
-  if (!locate().redirectChild) {
-    throw new Error(
-      `Packager regression: routes.ts has no child route with redirectTo: '${redirect.from}'. ` +
-        'The dev app changed its root redirect — update the redirect config passed to ' +
-        'cleanAppRoutes before publishing.',
-    );
-  }
-
-  // 1) Replace the redirect's leading comment block. Comments are trivia, not AST nodes, so this
-  //    needs a positional text edit — done before the node replace; replaceText() forgets nodes.
-  const commentRanges = locate().redirectChild.getLeadingCommentRanges();
-  if (commentRanges.length > 0) {
-    sourceFile.replaceText(
-      [commentRanges[0].getPos(), commentRanges[commentRanges.length - 1].getEnd()],
-      redirect.comment,
-    );
-  }
-
-  // 2) Replace the redirect object node with a direct load of the placeholder home page. The
-  //    replaceText() above invalidated every node, so re-locate before mutating. formatText()
-  //    then normalises the inserted literal to the file's 2-space style.
-  locate().redirectChild.replaceWithText(redirect.replaceWith);
-  sourceFile.formatText({ indentSize: 2 });
-
-  sourceFile.saveSync();
-  console.log('✓ Cleaned routes.ts — removed every apps/ route; root → placeholder home page');
-}
-
-/**
- * Remove navigation imports and spread entries from navigation-data.ts.
- * Each entry has an import like: import { iamNavigation } from './apps/iam';
- * and a spread in any of the navMain/navSecondary/packages/projects arrays.
- *
- * The imports to remove — and the spread identifiers that go with them — are discovered from the
- * `apps/` import signal itself (`removeAppsImports`), not derived from a BC name list: a nested
- * module (e.g. `nested-bc/workbench`) imports `nestedBcWorkbenchNavigation`, an identifier that
- * a name-derived `${camelName}Navigation` builder for BC `nested-bc` would never produce.
- *
- * Applies spread-removal to EVERY top-level array property of the `navigationData` return object
- * (navMain, navSecondary, packages, projects). This is the drift-proof choice: arrays with no
- * matching entries are untouched. The dashboard is a normal `...dashboardNavigation` spread, so
- * the `apps/` import strip removes it like any other BC.
- *
- * @param options.navMainItemsToAdd Literal NavItem object texts appended to navMain after the
- *   spreads are removed (scaffold-owned entries). Empty by default.
- */
-function cleanAdminNavigation({ navMainItemsToAdd = [] } = {}) {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'domains',
-    'admin',
-    'navigation-data.ts',
-  ]);
-
-  // FIRST: drop the stale comment that sits above `...hubIcons` in `navigationIcons` (it explains a
-  // dev-only icon that arrives through that spread) — once hubIcons is stripped the comment would
-  // reference nothing. Comments are trivia, so this needs a positional text replacement;
-  // sourceFile.replaceText() forgets every previously navigated node, hence it runs before any AST edit.
-  const hubSpread = sourceFile
-    .getVariableDeclarationOrThrow('navigationIcons')
-    .getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression)
-    .getProperties()
-    .find(
-      (prop) =>
-        prop.getKind() === SyntaxKind.SpreadAssignment &&
-        prop.getExpression().getText() === 'hubIcons',
-    );
-  const commentRanges = hubSpread?.getLeadingCommentRanges() ?? [];
-  if (commentRanges.length > 0) {
-    // Start at the preceding newline so the whole comment line (indentation included) goes away.
-    const lineStart = sourceFile.getFullText().lastIndexOf('\n', commentRanges[0].getPos());
-    sourceFile.replaceText([lineStart, commentRanges[commentRanges.length - 1].getEnd()], '');
-  }
-
-  const removedSpreadNames = codeWriter.removeAppsImports(sourceFile);
-
-  // `navigationIcons` carries one `...<bc>Icons` spread per bounded context, imported from `apps/`.
-  codeWriter.removeSpreadAssignmentsFromObjectLiteral(
-    sourceFile
-      .getVariableDeclarationOrThrow('navigationIcons')
-      .getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression),
-    removedSpreadNames.filter((name) => name.endsWith('Icons')),
-  );
-
-  // Walk the navigationData return object and strip BC entries from every top-level array.
-  // navigationData = () => ({ navMain: [...] satisfies NavItem[], projects: [...], … })
-  const navigationData = sourceFile.getVariableDeclarationOrThrow('navigationData');
-  const arrowFn = navigationData.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
-  const returnObj = arrowFn.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)[0];
-
-  // Remove BC nav spreads from every array. Iterating all arrays is the drift-proof choice.
-  codeWriter.removeBcEntriesFromNavObject(returnObj, {
-    spreadNames: removedSpreadNames.filter((name) => !name.endsWith('Icons')),
-  });
-
-  // Append scaffold-owned entries to navMain (none by default — intentionally empty in scaffold)
-  if (navMainItemsToAdd.length > 0) {
-    const navMainArray = codeWriter.unwrapArrayInitializer(
-      returnObj.getPropertyOrThrow('navMain').getInitializer(),
-    );
-    for (const itemText of navMainItemsToAdd) {
-      codeWriter.addArrayItem(navMainArray, itemText);
-    }
-  }
-
-  // Normalise ts-morph insertions (4-space project setting) to the file's 2-space style
-  sourceFile.formatText({ indentSize: 2 });
-  sourceFile.saveSync();
-  console.log('✓ Cleaned navigation-data.ts — removed:', removedSpreadNames.join(', '));
 }
 
 function cleanEnvironments() {
@@ -358,7 +191,7 @@ function cleanEnvironments() {
  * @param {import('ts-morph').SourceFile} sourceFile
  */
 export function applyAuroraProviderClean(sourceFile) {
-  // `CurrentAccountService` is bound in `aurora-port.providers.ts` (see `applyAuroraPortProvidersClean`),
+  // `CurrentAccountService` is bound in `aurora-port.providers.ts` (generated),
   // so this file carries no IAM adapter. Find the provideAurora arrow function's return array.
   const provideAurora = sourceFile.getVariableDeclarationOrThrow('provideAurora');
   const arrowFn = provideAurora.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
@@ -390,52 +223,6 @@ export function applyAuroraProviderClean(sourceFile) {
   );
 }
 
-/**
- * Swaps the `CurrentAccountService` binding of `aurora-port.providers.ts` from the IAM adapter to
- * the framework-default anonymous adapter: a clean scaffold has no IAM bounded context to import.
- * The default goes FIRST so `...projectProviders` (last) still wins the token.
- *
- * Exported for the same reason as `applyAuroraProviderClean`: `application.test.mjs` drives it
- * against an in-memory copy of the real file.
- *
- * @param {import('ts-morph').SourceFile} sourceFile
- */
-export function applyAuroraPortProvidersClean(sourceFile) {
-  codeWriter.removeImport(sourceFile, './domains/admin/apps/iam/account/adapters');
-
-  const ports = sourceFile.getVariableDeclarationOrThrow('auroraPortProviders');
-  const providerArray = ports.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
-  codeWriter.removeProviderFromArray(providerArray, 'CurrentAccountService');
-  providerArray.insertElement(
-    0,
-    '{ provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }',
-  );
-
-  const authImport = sourceFile.getImportDeclarationOrThrow('@aurora/modules/authentication');
-  const names = authImport.getNamedImports().map((specifier) => specifier.getName());
-  if (!names.includes('AnonymousCurrentAccountAdapter')) {
-    authImport.replaceWithText(
-      `import { ${['AnonymousCurrentAccountAdapter', ...names].sort().join(', ')} } from '@aurora/modules/authentication';`,
-    );
-  }
-}
-
-function cleanAuroraPortProviders() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'aurora-port.providers.ts',
-  ]);
-
-  applyAuroraPortProvidersClean(sourceFile);
-
-  sourceFile.formatText({ indentSize: 2 });
-  sourceFile.saveSync();
-  console.log('✓ Cleaned aurora-port.providers.ts — CurrentAccountIamAdapter → AnonymousCurrentAccountAdapter');
-}
-
 function cleanAuroraProvider() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
@@ -457,43 +244,6 @@ function cleanAuroraProvider() {
 }
 
 /**
- * Drop per-bounded-context widget providers from `aurora-widget.providers.ts`.
- *
- * That file is the composition-root aggregator: it imports each publishing BC's `<bc>.widgets.ts`
- * and spreads them into `auroraWidgetProviders`. The scaffold strips every BC, so those imports
- * would dangle and the scaffold would not compile. This step removes every import referencing an
- * `apps/` path (any depth) and the matching spread — discovered from the import itself, not a BC
- * name list — leaving the aggregator empty (`[]`); the widget primitive itself lives in `@aurora`
- * and stays available for the user's own BCs.
- *
- * NOTE: the `dashboard` BC is a widget HOST (it renders them), not a publisher, so it never
- * imports from `apps/` here and is correctly left alone.
- */
-function cleanAuroraWidgetProviders() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'aurora-widget.providers.ts',
-  ]);
-
-  const removedSpreadNames = codeWriter.removeAppsImports(sourceFile);
-
-  const providersArray = sourceFile
-    .getVariableDeclarationOrThrow('auroraWidgetProviders')
-    .getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
-  codeWriter.removeArrayItemsByValue(
-    providersArray,
-    removedSpreadNames.map((spreadName) => `...${spreadName}`),
-  );
-
-  sourceFile.formatText({ indentSize: 2 });
-  sourceFile.saveSync();
-  console.log('✓ Cleaned aurora-widget.providers.ts — removed stripped BC widget providers');
-}
-
-/**
  * Prune orphaned keys from the shared navigation i18n dictionaries (`public/i18n/navigation/*.json`).
  *
  * Unlike a BC's own i18n dir, the navigation dictionary is shared and accumulates a key per nav
@@ -505,7 +255,7 @@ function cleanAuroraWidgetProviders() {
  * `*.spec.ts` is excluded: those fixtures pin dev-only BC keys (e.g. `navigation.IAM`) but assert
  * on the NavItem `.title`, never on a translated value, so dropping the key cannot break them.
  *
- * MUST run AFTER every nav strip step (navigation-data.ts must already be in its final shape), so
+ * MUST run AFTER the generated composition is written (navigation-data.ts must already be in its final shape), so
  * a removed nav item's key is no longer "referenced" and gets pruned.
  */
 async function cleanNavigationI18n() {
@@ -554,29 +304,19 @@ const invokedDirectly =
 
 if (invokedDirectly) {
   // Discover BC directory names once from the source tree; only copyApplication() needs them
-  // (see discoverBoundedContextNames() docstring for why). Every wiring clean-step below keys
-  // off the apps/ import signal directly and needs no name list.
+  // (see discoverBoundedContextNames() docstring for why). The composition files come from the
+  // CLI generator and need no name list.
   const boundedContextNames = discoverBoundedContextNames();
+  const { frontend: composition } = await loadScaffoldComposition();
 
   cleanSourceDirectory();
   await copyApplication(boundedContextNames);
   await writeHomePlaceholder();
   await editPackageJson();
-  cleanAppRoutes({
-    // The root redirect points to hub/launchpad — a dev-only decision; the scaffold replaces it
-    // with a standalone placeholder home page. This is hub-specific and intentionally hardcoded.
-    from: 'hub/launchpad',
-    comment:
-      "// The scaffold ships a placeholder home page at '/'. Replace it by generating\n" +
-      '      // your first bounded context with the Aurora Catalyst CLI.',
-    replaceWith:
-      "{\n        path: '',\n        loadComponent: () => import('./home/home.component'),\n      }",
-  });
-  cleanAdminNavigation();
+  await writeScaffoldComposition(composition, PUBLISH);
+  console.log(`✓ Wrote ${Object.keys(composition).length} composition files from the CLI generator`);
   cleanEnvironments();
   cleanAuroraProvider();
-  cleanAuroraPortProviders();
-  cleanAuroraWidgetProviders();
   await cleanNavigationI18n();
 
   // ── Post-clean assertions ───────────────────────────────────
@@ -616,7 +356,7 @@ if (invokedDirectly) {
   if (!routesContent.includes("import('./home/home.component')")) {
     throw new Error(
       "Packager regression: routes.ts root route does not load './home/home.component'. " +
-        'cleanAppRoutes() did not rewrite the root redirect into the placeholder home page.',
+        'the generated routes file does not send the root to the placeholder home page.',
     );
   }
   console.log('✓ Verified: root route loads the placeholder home page');

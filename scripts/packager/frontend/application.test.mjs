@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { IndentationText, NewLineKind, Project, QuoteKind } from 'ts-morph';
-import { applyAuroraPortProvidersClean, applyAuroraProviderClean } from './application.mjs';
+import { applyAuroraProviderClean } from './application.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 const REAL_SOURCE_PATH = path.join(REPO_ROOT, 'frontend', 'src', 'app', 'aurora.provider.ts');
@@ -94,25 +94,6 @@ describe('applyAuroraProviderClean — CustomFieldCatalogService strip (task 3.5
       !cleaned.includes("NOT the folder's `custom-field-capture-form` barrel"),
       'the CustomFieldCatalogService import comment must be removed together with that import',
     );
-  });
-});
-
-describe('applyAuroraPortProvidersClean — CurrentAccountService swap', () => {
-  it('swaps CurrentAccountIamAdapter for AnonymousCurrentAccountAdapter in aurora-port.providers.ts', () => {
-    const realContent = fs.readFileSync(
-      path.join(REPO_ROOT, 'frontend', 'src', 'app', 'aurora-port.providers.ts'),
-      'utf8',
-    );
-    const project = new Project({ useInMemoryFileSystem: true });
-    const sourceFile = project.createSourceFile('aurora-port.providers.ts', realContent);
-
-    applyAuroraPortProvidersClean(sourceFile);
-
-    const cleaned = sourceFile.getFullText();
-    assert.ok(!cleaned.includes('CurrentAccountIamAdapter'));
-    assert.ok(!cleaned.includes('apps/'));
-    assert.match(cleaned, /provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter/);
-    assert.match(cleaned, /\.\.\.projectProviders/);
   });
 });
 
