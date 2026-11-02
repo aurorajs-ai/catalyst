@@ -29,7 +29,7 @@ describe('upgrade', () => {
 
   /** Renders the real scaffold; `scaffoldTail` is appended to the file `CONFLICTED_FILE` first. */
   function createProject(scaffoldTail = ''): void {
-    renderScaffold(getBaseTemplatesDir(), project);
+    renderScaffold(getBaseTemplatesDir(), project, '2.1.0');
     fs.appendFileSync(join(project, CONFLICTED_FILE), scaffoldTail);
     bootstrapScaffoldRepository(project);
   }

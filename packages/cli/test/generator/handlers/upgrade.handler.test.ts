@@ -37,12 +37,12 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
   /** A project created from `TEMPLATES_V1` the way `catalyst new` creates it. */
   function createProject(): void {
     writeTree(templates, TEMPLATES_V1);
-    renderScaffold(templates, project);
+    renderScaffold(templates, project, '2.1.0');
     bootstrapScaffoldRepository(project);
   }
 
   function renderInto(dest: string): string {
-    renderScaffold(templates, dest);
+    renderScaffold(templates, dest, '2.1.0');
     return dest;
   }
 
@@ -178,7 +178,7 @@ describe('catalyst upgrade — scaffold commit and merge', () => {
       createProject();
       const mainBefore = git(project, 'rev-parse', 'main');
 
-      const result = upgradeScaffold(project, templates, '9.9.9');
+      const result = upgradeScaffold(project, templates, '2.1.0');
 
       expect(result).to.deep.equal({ conflicts: [], status: 'up-to-date' });
       expect(git(project, 'rev-parse', 'main')).to.equal(mainBefore);

@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import { join } from 'node:path';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
+import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
 import { getBaseTemplatesDir } from '../engine/template-engine.js';
 import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
 
@@ -11,7 +12,7 @@ import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.
  * Shared by `catalyst new` and `catalyst upgrade`. It runs only the copy: the install, the `.env`
  * copy and the GraphQL codegen stay out, so their output never belongs to a rendering.
  */
-export function renderScaffold(templatesDir: string, dest: string): void {
+export function renderScaffold(templatesDir: string, dest: string, cliVersion: string): void {
   const monorepoSrc = join(templatesDir, 'monorepo');
   if (!fs.existsSync(monorepoSrc)) {
     throw new Error(`Monorepo template not found at ${monorepoSrc}`);
@@ -34,6 +35,9 @@ export function renderScaffold(templatesDir: string, dest: string): void {
   }
 
   copyDirRecursive(frontAppSrc, join(dest, 'frontend'));
+
+  // No package is installed yet: the lockfile is part of every rendering
+  writeProjectLockfile(dest, { cliVersion, packages: [] });
 }
 
 /**
@@ -55,6 +59,7 @@ export function bootstrapScaffoldRepository(projectDir: string): void {
 export async function newMonorepo(
   appName: string,
   _flags: { force?: boolean },
+  cliVersion: string,
 ): Promise<void> {
   if (!appName)
     throw new Error('Project name is required to create a monorepo');
@@ -62,7 +67,7 @@ export async function newMonorepo(
   const templatesDir = getBaseTemplatesDir();
 
   // 1. Render the scaffold
-  renderScaffold(templatesDir, appName);
+  renderScaffold(templatesDir, appName, cliVersion);
 
   // 2. Commit it as the merge base of future upgrades, before the install adds anything
   bootstrapScaffoldRepository(appName);
