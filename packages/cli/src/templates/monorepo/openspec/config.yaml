@@ -42,19 +42,6 @@ context: |
   7. If no contradiction, continue. The proposal MAY still declare new rules
      to be created (post-archive via `/business-rules:promote`).
 
-  ## Catalog conventions
-
-  - Identifiers in UPPERCASE (`BR-PROD-EVENT-005`).
-  - Frontmatter fields in kebab-lowercase (matches `*.aurora.yaml`).
-  - Prose (rule statements, case tables, glossaries) in **Spanish**.
-  - Identifiers, file names, JSON keys, and citations in **English**.
-  - Keywords are deliberately **bilingual** (Spanish + English).
-  - **Do NOT "harmonize" the language mix. It is intentional and documented in
-    `.claude/skills/business-rules-guard/references/format.md` and `CLAUDE.md`.**
-  - **Do NOT "harmonize" the Harness Rules language mix either. It is
-    intentional and documented in
-    `.claude/skills/harness-rules-guard/references/format.md` and `CLAUDE.md`.**
-
   ## Lifecycle
 
   - Rules are crystallized POST-implementation. The proposal declares which
