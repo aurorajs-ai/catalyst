@@ -1,3 +1,11 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/packages
+ *
+ * Composed from the installed package manifests on every render. Register project entries in
+ * project.composition.ts instead of editing this file.
+ */
+import { projectNavigation, projectNavigationIcons } from '../../project.composition';
 import { automationNavigation } from './apps/automation';
 import { automationIcons } from './apps/automation/automation-icons.providers';
 import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
@@ -8,14 +16,10 @@ import { dashboardNavigation } from './apps/dashboard';
 import { dashboardIcons } from './apps/dashboard/dashboard-icons.providers';
 import { fiscalNavigation } from './apps/fiscal';
 import { fiscalIcons } from './apps/fiscal/fiscal-icons.providers';
-import { fixtureNavigation } from './apps/fixture';
-import { fixtureIcons } from './apps/fixture/fixture-icons.providers';
 import { hubNavigation } from './apps/hub';
 import { hubIcons } from './apps/hub/hub-icons.providers';
 import { iamNavigation } from './apps/iam';
 import { iamIcons } from './apps/iam/iam-icons.providers';
-import { northwindNavigation } from './apps/northwind';
-import { northwindIcons } from './apps/northwind/northwind-icons.providers';
 import { oAuthNavigation } from './apps/o-auth';
 import { oAuthIcons } from './apps/o-auth/o-auth-icons.providers';
 import { productionPlanningNavigation } from './apps/production-planning';
@@ -34,43 +38,41 @@ export const navigationData = () => ({
   // "Projects": the dashboard and business domains (projects).
   projects: [
     ...dashboardNavigation,
-    ...businessPartnerPortalNavigation,
-    ...northwindNavigation,
     ...productionPlanningNavigation,
+    ...businessPartnerPortalNavigation,
+    ...projectNavigation.projects,
   ] satisfies NavItem[],
   // "Platform": cross-functional modules for platform administration.
   navMain: [
-    ...hubNavigation,
-    ...reportingNavigation,
     ...queueManagerNavigation,
-    ...sapIntegrationNavigation,
+    ...toolsNavigation,
     ...iamNavigation,
     ...oAuthNavigation,
-    ...toolsNavigation,
-    ...commonNavigation,
-    ...fixtureNavigation,
-    ...fiscalNavigation,
     ...automationNavigation,
+    ...commonNavigation,
+    ...fiscalNavigation,
+    ...hubNavigation,
+    ...reportingNavigation,
+    ...sapIntegrationNavigation,
+    ...projectNavigation.navMain,
   ] satisfies NavItem[],
-  navSecondary: [] satisfies NavItem[],
-  packages: [] satisfies NavItem[],
+  navSecondary: [...projectNavigation.navSecondary] satisfies NavItem[],
+  packages: [...projectNavigation.packages] satisfies NavItem[],
 });
 
 export const navigationIcons = {
-  ...dashboardIcons,
-  // TODO, cambiar iconos: lucideGamepadDirectional llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
-  ...hubIcons,
-  ...iamIcons,
-  ...oAuthIcons,
-  ...northwindIcons,
-  ...reportingIcons,
-  ...sapIntegrationIcons,
   ...queueManagerIcons,
   ...toolsIcons,
-  ...businessPartnerPortalIcons,
-  ...productionPlanningIcons,
-  ...commonIcons,
-  ...fixtureIcons,
-  ...fiscalIcons,
+  ...iamIcons,
+  ...oAuthIcons,
   ...automationIcons,
+  ...commonIcons,
+  ...dashboardIcons,
+  ...fiscalIcons,
+  ...hubIcons,
+  ...productionPlanningIcons,
+  ...reportingIcons,
+  ...sapIntegrationIcons,
+  ...businessPartnerPortalIcons,
+  ...projectNavigationIcons,
 };

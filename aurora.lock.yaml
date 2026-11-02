@@ -1,0 +1,16 @@
+cliVersion: 2.1.0
+packages:
+  - authorization-code
+  - automation
+  - business-partner-portal
+  - common
+  - dashboard
+  - fiscal
+  - hub
+  - identity
+  - production-planning
+  - queue-manager
+  - reporting
+  - sap-integration
+  - storage-account
+  - tools
