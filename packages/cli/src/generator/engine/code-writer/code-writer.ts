@@ -634,7 +634,10 @@ export class CodeWriter {
       childrenProp,
     ) as ArrayLiteralExpression;
 
-    for (const element of childrenArray.getElements() as ObjectLiteralExpression[]) {
+    for (const element of childrenArray.getElements()) {
+      // `...projectRoutes` is a spread, not a route object: it has no `path` to compare.
+      if (!Node.isObjectLiteralExpression(element)) continue;
+
       const pathProp = element.getProperty('path') as
         InitializerExpressionGetableNode | undefined;
       if (!pathProp) continue;
@@ -1944,7 +1947,9 @@ export class CodeWriter {
     ]);
 
     // Insert `...{bcCamel}Navigation` before the closing `]` of `navMain`
-    const navMainText = sourceFile.getText();
+    // `getFullText`: `replaceText` positions count the leading comment `getText` leaves out
+    // (the generated file opens with a header).
+    const navMainText = sourceFile.getFullText();
     if (navMainText.includes(`...${bcCamel}Navigation`)) return;
 
     const navMainMatch = navMainText.match(
