@@ -193,10 +193,3 @@ when a marker has no video or a steps file has no marker.
 
 - **WHEN** a chapter declares `<!-- video: <slug> -->` and its MP4 file does not exist
 - **THEN** the compile script fails and names the chapter and the slug
-
-#### Scenario: A release checks every video and keeps only the needed changes
-
-- **WHEN** `/manual:release` runs
-- **THEN** the steps of every video run as a check
-- **AND** only the videos of a bounded context with changes in the release, or with a changed steps
-  file, get a new MP4

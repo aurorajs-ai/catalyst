@@ -2,13 +2,12 @@
 name: catalyst-user-manual
 description: >
   Writes and maintains the END-USER manual of an Aurora application: one Markdown chapter per screen
-  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), a release log per bounded context, and the PRD
-  reconciliation that precedes the first manual. Holds the content rules (user-visible behavior only,
-  never internals), the chapter template, the release-log format and the four authoring stages run
-  by the `/manual:*` commands. Trigger: `/manual:reconcile-prd`, `/manual:write`, `/manual:release`;
+  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), and the PRD reconciliation that precedes the first
+  manual. Holds the content rules (user-visible behavior only, never internals), the chapter template
+  and the three authoring stages (the first two run by the `/manual:*` commands). Trigger: `/manual:reconcile-prd`,
+  `/manual:write`;
   writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; "manual de
-  usuario", "user manual", "help chapter", "release notes", "novedades de la versión", "changelog
-  for users", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
+  usuario", "user manual", "help chapter", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
   Does NOT cover the manual reader, search or assistant code (see the change
   `add-in-app-user-manual`), nor developer documentation or business rules
   (`business-rules-guard`).
@@ -20,7 +19,7 @@ metadata:
 
 ## When to Use
 
-- A release is coming and the manual of one or more bounded contexts must be written or updated.
+- The manual of one or more bounded contexts must be written or updated.
 - A PRD must be aligned with what was actually built before the first manual is written.
 - Someone edits or reviews a chapter under `cliter/<bc>/manual/<lang>/` or `docs/manual/<lang>/`.
 
@@ -50,7 +49,7 @@ A chapter id is `<bc>.<module>`; a section link is `/manual/<chapterId>#<chapter
 
 ## Sources and how much to trust each
 
-The dossier (`pnpm manual:dossier <bc> [vA..vB]`) lists the evidence per module. Read it in this
+The dossier (`pnpm manual:dossier <bc>`) lists the evidence per module. Read it in this
 order, and let the later source win when two disagree:
 
 1. **PRD** (aligned by stage 1) — the intent and the vocabulary of the business. The `processes` of
@@ -162,8 +161,8 @@ Coverage is the result of `pnpm manual:compile` over `cliter/<bc>/processes.yaml
 orchestrator drafts. The compile fails when an `active` process has no marker in a language of a
 bounded context with a manual, when a marker appears twice in a language, or when a marker names an
 id that is not in the catalog or is not `active`. A bounded context with `active` processes and no
-manual folder is reported as a warning, not as a failure. The orchestrator closes `/manual:write` and
-`/manual:release` after every sub-agent has finished:
+manual folder is reported as a warning, not as a failure. The orchestrator closes `/manual:write`
+after every sub-agent has finished:
 
 1. Run `pnpm manual:compile`. A failure names the process (`<bc>.<id>`) and the language, or the
    chapter: send it back to the sub-agent of the screen where the process starts.
@@ -284,58 +283,31 @@ steps:
 - A screen offers its general tour plus its own tour (if any); the first visit runs the unseen ones
   as one walk-through, and the help panel replays one chosen from a list of buttons.
 
-## Release log format
-
-One file per bounded context and language: `cliter/<bc>/manual/<lang>/releases.md`. Its `route` is
-the bounded context's root url in the navigation tree (`/<bc>`), so it compiles like any chapter and
-is visible to whoever may open the bounded context. Newest entry first; every bounded context uses
-exactly these headings:
-
-```markdown
----
-route: /tools
----
-
-# Novedades
-
-## v1.1.0 — 2026-11-12
-
-### Nuevo
-
-- Puedes asignar un buzón a cada sociedad. [Ver buzones](/manual/tools.mailbox)
-
-### Cambios
-
-- La lista de procedimientos muestra la fecha de la última ejecución.
-
-### Retirado
-
-- La exportación a CSV de la lista de campos personalizados.
-```
-
-Leave out a heading with no items. Bug fixes enter only when the user saw the bug. A bounded context
-with an empty dossier for a release gets no entry.
-
-## Version lines
-
-- **aurora-catalyst** keeps no release log: a package manual describes the package's current state,
-  and the version of `@aurorajs.dev/catalyst-cli` that ships it identifies it. Stage 4 runs in
-  installed projects.
-- **An installed project** releases with `pnpm release` (tag `vX.Y.Z`), which is the version the
-  user sees in the sidebar. Release log entries use that version.
-
-## The four stages
+## The three stages
 
 Each command runs the dossier script, then one sub-agent per module with that module's slice of the
-dossier and this skill's path. Sub-agents write files; stages 2 and 4 end with the coverage check
+dossier and this skill's path. Sub-agents write files; stage 2 ends with the coverage check
 (see "Process coverage"); a person reviews them in the pull request.
 
 | Stage | Command | Writes |
 | --- | --- | --- |
 | 1. Align the PRD | `/manual:reconcile-prd <prd-path>` | The PRD: what was built, what changed, what was not built |
 | 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files |
-| 3. Release log | (part of stage 4) | `cliter/<bc>/manual/<lang>/releases.md` |
-| 4. Later releases | `/manual:release <vA>..<vB> [lang]` | Changed chapters + one release log entry per changed bounded context |
+| 3. Later changes | no command | The chapter, edited in the pull request of the feature (see "Keeping a chapter current") |
+
+## Keeping a chapter current
+
+After the first manual, a chapter changes with the behavior it describes, and no separate log records
+the change:
+
+- A package bounded context (`iam`, `tools`, ...) changes its chapter in aurora-catalyst, and the
+  chapter reaches an installed project with the package.
+- A project's own bounded context edits its chapter, with AI assistance, in the same pull request as
+  the feature.
+
+The edit follows the same rules as a first chapter: if a video steps file changes, run
+`pnpm manual:record` again for that bounded context; then run `pnpm manual:compile`, so the process
+coverage check runs before the pull request.
 
 Skip the pseudo-modules the dossier reports with no screen of their own (`_bc`, `shared`) as chapter
 targets; their evidence still informs the chapters of the real modules.
@@ -343,8 +315,7 @@ targets; their evidence still informs the chapters of the real modules.
 ## Commands
 
 ```bash
-pnpm manual:dossier tools               # first release: all sources of the bounded context
-pnpm manual:dossier tools v1.0.0..v1.1.0 # later release: only what changed
+pnpm manual:dossier tools               # all sources of the bounded context
 pnpm manual:record tools es             # record the videos of a bounded context, before the compile
 pnpm manual:record --general es         # record the videos of the general chapters
 pnpm manual:compile                     # validate: routes, structure, sanitizing, markers, MP4 files and tours
