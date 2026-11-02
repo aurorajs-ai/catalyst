@@ -259,61 +259,69 @@ export const auroraDrizzleRelations = {};
   });
 
   // ── WIRING guard ──────────────────────────────────────────────────────
-  // The tests above exercise `registerBcInDrizzleAggregation` in isolation,
-  // so deleting the call at `code-writer.ts` —
-  // `this.registerBcInDrizzleAggregation(this.boundedContextName)` inside
-  // `declareBackSchemaInBcRelations` — would NOT fail them. The tests below
-  // drive `declareBackSchemaInBcRelations` end to end (the exact method
-  // `back.handler.ts` invokes per module and per pivot) against a REAL
-  // aggregation file and assert the BC lands in it. RED proof: commenting out
-  // that call makes the end-to-end test fail (the aggregation stays the empty
-  // scaffold); restoring it makes it pass again.
+  // `declareBackSchemaInBcRelations` (the method `back.handler.ts` invokes per module and per
+  // pivot) registers the bounded context in the developer-owned `project.composition.ts`, never in
+  // the generated `aurora-drizzle-schema.ts` (task 5.14). The isolated tests above cover the
+  // legacy installer path, which still writes the aggregation file.
 
-  it('wiring: drives declareBackSchemaInBcRelations end-to-end and lands the import + both spreads in the aggregation', async () => {
+  const PROJECT_COMPOSITION = `export const projectDrizzleSchema = {};
+
+export const projectDrizzleRelations = {};
+
+export const projectFieldSchemas = {};
+`;
+
+  function writeProjectComposition(): string {
+    const filePath = path.join(sandbox.srcDir, 'project.composition.ts');
+    fs.writeFileSync(filePath, PROJECT_COMPOSITION, 'utf8');
+    return filePath;
+  }
+
+  it('wiring: drives declareBackSchemaInBcRelations end-to-end and lands the import + both spreads in project.composition.ts, not in the aggregation', async () => {
     writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
+    const compositionPath = writeProjectComposition();
     const writer = makeCodeWriter(sandbox.srcDir); // BC = 'iam'
 
     await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
 
-    const written = readAggregationFile(sandbox.srcDir);
+    const written = fs.readFileSync(compositionPath, 'utf8');
     expect(written).to.match(
       /import \{ iamSchema, iamRelations \} from '@app\/iam\/iam\.relations\.js';/,
     );
     expect(written).to.contain('...iamSchema');
     expect(written).to.contain('...iamRelations');
+    expect(readAggregationFile(sandbox.srcDir)).to.equal(EMPTY_SCAFFOLD);
   });
 
   it("wiring: registers under the CodeWriter's constructor boundedContextName, not the schema's (pivot BC-attribution)", async () => {
     // Mirrors back.handler.ts's pivot path: the CodeWriter is constructed with
     // the PIVOT's own boundedContextName, so registration MUST key off
     // `this.boundedContextName` (constructor), never the schema argument. Here
-    // the two deliberately DIFFER — writer BC = 'common', schema BC = 'iam' —
-    // so only a constructor-sourced attribution puts 'common' in the aggregation.
-    writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
+    // the two deliberately DIFFER — writer BC = 'common', schema BC = 'iam'.
+    const compositionPath = writeProjectComposition();
     const writer = makeCodeWriterForBc(sandbox.srcDir, 'common', 'thing', 'things');
 
     await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
 
-    const written = readAggregationFile(sandbox.srcDir);
+    const written = fs.readFileSync(compositionPath, 'utf8');
     expect(written).to.contain('...commonSchema');
     expect(written).to.contain('...commonRelations');
     expect(written).to.match(
       /import \{ commonSchema, commonRelations \} from '@app\/common\/common\.relations\.js';/,
     );
-    // The schema's own BC ('iam') must NOT be registered in the aggregation.
     expect(written).to.not.contain('...iamSchema');
     expect(written).to.not.contain('...iamRelations');
   });
 
   it('wiring: absorbs the repeated per-module/per-pivot firing — driving twice converges to one spread pair', async () => {
-    writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
+    const compositionPath = writeProjectComposition();
     const writer = makeCodeWriter(sandbox.srcDir); // BC = 'iam'
 
     // Two modules of the same BC (addReferences fires once per module).
     await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
     await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'role', 'roles'));
 
-    const written = readAggregationFile(sandbox.srcDir);
+    const written = fs.readFileSync(compositionPath, 'utf8');
     expect((written.match(/\.\.\.iamSchema/g) ?? []).length).to.equal(1);
     expect((written.match(/\.\.\.iamRelations/g) ?? []).length).to.equal(1);
     expect(

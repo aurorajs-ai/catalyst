@@ -149,6 +149,18 @@ const EMPTY_FIELD_SCHEMA_REGISTRY = `import { FieldSchema } from '@aurorajs.dev/
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {};
 `;
 
+const PROJECT_COMPOSITION = `import type { FieldSchema } from '@aurorajs.dev/core-back';
+import type { ModuleMetadata } from '@nestjs/common';
+
+export const projectModules: NonNullable<ModuleMetadata['imports']> = [];
+
+export const projectDrizzleSchema = {};
+
+export const projectDrizzleRelations = {};
+
+export const projectFieldSchemas: Record<string, FieldSchema[]> = {};
+`;
+
 const API_BC_MODULE = `import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 
@@ -204,8 +216,11 @@ const REQUIRED_APPEND_CASES: RequiredAppendCase[] = [
     expectedInError: 'Drizzle relations entry',
     // `declareBackSchemaInBcRelations` creates the file from its own skeleton
     // when absent, so "entry missing" is the skeleton with no module property.
-    install: (srcDir) =>
-      writeFileAt(
+    install(srcDir) {
+      // `declareBackSchemaInBcRelations` also registers the BC in the developer-owned composition file.
+      writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION);
+
+      return writeFileAt(
         path.join(srcDir, '@app', 'iam', 'iam.relations.ts'),
         `import { defineRelations } from 'drizzle-orm';
 
@@ -215,9 +230,31 @@ export const iamSchema = {
 export const iamRelations = defineRelations(iamSchema, (r) => ({
 }));
 `,
-      ),
+      );
+    },
     invoke: (writer) => writer.declareBackSchemaInBcRelations(makeSchema()),
     name: 'declareBackSchemaInBcRelations → <bc>.relations.ts',
+  },
+  {
+    expectedInError: 'IamModule',
+    install: (srcDir) =>
+      writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION),
+    invoke: (writer) => writer.declareBackBoundedContextModuleInProjectComposition(),
+    name: 'declareBackBoundedContextModuleInProjectComposition → project.composition.ts',
+  },
+  {
+    expectedInError: 'iamSchema',
+    install: (srcDir) =>
+      writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION),
+    invoke: (writer) => writer.registerBcInProjectDrizzle('iam'),
+    name: 'registerBcInProjectDrizzle → project.composition.ts',
+  },
+  {
+    expectedInError: 'IamUser: IamUserFieldSchema',
+    install: (srcDir) =>
+      writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION),
+    invoke: (writer) => writer.registerModuleInProjectFieldSchemas(makeSchema()),
+    name: 'registerModuleInProjectFieldSchemas → project.composition.ts',
   },
   {
     expectedInError: 'iamSchema',

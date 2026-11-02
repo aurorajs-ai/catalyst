@@ -27,6 +27,7 @@ import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/mo
 
 import { saveSchema } from '../../../../src/generator/domain/schema-loader.js';
 import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import { SCAFFOLD_BACKEND_PROJECT_COMPOSITION } from '../../../helpers/scaffold-project-composition.js';
 
 const buildAggregationSkeleton = (imports: string, schemaSpreads: string, relationsSpreads: string) => `${imports}
 import { defineRelationsPart } from 'drizzle-orm';
@@ -75,6 +76,12 @@ function makeSandbox(skeleton: string): Sandbox {
     JSON.stringify({
       compilerOptions: { module: 'ESNext', moduleResolution: 'NodeNext', target: 'ES2022' },
     }),
+    'utf8',
+  );
+
+  fs.writeFileSync(
+    path.join(srcDir, 'project.composition.ts'),
+    SCAFFOLD_BACKEND_PROJECT_COMPOSITION,
     'utf8',
   );
 

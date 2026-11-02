@@ -878,7 +878,7 @@ async function addReferences(
     await codeWriter.declareBackSchemaInBcRelations(schema);
   }
 
-  await codeWriter.declareBackBoundedContextModuleInApplicationModule();
+  await codeWriter.declareBackBoundedContextModuleInProjectComposition();
   await codeWriter.addSeedPermissions();
 
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
@@ -934,7 +934,7 @@ export async function addPivotReferences(
     }
 
     // eslint-disable-next-line no-await-in-loop
-    await codeWriter.declareBackBoundedContextModuleInApplicationModule();
+    await codeWriter.declareBackBoundedContextModuleInProjectComposition();
     // complete-m2m-dialog-mode-emission (D3): seed the pivot's own CRUD
     // permissions, mirroring what `addReferences` already does for the
     // owning module (line above, `addReferences`). Without this, the pivot
