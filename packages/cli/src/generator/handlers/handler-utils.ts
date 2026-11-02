@@ -31,25 +31,11 @@ const SCAFFOLD_DOTFILES = new Map([
 ]);
 
 /**
- * Recursively copies `src` into `dest`.
- *
- * @param src   - Source directory.
- * @param dest  - Destination directory (created if absent).
- * @param force - When `false` (default) a file that already exists in `dest`
- *                is SKIPPED (preserved); the destination path is collected and
- *                returned so the caller can report it to the user.
- *                When `true` every file is overwritten unconditionally
- *                (previous behaviour, used by application-scaffold copies).
- * @returns Array of absolute destination paths that were skipped.
+ * Recursively copies `src` into `dest`, creating it if absent. Every file overwrites what the
+ * destination holds; a file the source does not carry is left alone.
  */
-export function copyDirRecursive(
-  src: string,
-  dest: string,
-  force = false,
-): string[] {
+export function copyDirRecursive(src: string, dest: string): void {
   if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
-
-  const skipped: string[] = [];
 
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
     if (SKIP_COPY.has(entry.name)) continue;
@@ -60,16 +46,11 @@ export function copyDirRecursive(
     );
 
     if (entry.isDirectory()) {
-      const childSkipped = copyDirRecursive(srcPath, destPath, force);
-      skipped.push(...childSkipped);
-    } else if (!force && fs.existsSync(destPath)) {
-      skipped.push(destPath);
+      copyDirRecursive(srcPath, destPath);
     } else {
       fs.copyFileSync(srcPath, destPath);
     }
   }
-
-  return skipped;
 }
 
 /**

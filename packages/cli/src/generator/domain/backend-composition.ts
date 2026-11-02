@@ -3,7 +3,7 @@
  * manifests of the resolved package set, byte-identical for the same set. Output is formatted the
  * way the scaffold's Prettier (`printWidth` 100, organize-imports) prints it, so a render never
  * differs from a formatted tree. Developer registrations enter through `project.composition.ts`
- * (spread last); no generated file is edited by `catalyst generate` or by the installer.
+ * (spread last); no generated file is edited by `catalyst generate` or by `catalyst add`.
  */
 
 import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
