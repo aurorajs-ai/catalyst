@@ -82,7 +82,7 @@ USAGE
 | No package installed (`backend/src/@app` holds only `.gitkeep`) | A: empty lockfile | `iag7-business-partner-portal` |
 | Packages installed by an older CLI | B: `git merge -s ours` | `tradichem-pp-aurora` |
 
-Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/scaffold`; a fresh clone gets it with `git fetch origin aurora/scaffold:aurora/scaffold`), `main` checked out and clean, and the current CLI installed (`npm install -g @aurorajs.dev/catalyst-cli`).
+Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/scaffold`; a fresh clone gets it with `git fetch origin aurora/scaffold:aurora/scaffold`), `main` checked out with no tracked changes (untracked install and codegen output, such as `pnpm-lock.yaml` or `backend/src/@api/graphql.ts`, does not block), and the current CLI installed (`npm install -g @aurorajs.dev/catalyst-cli`).
 
 ## Path A: empty lockfile
 
@@ -96,7 +96,7 @@ Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/sc
 
    The next render writes the same bytes, so the merge adds the file once, without a conflict.
 3. Commit it: `git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
-4. Run `catalyst upgrade`. It renders the scaffold of the running CLI, commits it on `aurora/scaffold` and runs `git merge --no-edit aurora/scaffold`.
+4. Run `catalyst upgrade`. It renders the scaffold of the running CLI, commits it on `aurora/scaffold` and runs `git merge --no-edit aurora/scaffold`. After a clean merge it runs the post-merge steps itself: dependency install, GraphQL types and the business-rules index. Their output (`pnpm-lock.yaml`, `backend/src/@api/graphql.ts`, `cliter/business-rules-index.json`, `docs/business-rules/INDEX.md`) is never part of the scaffold commit.
 5. On conflicts the command exits non-zero and leaves the merge in progress. The composition files (the ones whose header says `@aurora-catalyst-generated`, such as `backend/src/app.module.ts`) are now generated, so a conflict there means the project edited them: take the generated side and move your lines into `project.composition.ts` (`backend/src/project.composition.ts`, `frontend/src/app/project.composition.ts`), which a render never rewrites. Then `git add`, `git commit` and run the post-merge steps the command printed. To discard the attempt: `git merge --abort`.
 6. Push both branches: `git push origin main aurora/scaffold`.
 
@@ -128,14 +128,15 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
      - tools
    ```
 
-3. Commit the base as a child of the `aurora/scaffold` tip, from the project root, through a temporary index so `main` and its working tree stay untouched. `pnpm-lock.yaml` and `backend/src/@api/graphql.ts` are install and codegen output that the scaffold never holds, so they stay out:
+3. Commit the base as a child of the `aurora/scaffold` tip, from the project root, through a temporary index so `main` and its working tree stay untouched. Install and codegen output that the scaffold never holds stays out:
 
    ```sh
    cd ../<project>
    PREV=$(git rev-parse aurora/scaffold) && echo "previous tip: $PREV"
    export GIT_INDEX_FILE=$(mktemp -u)
    git --work-tree=../base add -A
-   git rm -q --cached --ignore-unmatch pnpm-lock.yaml backend/src/@api/graphql.ts
+   git rm -q --cached --ignore-unmatch pnpm-lock.yaml backend/src/@api/graphql.ts \
+     cliter/business-rules-index.json docs/business-rules/INDEX.md
    COMMIT=$(git commit-tree "$(git write-tree)" -p aurora/scaffold -m "chore(scaffold): catalyst-cli V with its packages")
    git update-ref refs/heads/aurora/scaffold "$COMMIT" "$PREV"
    unset GIT_INDEX_FILE
