@@ -204,7 +204,7 @@ async function installImperatively(root: string, manifests: PackageManifest[]): 
 
       if (!definition) throw new Error(`No PACKAGES entry for manifest "${manifest.name}"`);
 
-      const folders = definition.members?.length ? definition.members : [definition.packageFolder];
+      const folders = definition.templateTrees ?? [definition.packageFolder];
 
       if (definition.halves.includes('back')) {
         for (const folder of folders) {

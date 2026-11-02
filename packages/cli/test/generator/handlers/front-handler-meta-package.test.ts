@@ -89,14 +89,14 @@ describe('addFrontPackage / Identity meta-package', () => {
       fs.writeFileSync(dictionaryPathOf(tempDir), '{\n  "IAM": "Mi IAM"\n}\n');
     });
 
-    it('merges the fragment of every member and keeps the consumer translations, even with --force', async () => {
+    it('merges the fragment of each template tree and keeps the consumer translations, even with --force', async () => {
       await addFrontPackage(identity, { force: true });
 
       const dictionary = JSON.parse(fs.readFileSync(dictionaryPathOf(tempDir), 'utf8')) as Record<
         string,
         string
       >;
-      for (const member of ['iam', 'o-auth', 'tools']) {
+      for (const member of ['identity', 'tools']) {
         for (const [key, value] of Object.entries(fragmentOf(member))) {
           expect(dictionary[key], `${member}: ${key}`).to.equal(key === 'IAM' ? 'Mi IAM' : value);
         }

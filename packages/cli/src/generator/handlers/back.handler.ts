@@ -408,44 +408,13 @@ export async function addBackPackage(
   const force = flags.force ?? false;
   const allSkipped: string[] = [];
 
-  if (definition.members && definition.members.length > 0) {
-    // Meta-package: copy each member template tree into the workspace dir.
-    for (const member of definition.members) {
-      const memberSrc = join(
-        getBaseTemplatesDir(),
-        'backend',
-        'packages',
-        member,
-      );
-      if (!fs.existsSync(memberSrc)) {
-        throw new Error(
-          `Back package member folder "${member}" not found at ${memberSrc}`,
-        );
-      }
-
-      const memberSkipped = copyDirRecursive(
-        memberSrc,
-        resolvedWorkspaceDir,
-        force,
-      );
-      allSkipped.push(...memberSkipped);
-    }
-  } else {
-    // Single-package: copy the package template tree (original behavior).
-    const src = join(
-      getBaseTemplatesDir(),
-      'backend',
-      'packages',
-      packageFolder,
-    );
+  for (const folder of definition.templateTrees ?? [packageFolder]) {
+    const src = join(getBaseTemplatesDir(), 'backend', 'packages', folder);
     if (!fs.existsSync(src)) {
-      throw new Error(
-        `Back package folder "${packageFolder}" not found at ${src}`,
-      );
+      throw new Error(`Back package folder "${folder}" not found at ${src}`);
     }
 
-    const singleSkipped = copyDirRecursive(src, resolvedWorkspaceDir, force);
-    allSkipped.push(...singleSkipped);
+    allSkipped.push(...copyDirRecursive(src, resolvedWorkspaceDir, force));
   }
 
   const installerMessage = await runPackageInstaller(
