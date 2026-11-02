@@ -11,6 +11,7 @@ A new CLI generated with oclif
 * [Usage](#usage)
 * [Commands](#commands)
 * [Command Topics](#command-topics)
+* [Adopt an installed project](#adopt-an-installed-project)
 * [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
 * [List configured bounded contexts](#list-configured-bounded-contexts)
 * [Validate connection to a spreadsheet](#validate-connection-to-a-spreadsheet)
@@ -71,6 +72,97 @@ USAGE
 * [`catalyst upgrade`](docs/upgrade.md) - Merge the current scaffold into an installed project through its "aurora/scaffold" branch.
 
 <!-- commandsstop -->
+
+# Adopt an installed project
+
+`catalyst add` and `catalyst upgrade` read the installed packages only from `aurora.lock.yaml` at the project root, and merge through the `aurora/scaffold` branch. A project created before the lockfile has no `aurora.lock.yaml`, so both commands refuse with `aurora.lock.yaml not found at the project root`. Adopt it once, by hand; there is no adoption command. Pick the path by what the project has installed:
+
+| The project has | Path | Example |
+| --- | --- | --- |
+| No package installed (`backend/src/@app` holds only `.gitkeep`) | A: empty lockfile | `acme-business-partner-portal` |
+| Packages installed by an older CLI | B: `git merge -s ours` | `globex-pp-aurora` |
+
+Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/scaffold`; a fresh clone gets it with `git fetch origin aurora/scaffold:aurora/scaffold`), `main` checked out and clean, and the current CLI installed (`npm install -g @aurorajs.dev/catalyst-cli`).
+
+## Path A: empty lockfile
+
+1. Read the CLI version: `catalyst --version` prints `@aurorajs.dev/catalyst-cli/<version> ...`.
+2. Write `aurora.lock.yaml` at the project root with exactly this content, `<version>` being the number from step 1:
+
+   ```yaml
+   cliVersion: <version>
+   packages: []
+   ```
+
+   The next render writes the same bytes, so the merge adds the file once, without a conflict.
+3. Commit it: `git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
+4. Run `catalyst upgrade`. It renders the scaffold of the running CLI, commits it on `aurora/scaffold` and runs `git merge --no-edit aurora/scaffold`.
+5. On conflicts the command exits non-zero and leaves the merge in progress. The composition files (the ones whose header says `@aurora-catalyst-generated`, such as `backend/src/app.module.ts`) are now generated, so a conflict there means the project edited them: take the generated side and move your lines into `project.composition.ts` (`backend/src/project.composition.ts`, `frontend/src/app/project.composition.ts`), which a render never rewrites. Then `git add`, `git commit` and run the post-merge steps the command printed. To discard the attempt: `git merge --abort`.
+6. Push both branches: `git push origin main aurora/scaffold`.
+
+## Path B: `git merge -s ours`
+
+The project already holds package files that `aurora/scaffold` does not. Git cannot compute a three-way merge without a base that contains them, so you build that base by hand and mark it as merged without taking its content.
+
+> **Warning: render the base with the CLI version that installed the packages.** The base is what the next `catalyst upgrade` diffs against. A base rendered with another version makes that diff wrong: content the project never received is treated as already merged, or the project's own code is treated as new. Find the version before step 1: it is the one that ran `catalyst add` for each package (`git log --format='%h %ad %s' --date=short -- backend/src/@app/<package>` gives the date; the `chore(scaffold): catalyst-cli <version>` commits on `aurora/scaffold` give the versions in use). If the packages were installed by different versions, stop: this guide does not cover that case.
+
+Below, `V` is that version. Use the package names `catalyst add` accepted in `V`: a package pulls in its requirements (`identity` brings `tools`).
+
+1. Render the base outside the project, with the CLI at version `V`:
+
+   ```sh
+   cd ..
+   npx -y @aurorajs.dev/catalyst-cli@V new base
+   cd base
+   npx -y @aurorajs.dev/catalyst-cli@V add <package>   # once per installed package
+   ```
+
+2. Write `aurora.lock.yaml` in `base/`: `cliVersion` is `V` and `packages` lists every installed package, requirements included, one per line, sorted alphabetically (the CLI writes it that way). For `globex-pp-aurora`:
+
+   ```yaml
+   cliVersion: 2.1.0
+   packages:
+     - identity
+     - production-planning
+     - reporting
+     - tools
+   ```
+
+3. Commit the base as a child of the `aurora/scaffold` tip, from the project root, through a temporary index so `main` and its working tree stay untouched. `pnpm-lock.yaml` and `backend/src/@api/graphql.ts` are install and codegen output that the scaffold never holds, so they stay out:
+
+   ```sh
+   cd ../<project>
+   PREV=$(git rev-parse aurora/scaffold) && echo "previous tip: $PREV"
+   export GIT_INDEX_FILE=$(mktemp -u)
+   git --work-tree=../base add -A
+   git rm -q --cached --ignore-unmatch pnpm-lock.yaml backend/src/@api/graphql.ts
+   COMMIT=$(git commit-tree "$(git write-tree)" -p aurora/scaffold -m "chore(scaffold): catalyst-cli V with its packages")
+   git update-ref refs/heads/aurora/scaffold "$COMMIT" "$PREV"
+   unset GIT_INDEX_FILE
+   ```
+
+   Keep `$PREV`: `git update-ref refs/heads/aurora/scaffold <previous tip>` restores the branch.
+
+4. Check that the package trees are identical on `main` and on the base. The package trees are the paths each locked package declares under `backend.paths` and `frontend.paths` in its `package.yaml`, which the installed CLI ships:
+
+   ```sh
+   M="$(npm root -g)/@aurorajs.dev/catalyst-cli/dist/templates/backend/packages"
+   for p in identity production-planning reporting tools; do   # the lockfile's packages
+     awk '/^backend:/{h="backend"} /^frontend:/{h="frontend"} /^    - (src|test|public)\//{print h"/"$2}' "$M/$p/package.yaml"
+   done | xargs git diff --stat main aurora/scaffold --
+   ```
+
+   **The output must be empty.** If it is not, do not merge. Read each hunk:
+
+   - The base holds older or newer package content than `main`: the base was rendered with the wrong version. Restore the branch (`git update-ref refs/heads/aurora/scaffold <previous tip>`), find the right `V` and repeat from step 1.
+   - The hunk is an edit the project made on purpose to a package file: it is not a base error and `-s ours` keeps it. Continue only after confirming that every remaining hunk is such an edit; the next upgrade reports them as local changes.
+
+5. Merge the base without taking its content: `git merge -s ours --no-edit aurora/scaffold`. `main` keeps its tree and `aurora/scaffold` becomes an ancestor of it.
+6. Commit the lockfile on `main`, with the bytes the base holds: `git show aurora/scaffold:aurora.lock.yaml > aurora.lock.yaml && git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
+7. Run `catalyst upgrade` with the current CLI. It renders the scaffold plus the locked packages at the current version and merges. Every composition file is rewritten as generated, so expect conflicts on the files the project edited.
+8. Resolve each conflict taking the generated side, and move the project's own registrations (modules, providers, routes, navigation) into `project.composition.ts` of each stack. Then `git add`, `git commit` and run the post-merge steps the command printed. To discard the attempt: `git merge --abort`.
+9. Push both branches: `git push origin main aurora/scaffold`.
+10. Remove the scratch project: `rm -rf ../base`.
 
 # Sheets (Google Sheets Sync)
 
