@@ -1,8 +1,10 @@
 /**
- * The scaffold ships ONE developer-owned composition file per stack (D14/D16) and the two
- * one-time edits that make `nav-main.ts` and `aurora.provider.ts` read the generated composition
- * (`navigationIcons`, `auroraPortProviders`). Inspects the committed scaffold mirror and the
- * monorepo sources it is built from, the pattern `monorepo-mirror-artifacts.test.mjs` uses.
+ * The scaffold ships ONE developer-owned composition file per stack (D14/D16), EMPTY: it is the
+ * CLI's `EMPTY_PROJECT_COMPOSITION`, never a mirror of the monorepo's own file, which registers the
+ * monorepo's project bounded contexts (D17). Also checks the two one-time edits that make
+ * `nav-main.ts` and `aurora.provider.ts` read the generated composition (`navigationIcons`,
+ * `auroraPortProviders`). Inspects the committed scaffold mirror, the pattern
+ * `monorepo-mirror-artifacts.test.mjs` uses.
  *
  * Runner: `pnpm test:packager`.
  */
@@ -11,9 +13,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { loadScaffoldComposition } from './lib/scaffold-composition.mjs';
+
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const TEMPLATES = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates');
 const read = (...segments) => fs.readFileSync(path.join(...segments), 'utf8');
+const { project: EMPTY_PROJECT_COMPOSITION } = await loadScaffoldComposition();
 
 const BACKEND_FILE = ['src', 'project.composition.ts'];
 const FRONTEND_FILE = ['src', 'app', 'project.composition.ts'];
@@ -39,7 +44,6 @@ describe('the developer-owned composition files', () => {
     ['frontend', FRONTEND_FILE, FRONTEND_EXPORTS],
   ]) {
     const scaffold = read(TEMPLATES, stack, 'application', ...segments);
-    const source = read(REPO_ROOT, stack, ...segments);
 
     it(`${stack}: the scaffold exports every project* name`, () => {
       for (const name of names) {
@@ -56,8 +60,12 @@ describe('the developer-owned composition files', () => {
       assert.match(scaffold, /^\/\*\*[\s\S]*?\*\//);
     });
 
-    it(`${stack}: the monorepo copy is mirrored verbatim`, () => {
-      assert.equal(scaffold, source);
+    it(`${stack}: is the CLI's empty project composition, not the monorepo's copy`, () => {
+      assert.equal(scaffold, EMPTY_PROJECT_COMPOSITION[stack][segments.join('/')]);
+    });
+
+    it(`${stack}: registers nothing`, () => {
+      assert.ok(!scaffold.includes('import {'), 'no value import: every project* export is empty');
     });
   }
 });

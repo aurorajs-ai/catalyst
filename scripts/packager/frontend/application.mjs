@@ -104,42 +104,6 @@ async function editPackageJson() {
   console.log('✓ Edited package.json');
 }
 
-/**
- * Source of the scaffold's placeholder home page. The dev app lands `/` on a bounded context the
- * scaffold strips, so the scaffold ships this minimal standalone component instead — the generated
- * `routes.ts` loads it at `/`. It is meant to be replaced by the user's first generated BC.
- * Default-exported so the route's `loadComponent: () => import('./home/home.component')` resolves it.
- */
-const HOME_COMPONENT_SOURCE = `import { Component } from '@angular/core';
-
-@Component({
-  selector: 'admin-home',
-  template: \`
-    <div class="flex flex-1 flex-col items-center justify-center gap-3 py-24 text-center">
-      <h1 class="text-2xl font-semibold tracking-tight">Welcome to your Aurora app</h1>
-      <p class="text-muted-foreground max-w-md text-sm">
-        This is a placeholder home page. Generate your first bounded context with the Aurora
-        Catalyst CLI to replace it.
-      </p>
-    </div>
-  \`,
-})
-export default class AdminHome {}
-`;
-
-/**
- * Write the placeholder home component into the scaffold. `fse.outputFile` creates the `home/`
- * directory as needed. Runs after copyApplication() (the dev app has no such file, so nothing is
- * overwritten) and before copyToCLI() mirrors `publish/` into the CLI template.
- */
-async function writeHomePlaceholder() {
-  await fse.outputFile(
-    `${PUBLISH}/src/app/domains/admin/home/home.component.ts`,
-    HOME_COMPONENT_SOURCE,
-  );
-  console.log('✓ Wrote placeholder home component');
-}
-
 function cleanEnvironments() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
 
@@ -307,13 +271,15 @@ if (invokedDirectly) {
   // (see discoverBoundedContextNames() docstring for why). The composition files come from the
   // CLI generator and need no name list.
   const boundedContextNames = discoverBoundedContextNames();
-  const { frontend: composition } = await loadScaffoldComposition();
+  const { frontend: composition, project } = await loadScaffoldComposition();
 
   cleanSourceDirectory();
   await copyApplication(boundedContextNames);
-  await writeHomePlaceholder();
   await editPackageJson();
   await writeScaffoldComposition(composition, PUBLISH);
+  // The monorepo's own project.composition.ts registers its project bounded contexts: the scaffold
+  // ships the empty one instead.
+  await writeScaffoldComposition(project.frontend, PUBLISH);
   console.log(`✓ Wrote ${Object.keys(composition).length} composition files from the CLI generator`);
   cleanEnvironments();
   cleanAuroraProvider();
@@ -349,7 +315,7 @@ if (invokedDirectly) {
   if (!(await fse.pathExists(HOME_COMPONENT_PATH))) {
     throw new Error(
       `Packager regression: placeholder home component missing at "${HOME_COMPONENT_PATH}". ` +
-        'writeHomePlaceholder() did not run or failed.',
+        'copyApplication() did not copy frontend/src/app/domains/admin/home/home.component.ts.',
     );
   }
   const routesContent = await fse.readFile(`${PUBLISH}/src/app/domains/admin/routes.ts`, 'utf8');
