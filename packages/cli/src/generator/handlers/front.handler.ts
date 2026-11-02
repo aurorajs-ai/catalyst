@@ -452,6 +452,7 @@ async function addReferences(
     logger,
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
+    packageOwnedBoundedContexts: ctx.packageOwnedBoundedContexts,
     srcDirectory: srcDir,
     verbose: ctx.flags.verbose,
   });

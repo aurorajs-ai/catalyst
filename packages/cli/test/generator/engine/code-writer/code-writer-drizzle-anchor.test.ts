@@ -92,6 +92,7 @@ function makeCodeWriter(
     hasI18n: false,
     moduleName,
     moduleNames,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
@@ -112,6 +113,7 @@ function makeI18nCodeWriter(
     i18nStrategy,
     moduleName,
     moduleNames,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
@@ -132,6 +134,7 @@ function makeCustomFieldValueCodeWriter(
     hasI18n: false,
     moduleName,
     moduleNames,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }

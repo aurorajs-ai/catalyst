@@ -6,7 +6,7 @@ import { assertKnownPackage, formatInstallPlan, type PackageInstallPlan, resolve
 import { loadTemplatePackageManifests } from '../domain/package-manifest-loader.js';
 import { formatSkippedPostMergeSteps } from '../domain/post-merge-banner.js';
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
-import { PROJECT_LOCKFILE_FILE } from '../domain/project-lockfile.js';
+import { PROJECT_LOCKFILE_FILE, PROJECT_LOCKFILE_NOT_FOUND } from '../domain/project-lockfile.js';
 import {
   currentHead,
   type PostMergeContext,
@@ -49,9 +49,7 @@ export function installPackage(options: InstallPackageOptions): InstallPackageRe
   const lockfile = readProjectLockfile(projectDir);
 
   if (!lockfile) {
-    throw new Error(
-      `${PROJECT_LOCKFILE_FILE} not found at the project root: without it the installed packages are unknown, so nothing was changed.`,
-    );
+    throw new Error(PROJECT_LOCKFILE_NOT_FOUND);
   }
 
   if (lockfile.cliVersion !== cliVersion) {

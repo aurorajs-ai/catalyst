@@ -37,7 +37,7 @@ const SCAFFOLD_TEMPLATES = path.join(
 export type EmittedFiles = Record<string, string>;
 
 function buildCtx(schema: ModuleDefinitionSchema, scope: Scope): GenerationContext {
-  return { baseDir: '', flags: {}, lockFiles: [], overwrittenFiles: [], schema, scope };
+  return { baseDir: '', flags: {}, lockFiles: [], overwrittenFiles: [], packageOwnedBoundedContexts: new Map(), schema, scope };
 }
 
 function seedProject(root: string, boundedContextName: string): void {

@@ -126,6 +126,7 @@ function makeCtx(schema: ModuleDefinitionSchema): GenerationContext {
     flags: {},
     lockFiles: [],
     overwrittenFiles: [],
+    packageOwnedBoundedContexts: new Map(),
     schema,
     scope: 'back',
   };
