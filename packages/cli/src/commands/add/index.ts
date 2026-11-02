@@ -2,6 +2,7 @@ import select from '@inquirer/select';
 import { Args, Command, Flags } from '@oclif/core';
 
 import type { PackageManifest } from '../../generator/domain/package-manifest.js';
+import type { PostMergeSteps } from '../../generator/handlers/post-merge.handler.js';
 
 import { SCAFFOLD_BRANCH } from '../../generator/domain/config.js';
 import { loadTemplatePackageManifests } from '../../generator/domain/package-manifest-loader.js';
@@ -45,6 +46,11 @@ To undo a completed add: git reset --hard ORIG_HEAD`;
   };
   static override summary = `Add an Aurora package to an existing project through its "${SCAFFOLD_BRANCH}" branch.`;
 
+  /** The install and codegen steps run after a clean merge; `undefined` runs the real ones. */
+  protected postMergeSteps(): PostMergeSteps | undefined {
+    return undefined;
+  }
+
   public async run(): Promise<void> {
     const { args, flags } = await this.parse(Add);
     const templatesDir = getBaseTemplatesDir();
@@ -60,6 +66,7 @@ To undo a completed add: git reset --hard ORIG_HEAD`;
     const result = installPackage({
       cliVersion: this.config.version,
       log: (message) => this.log(message),
+      postMergeSteps: this.postMergeSteps(),
       projectDir: process.cwd(),
       requested,
       templatesDir,

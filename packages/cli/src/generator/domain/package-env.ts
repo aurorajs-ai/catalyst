@@ -65,3 +65,43 @@ export function missingRequiredEnvKeys(
 
   return missing;
 }
+
+/** The tools SQL scripts a merge brought in, by the name tools registers them under. */
+export interface ToolsSqlScripts {
+  migrations: string[];
+  procedures: string[];
+}
+
+const MIGRATION_PATH = /^src\/database\/migrations\/([^/]+)\.sql$/;
+const PROCEDURE_PATH = /^src\/database\/procedures\/([^/]+)$/;
+
+/**
+ * The `src/database/migrations/*.sql` files and `src/database/procedures/*` directories declared in
+ * the backend copy paths of `manifests` that `addedFiles` (project-relative paths the merge added,
+ * `backend/...`) contains: a file for a migration, any file under the directory for a procedure.
+ * Names are listed once and sorted; a script the developer wrote is never named because no manifest
+ * declares it.
+ */
+export function addedToolsSqlScripts(
+  manifests: PackageManifest[],
+  addedFiles: string[],
+): ToolsSqlScripts {
+  const added = new Set(addedFiles);
+  const migrations = new Set<string>();
+  const procedures = new Set<string>();
+
+  for (const manifest of manifests) {
+    for (const declared of manifest.backend.paths) {
+      const migration = MIGRATION_PATH.exec(declared);
+      const procedure = PROCEDURE_PATH.exec(declared);
+
+      if (migration && added.has(`backend/${declared}`)) migrations.add(migration[1]);
+
+      if (procedure && addedFiles.some((file) => file.startsWith(`backend/${declared}/`))) {
+        procedures.add(procedure[1]);
+      }
+    }
+  }
+
+  return { migrations: [...migrations].sort(), procedures: [...procedures].sort() };
+}
