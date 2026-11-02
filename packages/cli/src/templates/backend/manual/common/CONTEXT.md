@@ -18,25 +18,16 @@ Shared infrastructure domain providing reusable entities for geographic data, in
 | attachment-library | Centralized media library for reusable files. Stores original files that can be referenced by multiple attachments. |
 | resource | Entity types that support attachments. Registry of resources with attachment capabilities for the attachment-family system. |
 
-## Key Business Rules
-
-- **ISO Standards**: Countries use ISO 3166, languages use ISO 639-2/3 and IETF codes for international compatibility.
-- **i18n Support**: Countries have translatable names and slugs per language. Administrative area labels are localized.
-- **Polymorphic Attachments**: Attachments link to any entity via attachableId without foreign key constraints.
-- **Image Processing**: Attachment families define automatic transformations (resize, crop, format conversion) applied on upload.
-- **Hierarchical Geography**: Administrative areas form a tree structure: Country -> Level1 -> Level2 -> Level3.
-
 ## Main Flows
 
-1. **Country Lookup**: Query by ISO code -> Return country with i18n translations for requested language.
-2. **File Upload**: Upload file -> Match to attachment-family by resource -> Apply transformations -> Store attachment with metadata.
-3. **Image Resize**: Original uploaded -> Family config read -> Generate sizes defined in family.sizes -> Store all variants.
-4. **Geographic Hierarchy**: Select country -> Load level-1 areas -> User selects -> Load level-2 -> Continue to level-3.
+1. **Country Lookup** (API, no screen path): query by ISO code -> return the country with its i18n translations for the requested language.
+2. **Geographic Hierarchy**: the user path across screens (country, then level-1, level-2, level-3 areas) is declared in `processes.yaml` (`complete-country-geography`); the parent requirements of each level are checked by the forms, not by a rule yet.
+3. **File Upload** and **Image Resize** (declared intent, not implemented in this bounded context): the YAML models upload -> match to attachment-family by resource -> apply transformations -> store variants from `family.sizes`. No code in `common` or in the application runs those steps; `packages/core-back/src/domain/shared/image-manager.ts` offers crop helpers that nothing in `backend/` calls.
 
 ## Dependencies
 
-- **Uses**: None (foundational domain)
-- **Used by**: iam (user language preference), message (localized notifications), all bounded contexts (attachment system, geographic data)
+- **Uses**: nothing outside the framework (foundational domain).
+- **Used by**: other bounded contexts reference its aggregates (language, country, administrative areas, attachments) by id, mostly without a physical foreign key (see `BR-COMMON-LANG-001`).
 
 ## Geography seed
 
@@ -53,4 +44,9 @@ country i18n's `langId` carries no FK, and the write language comes from the JSO
 - **Map Integration**: Countries and administrative areas store lat/lng/zoom/mapType for Google Maps integration.
 - **External IDs**: Parallel to ISO codes, `externalId` fields allow identifiers from systems outside Aurora.
 - **Fit Types**: FIT_CROP (exact dimensions), FIT_WIDTH (scale to width), FIT_HEIGHT (scale to height), *_FREE_CROP variants allow user-defined crop areas.
-- **Soft Delete**: All entities support soft delete for data preservation.
+- **Standards**: countries use ISO 3166 (alpha-2, alpha-3, numeric), languages ISO 639-2/3 and IETF tags.
+- **i18n**: countries translate `name`, `slug` and the three administrative-area labels per language (`table` strategy, companion table `common_country_i18n`); administrative-area labels are localized.
+- **Polymorphic attachments**: `attachment` links to any entity through `attachableId`, with no foreign key.
+- **Image processing (declared intent)**: `attachment-family` declares resize, crop and format conversion per resource; nothing in `common` applies it yet (see Main Flows).
+- **Deletion is physical**: the `deletedAt` columns exist in the schemas but `executeDelete` emits a real `DELETE` (`packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle-base.repository.ts:729-737`); deleting the base-language country row removes every translation, deleting another language removes only that translation (`backend/src/@app/common/country/application/delete/common-delete-country-by-id.service.ts`).
+- **Language catalog vs panel**: `environment.lang` decides which languages the panel serves and `isActive` only gates data locales on the server (`BR-COMMON-LANG-002`); the lang YAML excludes `update`/`delete`, yet the generated backend and screen offer both.
