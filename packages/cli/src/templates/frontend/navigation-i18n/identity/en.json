@@ -1,9 +1,16 @@
 {
   "AccessTokens": "AccessTokens",
+  "Accounts": "Accounts",
   "Applications": "Applications",
   "AuthorizationCodes": "AuthorizationCodes",
+  "BoundedContexts": "Bounded contexts",
   "Clients": "Clients",
+  "IAM": "IAM",
   "OAuth": "OAuth",
+  "Permissions": "Permissions",
   "RefreshTokens": "RefreshTokens",
-  "Scopes": "Scopes"
+  "Roles": "Roles",
+  "Scopes": "Scopes",
+  "Tags": "Tags",
+  "Tenants": "Tenants"
 }
