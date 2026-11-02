@@ -5,7 +5,7 @@ skill `.claude/skills/catalyst-user-manual/SKILL.md`.
 
 | Script | Command | Does |
 | --- | --- | --- |
-| `dossier.ts` | `pnpm manual:dossier <bc> [<vA>..<vB>]` | Lists the evidence of a bounded context, grouped by module |
+| `dossier.ts` | `pnpm manual:dossier <bc>` | Lists the evidence of a bounded context, grouped by module |
 | `record.ts` | `pnpm manual:record <bc> [<lang>]` or `pnpm manual:record --general [<lang>]` | Records the videos declared by the steps files of a bounded context, or of the general chapters |
 | `compile.ts` | `pnpm manual:compile` | Compiles chapters and tours to the JSON the backend serves and publishes the videos |
 

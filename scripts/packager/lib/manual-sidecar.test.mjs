@@ -63,15 +63,15 @@ describe('writeManualSidecar', () => {
     assert.equal(fs.readFileSync(path.join(outRoot, 'iam', 'es', 'account.md'), 'utf8'), account);
   });
 
-  it('keeps a releases.md verbatim: the packager adds no exclusion of its own', () => {
+  it('keeps a notes.md verbatim: the packager adds no exclusion of its own', () => {
     const root = makeTmpDir();
     const sourceRoot = path.join(root, 'cliter');
     const outRoot = path.join(root, 'out');
-    writeTree(sourceRoot, { 'iam/manual/es/releases.md': '# Releases\n' });
+    writeTree(sourceRoot, { 'iam/manual/es/notes.md': '# Notes\n' });
 
     writeManualSidecar({ boundedContext: 'iam', sourceRoot, outRoot });
 
-    assert.deepEqual(listFiles(path.join(outRoot, 'iam')), ['es/releases.md']);
+    assert.deepEqual(listFiles(path.join(outRoot, 'iam')), ['es/notes.md']);
   });
 
   it('creates no folder for a bounded context with no manual, processes.yaml or CONTEXT.md', () => {
