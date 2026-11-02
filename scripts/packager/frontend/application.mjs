@@ -250,7 +250,35 @@ function cleanAdminNavigation({ navMainItemsToAdd = [] } = {}) {
     'navigation-data.ts',
   ]);
 
+  // FIRST: drop the stale comment that sits above `...hubIcons` in `navigationIcons` (it explains a
+  // dev-only icon that arrives through that spread) — once hubIcons is stripped the comment would
+  // reference nothing. Comments are trivia, so this needs a positional text replacement;
+  // sourceFile.replaceText() forgets every previously navigated node, hence it runs before any AST edit.
+  const hubSpread = sourceFile
+    .getVariableDeclarationOrThrow('navigationIcons')
+    .getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression)
+    .getProperties()
+    .find(
+      (prop) =>
+        prop.getKind() === SyntaxKind.SpreadAssignment &&
+        prop.getExpression().getText() === 'hubIcons',
+    );
+  const commentRanges = hubSpread?.getLeadingCommentRanges() ?? [];
+  if (commentRanges.length > 0) {
+    // Start at the preceding newline so the whole comment line (indentation included) goes away.
+    const lineStart = sourceFile.getFullText().lastIndexOf('\n', commentRanges[0].getPos());
+    sourceFile.replaceText([lineStart, commentRanges[commentRanges.length - 1].getEnd()], '');
+  }
+
   const removedSpreadNames = codeWriter.removeAppsImports(sourceFile);
+
+  // `navigationIcons` carries one `...<bc>Icons` spread per bounded context, imported from `apps/`.
+  codeWriter.removeSpreadAssignmentsFromObjectLiteral(
+    sourceFile
+      .getVariableDeclarationOrThrow('navigationIcons')
+      .getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression),
+    removedSpreadNames.filter((name) => name.endsWith('Icons')),
+  );
 
   // Walk the navigationData return object and strip BC entries from every top-level array.
   // navigationData = () => ({ navMain: [...] satisfies NavItem[], projects: [...], … })
@@ -259,7 +287,9 @@ function cleanAdminNavigation({ navMainItemsToAdd = [] } = {}) {
   const returnObj = arrowFn.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)[0];
 
   // Remove BC nav spreads from every array. Iterating all arrays is the drift-proof choice.
-  codeWriter.removeBcEntriesFromNavObject(returnObj, { spreadNames: removedSpreadNames });
+  codeWriter.removeBcEntriesFromNavObject(returnObj, {
+    spreadNames: removedSpreadNames.filter((name) => !name.endsWith('Icons')),
+  });
 
   // Append scaffold-owned entries to navMain (none by default — intentionally empty in scaffold)
   if (navMainItemsToAdd.length > 0) {
@@ -313,96 +343,8 @@ function cleanEnvironments() {
   console.log('✓ Cleaned environment files');
 }
 
-// The provideIcons({...}) call expression lives inside the @Component providers array:
-// providers: [ provideIcons({ ...hubIcons, ...iamIcons, … }) ]
-function findProvideIconsObjectIn(sourceFile) {
-  const call = sourceFile
-    .getDescendantsOfKind(SyntaxKind.CallExpression)
-    .find((c) => c.getExpression().getText() === 'provideIcons');
-  const arg = call?.getArguments()[0];
-  return arg?.getKind() === SyntaxKind.ObjectLiteralExpression ? arg : undefined;
-}
-
-function getProvideIconsObjectOrThrow(sourceFile) {
-  const provideIconsObject = findProvideIconsObjectIn(sourceFile);
-  if (!provideIconsObject) {
-    throw new Error(
-      `nav-main cleanup: no provideIcons({...}) object literal in ${sourceFile.getFilePath()}`,
-    );
-  }
-  return provideIconsObject;
-}
-
 /**
- * Remove per-bounded-context icon imports and their spread entries from nav-main.ts.
- *
- * nav-main.ts registers BC icons via `provideIcons({ ...hubIcons, ...iamIcons, … })`
- * inside the component `providers` array. In a clean scaffold (no BCs), those
- * imports would resolve to missing modules. This step:
- *  - Removes every `<bc>Icons` import whose specifier references an `apps/` path (any depth) —
- *    discovered from the import itself, not a BC name list. A nested module's icon provider (e.g.
- *    `nestedBcWorkbenchIcons` from `../../apps/nested-bc/workbench`) is bound to an identifier
- *    that a `${camelName}Icons` builder for the parent BC name would never produce, so a
- *    name-derived removal would miss it and leave it dangling in the scaffold.
- *  - Removes the matching `...<bc>Icons` spread assignments from the `provideIcons`
- *    ObjectLiteralExpression.
- *
- * The stale comment above hubIcons is deliberately hardcoded — it reflects a dev-app-specific
- * decision, not per-BC logic.
- */
-function cleanNavMainIcons() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'domains',
-    'admin',
-    'layout',
-    'sidebar',
-    'nav-main.ts',
-  ]);
-
-  const findProvideIconsObject = () => findProvideIconsObjectIn(sourceFile);
-
-  // FIRST: drop the stale comment that sits above `...hubIcons` (it explains a dev-only icon that
-  // arrives through that spread) — once hubIcons is stripped the comment would reference nothing.
-  // Comments are trivia, so this needs a positional text replacement; sourceFile.replaceText()
-  // forgets every previously navigated node, hence it runs before any AST edit.
-  const hubSpread = findProvideIconsObject()
-    ?.getProperties()
-    .find(
-      (prop) =>
-        prop.getKind() === SyntaxKind.SpreadAssignment &&
-        prop.getExpression().getText() === 'hubIcons',
-    );
-  const commentRanges = hubSpread?.getLeadingCommentRanges() ?? [];
-  if (commentRanges.length > 0) {
-    // Start at the preceding newline so the whole comment line (indentation included) goes away.
-    const lineStart = sourceFile.getFullText().lastIndexOf('\n', commentRanges[0].getPos());
-    sourceFile.replaceText([lineStart, commentRanges[commentRanges.length - 1].getEnd()], '');
-  }
-
-  const removedIconNames = codeWriter.removeAppsImports(sourceFile);
-
-  codeWriter.removeSpreadAssignmentsFromObjectLiteral(
-    getProvideIconsObjectOrThrow(sourceFile),
-    removedIconNames,
-  );
-
-  // Normalise ts-morph insertions (4-space project setting) to the file's 2-space style.
-  // The inline Angular template is a template literal: formatText never touches its content.
-  sourceFile.formatText({ indentSize: 2 });
-  sourceFile.saveSync();
-  console.log('✓ Cleaned nav-main.ts — removed per-bounded-context icon spreads');
-}
-
-/**
- * Applies every `aurora.provider.ts` scaffold edit to an already-loaded source file:
- *
- *  1. Swaps the `CurrentAccountService` provider from the IAM adapter to the framework-default
- *     anonymous adapter (unchanged behavior — see the two steps below).
- *  2. Strips the `CustomFieldCatalogService` binding entirely (complete-custom-fields-capability,
+ * Applies every `aurora.provider.ts` scaffold edit to an already-loaded source file. It strips the `CustomFieldCatalogService` binding entirely (complete-custom-fields-capability,
  *     task 3.5): the scaffold ships with no `tools` bounded context, so there is nothing to bind
  *     the port to — unlike `CurrentAccountService`, there is no framework-default adapter to swap
  *     in, and `provideAuthenticatedInitializer` does not reference this port, so nothing else in
@@ -416,52 +358,14 @@ function cleanNavMainIcons() {
  * @param {import('ts-morph').SourceFile} sourceFile
  */
 export function applyAuroraProviderClean(sourceFile) {
-  // ── 1. CurrentAccountService: IAM adapter → anonymous adapter ──────────────────────────────
-  // In the catalyst dev repo, `aurora.provider.ts` wires `CurrentAccountIamAdapter` (the IAM
-  // bounded context is always present). A clean scaffold (no IAM) would fail to resolve that
-  // import. This step:
-  //  - Removes the `CurrentAccountIamAdapter` import from the iam bounded-context path.
-  //  - Removes the `{ provide: CurrentAccountService, useClass: CurrentAccountIamAdapter }` element.
-  //  - Adds an import for `AnonymousCurrentAccountAdapter` from `@aurora`.
-  //  - Adds `{ provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }` in its place.
-  //
-  // The `provideAuthenticatedInitializer(() => inject(CurrentAccountService).load())` line is
-  // intentionally preserved: it remains intact and now resolves to the anonymous adapter.
-  codeWriter.removeImport(sourceFile, './domains/admin/apps/iam/account/adapters');
-
-  // Find the provideAurora arrow function's return array literal.
-  // aurora.provider.ts: export const provideAurora = (): Array<...> => [...];
+  // `CurrentAccountService` is bound in `aurora-port.providers.ts` (see `applyAuroraPortProvidersClean`),
+  // so this file carries no IAM adapter. Find the provideAurora arrow function's return array.
   const provideAurora = sourceFile.getVariableDeclarationOrThrow('provideAurora');
   const arrowFn = provideAurora.getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction);
   // Concise-body arrow `(): Array<...> => [...]` — the body IS the ArrayLiteralExpression.
   const providerArray = arrowFn.getBody().asKindOrThrow(SyntaxKind.ArrayLiteralExpression);
 
-  // Remove { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter }
-  codeWriter.removeProviderFromArray(providerArray, 'CurrentAccountService');
-
-  // Add the anonymous adapter to the @aurora import. ts-morph's addNamedImport / addNamedImports
-  // append inline to the existing declaration, collapsing the multi-line format. replaceWithText
-  // lets us emit the full import in the file's 2-space multi-line style instead.
-  const auroraImport = sourceFile.getImportDeclarationOrThrow('@aurora/modules/authentication');
-  const existingNames = auroraImport.getNamedImports().map((s) => s.getName());
-  if (!existingNames.includes('AnonymousCurrentAccountAdapter')) {
-    const allNames = [...existingNames, 'AnonymousCurrentAccountAdapter'];
-    auroraImport.replaceWithText(
-      `import {\n  ${allNames.join(',\n  ')},\n} from '@aurora/modules/authentication';`,
-    );
-  }
-
-  // Append the anonymous default provider at the end of the array. Provider order is irrelevant
-  // for an Angular `useClass` binding (DI resolves by token), so position carries no meaning here.
-  // We deliberately append rather than insertElement(3, …): inserting at the IAM provider's old
-  // index splices over the leading-trivia of the next element, silently dropping the explanatory
-  // comment above `provideAuthenticatedInitializer`. Appending leaves every existing comment intact.
-  codeWriter.addArrayItem(
-    providerArray,
-    '{ provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }',
-  );
-
-  // ── 2. CustomFieldCatalogService: strip the tools adapter binding entirely ─────────────────
+  // CustomFieldCatalogService: strip the tools adapter binding entirely ─────────────────
   // Removes the adapter's import (from the tools bounded context's data-access), the port's own
   // `@aurora/components/custom-field-capture-form/custom-field-catalog.service` import (a
   // file-level tsconfig alias, deliberately NOT the folder's `index.ts` barrel — see the matching
@@ -486,6 +390,52 @@ export function applyAuroraProviderClean(sourceFile) {
   );
 }
 
+/**
+ * Swaps the `CurrentAccountService` binding of `aurora-port.providers.ts` from the IAM adapter to
+ * the framework-default anonymous adapter: a clean scaffold has no IAM bounded context to import.
+ * The default goes FIRST so `...projectProviders` (last) still wins the token.
+ *
+ * Exported for the same reason as `applyAuroraProviderClean`: `application.test.mjs` drives it
+ * against an in-memory copy of the real file.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile
+ */
+export function applyAuroraPortProvidersClean(sourceFile) {
+  codeWriter.removeImport(sourceFile, './domains/admin/apps/iam/account/adapters');
+
+  const ports = sourceFile.getVariableDeclarationOrThrow('auroraPortProviders');
+  const providerArray = ports.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+  codeWriter.removeProviderFromArray(providerArray, 'CurrentAccountService');
+  providerArray.insertElement(
+    0,
+    '{ provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }',
+  );
+
+  const authImport = sourceFile.getImportDeclarationOrThrow('@aurora/modules/authentication');
+  const names = authImport.getNamedImports().map((specifier) => specifier.getName());
+  if (!names.includes('AnonymousCurrentAccountAdapter')) {
+    authImport.replaceWithText(
+      `import { ${['AnonymousCurrentAccountAdapter', ...names].sort().join(', ')} } from '@aurora/modules/authentication';`,
+    );
+  }
+}
+
+function cleanAuroraPortProviders() {
+  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
+  const sourceFile = codeWriter.createSourceFile(project, [
+    PUBLISH,
+    'src',
+    'app',
+    'aurora-port.providers.ts',
+  ]);
+
+  applyAuroraPortProvidersClean(sourceFile);
+
+  sourceFile.formatText({ indentSize: 2 });
+  sourceFile.saveSync();
+  console.log('✓ Cleaned aurora-port.providers.ts — CurrentAccountIamAdapter → AnonymousCurrentAccountAdapter');
+}
+
 function cleanAuroraProvider() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
@@ -502,7 +452,7 @@ function cleanAuroraProvider() {
   sourceFile.formatText({ indentSize: 2 });
   sourceFile.saveSync();
   console.log(
-    '✓ Cleaned aurora.provider.ts — swapped CurrentAccountIamAdapter → AnonymousCurrentAccountAdapter, stripped CustomFieldCatalogService binding',
+    '✓ Cleaned aurora.provider.ts — stripped CustomFieldCatalogService binding',
   );
 }
 
@@ -624,8 +574,8 @@ if (invokedDirectly) {
   });
   cleanAdminNavigation();
   cleanEnvironments();
-  cleanNavMainIcons();
   cleanAuroraProvider();
+  cleanAuroraPortProviders();
   cleanAuroraWidgetProviders();
   await cleanNavigationI18n();
 
@@ -638,6 +588,7 @@ if (invokedDirectly) {
     `${PUBLISH}/src/app/domains/admin/navigation-data.ts`,
     `${PUBLISH}/src/app/domains/admin/layout/sidebar/nav-main.ts`,
     `${PUBLISH}/src/app/aurora.provider.ts`,
+    `${PUBLISH}/src/app/aurora-port.providers.ts`,
     `${PUBLISH}/src/app/aurora-widget.providers.ts`,
   ];
   const FORBIDDEN_SUBSTRING = 'apps';

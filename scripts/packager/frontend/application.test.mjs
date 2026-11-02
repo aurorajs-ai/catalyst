@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { IndentationText, NewLineKind, Project, QuoteKind } from 'ts-morph';
-import { applyAuroraProviderClean } from './application.mjs';
+import { applyAuroraPortProvidersClean, applyAuroraProviderClean } from './application.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 const REAL_SOURCE_PATH = path.join(REPO_ROOT, 'frontend', 'src', 'app', 'aurora.provider.ts');
@@ -97,21 +97,31 @@ describe('applyAuroraProviderClean — CustomFieldCatalogService strip (task 3.5
   });
 });
 
-describe('applyAuroraProviderClean — CurrentAccountService swap keeps working (pre-existing behavior)', () => {
-  it('still swaps CurrentAccountIamAdapter for AnonymousCurrentAccountAdapter', () => {
+describe('applyAuroraPortProvidersClean — CurrentAccountService swap', () => {
+  it('swaps CurrentAccountIamAdapter for AnonymousCurrentAccountAdapter in aurora-port.providers.ts', () => {
+    const realContent = fs.readFileSync(
+      path.join(REPO_ROOT, 'frontend', 'src', 'app', 'aurora-port.providers.ts'),
+      'utf8',
+    );
+    const project = new Project({ useInMemoryFileSystem: true });
+    const sourceFile = project.createSourceFile('aurora-port.providers.ts', realContent);
+
+    applyAuroraPortProvidersClean(sourceFile);
+
+    const cleaned = sourceFile.getFullText();
+    assert.ok(!cleaned.includes('CurrentAccountIamAdapter'));
+    assert.ok(!cleaned.includes('apps/'));
+    assert.match(cleaned, /provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter/);
+    assert.match(cleaned, /\.\.\.projectProviders/);
+  });
+});
+
+describe('applyAuroraProviderClean — CurrentAccountService is bound through auroraPortProviders', () => {
+  it('leaves no IAM adapter and no inline CurrentAccountService binding in aurora.provider.ts', () => {
     const cleaned = cleanedRealSource();
-    assert.ok(
-      !cleaned.includes('CurrentAccountIamAdapter'),
-      'the refactor into applyAuroraProviderClean must not regress the existing IAM-adapter strip',
-    );
-    assert.ok(
-      cleaned.includes('AnonymousCurrentAccountAdapter'),
-      'the anonymous default adapter must still be wired in',
-    );
-    assert.ok(
-      cleaned.includes('provide: CurrentAccountService'),
-      'CurrentAccountService itself must stay bound (to the anonymous adapter)',
-    );
+    assert.ok(!cleaned.includes('CurrentAccountIamAdapter'));
+    assert.ok(!cleaned.includes('provide: CurrentAccountService'));
+    assert.match(cleaned, /\.\.\.auroraPortProviders/);
   });
 });
 
