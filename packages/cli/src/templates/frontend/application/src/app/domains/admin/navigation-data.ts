@@ -10,3 +10,6 @@ export const navigationData = () => ({
   navSecondary: [] satisfies NavItem[],
   packages: [] satisfies NavItem[],
 });
+
+export const navigationIcons = {
+};
