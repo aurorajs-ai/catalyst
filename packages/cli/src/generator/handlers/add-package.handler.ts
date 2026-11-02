@@ -81,7 +81,7 @@ const MANUAL_SIDECAR_ROOT_FILES = new Set(['CONTEXT.md', 'processes.yaml']);
  * `cliter/<bc>/`, everything else (language folders, `media/`) to `cliter/<bc>/manual/`. The
  * manual's `<!-- process: <id> -->` markers need the catalog next to it, or `manual:compile` fails.
  * Existing files are skipped and reported in one count; `--force` overwrites them. A file the sidecar does
- * not carry, such as the project's `releases.md`, is never touched. The manual has no index, so
+ * not carry, such as a chapter the project wrote itself, is never touched. The manual has no index, so
  * nothing is regenerated.
  */
 export async function installPackageManual(
