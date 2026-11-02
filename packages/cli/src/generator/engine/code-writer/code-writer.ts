@@ -381,44 +381,6 @@ export class CodeWriter {
     );
   }
 
-  async declareBackBoundedContextModuleInApplicationModule(): Promise<void> {
-    const bcKebab = toKebabCase(this.boundedContextName);
-    const bcPascal = toPascalCase(this.boundedContextName);
-
-    const appModulePath = join(process.cwd(), this.srcDirectory, 'app.module.ts');
-
-    const sourceFile = this.project.addSourceFileAtPath(appModulePath);
-    const originalText = sourceFile.getFullText();
-
-    const decoratorArgs = this.getModuleDecoratorArguments(
-      sourceFile,
-      'AppModule',
-      'Module',
-    );
-
-    const modules = ImportDriver.getImportedDeclarations(sourceFile);
-    if (modules.includes(`${bcPascal}Module`)) return;
-
-    ImportDriver.createImportItems(
-      sourceFile,
-      `${API_CONTAINER}/${bcKebab}/${bcKebab}.module.js`,
-      [`${bcPascal}Module`],
-    );
-
-    const importsArray = getInitializer(
-      decoratorArgs.getProperty('imports') as InitializerExpressionGetableNode,
-    ) as ArrayLiteralExpression;
-
-    ArrayDriver.addArrayItems(sourceFile, [`${bcPascal}Module`], importsArray);
-
-    await this.saveAndTrack(
-      sourceFile,
-      originalText,
-      'declareBackBoundedContextModuleInApplicationModule',
-      `the "${bcPascal}Module" import into AppModule`,
-    );
-  }
-
   /**
    * Registers the bounded context's `<Bc>Module` in `projectModules` of the backend
    * `project.composition.ts`, which the generated `app.module.ts` spreads into `AppModule.imports`.
@@ -1814,17 +1776,17 @@ export class CodeWriter {
    * | `@app/<bc>/<bc>.seed.ts`                  | `addSeedPermissions`                               | every `@Auth`-guarded endpoint of the module is unreachable |
    * | `@app/<bc>/<bc>.relations.ts`             | `declareBackSchemaInBcRelations`                   | the module's table is outside the BC relations graph |
    * | `@api/<bc>/<bc>.module.ts`                | `declareBackApplicationItemsInModule`              | the module's resolvers/controllers are never registered — boots fine, every endpoint absent |
-   * | `app.module.ts`                           | `declareBackBoundedContextModuleInApplicationModule` | `<Bc>Module` is never imported by AppModule |
+   * | `project.composition.ts`                  | `declareBackBoundedContextModuleInProjectComposition` | `<Bc>Module` is never imported by AppModule |
    * | `@app/<bc>/index.ts`                      | `generateBackAppBoundedContextReferences`          | handlers/services/repository never enter the BC arrays — NestJS DI fails at boot |
    *
    * Measured for the first row: `iam.seed.ts`, `o-auth.seed.ts` and
    * `hub.seed.ts` all carried the marker; once `addSeedPermissions` started
    * honouring it (section 4), every module generated in those three bounded
    * contexts silently received ZERO seeded permissions, with nothing but one
-   * skipped log line to notice by. The three `@api`/`app.module`/`@app` rows
-   * were promoted in Judgment Day round 2 (finding 2): three of the five are
-   * already in `AVOID_OVERWRITING_FILES`, i.e. the generator's own taxonomy
-   * already says the additive patch is their ONLY write path.
+   * skipped log line to notice by. The `@api` and `@app` rows are in
+   * `AVOID_OVERWRITING_FILES`, i.e. the generator's own taxonomy already says
+   * the additive patch is their ONLY write path; `project.composition.ts` is
+   * developer-owned, so the additive patch is its only write path too.
    *
    * The sentinel keeps its honest whole-file meaning ONLY for FULL-REWRITE
    * patchers (routes, navigation, icons, translations, …), where "this file

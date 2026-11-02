@@ -164,16 +164,6 @@ import { Module } from '@nestjs/common';
 export class IamModule {}
 `;
 
-const APP_MODULE = `import { Module } from '@nestjs/common';
-
-@Module({
-  imports: [],
-  controllers: [],
-  providers: [],
-})
-export class AppModule {}
-`;
-
 const APP_BC_BARREL = `export const IamHandlers = [];
 export const IamServices = [];
 export const IamRepositories = [];
@@ -255,14 +245,6 @@ export const iamRelations = defineRelations(iamSchema, (r) => ({
       ),
     invoke: (writer) => writer.declareBackApplicationItemsInModule(),
     name: 'declareBackApplicationItemsInModule → @api/<bc>/<bc>.module.ts',
-  },
-  {
-    expectedInError: 'IamModule',
-    install: (srcDir) =>
-      writeFileAt(path.join(srcDir, 'app.module.ts'), APP_MODULE),
-    invoke: (writer) =>
-      writer.declareBackBoundedContextModuleInApplicationModule(),
-    name: 'declareBackBoundedContextModuleInApplicationModule → app.module.ts',
   },
   {
     expectedInError: 'handler, service and repository registration',
