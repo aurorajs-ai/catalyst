@@ -117,8 +117,8 @@ also installable on its own. No manifest declares members: grouping is expressed
 ### Requirement: `catalyst add tools` SHALL install both halves of tools without identity
 
 `catalyst add tools` SHALL install the backend and the frontend halves of `tools` on an application
-without identity, and SHALL touch no `iam` or `o-auth` path. Measured: no `tools` file, in backend or
-frontend, imports `iam` or `o-auth`.
+without identity, and SHALL touch no `iam` or `o-auth` path. Measured: no `tools` source file under `src/`, in
+backend or frontend, imports `iam` or `o-auth`.
 
 #### Scenario: Tools installs without identity
 
