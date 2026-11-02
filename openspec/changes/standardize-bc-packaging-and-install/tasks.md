@@ -67,5 +67,5 @@
 ## 8. Verification gates
 
 - [x] 8.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of the four delta specs, classify each as implemented, partial or missing with file:line and covering test; send any partial or missing item back to implementation before 8.2
-- [ ] 8.2 Security review (fresh context, not the implementer): `/security-review` over the change's diff, focused on the authentication composition point, `@Auth` guard selection and `.env` writes; fix confirmed findings before 8.3
+- [x] 8.2 Security review (fresh context, not the implementer): `/security-review` over the change's diff, focused on the authentication composition point, `@Auth` guard selection and `.env` writes; fix confirmed findings before 8.3
 - [ ] 8.3 Final verification (fresh context, not the implementer): `judgment-day` with two blind judges, orchestrator-verified findings, one scoped re-judge, plus `/code-review high` because the diff touches `packages/`; tests judged for whether they fail when the covered logic breaks
