@@ -57,8 +57,8 @@ export function copyDirRecursive(src: string, dest: string): void {
  * Merge the navigation i18n fragment of a frontend package (`<fragmentDir>/{lang}.json`) into the
  * consumer's `<frontendDir>/public/i18n/navigation/{lang}.json`.
  *
- * Add-if-missing: an existing value is the developer's translation and is never overwritten, not
- * even with `--force`. New keys are appended after the existing ones. A dictionary the consumer
+ * Add-if-missing: an existing value is never overwritten. New keys are appended after the existing
+ * ones. A dictionary the consumer
  * does not have is not created, and an unchanged merge writes nothing.
  */
 export function mergeNavigationI18n(fragmentDir: string, frontendDir: string): void {
