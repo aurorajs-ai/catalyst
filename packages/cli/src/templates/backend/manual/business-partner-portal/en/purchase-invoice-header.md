@@ -1,0 +1,220 @@
+---
+route: /business-partner-portal/purchase-invoice-header
+---
+
+# Purchase Invoices
+
+This screen shows every invoice the legal entities receive, at any point of its journey: from the moment it is read from the document until it is sent to the ERP and archived. The list also works as a work queue: invoices that need a person are in a review or error state, and from the review screen you correct, reprocess or discard them. Invoices are not created by hand on this screen: they come from a [supplier document](/manual/business-partner-portal.supplier-document) that is read automatically.
+
+## Browse the invoices and their states
+
+Open **Purchase Invoices** in the **Business Partner Portal** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+
+The list shows one row per invoice. These are the columns used most:
+
+| Column | What it shows |
+| --- | --- |
+| **Invoice Number** | The internal number the application gives the invoice (year and sequence). It cannot be changed. |
+| **State** | A dot in the color of the state, and its name. |
+| **State category** | The group the state belongs to. |
+| **Supplier Invoice Number** | The number printed on the document. |
+| **Business Partner** and **Legal Entity** | The supplier and the legal entity being invoiced. |
+| **Source document** | The number of the supplier document the invoice comes from. |
+
+The other columns (dates, amounts, fiscal data, notes) are switched on from the column selector.
+
+### States
+
+The state tells you which phase the invoice is in. Names and colors are defined by whoever administers the workflow in [States](/manual/automation.state-machine-state), so in your application they may differ from the ones below, which are the initial ones.
+
+| State | Initial color | What it means | What you can do |
+| --- | --- | --- | --- |
+| Received | Gray | The invoice has just come in and is being read. | Wait. |
+| Extending | Turquoise | A second reading of the document is under way to complete data. | Wait. |
+| Extracted | Light blue | Reading is finished and the invoice waits its turn to be checked. | Wait. |
+| Processing | Indigo | The application is checking supplier, legal entity, required fields, duplicates and taxes. | Wait. |
+| In review | Amber | Something needs a person. The issues say what. | Correct, **Reprocess** or **Accept duplicate**. |
+| Blocked | Yellow | The invoice is deliberately held for a few days. | **Release hold**. |
+| Approved | Green | The invoice passed the checks and will be sent to the ERP. | Wait. |
+| Sent | Blue | The ERP confirmed reception. | View only. |
+| Archived | Dark gray | Sent, and its document archived. | View only. |
+| Error | Red | Something failed while reading, processing or sending the invoice. | Correct or **Reprocess**. |
+
+The initial categories are **Entry**, **Review**, **Waiting**, **Ready to send**, **Sent**, **Error** and **Archived**. They group states: filtering **State category** equal to "Review" shows at once every invoice waiting for a person, whatever its state.
+
+### See only the invoices that need attention
+
+1. Click **Filters**.
+2. Click **Add filter**, choose **State category** and type `Review`.
+
+The list shrinks to the invoices waiting for a person. To see the ones that failed, change the value to `Error`: active filters are combined and all of them must be met, so two filters on the same column do not add up. To narrow by one specific state, use the **State** column.
+
+## Open the review screen
+
+1. On the invoice row, open the row menu (**Open menu**).
+2. Click **Edit**.
+
+The **Purchase Invoice** screen opens, always in read-only mode. At the top are the invoice number, its state and, on the right, the buttons for what you can do with it in that state. Below, the screen is split in two panels that you can widen or narrow by dragging the bar between them:
+
+- On the left, the invoice: the **Issues** if there are any, the tax id checks, **Purchase Invoice details**, **Fiscal data on the invoice**, **Lines**, **Tax breakdown and totals**, the **Custom fields** if any, and the **Trace**.
+- On the right, the original document, to compare what was read with what the paper says.
+
+The information icons next to each section title explain its content when you hover over them.
+
+## Understand the issues
+
+The state says where the invoice is and the **Issues** say why it is there. They appear as amber labels under the header. An invoice can have several at once, but always belonging to the same state: review issues never coexist with error issues. The screen shows each issue under the label below, exactly as it appears.
+
+| Issue | What it means | What to do |
+| --- | --- | --- |
+| Supplier Tin Mismatch | The supplier tax id read on the document matches no known supplier, or differs from the one of the supplier that uploaded the invoice. The invoice stays without a supplier. | Look at the red tax id notice (see [Check the tax ids](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.check-the-tax-ids)). If the tax id on the document is wrong, fix it with **Modify**. If the supplier does not exist yet, register a business partner of type supplier in [Business Partners](/manual/business-partner-portal.business-partner): when it is saved with that tax id, the invoice goes back to the flow by itself. |
+| Customer Tin Without Legal Entity | The customer tax id read on the document matches no legal entity. | In **Modify**, choose the right **Legal Entity**, save and click **Reprocess**. If the legal entity does not exist, check the [Legal Entities](/manual/business-partner-portal.legal-entity). |
+| Several Suppliers | The tax id read matches more than one supplier and the application cannot tell which one it is. | In **Modify**, choose the right **Supplier**, save and click **Reprocess**. |
+| Without Supplier | The supplier of the invoice could not be identified. | Choose the **Supplier** in **Modify**, save and click **Reprocess**. If the supplier is registered later with the same tax id, the invoice is released by itself. |
+| Required Fields Missing | A field required by the extraction profile of the supplier is empty (see [Extraction template](/manual/business-partner-portal.extraction-template-field)). | Check the **Trace**, complete the data in **Modify**, save and click **Reprocess**. |
+| Tax Error | A tax read is not in the catalog, matches several taxes, or the amounts do not add up. | Check the lines and the breakdown: choose the right taxes in **Select taxes**, save and click **Reprocess**. |
+| Duplicated | An earlier invoice already exists with the same supplier tax id and the same supplier invoice number. | If the number or the supplier is wrong, fix it, save and click **Reprocess**. If it really must go on, click **Accept duplicate**. |
+| Doubtful Document | The application doubted that the document is an invoice. | Look at the document. If it is not an invoice, delete the invoice. If it is, fix what is needed and click **Reprocess**. |
+| Extraction Failed | Reading the invoice, or saving one of its values, failed. | Check the **Trace**, fix the data and click **Reprocess**. |
+| Extending Failed | The second reading of the document could not be completed. | Click **Reprocess**: it repeats only that second reading. |
+| Rule Review | A configured rule sent the invoice to review. | Review the invoice and click **Reprocess** when it is ready. If the rule makes no sense, whoever administers the [rules](/manual/automation.rules-engine-definition) can adjust it. |
+| Held | A rule holds the invoice for a few days before approving it. | Wait for the hold to end or click **Release hold**. |
+| Timeout | The invoice spent too long without moving forward and went to error. | Click **Reprocess**. |
+| Send Erp Error | The ERP rejected the invoice or it could not be sent. | Check the **Trace** for the reason, fix if needed and click **Reprocess**: the invoice goes through all the checks again before it can be sent. |
+| Archive Failed | The invoice was already sent, but its document could not be archived. It stays in the sent state. | Nothing to do on this screen: the issue disappears when the archiving completes. |
+
+Fixing an invoice and saving does not remove issues or change the state: it is **Reprocess** that runs the checks again.
+
+## Check the tax ids
+
+Above the details, the screen compares the tax ids read on the document with the master data ones. It updates while you correct the invoice.
+
+- If the supplier tax id matches, a gray line appears: "Supplier tax id: read …, master …".
+- If it does not match, a red notice appears: "The supplier tax id read on the document (…) differs from the tax id of the selected supplier (…)." Check which of the two is right.
+- The same applies to the customer: a gray line "Legal entity tax id: read …, master …" if it matches, and a red notice if the tax id read differs from the one of the legal entity or matches none: "… matches no legal entity. Select the legal entity of the invoice."
+
+Two tax ids count as the same even if one carries the country prefix and the other does not.
+
+## Review the lines and the tax breakdown
+
+The **Lines** section shows, for each line of the document, its **Description**, its **Taxes** and its **Amount**. Under the description, in gray, appear the quantity times the unit price and the product code when the document had them; they cannot be changed. If the invoice has no lines, "This invoice has no lines." appears.
+
+A tax read from the document that is not in the tax catalog appears as a label with the notice "This tax was read from the document and is not in the tax catalog." That invoice has the **Tax Error** issue until a catalog tax is chosen.
+
+The **Tax breakdown and totals** section shows one row per tax, with its **Taxable base** and its **Tax amount**, and below it the **Subtotal**, the **Tax Amount** and the **Total Amount**. The application calculates the amounts from the lines: they are not typed, except in manual amounts mode (see [Correct an invoice](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.correct-an-invoice)). A text shows the mode in use: **Automatic amounts** or **Manual amounts**.
+
+Breakdown warnings do not prevent saving:
+
+- "Expected …, read …" under a tax: the tax amount on the document is not the one that results from the base and the percentage.
+- "The calculated total (…) differs from the total read on the document (…). You can still save.": the sum of the invoice does not match the printed total. Check the lines and the taxes.
+
+## Browse the source document
+
+The right panel shows the supplier document the invoice came from, with its **Document Number** in the header. A PDF opens in a viewer with page thumbnails; a JPG or PNG is shown as an image. Click **Open document** to see it in another tab. The data of that document is consulted in [Supplier Documents](/manual/business-partner-portal.supplier-document).
+
+If the file cannot be previewed, the panel says "This file cannot be previewed. Use the button to open it." If no document is linked, "No linked document" appears, and if the document has no file, "The linked document has no file." The file link expires after a few minutes and the screen renews it by itself while you keep it open.
+
+## Browse the trace of an invoice
+
+The **Trace** section tells everything that happened to the invoice, newest first. If nothing has happened yet, "Nothing has happened to this invoice yet." appears.
+
+Each entry starts with the date and time and with who caused it: the name and user of the person, **System** when nobody acted, or **User** when the person's account no longer exists. There are two kinds of entry:
+
+- **State changes.** They show the origin state, an arrow and the destination state, with the text **Automatic** if the application did it or **Manual** if a person did. The first entry of an invoice shows **Entered** instead of the origin state.
+- **Events.** They show the name of the event and, depending on the case, the rule that caused it, its result (**Succeeded** or **Failed**), its parameters and the error message if there was one.
+
+| Event | What it tells |
+| --- | --- |
+| Rule action | A configured rule ran an action on the invoice. |
+| Extraction handler error | Something failed while finishing reading the invoice. The invoice stays in review. |
+| Supplier Data Copied / Legal Entity Data Copied | When the supplier or legal entity was assigned, its fiscal data was copied to the invoice. |
+| Supplier Tin Mismatch / Customer Tin Without Legal Entity | The tax ids read do not agree with the master data (see [Check the tax ids](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.check-the-tax-ids)). |
+| Tax Unmatched / Tax Ambiguous | A tax read is not in the catalog or matches several. |
+| Tax Amount Mismatch / Total Amount Mismatch | A tax amount or a total does not match the calculation, beyond what is allowed. |
+| Line Amounts Tax Inclusive Converted | The supplier printed the amounts with the tax included and they were converted to amounts without tax. |
+| Tax Rate Deduced | The document only had the tax amount and the application deduced the percentage. |
+| Extraction step two requested / Extraction step two fields read | A second reading of the document was made, and which fields it read. |
+| Required extraction fields missing | A data the supplier's profile requires is missing. |
+| PDF Forward Failed | The original document could not be forwarded to the mailboxes a rule indicated. |
+| Sent to ERP / ERP send failed | The ERP confirmed reception, or rejected or could not receive the invoice. |
+| Archived / Archive failed | The document was stored in the legal entity's archive, or it could not be. |
+
+The movement history of all the workflows can also be consulted in [State history](/manual/automation.state-machine-history).
+
+## Correct an invoice
+
+Only an invoice in a review or error state (or in another state of those categories) can be edited. In any other state the **Modify** button does not appear and the screen is read-only.
+
+1. Open the invoice and click **Modify**. The whole invoice switches to edit mode at once and the **Reprocess** and similar buttons disappear.
+2. Correct what is needed:
+   - **Supplier Invoice Number** and **Original Invoice Number**, up to 64 characters each.
+   - **Legal Entity**. When you change it, the list of suppliers and the available taxes are narrowed to that legal entity and its country.
+   - **Supplier**. Only the suppliers assigned to the chosen legal entity are offered; type to search by name or tax id.
+   - **Operation type**, **Payment Method** (outgoing payment methods only), **Invoice Date**, **Registration Date**, **Due Date** and **Notes**.
+   - The **Custom fields**, if the section exists (they are defined in [Custom field definitions](/manual/tools.custom-field-definition)).
+   - The **Currency** is shown but cannot be edited.
+3. In **Lines**, adjust each line:
+   - Change the **Description** (required, up to 510 characters) and the **Amount** (required).
+   - Click **Select taxes** and tick the taxes of the line. To remove a tax read that is not in the catalog, click its ✕.
+   - Click **Add line** to add one, **Delete line** to remove it, or drag the handle on the left (or use the up and down arrows) to reorder them.
+   - If there are line custom fields, click the **Custom fields** icon of the row to open them.
+4. Look at the **Tax breakdown and totals**: it is recalculated when you stop typing. If you need to set the tax amounts by hand, switch on the **Automatic amounts** toggle (it changes to **Manual amounts**) and type the **Tax amount** of each row. Pass-through rows are not typed: their amount is their base.
+5. Click **Save**. The screen goes back to read-only mode with what has been stored and shows "Saved successfully".
+
+Click **Cancel** at any time to discard the unsaved changes. If a required value is missing, the form points it out and does not save; see [Forms](/manual/general.03-formularios).
+
+When saving, the application only saves: it does not check the invoice again, does not remove issues and does not change its state, not even if you chose another supplier. For the invoice to carry on, click **Reprocess** afterwards.
+
+When a supplier or a legal entity is assigned, its fiscal data (name, tax id and fiscal position of the supplier; legal name and tax id of the legal entity) is copied to **Fiscal data on the invoice**. That section is not edited: if the supplier or the legal entity later changes in the master data, the invoice keeps the data it copied.
+
+## Reprocess an invoice
+
+Reprocessing sends the invoice back into the flow: supplier and legal entity are identified again and the checks run again with the current data. It is only available in a review or error state. From the review screen:
+
+1. Click **Reprocess**.
+2. In the notice "Reprocess the invoice?", which reminds you that the extraction will run again and can overwrite what was read before, click **Reprocess** to confirm or **Cancel** to leave it.
+
+"Invoice sent to be reprocessed" appears and the screen updates with the state the invoice ended up in. The rest of the process continues in the background: open the invoice again a while later to see the result. It can also be done from the list: open the row menu (**Open menu**), click **Reprocess** and confirm the same way.
+
+If the invoice had **Extending Failed**, only the second reading of the document is repeated; otherwise identification and the checks are done again. To reprocess, your role must be authorized on that transition of the workflow (see [Transitions](/manual/automation.state-machine-transition)); if it is not, the screen reports the error and the invoice does not change.
+
+## Accept a duplicated invoice
+
+The **Accept duplicate** button only appears on an invoice in review with the **Duplicated** issue.
+
+1. Check that the other invoice with the same supplier tax id and the same number is not the same one.
+2. Click **Accept duplicate**.
+
+"Duplicate accepted" appears: the invoice goes back into the flow and the next duplicate check does not flag it again. You need a role authorized on that transition, as with **Reprocess**.
+
+## Release a hold
+
+A held invoice is in the **Blocked** state with the **Held** issue. It is released by itself when the days of the hold pass; if you do not want to wait:
+
+1. Open the invoice.
+2. Click **Release hold**.
+
+"Hold released" appears and the invoice moves to **Approved**, ready to be sent to the ERP. Here too you need a role authorized on the transition.
+
+## Delete an invoice
+
+1. On the invoice row, open the row menu (**Open menu**).
+2. Click **Delete**.
+3. Confirm in the notice "Are you sure you want to delete "…"? This action cannot be undone." by clicking **Delete**.
+
+"Deleted successfully" appears. Deletion is final and takes with it everything that depends on the invoice: its lines, the taxes of the lines, the tax breakdown, the trace and the linked supplier document, with its file. If you only want to correct the invoice, use [Correct an invoice](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.correct-an-invoice) and **Reprocess**.
+
+## Review an invoice received from a supplier
+
+<!-- process: review-supplier-invoice -->
+
+This walk-through takes an invoice from arrival until it is ready to be sent. Each step is explained in the section that is linked.
+
+1. An invoice is born from a document. Documents that arrive through a company's mailbox need no step from you. If you have a file at hand, [upload it](/manual/business-partner-portal.supplier-document#business-partner-portal.supplier-document.upload-documents) and [follow what happens to it](/manual/business-partner-portal.supplier-document#business-partner-portal.supplier-document.what-happens-to-an-uploaded-document). Documents the system has not read yet, or has discarded, are in [the document inbox](/manual/business-partner-portal.supplier-document#business-partner-portal.supplier-document.view-the-document-inbox) (optional step).
+2. When the document is an invoice, it appears on this screen: [browse the invoices and their states](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.browse-the-invoices-and-their-states) and [open the review screen](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.open-the-review-screen) of those in review.
+3. [Read the issues](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.understand-the-issues) of the invoice: each one says why it is waiting for a person.
+4. If the supplier is missing, register a business partner of type supplier with the same tax ID in [Business partners](/manual/business-partner-portal.business-partner#business-partner-portal.business-partner.create-a-business-partner) (optional step): the invoice returns to the flow by itself. If you prefer to assign it by hand, do it in the next step.
+5. [Correct the invoice](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.correct-an-invoice) and save. Saving does not change its state.
+6. Press **Reprocess** ([reprocess an invoice](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.reprocess-an-invoice)) so the checks run again. If the issue is a duplicate, [accept it](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.accept-a-duplicated-invoice); if it is on hold, [release the hold](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.release-a-hold).
+
+When the invoice passes every check, the configured rules decide whether it is approved, held or sent back to review: the screen has no button to approve by hand. An approved invoice is sent to the ERP and moves to **Sent**.
