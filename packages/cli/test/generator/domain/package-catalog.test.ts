@@ -15,27 +15,35 @@ describe('PACKAGES catalog', () => {
       halves: p.halves,
       members: p.members,
       packageFolder: p.packageFolder,
+      templateTrees: p.templateTrees,
     }));
 
     expect(table).to.deep.equal([
-      { halves: ['back'], members: undefined, packageFolder: 'authorization-code' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'automation' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'business-partner-portal' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'common' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'dashboard' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'fiscal' },
+      { halves: ['back'], members: undefined, packageFolder: 'authorization-code', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'automation', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'business-partner-portal', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'common', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'dashboard', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'fiscal', templateTrees: undefined },
       {
         halves: ['back', 'front'],
         members: ['iam', 'o-auth', 'tools'],
         packageFolder: 'identity',
+        templateTrees: ['tools', 'identity'],
       },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'production-planning' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'queue-manager' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'reporting' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'sap-integration' },
-      { halves: ['back'], members: undefined, packageFolder: 'storage-account' },
-      { halves: ['back', 'front'], members: undefined, packageFolder: 'tools' },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'production-planning', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'queue-manager', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'reporting', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'sap-integration', templateTrees: undefined },
+      { halves: ['back'], members: undefined, packageFolder: 'storage-account', templateTrees: undefined },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'tools', templateTrees: undefined },
     ]);
+  });
+
+  it('reads one identity tree beside the tools tree, never a tree per bounded context', () => {
+    const entry = PACKAGES.find((p) => p.packageFolder === 'identity')!;
+    expect(entry.templateTrees).to.not.include.members(['iam', 'o-auth']);
+    expect(entry.templateTrees).to.include('identity');
   });
 
   it('is not a meta-package: none of the supplier-portal packages declares members', () => {

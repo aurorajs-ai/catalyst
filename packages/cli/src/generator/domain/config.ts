@@ -444,12 +444,19 @@ export interface PackageDefinition {
    */
   halves: readonly PackageHalf[];
   /**
-   * When set, `packageFolder` is a meta-package: these member template dirs are
-   * copied (in order) before the meta-package installer runs, on every declared half.
+   * When set, `packageFolder` is a meta-package: the bounded contexts whose business-rule and
+   * manual sidecars (`templates/backend/{business-rules,manual}/<bc>`) it installs.
    */
   members?: string[];
   name: string;
   packageFolder: string;
+  /**
+   * The template trees (`templates/{backend,frontend}/packages/<tree>`) copied, in order, before the
+   * installer runs, and the navigation i18n fragments merged (`navigation-i18n/<tree>`). Defaults to
+   * `[packageFolder]`. `identity` lists its own tree beside `tools`: the packager publishes one tree
+   * per package, while its sidecars stay keyed by bounded context (`members`).
+   */
+  templateTrees?: string[];
 }
 
 /**
@@ -498,6 +505,7 @@ export const PACKAGES: PackageDefinition[] = [
     members: ['iam', 'o-auth', 'tools'],
     name: 'Identity (IAM + OAuth + Tools)',
     packageFolder: 'identity',
+    templateTrees: ['tools', 'identity'],
   },
   {
     halves: ['back', 'front'],

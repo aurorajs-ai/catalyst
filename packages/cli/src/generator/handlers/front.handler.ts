@@ -147,15 +147,13 @@ export async function addFrontPackage(
   const force = flags.force ?? false;
   const allSkipped: string[] = [];
 
-  // A meta-package copies each member template tree; a single package copies its own.
-  const isMetaPackage = Boolean(definition.members?.length);
-  const folders = definition.members?.length ? definition.members : [packageFolder];
+  const folders = definition.templateTrees ?? [packageFolder];
 
   for (const folder of folders) {
     const src = join(getBaseTemplatesDir(), 'frontend', 'packages', folder);
     if (!fs.existsSync(src)) {
       throw new Error(
-        `Front package ${isMetaPackage ? 'member ' : ''}folder "${folder}" not found at ${src}`,
+        `Front package folder "${folder}" not found at ${src}`,
       );
     }
 
