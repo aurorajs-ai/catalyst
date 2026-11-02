@@ -8,21 +8,31 @@
  * re-saves the raw YAML declaration there, and two spellings of the same
  * exclusion legitimately serialize differently.
  *
- * The CodeWriter patches files that exist in a real project (`app.module.ts`,
- * the frontend routes file). The sandbox seeds them: a missing one aborts the
- * backend run, and `front.handler.ts` swallows the frontend failure
- * (`safeCodeWriterRun`), which would drop the routes patch from the capture.
+ * The CodeWriter patches files that exist in a real project (the developer-owned
+ * `project.composition.ts` of each stack, the BC routes file). The sandbox seeds
+ * them from the scaffold: a missing one aborts the backend run, and
+ * `front.handler.ts` swallows the frontend failure (`safeCodeWriterRun`), which
+ * would drop the patch from the capture.
  */
 
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import type { GenerationContext, ModuleDefinitionSchema, Scope } from '../../src/generator/domain/model.js';
 
 import { generateBackModule } from '../../src/generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../src/generator/handlers/front.handler.js';
 import { toKebabCase } from '../../src/generator/utils/string-utils.js';
+
+const SCAFFOLD_TEMPLATES = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  'src',
+  'templates',
+);
 
 export type EmittedFiles = Record<string, string>;
 
@@ -40,10 +50,14 @@ function seedProject(root: string, boundedContextName: string): void {
   );
 
   fs.mkdirSync(path.join(root, 'src'), { recursive: true });
-  fs.writeFileSync(
-    path.join(root, 'src', 'app.module.ts'),
-    `import { Module } from '@nestjs/common';\n\n@Module({\n  imports: [],\n})\nexport class AppModule {}\n`,
-    'utf8',
+  fs.mkdirSync(path.join(root, 'src', 'app'), { recursive: true });
+  fs.copyFileSync(
+    path.join(SCAFFOLD_TEMPLATES, 'backend', 'application', 'src', 'project.composition.ts'),
+    path.join(root, 'src', 'project.composition.ts'),
+  );
+  fs.copyFileSync(
+    path.join(SCAFFOLD_TEMPLATES, 'frontend', 'application', 'src', 'app', 'project.composition.ts'),
+    path.join(root, 'src', 'app', 'project.composition.ts'),
   );
 
   const bcKebab = toKebabCase(boundedContextName);

@@ -268,25 +268,22 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   });
 
   // ── WIRING guard ──────────────────────────────────────────────────────
-  // Mirrors code-writer-drizzle-aggregation.test.ts's wiring guard: exercise
-  // the REAL call site inside declareBackSchemaInBcRelations, so deleting the
-  // call there would fail this test even though the isolated tests above
-  // still pass.
-  it('wiring: declareBackSchemaInBcRelations registers the module in BOTH aggregation files', async () => {
+  // `declareBackSchemaInBcRelations` registers the aggregate in `projectFieldSchemas` of the
+  // developer-owned `project.composition.ts` and leaves the generated registry untouched
+  // (task 5.14). The isolated tests above cover the legacy installer path.
+  it('wiring: declareBackSchemaInBcRelations registers the module in project.composition.ts, not in the generated registry', async () => {
     writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
-    const drizzlePath = path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts');
+    const compositionPath = path.join(sandbox.srcDir, 'project.composition.ts');
     fs.writeFileSync(
-      drizzlePath,
-      'export const auroraDrizzleSchema = {};\n\nexport const auroraDrizzleRelations = {};\n',
+      compositionPath,
+      'export const projectDrizzleSchema = {};\nexport const projectDrizzleRelations = {};\nexport const projectFieldSchemas = {};\n',
       'utf8',
     );
     const writer = makeCodeWriter(sandbox.srcDir);
 
     await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users', 'IamUser'));
 
-    const registryWritten = readRegistryFile(sandbox.srcDir);
-    expect(registryWritten).to.contain('IamUser: IamUserFieldSchema');
-    const drizzleWritten = fs.readFileSync(drizzlePath, 'utf8');
-    expect(drizzleWritten).to.contain('...iamSchema');
+    expect(fs.readFileSync(compositionPath, 'utf8')).to.contain('IamUser: IamUserFieldSchema');
+    expect(readRegistryFile(sandbox.srcDir)).to.equal(EMPTY_REGISTRY);
   });
 });

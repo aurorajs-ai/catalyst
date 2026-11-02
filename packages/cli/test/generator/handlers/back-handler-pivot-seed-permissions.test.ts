@@ -27,7 +27,7 @@ import { addPivotReferences } from '../../../src/generator/handlers/back.handler
 type PatchedMethod =
   | 'addSeedPermissions'
   | 'declareBackApplicationItemsInModule'
-  | 'declareBackBoundedContextModuleInApplicationModule'
+  | 'declareBackBoundedContextModuleInProjectComposition'
   | 'declareBackSchemaInBcRelations'
   | 'generateBackAppBoundedContextReferences'
   | 'getIgnoredFilePaths'
@@ -37,7 +37,7 @@ const PATCHED_METHODS: PatchedMethod[] = [
   'generateBackAppBoundedContextReferences',
   'declareBackApplicationItemsInModule',
   'declareBackSchemaInBcRelations',
-  'declareBackBoundedContextModuleInApplicationModule',
+  'declareBackBoundedContextModuleInProjectComposition',
   'addSeedPermissions',
   'getPatchedFilePaths',
   'getIgnoredFilePaths',
@@ -153,7 +153,7 @@ describe('addPivotReferences (D3 seed permissions + Judgment Day round 1 result 
       writable.generateBackAppBoundedContextReferences = () => {};
       writable.declareBackApplicationItemsInModule = () => {};
       writable.declareBackSchemaInBcRelations = () => {};
-      writable.declareBackBoundedContextModuleInApplicationModule = () => {};
+      writable.declareBackBoundedContextModuleInProjectComposition = () => {};
       writable.addSeedPermissions = function (this: CodeWriter) {
         seedCalls.push({
           boundedContextName: this.boundedContextName,
@@ -229,7 +229,7 @@ describe('addPivotReferences (D3 seed permissions + Judgment Day round 1 result 
       writable.generateBackAppBoundedContextReferences = () => {};
       writable.declareBackApplicationItemsInModule = () => {};
       writable.declareBackSchemaInBcRelations = () => {};
-      writable.declareBackBoundedContextModuleInApplicationModule = () => {};
+      writable.declareBackBoundedContextModuleInProjectComposition = () => {};
       writable.addSeedPermissions = () => {};
       // Two pivots, ONE fresh CodeWriter each, both reporting the SAME shared
       // file (e.g. both patch the BC's `<bc>.relations.ts` and both find the

@@ -587,8 +587,8 @@ async function addReferences(
   });
 
   await safeCodeWriterRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
-  await safeCodeWriterRun('declareFrontBoundedContext', () =>
-    codeWriter.declareFrontBoundedContext(),
+  await safeCodeWriterRun('registerBcRouteInProjectComposition', () =>
+    codeWriter.registerBcRouteInProjectComposition(),
   );
   await safeCodeWriterRun('generateFrontNavigation', () =>
     codeWriter.generateFrontNavigation(
@@ -602,11 +602,11 @@ async function addReferences(
   await safeCodeWriterRun('generateFrontIconsProviders', () =>
     codeWriter.generateFrontIconsProviders(srcDir, schema.boundedContextName),
   );
-  await safeCodeWriterRun('registerBcAggregatorInNavMain', () =>
-    codeWriter.registerBcAggregatorInNavMain(srcDir, schema.boundedContextName),
+  await safeCodeWriterRun('registerBcNavigationInProjectComposition', () =>
+    codeWriter.registerBcNavigationInProjectComposition(),
   );
-  await safeCodeWriterRun('registerFrontNavigation', () =>
-    codeWriter.registerFrontNavigation(),
+  await safeCodeWriterRun('registerBcIconsInProjectComposition', () =>
+    codeWriter.registerBcIconsInProjectComposition(),
   );
   await safeCodeWriterRun('generateFrontTranslations(en)', () =>
     codeWriter.generateFrontTranslations(schema.aggregateProperties, 'en'),
