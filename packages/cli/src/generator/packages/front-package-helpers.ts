@@ -8,7 +8,7 @@ import type { FrontPackageInstallerContext } from './front-package-installer.js'
 
 /**
  * Idempotently swap the `CurrentAccountService` provider in
- * `aurora.provider.ts` from `AnonymousCurrentAccountAdapter` to
+ * `aurora-port.providers.ts` (where the scaffold binds it) from `AnonymousCurrentAccountAdapter` to
  * `CurrentAccountIamAdapter` (design D5).
  *
  * Operations (all idempotent):
@@ -18,7 +18,7 @@ import type { FrontPackageInstallerContext } from './front-package-installer.js'
  *    and set its `useClass` initializer to `CurrentAccountIamAdapter`
  *    — no-op when `useClass` is already `CurrentAccountIamAdapter`.
  * 3. Remove the `AnonymousCurrentAccountAdapter` named specifier from the
- *    existing `@aurora` import declaration — never drops the whole import,
+ *    existing `@aurora*` import declaration — never drops the whole import,
  *    just the one named specifier; no-op when already absent.
  *
  * Saves the file synchronously via ts-morph `saveSync()`.
@@ -26,7 +26,7 @@ import type { FrontPackageInstallerContext } from './front-package-installer.js'
 export function swapCurrentAccountAdapter(
   ctx: FrontPackageInstallerContext,
 ): void {
-  const sf = ctx.sourceFile('app', 'aurora.provider.ts');
+  const sf = ctx.sourceFile('app', 'aurora-port.providers.ts');
 
   const IAM_ADAPTER = 'CurrentAccountIamAdapter';
   const ANON_ADAPTER = 'AnonymousCurrentAccountAdapter';
@@ -80,8 +80,8 @@ export function swapCurrentAccountAdapter(
   }
 
   // ── 3. Remove AnonymousCurrentAccountAdapter from @aurora import ──────────
-  const auroraImport = sf.getImportDeclaration(
-    (d) => d.getModuleSpecifierValue() === '@aurora',
+  const auroraImport = sf.getImportDeclaration((d) =>
+    d.getModuleSpecifierValue().startsWith('@aurora'),
   );
   if (auroraImport) {
     const anonSpecifier = auroraImport

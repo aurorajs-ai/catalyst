@@ -22,7 +22,7 @@ import type { FrontPackageInstallerContext } from '../../../src/generator/packag
 
 import { swapCurrentAccountAdapter } from '../../../src/generator/packages/front-package-helpers.js';
 
-// Fixture that mirrors the hub's aurora.provider.ts scaffold shape (verified).
+// Fixture of the CurrentAccountService binding file (aurora-port.providers.ts), scaffold shape.
 const AURORA_PROVIDER_FIXTURE = `import {
   inject,
   provideAppInitializer,
@@ -120,7 +120,7 @@ describe('swapCurrentAccountAdapter', () => {
   beforeEach(() => {
     tempDir = join(tmpdir(), `aurora-swap-${Date.now()}`);
     frontendDir = join(tempDir, 'frontend');
-    providerPath = join(frontendDir, 'src', 'app', 'aurora.provider.ts');
+    providerPath = join(frontendDir, 'src', 'app', 'aurora-port.providers.ts');
 
     // Create directory structure + fixture file
     fs.mkdirSync(join(frontendDir, 'src', 'app'), { recursive: true });
