@@ -130,7 +130,7 @@ Every composition change a package needs SHALL be expressed by a manifest field 
 
 ### Requirement: The CLI SHALL run the post-merge steps after a clean merge
 
-After a merge that completes without conflict, `catalyst add` and `catalyst upgrade` SHALL run the steps that live outside the branch: install the workspace dependencies, write each `.env` key a newly installed package declares when the key is absent from `backend/.env` (an existing value is kept), and regenerate the GraphQL types. A key declared `null` is required and has no valid default: the CLI SHALL NOT write it. They SHALL then print a banner that names `pnpm db:generate --name <package>` for every package whose rendering changed, and every required (`null`) key of the installed packages that is missing or empty in `backend/.env`. The banner SHALL name only the post-merge steps the CLI runs, `db:generate` and those required keys; it SHALL carry no free-text package guidance. The CLI SHALL NOT run a schema migration. After a conflicted merge, the CLI SHALL run none of these steps and SHALL name them in its output, to be run after the resolution.
+After a merge that completes without conflict, `catalyst add` and `catalyst upgrade` SHALL run the steps that live outside the branch: install the workspace dependencies, write each `.env` key a newly installed package declares when the key is absent from `backend/.env` (an existing value is kept), and regenerate the GraphQL types. A key declared `null` is required and has no valid default: the CLI SHALL NOT write it. They SHALL then print a banner that names `pnpm db:generate --name <package>` for every package whose rendering changed, every required (`null`) key of the installed packages that is missing or empty in `backend/.env`, and the tools SQL scripts the merge added. The scripts are the `src/database/migrations/*.sql` files and the `src/database/procedures/*` directories that the copy paths of the installed manifests brought in; the banner SHALL name each of them and one common step: activate each registered record and run `POST /tools/migration/run-scripts` (migrations) and `POST /tools/procedure/run-scripts` (procedures), naming both endpoints. The banner SHALL name only those post-merge steps; it SHALL carry no free-text package guidance, and the scripts line SHALL be computed, never written per package. The CLI SHALL NOT run a schema migration. After a conflicted merge, the CLI SHALL run none of these steps and SHALL name them in its output, to be run after the resolution.
 
 #### Scenario: A clean add ends with the migration banner
 
@@ -143,6 +143,13 @@ After a merge that completes without conflict, `catalyst add` and `catalyst upgr
 - **WHEN** `catalyst add reporting` merges without conflict and `backend/.env` holds no `REPORTS_DATABASE_USER` or `REPORTS_DATABASE_PASSWORD`
 - **THEN** the banner names `pnpm db:generate --name reporting` and lists `REPORTS_DATABASE_USER` and `REPORTS_DATABASE_PASSWORD` as required keys, with no other package guidance
 - **AND** once both keys have a value in `backend/.env`, a later banner no longer lists them
+
+#### Scenario: The banner names the tools SQL scripts the merge added
+
+- **WHEN** `catalyst add business-partner-portal` merges without conflict
+- **THEN** the banner names `0005_create_purchase_invoice_header_invoice_number_sequence`, `business_partner_portal_set_purchase_invoice_header_invoice_number` and `business_partner_portal_trg_set_purchase_invoice_header_invoice_number`
+- **AND** it names `POST /tools/migration/run-scripts` and `POST /tools/procedure/run-scripts` with the step to activate each record first
+- **AND** a package whose merge added no such file adds no scripts line
 
 #### Scenario: An existing env value is kept
 
