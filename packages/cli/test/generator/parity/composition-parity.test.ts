@@ -80,9 +80,7 @@ describe('composition parity — imperative installers vs generators', function 
     await expectParity(['tools']);
   });
 
-  // The harness has no extractor for the authentication files `identity` rewrites
-  // (`auth.decorator.ts`, `authentication.module.ts`): tasks 5.1-5.2 add them, with their exceptions.
-  it('{tools, identity}: reproduces what the installers wire, authentication files aside', async () => {
+  it('{tools, identity}: reproduces what the installers wire, authentication included', async () => {
     await expectParity(['identity', 'tools'], [STALE_DRIZZLE_PIN]);
   });
 
@@ -155,8 +153,7 @@ describe('composition parity — imperative installers vs generators', function 
     );
   });
 
-  // The authentication files (`auth.decorator.ts`) have no extractor in the harness: tasks 5.1-5.2.
-  it('{authorization-code}: reproduces what the installers wire, authentication files aside', async () => {
+  it('{authorization-code}: reproduces what the installers wire, authentication included', async () => {
     await expectParity(['authorization-code']);
   });
 });

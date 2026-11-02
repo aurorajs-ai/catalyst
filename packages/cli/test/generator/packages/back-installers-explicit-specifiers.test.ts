@@ -91,24 +91,14 @@ describe('installers/authorization-code — explicit ESM specifiers', () => {
     expect(importDecl, 'import from @nestjs/axios must exist').to.exist;
   });
 
-  it('imports the two auth guards from the explicit barrel specifier @app/authorization-code/index.js', async () => {
+  it('leaves auth.decorator.ts to the authentication composition point', async () => {
     const ctx = makeContext();
+    const before = ctx.sourceFile('@aurora', 'decorators', 'auth.decorator.ts').getFullText();
+
     await installAuthorizationCode(ctx);
 
-    const authDecorator = ctx.sourceFile(
-      '@aurora',
-      'decorators',
-      'auth.decorator.ts',
+    expect(ctx.sourceFile('@aurora', 'decorators', 'auth.decorator.ts').getFullText()).to.equal(
+      before,
     );
-    const importDecl = authDecorator.getImportDeclaration(
-      '@app/authorization-code/index.js',
-    );
-    expect(
-      importDecl,
-      'import from @app/authorization-code/index.js must exist',
-    ).to.exist;
-    const names = importDecl!.getNamedImports().map((n) => n.getName());
-    expect(names).to.include('AuthenticationJwtGuard');
-    expect(names).to.include('AuthorizationPermissionsGuard');
   });
 });

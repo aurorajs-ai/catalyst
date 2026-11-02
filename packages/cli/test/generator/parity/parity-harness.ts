@@ -46,6 +46,8 @@ import {
   objectEntries,
   portBindingEntries,
   routeEntries,
+  useGuardsEntries,
+  variableArrayEntries,
   widgetProviderEntries,
 } from './composition-extractors.js';
 import {
@@ -310,6 +312,23 @@ function collectEntries(
   const fieldSchemas = 'backend/src/@config/drizzle/aurora-field-schemas.ts';
 
   add(fieldSchemas, 'field-schemas', objectEntries(read(fieldSchemas), 'auroraFieldSchemas'));
+
+  const authentication = 'backend/src/@config/authentication/authentication.composition.ts';
+
+  add(authentication, 'authentication.guards', variableArrayEntries(read(authentication), 'authenticationGuards'));
+  add(
+    authentication,
+    'authentication.providers',
+    variableArrayEntries(read(authentication), 'authenticationLocalProviders'),
+  );
+
+  const authDecorator = 'backend/src/@aurora/decorators/auth.decorator.ts';
+
+  add(authDecorator, 'auth.useGuards', useGuardsEntries(read(authDecorator)));
+
+  const authModule = 'backend/src/@aurora/modules/authentication/authentication.module.ts';
+
+  add(authModule, 'providers', decoratorArrayEntries(read(authModule), 'AuthenticationModule', 'providers'));
 
   const bullmq = 'backend/src/@config/bullmq/index.ts';
 

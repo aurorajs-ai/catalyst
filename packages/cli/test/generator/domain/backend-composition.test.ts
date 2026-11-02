@@ -207,9 +207,9 @@ describe('generateBackendComposition', () => {
   describe('empty package set', () => {
     const files = generateBackendComposition([]);
 
-    it('emits exactly the six backend composition files', () => {
+    it('emits exactly the seven backend composition files', () => {
       expect(Object.keys(files)).to.have.members([...BACKEND_COMPOSITION_PATHS]);
-      expect(BACKEND_COMPOSITION_PATHS).to.have.lengthOf(6);
+      expect(BACKEND_COMPOSITION_PATHS).to.have.lengthOf(7);
     });
 
     it('generates app.module.ts', () => {

@@ -66,7 +66,7 @@ describe('composition determinism', () => {
       .and.to.include('ProductionPlanningModule');
     expect(reference['src/app/domains/admin/routes.ts']).to.include("path: 'o-auth'").and.to.include("path: 'dashboard'");
     expect(reference['src/app/aurora-port.providers.ts']).to.include('CurrentAccountIamAdapter');
-    expect(Object.keys(reference)).to.have.lengthOf(12);
+    expect(Object.keys(reference)).to.have.lengthOf(13);
   });
 
   it('renders the same set twice byte for byte', () => {

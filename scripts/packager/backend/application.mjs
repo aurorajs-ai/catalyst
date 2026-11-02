@@ -269,103 +269,59 @@ function cleanSharedModule() {
   console.log('✓ Cleaned shared.module.ts');
 }
 
-function cleanAuthenticationModule() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    '@aurora',
-    'modules',
-    'authentication',
-    'authentication.module.ts',
-  ]);
+/**
+ * The authentication composition point of a scaffold without `identity`: disabled guards and the
+ * anonymous / null local defaults. The monorepo's own file selects the JWT guards for `identity`;
+ * `authenticationComposition(false)` in the CLI (`backend-composition.ts`) renders this exact text,
+ * and a CLI test compares the two. `auth.decorator.ts` and `authentication.module.ts` are copied
+ * verbatim: they read this file, so no step edits them.
+ */
+const SCAFFOLD_AUTHENTICATION_COMPOSITION = `/**
+ * @aurora-catalyst-generated
+ * @source cliter/packages
+ *
+ * Composed from the installed package manifests on every render; it has no developer counterpart.
+ */
+import {
+  ACCESS_TOKEN_STATE_READER,
+  ACCOUNT_LOADER,
+} from '@aurora/modules/authentication/domain/ports/index.js';
+import { AnonymousAccountLoaderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
+import { NullAccessTokenStateReaderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.js';
+import {
+  AuthenticationDisabledAdapterGuard,
+  AuthorizationDisabledAdapterGuard,
+} from '@aurorajs.dev/core-back';
+import { Provider } from '@nestjs/common';
 
-  // Add imports for the adapter class and the DI token
-  ImportDriver.createImportItems(
-    sourceFile,
-    './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js',
-    ['AnonymousAccountLoaderAdapter'],
+/**
+ * Guards behind \`@Auth\`: \`identity\` is not installed, so both guards are the disabled ones and
+ * every endpoint is open. Read by \`@aurora/decorators/auth.decorator.ts\`.
+ */
+export const authenticationGuards = [
+  AuthenticationDisabledAdapterGuard,
+  AuthorizationDisabledAdapterGuard,
+];
+
+/**
+ * Local defaults of \`AuthenticationModule\`: an anonymous account loader and a null access-token
+ * state reader that fails closed (the scaffold has no access-token table). Spread by
+ * \`authentication.module.ts\`, which stays a leaf (HR-MODGRAPH-001).
+ */
+export const authenticationLocalProviders: Provider[] = [
+  AnonymousAccountLoaderAdapter,
+  { provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter },
+  NullAccessTokenStateReaderAdapter,
+  { provide: ACCESS_TOKEN_STATE_READER, useExisting: NullAccessTokenStateReaderAdapter },
+];
+`;
+
+function writeAuthenticationComposition() {
+  fs.writeFileSync(
+    `${PUBLISH}/src/@config/authentication/authentication.composition.ts`,
+    SCAFFOLD_AUTHENTICATION_COMPOSITION,
   );
-  ImportDriver.createImportItems(
-    sourceFile,
-    './infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.js',
-    ['NullAccessTokenStateReaderAdapter'],
-  );
-  ImportDriver.createImportItems(sourceFile, './domain/ports/index.js', [
-    'ACCESS_TOKEN_STATE_READER',
-    'ACCOUNT_LOADER',
-  ]);
-
-  // Register the adapter class so NestJS can instantiate it
-  codeWriter.addDecoratorPropertyItem(
-    sourceFile,
-    'AuthenticationModule',
-    'Module',
-    'providers',
-    'AnonymousAccountLoaderAdapter',
-  );
-
-  // Bind the ACCOUNT_LOADER token to the adapter via useExisting
-  codeWriter.addDecoratorPropertyItem(
-    sourceFile,
-    'AuthenticationModule',
-    'Module',
-    'providers',
-    '{ provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter }',
-  );
-
-  // Same for ACCESS_TOKEN_STATE_READER: the scaffold has no o_auth_access_token table, so the
-  // null reader fails closed (every bearer token is rejected by AccessTokenLivenessService).
-  codeWriter.addDecoratorPropertyItem(
-    sourceFile,
-    'AuthenticationModule',
-    'Module',
-    'providers',
-    'NullAccessTokenStateReaderAdapter',
-  );
-  codeWriter.addDecoratorPropertyItem(
-    sourceFile,
-    'AuthenticationModule',
-    'Module',
-    'providers',
-    '{ provide: ACCESS_TOKEN_STATE_READER, useExisting: NullAccessTokenStateReaderAdapter }',
-  );
-
-  sourceFile.saveSync();
-  console.log('✓ Patched authentication.module.ts with anonymous ACCOUNT_LOADER and null ACCESS_TOKEN_STATE_READER defaults');
-}
-
-function cleanAuthGuard() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    '@aurora',
-    'decorators',
-    'auth.decorator.ts',
-  ]);
-
-  ImportDriver.createImportItems(sourceFile, '@aurorajs.dev/core-back', [
-    'AuthenticationDisabledAdapterGuard',
-    'AuthorizationDisabledAdapterGuard',
-  ]);
-
-  codeWriter.removeImport(sourceFile, '@aurora/modules/index.js');
-  codeWriter.removeCallExpressionArgument(sourceFile, 'UseGuards', 'AuthenticationJwtGuard');
-  codeWriter.removeCallExpressionArgument(sourceFile, 'UseGuards', 'AuthorizationPermissionsGuard');
-  codeWriter.addCallExpressionArgument(
-    sourceFile,
-    'UseGuards',
-    'AuthenticationDisabledAdapterGuard',
-  );
-  codeWriter.addCallExpressionArgument(
-    sourceFile,
-    'UseGuards',
-    'AuthorizationDisabledAdapterGuard',
-  );
-
-  sourceFile.saveSync();
-  console.log('✓ Cleaned auth.decorator.ts');
+  console.log('✓ Wrote the authentication composition point without identity');
 }
 
 // ── Execute pipeline ────────────────────────────────────────
@@ -379,8 +335,7 @@ await editPackageJson();
 await editNestCli();
 cleanCompositionFiles();
 cleanSharedModule();
-cleanAuthenticationModule();
-cleanAuthGuard();
+writeAuthenticationComposition();
 await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
 
