@@ -7,10 +7,14 @@ description: >
   `.origin` files. Reconciliation weighs TWO axes, and relevance decides
   first: whether a hunk exists because of the change in progress, and only
   then who wrote it (codegen output vs user customization vs AI session
-  edits). Trigger: When running `catalyst …`, regenerating a module after
-  schema or `aurora.yaml` changes, reconciling `.origin` files left behind
-  by a regen, deciding whether a change belongs in YAML or in code, or
-  inspecting which CLI command applies. Loads alongside `catalyst-schema`
+  edits). Also covers installing and upgrading packages (`catalyst add`,
+  `catalyst upgrade`): the manifest, the project lockfile, the vendor-branch
+  merge and the generated composition files. Trigger: When running
+  `catalyst …`, regenerating a module after schema or `aurora.yaml` changes,
+  reconciling `.origin` files left behind by a regen, adding or upgrading a
+  package, wiring a custom module into a generated composition file,
+  deciding whether a change belongs in YAML or in code, or inspecting which
+  CLI command applies. Loads alongside `catalyst-schema`
   whenever a YAML edit might require regeneration afterwards.
 license: MIT
 metadata:
@@ -229,7 +233,8 @@ catalyst backup list|run|restore --env <name>  # Coolify only: list, take or res
 
 catalyst keys                              # Generate RSA private/public key pair
 catalyst new <project-name>                # Scaffold a new Aurora monorepo
-catalyst add <package-name>                # Add an Aurora package
+catalyst add <package-name>                # Add an Aurora package and its `requires` through the aurora/scaffold vendor branch (see "Packages")
+catalyst upgrade                           # Merge the current scaffold and the locked packages through aurora/scaffold (see "Packages")
 catalyst pipeline                          # Copy a pipeline set (workflow, Dockerfiles); sets: `packages/cli/src/templates/pipeline/README.md`; Coolify guide: `packages/cli/README.md`
 catalyst ai setup                          # Sync AI provider config (CLAUDE.md/AGENTS.md)
 ```
@@ -384,6 +389,19 @@ mechanical; deciding whether a revived navigation entry is legitimate stays with
 The decision logic lives in `scripts/catalyst/regen-review.ts` with its own unit test
 (`pnpm test:catalyst-regen`); the hook only gathers data.
 
+## Packages: `catalyst add` and `catalyst upgrade`
+
+A package is declared by one manifest, `cliter/packages/<package>.yaml`. What it may declare, and what it may not (hooks, free text, versions per package, files inside another bounded context), is in `packages/cli/src/generator/domain/README.md`; how the packager publishes it is in `scripts/packager/README.md`.
+
+| Fact | Consequence |
+| --- | --- |
+| `aurora.lock.yaml` at the project root is the only record of the installed packages and of the CLI version that rendered `aurora/scaffold` | `add` and `upgrade` refuse without it. A project without one is adopted by hand once: `packages/cli/README.md`, `# Adopt an installed project` |
+| `add` resolves `requires` and installs every missing package in one render and one `git merge` | It refuses when the running CLI differs from the lockfile version: run `catalyst upgrade` first |
+| Both commands render the scaffold plus the whole package set and merge it | Developer edits survive the three-way merge; overlapping lines are a conflict to resolve, then `git add` and `git commit` |
+| `catalyst add` has no `--force` | Restore a pristine file with `git checkout aurora/scaffold -- <path>`; undo with `git merge --abort` (conflict) or `git reset --hard ORIG_HEAD` (completed merge) |
+| Composition files (`app.module.ts`, bridges, Drizzle aggregators, routes, navigation, widget and port providers) are generated whole and carry `@aurora-catalyst-generated` | Never register your own wiring in them. `catalyst generate` and the developer use `backend/src/project.composition.ts` and `frontend/src/app/project.composition.ts`, which no render rewrites |
+| Schema migrations are never generated or run by the commands | After a merge, run the `pnpm db:generate --name <package>` the banner names, and set the required `.env` keys it lists |
+
 ## Anti-patterns to call out
 
 - **Editing a file the codegen owns to change an icon, label, or display field.** Refuse and edit the YAML.
@@ -398,5 +416,6 @@ The decision logic lives in `scripts/catalyst/regen-review.ts` with its own unit
 
 - **Templates**: this skill has no `assets/`. The CLI itself owns its emission templates (`packages/cli/src/templates/`).
 - **Documentation**: see [references/](references/) for the conciliation algorithm and schema versioning details.
+- **Package manifest contract**: `packages/cli/src/generator/domain/README.md`; **packager**: `scripts/packager/README.md`.
 - **CLI source of truth**: `packages/cli/` (the source of the published `@aurorajs.dev/catalyst-cli` package). It lives inside this repo but is deliberately **not** a pnpm workspace member — it installs and tests itself independently (`pnpm cli:test` / `pnpm cli:build` from the root, or `cd packages/cli && pnpm test`; `pnpm --filter` does NOT reach it). See `openspec/specs/cli-workspace-package/spec.md` for why.
 - **Schema source of truth**: SchemaStore catalog → `aurora-1.3.json` (or latest) — see `references/schema-versioning.md`.
