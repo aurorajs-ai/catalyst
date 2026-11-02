@@ -3,12 +3,16 @@ import { expect } from 'chai';
 import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
 
 import {
+  addedToolsSqlScripts,
   envValuesToWrite,
   missingRequiredEnvKeys,
 } from '../../../src/generator/domain/package-env.js';
 
 const manifest = (name: string, env: PackageManifest['env']): PackageManifest =>
   ({ env, name }) as PackageManifest;
+
+const withPaths = (name: string, paths: string[]): PackageManifest =>
+  ({ backend: { paths }, name }) as PackageManifest;
 
 describe('package env', () => {
   describe('envValuesToWrite', () => {
@@ -37,6 +41,60 @@ describe('package env', () => {
       const manifests = [manifest('a', { K: null, L: null }), manifest('b', { K: 'v' })];
 
       expect(missingRequiredEnvKeys(manifests, 'L = 5\n')).to.deep.equal([]);
+    });
+  });
+
+  describe('addedToolsSqlScripts', () => {
+    const bpp = withPaths('bpp', [
+      'src/@app/bpp',
+      'src/database/migrations/0005_create_sequence.sql',
+      'src/database/procedures/bpp_set_number',
+      'src/database/procedures/bpp_trg_set_number',
+    ]);
+
+    it('names the migration files and procedure directories the merge added, from the copy paths', () => {
+      const added = [
+        'backend/src/@app/bpp/bpp.ts',
+        'backend/src/database/migrations/0005_create_sequence.sql',
+        'backend/src/database/procedures/bpp_set_number/definition.sql',
+        'backend/src/database/procedures/bpp_trg_set_number/definition.sql',
+        'backend/src/database/procedures/bpp_trg_set_number/trigger.sql',
+      ];
+
+      expect(addedToolsSqlScripts([bpp], added)).to.deep.equal({
+        migrations: ['0005_create_sequence'],
+        procedures: ['bpp_set_number', 'bpp_trg_set_number'],
+      });
+    });
+
+    it('ignores declared scripts the merge did not add and files outside the copy paths', () => {
+      const added = [
+        'backend/src/database/migrations/0099_developer_own.sql',
+        'backend/src/database/procedures/developer_own/definition.sql',
+        'backend/src/@app/bpp/bpp.ts',
+      ];
+
+      expect(addedToolsSqlScripts([bpp], added)).to.deep.equal({ migrations: [], procedures: [] });
+    });
+
+    it('returns nothing for a package that declares no SQL', () => {
+      const plain = withPaths('plain', ['src/@app/plain']);
+
+      expect(addedToolsSqlScripts([plain], ['backend/src/@app/plain/a.ts'])).to.deep.equal({
+        migrations: [],
+        procedures: [],
+      });
+    });
+
+    it('lists each script once and sorted across manifests', () => {
+      const a = withPaths('a', ['src/database/procedures/zeta', 'src/database/procedures/alpha']);
+      const b = withPaths('b', ['src/database/procedures/alpha']);
+      const added = [
+        'backend/src/database/procedures/zeta/x.sql',
+        'backend/src/database/procedures/alpha/x.sql',
+      ];
+
+      expect(addedToolsSqlScripts([a, b], added).procedures).to.deep.equal(['alpha', 'zeta']);
     });
   });
 });

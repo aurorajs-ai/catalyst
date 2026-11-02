@@ -4,16 +4,26 @@ import { join } from 'node:path';
 
 import { assertKnownPackage, formatInstallPlan, type PackageInstallPlan, resolveInstallPlan } from '../domain/package-install-plan.js';
 import { loadTemplatePackageManifests } from '../domain/package-manifest-loader.js';
+import { formatSkippedPostMergeSteps } from '../domain/post-merge-banner.js';
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
 import { PROJECT_LOCKFILE_FILE } from '../domain/project-lockfile.js';
+import {
+  currentHead,
+  type PostMergeContext,
+  type PostMergeSteps,
+  readMergeChanges,
+  runPostMergeSteps,
+} from './post-merge.handler.js';
 import { renderProject } from './render-project.js';
 import { commitAndMergeRendering, type UpgradeResult } from './upgrade.handler.js';
 
 export interface InstallPackageOptions {
   /** Runs once after a merge that completed without conflict; never after a conflicted one. */
-  afterMerge?: (context: { plan: PackageInstallPlan; projectDir: string }) => void;
+  afterMerge?: (context: PostMergeContext) => void;
   cliVersion: string;
   log?: (message: string) => void;
+  /** Replaces the real install and codegen steps of the default post-merge flow (tests). */
+  postMergeSteps?: PostMergeSteps;
   projectDir: string;
   requested: string;
   templatesDir: string;
@@ -21,11 +31,6 @@ export interface InstallPackageOptions {
 
 export interface InstallPackageResult extends UpgradeResult {
   plan: PackageInstallPlan;
-}
-
-/** The steps that live outside the branch (dependency install, `.env` keys, GraphQL types, banner). */
-function runPostMergeSteps(): void {
-  // Nothing runs here yet: the post-merge steps plug in at this call point.
 }
 
 /**
@@ -59,19 +64,29 @@ export function installPackage(options: InstallPackageOptions): InstallPackageRe
 
   log(formatInstallPlan(plan));
 
+  const manifests = catalog.filter((manifest) => plan.packages.includes(manifest.name));
+
   const renderedDir = fs.mkdtempSync(join(tmpdir(), 'catalyst-add-'));
 
   try {
-    renderProject(
-      templatesDir,
-      renderedDir,
-      cliVersion,
-      catalog.filter((manifest) => plan.packages.includes(manifest.name)),
-    );
+    renderProject(templatesDir, renderedDir, cliVersion, manifests);
+
+    const beforeHead = currentHead(projectDir);
 
     const result = commitAndMergeRendering(projectDir, renderedDir, cliVersion);
 
-    if (result.status === 'merged') (options.afterMerge ?? runPostMergeSteps)({ plan, projectDir });
+    if (result.status === 'conflicts') log(formatSkippedPostMergeSteps());
+
+    if (result.status === 'merged') {
+      (options.afterMerge ?? runPostMergeSteps)({
+        changes: readMergeChanges(projectDir, beforeHead),
+        log,
+        manifests,
+        newlyInstalled: plan.added,
+        projectDir,
+        steps: options.postMergeSteps,
+      });
+    }
 
     return { ...result, plan };
   } finally {

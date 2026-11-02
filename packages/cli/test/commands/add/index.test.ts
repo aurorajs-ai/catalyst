@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
+import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
 
 import Add from '../../../src/commands/add/index.js';
 import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
@@ -31,6 +32,15 @@ import {
 /** Records every prompt the command opens, and answers with `tools`. */
 class SpyAdd extends Add {
   public prompts: PackageManifest[][] = [];
+
+  /** The real steps spawn pnpm install and the GraphQL codegen: not in a unit run. */
+  protected override postMergeSteps(): PostMergeSteps {
+    return {
+      installDependencies() {},
+      regenerateBusinessRulesIndex() {},
+      regenerateGraphqlTypes() {},
+    };
+  }
 
   protected override async selectPackage(
     catalog: readonly PackageManifest[],

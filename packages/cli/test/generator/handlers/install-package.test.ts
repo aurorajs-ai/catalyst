@@ -8,6 +8,8 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
+
 import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.js';
 import { installPackage } from '../../../src/generator/handlers/install-package.handler.js';
 import {
@@ -18,6 +20,13 @@ import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffo
 
 const CLI_VERSION = '2.1.0';
 const ALPHA_FILE = 'backend/src/@app/alpha/alpha.ts';
+
+/** The post-merge steps spawn pnpm: every test that does not observe them injects these. */
+const NO_STEPS: PostMergeSteps = {
+  installDependencies() {},
+  regenerateBusinessRulesIndex() {},
+  regenerateGraphqlTypes() {},
+};
 
 const ALPHA_V1 = ['// alpha first line', 'const a = 1;', 'const b = 2;', 'const c = 3;', '// alpha last line', ''].join('\n');
 
@@ -35,6 +44,14 @@ const TEMPLATES: Record<string, string> = {
   'monorepo/package.json': '{}',
 };
 
+function recordingSteps(calls: string[]): PostMergeSteps {
+  return {
+    installDependencies: () => calls.push('install'),
+    regenerateBusinessRulesIndex: () => calls.push('business-rules'),
+    regenerateGraphqlTypes: () => calls.push('graphql'),
+  };
+}
+
 describe('installPackage — catalyst add through aurora/scaffold', () => {
   let tempDir: string;
   let templates: string;
@@ -46,11 +63,12 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
     bootstrapScaffoldRepository(project);
   }
 
-  function add(requested: string, options: { afterMerge?: () => void; cliVersion?: string; log?: (m: string) => void } = {}) {
+  function add(requested: string, options: { afterMerge?: () => void; cliVersion?: string; log?: (m: string) => void; steps?: PostMergeSteps } = {}) {
     return installPackage({
       afterMerge: options.afterMerge,
       cliVersion: options.cliVersion ?? CLI_VERSION,
       log: options.log,
+      postMergeSteps: options.steps ?? NO_STEPS,
       projectDir: project,
       requested,
       templatesDir: templates,
@@ -163,6 +181,64 @@ describe('installPackage — catalyst add through aurora/scaffold', () => {
       } });
 
     expect(afterMergeCalls).to.equal(1);
+  });
+
+  describe('post-merge steps', () => {
+    const GAMMA: Record<string, string> = {
+      'backend/packages/gamma/package.yaml': [
+        'name: gamma',
+        'label: Gamma',
+        'env:',
+        '  GAMMA_DEFAULT: dev',
+        '  GAMMA_REQUIRED: null',
+        'backend:',
+        '  paths:',
+        '    - src/@app/gamma',
+        '    - src/database/migrations/0001_gamma.sql',
+        '    - src/database/procedures/gamma_proc',
+        '',
+      ].join('\n'),
+      'backend/packages/gamma/src/@app/gamma/gamma.ts': '// gamma',
+      'backend/packages/gamma/src/database/migrations/0001_gamma.sql': 'select 1;',
+      'backend/packages/gamma/src/database/procedures/gamma_proc/definition.sql': 'select 2;',
+    };
+
+    it('runs install, GraphQL types and the rules index after a clean add and prints the banner', () => {
+      createProject();
+      writeTree(templates, GAMMA);
+      fs.mkdirSync(join(project, 'backend'), { recursive: true });
+      fs.writeFileSync(join(project, 'backend', '.env'), 'EXISTING=1\n');
+      const calls: string[] = [];
+      const lines: string[] = [];
+
+      add('gamma', { log: (message) => lines.push(message), steps: recordingSteps(calls) });
+
+      expect(calls).to.deep.equal(['install', 'graphql', 'business-rules']);
+      const env = fs.readFileSync(join(project, 'backend', '.env'), 'utf8');
+      expect(env).to.contain('EXISTING=1').and.to.contain('GAMMA_DEFAULT=dev');
+      expect(env).to.not.contain('GAMMA_REQUIRED');
+      const banner = lines.join('\n');
+      expect(banner).to.contain('pnpm db:generate --name gamma');
+      expect(banner).to.contain('GAMMA_REQUIRED');
+      expect(banner).to.contain('0001_gamma').and.to.contain('gamma_proc');
+      expect(banner).to.contain('POST /tools/migration/run-scripts');
+    });
+
+    it('runs none of them after a conflicted merge and names them in the output', () => {
+      createProject();
+      add('alpha');
+      fs.writeFileSync(join(project, ALPHA_FILE), ALPHA_V1.replace('const b = 2;', 'const b = 20;'));
+      git(project, 'commit', '-am', 'feat: developer edit');
+      writeTree(templates, { 'backend/packages/alpha/src/@app/alpha/alpha.ts': ALPHA_V1.replace('const b = 2;', 'const b = 99;') });
+      const calls: string[] = [];
+      const lines: string[] = [];
+
+      const result = add('beta', { log: (message) => lines.push(message), steps: recordingSteps(calls) });
+
+      expect(result.status).to.equal('conflicts');
+      expect(calls).to.deep.equal([]);
+      expect(lines.join('\n')).to.contain('pnpm install').and.to.contain('pnpm back:graphql:types');
+    });
   });
 
   it('refuses when the CLI version differs from the lockfile, naming both and catalyst upgrade', () => {
