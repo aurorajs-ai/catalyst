@@ -6,7 +6,6 @@
 import { expect } from 'chai';
 
 import {
-  DEVELOPER_COMPOSITION_SPREADS,
   formatReport,
   type ParityException,
   runParity,
@@ -62,7 +61,7 @@ const projectsSection = (spread: string): ParityException[] => [
 /** A parity call over a package set; every call names its own extra exceptions. */
 async function expectParity(packages: string[], extra: ParityException[] = []): Promise<void> {
   const report = await runParity({
-    exceptions: [...DEVELOPER_COMPOSITION_SPREADS, ...extra],
+    exceptions: extra,
     packages,
   });
 
@@ -72,7 +71,7 @@ async function expectParity(packages: string[], extra: ParityException[] = []): 
 describe('composition parity — imperative installers vs generators', function () {
   this.timeout(120_000);
 
-  it('the empty set matches the bare scaffold, but for the developer-owned spreads', async () => {
+  it('the empty set matches the bare scaffold', async () => {
     await expectParity([]);
   });
 

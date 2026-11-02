@@ -14,12 +14,12 @@ import {
   isBarrel,
   listBoundedContexts,
   pruneCompositionFile,
-  pruneCrossBcRelations,
   readTsconfigAliases,
 } from '../lib/bc-pruning.mjs';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { ImportDriver } from '../lib/import-driver.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from '../lib/index.mjs';
+import { loadScaffoldComposition, writeScaffoldComposition } from '../lib/scaffold-composition.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/application';
@@ -46,8 +46,8 @@ async function copyApplication() {
       // subtree of every bounded context, derived from the directories of `backend/src/@app/`.
       ...applicationCopyExclusions(BOUNDED_CONTEXTS),
       // BullMQ queue config for SAP integration; pulls @nestjs/bullmq, which
-      // editPackageJson() strips from the published package.json. The barrel is
-      // re-stubbed empty by stubBullmqConfig() so @config/index.ts keeps resolving.
+      // editPackageJson() strips from the published package.json. The generated composition
+      // (`writeScaffoldComposition`) ships an empty barrel so @config/index.ts keeps resolving.
       '!src/@config/bullmq',
       // framework-internal regression guard for NestJS DI precedence — not consumer-facing
       '!src/@aurora/modules/authentication/nestjs-provider-precedence.spec.ts',
@@ -96,16 +96,6 @@ function createMigrationsPlaceholder() {
   fs.mkdirSync(`${PUBLISH}/src/database/migrations/drizzle`, { recursive: true });
   fs.closeSync(fs.openSync(`${PUBLISH}/src/database/migrations/drizzle/.gitkeep`, 'w'));
   console.log('✓ Created the empty drizzle migrations placeholder');
-}
-
-function stubBullmqConfig() {
-  // `@config/index.ts` re-exports `./bullmq`, but the real bullmq barrel pulls
-  // SapQueueModule (and @nestjs/bullmq, stripped from package.json). The copy glob
-  // excludes the whole `@config/bullmq` subtree, so ship an empty barrel here to keep
-  // `export * from './bullmq'` resolvable in the published template.
-  fs.mkdirSync(`${PUBLISH}/src/@config/bullmq`, { recursive: true });
-  fs.writeFileSync(`${PUBLISH}/src/@config/bullmq/index.ts`, 'export {};\n');
-  console.log('✓ Stubbed @config/bullmq with an empty barrel');
 }
 
 async function editPackageJson() {
@@ -197,12 +187,15 @@ async function editNestCli() {
 }
 
 /**
- * Prune every file that composes the application from bounded contexts: the root module, the
- * bridges module, the two Drizzle aggregators and every barrel (R2), then the cross-BC relation
- * entries whose tables left the schema (R3). No bounded-context name is written here: what goes is
- * whatever imports no longer resolve against the copied tree.
+ * Prune every barrel that still re-exports a bounded context (R2). The composition files
+ * (`app.module.ts`, the bridges, the Drizzle aggregators, ...) are not pruned: the CLI generator
+ * renders them for an empty package set and `writeScaffoldComposition` writes them first, so a
+ * barrel that re-exports one of them keeps resolving. No bounded-context name is written here:
+ * what goes is whatever imports no longer resolve against the copied tree.
+ *
+ * @param {Record<string, string>} composition - The generated files, which are left alone.
  */
-function cleanCompositionFiles() {
+function cleanBarrels(composition) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const rootDir = path.resolve(PUBLISH);
   const resolver = createSpecifierResolver({
@@ -210,19 +203,18 @@ function cleanCompositionFiles() {
     fileExists: (relative) => fs.existsSync(path.join(rootDir, relative)),
   });
 
-  const compositionRoles = [
-    'src/app.module.ts',
-    'src/@bridges/bridges.module.ts',
-    'src/@config/drizzle/aurora-drizzle-schema.ts',
-    'src/@config/drizzle/aurora-field-schemas.ts',
-  ].map((relative) => project.getSourceFileOrThrow(path.join(rootDir, relative)));
+  const generated = new Set(Object.keys(composition).map((relative) => path.join(rootDir, relative)));
   const barrels = project
     .getSourceFiles()
-    .filter((sourceFile) => sourceFile.getFilePath().startsWith(`${rootDir}/src/`) && isBarrel(sourceFile));
+    .filter(
+      (sourceFile) =>
+        sourceFile.getFilePath().startsWith(`${rootDir}/src/`) &&
+        !generated.has(sourceFile.getFilePath()) &&
+        isBarrel(sourceFile),
+    );
 
-  for (const sourceFile of [...compositionRoles, ...barrels]) {
+  for (const sourceFile of barrels) {
     const pruned = pruneCompositionFile(sourceFile, { rootDir, resolver, pruneOrphanExports: true });
-    if (sourceFile.getBaseName() === 'aurora-drizzle-schema.ts') pruneCrossBcRelations(sourceFile);
     if (!sourceFile.isSaved()) {
       sourceFile.saveSync();
       console.log(
@@ -269,73 +261,19 @@ function cleanSharedModule() {
   console.log('✓ Cleaned shared.module.ts');
 }
 
-/**
- * The authentication composition point of a scaffold without `identity`: disabled guards and the
- * anonymous / null local defaults. The monorepo's own file selects the JWT guards for `identity`;
- * `authenticationComposition(false)` in the CLI (`backend-composition.ts`) renders this exact text,
- * and a CLI test compares the two. `auth.decorator.ts` and `authentication.module.ts` are copied
- * verbatim: they read this file, so no step edits them.
- */
-const SCAFFOLD_AUTHENTICATION_COMPOSITION = `/**
- * @aurora-catalyst-generated
- * @source cliter/packages
- *
- * Composed from the installed package manifests on every render; it has no developer counterpart.
- */
-import {
-  ACCESS_TOKEN_STATE_READER,
-  ACCOUNT_LOADER,
-} from '@aurora/modules/authentication/domain/ports/index.js';
-import { AnonymousAccountLoaderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
-import { NullAccessTokenStateReaderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.js';
-import {
-  AuthenticationDisabledAdapterGuard,
-  AuthorizationDisabledAdapterGuard,
-} from '@aurorajs.dev/core-back';
-import { Provider } from '@nestjs/common';
-
-/**
- * Guards behind \`@Auth\`: \`identity\` is not installed, so both guards are the disabled ones and
- * every endpoint is open. Read by \`@aurora/decorators/auth.decorator.ts\`.
- */
-export const authenticationGuards = [
-  AuthenticationDisabledAdapterGuard,
-  AuthorizationDisabledAdapterGuard,
-];
-
-/**
- * Local defaults of \`AuthenticationModule\`: an anonymous account loader and a null access-token
- * state reader that fails closed (the scaffold has no access-token table). Spread by
- * \`authentication.module.ts\`, which stays a leaf (HR-MODGRAPH-001).
- */
-export const authenticationLocalProviders: Provider[] = [
-  AnonymousAccountLoaderAdapter,
-  { provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter },
-  NullAccessTokenStateReaderAdapter,
-  { provide: ACCESS_TOKEN_STATE_READER, useExisting: NullAccessTokenStateReaderAdapter },
-];
-`;
-
-function writeAuthenticationComposition() {
-  fs.writeFileSync(
-    `${PUBLISH}/src/@config/authentication/authentication.composition.ts`,
-    SCAFFOLD_AUTHENTICATION_COMPOSITION,
-  );
-  console.log('✓ Wrote the authentication composition point without identity');
-}
-
 // ── Execute pipeline ────────────────────────────────────────
 
 cleanSourceDirectory();
 await copyApplication();
 createDirectories();
 createMigrationsPlaceholder();
-stubBullmqConfig();
 await editPackageJson();
 await editNestCli();
-cleanCompositionFiles();
+const { backend: composition } = await loadScaffoldComposition();
+await writeScaffoldComposition(composition, PUBLISH);
+console.log(`✓ Wrote ${Object.keys(composition).length} composition files from the CLI generator`);
+cleanBarrels(composition);
 cleanSharedModule();
-writeAuthenticationComposition();
 await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
 

@@ -10,7 +10,6 @@
  * generators' output, read straight from memory.
  *
  * Every call declares its own expected differences (`exceptions`); there is no global ignore.
- * `DEVELOPER_COMPOSITION_SPREADS` is the one shared list, and a call opts into it by spreading it.
  */
 
 import * as fs from 'node:fs';
@@ -62,61 +61,6 @@ export { formatReport, type ParityException, type ParityReport } from './parity-
 
 const TEMPLATES = fileURLToPath(new URL('../../../src/templates', import.meta.url));
 const MANIFESTS = fileURLToPath(new URL('../../../../../cliter/packages', import.meta.url));
-
-const DEVELOPER_BACKEND = 'developer counterpart project.composition.ts (D14)';
-const DEVELOPER_FRONTEND = 'developer counterpart project.composition.ts (D16)';
-
-/**
- * The lines the generated composition files take from the developer-owned `project.composition.ts`.
- * The imperative scaffold has no such file, so these exist only on the generated side. A call that
- * compares a whole set spreads this list into its `exceptions`.
- */
-const developerSpread = (
-  file: string,
-  category: string,
-  entry: string,
-  reason: string,
-): ParityException => ({ category, entry, file, presentIn: 'generated', reason });
-
-const NAVIGATION_DATA = 'frontend/src/app/domains/admin/navigation-data.ts';
-const BRIDGES_MODULE = 'backend/src/@bridges/bridges.module.ts';
-const DRIZZLE_SCHEMA = 'backend/src/@config/drizzle/aurora-drizzle-schema.ts';
-
-export const DEVELOPER_COMPOSITION_SPREADS: ParityException[] = [
-  developerSpread('backend/src/app.module.ts', 'imports', '...projectModules', DEVELOPER_BACKEND),
-  developerSpread(BRIDGES_MODULE, 'imports', '...projectBridges.imports', DEVELOPER_BACKEND),
-  developerSpread(BRIDGES_MODULE, 'providers', '...projectBridges.providers', DEVELOPER_BACKEND),
-  developerSpread(BRIDGES_MODULE, 'exports', '...projectBridges.exports', DEVELOPER_BACKEND),
-  developerSpread(DRIZZLE_SCHEMA, 'schema', '...projectDrizzleSchema', DEVELOPER_BACKEND),
-  developerSpread(DRIZZLE_SCHEMA, 'relations', '...projectDrizzleRelations', DEVELOPER_BACKEND),
-  developerSpread(
-    'backend/src/@config/drizzle/aurora-field-schemas.ts',
-    'field-schemas',
-    '...projectFieldSchemas',
-    DEVELOPER_BACKEND,
-  ),
-  developerSpread(
-    'frontend/src/app/domains/admin/routes.ts',
-    'routes',
-    '...projectRoutes',
-    DEVELOPER_FRONTEND,
-  ),
-  developerSpread(
-    'frontend/src/app/aurora-widget.providers.ts',
-    'widget-providers',
-    '...projectWidgetProviders',
-    DEVELOPER_FRONTEND,
-  ),
-  developerSpread(NAVIGATION_DATA, 'navigation-icons', '...projectNavigationIcons', DEVELOPER_FRONTEND),
-  ...['projects', 'navMain', 'navSecondary', 'packages'].map((section) =>
-    developerSpread(
-      NAVIGATION_DATA,
-      `navigation.${section}`,
-      `...projectNavigation.${section}`,
-      DEVELOPER_FRONTEND,
-    ),
-  ),
-];
 
 export interface ParityOptions {
   /** Differences this call expects, each named and justified. */

@@ -1,5 +1,13 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/packages
+ *
+ * Composed from the installed package manifests on every render. Register project entries in
+ * project.composition.ts instead of editing this file.
+ */
 import { Routes } from '@angular/router';
 import { authenticationGuard } from '@aurora';
+import { projectRoutes } from '../../project.composition';
 
 export default [
   {
@@ -14,6 +22,7 @@ export default [
         path: '',
         loadComponent: () => import('./home/home.component'),
       },
+      ...projectRoutes,
       {
         path: 'manual',
         loadComponent: () => import('../../../@aurora/modules/manual/manual.page'),
