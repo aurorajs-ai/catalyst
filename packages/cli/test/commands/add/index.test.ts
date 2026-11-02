@@ -156,4 +156,13 @@ describe('add', () => {
     expect(Add.description).to.contain('git merge --abort');
     expect(Add.description).to.contain('git reset --hard ORIG_HEAD');
   });
+
+  it('describes the lockfile refusals, the vendor branch and the post-merge steps in its help', () => {
+    expect(Add.description).to.contain('aurora.lock.yaml');
+    expect(Add.description).to.contain('refuses to run without it');
+    expect(Add.description).to.contain('differs from the one recorded in the lockfile');
+    expect(Add.description).to.contain('aurora/scaffold');
+    expect(Add.description).to.contain('installs the dependencies');
+    expect(Add.description).to.contain('names the post-merge steps without running them');
+  });
 });
