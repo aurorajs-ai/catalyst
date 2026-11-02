@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-11-02T09:23:00Z'
+updated_date: '2026-11-02T09:37:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -36,7 +36,7 @@ Files to touch: .backlog/docs/doc-10 - Línea-base-de-estadísticas-del-harness.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Medición base del histórico con el método de doc-14 (arreglos tras el merge contados a posteriori, rondas de judgment-day, hallazgos graves, tiempo de ciclo), por tier y por vía
+- [x] #1 Medición base del histórico con el método de doc-14 (arreglos tras el merge contados a posteriori, rondas de judgment-day, hallazgos graves, tiempo de ciclo), por tier y por vía
 - [ ] #2 Las 10 tareas de solución del experimento siguen doc-14 y están medidas con el mismo método
 - [ ] #3 En cada Complex del experimento, la comprobación de cobertura dice dónde quedó cada requisito de dominio (regla, proceso, CONTEXT.md o ninguno); framework y operación del desarrollador quedan fuera
 - [ ] #4 En cada tarea del experimento, el juez de conformidad verificó que cada criterio de dominio tiene su regla o su sección de CONTEXT.md en el PR
@@ -51,3 +51,9 @@ Files to touch: .backlog/docs/doc-10 - Línea-base-de-estadísticas-del-harness.
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Criterio 1 (línea base): doc-10, sección «Medición del 2026-11-02 — calidad por vía», commit en task/T-351, PR #611 en borrador. Script en doc-10 § Método «Calidad por vía (T-351)». Cifra a igualar o batir: solución Complex por SDD 0,32 arreglos por 1.000 líneas escritas a mano; solución Medium directa 0,61. El PR #611 se fusiona solo al final: al fusionarlo, el reconciliador pasa T-351 a Done.
+<!-- SECTION:NOTES:END -->
