@@ -430,7 +430,8 @@
       "bounded_contexts": [],
       "aggregates": [],
       "paths": [
-        "backend/src/@aurora/modules/authentication/*.module.ts"
+        "backend/src/@aurora/modules/authentication/*.module.ts",
+        "backend/src/@config/authentication/*.ts"
       ],
       "keywords": [
         "leaf module",
@@ -441,13 +442,15 @@
         "aurora decorators",
         "auth decorator",
         "guards barrel",
+        "authentication composition",
+        "punto de composición de autenticación",
         "module imports cycle",
         "Auth is not a function",
         "schedule module placement"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-05-29"
+      "last_updated": "2026-11-02"
     },
     "HR-MODULES-001": {
       "id": "HR-MODULES-001",
@@ -958,6 +961,12 @@
     "guards barrel": [
       "HR-MODGRAPH-001"
     ],
+    "authentication composition": [
+      "HR-MODGRAPH-001"
+    ],
+    "punto de composición de autenticación": [
+      "HR-MODGRAPH-001"
+    ],
     "module imports cycle": [
       "HR-MODGRAPH-001"
     ],
@@ -1232,6 +1241,12 @@
     },
     {
       "pattern": "backend/src/@aurora/modules/authentication/*.module.ts",
+      "ruleIds": [
+        "HR-MODGRAPH-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@config/authentication/*.ts",
       "ruleIds": [
         "HR-MODGRAPH-001"
       ]
