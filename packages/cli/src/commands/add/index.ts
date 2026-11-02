@@ -21,13 +21,14 @@ export default class Add extends Command {
   // command's documentation here, never in the generated file.
   static override description = `Run it from the root of the project, on the branch that should receive the package. git must be on the PATH.
 
-1. It reads the installed packages from aurora.lock.yaml and resolves the requirements of the requested package. It prints the plan (the requested package and each package added as a requirement) and asks nothing.
+1. It reads the installed packages from aurora.lock.yaml and refuses to run without it. It resolves the requirements of the requested package against them and prints the plan (the requested package and each package added as a requirement); it asks nothing.
 2. It renders the scaffold plus the whole resulting package set into a temporary directory, with the composition files generated from the package manifests.
 3. It commits that rendering on "${SCAFFOLD_BRANCH}" as a child of its tip, without switching branches or touching the working tree, and runs "git merge --no-edit ${SCAFFOLD_BRANCH}" on the checked-out branch.
+4. After a merge without conflict it installs the dependencies, appends to backend/.env the keys with a declared value that it lacks, regenerates the GraphQL types and the business-rules index, and prints what is left to do: "pnpm db:generate --name <package>" for each package whose backend changed, the required keys still missing and the tools SQL scripts to run. It never generates or applies a schema migration.
 
 A package already installed is not rendered again: adding it is a no-op. It refuses to run when the CLI version differs from the one recorded in the lockfile: run "catalyst upgrade" first.
 
-Installed files are never overwritten: git's three-way merge keeps your changes and adds the package's own delta. When you and a rendering change the same lines, the command exits non-zero, lists the conflicted files and leaves the merge in progress.
+Installed files are never overwritten: git's three-way merge keeps your changes and adds the package's own delta. When you and a rendering change the same lines, the command exits non-zero, lists the conflicted files, names the post-merge steps without running them and leaves the merge in progress. Resolve the markers, then "git add" and "git commit" and run those steps, or discard the add with "git merge --abort".
 
 To restore a package file to its pristine rendering: git checkout ${SCAFFOLD_BRANCH} -- <path>
 To undo a conflicted add: git merge --abort
