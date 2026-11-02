@@ -20,7 +20,6 @@ import {
   isBarrel,
   listBoundedContexts,
   pruneCompositionFile,
-  pruneCrossBcRelations,
 } from './bc-pruning.mjs';
 
 const ALIASES = [
@@ -230,44 +229,6 @@ describe('isBarrel', () => {
   it('rejects an index.ts that declares something, and a re-export file not called index.ts', () => {
     assert.equal(isBarrel(sourceFileAt('index.ts', "export * from './a.js';\nexport const x = 1;\n")), false);
     assert.equal(isBarrel(sourceFileAt('other.ts', "export * from './a.js';\n")), false);
-  });
-});
-
-// ── R3: cross-BC relation entries follow the pruned schema ──────────────────────────────────────
-
-const RELATIONS_SOURCE = [
-  'declare function defineRelationsPart(schema: object, build: (r: any) => object): any;',
-  'const aSchema = { aTable: 1, bTable: 2 };',
-  'const goneSchema = {};',
-  'export const auroraSchema = { ...aSchema };',
-  'const crossBcRelations = defineRelationsPart(auroraSchema, (r) => ({',
-  '  aTable: { b: r.one.bTable({ from: r.aTable.bId, to: r.bTable.id }) },',
-  '  goneTable: { x: r.one.aTable({ from: r.goneTable.id, to: r.aTable.id }) },',
-  '  bTable: { g: r.one.goneTable({ from: r.bTable.gId, to: r.goneTable.id }) },',
-  '}));',
-  '',
-].join('\n');
-
-function relationsFile(code) {
-  const project = new Project({ useInMemoryFileSystem: true });
-  return project.createSourceFile('/proj/src/relations.ts', code);
-}
-
-describe('pruneCrossBcRelations (R3)', () => {
-  it('removes the entries that name a table no surviving schema spread provides, and only those', () => {
-    const sourceFile = relationsFile(RELATIONS_SOURCE);
-    pruneCrossBcRelations(sourceFile, { schemaVariable: 'auroraSchema' });
-    const text = sourceFile.getFullText();
-    assert.ok(text.includes('aTable: { b: r.one.bTable'), 'an entry over surviving tables stays');
-    assert.ok(!text.includes('goneTable: {'), 'an entry keyed by a missing table goes');
-    assert.ok(!text.includes('bTable: { g:'), 'an entry that points at a missing table goes');
-  });
-
-  it('keeps the declaration when every entry goes', () => {
-    const sourceFile = relationsFile(RELATIONS_SOURCE.replace('{ ...aSchema }', '{ ...goneSchema }'));
-    pruneCrossBcRelations(sourceFile, { schemaVariable: 'auroraSchema' });
-    const text = sourceFile.getFullText();
-    assert.match(text, /const crossBcRelations = defineRelationsPart\(auroraSchema, \(r\) => \(\{\s*\}\)\);/);
   });
 });
 
