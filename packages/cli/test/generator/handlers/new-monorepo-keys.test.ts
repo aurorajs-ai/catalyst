@@ -13,7 +13,8 @@ import { newMonorepo } from '../../../src/generator/handlers/monorepo.handler.js
 import { writeOAuthKeyPair } from '../../../src/generator/handlers/oauth-key-pair.js';
 import { clearGitIdentityEnv, git, setGitIdentityEnv } from './scaffold-fixtures.js';
 
-describe('oauth key pair', () => {
+describe('OAuth key pair', () => {
+  describe('writeOAuthKeyPair', () => {
   let tempDir: string;
 
   beforeEach(() => {
@@ -31,11 +32,11 @@ describe('oauth key pair', () => {
     expect(publicPath).to.equal(join(tempDir, '.keys', 'oauth-public.key'));
     expect(fs.readFileSync(privatePath, 'utf8')).to.contain('BEGIN RSA PRIVATE KEY');
     expect(fs.readFileSync(publicPath, 'utf8')).to.contain('BEGIN RSA PUBLIC KEY');
-    expect(fs.statSync(privatePath).mode & 0o777).to.equal(0o600);
+    expect((fs.statSync(privatePath).mode % 0o1000).toString(8)).to.equal('600');
   });
-});
+  });
 
-describe('newMonorepo keys', () => {
+  describe('newMonorepo', () => {
   let tempDir: string;
   let originalPath: string | undefined;
 
@@ -68,4 +69,5 @@ describe('newMonorepo keys', () => {
       'backend/.keys/oauth-private.key',
     );
   }).timeout(120_000);
+});
 });
