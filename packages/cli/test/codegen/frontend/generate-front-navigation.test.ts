@@ -128,6 +128,7 @@ function setupTempDir(navFileContent: string): TestSetup {
     hasI18n: false,
     moduleName: MOD,
     moduleNames: MOD_NAMES,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: SRC_DIR,
   });
 
@@ -225,6 +226,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
           hasI18n: false,
           moduleName: MOD,
           moduleNames: MOD_NAMES,
+          packageOwnedBoundedContexts: new Map(),
           srcDirectory: SRC_DIR,
         });
         await codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
@@ -322,6 +324,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
           hasI18n: false,
           moduleName: MOD,
           moduleNames: MOD_NAMES,
+          packageOwnedBoundedContexts: new Map(),
           srcDirectory: SRC_DIR,
         });
         await codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);

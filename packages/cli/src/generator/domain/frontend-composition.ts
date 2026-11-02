@@ -98,7 +98,10 @@ function loadChildrenProperty(indent: string, boundedContext: string): string {
   return `${indent}loadChildren: () =>\n${inner}${importCall}.then(\n${inner}${INDENT}${argument},\n${inner}),\n`;
 }
 
-/** `routes.ts`: the lazy route of every declared bounded context, then the project's routes. */
+/**
+ * `routes.ts`: the project's routes first, so they win any path ('/' included), then the lazy route
+ * of every declared bounded context.
+ */
 export function generateRoutes(manifests: PackageManifest[]): string {
   const imports = new ImportBlock();
   const boundedContexts = unique(
@@ -126,14 +129,15 @@ export default [
     canActivateChild: [authenticationGuard],
     loadComponent: () => import('./layout/layout.component'),
     children: [
+      // The project's routes come first, so one of them can claim '/' (a landing redirect).
+      ...projectRoutes,
       // The scaffold ships a placeholder home page at '/'. Replace it by generating
       // your first bounded context with the Aurora Catalyst CLI.
       {
         path: '',
         loadComponent: () => import('./home/home.component'),
       },
-${entries}      ...projectRoutes,
-      {
+${entries}      {
         path: 'manual',
         loadComponent: () => import('../../../@aurora/modules/manual/manual.page'),
       },

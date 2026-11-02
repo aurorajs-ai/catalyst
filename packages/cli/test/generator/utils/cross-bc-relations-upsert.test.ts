@@ -1,18 +1,11 @@
 /**
- * `upsertCrossBcRelationEntry` — the merged-assembly-point sibling of
- * `upsertBcRelationsFile` (tasks.md group 3, design.md D1/D2 of
- * `generate-cross-bc-drizzle-relations`). Upserts ONE cross-BC relation
- * entry across TWO anchors in `@config/drizzle/aurora-drizzle-schema.ts`:
+ * `upsertCrossBcRelationEntry` — a project module's cross-BC relation lands in the developer-owned
+ * `project.composition.ts` (standardize-bc-packaging-and-install, D17), never in a generated file:
  *
- * 1. the property inside `crossBcRelations` (nested: owner module key, then
- *    relation label) — `crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({ ... }))`,
- * 2. the named union override property in `auroraDrizzleRelations` that
- *    extends the owner module's per-BC relations with the cross-BC set —
- *    `<ownerKey>: { ...<bc>Relations.<ownerKey>, relations: { ...own, ...cross } }`.
- *
- * Reused fixtures live only in THIS file (not the real backend file — see
- * the apply-session's hard constraints and `cross-bc-relations-assembly.test.ts`,
- * which covers task 1.3's characterisation of the same shape).
+ * 1. `projectCrossBcRelations = defineRelationsPart({ ...projectDrizzleSchema, ...<target>Schema },
+ *    (r) => ({ <ownerKey>: { <label>: ... } }))`, created before `projectDrizzleRelations` when absent;
+ * 2. the owner's override in `projectDrizzleRelations`:
+ *    `<ownerKey>: { ...<bc>Relations.<ownerKey>, relations: { ...own, ...projectCrossBcRelations.<ownerKey>.relations } }`.
  */
 
 import { expect } from 'chai';
@@ -23,58 +16,14 @@ import type { CrossBcRelationEntry } from '../../../src/generator/utils/relation
 
 import { upsertCrossBcRelationEntry } from '../../../src/generator/utils/relations-file.js';
 
-const EMPTY_ASSEMBLY_FIXTURE = `import { hubRelations, hubSchema } from '@app/hub/hub.relations';
-import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations';
-import { iamRelations, iamSchema } from '@app/iam/iam.relations';
-import { defineRelationsPart } from 'drizzle-orm';
+const PROJECT_FIXTURE = `import { salesRelations, salesSchema } from '@app/sales/sales.relations.js';
 
-export const auroraDrizzleSchema = {
-  ...hubSchema,
-  ...oAuthSchema,
-  ...iamSchema,
+export const projectDrizzleSchema = {
+  ...salesSchema,
 };
 
-const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
-}));
-
-export const auroraDrizzleRelations = {
-  ...hubRelations,
-  ...oAuthRelations,
-  ...iamRelations,
-};
-`;
-
-const ASSEMBLY_FIXTURE_WITH_EXISTING_ENTRY = `import { hubRelations, hubSchema } from '@app/hub/hub.relations';
-import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations';
-import { iamRelations, iamSchema } from '@app/iam/iam.relations';
-import { defineRelationsPart } from 'drizzle-orm';
-
-export const auroraDrizzleSchema = {
-  ...hubSchema,
-  ...oAuthSchema,
-  ...iamSchema,
-};
-
-const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
-  iamAccount: {
-    client: r.one.oAuthClient({
-      from: r.iamAccount.clientId,
-      to: r.oAuthClient.id,
-    }),
-  },
-}));
-
-export const auroraDrizzleRelations = {
-  ...hubRelations,
-  ...oAuthRelations,
-  ...iamRelations,
-  iamAccount: {
-    ...iamRelations.iamAccount,
-    relations: {
-      ...iamRelations.iamAccount.relations,
-      ...crossBcRelations.iamAccount.relations,
-    },
-  },
+export const projectDrizzleRelations = {
+  ...salesRelations,
 };
 `;
 
@@ -89,123 +38,119 @@ function makeSourceFile(content: string) {
     },
     useInMemoryFileSystem: true,
   });
-  return project.createSourceFile('aurora-drizzle-schema.fixture.ts', content);
+  return project.createSourceFile('project.composition.ts', content);
 }
 
-const HUB_APP_APPLICATION_ENTRY: CrossBcRelationEntry = {
-  ownerBoundedContextCamelCase: 'hub',
-  ownerKey: 'hubApp',
-  relation: {
-    expression: ['r.one.oAuthApplication({', '  from: r.hubApp.applicationId,', '  to: r.oAuthApplication.id,', '})'].join(
-      '\n',
-    ),
-    label: 'application',
-  },
-};
+function entry(label: string, expression: string, targetBoundedContextKebab = 'iam'): CrossBcRelationEntry {
+  return {
+    ownerBoundedContextCamelCase: 'sales',
+    ownerKey: 'salesOrder',
+    relation: { expression, isCrossBc: true, label },
+    targetBoundedContextKebab,
+  };
+}
 
-describe('upsertCrossBcRelationEntry', () => {
-  it('adds the property inside crossBcRelations AND the matching named union property in auroraDrizzleRelations (tasks.md 3.1/3.2)', () => {
-    const sourceFile = makeSourceFile(EMPTY_ASSEMBLY_FIXTURE);
+const ACCOUNT = entry(
+  'account',
+  ['r.one.iamAccount({', '  from: r.salesOrder.accountId,', '  to: r.iamAccount.id,', '})'].join('\n'),
+);
+const TENANT = entry(
+  'tenant',
+  ['r.one.iamTenant({', '  from: r.salesOrder.tenantId,', '  to: r.iamTenant.id,', '})'].join('\n'),
+);
 
-    const result = upsertCrossBcRelationEntry(sourceFile, HUB_APP_APPLICATION_ENTRY);
+describe('upsertCrossBcRelationEntry (project.composition.ts)', () => {
+  it('creates projectCrossBcRelations over the project schema plus the target bounded context, before projectDrizzleRelations', () => {
+    const sourceFile = makeSourceFile(PROJECT_FIXTURE);
 
-    expect(result.mutated).to.be.true;
-    expect(result.warning).to.be.undefined;
+    const result = upsertCrossBcRelationEntry(sourceFile, ACCOUNT);
 
+    expect(result).to.deep.equal({ mutated: true });
     const written = sourceFile.getFullText();
-    expect(written).to.match(/hubApp:\s*\{\s*\n\s*application:\s*r\.one\.oAuthApplication\(\{/);
-    expect(written).to.contain('...hubRelations.hubApp,');
-    expect(written).to.match(/relations:\s*\{\s*\n\s*\.\.\.hubRelations\.hubApp\.relations,\s*\n\s*\.\.\.crossBcRelations\.hubApp\.relations,/);
+    expect(written).to.contain("import { defineRelationsPart } from 'drizzle-orm';");
+    expect(written).to.contain("import { iamSchema } from '@app/iam/iam.relations.js';");
+    expect(written).to.match(
+      /const projectCrossBcRelations = defineRelationsPart\(\{\s*\.\.\.projectDrizzleSchema,\s*\.\.\.iamSchema,?\s*\}, \(r\) => \(\{\s*salesOrder: \{\s*account: r\.one\.iamAccount\(\{/,
+    );
+    expect(written.indexOf('const projectCrossBcRelations')).to.be.greaterThan(
+      written.indexOf('export const projectDrizzleSchema'),
+    );
+    expect(written.indexOf('const projectCrossBcRelations')).to.be.lessThan(
+      written.indexOf('export const projectDrizzleRelations'),
+    );
   });
 
-  it('is idempotent — applying the same entry twice yields identical output (tasks.md 3.3)', () => {
-    const sourceFile = makeSourceFile(EMPTY_ASSEMBLY_FIXTURE);
+  it('overrides the owner in projectDrizzleRelations with its own relations plus the cross-BC set', () => {
+    const sourceFile = makeSourceFile(PROJECT_FIXTURE);
 
-    upsertCrossBcRelationEntry(sourceFile, HUB_APP_APPLICATION_ENTRY);
+    upsertCrossBcRelationEntry(sourceFile, ACCOUNT);
+
+    expect(sourceFile.getFullText()).to.match(
+      /salesOrder: \{\s*\.\.\.salesRelations\.salesOrder,\s*relations: \{\s*\.\.\.salesRelations\.salesOrder\.relations,\s*\.\.\.projectCrossBcRelations\.salesOrder\.relations,/,
+    );
+  });
+
+  it('is idempotent', () => {
+    const sourceFile = makeSourceFile(PROJECT_FIXTURE);
+
+    upsertCrossBcRelationEntry(sourceFile, ACCOUNT);
     const once = sourceFile.getFullText();
+    upsertCrossBcRelationEntry(sourceFile, ACCOUNT);
 
-    upsertCrossBcRelationEntry(sourceFile, HUB_APP_APPLICATION_ENTRY);
-    const twice = sourceFile.getFullText();
-
-    expect(twice).to.equal(once);
+    expect(sourceFile.getFullText()).to.equal(once);
   });
 
-  it('a different entry for a registered ownerKey/label replaces that property in place, leaving every other property untouched (tasks.md 3.3)', () => {
-    const sourceFile = makeSourceFile(ASSEMBLY_FIXTURE_WITH_EXISTING_ENTRY);
+  it('a second label of the same owner joins its block, and either order gives the same file', () => {
+    const forward = makeSourceFile(PROJECT_FIXTURE);
+    upsertCrossBcRelationEntry(forward, ACCOUNT);
+    upsertCrossBcRelationEntry(forward, TENANT);
 
-    const replacement: CrossBcRelationEntry = {
-      ownerBoundedContextCamelCase: 'iam',
-      ownerKey: 'iamAccount',
-      relation: {
-        expression: ['r.one.oAuthClient({', '  from: r.iamAccount.clientId,', '  to: r.oAuthClient.uuid,', '})'].join(
-          '\n',
-        ),
-        label: 'client',
-      },
-    };
+    const backward = makeSourceFile(PROJECT_FIXTURE);
+    upsertCrossBcRelationEntry(backward, TENANT);
+    upsertCrossBcRelationEntry(backward, ACCOUNT);
 
-    upsertCrossBcRelationEntry(sourceFile, replacement);
-    const written = sourceFile.getFullText();
-
-    expect((written.match(/client:\s*r\.one\.oAuthClient/g) ?? []).length).to.equal(1);
-    expect(written).to.contain('to: r.oAuthClient.uuid,');
-    expect(written).to.not.contain('to: r.oAuthClient.id,');
-    // every other property (the schema/relations spreads, the import) is left alone
-    expect(written).to.contain('...hubSchema');
-    expect(written).to.contain('...oAuthSchema');
-    expect(written).to.match(/import \{ hubRelations, hubSchema \} from '@app\/hub\/hub\.relations';/);
+    const written = forward.getFullText();
+    expect(written).to.equal(backward.getFullText());
+    expect(written.match(/const projectCrossBcRelations/g)).to.have.lengthOf(1);
+    expect(written.match(/\.\.\.iamSchema/g)).to.have.lengthOf(1);
+    expect(written.match(/salesOrder: \{\s*\.\.\.salesRelations/g)).to.have.lengthOf(1);
+    expect(written).to.contain('account: r.one.iamAccount(');
+    expect(written).to.contain('tenant: r.one.iamTenant(');
   });
 
-  it('adding a SECOND entry for a DIFFERENT ownerKey does not remove the first entry (tasks.md 3.1 regression guard)', () => {
-    const sourceFile = makeSourceFile(ASSEMBLY_FIXTURE_WITH_EXISTING_ENTRY);
+  it('does not spread a target bounded context that projectDrizzleSchema already holds', () => {
+    const sourceFile = makeSourceFile(PROJECT_FIXTURE);
 
-    upsertCrossBcRelationEntry(sourceFile, HUB_APP_APPLICATION_ENTRY);
-    const written = sourceFile.getFullText();
-
-    // the pre-existing iamAccount.client entry survives untouched
-    expect(written).to.contain('client: r.one.oAuthClient({');
-    expect(written).to.contain('to: r.oAuthClient.id,');
-    // the new hubApp.application entry is present
-    expect(written).to.contain('application: r.one.oAuthApplication({');
-  });
-
-  it('the union override property preserves BOTH the module\'s own-BC relations and the cross-BC set — neither replaces the other (tasks.md 3.4)', () => {
-    const sourceFile = makeSourceFile(EMPTY_ASSEMBLY_FIXTURE);
-
-    upsertCrossBcRelationEntry(sourceFile, HUB_APP_APPLICATION_ENTRY);
-    const written = sourceFile.getFullText();
-
-    expect(written).to.contain('...hubRelations.hubApp.relations,');
-    expect(written).to.contain('...crossBcRelations.hubApp.relations,');
-  });
-
-  it('is a reported no-op (never a clobber, never a throw) when crossBcRelations cannot be anchored (tasks.md 3.5)', () => {
-    const sourceFile = makeSourceFile('export const auroraDrizzleRelations = {};\n');
-
-    const result = upsertCrossBcRelationEntry(sourceFile, HUB_APP_APPLICATION_ENTRY);
-
-    expect(result.mutated).to.be.false;
-    expect(result.warning).to.match(/crossBcRelations/);
-    expect(sourceFile.getFullText()).to.equal('export const auroraDrizzleRelations = {};\n');
-  });
-
-  it('is a reported no-op when auroraDrizzleRelations cannot be anchored (tasks.md 3.5)', () => {
-    const sourceFile = makeSourceFile(
-      'const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({}));\n',
+    upsertCrossBcRelationEntry(
+      sourceFile,
+      entry('order', 'r.one.salesOrder({ from: r.salesOrder.parentId, to: r.salesOrder.id })', 'sales'),
     );
 
-    const result = upsertCrossBcRelationEntry(sourceFile, HUB_APP_APPLICATION_ENTRY);
-
-    expect(result.mutated).to.be.false;
-    expect(result.warning).to.match(/auroraDrizzleRelations/);
+    expect(sourceFile.getFullText()).to.contain('defineRelationsPart({ ...projectDrizzleSchema }, (r)');
   });
 
-  it('is a reported no-op when the assembly file does not exist as a well-formed source (missing crossBcRelations declaration entirely)', () => {
-    const sourceFile = makeSourceFile('// not an assembly file\n');
+  it('is a reported no-op when projectDrizzleRelations is not an inline object literal', () => {
+    const content = 'export const projectDrizzleSchema = {};\nexport const projectDrizzleRelations = build();\n';
+    const sourceFile = makeSourceFile(content);
 
-    const result = upsertCrossBcRelationEntry(sourceFile, HUB_APP_APPLICATION_ENTRY);
+    const result = upsertCrossBcRelationEntry(sourceFile, ACCOUNT);
 
-    expect(result.mutated).to.be.false;
-    expect(result.warning).to.be.a('string');
+    expect(result.mutated).to.equal(false);
+    expect(result.warning).to.match(/projectDrizzleRelations/);
+    expect(sourceFile.getFullText()).to.equal(content);
+  });
+
+  it('is a reported no-op when projectCrossBcRelations exists but is not a defineRelationsPart call', () => {
+    const content = `export const projectDrizzleSchema = {};
+const projectCrossBcRelations = {};
+export const projectDrizzleRelations = {};
+`;
+    const sourceFile = makeSourceFile(content);
+
+    const result = upsertCrossBcRelationEntry(sourceFile, ACCOUNT);
+
+    expect(result.mutated).to.equal(false);
+    expect(result.warning).to.match(/projectCrossBcRelations/);
+    expect(sourceFile.getFullText()).to.equal(content);
   });
 });

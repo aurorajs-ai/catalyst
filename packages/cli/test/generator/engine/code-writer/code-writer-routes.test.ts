@@ -60,6 +60,7 @@ function makeCodeWriter(
     hasI18n,
     moduleName: 'user',
     moduleNames: 'users',
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }

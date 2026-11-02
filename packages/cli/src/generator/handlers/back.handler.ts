@@ -729,6 +729,7 @@ async function addReferences(
     logger,
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
+    packageOwnedBoundedContexts: ctx.packageOwnedBoundedContexts,
     srcDirectory: srcDir,
     verbose: ctx.flags.verbose,
   });
@@ -784,6 +785,7 @@ export async function addPivotReferences(
       logger,
       moduleName: pivot.moduleName.toLowerCase(),
       moduleNames: pivot.moduleNames.toLowerCase(),
+      packageOwnedBoundedContexts: ctx.packageOwnedBoundedContexts,
       srcDirectory: srcDir,
       verbose: ctx.flags.verbose,
     });

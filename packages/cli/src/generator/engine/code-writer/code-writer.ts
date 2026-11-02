@@ -19,6 +19,7 @@ import {
   SyntaxKind,
 } from 'ts-morph';
 
+import type { PackageOwnedBoundedContexts } from '../../domain/bounded-context-ownership.js';
 import type { ExcludedOperationEntry } from '../../domain/excluded-operations.js';
 import type {
   DetailMode,
@@ -122,6 +123,12 @@ export interface CodeWriterOptions {
   logger?: FileLogger;
   moduleName: string;
   moduleNames: string;
+  /**
+   * Owner of each package-owned bounded context (D17): a bounded context listed here is wired by
+   * its manifest, so the `project.composition.ts` registrations skip it; any other one is the
+   * project's and registers there.
+   */
+  packageOwnedBoundedContexts: PackageOwnedBoundedContexts;
   srcDirectory: string;
   /** Per-file `[FILE PATCHED]` logging (harden-generator-emission-contract, section 4 / D3). The mutation COUNT is always visible in the run summary regardless of this flag; only the per-file detail is gated. */
   verbose?: boolean;
@@ -173,6 +180,7 @@ export class CodeWriter {
   public readonly i18nStrategy?: 'embedded' | 'table';
   public readonly moduleName: string;
   public readonly moduleNames: string;
+  public readonly packageOwnedBoundedContexts: PackageOwnedBoundedContexts;
   public readonly srcDirectory: string;
   private readonly formatCode: CodeFormatter;
   private readonly ignoredFilePaths: Set<string> = new Set();
@@ -195,6 +203,7 @@ export class CodeWriter {
     this.logger = opts.logger ?? console;
     this.moduleName = opts.moduleName;
     this.moduleNames = opts.moduleNames;
+    this.packageOwnedBoundedContexts = opts.packageOwnedBoundedContexts;
     this.srcDirectory = opts.srcDirectory;
     this.verbose = opts.verbose ?? false;
 
@@ -387,6 +396,8 @@ export class CodeWriter {
    * Idempotent by module name.
    */
   async declareBackBoundedContextModuleInProjectComposition(): Promise<void> {
+    if (this.isPackageOwned(this.boundedContextName)) return;
+
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcPascal = toPascalCase(this.boundedContextName);
 
@@ -465,8 +476,8 @@ export class CodeWriter {
     const originalText = sourceFile.getFullText();
     const entry = buildBcRelationsModuleEntry(schema);
     // Cross-BC entries (design.md D1/D3, `generate-cross-bc-drizzle-relations`,
-    // tasks.md group 2) belong at the merged assembly point
-    // (`@config/drizzle/aurora-drizzle-schema.ts`), never here: THIS file's
+    // tasks.md group 2) belong in `projectCrossBcRelations` of the developer-owned
+    // `project.composition.ts` (D17), never here: THIS file's
     // `defineRelations(<bcCamel>Schema, ...)` is scoped to the bounded
     // context's OWN schema map and cannot address a foreign table — writing
     // one in would produce an unresolvable `r.<foreignKey>` reference.
@@ -1514,6 +1525,8 @@ export class CodeWriter {
    * context.
    */
   async registerBcIconsInProjectComposition(): Promise<void> {
+    if (this.isPackageOwned(this.boundedContextName)) return;
+
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
     const spreadName = `${bcCamel}Icons`;
@@ -1541,11 +1554,12 @@ export class CodeWriter {
   /**
    * Registers the bounded context's Drizzle tables and relations in `projectDrizzleSchema` and
    * `projectDrizzleRelations` of the backend `project.composition.ts`, which the generated
-   * `aurora-drizzle-schema.ts` spreads last. Idempotent by bounded context. Cross-BC relations stay
-   * in `aurora-drizzle-schema.ts` (HR-BRIDGES-003 E2) and are upserted there by
-   * `resolveAndUpsertCrossBcRelations`.
+   * `aurora-drizzle-schema.ts` spreads last. Idempotent by bounded context. A package-owned bounded
+   * context is skipped: its manifest already spreads it in the generated file (D17).
    */
   async registerBcInProjectDrizzle(boundedContextName: string): Promise<void> {
+    if (this.isPackageOwned(boundedContextName)) return;
+
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
 
@@ -1577,6 +1591,8 @@ export class CodeWriter {
    * `navMain` section. Idempotent by bounded context.
    */
   async registerBcNavigationInProjectComposition(): Promise<void> {
+    if (this.isPackageOwned(this.boundedContextName)) return;
+
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
     const spreadName = `${bcCamel}Navigation`;
@@ -1611,6 +1627,8 @@ export class CodeWriter {
    * Idempotent by route path. An `ignored file` marker skips it, like every frontend patcher.
    */
   async registerBcRouteInProjectComposition(): Promise<void> {
+    if (this.isPackageOwned(this.boundedContextName)) return;
+
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
 
@@ -1652,6 +1670,14 @@ export class CodeWriter {
       'aggregateName' | 'boundedContextName' | 'hasCustomFields' | 'moduleName'
     >,
   ): Promise<void> {
+    // A package-owned bounded context registers only the aggregates its manifest leaves out: the
+    // generated `aurora-field-schemas.ts` already holds every declared one.
+    const owner = this.packageOwnedBoundedContexts.get(toKebabCase(schema.boundedContextName));
+    const declaredByOwner = owner?.backend.aggregates[toKebabCase(schema.boundedContextName)]?.some(
+      (aggregate) => aggregate.name === toKebabCase(schema.moduleName),
+    );
+    if (declaredByOwner) return;
+
     const { originalText, sourceFile } = this.openProjectComposition('project.composition.ts');
     const registryObj = this.getProjectObject(sourceFile, 'projectFieldSchemas');
 
@@ -1667,34 +1693,18 @@ export class CodeWriter {
   }
 
   /**
-   * Resolution gate and skip reporting (design.md D3 "Resolution test",
-   * tasks.md group 4) for cross-BC relation candidates — the entries
-   * `code-writer.ts::declareBackSchemaInBcRelations` filters OUT of the
-   * per-BC relations file (`isCrossBc`, group 2/3). The caller decides WHICH
-   * candidates are relevant to the module currently being generated (tasks.md
-   * group 5's bidirectional trigger, `selectRelevantCrossBcCandidates` — which
-   * is the filter; `discoverDeclaredCrossBcRelations` is the unfiltered
-   * project-wide scan it wraps);
-   * this method only decides, per candidate, whether BOTH endpoints resolve —
-   * owner gate first, then target — and upserts or reports accordingly.
+   * Resolution gate, ownership gate and skip reporting for the cross-BC relation candidates of the
+   * module being generated (its own, and every declared one that targets it). Per candidate:
    *
-   * Resolution is decided against BOTH endpoints' GENERATED backend modules
-   * (`isModuleGenerated`) — a YAML under `cliter/` is NOT evidence (12 of the
-   * 30 declared cross-BC references measured in T-4.1 have one with no
-   * generated module). Gating only the target was a measured defect: a
-   * reverse candidate whose OWNER is ungenerated produced an entry naming an
-   * undefined `<owner>Relations` identifier and a table key absent from
-   * `auroraDrizzleSchema`, leaving an assembly file that neither compiles nor
-   * boots. An unresolved candidate is never silently dropped: it
-   * is REPORTED (`[CROSS-BC RELATION SKIPPED]`, naming both sides of the
-   * pair) — silence in a new place would reproduce the exact defect this
-   * change removes. A run with unresolvable candidates still completes and
-   * still writes every resolvable one (tasks.md 4.3) — a partially-generated
-   * project is a normal intermediate state, not a failure.
+   * 1. Both endpoints need a GENERATED backend module (`isModuleGenerated`; a YAML under `cliter/`
+   *    is not evidence): the entry names the owner's `<bc>Relations` and both tables.
+   * 2. The OWNER must be project-owned (D17). A package-owned owner's manifest declares its
+   *    relations, and the generated `aurora-drizzle-schema.ts` already carries them.
    *
-   * A silent no-op when the aggregation file itself does not exist yet is a
-   * DIFFERENT, infrastructure-missing condition (the scaffold itself), not a
-   * "target not generated" resolution outcome, so it is not reported the same way.
+   * A candidate that fails either gate is REPORTED (`[CROSS-BC RELATION SKIPPED]`), never dropped in
+   * silence. Every other one is upserted into the developer-owned `project.composition.ts`, so
+   * `catalyst generate` never edits a generated composition file. A partially generated project is
+   * a normal intermediate state: the run completes and writes every resolvable candidate.
    */
   async resolveAndUpsertCrossBcRelations(
     candidates: CrossBcRelationCandidate[],
@@ -1704,27 +1714,12 @@ export class CodeWriter {
 
     if (candidates.length === 0) return { skipped, written };
 
-    const aggregationPath = join(
-      process.cwd(),
-      this.srcDirectory,
-      '@config',
-      'drizzle',
-      'aurora-drizzle-schema.ts',
-    );
-
-    if (!fs.existsSync(aggregationPath)) return { skipped, written };
-
-    const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
-    const originalText = sourceFile.getFullText();
     const srcDirAbsolute = join(process.cwd(), this.srcDirectory);
+    const writable: CrossBcRelationCandidate[] = [];
 
     for (const candidate of candidates) {
-      // BOTH sides need a generated module, and for the SAME reason. The entry names the owner's
-      // per-BC relations map (`...<owner>Relations.<ownerKey>`) and the owner's table key on
-      // `auroraDrizzleSchema`; neither exists until the owner's bounded context is generated. A
-      // reverse candidate reaches this loop from any target's generation, so an owner that was
-      // never generated is a normal state, not an anomaly: `iam/account` alone has three such
-      // candidates today (`support/comment`, `support/issue`, `whatsapp/message`).
+      // An owner that was never generated is a normal state: a reverse candidate reaches this loop
+      // from any target's generation.
       if (!isModuleGenerated(srcDirAbsolute, candidate.ownerBoundedContextKebab, candidate.ownerModuleKebab)) {
         skipped.push(candidate);
         this.logCrossBcSkip(candidate, 'owner module not generated yet');
@@ -1737,10 +1732,30 @@ export class CodeWriter {
         continue;
       }
 
+      const ownerPackage = this.packageOwnedBoundedContexts.get(candidate.ownerBoundedContextKebab);
+
+      if (ownerPackage) {
+        skipped.push(candidate);
+        this.logCrossBcSkip(
+          candidate,
+          `owner bounded context "${candidate.ownerBoundedContextKebab}" belongs to package "${ownerPackage.name}"; its manifest declares its relations`,
+        );
+        continue;
+      }
+
+      writable.push(candidate);
+    }
+
+    if (writable.length === 0) return { skipped, written };
+
+    const { originalText, sourceFile } = this.openProjectComposition('project.composition.ts');
+
+    for (const candidate of writable) {
       const result = upsertCrossBcRelationEntry(sourceFile, {
         ownerBoundedContextCamelCase: candidate.ownerBoundedContextCamelCase,
         ownerKey: candidate.ownerKey,
         relation: candidate.relation,
+        targetBoundedContextKebab: candidate.targetBoundedContextKebab,
       });
 
       if (result.warning) {
@@ -1892,6 +1907,11 @@ export class CodeWriter {
   }
 
   /** `[CROSS-BC RELATION SKIPPED]` — names both sides of the pair, never silent (tasks.md group 4). */
+  /** True when a locked package ships `boundedContextName` (D17): its manifest wires it, not `generate`. */
+  private isPackageOwned(boundedContextName: string): boolean {
+    return this.packageOwnedBoundedContexts.has(toKebabCase(boundedContextName));
+  }
+
   private logCrossBcSkip(candidate: CrossBcRelationCandidate, reason: string): void {
     this.logger.log(
       '%s %s/%s.%s -> %s/%s (%s)',

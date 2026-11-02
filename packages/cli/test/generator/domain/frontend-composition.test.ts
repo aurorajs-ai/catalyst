@@ -35,14 +35,15 @@ export default [
     canActivateChild: [authenticationGuard],
     loadComponent: () => import('./layout/layout.component'),
     children: [
+      // The project's routes come first, so one of them can claim '/' (a landing redirect).
+      ...projectRoutes,
       // The scaffold ships a placeholder home page at '/'. Replace it by generating
       // your first bounded context with the Aurora Catalyst CLI.
       {
         path: '',
         loadComponent: () => import('./home/home.component'),
       },
-${packageRoutes}      ...projectRoutes,
-      {
+${packageRoutes}      {
         path: 'manual',
         loadComponent: () => import('../../../@aurora/modules/manual/manual.page'),
       },

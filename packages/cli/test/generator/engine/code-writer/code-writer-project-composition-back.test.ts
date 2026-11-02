@@ -75,6 +75,7 @@ function makeCodeWriter(srcDir: string, boundedContextName = 'sales'): CodeWrite
     hasI18n: false,
     moduleName: 'order',
     moduleNames: 'orders',
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
