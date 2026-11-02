@@ -263,7 +263,7 @@ export interface CrossBcAssemblyUpsertResult {
 
 const PROJECT_CROSS_BC_RELATIONS_STATEMENT = `/**
  * Cross-bounded-context relations of your modules, merged into \`projectDrizzleRelations\` below. The
- * schema holds your tables plus those of every bounded context they point to (HR-BRIDGES-003).
+ * schema holds your tables plus those of every bounded context they point to (HR-BRIDGES-004).
  */
 const ${PROJECT_CROSS_BC_RELATIONS} = defineRelationsPart({ ...projectDrizzleSchema }, (r) => ({}));
 `;

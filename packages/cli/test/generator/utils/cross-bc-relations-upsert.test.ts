@@ -60,6 +60,16 @@ const TENANT = entry(
 );
 
 describe('upsertCrossBcRelationEntry (project.composition.ts)', () => {
+  it('cites the active harness rule HR-BRIDGES-004 above projectCrossBcRelations, never a derogated one', () => {
+    const sourceFile = makeSourceFile(PROJECT_FIXTURE);
+
+    upsertCrossBcRelationEntry(sourceFile, ACCOUNT);
+
+    const written = sourceFile.getFullText();
+    expect(written).to.contain('(HR-BRIDGES-004)');
+    expect(written).to.not.contain('HR-BRIDGES-003');
+  });
+
   it('creates projectCrossBcRelations over the project schema plus the target bounded context, before projectDrizzleRelations', () => {
     const sourceFile = makeSourceFile(PROJECT_FIXTURE);
 
