@@ -1,10 +1,10 @@
 /**
  * Builds the evidence dossier of one bounded context, grouped by module, as JSON.
  *
- * Without a range it lists the sources of the first release; with `vA..vB` it lists only what
- * changed between the two tags. Same repository state and arguments, same bytes.
+ * It lists the sources of the bounded context: tracked files, tasks, PRDs, active business rules
+ * and processes. Same repository state and arguments, same bytes.
  *
- * Run: pnpm manual:dossier <bc> [<vA>..<vB>]
+ * Run: pnpm manual:dossier <bc>
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -16,13 +16,8 @@ import { parseProcesses, type CatalogProcess } from '../processes/catalog';
 /** Pseudo-module for files and tasks that belong to the bounded context but to no module. */
 const BC_MODULE = '_bc';
 
-export type FileStatus = 'A' | 'M' | 'D';
-export type RuleChange = 'added' | 'changed' | 'derogated';
-export type ProcessChange = 'added' | 'changed' | 'retired';
-
 export interface DossierFile {
   path: string;
-  status?: FileStatus;
 }
 
 export interface DossierTask {
@@ -40,34 +35,20 @@ export interface DossierPrd {
 export interface DossierRule {
   id: string;
   title: string;
-  change?: RuleChange;
-}
-
-export interface DossierProcess extends CatalogProcess {
-  change?: ProcessChange;
-}
-
-export interface DossierRange {
-  from: string;
-  to: string;
-  fromDate: string;
-  toDate: string;
 }
 
 export interface Dossier {
   bc: string;
-  range: DossierRange | null;
   files: Record<string, DossierFile[]>;
   tasks: Record<string, DossierTask[]>;
   prds: DossierPrd[];
   rules: Record<string, DossierRule[]>;
-  processes: DossierProcess[];
+  processes: CatalogProcess[];
 }
 
 export interface BuildDossierOptions {
   repoRoot: string;
   bc: string;
-  range?: { from: string; to: string };
 }
 
 interface TaskRecord extends DossierTask {
@@ -80,7 +61,6 @@ interface ParsedRule {
   title: string;
   state: string;
   module: string;
-  section: string;
 }
 
 const TASK_DIRECTORIES = ['.backlog/tasks', '.backlog/archive/tasks', '.backlog/completed'];
@@ -175,51 +155,22 @@ const parseRules = (module: string, markdown: string): ParsedRule[] => {
     const heading = /^## (BR-[A-Z0-9-]+) — (.+)$/m.exec(section.split('\n')[0] ?? '');
     if (heading === null) continue;
     const state = /^\|\s*Estado\s*\|\s*`?(\w+)`?\s*\|/m.exec(section)?.[1] ?? '';
-    rules.push({ id: heading[1] ?? '', title: (heading[2] ?? '').trim(), state, module, section: section.trim() });
+    rules.push({ id: heading[1] ?? '', title: (heading[2] ?? '').trim(), state, module });
   }
   return rules;
 };
 
-const readRulesAt = (repoRoot: string, bc: string, ref: string | null): ParsedRule[] => {
-  const directory = `cliter/${bc}/business-rules/`;
-  if (ref === null) {
-    const absolute = join(repoRoot, directory);
-    if (!existsSync(absolute)) return [];
-    return readdirSync(absolute)
-      .filter((name) => name.endsWith('.md'))
-      .flatMap((name) => parseRules(name.slice(0, -3), readFileSync(join(absolute, name), 'utf8')));
-  }
-  const names = git(repoRoot, ['ls-tree', '-r', '--name-only', ref, '--', directory])
-    .split('\n')
-    .filter((name) => name.endsWith('.md'));
-  return names.flatMap((name) => parseRules(name.slice(directory.length, -3), git(repoRoot, ['show', `${ref}:${name}`])));
+const readRules = (repoRoot: string, bc: string): ParsedRule[] => {
+  const absolute = join(repoRoot, `cliter/${bc}/business-rules/`);
+  if (!existsSync(absolute)) return [];
+  return readdirSync(absolute)
+    .filter((name) => name.endsWith('.md'))
+    .flatMap((name) => parseRules(name.slice(0, -3), readFileSync(join(absolute, name), 'utf8')));
 };
 
-const readProcessesAt = (repoRoot: string, bc: string, ref: string | null): CatalogProcess[] => {
-  const path = `cliter/${bc}/processes.yaml`;
-  if (ref === null) {
-    const absolute = join(repoRoot, path);
-    return existsSync(absolute) ? parseProcesses(readFileSync(absolute, 'utf8')) : [];
-  }
-  const present = git(repoRoot, ['ls-tree', '--name-only', ref, '--', path]).trim() !== '';
-  return present ? parseProcesses(git(repoRoot, ['show', `${ref}:${path}`])) : [];
-};
-
-const rangeProcesses = (repoRoot: string, bc: string, from: string, to: string): DossierProcess[] => {
-  const before = new Map(readProcessesAt(repoRoot, bc, from).map((process) => [process.id, process]));
-  const after = new Map(readProcessesAt(repoRoot, bc, to).map((process) => [process.id, process]));
-  const processes: DossierProcess[] = [];
-  for (const id of new Set([...before.keys(), ...after.keys()])) {
-    const old = before.get(id);
-    const current = after.get(id);
-    let change: ProcessChange | null = null;
-    if (old === undefined) change = 'added';
-    else if (old.status !== 'retired' && (current === undefined || current.status === 'retired')) change = 'retired';
-    else if (current !== undefined && JSON.stringify(current) !== JSON.stringify(old)) change = 'changed';
-    const process = current ?? old;
-    if (change !== null && process !== undefined) processes.push({ ...process, change });
-  }
-  return processes.sort((a, b) => compare(a.id, b.id));
+const readProcesses = (repoRoot: string, bc: string): CatalogProcess[] => {
+  const absolute = join(repoRoot, `cliter/${bc}/processes.yaml`);
+  return existsSync(absolute) ? parseProcesses(readFileSync(absolute, 'utf8')) : [];
 };
 
 const buildPrds = (tasks: TaskRecord[]): DossierPrd[] => {
@@ -243,119 +194,43 @@ const groupTasks = (tasks: TaskRecord[]): Record<string, DossierTask[]> =>
     (a, b) => compareTaskIds(a.id, b.id),
   );
 
-const mergedTaskIds = (repoRoot: string, from: string, to: string): Set<string> => {
-  const log = git(repoRoot, ['log', '--merges', '--format=%B%x1e', `${from}..${to}`]);
-  const ids = new Set<string>();
-  for (const message of log.split('\x1e')) {
-    for (const match of message.matchAll(/\btask\/(T-\d+)\b/g)) if (match[1]) ids.add(match[1]);
-  }
-  return ids;
-};
-
-const changedFiles = (repoRoot: string, bc: string, from: string, to: string): { path: string; status: FileStatus }[] => {
-  const output = git(repoRoot, [
-    'diff',
-    '--name-status',
-    '--no-renames',
-    '-z',
-    from,
-    to,
-    '--',
-    ...boundedContextRoots(bc),
-  ]);
-  const parts = output.split('\0');
-  const files: { path: string; status: FileStatus }[] = [];
-  for (let index = 0; index + 1 < parts.length; index += 2) {
-    files.push({ path: parts[index + 1] ?? '', status: (parts[index] ?? 'M') as FileStatus });
-  }
-  return files;
-};
-
-const rangeRules = (repoRoot: string, bc: string, from: string, to: string): Record<string, DossierRule[]> => {
-  const before = new Map(readRulesAt(repoRoot, bc, from).map((rule) => [rule.id, rule]));
-  const after = new Map(readRulesAt(repoRoot, bc, to).map((rule) => [rule.id, rule]));
-  const entries: { module: string; value: DossierRule }[] = [];
-  for (const id of new Set([...before.keys(), ...after.keys()])) {
-    const old = before.get(id);
-    const current = after.get(id);
-    let change: RuleChange | null = null;
-    if (old === undefined) change = 'added';
-    else if (old.state === 'active' && (current === undefined || current.state === 'derogated')) change = 'derogated';
-    else if (current !== undefined && current.section !== old.section) change = 'changed';
-    const rule = current ?? old;
-    if (change !== null && rule !== undefined) {
-      entries.push({ module: rule.module, value: { id, title: rule.title, change } });
-    }
-  }
-  return group(entries, (a, b) => compare(a.id, b.id));
-};
-
-export const buildDossier = ({ repoRoot, bc, range }: BuildDossierOptions): Dossier => {
-  const allTasks = readTasks(repoRoot, bc);
-
-  if (range === undefined) {
-    const paths = git(repoRoot, ['ls-files', '-z', '--', ...boundedContextRoots(bc)])
-      .split('\0')
-      .filter((path) => path !== '');
-    return {
-      bc,
-      range: null,
-      files: group(
-        paths.flatMap((path) => {
-          const module = moduleOf(path, bc);
-          return module === null ? [] : [{ module, value: { path } }];
-        }),
-        (a, b) => compare(a.path, b.path),
-      ),
-      tasks: groupTasks(allTasks),
-      prds: buildPrds(allTasks),
-      rules: group(
-        readRulesAt(repoRoot, bc, null)
-          .filter((rule) => rule.state === 'active')
-          .map((rule) => ({ module: rule.module, value: { id: rule.id, title: rule.title } })),
-        (a, b) => compare(a.id, b.id),
-      ),
-      processes: readProcessesAt(repoRoot, bc, null).sort((a, b) => compare(a.id, b.id)),
-    };
-  }
-
-  const merged = mergedTaskIds(repoRoot, range.from, range.to);
-  const tasks = allTasks.filter((task) => task.status === 'Done' && merged.has(task.id));
-  const commitDate = (ref: string): string => git(repoRoot, ['log', '-1', '--format=%cI', ref]).trim();
+export const buildDossier = ({ repoRoot, bc }: BuildDossierOptions): Dossier => {
+  const tasks = readTasks(repoRoot, bc);
+  const paths = git(repoRoot, ['ls-files', '-z', '--', ...boundedContextRoots(bc)])
+    .split('\0')
+    .filter((path) => path !== '');
   return {
     bc,
-    range: { ...range, fromDate: commitDate(range.from), toDate: commitDate(range.to) },
     files: group(
-      changedFiles(repoRoot, bc, range.from, range.to).flatMap(({ path, status }) => {
+      paths.flatMap((path) => {
         const module = moduleOf(path, bc);
-        return module === null ? [] : [{ module, value: { path, status } }];
+        return module === null ? [] : [{ module, value: { path } }];
       }),
       (a, b) => compare(a.path, b.path),
     ),
     tasks: groupTasks(tasks),
     prds: buildPrds(tasks),
-    rules: rangeRules(repoRoot, bc, range.from, range.to),
-    processes: rangeProcesses(repoRoot, bc, range.from, range.to),
+    rules: group(
+      readRules(repoRoot, bc)
+        .filter((rule) => rule.state === 'active')
+        .map((rule) => ({ module: rule.module, value: { id: rule.id, title: rule.title } })),
+      (a, b) => compare(a.id, b.id),
+    ),
+    processes: readProcesses(repoRoot, bc).sort((a, b) => compare(a.id, b.id)),
   };
 };
 
 const isMain = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
-  const [bc, rangeArgument] = process.argv.slice(2);
+  const [bc] = process.argv.slice(2);
   if (bc === undefined) {
-    console.error('Usage: tsx scripts/manual/dossier.ts <bc> [<vA>..<vB>]');
-    process.exit(1);
-  }
-  const [from, to] = rangeArgument?.split('..') ?? [];
-  if (rangeArgument !== undefined && (!from || !to)) {
-    console.error(`Invalid range "${rangeArgument}", expected <vA>..<vB>`);
+    console.error('Usage: tsx scripts/manual/dossier.ts <bc>');
     process.exit(1);
   }
   const repoRoot = resolve(fileURLToPath(import.meta.url), '../../..');
-  const range = from && to ? { from, to } : undefined;
   try {
-    console.log(JSON.stringify(buildDossier({ repoRoot, bc, range }), null, 2));
+    console.log(JSON.stringify(buildDossier({ repoRoot, bc }), null, 2));
   } catch (error: unknown) {
     console.error(error instanceof Error ? error.message : error);
     process.exit(1);

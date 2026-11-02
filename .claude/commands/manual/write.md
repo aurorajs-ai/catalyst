@@ -97,4 +97,3 @@ the folders of `frontend/public/i18n/`).
 **Guardrails**
 - Internal names, thresholds and permission keys never reach a chapter (see the skill's table).
 - Demonstration data only in the steps files (see the skill).
-- Do not write `releases.md` here: the first release has no log entry; stage 4 starts it.

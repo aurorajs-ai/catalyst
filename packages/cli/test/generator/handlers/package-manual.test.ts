@@ -136,14 +136,14 @@ describe('installPackageManual', () => {
     expect(forced).to.equal(undefined);
   });
 
-  it('never touches a file the sidecar does not carry, such as the project release log', async () => {
+  it('never touches a file the sidecar does not carry, such as a chapter the project wrote', async () => {
     writeTree(sidecarRoot, { 'iam/es/account.md': 'cuentas\n' });
-    writeTree(tempDir, { 'cliter/iam/manual/es/releases.md': 'project log\n' });
+    writeTree(tempDir, { 'cliter/iam/manual/es/notes.md': 'project notes\n' });
 
     await installPackageManual(find('identity'), { force: true }, sidecarRoot);
 
-    expect(fs.readFileSync(join(manualDir('iam'), 'es', 'releases.md'), 'utf8')).to.equal(
-      'project log\n',
+    expect(fs.readFileSync(join(manualDir('iam'), 'es', 'notes.md'), 'utf8')).to.equal(
+      'project notes\n',
     );
   });
 });
