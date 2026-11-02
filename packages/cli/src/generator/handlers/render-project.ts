@@ -30,7 +30,7 @@ function copyDeclaredPaths(templatesDir: string, dest: string, manifest: Package
     const target = join(dest, half, declared);
 
     if (fs.statSync(source).isDirectory()) {
-      copyDirRecursive(source, target, true);
+      copyDirRecursive(source, target);
     } else {
       fs.mkdirSync(dirname(target), { recursive: true });
       fs.copyFileSync(source, target);
@@ -48,7 +48,7 @@ function copySidecars(templatesDir: string, dest: string, manifest: PackageManif
       const source = join(templatesDir, 'backend', sidecar, boundedContext);
 
       if (fs.existsSync(source)) {
-        copyDirRecursive(source, join(dest, 'cliter', boundedContext, folder), true);
+        copyDirRecursive(source, join(dest, 'cliter', boundedContext, folder));
       }
     }
   }

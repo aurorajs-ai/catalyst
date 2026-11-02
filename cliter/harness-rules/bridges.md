@@ -278,7 +278,7 @@ change that moves a BC to its own datastore invalidates them for that BC and mus
   (curated export). A BC imports only BCs that are always present where it is installed: the
   dependency points from the optional package to the base package, never the reverse.
 - **Which package carries a BC** is read from the `PACKAGES` catalog in
-  `packages/cli/src/generator/domain/config.ts` (`packageFolder`, `members`), never inferred. When a
+  `packages/cli/src/generator/domain/config.ts` (`packageFolder`), never inferred. When a
   BC is in no package and it is not stated whether it will ship in one, ask the developer before
   placing the adapter.
 

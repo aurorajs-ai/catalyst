@@ -10,7 +10,6 @@ export const SCAFFOLD_BRANCH = 'aurora/scaffold';
 export const APP_CONTAINER = '@app';
 export const API_CONTAINER = '@api';
 export const DASHBOARD_CONTAINER = 'app/domains/admin/apps';
-export const ADMIN_CONTAINER = 'app/domains/admin';
 export const DASHBOARD_TRANSLATIONS = 'public/i18n';
 export const AURORA_CORE_BACK = '@aurorajs.dev/core-back';
 export const AURORA_CORE_FRONT = '@aurorajs.dev/core-front';
@@ -439,35 +438,18 @@ export type PackageHalf = 'back' | 'front';
 export interface PackageDefinition {
   /**
    * Required, with no default: a missing declaration fails type-checking instead of silently
-   * meaning "both". The CLI installs exactly these halves and never probes a template directory
-   * to infer one.
+   * meaning "both".
    */
   halves: readonly PackageHalf[];
-  /**
-   * When set, `packageFolder` is a meta-package: the bounded contexts whose business-rule and
-   * manual sidecars (`templates/backend/{business-rules,manual}/<bc>`) it installs.
-   */
-  members?: string[];
   name: string;
   packageFolder: string;
-  /**
-   * The template trees (`templates/{backend,frontend}/packages/<tree>`) copied, in order, before the
-   * installer runs, and the navigation i18n fragments merged (`navigation-i18n/<tree>`). Defaults to
-   * `[packageFolder]`. `identity` lists its own tree beside `tools`: the packager publishes one tree
-   * per package, while its sidecars stay keyed by bounded context (`members`).
-   */
-  templateTrees?: string[];
 }
 
 /**
- * Single catalog behind `catalyst add [PACKAGE]`. `tools` is an identity member because `o-auth`
- * reads its key-value store at runtime. Every other package is its own entry, never a meta-package,
- * and declares the packages it needs installed first in its installer banner, which the CLI never
- * checks: `production-planning` and `reporting` need `identity`; the supplier-portal packages
- * (`common`, `storage-account`, `automation`, `fiscal`, `sap-integration`,
- * `business-partner-portal`) need `identity` and, per package, `queue-manager` or each other.
- * `storage-account` ships no frontend. `dashboard` needs `identity` (its backend imports IAM) and
- * registers no widget: each widget-publishing package registers its own.
+ * The packages the CLI ships and the halves each one carries. `catalyst add` installs from the
+ * manifests in `cliter/packages/`; `package-manifest-catalog.test.ts` pins that this list and the
+ * manifests name the same packages and halves. `storage-account` and `authorization-code` ship no
+ * frontend.
  */
 export const PACKAGES: PackageDefinition[] = [
   {
@@ -502,10 +484,8 @@ export const PACKAGES: PackageDefinition[] = [
   },
   {
     halves: ['back', 'front'],
-    members: ['iam', 'o-auth', 'tools'],
     name: 'Identity (IAM + OAuth + Tools)',
     packageFolder: 'identity',
-    templateTrees: ['tools', 'identity'],
   },
   {
     halves: ['back', 'front'],

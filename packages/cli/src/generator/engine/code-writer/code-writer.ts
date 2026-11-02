@@ -1,6 +1,5 @@
 import type {
   ArrayLiteralExpression,
-  CallExpression,
   InitializerExpressionGetableNode,
   ObjectLiteralExpression,
   PropertyAssignment,
@@ -29,7 +28,6 @@ import type {
 import type { FileLogger } from '../file-manager.js';
 
 import {
-  ADMIN_CONTAINER,
   API_CONTAINER,
   APP_CONTAINER,
   DASHBOARD_CONTAINER,
@@ -62,7 +60,6 @@ import {
   type CrossBcRelationCandidate,
 } from '../../domain/relations-builder.js';
 import {
-  type CrossBcRelationEntry,
   emptyBcRelationsSkeleton,
   upsertBcRelationsFile,
   upsertCrossBcRelationEntry,
@@ -144,13 +141,13 @@ export interface CodeWriterOptions {
  * changes nothing makes zero writes and logs zero mutations.
  *
  * The sentinel means TWO different things, decided by the target file — see
- * `assertNotIgnoredForRequiredAppend` for the seven REQUIRED-APPEND targets
+ * `assertNotIgnoredForRequiredAppend` for the five REQUIRED-APPEND targets
  * and `checkIgnored` for the FULL-REWRITE ones:
  *
  * | Shape           | Patchers                                                   | `ignored file` means |
  * | --------------- | ---------------------------------------------------------- | -------------------- |
  * | FULL-REWRITE    | routes, navigation, icons aggregator, widget providers aggregator, translations, nav-main, the frontend `project.composition.ts` | skip the file, silently — an honest whole-file opt-out |
- * | REQUIRED-APPEND | BC seed, BC relations, the backend `project.composition.ts`, `@api/<bc>/<bc>.module.ts`, `@app/<bc>/index.ts` (plus the two `@config/drizzle` registries and `app.module.ts`, written only by the legacy package installers) | HARD STOP, but only when an append is genuinely due |
+ * | REQUIRED-APPEND | BC seed, BC relations, the backend `project.composition.ts`, `@api/<bc>/<bc>.module.ts`, `@app/<bc>/index.ts` (plus `app.module.ts`) | HARD STOP, but only when an append is genuinely due |
  *
  * Two-entry remedy matrix (design D2) — READ THIS before adding a third:
  *
@@ -581,77 +578,6 @@ export class CodeWriter {
     // `schema`, not `this.boundedContextName`), so a pivot's own aggregate
     // registers under its own name too. It lands in `projectFieldSchemas`.
     await this.registerModuleInProjectFieldSchemas(schema);
-  }
-
-  async declareFrontBoundedContext(): Promise<void> {
-    const bcKebab = toKebabCase(this.boundedContextName);
-
-    const routesPath = join(
-      process.cwd(),
-      this.srcDirectory,
-      ADMIN_CONTAINER,
-      'routes.ts',
-    );
-
-    if (!fs.existsSync(routesPath)) return;
-    if (this.checkIgnored(routesPath)) return;
-
-    const sourceFile = this.project.addSourceFileAtPath(routesPath);
-    const originalText = sourceFile.getFullText();
-
-    // Find the children array inside the default-exported route object.
-    // Structure: export default [{ path: '', children: [ ... ] }]
-    const defaultExport = sourceFile.getExportAssignment(
-      (d) => !d.isExportEquals(),
-    );
-    if (!defaultExport) return;
-
-    // Handle both `export default [...]` and `export default [...] satisfies Routes`
-    let expr = defaultExport.getExpression();
-    if (
-      expr &&
-      'getExpression' in expr &&
-      expr.getKindName() === 'SatisfiesExpression'
-    ) {
-      expr = (
-        expr as unknown as { getExpression(): typeof expr }
-      ).getExpression();
-    }
-
-    const routesArray = expr as ArrayLiteralExpression;
-    if (!routesArray?.getElements) return;
-
-    // First element is the layout route with `children`
-    const layoutRoute = routesArray.getElements()[0] as
-      ObjectLiteralExpression | undefined;
-    if (!layoutRoute) return;
-
-    const childrenProp = layoutRoute.getProperty('children') as
-      InitializerExpressionGetableNode | undefined;
-    if (!childrenProp) return;
-
-    const childrenArray = getInitializer(
-      childrenProp,
-    ) as ArrayLiteralExpression;
-
-    for (const element of childrenArray.getElements()) {
-      // `...projectRoutes` is a spread, not a route object: it has no `path` to compare.
-      if (!Node.isObjectLiteralExpression(element)) continue;
-
-      const pathProp = element.getProperty('path') as
-        InitializerExpressionGetableNode | undefined;
-      if (!pathProp) continue;
-
-      const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
-      if (pathValue.getText() === `'${bcKebab}'`) return;
-    }
-
-    childrenArray.addElement(
-      `{\n  path: '${bcKebab}',\n  loadChildren: () => import('./apps/${bcKebab}/${bcKebab}.routes').then((m) => m.${toCamelCase(this.boundedContextName)}Routes),\n}`,
-      { useNewLines: true },
-    );
-
-    await this.saveAndTrack(sourceFile, originalText, 'declareFrontBoundedContext');
   }
 
   async declareFrontComponents(): Promise<void> {
@@ -1621,95 +1547,6 @@ export class CodeWriter {
   }
 
   /**
-   * Idempotent bootstrap: ensure `nav-main.ts` imports `{bcCamel}Icons` from the aggregator
-   * and spreads `...{bcCamel}Icons` into the `provideIcons({...})` argument object. Mutates
-   * ONLY the import list and the `provideIcons` argument — never reorders, renames, or removes
-   * existing entries. Skips with a warning when `provideIcons` is invoked with anything other
-   * than an inline `ObjectLiteralExpression` (developer-customized shape).
-   */
-  async registerBcAggregatorInNavMain(
-    srcDirectory: string,
-    boundedContextName: string,
-  ): Promise<void> {
-    const bcKebab = toKebabCase(boundedContextName);
-    const bcCamel = toCamelCase(boundedContextName);
-
-    const navMainPath = join(
-      process.cwd(),
-      srcDirectory,
-      'app/domains/admin/layout/sidebar/nav-main.ts',
-    );
-
-    if (!fs.existsSync(navMainPath)) return;
-    if (this.checkIgnored(navMainPath)) return;
-
-    const sourceFile = this.project.addSourceFileAtPath(navMainPath);
-    const originalText = sourceFile.getFullText();
-
-    const componentClass = sourceFile
-      .getClasses()
-      .find((c) => c.getDecorator('Component'));
-    if (!componentClass) return;
-
-    const componentArg = componentClass
-      .getDecorator('Component')!
-      .getArguments()[0] as ObjectLiteralExpression | undefined;
-    if (!componentArg) return;
-
-    const providersProp = componentArg.getProperty('providers') as
-      InitializerExpressionGetableNode | undefined;
-    if (!providersProp) return;
-
-    const providersArr = getInitializer(providersProp) as
-      ArrayLiteralExpression | undefined;
-    if (!providersArr?.getElements) return;
-
-    let provideIconsCall: CallExpression | undefined;
-    for (const elem of providersArr.getElements()) {
-      if (
-        Node.isCallExpression(elem) &&
-        elem.getExpression().getText() === 'provideIcons'
-      ) {
-        provideIconsCall = elem;
-        break;
-      }
-    }
-
-    if (!provideIconsCall) return;
-
-    const argv = provideIconsCall.getArguments();
-    if (argv.length !== 1 || !Node.isObjectLiteralExpression(argv[0])) {
-      this.logger.log(
-        `[NAV-MAIN BOOTSTRAP SKIPPED] provideIcons argument is not an inline object literal in ${navMainPath}`,
-      );
-      return;
-    }
-
-    const iconsObj = argv[0];
-    const spreadName = `${bcCamel}Icons`;
-
-    // Append-position upsert (the icons object is a flat spread set; a plain
-    // append preserves the pre-refactor placement). A no-op result means the
-    // spread was already present → return early WITHOUT touching the import,
-    // exactly as the previous inline loop did.
-    const mutated = ObjectDriver.upsertSpread(iconsObj, spreadName);
-    if (!mutated) return;
-
-    const importPath = `../../apps/${bcKebab}/${bcKebab}-icons.providers`;
-    const hasImport = sourceFile
-      .getImportDeclarations()
-      .some((decl) => decl.getModuleSpecifierValue() === importPath);
-    if (!hasImport) {
-      sourceFile.addImportDeclaration({
-        moduleSpecifier: importPath,
-        namedImports: [spreadName],
-      });
-    }
-
-    await this.saveAndTrack(sourceFile, originalText, 'registerBcAggregatorInNavMain');
-  }
-
-  /**
    * Registers `...<bc>Icons` in `projectNavigationIcons` of the frontend `project.composition.ts`,
    * which the generated `navigation-data.ts` merges into `navigationIcons`. Idempotent by bounded
    * context.
@@ -1738,84 +1575,6 @@ export class CodeWriter {
   }
 
   // ─── Developer-owned composition files (project.composition.ts) ─────
-
-  /**
-   * Auto-registers a bounded context into the backend Drizzle schema/relations
-   * aggregation file `src/@config/drizzle/aurora-drizzle-schema.ts`
-   * (auto-register-bc-drizzle-schema, design.md D1–D5) — the manual-extension
-   * step the scaffold's JSDoc used to require of every new BC.
-   *
-   * Adds the import `import { <bc>Schema, <bc>Relations } from '@app/<bc>/<bc>.relations.js';`
-   * (only if absent) and upserts `...<bc>Schema` into `auroraDrizzleSchema`
-   * and `...<bc>Relations` into `auroraDrizzleRelations`, both via
-   * `ObjectDriver.upsertSpread` with `position: 'spread-region'` — inserted
-   * after the last existing spread and BEFORE any hand-written named override
-   * property (D3: a trailing spread would shadow deep-merged overrides like
-   * `hubApp`/`iamAccount`, since object spread is last-wins). Idempotent by
-   * BC name (D2): a no-op when both spreads already exist. Shape-guarded
-   * (D3): if either target's initializer is not an inline object literal the
-   * helper can anchor, it warns and skips WITHOUT mutating anything. A
-   * missing aggregation file is a silent no-op (no throw), like
-   * `registerBcAggregatorInNavMain`.
-   */
-  async registerBcInDrizzleAggregation(
-    boundedContextName: string,
-  ): Promise<void> {
-    const bcKebab = toKebabCase(boundedContextName);
-    const bcCamel = toCamelCase(boundedContextName);
-
-    const aggregationPath = join(
-      process.cwd(),
-      this.srcDirectory,
-      '@config',
-      'drizzle',
-      'aurora-drizzle-schema.ts',
-    );
-
-    if (!fs.existsSync(aggregationPath)) return;
-
-    const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
-    const originalText = sourceFile.getFullText();
-
-    const schemaObj = this.getDrizzleAggregationObjectLiteral(
-      sourceFile,
-      'auroraDrizzleSchema',
-      aggregationPath,
-    );
-    const relationsObj = this.getDrizzleAggregationObjectLiteral(
-      sourceFile,
-      'auroraDrizzleRelations',
-      aggregationPath,
-    );
-
-    if (!schemaObj || !relationsObj) return;
-
-    const schemaMutated = ObjectDriver.upsertSpread(
-      schemaObj,
-      `${bcCamel}Schema`,
-      { position: 'spread-region' },
-    );
-    const relationsMutated = ObjectDriver.upsertSpread(
-      relationsObj,
-      `${bcCamel}Relations`,
-      { position: 'spread-region' },
-    );
-
-    if (!schemaMutated && !relationsMutated) return;
-
-    ImportDriver.createImportItems(
-      sourceFile,
-      `@app/${bcKebab}/${bcKebab}.relations.js`,
-      [`${bcCamel}Schema`, `${bcCamel}Relations`],
-    );
-
-    await this.saveAndTrack(
-      sourceFile,
-      originalText,
-      'registerBcInDrizzleAggregation',
-      `the "${bcCamel}Schema"/"${bcCamel}Relations" spread`,
-    );
-  }
 
   /**
    * Registers the bounded context's Drizzle tables and relations in `projectDrizzleSchema` and
@@ -1920,143 +1679,6 @@ export class CodeWriter {
     await this.saveAndTrack(sourceFile, originalText, 'registerBcRouteInProjectComposition');
   }
 
-  async registerFrontNavigation(): Promise<void> {
-    const bcKebab = toKebabCase(this.boundedContextName);
-    const bcCamel = toCamelCase(this.boundedContextName);
-
-    const navDataPath = join(
-      process.cwd(),
-      this.srcDirectory,
-      ADMIN_CONTAINER,
-      'navigation-data.ts',
-    );
-
-    if (!fs.existsSync(navDataPath)) return;
-    if (this.checkIgnored(navDataPath)) return;
-
-    const sourceFile = this.project.addSourceFileAtPath(navDataPath);
-    const originalText = sourceFile.getFullText();
-
-    const existingImport = sourceFile.getImportDeclaration((d) =>
-      d.getModuleSpecifierValue().includes(`apps/${bcKebab}`),
-    );
-    if (existingImport) return;
-
-    ImportDriver.createImportItems(sourceFile, `./apps/${bcKebab}`, [
-      `${bcCamel}Navigation`,
-    ]);
-
-    // Insert `...{bcCamel}Navigation` before the closing `]` of `navMain`
-    // `getFullText`: `replaceText` positions count the leading comment `getText` leaves out
-    // (the generated file opens with a header).
-    const navMainText = sourceFile.getFullText();
-    if (navMainText.includes(`...${bcCamel}Navigation`)) return;
-
-    const navMainMatch = navMainText.match(
-      /navMain:\s*\[([^]*?)\]\s*satisfies/,
-    );
-    if (navMainMatch) {
-      const insertPos =
-        navMainText.indexOf(navMainMatch[0]) +
-        navMainMatch[0].indexOf('] satisfies');
-      // Ensure the last array element before the spread has a trailing comma so
-      // the inserted spread does not produce invalid syntax.
-      const textBeforeInsert = navMainText.slice(0, insertPos).trimEnd();
-      const needsComma =
-        !textBeforeInsert.endsWith(',') && !textBeforeInsert.endsWith('[');
-      const prefix = needsComma ? ',\n' : '';
-      sourceFile.replaceText(
-        [insertPos, insertPos],
-        `${prefix}    ...${bcCamel}Navigation,\n  `,
-      );
-    }
-
-    await this.saveAndTrack(sourceFile, originalText, 'registerFrontNavigation');
-  }
-
-  /**
-   * Auto-registers the generated module's aggregate into the masked-property
-   * field-schema registry `src/@config/drizzle/aurora-field-schemas.ts`
-   * (harden-generator-emission-contract, Defect D) — the sibling mechanism of
-   * `registerBcInDrizzleAggregation` for `masked-property-query-guard`'s own
-   * registry. Same location, same import discipline (the module's public
-   * `domain` sub-barrel, per HR-BARRELS-004 case 2 — this file is loaded
-   * from `app.module.ts` at boot and names EVERY aggregate in the
-   * application, so a root-barrel specifier here would reach every module's
-   * services, handlers and repository before any NestJS module is
-   * constructed), same placement rationale — but a DIFFERENT shape: this
-   * registry is keyed PER AGGREGATE (`registerBcInDrizzleAggregation`'s
-   * sibling is keyed per bounded context), one NAMED property per module
-   * (`<AggregateName>: <Bc><Mod>FieldSchema`), never a spread.
-   *
-   * Adds the import `import { <Bc><Mod>FieldSchema } from '@app/<bc>/<mod>/domain/index.js';`
-   * (only if absent) and appends the property (only if absent) — idempotent
-   * by aggregate name. A missing registry file is a silent no-op (no throw),
-   * like `registerBcInDrizzleAggregation`. Called from the same place the
-   * Drizzle sibling is called: `declareBackSchemaInBcRelations`, so a pivot's
-   * own aggregate registers too (pivots ARE in the existing 60-entry
-   * registry, e.g. `IamRoleAccount`).
-   *
-   * ADDITIVE ONLY (design D10): does not prune, reorder or repair entries it
-   * did not write, and does NOT fix the scaffold's inherited registry
-   * (declined item I — a `scripts/packager/` concern). Widening this method
-   * to "fix" either would silently break a hand-curated registry.
-   *
-   * `hasCustomFields` satellite (T-163): when set, `<mod>.field-schema.ts.eta`
-   * ALSO exports `<AggregateName>CustomFieldValueFieldSchema` from the SAME
-   * file — the target of the parent's own `customFieldValues` relation entry
-   * (design.md D2, point 5, add-custom-fields change). That satellite has its
-   * OWN `this.aggregateName` on its generated repository
-   * (`<AggregateName>CustomFieldValue`) and is therefore a SEPARATE guard
-   * target: registering only the parent leaves the satellite's masked
-   * properties (if any) unguarded and fails
-   * `scripts/contracts/masked-property-guard.test.ts`. Both symbols are
-   * re-exported by the SAME domain barrel, so the satellite entry is
-   * registered from the SAME import path as the parent — no second import
-   * declaration. Checked independently of the parent's own presence, so a
-   * module whose parent was registered by an EARLIER generation (before
-   * `hasCustomFields` was set) still gets the satellite added on a later
-   * regen, instead of short-circuiting on the parent's property already
-   * existing.
-   */
-  async registerModuleInFieldSchemaRegistry(
-    schema: Pick<
-      ModuleDefinitionSchema,
-      'aggregateName' | 'boundedContextName' | 'hasCustomFields' | 'moduleName'
-    >,
-  ): Promise<void> {
-    const registryPath = join(
-      process.cwd(),
-      this.srcDirectory,
-      '@config',
-      'drizzle',
-      'aurora-field-schemas.ts',
-    );
-
-    if (!fs.existsSync(registryPath)) return;
-
-    const sourceFile = this.project.addSourceFileAtPath(registryPath);
-    const originalText = sourceFile.getFullText();
-
-    const registryObj = this.getDrizzleAggregationObjectLiteral(
-      sourceFile,
-      'auroraFieldSchemas',
-      registryPath,
-      'FIELD SCHEMA REGISTRY',
-    );
-    if (!registryObj) return;
-
-    const registeredEntries = upsertFieldSchemaEntries(sourceFile, registryObj, schema);
-    if (registeredEntries.length === 0) return;
-
-    await this.saveAndTrack(
-      sourceFile,
-      originalText,
-      'registerModuleInFieldSchemaRegistry',
-      `the "${registeredEntries.join(', ')}" registry entry(ies)`,
-    );
-  }
-
   /**
    * Registers the module's aggregate field schema (and the custom-field-value satellite when
    * `hasCustomFields`) in `projectFieldSchemas` of the backend `project.composition.ts`, which the
@@ -2080,57 +1702,6 @@ export class CodeWriter {
       'registerModuleInProjectFieldSchemas',
       `the "${registeredEntries.join(', ')}" projectFieldSchemas entry(ies)`,
     );
-  }
-
-  /**
-   * Idempotently register a bounded context's widgets in `aurora-widget.providers.ts`: one named
-   * import of `<bcCamel>WidgetProviders` from the BC's `widgets/<bc>.widgets` file and one spread
-   * of it into `auroraWidgetProviders`.
-   *
-   * It registers what it is told, nothing more: the widgets are a framework primitive and do not
-   * depend on the dashboard host. Fails loudly (naming the file) when the aggregator or its inline
-   * array literal is missing. The array node is resolved explicitly because `ArrayDriver`'s
-   * string-name lookup returns silently when the variable is missing. An `ignored file` aggregator
-   * is skipped silently (FULL-REWRITE target).
-   */
-  async registerWidgetProviders(
-    srcDirectory: string,
-    boundedContextName: string,
-  ): Promise<void> {
-    const providersPath = join(
-      process.cwd(),
-      srcDirectory,
-      'app/aurora-widget.providers.ts',
-    );
-
-    if (this.checkIgnored(providersPath)) return;
-    if (!fs.existsSync(providersPath)) {
-      throw new Error(
-        `${providersPath} does not exist; cannot register the ${boundedContextName} widgets.`,
-      );
-    }
-
-    const sourceFile = this.project.addSourceFileAtPath(providersPath);
-    const originalText = sourceFile.getFullText();
-    const providersName = `${toCamelCase(boundedContextName)}WidgetProviders`;
-
-    const aggregator = sourceFile
-      .getVariableDeclaration('auroraWidgetProviders')
-      ?.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression);
-    if (!aggregator) {
-      throw new Error(
-        `${providersPath} has no inline array literal named auroraWidgetProviders; cannot register the ${boundedContextName} widgets.`,
-      );
-    }
-
-    ImportDriver.createImportItems(
-      sourceFile,
-      `./domains/admin/apps/${boundedContextName}/widgets/${boundedContextName}.widgets`,
-      [providersName],
-    );
-    ArrayDriver.addArrayItem(sourceFile, `...${providersName}`, aggregator);
-
-    await this.saveAndTrack(sourceFile, originalText, 'registerWidgetProviders');
   }
 
   /**
@@ -2159,10 +1730,9 @@ export class CodeWriter {
    * still writes every resolvable one (tasks.md 4.3) — a partially-generated
    * project is a normal intermediate state, not a failure.
    *
-   * Mirrors `registerBcInDrizzleAggregation`'s silent no-op when the
-   * aggregation file itself does not exist yet — that is a DIFFERENT,
-   * infrastructure-missing condition (the scaffold itself), not a "target
-   * not generated" resolution outcome, so it is not reported the same way.
+   * A silent no-op when the aggregation file itself does not exist yet is a
+   * DIFFERENT, infrastructure-missing condition (the scaffold itself), not a
+   * "target not generated" resolution outcome, so it is not reported the same way.
    */
   async resolveAndUpsertCrossBcRelations(
     candidates: CrossBcRelationCandidate[],
@@ -2232,54 +1802,17 @@ export class CodeWriter {
     return { skipped, written };
   }
 
-  /**
-   * Upserts fixed cross-BC relation entries into the aggregation file. It reads the file through
-   * this writer's own Project, so it sees what earlier writers saved; a copy preloaded by another
-   * Project (such as the installer context) is stale and must not be used for this file. Unlike
-   * `resolveAndUpsertCrossBcRelations` the entries are declared by the caller (a package installer
-   * whose modules ship no `*.aurora.yaml`), so there is no generated-module gate. Throws when the
-   * assembly point cannot be anchored: an installer must not leave the relations undeclared.
-   */
-  async upsertCrossBcRelationEntries(entries: CrossBcRelationEntry[]): Promise<void> {
-    const aggregationPath = join(
-      process.cwd(),
-      this.srcDirectory,
-      '@config',
-      'drizzle',
-      'aurora-drizzle-schema.ts',
-    );
-
-    if (!fs.existsSync(aggregationPath)) return;
-
-    const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
-    const originalText = sourceFile.getFullText();
-
-    for (const entry of entries) {
-      const { warning } = upsertCrossBcRelationEntry(sourceFile, entry);
-      if (warning) throw new Error(`aurora-drizzle-schema.ts: ${warning}`);
-    }
-
-    await this.saveAndTrack(
-      sourceFile,
-      originalText,
-      'upsertCrossBcRelationEntries',
-      `${entries.length} cross-BC relation entry(ies)`,
-    );
-  }
-
   // ─── Formatting ─────────────────────────────────────────────────
 
   /**
    * REQUIRED-APPEND gate. For a file this generator MUST append to for the
    * module to FUNCTION, the `ignored file` sentinel is a HARD STOP, never a
-   * silent skip. Seven targets, each named by the patcher that owns it:
+   * silent skip. Five targets, each named by the patcher that owns it:
    *
    * | Target                                    | Patcher                                            | Missing entry means |
    * | ----------------------------------------- | -------------------------------------------------- | ------------------- |
    * | `@app/<bc>/<bc>.seed.ts`                  | `addSeedPermissions`                               | every `@Auth`-guarded endpoint of the module is unreachable |
    * | `@app/<bc>/<bc>.relations.ts`             | `declareBackSchemaInBcRelations`                   | the module's table is outside the BC relations graph |
-   * | `@config/drizzle/aurora-drizzle-schema.ts`| `registerBcInDrizzleAggregation`                   | the BC never joins the ORM schema |
-   * | `@config/drizzle/aurora-field-schemas.ts` | `registerModuleInFieldSchemaRegistry`              | `masked-property-query-guard` fails OPEN for the aggregate |
    * | `@api/<bc>/<bc>.module.ts`                | `declareBackApplicationItemsInModule`              | the module's resolvers/controllers are never registered — boots fine, every endpoint absent |
    * | `app.module.ts`                           | `declareBackBoundedContextModuleInApplicationModule` | `<Bc>Module` is never imported by AppModule |
    * | `@app/<bc>/index.ts`                      | `generateBackAppBoundedContextReferences`          | handlers/services/repository never enter the BC arrays — NestJS DI fails at boot |
@@ -2289,7 +1822,7 @@ export class CodeWriter {
    * honouring it (section 4), every module generated in those three bounded
    * contexts silently received ZERO seeded permissions, with nothing but one
    * skipped log line to notice by. The three `@api`/`app.module`/`@app` rows
-   * were promoted in Judgment Day round 2 (finding 2): three of the seven are
+   * were promoted in Judgment Day round 2 (finding 2): three of the five are
    * already in `AVOID_OVERWRITING_FILES`, i.e. the generator's own taxonomy
    * already says the additive patch is their ONLY write path.
    *
@@ -2324,14 +1857,14 @@ export class CodeWriter {
         'This file is a REQUIRED-APPEND target: the module cannot function without this entry, so the generator refuses to silently skip it. ' +
         // Judgment Day round 2, finding 7: the previous wording promised
         // ".origin and the module lock" as the safety net for hand edits.
-        // That is FALSE for every one of the seven targets. Three of them
+        // That is FALSE for every one of the five targets. Three of them
         // (the BC seed, `@api/<bc>/<bc>.module.ts`, `@app/<bc>/index.ts`)
         // are in `AVOID_OVERWRITING_FILES`, so `file-manager.ts` `continue`s
         // before `writeFile` under `--force` and `writeFile` only logs
         // "[INFO] exist" without it — `handleExistingFile` is never reached,
         // so no `.origin` can ever be produced for them (which also makes
         // `catalyst origin ignore` a silent no-op there: it needs an existing
-        // `.origin`). The other four are not rendered by any template at
+        // `.origin`). The other two are not rendered by any template at
         // all. Corrected again in the SPEC CONFORMITY gate: the LOCK half of
         // that replacement was also false. `file-writer.ts` pushes the lock
         // entry outside the if/else chain, so a run without `--force` records
@@ -2362,34 +1895,6 @@ export class CodeWriter {
     // to always report, the same way file-writer already does.
     this.logger.log('%s %s', chalk.cyanBright.bold('[IGNORED FILE]'), filePath);
     return true;
-  }
-
-  /**
-   * Resolves the top-level exported `auroraDrizzleSchema`/`auroraDrizzleRelations`
-   * object literal by structural anchor (variable declaration name + inline
-   * object-literal initializer) — never by comment/marker. Warns and returns
-   * `undefined` when the initializer has been reshaped into something the
-   * helper cannot safely anchor (a developer customization), so the caller
-   * can skip the mutation entirely rather than clobber it.
-   */
-  private getDrizzleAggregationObjectLiteral(
-    sourceFile: SourceFile,
-    variableName: string,
-    filePath: string,
-    warningLabel = 'DRIZZLE AGGREGATION',
-  ): ObjectLiteralExpression | undefined {
-    const declaration = sourceFile.getVariableDeclaration(variableName);
-    const objectLiteral = declaration?.getInitializerIfKind(
-      SyntaxKind.ObjectLiteralExpression,
-    );
-
-    if (!objectLiteral) {
-      this.logger.log(
-        `[${warningLabel} SKIPPED] '${variableName}' is not an anchorable inline object literal in ${filePath}`,
-      );
-    }
-
-    return objectLiteral;
   }
 
   private getModuleDecoratorArguments(

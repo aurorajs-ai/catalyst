@@ -3,16 +3,10 @@
  * postman, tests), ts-morph reference wiring, lockfile management, and YAML config persistence.
  */
 import chalk from 'chalk';
-import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
-import { IndentationText, NewLineKind, Project, QuoteKind } from 'ts-morph';
 
-import type { PackageDefinition } from '../domain/config.js';
 import type { GenerationContext, TemplateElement } from '../domain/model.js';
-import type { PackageInstaller } from '../packages/package-installer.js';
 
 import { API_CONTAINER, APP_CONTAINER } from '../domain/config.js';
 import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.js';
@@ -382,131 +376,7 @@ export async function newBackApp(
     throw new Error(`Back application template not found at ${src}`);
   }
 
-  copyDirRecursive(src, appName, true);
-}
-
-/**
- * Backend half of `catalyst add <package>`: copies the package's backend template trees into
- * `backend/` and runs its backend installer. Workspace validation is the caller's job
- * (`addPackage` checks every declared half before any copy).
- */
-export async function addBackPackage(
-  definition: PackageDefinition,
-  flags: GenerationContext['flags'],
-): Promise<string | undefined> {
-  const { packageFolder } = definition;
-  if (!packageFolder) throw new Error('Package folder is required');
-
-  // O2 fix: resolve a single workspaceDir used for BOTH the copy destination
-  // and the installer cwd.  The package template trees are laid out as
-  // `packages/<pkg>/src/@api/...` (no `backend/` prefix), so copying into
-  // workspaceDir lands `src/@api` next to the existing `src/` tree.
-  const workspaceDir = 'backend';
-  const monorepoRoot = process.cwd();
-  const resolvedWorkspaceDir = join(monorepoRoot, workspaceDir);
-
-  const force = flags.force ?? false;
-  const allSkipped: string[] = [];
-
-  for (const folder of definition.templateTrees ?? [packageFolder]) {
-    const src = join(getBaseTemplatesDir(), 'backend', 'packages', folder);
-    if (!fs.existsSync(src)) {
-      throw new Error(`Back package folder "${folder}" not found at ${src}`);
-    }
-
-    allSkipped.push(...copyDirRecursive(src, resolvedWorkspaceDir, force));
-  }
-
-  const installerMessage = await runPackageInstaller(
-    packageFolder,
-    workspaceDir,
-    'aurora-back',
-  );
-
-  if (allSkipped.length > 0 && !force) {
-    const skipNotice = `⚠ Skipped ${allSkipped.length} existing file(s): already installed or customised. --force overwrites them, your changes included.`;
-    return installerMessage ? `${installerMessage}\n${skipNotice}` : skipNotice;
-  }
-
-  return installerMessage;
-}
-
-const execFileAsync = promisify(execFile);
-
-async function runPackageInstaller(
-  packageName: string,
-  workspaceDir: string,
-  workspaceFilter: string,
-): Promise<string | undefined> {
-  const __dirname = fileURLToPath(new URL('.', import.meta.url));
-  const installModulePath = join(
-    __dirname,
-    '..',
-    'packages',
-    'installers',
-    `${packageName}.js`,
-  );
-
-  if (!fs.existsSync(installModulePath)) return;
-
-  const mod = (await import(installModulePath)) as {
-    default: PackageInstaller;
-  };
-  const installer = mod.default;
-
-  const monorepoRoot = process.cwd();
-  const cwd = join(monorepoRoot, workspaceDir);
-  const tsConfigFilePath = join(cwd, 'tsconfig.json');
-
-  const project = new Project({
-    manipulationSettings: {
-      indentationText: IndentationText.TwoSpaces,
-      newLineKind: NewLineKind.LineFeed,
-      quoteKind: QuoteKind.Single,
-      usePrefixAndSuffixTextForRename: false,
-      useTrailingCommas: false,
-    },
-    tsConfigFilePath,
-  });
-
-  const exec = async (cmd: string, args: string[]): Promise<void> => {
-    await execFileAsync(cmd, args, { cwd });
-  };
-
-  const install = async (
-    packages: string[],
-    opts?: { dev?: boolean },
-  ): Promise<void> => {
-    const devFlag = opts?.dev ? ['-D'] : [];
-    await execFileAsync(
-      'pnpm',
-      ['--filter', workspaceFilter, 'add', ...devFlag, ...packages],
-      { cwd: monorepoRoot },
-    );
-  };
-
-  const sourceFile = (...segments: string[]) => {
-    const filePath = join(cwd, 'src', ...segments);
-    return project.addSourceFileAtPath(filePath);
-  };
-
-  // Same factory as the frontend installer context: the registration primitives read only the
-  // bounded-context and aggregate names, so the schema-derived fields are inert placeholders.
-  const srcDirectory = `${workspaceDir}/src`;
-  const codeWriterFor = (boundedContextName: string): CodeWriter =>
-    new CodeWriter({
-      aggregateName: '',
-      apiDirectory: API_CONTAINER,
-      appDirectory: APP_CONTAINER,
-      boundedContextName,
-      hasI18n: false,
-      logger,
-      moduleName: '',
-      moduleNames: '',
-      srcDirectory,
-    });
-
-  return installer({ codeWriterFor, cwd, exec, install, project, sourceFile });
+  copyDirRecursive(src, appName);
 }
 
 export async function generateAppFiles(

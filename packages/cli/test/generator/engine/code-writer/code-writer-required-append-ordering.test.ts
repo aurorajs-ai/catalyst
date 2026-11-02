@@ -139,16 +139,6 @@ export const permissions = [
 ];
 `;
 
-const EMPTY_AGGREGATION = `export const auroraDrizzleSchema = {};
-
-export const auroraDrizzleRelations = {};
-`;
-
-const EMPTY_FIELD_SCHEMA_REGISTRY = `import { FieldSchema } from '@aurorajs.dev/core-back';
-
-export const auroraFieldSchemas: Record<string, FieldSchema[]> = {};
-`;
-
 const PROJECT_COMPOSITION = `import type { FieldSchema } from '@aurorajs.dev/core-back';
 import type { ModuleMetadata } from '@nestjs/common';
 
@@ -189,7 +179,7 @@ export const IamServices = [];
 export const IamRepositories = [];
 `;
 
-// ─── the seven REQUIRED-APPEND patchers ──────────────────────────────────────
+// ─── the REQUIRED-APPEND patchers ──────────────────────────────────────
 
 interface RequiredAppendCase {
   /** Substring the error must name so the operator can act on it. */
@@ -255,26 +245,6 @@ export const iamRelations = defineRelations(iamSchema, (r) => ({
       writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION),
     invoke: (writer) => writer.registerModuleInProjectFieldSchemas(makeSchema()),
     name: 'registerModuleInProjectFieldSchemas → project.composition.ts',
-  },
-  {
-    expectedInError: 'iamSchema',
-    install: (srcDir) =>
-      writeFileAt(
-        path.join(srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'),
-        EMPTY_AGGREGATION,
-      ),
-    invoke: (writer) => writer.registerBcInDrizzleAggregation('iam'),
-    name: 'registerBcInDrizzleAggregation → aurora-drizzle-schema.ts',
-  },
-  {
-    expectedInError: 'IamUser: IamUserFieldSchema',
-    install: (srcDir) =>
-      writeFileAt(
-        path.join(srcDir, '@config', 'drizzle', 'aurora-field-schemas.ts'),
-        EMPTY_FIELD_SCHEMA_REGISTRY,
-      ),
-    invoke: (writer) => writer.registerModuleInFieldSchemaRegistry(makeSchema()),
-    name: 'registerModuleInFieldSchemaRegistry → aurora-field-schemas.ts',
   },
   {
     expectedInError: 'resolver and controller registration',
