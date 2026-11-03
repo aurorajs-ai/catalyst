@@ -20,7 +20,7 @@ export const dashboardLayoutTable = pgTable(
   'dashboard_layout',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     accountId: uuid('account_id'),
     roleId: uuid('role_id'),
     name: varchar('name', { length: 128 }),
