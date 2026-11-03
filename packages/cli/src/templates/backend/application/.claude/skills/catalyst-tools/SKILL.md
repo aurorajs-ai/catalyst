@@ -761,7 +761,8 @@ GET  /tools/mailbox/get-secret-template       # direction=INBOUND|OUTBOUND, prov
 - **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.
 - **Assistant**: `cliter/tools/assistant-usage*.aurora.yaml`, `backend/src/@app/tools/assistant-usage/`
   (quota in `application/quota/`), `backend/src/@aurora/modules/manual/` (section reader), seeds in
-  `backend/src/@app/tools/tools.seed.ts`; change `openspec/changes/add-help-center-assistant/`.
+  `backend/src/@app/tools/tools.seed.ts`; specs `openspec/specs/tools-assistant-*/` and
+  `openspec/specs/user-manual-assistant/`.
 - **Mailbox**: ports in `backend/src/@bridges/tools/mailbox/ports/`; reader port and provider
   descriptors in `backend/src/@aurora/modules/mailbox/`; composition point
   `backend/src/@config/mailbox/` (see `catalyst-provider-composition`).
