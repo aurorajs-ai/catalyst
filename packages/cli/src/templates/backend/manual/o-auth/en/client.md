@@ -45,4 +45,4 @@ The **Clients by grant type** widget draws a bar chart with the number of client
 
 ## Edit or delete a client
 
-Use the three-dot menu of the row: see [Act on a row](/manual/general.02-listados#general.02-listados.actuar-sobre-una-fila) and [Delete a row](/manual/general.02-listados#general.02-listados.eliminar-una-fila).
+Use the three-dot menu of the row: see [Act on a row](/manual/general.02-listados#general.02-listados.act-on-a-row) and [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row).
