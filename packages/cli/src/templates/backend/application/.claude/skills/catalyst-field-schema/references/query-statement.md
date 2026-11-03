@@ -72,13 +72,22 @@ These are the backend-specific failure modes and constraints you will actually r
 `QueryStatement` gets translated to Drizzle. The DSL shape you write is portable; these mechanics
 are not.
 
-### Unknown relation name → pre-validated, not an opaque crash
+### A relation must be declared in the `FieldSchema`, or the read is rejected
 
-A relation key you pass in `where` or `relations` (`items`, `roles`, `category`, …) must exist in
-the target table's Drizzle relations configuration. If it doesn't, raw RQB throws an opaque
-`targetTable` error at runtime. The repository layer pre-validates relation names before hitting RQB
-(`assertKnownRelationsInWith`), so an unknown name fails with a clear error instead — but the name
-still has to be a REAL declared relation; the DSL does not let you invent one.
+A relation you traverse in `relations`, in a `where` key or in a dot-path of `order` /
+`aggregation` must be declared as a relation entry in the aggregate's `FieldSchema` (and in each
+target's, at every depth). The repository checks this in `translateStatement`, the one seam every
+statement crosses, and rejects anything else with a 400 `Errors.RelationNotQueryable`
+(`params: { relation, aggregate }`). The reason: `@Format` and the masked-property guard only
+know the `FieldSchema`, so a relation that exists in Drizzle but not there would return rows
+unformatted and unguarded. Columns the `FieldSchema` omits on purpose (`rowId`) are not
+relations and stay filterable. An aggregate with no registered `FieldSchema` fails with a 500 as
+soon as a statement references a relation.
+
+A relation the server adds itself (the i18n companion, `<module>I18n`) is subject to the same
+check; the generator declares it in the parent's `FieldSchema`. A relation declared in the
+`FieldSchema` but absent from the Drizzle relations configuration still fails with the clear 500
+of `assertKnownRelationsInWith`, instead of RQB's opaque `targetTable` crash.
 
 ### Where relations get declared
 
