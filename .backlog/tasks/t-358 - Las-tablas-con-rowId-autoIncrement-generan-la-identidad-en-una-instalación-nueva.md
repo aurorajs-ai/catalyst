@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-03T18:08:00Z'
+updated_date: '2026-11-03T18:22:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -48,12 +49,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los siete esquemas declaran rowId con .generatedByDefaultAsIdentity(), igual que su YAML (autoIncrement: true)
-- [ ] #2 El espejo del packager publica los esquemas corregidos de dashboard, sap-integration y hub
-- [ ] #3 La base de datos del monorepo no recibe ninguna migración que falle por el cambio
-- [ ] #4 En ACME, una migración añade la identidad a las cinco tablas y guardar el dashboard funciona
-- [ ] #5 Procesos y reglas de negocio de dashboard revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #6 Procesos y reglas de negocio de sap-integration revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Los siete esquemas declaran rowId con .generatedByDefaultAsIdentity(), igual que su YAML (autoIncrement: true)
+- [x] #2 El espejo del packager publica los esquemas corregidos de dashboard, sap-integration y hub
+- [x] #3 La base de datos del monorepo no recibe ninguna migración que falle por el cambio
+- [x] #4 En ACME, una migración añade la identidad a las cinco tablas y guardar el dashboard funciona
+- [x] #5 Procesos y reglas de negocio de dashboard revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #6 Procesos y reglas de negocio de sap-integration revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -88,3 +89,30 @@ Files to touch:
    6. ACME: copiar los seis esquemas de paquete, `db:generate --name row-id-identity`, `db:migrate`, guardar el dashboard (fallo antes, éxito después).
    7. Puertas Medium: judgment-day (un juez, veredicto doble), `/code-review medium`. PR a main.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios:
+- AC1: 7 esquemas con .generatedByDefaultAsIdentity(); ningún otro rowId sin identidad en backend/src/@app (grep vacío).
+- AC2: el espejo regenerado cambia los 6 esquemas de dashboard, sap-integration y hub.
+- AC3: migración 20261103181028_row-id-identity solo de snapshot (vacía, como 20261006090347). Medido: la base de desarrollo tiene default nextval y una base nueva desde baseline tiene identidad; un ALTER ADD GENERATED falla en las dos. db:check sin drift; db:migrate aplicada sin error.
+- AC4: ACME commit 971d85f; migración 20261103181323_row-id-identity; las 5 columnas con attidentity d; dashboardSaveMyLayoutLayout devuelve true y el layout tiene rowId 1.
+- AC5 dashboard: sin cambios (layout.md no habla de rowId; dashboard no tiene processes.yaml).
+- AC6 sap-integration: sin cambios (processes.yaml y sus reglas no hablan de rowId).
+
+judgment-day ronda 1 (dos jueces, toca migraciones): 0 hallazgos graves verificados; 3 avisos teóricos y 1 sugerencia, todos del bloque DO. Se retiró el bloque DO por YAGNI y por el precedente de migraciones solo de snapshot, y los avisos quedaron sin objeto. Sin ronda 2: no hubo agente de arreglo. Juez A: skill_resolution none; juez B: fallback-footer.
+/code-review medium: 7 hallazgos; 1-4 resueltos al vaciar la migración; 5-7 INFO (5 ya existía; 6 es por diseño, el CLI no distribuye migraciones; 7 trata de ficheros generados).
+Tests: pnpm --dir packages/cli test, 5035 pasan y 0 fallan.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — defecto de producto hallado en sesión al instalar ACME (T-341)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #639
+<!-- SECTION:NOTES:END -->
