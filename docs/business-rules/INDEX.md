@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-03T07:24:10.741Z`
-- Reglas totales: **311**
-  - Activas: 224
+- Generado: `2026-11-03T09:28:20.781Z`
+- Reglas totales: **312**
+  - Activas: 225
   - Derogadas: 87
   - Propuestas: 0
-- Archivos: 44
+- Archivos: 45
 
 ## Catálogo
 
@@ -65,6 +65,7 @@
 | `BR-BPP-LEGAL-ENTITY-004` | La sociedad es elegible para la ingesta si está activa, tiene externalId y buzón vinculado con entrada configurada; el aviso de configuración incompleta salta en la transición del buzón a CONNECTION_ERROR | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-28 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-PARTNER-EXTRACTION-FIELD-001` | El perfil efectivo de una factura se calcula al leer: por cada campo manda entera la fila más concreta (proveedor, sociedad de la factura, global), sin sumar contextos, y el contexto del diccionario se devuelve aparte | business-partner-portal | partner-extraction-field, legal-entity-extraction-field, extraction-template-field | `active` | `blocking` | 2026-10-24 | [link](../../cliter/business-partner-portal/business-rules/partner-extraction-field.md) |
 | `BR-BPP-PARTNER-EXTRACTION-FIELD-002` | Cada nivel tiene como mucho una fila por campo del diccionario, y una fila nueva se precarga con el valor efectivo del nivel superior sin quedar enlazada a él | business-partner-portal | partner-extraction-field, legal-entity-extraction-field, extraction-template-field | `active` | `blocking` | 2026-10-24 | [link](../../cliter/business-partner-portal/business-rules/partner-extraction-field.md) |
+| `BR-BPP-PARTNER-PAYMENT-METHOD-001` | Los datos bancarios del partner se guardan cifrados y son de solo escritura | business-partner-portal | partner-payment-method | `active` | `blocking` | 2026-11-03 | [link](../../cliter/business-partner-portal/business-rules/partner-payment-method.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-001` | El número interno de la factura lo genera la base de datos con formato `YYYY/NNNNNN` y reinicio anual, y ningún cliente puede escribirlo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-24 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-002` | Tras crear la factura se emite y se espera el evento «factura extraída»; después pasa a `EXTRACTED`, y a `IN_REVIEW` si el documento era dudoso o un oyente falló | business-partner-portal | purchase-invoice-header, business-partner | `derogated` | `blocking` | 2026-10-24 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-003` | Dos CIF coinciden si comparten una de sus dos claves normalizadas (completa y sin las dos primeras letras) | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-24 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
