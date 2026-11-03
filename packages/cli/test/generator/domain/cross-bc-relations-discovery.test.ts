@@ -19,10 +19,19 @@ import path from 'node:path';
 
 import { discoverDeclaredCrossBcRelations } from '../../../src/generator/domain/cross-bc-relations-discovery.js';
 
-function writeYaml(cliterDir: string, boundedContextName: string, moduleName: string, content: string): void {
+function writeYaml(
+  cliterDir: string,
+  boundedContextName: string,
+  moduleName: string,
+  content: string,
+): void {
   const dir = path.join(cliterDir, boundedContextName);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, `${moduleName}.aurora.yaml`), content, 'utf8');
+  fs.writeFileSync(
+    path.join(dir, `${moduleName}.aurora.yaml`),
+    content,
+    'utf8',
+  );
 }
 
 const HUB_APP_YAML = `version: 0.0.1
@@ -127,7 +136,9 @@ describe('discoverDeclaredCrossBcRelations', () => {
 
     const discovered = discoverDeclaredCrossBcRelations(cwd);
 
-    const application = discovered.find((c) => c.relation.label === 'application');
+    const application = discovered.find(
+      (c) => c.relation.label === 'application',
+    );
     expect(application, 'hubApp.application must be discovered').to.exist;
     expect(application!.ownerBoundedContextKebab).to.equal('hub');
     expect(application!.ownerModuleKebab).to.equal('app');
@@ -141,7 +152,7 @@ describe('discoverDeclaredCrossBcRelations', () => {
     const discovered = discoverDeclaredCrossBcRelations(cwd);
 
     const account = discovered.find((c) => c.relation.label === 'account');
-    expect(account, 'hubAppAccount.account must be discovered') .to.exist;
+    expect(account, 'hubAppAccount.account must be discovered').to.exist;
     expect(account!.ownerBoundedContextKebab).to.equal('hub');
     expect(account!.ownerModuleKebab).to.equal('app-account');
     expect(account!.targetBoundedContextKebab).to.equal('iam');
@@ -174,13 +185,45 @@ describe('discoverDeclaredCrossBcRelations', () => {
   });
 
   it('returns an empty array when cliter/ does not exist', () => {
-    expect(discoverDeclaredCrossBcRelations(path.join(cwd, 'nonexistent'))).to.deep.equal([]);
+    expect(
+      discoverDeclaredCrossBcRelations(path.join(cwd, 'nonexistent')),
+    ).to.deep.equal([]);
   });
 
   it('ignores non-YAML entries under a bounded-context directory (e.g. a .locks/ subdirectory)', () => {
     writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
-    fs.mkdirSync(path.join(cwd, 'cliter', 'hub', '.locks'), { recursive: true });
+    fs.mkdirSync(path.join(cwd, 'cliter', 'hub', '.locks'), {
+      recursive: true,
+    });
 
     expect(() => discoverDeclaredCrossBcRelations(cwd)).to.not.throw();
+  });
+
+  it('treats cliter/packages/ as package manifests, not as a bounded context', () => {
+    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
+    const packagesDir = path.join(cwd, 'cliter', 'packages');
+    fs.mkdirSync(packagesDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(packagesDir, 'identity.yaml'),
+      'name: identity\nlabel: Identity\n',
+      'utf8',
+    );
+    // Even a file that looks like a schema must not be read from there.
+    fs.writeFileSync(
+      path.join(packagesDir, 'probe.aurora.yaml'),
+      HUB_APP_YAML.replaceAll(
+        'boundedContextName: hub',
+        'boundedContextName: packages',
+      ),
+      'utf8',
+    );
+
+    const owners = new Set(
+      discoverDeclaredCrossBcRelations(cwd).map(
+        (c) => c.ownerBoundedContextKebab,
+      ),
+    );
+
+    expect([...owners]).to.deep.equal(['hub']);
   });
 });

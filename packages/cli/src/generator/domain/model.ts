@@ -94,6 +94,7 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
+import type { PackageOwnedBoundedContexts } from './bounded-context-ownership.js';
 import type { ReferentialAction } from './config.js';
 import type { ExcludedLayer, ExcludedOperationEntry } from './excluded-operations.js';
 
@@ -516,6 +517,8 @@ export interface GenerationContext {
   lockFiles: LockFile[];
   /** Paths of files whose skeleton was detected as user-modified this run. */
   overwrittenFiles: string[];
+  /** Owner of each package-owned bounded context, from `aurora.lock.yaml` (D17). */
+  packageOwnedBoundedContexts: PackageOwnedBoundedContexts;
   schema: ModuleDefinitionSchema;
   scope: Scope;
 }

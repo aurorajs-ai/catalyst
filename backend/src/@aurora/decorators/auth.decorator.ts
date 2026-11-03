@@ -1,10 +1,7 @@
-import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules/index.js';
 import { Permissions } from '@aurorajs.dev/core-back';
+import { authenticationGuards } from '@config/authentication/index.js';
 import { applyDecorators, UseGuards } from '@nestjs/common';
 
 export function Auth(...permissions: string[]): MethodDecorator & ClassDecorator {
-  return applyDecorators(
-    Permissions(...permissions),
-    UseGuards(AuthenticationJwtGuard, AuthorizationPermissionsGuard),
-  );
+  return applyDecorators(Permissions(...permissions), UseGuards(...authenticationGuards));
 }

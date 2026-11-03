@@ -17,6 +17,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { format } from 'node:util';
 
+import type { PackageOwnedBoundedContexts } from '../../../../src/generator/domain/bounded-context-ownership.js';
+import type { PackageManifest } from '../../../../src/generator/domain/package-manifest.js';
 import type { CrossBcRelationCandidate } from '../../../../src/generator/domain/relations-builder.js';
 
 import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
@@ -28,21 +30,15 @@ interface Sandbox {
   srcDir: string;
 }
 
-const AGGREGATION_SKELETON = `import { hubRelations, hubSchema } from '@app/hub/hub.relations';
-import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations';
-import { defineRelationsPart } from 'drizzle-orm';
+// The developer-owned composition file: `hub` is a project bounded context here.
+const PROJECT_SKELETON = `import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 
-export const auroraDrizzleSchema = {
+export const projectDrizzleSchema = {
   ...hubSchema,
-  ...oAuthSchema,
 };
 
-const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
-}));
-
-export const auroraDrizzleRelations = {
+export const projectDrizzleRelations = {
   ...hubRelations,
-  ...oAuthRelations,
 };
 `;
 
@@ -62,13 +58,7 @@ function makeSandbox(): Sandbox {
     'utf8',
   );
 
-  const aggregationDir = path.join(srcDir, '@config', 'drizzle');
-  fs.mkdirSync(aggregationDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(aggregationDir, 'aurora-drizzle-schema.ts'),
-    AGGREGATION_SKELETON,
-    'utf8',
-  );
+  fs.writeFileSync(path.join(srcDir, 'project.composition.ts'), PROJECT_SKELETON, 'utf8');
 
   const logs: string[] = [];
   const originalCwd = process.cwd();
@@ -85,7 +75,10 @@ function makeSandbox(): Sandbox {
   };
 }
 
-function makeCodeWriter(sandbox: Sandbox): CodeWriter {
+function makeCodeWriter(
+  sandbox: Sandbox,
+  packageOwnedBoundedContexts: PackageOwnedBoundedContexts = new Map(),
+): CodeWriter {
   return new CodeWriter({
     aggregateName: 'HubApp',
     apiDirectory: '@api',
@@ -95,6 +88,7 @@ function makeCodeWriter(sandbox: Sandbox): CodeWriter {
     logger: { log: (message: string, ...args: unknown[]) => sandbox.logs.push(format(message, ...args)) },
     moduleName: 'app',
     moduleNames: 'apps',
+    packageOwnedBoundedContexts,
     srcDirectory: path.relative(process.cwd(), sandbox.srcDir),
   });
 }
@@ -154,11 +148,11 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
     expect(skipLine).to.contain('target module not generated yet');
 
     const written = fs.readFileSync(
-      path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'),
+      path.join(sandbox.srcDir, 'project.composition.ts'),
       'utf8',
     );
     expect(written).to.not.contain('oAuthApplication');
-    expect(written).to.equal(AGGREGATION_SKELETON);
+    expect(written).to.equal(PROJECT_SKELETON);
   });
 
   it('an unresolvable OWNER produces NO entry AND reports the skip — a pair needs BOTH sides generated', async () => {
@@ -180,10 +174,10 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
     expect(summary.skipped[0].ownerModuleKebab).to.equal('app');
 
     const written = fs.readFileSync(
-      path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'),
+      path.join(sandbox.srcDir, 'project.composition.ts'),
       'utf8',
     );
-    expect(written).to.equal(AGGREGATION_SKELETON);
+    expect(written).to.equal(PROJECT_SKELETON);
 
     const skipLine = sandbox.logs.find((line) => line.includes('CROSS-BC RELATION'));
     expect(skipLine, 'a skip line must name the owner that did not resolve').to.exist;
@@ -204,7 +198,7 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
     expect(summary.skipped).to.deep.equal([]);
 
     const written = fs.readFileSync(
-      path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'),
+      path.join(sandbox.srcDir, 'project.composition.ts'),
       'utf8',
     );
     expect(written).to.match(/hubApp:\s*\{\s*\n\s*application:\s*r\.one\.oAuthApplication\(\{/);
@@ -245,7 +239,7 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
     expect(summary!.skipped[0].targetModuleKebab).to.equal('account');
 
     const written = fs.readFileSync(
-      path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'),
+      path.join(sandbox.srcDir, 'project.composition.ts'),
       'utf8',
     );
     expect(written).to.contain('oAuthApplication');
@@ -266,6 +260,20 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
     expect(skipLine).to.contain('application');
     expect(skipLine).to.contain('o-auth/application');
     expect(skipLine).to.contain('target module not generated yet');
+  });
+
+  it('skips a pair whose owner is package-owned, naming the package, and leaves the project file alone (D17)', async () => {
+    markModuleGenerated(sandbox, 'hub', 'app');
+    markModuleGenerated(sandbox, 'o-auth', 'application');
+    const writer = makeCodeWriter(sandbox, new Map([['hub', { name: 'hub' } as PackageManifest]]));
+
+    const summary = await writer.resolveAndUpsertCrossBcRelations([HUB_APP_TO_OAUTH_APPLICATION]);
+
+    expect(summary.written).to.equal(0);
+    expect(summary.skipped).to.have.lengthOf(1);
+    expect(fs.readFileSync(path.join(sandbox.srcDir, 'project.composition.ts'), 'utf8')).to.equal(PROJECT_SKELETON);
+    const skipLine = sandbox.logs.find((line) => line.includes('CROSS-BC RELATION'));
+    expect(skipLine).to.contain('package "hub"');
   });
 
   it('is a no-op when given no candidates', async () => {

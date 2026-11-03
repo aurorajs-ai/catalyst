@@ -1,9 +1,0 @@
-import { Module } from '@nestjs/common';
-import { IamModule } from '@api/iam/iam.module.js';
-
-@Module({
-  imports: [
-    IamModule
-  ],
-})
-export class AppModule {}

@@ -1,7 +1,8 @@
 /**
- * `catalyst add [PACKAGE]` — command parsing. The install itself is covered by
- * `test/generator/handlers/add-package.test.ts`; here only what the command decides:
- * when to prompt, what the prompt lists, and what an unknown package does.
+ * `catalyst add [PACKAGE]` — the command. The vendor-branch install itself is covered by
+ * `test/generator/handlers/install-package.test.ts`; here only what the command decides: when to
+ * prompt, what the prompt lists, what an unknown package or flag does, and what the real catalog
+ * lands in a project created from the CLI's own scaffold.
  */
 
 import { Config } from '@oclif/core';
@@ -11,124 +12,157 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { PackageDefinition } from '../../../src/generator/domain/config.js';
+import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
+import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
 
 import Add from '../../../src/commands/add/index.js';
-import { PACKAGES } from '../../../src/generator/domain/config.js';
+import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
+import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.js';
 import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
+import {
+  bootstrapScaffoldRepository,
+  renderScaffold,
+} from '../../../src/generator/handlers/monorepo.handler.js';
+import {
+  clearGitIdentityEnv,
+  git,
+  setGitIdentityEnv,
+} from '../../generator/handlers/scaffold-fixtures.js';
 
 /** Records every prompt the command opens, and answers with `tools`. */
 class SpyAdd extends Add {
-  public prompts: PackageDefinition[][] = [];
+  public prompts: PackageManifest[][] = [];
 
-  protected override async selectPackageDefinition(
-    packages: readonly PackageDefinition[],
-  ): Promise<PackageDefinition> {
-    this.prompts.push([...packages]);
-    return packages.find((p) => p.packageFolder === 'tools')!;
+  /** The real steps spawn pnpm install and the GraphQL codegen: not in a unit run. */
+  protected override postMergeSteps(): PostMergeSteps {
+    return {
+      installDependencies() {},
+      regenerateBusinessRulesIndex() {},
+      regenerateGraphqlTypes() {},
+    };
+  }
+
+  protected override async selectPackage(
+    catalog: readonly PackageManifest[],
+  ): Promise<string> {
+    this.prompts.push([...catalog]);
+    return 'tools';
   }
 }
 
 describe('add', () => {
-  let tempDir: string;
+  let project: string;
   let originalCwd: string;
+  let config: Config;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     originalCwd = process.cwd();
-    tempDir = fs.mkdtempSync(join(tmpdir(), 'catalyst-add-cmd-'));
-    fs.mkdirSync(join(tempDir, 'backend', 'src'), { recursive: true });
-    fs.mkdirSync(join(tempDir, 'frontend', 'src'), { recursive: true });
-    fs.writeFileSync(join(tempDir, 'frontend', 'tsconfig.json'), '{}', 'utf8');
-    // The install ends with `pnpm br:generate` at the monorepo root; a no-op stands in for it here.
-    fs.writeFileSync(
-      join(tempDir, 'package.json'),
-      JSON.stringify({
-        name: 'add-command-fixture',
-        scripts: {
-          'br:generate': 'node -e "require(\'node:fs\').writeFileSync(\'br-generate.marker\', \'ran\')"',
-        },
-      }),
-      'utf8',
-    );
-    process.chdir(tempDir);
+    config = await Config.load(process.env.OCLIF_TEST_ROOT ?? originalCwd);
+    project = fs.mkdtempSync(join(tmpdir(), 'catalyst-add-cmd-'));
+    setGitIdentityEnv();
+    renderScaffold(getBaseTemplatesDir(), project, config.version);
+    bootstrapScaffoldRepository(project);
+    process.chdir(project);
   });
 
   afterEach(() => {
     process.chdir(originalCwd);
-    fs.rmSync(tempDir, { force: true, recursive: true });
+    clearGitIdentityEnv();
+    fs.rmSync(project, { force: true, recursive: true });
   });
 
-  async function buildCommand(argv: string[]): Promise<SpyAdd> {
-    const config = await Config.load(process.env.OCLIF_TEST_ROOT ?? originalCwd);
-    return new SpyAdd(argv, config);
-  }
+  const buildCommand = (argv: string[]): SpyAdd => new SpyAdd(argv, config);
+  const exists = (...segments: string[]): boolean => fs.existsSync(join(project, ...segments));
 
-  it('takes a package positional and no scope argument', () => {
+  it('takes a package positional, no scope argument and no force flag', () => {
     expect(Add.args).to.have.property('package');
     expect(Add.args).to.not.have.property('scope');
     expect(Add.args.package.required).to.not.equal(true);
+    expect(Add.flags).to.not.have.property('force');
   });
 
-  it('installs a positional package without opening a prompt', async () => {
-    const command = await buildCommand(['tools']);
+  it('installs a positional package through the vendor branch without opening a prompt', async () => {
+    const command = buildCommand(['tools']);
 
     await command.run();
 
     expect(command.prompts, 'no prompt when the package is given').to.have.length(0);
-    expect(fs.existsSync(join(tempDir, 'backend', 'src', '@api', 'tools', 'tools.module.ts'))).to
-      .be.true;
-    expect(
-      fs.existsSync(
-        join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'apps', 'tools', 'tools.routes.ts'),
-      ),
-    ).to.be.true;
+    expect(exists('backend', 'src', '@api', 'tools', 'tools.module.ts')).to.be.true;
+    expect(exists('frontend', 'src', 'app', 'domains', 'admin', 'apps', 'tools', 'tools.routes.ts')).to.be.true;
+    expect(readProjectLockfile(project)?.packages).to.deep.equal(['tools']);
+    expect(git(project, 'rev-list', '--count', 'aurora/scaffold')).to.equal('2');
+    expect(git(project, 'status', '--porcelain')).to.equal('');
   });
 
-  it('installs the identity business rules and regenerates the index at the project root', async () => {
-    const command = await buildCommand(['identity']);
+  it('installs identity with iam, o-auth and the tools it requires, and their business rules', async () => {
+    await buildCommand(['identity']).run();
 
-    await command.run();
+    for (const tree of ['iam', 'o-auth', 'tools']) {
+      expect(exists('backend', 'src', '@app', tree), `backend ${tree}`).to.be.true;
+      expect(exists('frontend', 'src', 'app', 'domains', 'admin', 'apps', tree), `frontend ${tree}`).to.be.true;
+    }
+
+    expect(readProjectLockfile(project)?.packages).to.deep.equal(['identity', 'tools']);
 
     for (const bc of ['iam', 'o-auth', 'tools']) {
       const sidecar = join(getBaseTemplatesDir(), 'backend', 'business-rules', bc);
       const expected = fs.readdirSync(sidecar).sort();
 
       expect(expected.length, `the ${bc} sidecar must hold rule files`).to.be.greaterThan(0);
-      expect(fs.readdirSync(join(tempDir, 'cliter', bc, 'business-rules')).sort(), bc).to.deep.equal(
-        expected,
-      );
+      expect(fs.readdirSync(join(project, 'cliter', bc, 'business-rules')).sort(), bc).to.deep.equal(expected);
     }
-
-    expect(
-      fs.existsSync(join(tempDir, 'br-generate.marker')),
-      'br:generate must run with the project root as its working directory',
-    ).to.be.true;
   });
 
   it('prompts once, from the single catalog, when no package is given', async () => {
-    const command = await buildCommand([]);
+    const command = buildCommand([]);
 
     await command.run();
 
     expect(command.prompts).to.have.length(1);
-    expect(command.prompts[0].map((p) => p.packageFolder)).to.deep.equal(
-      PACKAGES.map((p) => p.packageFolder),
+    expect(command.prompts[0].map((p) => p.name)).to.deep.equal(
+      loadTemplatePackageManifests(getBaseTemplatesDir()).map((p) => p.name),
     );
-    expect(fs.existsSync(join(tempDir, 'backend', 'src', '@api', 'tools', 'tools.module.ts'))).to
-      .be.true;
+    expect(exists('backend', 'src', '@api', 'tools', 'tools.module.ts')).to.be.true;
   });
 
   for (const unknown of ['back', 'front', 'nope']) {
-    it(`fails "add ${unknown}" naming the valid packages, before copying anything`, async () => {
+    it(`fails "add ${unknown}" naming the valid packages, before any git write`, async () => {
+      const tip = git(project, 'rev-parse', 'aurora/scaffold');
+
       const { error } = await runCommand(['add', unknown]);
 
       expect(error, `"${unknown}" must be rejected`).to.exist;
-      for (const p of PACKAGES) {
-        expect(error!.message).to.include(p.packageFolder);
+      for (const manifest of loadTemplatePackageManifests(getBaseTemplatesDir())) {
+        expect(error!.message).to.include(manifest.name);
       }
 
-      expect(fs.readdirSync(join(tempDir, 'backend', 'src'))).to.deep.equal([]);
-      expect(fs.readdirSync(join(tempDir, 'frontend', 'src'))).to.deep.equal([]);
+      expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
+      expect(exists('backend', 'src', '@api', 'tools')).to.be.false;
     });
   }
+
+  it('rejects the removed --force flag and changes nothing', async () => {
+    const tip = git(project, 'rev-parse', 'aurora/scaffold');
+
+    const { error } = await runCommand(['add', 'tools', '--force']);
+
+    expect(error).to.exist;
+    expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
+    expect(exists('backend', 'src', '@api', 'tools')).to.be.false;
+  });
+
+  it('names how to restore a pristine file and how to undo an add in its help', () => {
+    expect(Add.description).to.contain('git checkout aurora/scaffold -- <path>');
+    expect(Add.description).to.contain('git merge --abort');
+    expect(Add.description).to.contain('git reset --hard ORIG_HEAD');
+  });
+
+  it('describes the lockfile refusals, the vendor branch and the post-merge steps in its help', () => {
+    expect(Add.description).to.contain('aurora.lock.yaml');
+    expect(Add.description).to.contain('refuses to run without it');
+    expect(Add.description).to.contain('differs from the one recorded in the lockfile');
+    expect(Add.description).to.contain('aurora/scaffold');
+    expect(Add.description).to.contain('installs the dependencies');
+    expect(Add.description).to.contain('names the post-merge steps without running them');
+  });
 });

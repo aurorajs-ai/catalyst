@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
-- Generado: `2026-10-27T23:19:24.138Z`
-- Reglas totales: **18**
+- Generado: `2026-11-02T23:47:26.415Z`
+- Reglas totales: **19**
   - Activas: 12
-  - Derogadas: 6
+  - Derogadas: 7
   - Propuestas: 0
 - Archivos: 12
 
@@ -20,14 +20,15 @@
 | `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-10-18 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BARRELS-004` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-10-18 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BARRELS-005` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-10-18 | [link](../../cliter/harness-rules/barrels.md) |
-| `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `derogated` | `blocking` | 2026-10-27 | [link](../../cliter/harness-rules/bridges.md) |
-| `HR-BRIDGES-002` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas |  |  | `derogated` | `blocking` | 2026-10-27 | [link](../../cliter/harness-rules/bridges.md) |
-| `HR-BRIDGES-003` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas y adaptador del lado del paquete opcional |  |  | `active` | `blocking` | 2026-10-27 | [link](../../cliter/harness-rules/bridges.md) |
+| `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `derogated` | `blocking` | 2026-11-03 | [link](../../cliter/harness-rules/bridges.md) |
+| `HR-BRIDGES-002` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas |  |  | `derogated` | `blocking` | 2026-11-03 | [link](../../cliter/harness-rules/bridges.md) |
+| `HR-BRIDGES-003` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas y adaptador del lado del paquete opcional |  |  | `derogated` | `blocking` | 2026-11-03 | [link](../../cliter/harness-rules/bridges.md) |
+| `HR-BRIDGES-004` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas en dos puntos de ensamblado y adaptador del lado del paquete opcional |  |  | `active` | `blocking` | 2026-11-03 | [link](../../cliter/harness-rules/bridges.md) |
 | `HR-CODEGEN-001` | Generated files son editables; .origin reconcilia |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/generated-code.md) |
 | `HR-DOCS-001` | Sin plantilla de regla en el README de orientación |  |  | `active` | `blocking` | 2026-09-10 | [link](../../cliter/harness-rules/docs-location.md) |
 | `HR-FLOWS-001` | Los flujos hand-written siguen barrel-and-spread + un único composite handler |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/protocol-flows.md) |
 | `HR-MODES-001` | Solution mode = YAGNI sobre el campo afectado |  |  | `derogated` | `informational` | 2026-05-28 | [link](../../cliter/harness-rules/dev-modes.md) |
-| `HR-MODGRAPH-001` | `AuthenticationModule` (y todo módulo en el barrel de `@aurora/decorators`) es HOJA |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/module-graph.md) |
+| `HR-MODGRAPH-001` | `AuthenticationModule` (y todo módulo en el barrel de `@aurora/decorators`) es HOJA |  |  | `active` | `blocking` | 2026-11-02 | [link](../../cliter/harness-rules/module-graph.md) |
 | `HR-MODULES-001` | Shadow Module Antipattern |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/modules.md) |
 | `HR-PERSISTENCE-001` | El delta de persistencia se computa con `Obj.diffAtomic`, nunca con `Obj.diff` |  |  | `active` | `blocking` | 2026-07-31 | [link](../../cliter/harness-rules/persistence-integrity.md) |
 | `HR-PORTS-001` | Default a ports/adapters para deps cross-layer @aurora ↔ app |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/ports-adapters.md) |

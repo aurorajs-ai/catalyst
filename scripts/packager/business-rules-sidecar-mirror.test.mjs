@@ -6,8 +6,7 @@
  * before `cli-template-drift-check.yml` says the same in CI.
  *
  * The expected folders are enumerated on purpose. They pin the CONTRACT (which bounded contexts ship),
- * while the comparison pins the COPY; `hub` and `lacrem` have rules but no package, so they must
- * stay out.
+ * while the comparison pins the COPY; `lacrem` has rules but no package, so it must stay out.
  *
  * Runner: `node --test scripts/packager/business-rules-sidecar-mirror.test.mjs` (or `pnpm test:packager`).
  */
@@ -24,6 +23,7 @@ const SHIPPED_BOUNDED_CONTEXTS = [
   'business-partner-portal',
   'common',
   'dashboard',
+  'hub',
   'iam',
   'o-auth',
   'production-planning',

@@ -17,12 +17,18 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fg from 'fast-glob';
+import { cleanSourceDirectory, publishPackage } from './lib/index.mjs';
 
 const PACKAGER_DIR = path.dirname(fileURLToPath(import.meta.url));
 // Children assume cwd = monorepo root (their paths are root-relative: `backend/…`,
 // `frontend/…`, `publish/`). Derive it from this file's location so `publish.mjs`
 // runs correctly regardless of where it is invoked from.
 const REPO_ROOT = path.resolve(PACKAGER_DIR, '..', '..');
+
+// Packages published from their manifest (`cliter/packages/<name>.yaml`) by the generic pipeline,
+// after the scripts above. They run in this process: the pipeline owns the shared `publish/`
+// scratch directory for the whole run, and awaiting each package keeps the sequence.
+const MANIFEST_PACKAGES = ['queue-manager', 'tools', 'automation', 'common', 'dashboard', 'fiscal', 'production-planning', 'reporting', 'sap-integration', 'business-partner-portal', 'storage-account', 'authorization-code', 'identity', 'hub'];
 
 const DRY_RUN = process.argv.slice(2).some((arg) => arg === '--dry-run' || arg === '-n');
 
@@ -84,6 +90,7 @@ if (DRY_RUN) {
   for (const { relativePath } of scripts) {
     console.log(`  • scripts/packager/${relativePath}`);
   }
+  for (const name of MANIFEST_PACKAGES) console.log(`  • cliter/packages/${name}.yaml`);
   process.exit(0);
 }
 
@@ -96,4 +103,21 @@ for (const script of scripts) {
   }
 }
 
-console.log(`\n🏁 All ${scripts.length} packager scripts published successfully`);
+if (MANIFEST_PACKAGES.length > 0) {
+  // `find .` runs against the cwd, which a package script gets from `runScript` above.
+  process.chdir(REPO_ROOT);
+  cleanSourceDirectory();
+  for (const name of MANIFEST_PACKAGES) {
+    try {
+      console.log(`\n▶ cliter/packages/${name}.yaml`);
+      await publishPackage({ name, root: REPO_ROOT });
+    } catch (error) {
+      console.error(`\n✗ Publish aborted: ${error.message}`);
+      process.exit(1);
+    }
+  }
+}
+
+console.log(
+  `\n🏁 All ${scripts.length} packager scripts and ${MANIFEST_PACKAGES.length} manifest packages published successfully`,
+);

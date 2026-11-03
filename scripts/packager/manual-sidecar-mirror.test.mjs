@@ -27,6 +27,7 @@ const PACKAGED_BOUNDED_CONTEXTS = [
   'common',
   'dashboard',
   'fiscal',
+  'hub',
   'iam',
   'o-auth',
   'production-planning',

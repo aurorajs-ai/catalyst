@@ -1,21 +1,7 @@
 /**
- * ObjectDriver.upsertSpread — reusable, position-aware spread-upsert AST
- * primitive (auto-register-bc-drizzle-schema, design.md D4).
- *
- * Extracted so spread insertion into an object literal is no longer inlined
- * ad hoc (the only prior precedent was inside
- * `CodeWriter.registerBcAggregatorInNavMain`). This primitive backs the new
- * `CodeWriter.registerBcInDrizzleAggregation` and is exercised directly here
- * against an in-memory `ts-morph` `Project`, mirroring
- * `test/generator/utils/relations-file.test.ts`'s pure AST-util style.
- *
- * design.md D3 (order gotcha): `position: 'spread-region'` MUST insert after
- * the last existing spread and BEFORE the first named property — never after
- * it — because a trailing spread would shadow hand-merged override bodies
- * (object spread is last-wins). The fixture below models exactly that shape:
- * leading spreads (`...iamRelations`, `...oAuthRelations`) followed by
- * hand-written override properties (`hubApp`, `iamAccount`) that reference a
- * `crossBcRelations` const — both of which must survive untouched.
+ * ObjectDriver.upsertSpread — idempotent spread-upsert AST primitive, exercised directly against an
+ * in-memory `ts-morph` `Project`, mirroring `test/generator/utils/relations-file.test.ts`'s pure
+ * AST-util style.
  */
 
 import { expect } from 'chai';
@@ -70,35 +56,18 @@ function getObjectLiteral(
 }
 
 describe('ObjectDriver.upsertSpread', () => {
-  it('inserts a new spread in the spread region — after the last spread, before the first named property', () => {
+  it('appends a new spread after the existing properties and leaves them untouched', () => {
     const sourceFile = makeSourceFile(AGGREGATION_FIXTURE);
     const relationsObj = getObjectLiteral(sourceFile, 'auroraDrizzleRelations');
 
-    const mutated = ObjectDriver.upsertSpread(relationsObj, 'commonRelations', {
-      position: 'spread-region',
-    });
+    const mutated = ObjectDriver.upsertSpread(relationsObj, 'commonRelations');
 
     expect(mutated).to.equal(true);
     const written = sourceFile.getFullText();
-    // `hubApp:` also appears earlier inside the `crossBcRelations` const, so
-    // scope the search to the `auroraDrizzleRelations` object literal itself.
     const relationsDeclPos = written.indexOf('export const auroraDrizzleRelations');
-    const oAuthPos = written.indexOf('...oAuthRelations', relationsDeclPos);
+    const iamAccountPos = written.indexOf('iamAccount:', relationsDeclPos);
     const commonPos = written.indexOf('...commonRelations', relationsDeclPos);
-    const hubAppPos = written.indexOf('hubApp:', relationsDeclPos);
-    expect(commonPos).to.be.greaterThan(oAuthPos);
-    expect(commonPos).to.be.lessThan(hubAppPos);
-  });
-
-  it('preserves the crossBcRelations const and override property bodies untouched', () => {
-    const sourceFile = makeSourceFile(AGGREGATION_FIXTURE);
-    const relationsObj = getObjectLiteral(sourceFile, 'auroraDrizzleRelations');
-
-    ObjectDriver.upsertSpread(relationsObj, 'commonRelations', {
-      position: 'spread-region',
-    });
-
-    const written = sourceFile.getFullText();
+    expect(commonPos).to.be.greaterThan(iamAccountPos);
     expect(written).to.contain('const crossBcRelations = {');
     expect(written).to.contain('accounts: r.many.iamAccount()');
     expect(written).to.contain('hubApp: crossBcRelations.hubApp');
@@ -109,9 +78,7 @@ describe('ObjectDriver.upsertSpread', () => {
     const sourceFile = makeSourceFile(AGGREGATION_FIXTURE);
     const relationsObj = getObjectLiteral(sourceFile, 'auroraDrizzleRelations');
 
-    const mutated = ObjectDriver.upsertSpread(relationsObj, 'oAuthRelations', {
-      position: 'spread-region',
-    });
+    const mutated = ObjectDriver.upsertSpread(relationsObj, 'oAuthRelations');
 
     expect(mutated).to.equal(false);
   });
@@ -120,14 +87,10 @@ describe('ObjectDriver.upsertSpread', () => {
     const sourceFile = makeSourceFile(AGGREGATION_FIXTURE);
     const relationsObj = getObjectLiteral(sourceFile, 'auroraDrizzleRelations');
 
-    ObjectDriver.upsertSpread(relationsObj, 'commonRelations', {
-      position: 'spread-region',
-    });
+    ObjectDriver.upsertSpread(relationsObj, 'commonRelations');
     const once = sourceFile.getFullText();
 
-    const secondMutated = ObjectDriver.upsertSpread(relationsObj, 'commonRelations', {
-      position: 'spread-region',
-    });
+    const secondMutated = ObjectDriver.upsertSpread(relationsObj, 'commonRelations');
     const twice = sourceFile.getFullText();
 
     expect(secondMutated).to.equal(false);
@@ -138,9 +101,7 @@ describe('ObjectDriver.upsertSpread', () => {
     const sourceFile = makeSourceFile(AGGREGATION_FIXTURE);
     const schemaObj = getObjectLiteral(sourceFile, 'auroraDrizzleSchema');
 
-    ObjectDriver.upsertSpread(schemaObj, 'commonSchema', {
-      position: 'spread-region',
-    });
+    ObjectDriver.upsertSpread(schemaObj, 'commonSchema');
 
     const written = sourceFile.getFullText();
     const iamPos = written.indexOf('...iamSchema');
@@ -150,15 +111,13 @@ describe('ObjectDriver.upsertSpread', () => {
     expect(oAuthPos).to.be.lessThan(commonPos);
   });
 
-  it('supports the empty-object base case — spread-region insertion into `{}`', () => {
+  it('supports the empty-object base case — insertion into `{}`', () => {
     const sourceFile = makeSourceFile(
       'export const auroraDrizzleSchema = {};\n',
     );
     const schemaObj = getObjectLiteral(sourceFile, 'auroraDrizzleSchema');
 
-    const mutated = ObjectDriver.upsertSpread(schemaObj, 'commonSchema', {
-      position: 'spread-region',
-    });
+    const mutated = ObjectDriver.upsertSpread(schemaObj, 'commonSchema');
 
     expect(mutated).to.equal(true);
     expect(schemaObj.getProperties()).to.have.lengthOf(1);

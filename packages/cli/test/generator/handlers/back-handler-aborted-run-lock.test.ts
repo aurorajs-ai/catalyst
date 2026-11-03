@@ -55,6 +55,7 @@ function makeCtx(): GenerationContext {
     flags: {},
     lockFiles: [],
     overwrittenFiles: [],
+    packageOwnedBoundedContexts: new Map(),
     schema: makeSchema(),
     scope: 'back',
   };

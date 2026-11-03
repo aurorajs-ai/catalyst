@@ -37,15 +37,14 @@ describe('copyDirRecursive — scaffold dotfiles', () => {
     expect(fs.existsSync(join(dest, 'npmrc'))).to.equal(false);
   });
 
-  it('keeps the skip-existing rule against the restored name', () => {
+  it('overwrites an existing file at the restored name', () => {
     const dest = join(tempDir, 'dest');
     fs.mkdirSync(dest);
     fs.writeFileSync(join(dest, '.gitignore'), 'mine\n');
 
-    const skipped = copyDirRecursive(join(tempDir, 'src'), dest);
+    copyDirRecursive(join(tempDir, 'src'), dest);
 
-    expect(fs.readFileSync(join(dest, '.gitignore'), 'utf8')).to.equal('mine\n');
-    expect(skipped).to.deep.equal([join(dest, '.gitignore')]);
+    expect(fs.readFileSync(join(dest, '.gitignore'), 'utf8')).to.equal('node_modules\n');
   });
 
   it('leaves other names untouched', () => {
