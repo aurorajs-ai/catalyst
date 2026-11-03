@@ -1,0 +1,136 @@
+---
+bounded_contexts:
+  - tools
+aggregates:
+  - tools/assistant-usage
+last_updated: 2026-11-03
+keywords:
+  - uso del asistente
+  - assistant usage
+  - registro de tokens
+  - token ledger
+  - cuota
+  - quota
+  - tope global
+  - global cap
+  - límite de la cuenta
+  - account limit
+  - acciones guiadas
+  - guided actions
+  - proveedor
+  - provider
+paths:
+  - cliter/tools/assistant-usage.aurora.yaml
+  - backend/src/@app/tools/assistant-usage/**
+  - backend/src/@api/tools/assistant-usage/**
+  - backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts
+  - frontend/src/app/domains/admin/apps/tools/assistant/**
+---
+
+# Reglas de Uso del asistente
+
+> **Glosario**:
+>
+> - **Libro de uso (`tools/assistant-usage`)**: una fila por `(accountId, period)` con los tokens de entrada y salida gastados en el mes (UTC, `YYYY-MM`). Nadie lo escribe por API: solo lo escribe la comprobación de cuota al registrar una llamada.
+> - **Llamada al proveedor**: una pregunta que llega al modelo del proveedor y gasta tokens, se responda o no.
+> - **Veredicto de cuota**: resultado de `check`, evaluado en este orden: `DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `ALLOWED`.
+> - **Acción guiada**: acción que una pantalla declara en `cliter/<bc>/manual/actions.yaml` (abrir la pantalla, abrir su formulario de alta, lanzar su recorrido).
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-001 — Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | openspec/changes/archive/2026-11-03-add-help-center-assistant/proposal.md                               |
+| Trigger en | tools/assistant-usage-policy (límite efectivo de la cuenta)                                             |
+
+### Enunciado
+
+Toda llamada al proveedor consume los tokens que reporta y los registra en el libro de uso de la cuenta del token, también cuando la respuesta rechaza la pregunta o la declara fuera de alcance. Si la cuenta ha alcanzado su límite mensual o se ha alcanzado el tope global, la pregunta se rechaza antes de llamar al proveedor y no se registra nada.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                      | Resultado                                                                                                                  |
+| -- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1  | El asistente está apagado (`tools.assistant.isEnabled` distinto de `true`)                     | `DISABLED`: se rechaza antes del proveedor; no se lee el manual, no se registra uso ni se guarda turno                     |
+| 2  | El total del mes (entrada + salida) de todas las cuentas alcanza el tope global                | `GLOBAL_CAP`: se rechaza antes del proveedor; el tope se evalúa antes que el límite de la cuenta                           |
+| 3  | El tope global es `null`                                                                       | Sin tope global: no se consulta el total del mes                                                                           |
+| 4  | El total del mes de la cuenta alcanza su límite efectivo                                       | `ACCOUNT_LIMIT`: se rechaza antes del proveedor                                                                            |
+| 5  | Tope o límite igual a 0                                                                        | Bloquea desde el primer token                                                                                              |
+| 6  | Por debajo del tope y del límite (o sin ellos)                                                 | `ALLOWED`: se llama al proveedor                                                                                           |
+| 7  | El proveedor responde con una respuesta normal                                                 | Se suman sus tokens de entrada y salida a la fila `(cuenta, mes)`                                                          |
+| 8  | El proveedor responde y la respuesta declina la pregunta o la da por no cubierta (`NOT_FOUND`) | Se registran sus tokens igual que en el caso 7                                                                             |
+| 9  | El proveedor falla con un error que informa de los tokens ya gastados                          | Se registran esos tokens, no se guarda turno y se devuelve error de proveedor                                              |
+| 10 | El proveedor falla sin informar de tokens                                                      | No se registra nada (no se puede saber qué se gastó), no se guarda turno y se devuelve error de proveedor                  |
+| 11 | La llamada al proveedor funcionó pero el turno no se pudo guardar                              | Los tokens ya están registrados (el registro precede al guardado) y se devuelve error de turno no guardado                 |
+| 12 | Primera llamada de la cuenta en un mes nuevo                                                   | Se crea la fila del mes; nada se reinicia                                                                                  |
+| 13 | Dos llamadas concurrentes de la misma cuenta                                                   | Ambas se cuentan (incremento atómico); la comprobación no reserva, así que el exceso máximo es una llamada por petición concurrente |
+| 14 | La cuenta que se registra                                                                      | Siempre la del token; ningún dato del cliente la nombra                                                                    |
+
+### Tests
+
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is DISABLED when the switch is %s, without reading consumption'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is GLOBAL_CAP when input plus output of the month reaches the cap'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'does not check the global total when the cap is null'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'a cap of 0 blocks from the first token'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'wins over the account limit when both are reached'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'sums the current UTC month only'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is ACCOUNT_LIMIT when the account reaches the effective limit'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'adds the tokens to the account and the current UTC month'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'refuses %s with its translated message and never reaches the model'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens of the call for the account'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens also when the answer declines the question'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records nothing and stores nothing on a provider error without usage'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens of a provider error that carries usage, and stores no turn'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-POLICY-001** — define el límite efectivo de la cuenta que esta regla aplica.
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-002 — El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir, y nunca envía ni guarda un formulario
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | openspec/changes/archive/2026-11-03-add-help-center-assistant/proposal.md                               |
+
+### Enunciado
+
+El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actions.yaml`, y solo las de pantallas que la cuenta tiene permiso de abrir; una elección del modelo fuera de ese conjunto se descarta y la respuesta se devuelve igualmente. Ejecutar una acción como máximo navega, abre el formulario de alta y lanza el recorrido: nunca envía ni guarda un formulario.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                     | Resultado                                                                                                                  |
+| -- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1  | La pantalla no declara acciones                                                               | La sección no aporta ninguna acción; el framework no las infiere de rutas, formularios ni recorridos                       |
+| 2  | La acción declarada es de una pantalla cuyo permiso la cuenta no tiene                        | No se envía al modelo y no se ofrece                                                                                       |
+| 3  | La acción declarada es de un capítulo general (sin permiso) o de una pantalla con permiso concedido | Se envía al modelo y puede ofrecerse                                                                                  |
+| 4  | El modelo elige un identificador de acción que no se le envió                                 | Se descarta; la respuesta se devuelve con el resto                                                                         |
+| 5  | El modelo elige la misma acción varias veces                                                  | Se ofrece una sola vez                                                                                                     |
+| 6  | El modelo nombra un recorrido distinto del que declara la acción                              | Se ignora lo que dice el modelo: rige el recorrido declarado, o ninguno si no declara                                      |
+| 7  | La cuenta ejecuta una acción de tipo `open`                                                   | Navega a la ruta declarada                                                                                                 |
+| 8  | La cuenta ejecuta una acción de tipo `create`                                                 | Navega y pulsa el control de alta de la lista para abrir el formulario vacío; no se guarda nada hasta que el usuario lo hace |
+| 9  | La cuenta elige la guía de una acción con recorrido declarado                                 | Además de navegar, arranca el recorrido declarado                                                                          |
+| 10 | La cuenta ejecuta una acción sin elegir la guía                                               | Navega (y abre el formulario si es `create`) sin arrancar ningún recorrido                                                 |
+| 11 | Cualquier ejecución                                                                           | La única mutación que se envía es el informe del turno (telemetría); ninguna escritura de negocio                          |
+
+### Tests
+
+- `backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.spec.ts:'returns with each section the actions of its chapter whose permission the principal holds'`
+- `backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.spec.ts:'returns the actions of every permission the principal holds, in declaration order'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'sends the sections and the allowed actions the reader returned, once each'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops chosen actions that were never offered, and repeated ones'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'never offers an action the reader filtered out for the principal'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'gives a null tour to an action that declares none'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-guided-action-runner.service.spec.ts:'without the guide opens the screen and reports it, but starts no declared tour'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-guided-action-runner.service.spec.ts:'never calls a mutation other than the turn report'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-001** — comparte el handler de la pregunta; esta regla acota lo que se ofrece, aquella lo que se gasta.

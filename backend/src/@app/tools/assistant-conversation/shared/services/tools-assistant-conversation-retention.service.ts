@@ -42,8 +42,8 @@ export class ToolsAssistantConversationRetentionService {
    * With several instances, `pg_try_advisory_xact_lock` lets one purge per run; the lock is released
    * on commit or rollback.
    *
-   * @rule BR-TOOLS-ASSISTANT-CONVERSATION — a stored turn is deleted once it is older than the
-   * retention period configured in key-value.
+   * @rule BR-TOOLS-ASSISTANT-CONVERSATION-001 — a stored turn is deleted once it is older than the
+   * retention period configured in key-value; with no valid value nothing is deleted.
    */
   @Cron('0 4 * * *', { name: 'tools-assistant-conversation-retention', timeZone: 'UTC' })
   async purge(): Promise<number | null> {

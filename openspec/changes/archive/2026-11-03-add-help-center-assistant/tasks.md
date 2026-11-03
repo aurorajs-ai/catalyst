@@ -154,5 +154,5 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 
 ## 4. Business rules
 
-- [ ] 4.1 After `/opsx:archive`, run `/business-rules:promote` for the four new rules in
+- [x] 4.1 After `/opsx:archive`, run `/business-rules:promote` for the four new rules in
       `cliter/tools/business-rules/`, then `pnpm br:generate && pnpm br:validate`.

@@ -26,6 +26,9 @@ const CREATE_CONTROL_TIMEOUT_MS = 5000;
  * form for `create`, and starts the tour the declaration names when the user chose the guide. It
  * never saves anything: the only
  * mutation it sends is the turn's report (D14), which is the reporting channel, not a business write.
+ *
+ * @rule BR-TOOLS-ASSISTANT-USAGE-002 — it only navigates, opens the creation form and starts the
+ *   tour; it never submits or saves a form.
  */
 @Service()
 export class ToolsGuidedActionRunner {
