@@ -348,13 +348,25 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
       expect(provisioner.setActive).not.toHaveBeenCalled();
     });
 
-    it('rolls back: a setActive failure propagates out of the transaction callback', async () => {
+    it('both writes run inside the transaction callback, and a setActive failure rejects that callback', async () => {
       findByIdService.main.mockResolvedValue(persistedApp(true));
       provisioner.setActive.mockRejectedValueOnce(new Error('o-auth write failed'));
+
+      // Capture the callback's own promise: the rollback is driven by it rejecting.
+      let callbackOutcome: Promise<unknown> | undefined;
+      db.transaction.mockImplementationOnce(async (callback: (tx: unknown) => Promise<unknown>) => {
+        callbackOutcome = callback(TX);
+        return callbackOutcome;
+      });
 
       await expect(
         handler.main({ id: APP_ID, isActive: false }, undefined, { timezone: 'UTC' }),
       ).rejects.toThrow('o-auth write failed');
+
+      await expect(callbackOutcome).rejects.toThrow('o-auth write failed');
+      // the HubApp write and the client flip share the very same tx handle
+      expect(updateByIdService.main.mock.calls[0][2].repositoryOptions.transaction).toBe(TX);
+      expect(provisioner.setActive.mock.calls[0][2].transaction).toBe(TX);
     });
   });
 });

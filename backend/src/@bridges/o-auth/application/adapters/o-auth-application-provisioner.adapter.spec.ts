@@ -844,6 +844,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
 
       await setActiveAdapter.setActive(APPLICATION_ID, false, { transaction: TX });
 
+      expect(pivotRepo.get).toHaveBeenCalledTimes(2);
       for (const [arg] of pivotRepo.get.mock.calls) {
         expect(arg.handlerMeta.repositoryOptions.transaction).toBe(TX);
       }
