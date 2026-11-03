@@ -5152,7 +5152,6 @@ export type Mutation = {
    */
   manualReportSearchNoClick: Scalars['Boolean']['output'];
   oAuthCreateApplication?: Maybe<OAuthApplication>;
-  oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
   /**
    * Issues a short-lived, non-renewable access token that acts as the target account, on behalf of
@@ -5170,7 +5169,6 @@ export type Mutation = {
   oAuthDeleteRefreshTokenById?: Maybe<OAuthRefreshToken>;
   oAuthDeleteScopeById?: Maybe<OAuthScope>;
   oAuthUpdateApplicationById?: Maybe<OAuthApplication>;
-  oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
   productionPlanningCloseProductionOrderPosition: Scalars['Boolean']['output'];
@@ -6220,10 +6218,6 @@ export type MutationOAuthCreateApplicationArgs = {
   payload: OAuthCreateApplicationInput;
 };
 
-export type MutationOAuthCreateAuthorizationCodeArgs = {
-  payload: OAuthCreateAuthorizationCodeInput;
-};
-
 export type MutationOAuthCreateClientArgs = {
   payload: OAuthCreateClientInput;
 };
@@ -6269,11 +6263,6 @@ export type MutationOAuthDeleteScopeByIdArgs = {
 export type MutationOAuthUpdateApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateApplicationByIdInput;
-};
-
-export type MutationOAuthUpdateAuthorizationCodeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: OAuthUpdateAuthorizationCodeByIdInput;
 };
 
 export type MutationOAuthUpdateClientByIdArgs = {
@@ -31473,81 +31462,6 @@ export type OAuthFindAuthorizationCodeByIdQuery = {
   object?: {
     __typename?: 'OAuthAuthorizationCode';
     id: string;
-    rowId: number;
-    code: string;
-    clientId: string;
-    accountId: string;
-    redirectUri: string;
-    scopes?: any | null;
-    codeChallenge?: string | null;
-    codeChallengeMethod?: string | null;
-    expiresAt: string;
-    isUsed: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-  } | null;
-};
-
-export type OAuthCreateAuthorizationCodeMutationVariables = Exact<{
-  payload: OAuthCreateAuthorizationCodeInput;
-}>;
-
-export type OAuthCreateAuthorizationCodeMutation = {
-  __typename?: 'Mutation';
-  oAuthCreateAuthorizationCode?: {
-    __typename?: 'OAuthAuthorizationCode';
-    rowId: number;
-    code: string;
-    clientId: string;
-    accountId: string;
-    redirectUri: string;
-    scopes?: any | null;
-    codeChallenge?: string | null;
-    codeChallengeMethod?: string | null;
-    expiresAt: string;
-    isUsed: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-  } | null;
-};
-
-export type OAuthUpdateAuthorizationCodeByIdMutationVariables = Exact<{
-  payload: OAuthUpdateAuthorizationCodeByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthUpdateAuthorizationCodeByIdMutation = {
-  __typename?: 'Mutation';
-  oAuthUpdateAuthorizationCodeById?: {
-    __typename?: 'OAuthAuthorizationCode';
     rowId: number;
     code: string;
     clientId: string;
