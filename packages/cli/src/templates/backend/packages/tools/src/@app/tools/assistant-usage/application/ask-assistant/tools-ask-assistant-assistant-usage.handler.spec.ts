@@ -49,6 +49,9 @@ const sections = [
     chapterId: 'chap-1',
     title: 'Invoices',
     text: 'Press New.',
+    screen: 'Invoice list',
+    route: '/billing/invoice',
+    linkedFrom: null,
     actions: [action('act-1', { kind: 'create', tourId: 'tour-1' })],
   },
   {
@@ -56,6 +59,9 @@ const sections = [
     chapterId: 'chap-1',
     title: 'Invoice states',
     text: 'States.',
+    screen: null,
+    route: null,
+    linkedFrom: 'sec-1',
     actions: [action('act-1', { kind: 'create', tourId: 'tour-1' }), action('act-2')],
   },
 ];
@@ -264,8 +270,22 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         question: QUESTION,
         lang: 'en',
         sections: [
-          { id: 'sec-1', title: 'Invoices', text: 'Press New.' },
-          { id: 'sec-2', title: 'Invoice states', text: 'States.' },
+          {
+            id: 'sec-1',
+            title: 'Invoices',
+            text: 'Press New.',
+            screen: 'Invoice list',
+            route: '/billing/invoice',
+            linkedFrom: null,
+          },
+          {
+            id: 'sec-2',
+            title: 'Invoice states',
+            text: 'States.',
+            screen: null,
+            route: null,
+            linkedFrom: 'sec-1',
+          },
         ],
         actions: [
           { id: 'act-1', label: 'Label act-1', kind: 'create' },

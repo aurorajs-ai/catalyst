@@ -204,6 +204,93 @@ describe('compileManual', () => {
     assert.equal(enIndex[0].id, 'alpha.widget');
   });
 
+  describe('links', () => {
+    const linked = (): void => {
+      write('docs/manual/es/02-forms.md', chapter(null, '# Forms\n\n## Create\n\nx\n\n## Delete\n\ny\n'));
+      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nx\n'));
+    };
+
+    it('resolves an anchored link to a section id', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# Widgets\n\n## Make\n\nSee [create](/manual/general.02-forms#general.02-forms.create).\n'),
+      );
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.widget.make')?.links, [
+        { sectionId: 'general.02-forms.create' },
+      ]);
+    });
+
+    it('resolves a link without anchor to a chapter id', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# Widgets\n\n## Make\n\nSee [forms](/manual/general.02-forms).\n'),
+      );
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.widget.make')?.links, [
+        { chapterId: 'general.02-forms' },
+      ]);
+    });
+
+    it('keeps document order, drops repeats and ignores non-manual links', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter(
+          '/alpha/widget',
+          '# Widgets\n\n## Make\n\n[g](/manual/alpha.gadget) [e](https://example.com) [f](/manual/general.02-forms) [g2](/manual/alpha.gadget) [a](/alpha/gadget)\n',
+        ),
+      );
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.widget.make')?.links, [
+        { chapterId: 'alpha.gadget' },
+        { chapterId: 'general.02-forms' },
+      ]);
+    });
+
+    it('gives a section with no links an empty list', async () => {
+      linked();
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.gadget.use')?.links, []);
+    });
+
+    it('resolves links against the chapters of the same language', async () => {
+      write('docs/manual/es/02-forms.md', chapter(null, '# Forms\n\n## A\n\nx\n'));
+      write('docs/manual/en/02-forms.md', chapter(null, '# Forms\n\n## A\n\nx\n'));
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[f](/manual/general.02-forms)\n'));
+      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[g](/manual/alpha.gadget)\n'));
+
+      await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/alpha\.gadget/);
+    });
+
+    it('fails naming file and link when the chapter does not exist', async () => {
+      linked();
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/general.09-nope)\n'));
+
+      await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/general\.09-nope/);
+    });
+
+    it('fails naming file and link when the anchored section does not exist', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/general.02-forms#general.02-forms.nope)\n'),
+      );
+
+      await assert.rejects(compileManual(roots), /widget\.md.*general\.02-forms#general\.02-forms\.nope/);
+    });
+  });
+
   describe('video markers', () => {
     const chapterWithMarker = (slug: string): string =>
       chapter('/alpha/widget', `# Widgets\n\n## Create\n\nText\n\n<!-- video: ${slug} -->\n`);

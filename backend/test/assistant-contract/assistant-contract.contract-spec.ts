@@ -74,7 +74,7 @@ describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
       model: MODEL,
       lang: LANG,
       search,
-      sections: language.sections,
+      language,
       questions,
     };
   });

@@ -14,6 +14,12 @@ export interface ManualActionRecord {
   permission: string | null;
 }
 
+/**
+ * Target of a `/manual/...` link, resolved by the compiler within the section's language:
+ * `sectionId` for an anchored link, `chapterId` for a link without anchor.
+ */
+export type ManualLink = { sectionId: string } | { chapterId: string };
+
 export interface ManualSectionRecord {
   id: string;
   chapterId: string;
@@ -22,6 +28,8 @@ export interface ManualSectionRecord {
   permission: string | null;
   /** Guided actions of the chapter's route (`actions.yaml`); empty when it declares none. */
   actions: ManualActionRecord[];
+  /** Manual links of the section in document order, without repeats. */
+  links: ManualLink[];
   title: string;
   html: string;
   text: string;

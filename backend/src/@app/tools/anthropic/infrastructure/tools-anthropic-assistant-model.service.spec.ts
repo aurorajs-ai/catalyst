@@ -32,7 +32,16 @@ const message = (overrides: Record<string, unknown> = {}): Record<string, unknow
 const input = {
   question: 'How do I create an invoice?',
   lang: 'en',
-  sections: [{ id: 'sec-1', title: 'Invoices', text: 'Press New.' }],
+  sections: [
+    {
+      id: 'sec-1',
+      title: 'Invoices',
+      text: 'Press New.',
+      screen: 'Invoice list',
+      route: '/billing/invoice',
+      linkedFrom: null,
+    },
+  ],
   actions: [{ id: 'act-1', label: 'Create invoice', kind: 'create' as const }],
 };
 
