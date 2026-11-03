@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/assistant-usage.aurora.yaml
  */
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -14,8 +14,6 @@ import {
   getToggleableColumns,
   HeadSelection,
   listContainerClass,
-  ManualHelpService,
-  ManualService,
   RowSelection,
   TableExport,
   TableFilters,
@@ -29,9 +27,8 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideActivity, lucideCircleHelp } from '@ng-icons/lucide';
+import { lucideActivity } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type ToolsAssistantUsage } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { getAssistantUsageStandaloneColumns } from '../assistant-usage.columns';
@@ -49,9 +46,8 @@ import { AssistantUsageListActionsCell } from './assistant-usage-list-actions-ce
     TablePagination,
     TableSearch,
     HlmButtonImports,
-    HlmTooltipImports,
   ],
-  providers: [provideIcons({ lucideActivity, lucideCircleHelp }), provideTranslocoScope('tools')],
+  providers: [provideIcons({ lucideActivity }), provideTranslocoScope('tools')],
   host: { class: 'block' },
   template: `
     <div
@@ -66,22 +62,6 @@ import { AssistantUsageListActionsCell } from './assistant-usage-list-actions-ce
           />
           {{ t('tools.assistant-usage.Title') }}
         </h1>
-        <div class="flex shrink-0 items-center gap-2">
-          @if (helpChapterId(); as helpId) {
-            <button
-              type="button"
-              [attr.aria-label]="t('Help')"
-              [hlmTooltip]="t('Help')"
-              hlmBtn
-              variant="ghost"
-              size="icon-sm"
-              position="bottom"
-              (click)="manualHelp.openHelp(helpId)"
-            >
-              <ng-icon name="lucideCircleHelp" />
-            </button>
-          }
-        </div>
       </div>
 
       <!-- Toolbar -->
@@ -124,11 +104,6 @@ export default class AssistantUsageListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
-  private readonly manual = inject(ManualService);
-  protected readonly manualHelp = inject(ManualHelpService);
-  protected readonly helpChapterId = computed(() =>
-    this.manual.chapterForRoute('/tools/assistant-usage'),
-  );
 
   // widgets
 

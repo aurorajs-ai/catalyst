@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -14,8 +14,6 @@ import {
   getToggleableColumns,
   HeadSelection,
   listContainerClass,
-  ManualHelpService,
-  ManualService,
   RowSelection,
   TableExport,
   TableFilters,
@@ -29,11 +27,10 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBraces, lucideCircleHelp, lucidePlus } from '@ng-icons/lucide';
+import { lucideBraces, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type ToolsKeyValue } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -54,12 +51,8 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmTooltipImports,
   ],
-  providers: [
-    provideIcons({ lucidePlus, lucideBraces, lucideCircleHelp }),
-    provideTranslocoScope('tools'),
-  ],
+  providers: [provideIcons({ lucidePlus, lucideBraces }), provideTranslocoScope('tools')],
   host: { class: 'block' },
   template: `
     <div
@@ -77,23 +70,6 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
           />
           {{ t('tools.key-value.Title') }}
         </h1>
-        <div class="flex shrink-0 items-center gap-2">
-          @if (helpChapterId(); as helpId) {
-            <button
-              type="button"
-              [attr.aria-label]="t('Help')"
-              [hlmTooltip]="t('Help')"
-              hlmBtn
-              data-tour="tools.key-value.help"
-              variant="ghost"
-              size="icon-sm"
-              position="bottom"
-              (click)="manualHelp.openHelp(helpId)"
-            >
-              <ng-icon name="lucideCircleHelp" />
-            </button>
-          }
-        </div>
       </div>
 
       <!-- Toolbar -->
@@ -179,11 +155,6 @@ export default class KeyValueListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
-  private readonly manual = inject(ManualService);
-  protected readonly manualHelp = inject(ManualHelpService);
-  protected readonly helpChapterId = computed(() =>
-    this.manual.chapterForRoute('/tools/key-value'),
-  );
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);

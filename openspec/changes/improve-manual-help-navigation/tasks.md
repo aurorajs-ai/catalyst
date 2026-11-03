@@ -28,12 +28,12 @@
 
 ## 5. One contextual help action (D1, D7)
 
-- [ ] 5.1 Write a failing test in `site-header.spec.ts`: the help action opens the chapter resolved from the current URL, opens the search when no chapter matches, and carries `data-tour="layout.help"`; verify it fails
-- [ ] 5.2 Implement it in `site-header.ts` and verify the test of 5.1 passes
-- [ ] 5.3 Pass the section of an assistant citation to `openHelp` in `tools-assistant.service.ts` and verify its spec covers the section
-- [ ] 5.4 Remove the page-header help action and its members from the 9 screens under `apps/iam/account/` and `apps/tools/` (generated files, edited directly per HR-CODEGEN-001) and verify `grep -rn "manualHelp.openHelp" frontend/src/app` returns only the assistant
-- [ ] 5.5 Write failing template tests in `packages/cli` asserting that a generated list and a generated detail contain no page-header help action; verify they fail
-- [ ] 5.6 Remove `help-action.eta`, `help-action-members.eta`, their includes in `view-frame.eta`, `view-frame-tabbed.eta` and the detail template, and the inline block of the list template (`packages/cli/src/templates/codegen/`, source templates); verify `pnpm cli:test` passes
+- [x] 5.1 Write a failing test in `site-header.spec.ts`: the help action opens the chapter resolved from the current URL, opens the search when no chapter matches, and carries `data-tour="layout.help"`; verify it fails
+- [x] 5.2 Implement it in `site-header.ts` and verify the test of 5.1 passes
+- [x] 5.3 Pass the section of an assistant citation to `openHelp` in `tools-assistant.service.ts` and verify its spec covers the section
+- [x] 5.4 Remove the page-header help action and its members from the 9 screens under `apps/iam/account/` and `apps/tools/` (generated files, edited directly per HR-CODEGEN-001) and verify `grep -rn "manualHelp.openHelp" frontend/src/app` returns only the assistant
+- [x] 5.5 Write failing template tests in `packages/cli` asserting that a generated list and a generated detail contain no page-header help action; verify they fail
+- [x] 5.6 Remove `help-action.eta`, `help-action-members.eta`, their includes in `view-frame.eta`, `view-frame-tabbed.eta` and the detail template, and the inline block of the list template (`packages/cli/src/templates/codegen/`, source templates); verify `pnpm cli:test` passes
 - [ ] 5.7 Regenerate the scaffold mirror with `node scripts/packager/publish.mjs` (never hand-edit `packages/cli/src/templates/{backend,frontend,monorepo}/`) and verify `git status --porcelain packages/cli/src/templates/{backend,frontend,monorepo}` shows only the expected mirror updates and a second run leaves it unchanged
 
 ## 6. `/manual` page (spec: search and independent scrolling)

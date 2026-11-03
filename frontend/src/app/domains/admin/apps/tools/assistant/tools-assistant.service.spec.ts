@@ -463,12 +463,12 @@ describe('ToolsAssistantService', () => {
       expect(service.steps().map((step) => step.key)).toEqual(['PreparingAction']);
     });
 
-    it('opens the help sheet on the chapter of a citation', () => {
+    it('opens the help sheet on the chapter and the section of a citation', () => {
       const { service, openHelp } = setup();
 
       service.openCitation(ANSWER.citations[0]);
 
-      expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account');
+      expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account', 'iam.account.intro');
     });
   });
 });
