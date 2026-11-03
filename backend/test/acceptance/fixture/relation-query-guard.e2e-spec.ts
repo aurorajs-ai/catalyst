@@ -9,8 +9,9 @@
  * `valueEncrypted` ciphertext comes back unmasked.
  *
  * Proven against a REAL, fully-booted `AppModule` and the real REST route
- * `POST /fixture/custom-field-parents/paginate`. This step asserts only that no ciphertext
- * appears in the response; the later task that adds the guard decides the rejection shape.
+ * `POST /fixture/custom-field-parents/paginate`. The repository now rejects any relation the
+ * FieldSchema does not declare with a 400 `Errors.RelationNotQueryable`; the declared relations
+ * (`customFieldValues`, the server-added i18n companion) must keep working.
  *
  * Seeding goes through the REAL write path (the tools GraphQL mutations and the parent create
  * mutation), as `custom-field-capability.e2e-spec.ts` does: the parent needs its i18n companion
@@ -123,9 +124,13 @@ describe('fixture — undeclared relation cannot bypass the valueEncrypted maski
     token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
 
     const group = await graphql(
-      `mutation ($payload: ToolsCreateCustomFieldGroupInput!) {
-        toolsCreateCustomFieldGroup(payload: $payload) { id }
-      }`,
+      `
+        mutation ($payload: ToolsCreateCustomFieldGroupInput!) {
+          toolsCreateCustomFieldGroup(payload: $payload) {
+            id
+          }
+        }
+      `,
       {
         payload: {
           id: GROUP_ID,
@@ -139,9 +144,13 @@ describe('fixture — undeclared relation cannot bypass the valueEncrypted maski
     expect(group.body.errors).toBeUndefined();
 
     const definition = await graphql(
-      `mutation ($payload: ToolsCreateCustomFieldDefinitionInput!) {
-        toolsCreateCustomFieldDefinition(payload: $payload) { id }
-      }`,
+      `
+        mutation ($payload: ToolsCreateCustomFieldDefinitionInput!) {
+          toolsCreateCustomFieldDefinition(payload: $payload) {
+            id
+          }
+        }
+      `,
       {
         payload: {
           id: ENC_DEF_ID,
@@ -158,9 +167,13 @@ describe('fixture — undeclared relation cannot bypass the valueEncrypted maski
     expect(definition.body.errors).toBeUndefined();
 
     const parent = await graphql(
-      `mutation ($payload: FixtureCreateCustomFieldParentInput!) {
-        fixtureCreateCustomFieldParent(payload: $payload) { id }
-      }`,
+      `
+        mutation ($payload: FixtureCreateCustomFieldParentInput!) {
+          fixtureCreateCustomFieldParent(payload: $payload) {
+            id
+          }
+        }
+      `,
       {
         payload: {
           id: PARENT_ID,
@@ -217,27 +230,105 @@ describe('fixture — undeclared relation cannot bypass the valueEncrypted maski
     }
   }, 30_000);
 
-  it('REST paginate: a customFieldValues -> customFieldParent -> customFieldValues walk returns no valueEncrypted anywhere', async () => {
-    const res = await request(app.getHttpServer())
+  const paginate = (body: Record<string, unknown>) =>
+    request(app.getHttpServer())
       .post('/fixture/custom-field-parents/paginate')
       .set('Authorization', `Bearer ${token}`)
       .set('Content-Type', 'application/json')
       .set('Content-Language', 'en')
-      .send({
+      .send(body);
+
+  /**
+   * Status AND translation key: a 400 from validation, tenancy or anything else must not pass.
+   * `params.relation` names the first undeclared hop as the client sent it, and the body never
+   * carries the stored ciphertext.
+   */
+  function expectRelationRejected(res: request.Response, relation: string): void {
+    expect(res.status).toBe(400);
+    expect(res.body.translation).toBe('Errors.RelationNotQueryable');
+    expect(res.body.params).toEqual({ relation, aggregate: expect.any(String) });
+    expect(collectEncryptedValues(res.body)).toEqual([]);
+    expect(JSON.stringify(res.body)).not.toContain(persistedCiphertext);
+  }
+
+  // `customFieldValues` is declared; the value's back-relation to its parent is not.
+  const UNDECLARED_BACK_RELATION = 'customFieldValues.customFieldParent';
+  const BACK_RELATION_WALK = {
+    customFieldValues: {
+      relations: { customFieldParent: { relations: { customFieldValues: true } } },
+    },
+  };
+
+  describe('an undeclared relation is rejected with 400 Errors.RelationNotQueryable', () => {
+    it('relations walk customFieldValues -> customFieldParent -> customFieldValues', async () => {
+      const res = await paginate({
+        query: { where: { id: { eq: PARENT_ID } }, relations: BACK_RELATION_WALK },
+      });
+
+      expectRelationRejected(res, UNDECLARED_BACK_RELATION);
+    });
+
+    it('the same relations walk sent only in the constraint', async () => {
+      const res = await paginate({
+        constraint: { where: { id: { eq: PARENT_ID } }, relations: BACK_RELATION_WALK },
+      });
+
+      expectRelationRejected(res, UNDECLARED_BACK_RELATION);
+    });
+
+    it('a where filter through the back-relation (valueEncrypted oracle shape)', async () => {
+      const res = await paginate({
         query: {
-          where: { id: { eq: PARENT_ID } },
-          relations: {
+          where: {
             customFieldValues: {
-              relations: { customFieldParent: { relations: { customFieldValues: true } } },
+              customFieldParent: { customFieldValues: { valueEncrypted: { isNull: false } } },
             },
           },
         },
       });
 
-    // Not a setup or authorization failure: the leak is what must fail this test today.
-    expect(res.status).toBe(200);
+      expectRelationRejected(res, UNDECLARED_BACK_RELATION);
+    });
 
-    expect(collectEncryptedValues(res.body)).toEqual([]);
-    expect(JSON.stringify(res.body)).not.toContain(persistedCiphertext);
+    it('an order dot-path through the back-relation', async () => {
+      const res = await paginate({
+        query: {
+          where: { id: { eq: PARENT_ID } },
+          order: [{ field: 'customFieldValues.customFieldParent.code', dir: 'asc' }],
+        },
+      });
+
+      expectRelationRejected(res, UNDECLARED_BACK_RELATION);
+    });
+  });
+
+  describe('declared relations keep working', () => {
+    it('relations: { customFieldValues: true } returns the value row with valueEncrypted masked', async () => {
+      const res = await paginate({
+        query: { where: { id: { eq: PARENT_ID } }, relations: { customFieldValues: true } },
+      });
+
+      expect(res.status).toBe(200);
+      const values = (res.body.rows?.[0]?.customFieldValues ?? []) as {
+        definitionId: string;
+        valueEncrypted?: string | null;
+      }[];
+      const encryptedRow = values.find((value) => value.definitionId === ENC_DEF_ID);
+      expect(encryptedRow).toBeDefined();
+      // The `encrypted` type handler formats to undefined (BR-TOOLS-CUSTOM-FIELD-007): the key is
+      // absent or null, never the ciphertext.
+      expect(encryptedRow!.valueEncrypted ?? null).toBeNull();
+      expect(collectEncryptedValues(res.body)).toEqual([]);
+    });
+
+    it('a paginate with Content-Language still adds the server-side i18n companion and returns the parent', async () => {
+      // The read handler adds `customFieldParentI18n` to the constraint itself; it must be a
+      // declared relation or this read would be rejected like the client-sent ones above.
+      const res = await paginate({ query: { where: { id: { eq: PARENT_ID } } } });
+
+      expect(res.status).toBe(200);
+      expect(res.body.rows).toHaveLength(1);
+      expect(res.body.rows[0].id).toBe(PARENT_ID);
+    });
   });
 });
