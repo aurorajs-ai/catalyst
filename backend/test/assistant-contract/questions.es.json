@@ -94,7 +94,7 @@
   {
     "id": "create-key-limit",
     "question": "¿Cuántos caracteres puede tener una clave?",
-    "route": "/tools/key-value",
+    "route": "/tools/key-value/new",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.crear-una-clave-valor"],
     "expectedActionIds": [],
@@ -160,7 +160,7 @@
   {
     "id": "type-boolean",
     "question": "¿Cómo se escribe un valor booleano?",
-    "route": "/tools/key-value",
+    "route": "/tools/key-value/new",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.elegir-el-tipo-y-escribir-el-valor"],
     "expectedActionIds": [],
@@ -178,7 +178,7 @@
   {
     "id": "secret-show",
     "question": "¿Puedo ver lo que he escrito en un valor secreto?",
-    "route": "/tools/key-value",
+    "route": "/tools/key-value/new",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.guardar-un-valor-secreto"],
     "expectedActionIds": [],
@@ -196,7 +196,7 @@
   {
     "id": "edit-cache-apply",
     "question": "Si cambio un valor con caché, ¿cuándo se aplica el cambio?",
-    "route": "/tools/key-value",
+    "route": "/tools/key-value/edit/1",
     "expectedCoverage": "ANSWERED",
     "expectedSectionIds": ["tools.key-value.editar-una-clave-valor"],
     "expectedActionIds": [],

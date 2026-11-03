@@ -200,8 +200,30 @@ describe('ManualSearchHandler', () => {
         expect(result.map(({ id }) => id)).toEqual(engineOrder.map(({ id }) => id));
       });
 
-      it('does not treat a section with no route as the open screen', async () => {
-        const result = await handler.main({ lang: 'es', query: 'x', permissions, route: '' });
+      it('treats a form of the screen (a deeper path) as that screen', async () => {
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/account/edit/1',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual([
+          'accounts-a',
+          'accounts-b',
+          'welcome',
+          'roles-a',
+          'roles-b',
+        ]);
+      });
+
+      it('matches a screen only on whole path segments', async () => {
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/accounts',
+        });
 
         expect(result.map(({ id }) => id)).toEqual(engineOrder.map(({ id }) => id));
       });

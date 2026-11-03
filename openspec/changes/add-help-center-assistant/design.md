@@ -522,7 +522,8 @@ infers nothing.
   bring the steps of the other screens. `processes.yaml` is not read.
 - **The open screen ranks first.** The chat sends the route of the screen on display to
   `manualSearch` (optional `route`); the search keeps every hit and moves the hits whose section
-  route equals it to the front, in their own order. It is an ordering, never a filter: a question
+  route equals it, or is a whole-segment prefix of it (a form of the screen such as
+  `/tools/key-value/new`), to the front, in their own order. It is an ordering, never a filter: a question
   about another screen still finds it, and the reader's permission filter is unchanged. An unknown
   route moves nothing. The help sheet search does not send it. Measured on the compiled `main`
   manual (11 questions as a user writes them, 5 candidates, one-hop expansion): 2 of 11 reach their
