@@ -1,0 +1,82 @@
+# tools-assistant-guided-actions Specification
+
+## Purpose
+
+Lets the manual assistant take the user to the screen that solves their question — open it, open
+its creation form and start its tour — using only the actions each screen declares, and never saving
+anything on the user's behalf.
+
+## Requirements
+
+### Requirement: Each screen declares its guided actions
+
+A screen SHALL offer guided actions only through an explicit declaration. Each declared action SHALL
+carry a stable id, the route of its screen, a kind (open the screen, open its creation form), an
+optional tour id and a translated label. A screen that declares no action SHALL offer none; the
+framework SHALL NOT infer actions from routes, forms or tours.
+
+#### Scenario: A screen without declaration offers nothing
+
+- **WHEN** the assistant cites a section of a screen that declares no guided action
+- **THEN** the answer carries no action for that screen
+
+#### Scenario: An invalid declaration fails the build
+
+- **WHEN** a declared action names a route outside the navigation tree
+- **THEN** the manual compile fails naming the action and the route
+
+### Requirement: The model chooses only among declared actions the user may open
+
+The backend SHALL send the provider only the actions declared for the sections it sends, and only
+those whose screen permission the account holds. The model's choice SHALL be validated against the
+declarations sent: an unknown action id or an action of a screen the account may not open SHALL be
+dropped from the response, and the answer SHALL still be returned.
+
+#### Scenario: An undeclared action is dropped
+
+- **WHEN** the provider returns an action id that no screen declares
+- **THEN** the response carries the answer without that action
+
+#### Scenario: An action of a forbidden screen is dropped
+
+- **WHEN** the provider returns a declared action whose screen permission the account does not hold
+- **THEN** the response carries the answer without that action
+
+### Requirement: The assistant never submits or saves a form
+
+No guided action SHALL submit, save or delete anything. Executing an action SHALL at most navigate,
+open a creation form and start a tour. Every write SHALL need the user's own confirmation on the
+screen.
+
+#### Scenario: An opened form waits for the user
+
+- **WHEN** the user runs an action that opens a creation form
+- **THEN** the form is shown empty and nothing is saved until the user presses save
+
+### Requirement: Navigate, open the form and start the tour
+
+The chat SHALL show each validated action under its declared label, with a control that goes to the
+screen and, only when the action declares a tour, a second control that goes to the screen with the
+guide. Either control SHALL navigate to the declared route and open the creation form when the kind
+says so, without reloading the application. Only the guide control SHALL start the declared tour.
+
+#### Scenario: The user runs an action with the guide
+
+- **WHEN** the user chooses the guide of an action that opens the account creation form and declares
+  its tour
+- **THEN** the application shows the account creation form and the tour of that screen starts
+
+#### Scenario: The user runs an action without the guide
+
+- **WHEN** the user chooses to go to the screen of an action that declares a tour
+- **THEN** the application shows the screen, and the declared tour does not start
+
+#### Scenario: An action without a tour offers no guide
+
+- **WHEN** the chat shows an action that declares no tour
+- **THEN** the action offers only the control that goes to the screen
+
+#### Scenario: The model does not invent the tour
+
+- **WHEN** the provider names a tour that the chosen action does not declare
+- **THEN** the declared tour of the action runs, or none when it declares none
