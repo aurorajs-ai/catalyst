@@ -1,6 +1,6 @@
 ## 1. Reproduce the leak (TDD red, AC1)
 
-- [ ] 1.1 Add an e2e spec in `backend/test/acceptance/fixture/` (reuse the bootstrap, seeding and `ENCRYPTED` definition of `custom-field-capability.e2e-spec.ts`; real `AppModule`) that calls `POST /fixture/custom-field-parents/paginate` with `query.relations = { customFieldValues: { relations: { customFieldParent: { relations: { customFieldValues: true } } } } }` and asserts that no `valueEncrypted` value appears anywhere in the response. Verify it FAILS on the current code (the ciphertext is returned): `pnpm --filter aurora-back test:e2e <file>`; record the failing output.
+- [x] 1.1 Add an e2e spec in `backend/test/acceptance/fixture/` (reuse the bootstrap, seeding and `ENCRYPTED` definition of `custom-field-capability.e2e-spec.ts`; real `AppModule`) that calls `POST /fixture/custom-field-parents/paginate` with `query.relations = { customFieldValues: { relations: { customFieldParent: { relations: { customFieldValues: true } } } } }` and asserts that no `valueEncrypted` value appears anywhere in the response. Verify it FAILS on the current code (the ciphertext is returned): `pnpm --filter aurora-back test:e2e <file>`; record the failing output.
 
 ## 2. Core-back: the declared-relation check (TDD, `@rule BR-TOOLS-CUSTOM-FIELD-007`, `@rule BR-IAM-USER-016`)
 
