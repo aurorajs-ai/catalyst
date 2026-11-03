@@ -10,7 +10,7 @@ import { parse, stringify } from 'yaml';
 export const PROJECT_LOCKFILE_FILE = 'aurora.lock.yaml';
 
 /** Refusal of every command that needs the installed package set; adoption is a manual, documented step. */
-export const PROJECT_LOCKFILE_NOT_FOUND = `${PROJECT_LOCKFILE_FILE} not found at the project root: without it the installed packages are unknown, so nothing was changed.`;
+export const PROJECT_LOCKFILE_NOT_FOUND = `${PROJECT_LOCKFILE_FILE} not found at the project root: without it the installed packages are unknown, so nothing was changed. Adopt the project first: see "Adopt an installed project" in the catalyst-cli README.`;
 
 export interface ProjectLockfile {
   cliVersion: string;
