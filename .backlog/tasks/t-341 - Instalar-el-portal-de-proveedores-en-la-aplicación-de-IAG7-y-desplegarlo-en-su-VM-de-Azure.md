@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-29T23:57:00Z'
-updated_date: '2026-11-03T15:47:00Z'
+updated_date: '2026-11-03T16:38:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -36,12 +36,12 @@ Test command: pnpm back:test
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 catalyst add instala cada contexto de producto, backend y frontend, en iag7-business-partner-portal siguiendo solo los avisos de los instaladores
-- [ ] #2 El módulo @app/iag7 se copia a mano a la aplicación y la lista de pasos queda escrita en su CONTEXT.md
+- [x] #2 El módulo @app/iag7 se copia a mano a la aplicación y la lista de pasos queda escrita en su CONTEXT.md
 - [ ] #3 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado en la aplicación nueva
 - [ ] #4 Las consideraciones del ENS aplicadas al despliegue en la VM de Azure de IAG7 están escritas en un documento del proyecto de IAG7
 - [ ] #5 El portal corre en la VM de Azure de IAG7 desplegado con la pieza de T-160, sin pasos de despliegue propios del portal
-- [ ] #6 La lista de pasos de instalación de IAG7 incluye la configuración de los roles de back-office desde las pantallas, sin código: crear los roles en el panel de IAM con sus permisos y asignarlos en la tarjeta Roles de cada una de las siete transiciones manuales de la factura (sin roles, ninguna se puede ejecutar)
-- [ ] #7 La lista de pasos de instalación de IAG7 incluye, sin código y con los datos que entregue IAG7: ajustar desde las pantallas del BC fiscal el catálogo de países e impuestos acordado (PRD sección 8), y marcar en el perfil de extracción de cada proveedor obligado (detalle del proveedor, partner-extraction-field) la fila del código de agencia con isRequired true, sin regla del motor que repita esa comprobación
+- [x] #6 La lista de pasos de instalación de IAG7 incluye la configuración de los roles de back-office desde las pantallas, sin código: crear los roles en el panel de IAM con sus permisos y asignarlos en la tarjeta Roles de cada una de las siete transiciones manuales de la factura (sin roles, ninguna se puede ejecutar)
+- [x] #7 La lista de pasos de instalación de IAG7 incluye, sin código y con los datos que entregue IAG7: ajustar desde las pantallas del BC fiscal el catálogo de países e impuestos acordado (PRD sección 8), y marcar en el perfil de extracción de cada proveedor obligado (detalle del proveedor, partner-extraction-field) la fila del código de agencia con isRequired true, sin regla del motor que repita esa comprobación
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,4 +56,6 @@ Test command: pnpm back:test
 
 <!-- SECTION:NOTES:BEGIN -->
 AC #1 (2026-11-03): catalyst new + catalyst add business-partner-portal instalan los nueve paquetes (aurora.lock.yaml) en iag7-business-partner-portal; nest build 0 errores, backend arranca en :8080, frontend compila en :4200 y el admin inicia sesión. Única desviación: core-back ^4.5.0 -> ^6.0.0 a mano, porque la plantilla con ^6.0.0 está en la rama chore/release-core-back-6-cli-3 sin fusionar. Commit 26e7912 del proyecto.
+
+AC #2, #6, #7 (2026-11-03): @app/iag7 y @bridges/iag7 copiados y sus tres bindings conectados en @config/business-partner-portal/business-partner-portal.providers.ts; pasos de instalación en cliter/iag7/CONTEXT.md del proyecto (pasos 7, 8 y 9 cubren #6 y #7). El código tiene CINCO transiciones manuales, no siete (business-partner-portal-purchase-invoice-header-state-machine.registration.ts:167-175); el documento sigue al código. HR-BARRELS-002-B rechazaba el import que pide el comentario del producto: corregido en PR #638 y aplicado al proyecto. Commit ce068bb del proyecto.
 <!-- SECTION:NOTES:END -->
