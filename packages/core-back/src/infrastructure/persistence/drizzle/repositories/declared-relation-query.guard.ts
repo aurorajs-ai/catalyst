@@ -73,8 +73,10 @@ export function assertRelationsDeclaredInFieldSchema(
   walkRelations(queryStatement.relations, root, tablesRelations, 0);
 }
 
+// An array is not a DSL block: walking it would read the indexes as relation names and answer
+// with this check's error before the validator's own path-annotated one.
 function isWalkableObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function readStringProperty(value: unknown, key: string): string | undefined {

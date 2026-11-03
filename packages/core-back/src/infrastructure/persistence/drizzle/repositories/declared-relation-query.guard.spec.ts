@@ -244,6 +244,16 @@ describe('assertRelationsDeclaredInFieldSchema', () => {
       ['a string relations block', { relations: 'children' }],
       ['a null relations block', { relations: null }],
       ['a null node on a declared relation', { relations: { children: null } }],
+      ['an array relations block', { relations: ['children'] }],
+      [
+        'an array relations block inside a relation node',
+        { relations: { children: { relations: ['owner'] } } },
+      ],
+      ['an array where block', { where: [{ ghost: { id: { isNull: false } } }] }],
+      [
+        'an array where inside a relation node',
+        { relations: { children: { where: ['backParent'] } } },
+      ],
       ['a string where', { where: 'x' }],
       ['a non-array and', { where: { and: 'x' } }],
       ['a non-array order', { order: 123 }],
