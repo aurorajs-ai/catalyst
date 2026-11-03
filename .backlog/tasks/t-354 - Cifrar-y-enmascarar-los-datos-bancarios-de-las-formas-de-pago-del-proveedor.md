@@ -4,7 +4,7 @@ title: Cifrar y enmascarar los datos bancarios de las formas de pago del proveed
 status: In Progress
 assignee: []
 created_date: '2026-11-02T23:49:00Z'
-updated_date: '2026-11-03T09:19:00Z'
+updated_date: '2026-11-03T09:34:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -90,4 +90,6 @@ Experimento T-351 (doc-14): vía directa con plan, sin SDD.
 
 <!-- SECTION:NOTES:BEGIN -->
 Experimento T-351: sigue doc-14. Experimento: vía directa con plan — no usar SDD (orden explícita del owner, 2026-11-03).
+
+Security review (2026-11-03): 0 hallazgos confirmados. 1 PLAUSIBLE bajo, previo al cambio y fuera de alcance por decisión del owner: los field schemas de customFieldValues no declaran la back-relation al padre, así que REST puede traversar customFieldValues → <padre> → … → partnerPaymentMethods sin @Format y devolver el texto CIFRADO (nunca el plano). Nace en la plantilla del generador (packages/cli) y afecta a todo tipo enmascarado.
 <!-- SECTION:NOTES:END -->
