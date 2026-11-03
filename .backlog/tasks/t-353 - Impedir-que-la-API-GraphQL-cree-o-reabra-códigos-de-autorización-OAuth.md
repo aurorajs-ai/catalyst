@@ -4,7 +4,7 @@ title: Impedir que la API GraphQL cree o reabra códigos de autorización OAuth
 status: In Progress
 assignee: []
 created_date: '2026-11-02T23:48:00Z'
-updated_date: '2026-11-03T09:45:00Z'
+updated_date: '2026-11-03T10:22:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -102,4 +102,15 @@ Experimento T-351: sigue doc-14 (vía directa con plan).
 - Ronda 1 (dos jueces, frontera de autorización): 2 hallazgos graves verificados por el orquestador (CRITICAL: espejo del CLI sin regenerar, seguía distribuyendo las mutaciones; WARNING real: `CONTEXT.md:53` falso). 1 SUGGESTION verificada (cita del front en el caso 5). 2 refutados (locks, por medición; resolvers del front, salida del generador).
 - Ronda 2 (dos jueces sobre el delta del arreglo): 0 hallazgos graves; 1 SUGGESTION aplicada («only writer» → «only issuer»).
 - `/code-review medium`: 2 arreglos aplicados (clave i18n huérfana; aserción del mensaje en el e2e); el resto refutado o descartado por YAGNI (handlers `@app` de update sin uso, permisos sembrados, tipos input del SDL).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised del triaje (frontera de autorización en o-auth)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: corrección de triaje (vía doc-14), otra (aviso de conflictos en el PR)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #632
 <!-- SECTION:NOTES:END -->
