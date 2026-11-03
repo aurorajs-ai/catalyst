@@ -23,6 +23,10 @@ import {
 } from '../../generator/handlers/scaffold-fixtures.js';
 
 const CONFLICTED_FILE = 'package.json';
+// `upgrade` compares against the running CLI version, so an up-to-date project must be rendered with it
+const CLI_VERSION: string = JSON.parse(
+  fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'),
+).version;
 
 describe('upgrade', () => {
   let originalCwd: string;
@@ -30,7 +34,7 @@ describe('upgrade', () => {
 
   /** Renders the real scaffold; `scaffoldTail` is appended to the file `CONFLICTED_FILE` first. */
   function createProject(scaffoldTail = ''): void {
-    renderScaffold(getBaseTemplatesDir(), project, '2.1.0');
+    renderScaffold(getBaseTemplatesDir(), project, CLI_VERSION);
     fs.appendFileSync(join(project, CONFLICTED_FILE), scaffoldTail);
     bootstrapScaffoldRepository(project);
   }
