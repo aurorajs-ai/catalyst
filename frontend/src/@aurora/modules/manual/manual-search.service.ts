@@ -1,7 +1,7 @@
-import { inject, Service, signal, type Signal } from '@angular/core';
+import { inject, Injectable, signal, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
-import { ManualHelpService } from './manual-help.service';
+import type { ManualLocation } from './manual-help.service';
 import {
   manualReportSearchNoClickMutation,
   manualSearchQuery,
@@ -14,16 +14,16 @@ interface SearchedQuery {
 }
 
 /**
- * Search state of the help panel and the "no click" signal. A search that returned results stays
+ * Search state of one host (the help panel or the `/manual` page, each provides its own instance
+ * so a search typed in one never shows in the other) and the "no click" signal. A search that returned results stays
  * `pending` until the user clicks a result; if the next search or the panel closing comes first,
  * the backend is told so it can log the failed search. Searches with no results are logged by the
  * backend itself and never reported from here.
  */
-@Service()
+@Injectable()
 export class ManualSearchService {
   private readonly apollo = inject(Apollo);
   private readonly transloco = inject(TranslocoService);
-  private readonly help = inject(ManualHelpService);
   private readonly _results = signal<ManualSearchResult[] | null>(null);
   private readonly _searching = signal(false);
   private pending: SearchedQuery | null = null;
@@ -63,11 +63,14 @@ export class ManualSearchService {
       });
   }
 
-  /** Opens the chapter of a result; a click is what makes the search count as answered. */
-  open(result: ManualSearchResult): void {
+  /**
+   * A click on a result: it makes the search count as answered, hides the results and returns the
+   * location of the result (its chapter and section id). The host decides what opening means.
+   */
+  open(result: ManualSearchResult): ManualLocation {
     this.pending = null;
     this._results.set(null);
-    this.help.openHelp(result.chapterId);
+    return { chapterId: result.chapterId, sectionId: result.id };
   }
 
   /** The panel closed: report a search left without click and forget the search. */
