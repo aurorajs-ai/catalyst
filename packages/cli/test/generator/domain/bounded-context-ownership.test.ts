@@ -10,11 +10,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
+
 import {
   loadPackageOwnedBoundedContexts,
   resolvePackageOwnedBoundedContexts,
 } from '../../../src/generator/domain/bounded-context-ownership.js';
-import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
 import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
 import { writeProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.js';
 import { PROJECT_LOCKFILE_NOT_FOUND } from '../../../src/generator/domain/project-lockfile.js';
