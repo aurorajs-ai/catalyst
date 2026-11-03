@@ -38,7 +38,7 @@ export class BusinessPartnerPortalUpdatePartnerPaymentMethodByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMethod.isAccountNumberRequired is true. Should be masked or partially hidden in UI for security (e.g., show only last 4 digits). NULL indicates not applicable for this payment method. Used in payment processing. Format varies by payment method and country.',
+      'Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMethod.isAccountNumberRequired is true. NULL indicates not applicable for this payment method. Used in payment processing. Format varies by payment method and country. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation.',
   })
   accountNumber?: string;
 
@@ -59,21 +59,21 @@ export class BusinessPartnerPortalUpdatePartnerPaymentMethodByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMethod.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments.',
+      'Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMethod.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation.',
   })
   routingNumber?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'International Bank Account Number (IBAN). ISO 13616 standard format, up to 34 alphanumeric characters. Used for SEPA and international transfers within Europe and supported countries. NULL indicates not applicable or not required. Example: DE89370400440532013000. Validated against checksum algorithm. Required for European bank transfers and recommended for international payments.',
+      'International Bank Account Number (IBAN). ISO 13616 standard format, up to 34 alphanumeric characters. Used for SEPA and international transfers within Europe and supported countries. NULL indicates not applicable or not required. Example: DE89370400440532013000. Validated against checksum algorithm. Required for European bank transfers and recommended for international payments. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation.',
   })
   iban?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'SWIFT/BIC code for international wire transfers. 8 or 11 characters identifying the bank (ISO 9362 standard). Required for cross-border payments outside SEPA zone. NULL indicates not applicable or domestic-only account. Example: COBADEFFXXX. Used together with IBAN for international transfers or with accountNumber for non-IBAN countries.',
+      'SWIFT/BIC code for international wire transfers. 8 or 11 characters identifying the bank (ISO 9362 standard). Required for cross-border payments outside SEPA zone. NULL indicates not applicable or domestic-only account. Example: COBADEFFXXX. Used together with IBAN for international transfers or with accountNumber for non-IBAN countries. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation.',
   })
   swiftCode?: string;
 
