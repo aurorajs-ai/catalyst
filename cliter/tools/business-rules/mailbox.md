@@ -4,7 +4,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - tools/mailbox
-last_updated: 2026-10-28
+last_updated: 2026-11-01
 keywords:
   - buzón
   - mailbox
@@ -349,3 +349,54 @@ Todo envío a través de un buzón del catálogo sale con la `address` del buzó
 - **BR-TOOLS-MAILBOX-003** (derogada por esta regla).
 - **BR-TOOLS-MAILBOX-002** — estado de salida que escribe la prueba (caso 10 no lo cambia con el mailer apagado).
 - **BR-TOOLS-MAILBOX-001** — el secreto de salida se descifra solo dentro de `tools`.
+
+---
+
+## BR-TOOLS-MAILBOX-005 — Un buzón que otro contexto referencia no se puede borrar, y el error no dice quién lo usa
+
+| Campo      | Valor                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                    |
+| Severidad  | `blocking`                                                                                  |
+| Origen     | `openspec/changes/archive/2026-11-01-add-bc-process-catalog/proposal.md`                    |
+| Trigger en | tools/mailbox — `toolsDeleteMailboxById`, `toolsDeleteMailboxes`                            |
+
+Severidad `blocking`: borrar un buzón referenciado dejaría al consumidor apuntando a un buzón inexistente, sin forma de leer ni enviar.
+
+### Enunciado
+
+Un consumidor referencia un buzón con una clave foránea real a `tools_mailbox` (`onDelete: restrict` en su YAML); al borrar un buzón referenciado, Postgres rechaza el borrado y el handler traduce el error a 409 `tools.error.mailboxInUse` con un mensaje fijo que no nombra al consumidor, porque `tools` no conoce a sus consumidores. Cualquier otro error del borrado se devuelve sin cambios.
+
+### Casos exhaustivos
+
+| # | Situación                                                                          | Resultado                                                                                      |
+| - | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1 | borrado por id de un buzón sin referencias                                         | Se borra y se devuelve el buzón                                                                |
+| 2 | borrado por id de un buzón referenciado por una FK (`23503` foreign_key_violation)  | 409 `tools.error.mailboxInUse`, «The mailbox is in use and cannot be deleted»; el buzón y el consumidor no cambian |
+| 3 | la FK del consumidor es `RESTRICT` y Postgres responde `23001` restrict_violation  | Igual que el caso 2                                                                            |
+| 4 | borrado masivo que incluye algún buzón referenciado                                | 409 `tools.error.mailboxInUse`; no se borra ninguno                                            |
+| 5 | el borrado falla por otra causa (otro SQLSTATE o un error sin `cause`)             | El error original se propaga sin traducir                                                      |
+| 6 | el buzón no existe (borrado por id)                                                | 404, antes de intentar el borrado                                                              |
+| 7 | un consumidor guarda `mailboxId` sin declarar la FK                                | Nada impide el borrado: la protección la declara el YAML del consumidor, no la infiere `tools` |
+
+### Implementa
+
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-errors.function.ts:36-57` — `toolsMailboxTranslateDeleteError`: `23503` y `23001` del `cause` de Drizzle a 409 sin nombrar al consumidor; el resto, sin cambios (casos 2, 3, 5).
+- `backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox-by-id.handler.ts:29-41` — 404 si no existe y traducción del error del borrado (casos 1, 2, 6).
+- `backend/src/@app/tools/mailbox/application/delete/tools-delete-mailboxes.handler.ts:29-37` — misma traducción en el borrado masivo (caso 4).
+- `backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.schema.ts:38` — consumidor de referencia: `mailbox_id` con `onDelete: 'restrict'` (casos 2, 7).
+
+### Tests
+
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-errors.function.spec.ts:'toolsMailboxTranslateDeleteError > translates SQLSTATE %s (%s) into the 409 mailboxInUse'`
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-errors.function.spec.ts:'toolsMailboxTranslateDeleteError > returns any other error unchanged'`
+- `backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox.handlers.spec.ts:'tools/mailbox delete handlers > delete by id > deletes an unreferenced mailbox and returns it'`
+- `backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox.handlers.spec.ts:'tools/mailbox delete handlers > delete by id > still reports an unknown mailbox as not found'`
+- `backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox.handlers.spec.ts:'tools/mailbox delete handlers > delete by id > turns a 23503 foreign-key violation into the translated in-use conflict without naming the consumer'`
+- `backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox.handlers.spec.ts:'tools/mailbox delete handlers > delete by id > does not mistake another SQLSTATE for an in-use mailbox'`
+- `backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox.handlers.spec.ts:'tools/mailbox delete handlers > bulk delete > turns a 23503 foreign-key violation into the translated in-use conflict'`
+- `backend/test/acceptance/tools/mailbox-catalog.e2e-spec.ts:'tools/mailbox catalog (e2e) > A linked mailbox cannot be deleted: 409 tools.error.mailboxInUse, mailbox and legal entity unchanged'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-MAILBOX-001** — el catálogo que referencian los consumidores por `mailboxId`.

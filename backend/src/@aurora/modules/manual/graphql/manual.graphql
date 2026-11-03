@@ -4,7 +4,7 @@
 
 type ManualTourStep {
   """
-  Full value of a `data-tour` attribute on the screen.
+  Full value of a `data-tour` attribute (bounded-context tour) or a bare role (general tour).
   """
   target: String!
   title: String!
@@ -13,9 +13,17 @@ type ManualTourStep {
 
 type ManualTour {
   """
-  Id of the chapter that documents the screen.
+  Id of the chapter that documents the screen; `general.<screen>` for a general tour.
   """
   id: String!
+  """
+  Title of the chapter that holds the tour.
+  """
+  title: String!
+  """
+  Screen kind of a general tour (`list` or `form`); null for a bounded-context tour.
+  """
+  screen: String
   steps: [ManualTourStep!]!
 }
 
@@ -80,12 +88,15 @@ type Query {
   Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
   the sections whose screen permission the caller does not hold. A search with no result is
   logged without the caller's identity, unless `isFailureLogged` is false (the assistant chat sends
-  a private question and passes false, so its text never reaches a log).
+  a private question and passes false, so its text never reaches a log). With `route`, the sections
+  of that screen come first, each group in relevance order; every other match follows and none is
+  dropped (the assistant chat sends the screen on display).
   """
   manualSearch(
     lang: String!
     query: String!
     isFailureLogged: Boolean = true
+    route: String
   ): [ManualSearchResult!]!
 
   """

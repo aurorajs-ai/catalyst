@@ -130,3 +130,62 @@ The assistant operation SHALL refuse, without calling the provider, a principal 
 - **THEN** it is refused with a translated message, before the quota is checked and without calling
   the provider, so no usage is recorded and no turn is stored
 - **AND** a `null` maximum means no limit
+
+### Requirement: The assistant follows the links of the sections it reads, one hop
+
+The manual compiler SHALL resolve each `/manual/...` link of a section to a section id (anchored
+link) or a chapter id (no anchor), and SHALL fail on a link whose target does not exist in a
+bounded context that has chapters in that language; a link to a bounded context with no chapter in
+that language (an optional package the project did not install) SHALL be left out of the links. The
+assistant SHALL add, for each section it reads, the targets of its links: the linked section for an
+anchored link, every section of a `general.*` chapter, and only the introduction section of another
+screen's chapter. Added sections SHALL pass the same permission filter, SHALL appear once, and SHALL
+not be expanded again. Each section sent to the model SHALL carry its screen title, its route and
+the id of the section whose link added it.
+
+#### Scenario: A common action of a concrete screen
+
+- **WHEN** the user asks «¿Cómo doy de alta una clave-valor?» and the search finds the key-value
+  section that links to the common forms chapter
+- **THEN** the model receives the key-value section and every section of the common forms chapter
+- **AND** each common section carries the id of the key-value section as the section that linked it,
+  and the key-value section carries its screen title and route
+
+#### Scenario: A field or action of one screen
+
+- **WHEN** the question is about a field or an action that only one screen chapter explains
+- **THEN** the model receives that screen's section with its screen title and route
+
+#### Scenario: A process across screens
+
+- **WHEN** the search finds the section that explains a process and links with anchors to sections
+  of other screens
+- **THEN** the model receives the process section and each linked section
+
+#### Scenario: A link to a screen the user may not open
+
+- **WHEN** a read section links to a chapter whose screen needs a permission the principal lacks
+- **THEN** the linked sections are not sent and not cited
+
+#### Scenario: A link without anchor to another screen
+
+- **WHEN** a read section links to another screen's chapter without an anchor
+- **THEN** only the introduction section of that chapter is added
+
+#### Scenario: The open screen ranks first
+
+- **WHEN** the chat asks from `/tools/key-value` «¿Cuántos caracteres puede tener una clave?»
+- **THEN** the search returns the key-value sections that match before the matching sections of
+  other screens, and keeps those other sections after them
+- **AND** a search without a route, or with a route no section has, keeps the order of relevance
+
+#### Scenario: A broken link
+
+- **WHEN** a chapter links to a section or a chapter that does not exist, in a bounded context that
+  has chapters in that language
+- **THEN** the manual compile fails and names the file and the link
+
+#### Scenario: A link to a package not installed
+
+- **WHEN** a chapter links to a bounded context that has no chapter in that language
+- **THEN** the manual compiles, and the link is not followed

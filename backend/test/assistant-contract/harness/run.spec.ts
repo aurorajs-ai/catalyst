@@ -1,12 +1,23 @@
 import type Anthropic from '@anthropic-ai/sdk';
-import type {
-  ManualSearchEngine,
-  ManualSectionRecord,
-} from '@aurora/modules/manual/domain/index.js';
+import type { ManualLanguage, ManualSearchEngine } from '@aurora/modules/manual/domain/index.js';
 import { runQuestions } from './run.js';
 import type { ContractQuestion } from './scoring.js';
 
-const section = { id: 's1', title: 'Keys', text: 'Press New.', actions: [] };
+const language = {
+  index: [],
+  sections: [
+    {
+      id: 's1',
+      chapterId: 'c1',
+      route: null,
+      permission: null,
+      title: 'Keys',
+      text: 'Press New.',
+      actions: [],
+      links: [],
+    },
+  ],
+} as unknown as ManualLanguage;
 const question = (id: string): ContractQuestion => ({
   id,
   question: `question-${id}`,
@@ -43,7 +54,7 @@ describe('runQuestions', () => {
       model: 'test-model',
       lang: 'es',
       search: { search: async () => [{ id: 's1' }] } as unknown as ManualSearchEngine,
-      sections: [section] as unknown as ManualSectionRecord[],
+      language,
       questions: [question('api'), question('parse'), question('ok')],
       candidates: 5,
     });
@@ -54,5 +65,60 @@ describe('runQuestions', () => {
     ]);
     expect(run.scored[0]).toMatchObject({ layer: 'harness', isParseFailure: true });
     expect(run.errors).toEqual([{ id: 'api', errorName: 'RateLimitError' }]);
+  });
+
+  describe('route of the screen the user asks from', () => {
+    const screens = {
+      index: [],
+      sections: ['s1', 's2'].map((id) => ({
+        id,
+        chapterId: `c-${id}`,
+        route: id === 's2' ? '/open/screen' : null,
+        permission: null,
+        title: `Title-${id}`,
+        text: `Text-${id}`,
+        actions: [],
+        links: [],
+      })),
+    } as unknown as ManualLanguage;
+    const answer = textMessage(
+      JSON.stringify({
+        answer: 'x',
+        coverage: 'ANSWERED',
+        citedSectionIds: [],
+        chosenActionIds: [],
+      }),
+    );
+
+    // The only candidate sent is the first hit, so the prompt shows which section ranked first.
+    const sentPrompt = async (route?: string): Promise<string> => {
+      const create = vi.fn(async () => answer);
+      await runQuestions({
+        client: { messages: { create } } as unknown as Anthropic,
+        model: 'test-model',
+        lang: 'es',
+        search: {
+          search: async () => [{ id: 's1' }, { id: 's2' }],
+        } as unknown as ManualSearchEngine,
+        language: screens,
+        questions: [{ ...question('q'), ...(route ? { route } : {}) }],
+        candidates: 1,
+      });
+      return JSON.stringify(create.mock.calls[0]);
+    };
+
+    it('ranks the sections of that route first, as the chat does', async () => {
+      const prompt = await sentPrompt('/open/screen');
+
+      expect(prompt).toContain('Title-s2');
+      expect(prompt).not.toContain('Title-s1');
+    });
+
+    it('keeps the order of relevance for a question without a route', async () => {
+      const prompt = await sentPrompt();
+
+      expect(prompt).toContain('Title-s1');
+      expect(prompt).not.toContain('Title-s2');
+    });
   });
 });

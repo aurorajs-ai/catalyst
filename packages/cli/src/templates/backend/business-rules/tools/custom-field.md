@@ -5,7 +5,7 @@ aggregates:
   - tools/custom-field-definition
   - tools/custom-field-group
   - tools/custom-field-option
-last_updated: 2026-08-05
+last_updated: 2026-11-01
 keywords:
   - campos personalizados
   - custom fields
@@ -23,6 +23,7 @@ paths:
   - backend/src/@app/tools/custom-field-definition/**
   - backend/src/@app/tools/custom-field-group/**
   - backend/src/@app/tools/custom-field-option/**
+  - backend/src/@bridges/tools/custom-field/**
 ---
 
 # Reglas de Custom Field
@@ -336,3 +337,109 @@ como sección, `isTab` incluido.
 
 - **BR-TOOLS-CUSTOM-FIELD-009** — orden de los grupos y de las pestañas-grupo.
 - **BR-TOOLS-CUSTOM-FIELD-006** — un campo obligatorio de una pestaña-grupo bloquea el guardado.
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-011 — Cada valor de campo personalizado se valida contra su definición al guardarse: una definición desconocida o no asociada a la entidad se rechaza, el valor debe ser del tipo de la definición, un NUMBER se redondea a su `scale` y las opciones de SELECT y MULTISELECT deben estar entre las activas de la definición
+
+| Campo      | Valor                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                  |
+| Severidad  | `blocking`                                                                                |
+| Origen     | `openspec/changes/archive/2026-11-01-add-bc-process-catalog/proposal.md`                  |
+| Trigger en | entidad consumidora con `hasCustomFields` — create/update generados y `IToolsCustomFieldValueStore` |
+| Efecto en  | tabla `<entidad>_custom_field_value` de la entidad consumidora                            |
+
+Severidad `blocking`: un valor que no encaja con su definición se guardaría en una columna equivocada o apuntaría a una opción ajena, y las lecturas tipadas y los filtros devolverían datos incorrectos.
+
+### Enunciado
+
+Toda escritura de valores pasa por un único validador, `ToolsCustomFieldValueValidatorService.buildWritePlan`, que construye el plan de upserts y borrados o rechaza la petición entera. Cada definición se resuelve por id (formulario generado) o por `key` (escritores programáticos), y debe existir, no estar borrada y pertenecer a un grupo cuyo `entity_types` contenga la entidad; cada valor no vacío debe ser del tipo de su definición, un NUMBER se guarda redondeado con `toFixed(scale)` y las opciones de SELECT y MULTISELECT deben ser opciones no borradas de esa misma definición.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                 | Resultado                                                                                   |
+| -- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1  | el mismo identificador aparece dos veces en el envío                      | 400 `tools.error.customFieldValueDuplicateDefinition`, antes de resolver nada                |
+| 2  | definición inexistente o borrada (por id)                                 | 404 `tools.error.customFieldDefinitionNotFound`; nada escrito                                |
+| 3  | definición inexistente o borrada (por `key`)                              | 404 `tools.error.customFieldDefinitionKeyNotFound`; nada escrito                             |
+| 4  | definición cuyo grupo no lista la entidad en `entity_types`, o grupo borrado | 404 `tools.error.customFieldDefinitionNotAssociated`; nada escrito                        |
+| 5  | valor `null`, ausente o array vacío                                       | No se valida el tipo: se planifica el borrado de la fila (ver BR-TOOLS-CUSTOM-FIELD-006)     |
+| 6  | TEXT con un objeto o un array                                             | 400 `tools.error.customFieldValueInvalidType`                                                |
+| 7  | TEXT con un primitivo                                                     | Se guarda `String(valor)` en `valueText`                                                     |
+| 8  | NUMBER con un valor que no convierte a número                             | 400 `tools.error.customFieldValueInvalidType`                                                |
+| 9  | NUMBER con número o texto numérico                                        | Se guarda `toFixed(scale ?? 0)` en `valueNumber` (`3.14159` con escala 2 → `3.14`)          |
+| 10 | DATE con algo que no es un texto parseable como fecha (incluido un `Date`) | 400 `tools.error.customFieldValueInvalidType`                                               |
+| 11 | BOOLEAN con algo que no es booleano (incluido el texto `'true'`)          | 400 `tools.error.customFieldValueInvalidType`                                                |
+| 12 | SELECT con algo que no es texto, o MULTISELECT con algo que no es un array de textos | 400 `tools.error.customFieldValueInvalidType`                                     |
+| 13 | SELECT o MULTISELECT con una opción borrada o de otra definición          | 400 `tools.error.customFieldValueInvalidOption`, nombrando solo las opciones desconocidas    |
+| 14 | ENCRYPTED con algo que no es texto                                        | 400 `tools.error.customFieldValueInvalidType` (cifrado: BR-TOOLS-CUSTOM-FIELD-007)          |
+| 15 | cualquier rechazo durante un create/update generado                       | Se revierte la transacción entera: ni la fila padre ni ningún valor quedan escritos          |
+
+### Tests
+
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.spec.ts:'ToolsCustomFieldValueValidatorService > definition resolution > rejects a duplicated identifier with a 400 before resolving anything'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.spec.ts:'ToolsCustomFieldValueValidatorService > definition resolution > propagates the reader rejection for an unknown key — nothing is planned'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.spec.ts:'ToolsCustomFieldValueValidatorService > type routing — each type lands in its own column > %s'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.spec.ts:'ToolsCustomFieldValueValidatorService > type routing — each type lands in its own column > rejects %s with tools.error.customFieldValueInvalidType'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.spec.ts:'ToolsCustomFieldValueValidatorService > option membership > rejects a SELECT option that is not active for THIS definition'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.spec.ts:'ToolsCustomFieldValueValidatorService > option membership > rejects a MULTISELECT naming only the unknown option ids'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.spec.ts:'ToolsCustomFieldDefinitionResolverService > resolveDefinition — array-contains group association > rejects with statusCode: 404 when the definition exists but its group is NOT associated with entityType (entityTypes does not contain it) — would pass silently if the association check were missing'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.spec.ts:'ToolsCustomFieldDefinitionResolverService > resolveDefinition — DTO mapping > throws NotFoundException when the definition is soft-deleted (deletedAt set) — the base repository does NOT auto-exclude soft-deleted rows, so this check would silently return stale/inactive metadata if removed'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.spec.ts:'ToolsCustomFieldDefinitionResolverService > listActiveOptionIds > excludes soft-deleted options — the base repository does NOT auto-exclude deletedAt'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'create: an unknown definitionId is rejected (404), nothing persisted'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'create: a definition from a group not associated with the entity is rejected (404), nothing persisted'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'create: a NUMBER value of the wrong type is rejected (400), nothing persisted'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'create: a TEXT definition receiving an object is rejected (400), nothing persisted (T-163 fix 6d)'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'create: an option id belonging to a DIFFERENT definition is rejected (400), nothing persisted'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'create: a duplicated definitionId in the payload is rejected (400), nothing persisted'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'FixtureCustomFieldParent: create with values, then find-by-id returns typed rows (NUMBER rounded)'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-CUSTOM-FIELD-004** — la resolución fail-closed por `entity_types` decide el caso 4.
+- **BR-TOOLS-CUSTOM-FIELD-006** — la obligatoriedad se comprueba en el mismo plan, después de esta validación.
+- **BR-TOOLS-CUSTOM-FIELD-007** — el tipo ENCRYPTED se cifra en el mismo enrutado (caso 14).
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-012 — `createBatch` y `upsert` rechazan cualquier elemento que traiga valores de campos personalizados
+
+| Campo      | Valor                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                  |
+| Severidad  | `blocking`                                                                                |
+| Origen     | `openspec/changes/archive/2026-11-01-add-bc-process-catalog/proposal.md`                  |
+| Trigger en | entidad consumidora con `hasCustomFields` — handlers generados de creación masiva y `upsert` |
+
+Severidad `blocking`: estos dos handlers no escriben valores; aceptar el campo sin rechazarlo los descartaría en silencio y el llamante creería guardado lo que se perdió.
+
+### Enunciado
+
+En un módulo con `hasCustomFields: true`, el handler generado de creación masiva rechaza el lote entero con 400 `tools.error.customFieldValueBulkNotAllowed` si algún elemento trae un `customFieldValues` no vacío, y el handler de `upsert` hace lo mismo con su único elemento. Un `customFieldValues` ausente o vacío se elimina del payload y la operación sigue sin comprobar obligatorios; los valores se escriben solo por el create y el update individuales generados.
+
+### Casos exhaustivos
+
+| # | Operación   | `customFieldValues`                              | Resultado                                                                          |
+| - | ----------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| 1 | createBatch | no vacío en al menos un elemento                 | 400 `tools.error.customFieldValueBulkNotAllowed`; no se escribe ningún elemento    |
+| 2 | createBatch | ausente o vacío en todos los elementos           | Se quita del payload y se crean los elementos, sin comprobar obligatorios          |
+| 3 | upsert      | no vacío                                         | 400 `tools.error.customFieldValueBulkNotAllowed`; no se escribe nada               |
+| 4 | upsert      | ausente o vacío                                  | Se quita del payload y el upsert procede, sin comprobar obligatorios               |
+| 5 | cualquiera  | módulo sin `hasCustomFields`                     | El generador no emite la comprobación                                              |
+
+### Tests
+
+- `packages/cli/test/codegen/backend/custom-field-value-bulk-rejection.test.ts:'backend codegen — createBatch/upsert reject custom-field values (hasCustomFields: true) > createBatch handler > rejects with 400 any item carrying a non-empty customFieldValues'`
+- `packages/cli/test/codegen/backend/custom-field-value-bulk-rejection.test.ts:'backend codegen — createBatch/upsert reject custom-field values (hasCustomFields: true) > createBatch handler > strips an empty or absent customFieldValues before the parent service runs, no required check'`
+- `packages/cli/test/codegen/backend/custom-field-value-bulk-rejection.test.ts:'backend codegen — createBatch/upsert reject custom-field values (hasCustomFields: true) > createBatch handler > does not touch a module without hasCustomFields'`
+- `packages/cli/test/codegen/backend/custom-field-value-bulk-rejection.test.ts:'backend codegen — createBatch/upsert reject custom-field values (hasCustomFields: true) > upsert handler > rejects with 400 a non-empty customFieldValues'`
+- `packages/cli/test/codegen/backend/custom-field-value-bulk-rejection.test.ts:'backend codegen — createBatch/upsert reject custom-field values (hasCustomFields: true) > upsert handler > strips an empty or absent customFieldValues before the parent service runs, no required check'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'createBatch: an item carrying non-empty customFieldValues rejects the WHOLE batch (400), nothing persisted'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'createBatch: an item WITHOUT customFieldValues succeeds even though a required definition exists (T-163 fix 6c)'`
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:'upsert: non-empty customFieldValues is rejected (400), nothing persisted — design.md D8 (no upsert on the parent)'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-CUSTOM-FIELD-006** — la obligatoriedad que estos dos handlers no comprueban.
+- **BR-TOOLS-CUSTOM-FIELD-011** — la validación que solo recorren el create y el update individuales.

@@ -12,6 +12,7 @@ function section(id: string, chapterId: string, permission: string | null) {
     html: `<p>${id}</p>`,
     text: id,
     actions: [],
+    links: [],
   };
 }
 

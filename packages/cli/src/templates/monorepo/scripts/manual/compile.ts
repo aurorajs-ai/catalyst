@@ -21,16 +21,19 @@ import remarkRehype from 'remark-rehype';
 import { Node, Project, ts, type Expression, type ObjectLiteralExpression } from 'ts-morph';
 import { unified } from 'unified';
 import { parse as parseYaml } from 'yaml';
+import { parseProcesses } from '../processes/catalog';
 
 export interface ManualCompileRoots {
   /** Directory holding `<bc>/manual/<lang>/*.md`. */
   boundedContextsDir: string;
-  /** Directory holding `<lang>/*.md` general chapters. */
+  /** Directory holding `<lang>/*.md` general chapters, `<lang>/tours/`, `<lang>/videos/` and `media/`. */
   generalDir: string;
   /** The `navigation-data.ts` whose arrays define order and permissions. */
   navigationFile: string;
-  /** Directory the frontend publishes as `/manual`; video MP4 files are copied to `<bc>/<slug>.mp4`. */
+  /** Directory the frontend publishes as `/manual`; video MP4 files are copied to `<bc>/<slug>.mp4` (`general/<slug>.mp4` for general chapters). */
   publicManualDir: string;
+  /** Receives non-fatal findings (e.g. a bounded context with active processes and no manual); defaults to `console.warn`. */
+  warn?: (message: string) => void;
 }
 
 export type ManualActionKind = 'open' | 'create';
@@ -46,6 +49,12 @@ export interface ManualAction {
   permission: string | null;
 }
 
+/**
+ * Target of a `/manual/...` link, resolved within its language: `sectionId` for an anchored link
+ * (`/manual/<chapterId>#<sectionId>`), `chapterId` for a link without anchor (`/manual/<chapterId>`).
+ */
+export type ManualLink = { sectionId: string } | { chapterId: string };
+
 export interface ManualSection {
   id: string;
   chapterId: string;
@@ -53,23 +62,38 @@ export interface ManualSection {
   permission: string | null;
   /** The declarations of `actions.yaml` whose route is the chapter's route. */
   actions: ManualAction[];
+  /** The manual links of the section, in document order and without repeats. */
+  links: ManualLink[];
   title: string;
   html: string;
   text: string;
 }
 
+export const TOUR_SCREENS = ['list', 'form'] as const;
+
+export type ManualTourScreen = (typeof TOUR_SCREENS)[number];
+
+/** The `data-tour` roles the generated templates mark; a general tour targets one of them. */
+export const TOUR_ROLES = ['header', 'help', 'main-action', 'filter', 'table', 'save'] as const;
+
 export interface ManualTourStep {
-  /** Full value of a `data-tour` attribute on the screen. */
+  /** Full value of a `data-tour` attribute (bounded-context tour) or a bare role (general tour). */
   target: string;
   title: string;
   text: string;
 }
 
 export interface ManualTour {
-  /** The id of the chapter that documents the screen. */
+  /** The id of the chapter that documents the screen; `general.<screen>` for a general tour. */
   id: string;
+  /** Title of the chapter that holds the tour. */
+  title: string;
+  /** Screen kind of a general tour; null for a bounded-context tour. */
+  screen: ManualTourScreen | null;
   steps: ManualTourStep[];
 }
+
+type ManualTourDraft = Omit<ManualTour, 'title'>;
 
 export interface ManualIndexEntry {
   id: string;
@@ -98,6 +122,10 @@ interface MdastNode {
   depth?: number;
   value?: string;
   children?: MdastNode[];
+}
+
+interface MdastLink extends MdastNode {
+  url?: string;
 }
 
 interface HastNode {
@@ -205,6 +233,8 @@ const INTRO_SLUG = 'intro';
 
 const VIDEO_MARKER = /^<!--\s*video:\s*([a-z0-9-]+)\s*-->$/;
 
+const PROCESS_MARKER = /^<!--\s*process:\s*([a-z0-9-]+)\s*-->$/;
+
 const slugify = (text: string): string =>
   text
     .normalize('NFD')
@@ -224,6 +254,19 @@ const hastText = (node: HastNode): string => {
 
 const toPlainText = (hast: HastNode): string => hastText(hast).replace(/\s+/g, ' ').trim();
 
+const MANUAL_LINK = /^\/manual\/([^#?]+)(?:#(.+))?$/;
+
+/** Targets of the `/manual/...` links under `nodes`, as written (unresolved), in document order. */
+const collectManualLinkTargets = (nodes: MdastNode[]): string[] => {
+  const urls: string[] = [];
+  const visit = (node: MdastLink): void => {
+    if (node.type === 'link' && node.url && MANUAL_LINK.test(node.url)) urls.push(node.url);
+    node.children?.forEach(visit);
+  };
+  nodes.forEach(visit);
+  return [...new Set(urls)];
+};
+
 const renderSection = async (
   nodes: MdastNode[],
 ): Promise<{ html: string; text: string }> => {
@@ -236,41 +279,62 @@ interface ChapterSource {
   file: string;
   route: string | null;
   baseName: string;
-  /** Null for general chapters, which have no recorded videos. */
+  /** Null for general chapters. */
   boundedContext: string | null;
   lang: string;
-  tour?: ManualTour;
+  tour?: ManualTourDraft;
   actions?: ManualAction[];
 }
 
 interface VideoLocations {
   /** Holds `<bc>/manual/media/<slug>.mp4`, where `manual:record` writes the MP4 files. */
   boundedContextsDir: string;
+  /** Holds `media/<slug>.mp4` of the general chapters. */
+  generalDir: string;
   publicManualDir: string;
 }
+
+/** The `general` namespace of the videos: their folder in `publicManualDir` and the scope the recorder reports. */
+export const GENERAL_VIDEO_FOLDER = 'general';
 
 const compileChapter = async (
   source: ChapterSource,
   permission: string | null,
   displayPath: string,
   locations: VideoLocations,
-): Promise<{ sections: ManualSection[]; entry: ManualIndexEntry; videoSlugs: string[] }> => {
+): Promise<{
+  sections: ManualSection[];
+  entry: ManualIndexEntry;
+  videoSlugs: string[];
+  processIds: string[];
+  /** Section id -> its `/manual/...` link targets as written, resolved once every chapter of the language exists. */
+  linkTargets: Map<string, string[]>;
+}> => {
   const { content } = matter(readFileSync(source.file, 'utf8'));
   const tree = markdownParser.parse(content) as unknown as MdastNode;
   const videoSlugs: string[] = [];
+  const processIds: string[] = [];
   const body = (tree.children?.filter((node) => node.type !== 'yaml') ?? []).map((node) => {
-    const slug = source.boundedContext && node.type === 'html' ? VIDEO_MARKER.exec(node.value ?? '')?.[1] : undefined;
-    if (!slug || !source.boundedContext) return node;
+    const processId = node.type === 'html' ? PROCESS_MARKER.exec(node.value ?? '')?.[1] : undefined;
+    if (processId) processIds.push(processId);
+    const slug = node.type === 'html' ? VIDEO_MARKER.exec(node.value ?? '')?.[1] : undefined;
+    if (!slug) return node;
 
-    const mp4 = join(locations.boundedContextsDir, source.boundedContext, 'manual', 'media', `${slug}.mp4`);
+    const mp4 = source.boundedContext
+      ? join(locations.boundedContextsDir, source.boundedContext, 'manual', 'media', `${slug}.mp4`)
+      : join(locations.generalDir, GENERAL_MEDIA_DIR, `${slug}.mp4`);
     if (!existsSync(mp4)) {
-      throw new Error(`Manual chapter ${displayPath} declares video "${slug}" but ${source.boundedContext}/manual/media/${slug}.mp4 does not exist; run pnpm manual:record ${source.boundedContext}`);
+      const missing = source.boundedContext
+        ? `${source.boundedContext}/manual/media/${slug}.mp4; run pnpm manual:record ${source.boundedContext}`
+        : `docs/manual/media/${slug}.mp4; run pnpm manual:record --general`;
+      throw new Error(`Manual chapter ${displayPath} declares video "${slug}" but ${missing} does not exist`);
     }
-    const publicDir = join(locations.publicManualDir, source.boundedContext);
+    const publicFolder = source.boundedContext ?? GENERAL_VIDEO_FOLDER;
+    const publicDir = join(locations.publicManualDir, publicFolder);
     mkdirSync(publicDir, { recursive: true });
     copyFileSync(mp4, join(publicDir, `${slug}.mp4`));
     videoSlugs.push(slug);
-    const src = `/manual/${source.boundedContext}/${slug}.mp4`;
+    const src = `/manual/${publicFolder}/${slug}.mp4`;
     return { type: 'html', value: `<video src="${src}" autoplay muted loop playsinline></video>` };
   });
 
@@ -302,14 +366,17 @@ const compileChapter = async (
   if (intro.length > 0) groups.unshift({ title: chapterTitle, slug: INTRO_SLUG, nodes: intro });
 
   const sections: ManualSection[] = [];
+  const linkTargets = new Map<string, string[]>();
   for (const group of groups) {
     const { html, text } = await renderSection(group.nodes);
+    linkTargets.set(`${source.id}.${group.slug}`, collectManualLinkTargets(group.nodes));
     sections.push({
       id: `${source.id}.${group.slug}`,
       chapterId: source.id,
       route: source.route,
       permission,
       actions: (source.actions ?? []).filter((action) => action.route === source.route),
+      links: [],
       title: group.title,
       html,
       text,
@@ -324,24 +391,60 @@ const compileChapter = async (
       route: source.route,
       permission,
       sectionIds: sections.map((section) => section.id),
-      tour: source.tour ?? null,
+      tour: source.tour ? { ...source.tour, title: chapterTitle } : null,
     },
     videoSlugs,
+    processIds,
+    linkTargets,
   };
 };
+
+const resolveLinks = (
+  sections: ManualSection[],
+  chapterIds: Set<string>,
+  linkTargets: Map<string, { file: string; urls: string[] }>,
+): void => {
+  const sectionChapter = new Map(sections.map((section) => [section.id, section.chapterId]));
+  const ownerOf = (chapterId: string): string => chapterId.split('.')[0];
+  const owners = new Set([...chapterIds].map(ownerOf));
+  for (const section of sections) {
+    const declared = linkTargets.get(section.id);
+    for (const url of declared?.urls ?? []) {
+      const [, chapterId, sectionId] = MANUAL_LINK.exec(url)!;
+      // A package chapter may link to an optional package this project did not install: its
+      // author cannot know the install, so only a link into a present bounded context is checked.
+      if (!owners.has(ownerOf(chapterId))) continue;
+      const exists = sectionId
+        ? sectionChapter.get(sectionId) === chapterId
+        : chapterIds.has(chapterId);
+      if (!exists) throw new Error(`Manual chapter ${declared!.file} links to ${url}, which does not exist`);
+      section.links.push(sectionId ? { sectionId } : { chapterId });
+    }
+  }
+};
+
+/** Folder of a manual root (`generalDir` or `<bc>/manual`) that holds the recorded videos; it is not a language. */
+export const GENERAL_MEDIA_DIR = 'media';
 
 const listDirectories = (directory: string): string[] =>
   existsSync(directory)
     ? readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
     : [];
 
+const listLanguages = (manualDir: string): string[] =>
+  listDirectories(manualDir).filter((name) => name !== GENERAL_MEDIA_DIR);
+
 const TOUR_STEP_FIELDS = ['target', 'title', 'text'] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Reads and validates one tour file; every failure names the file (and the step, when it is one). */
-const readTour = (file: string, chapterId: string, displayName: string): ManualTour => {
+/**
+ * Reads and validates one tour file; every failure names the file (and the step, when it is one).
+ * A general tour (`chapterId` null) declares `screen`, targets bare roles and takes the id
+ * `general.<screen>`; a bounded-context tour keeps the full `data-tour` value and the chapter id.
+ */
+const readTour = (file: string, chapterId: string | null, displayName: string): ManualTourDraft => {
   const fail = (detail: string): never => {
     throw new Error(`Tour file ${displayName}: ${detail}`);
   };
@@ -354,8 +457,18 @@ const readTour = (file: string, chapterId: string, displayName: string): ManualT
   }
   if (!isRecord(document)) return fail('expected a mapping with a "steps" list');
 
-  const unknownKeys = Object.keys(document).filter((key) => key !== 'steps');
-  if (unknownKeys.length > 0) return fail(`unknown top-level key "${unknownKeys[0]}"; only "steps" is allowed`);
+  const allowedKeys = chapterId === null ? ['screen', 'steps'] : ['steps'];
+  const unknownKey = Object.keys(document).find((key) => !allowedKeys.includes(key));
+  if (unknownKey === 'screen') return fail('"screen" is only for general tours under docs/manual');
+  if (unknownKey) return fail(`unknown top-level key "${unknownKey}"; only ${allowedKeys.map((key) => `"${key}"`).join(' and ')} allowed`);
+
+  let screen: ManualTourScreen | null = null;
+  if (chapterId === null) {
+    if (!(TOUR_SCREENS as readonly unknown[]).includes(document.screen)) {
+      return fail(`"screen" must be one of ${TOUR_SCREENS.join(', ')} (got ${JSON.stringify(document.screen) ?? 'nothing'})`);
+    }
+    screen = document.screen as ManualTourScreen;
+  }
   const rawSteps = document.steps;
   if (!Array.isArray(rawSteps) || rawSteps.length === 0) return fail('"steps" must be a non-empty list');
 
@@ -370,10 +483,14 @@ const readTour = (file: string, chapterId: string, displayName: string): ManualT
         return fail(`${label} needs a non-empty string "${field}"`);
       }
     }
-    return { target: String(raw.target).trim(), title: String(raw.title).trim(), text: String(raw.text).trim() };
+    const target = String(raw.target).trim();
+    if (chapterId === null && !(TOUR_ROLES as readonly string[]).includes(target)) {
+      return fail(`${label} targets "${target}", which is not one of ${TOUR_ROLES.join(', ')}`);
+    }
+    return { target, title: String(raw.title).trim(), text: String(raw.text).trim() };
   });
 
-  return { id: chapterId, steps };
+  return { id: chapterId ?? `general.${screen}`, screen, steps };
 };
 
 const ACTION_FIELDS = ['id', 'route', 'kind', 'tourId', 'label'] as const;
@@ -456,19 +573,57 @@ const listMarkdown = (directory: string): string[] =>
     ? readdirSync(directory).filter((name) => name.endsWith('.md')).sort()
     : [];
 
+/**
+ * Ids of every tour one language declares, read from the tour files alone (no chapter, no video),
+ * with the same id rule the compile applies: `general.<screen>` and `<bc>.<chapter>`.
+ */
+export const collectTourIds = (roots: Pick<ManualCompileRoots, 'boundedContextsDir' | 'generalDir'>, lang: string): string[] => {
+  const tourFiles = (langDir: string): string[] => {
+    const toursDir = join(langDir, 'tours');
+    return existsSync(toursDir)
+      ? readdirSync(toursDir).filter((name) => name.endsWith('.yaml')).sort().map((name) => join(toursDir, name))
+      : [];
+  };
+  const general = tourFiles(join(roots.generalDir, lang)).map((file) => readTour(file, null, file).id);
+  const boundedContexts = listDirectories(roots.boundedContextsDir).flatMap((bc) =>
+    tourFiles(join(roots.boundedContextsDir, bc, 'manual', lang)).map((file) => `${bc}.${basename(file, '.yaml')}`),
+  );
+  return [...general, ...boundedContexts];
+};
+
 export const compileManual = async (roots: ManualCompileRoots): Promise<CompiledManual> => {
   const navigation = readNavigationTree(roots.navigationFile);
   const root = dirname(roots.boundedContextsDir);
   const displayPath = (file: string): string => relative(root, file);
 
   const generalSources = new Map<string, ChapterSource[]>();
-  for (const lang of listDirectories(roots.generalDir)) {
+  for (const lang of listLanguages(roots.generalDir)) {
     const langDir = join(roots.generalDir, lang);
+    const chapterNames = listMarkdown(langDir);
+    const toursDir = join(langDir, 'tours');
+    const tours = new Map<string, ManualTourDraft>();
+    const fileByScreen = new Map<string, string>();
+    if (existsSync(toursDir)) {
+      for (const name of readdirSync(toursDir).filter((entry) => entry.endsWith('.yaml')).sort()) {
+        const baseName = basename(name, '.yaml');
+        const file = join(toursDir, name);
+        if (!chapterNames.includes(`${baseName}.md`)) {
+          throw new Error(`Tour file ${displayPath(file)} has no general chapter docs/manual/${lang}/${baseName}.md`);
+        }
+        const tour = readTour(file, null, displayPath(file));
+        const first = fileByScreen.get(tour.id);
+        if (first) {
+          throw new Error(`Tour file ${displayPath(file)} declares screen "${tour.screen}", already declared by ${first}`);
+        }
+        fileByScreen.set(tour.id, displayPath(file));
+        tours.set(baseName, tour);
+      }
+    }
     generalSources.set(
       lang,
-      listMarkdown(langDir).map((name) => {
+      chapterNames.map((name) => {
         const baseName = basename(name, '.md');
-        return { id: `general.${baseName}`, file: join(langDir, name), route: null, baseName, boundedContext: null, lang };
+        return { id: `general.${baseName}`, file: join(langDir, name), route: null, baseName, boundedContext: null, lang, tour: tours.get(baseName) };
       }),
     );
   }
@@ -479,11 +634,11 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
   for (const bc of listDirectories(roots.boundedContextsDir)) {
     const manualDir = join(roots.boundedContextsDir, bc, 'manual');
     const bcSources: ChapterSource[] = [];
-    for (const lang of listDirectories(manualDir)) {
+    for (const lang of listLanguages(manualDir)) {
       const langDir = join(manualDir, lang);
       const chapterNames = listMarkdown(langDir);
       const toursDir = join(langDir, 'tours');
-      const tours = new Map<string, ManualTour>();
+      const tours = new Map<string, ManualTourDraft>();
       if (existsSync(toursDir)) {
         for (const name of readdirSync(toursDir).filter((entry) => entry.endsWith('.yaml')).sort()) {
           const baseName = basename(name, '.yaml');
@@ -517,7 +672,11 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       const toursByLang = new Map(
         langs.map((lang) => [
           lang,
-          new Set(bcSources.filter((source) => source.lang === lang && source.tour).map((source) => source.tour!.id)),
+          new Set(
+            [...(generalSources.get(lang) ?? []), ...bcSources.filter((source) => source.lang === lang)]
+              .filter((source) => source.tour)
+              .map((source) => source.tour!.id),
+          ),
         ]),
       );
       const declared = readActions(actionsFile, displayPath(actionsFile), navigation, langs, toursByLang);
@@ -535,8 +694,10 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
   const treePosition = (route: string | null): number =>
     navigation.findIndex((entry) => entry.url === route);
 
-  // `<bc>/<lang>` -> slugs its chapters declare with a marker.
+  // `<bc>/<lang>` (`general/<lang>` for general chapters) -> slugs its chapters declare with a marker.
   const declaredVideos = new Map<string, Set<string>>();
+  // `<bc>/<lang>` -> process markers found there, each with the chapter that carries it.
+  const declaredProcesses = new Map<string, { id: string; chapter: string }[]>();
 
   const languages = [...new Set([...generalSources.keys(), ...boundedContextSources.keys()])].sort();
   const compiled: CompiledManual = {};
@@ -551,24 +712,80 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
 
     const sections: ManualSection[] = [];
     const index: ManualIndexEntry[] = [];
+    const linkTargets = new Map<string, { file: string; urls: string[] }>();
     for (const source of ordered) {
       const permission = source.route
         ? (navigation.find((entry) => entry.url === source.route)?.permission ?? null)
         : null;
-      const locations = { boundedContextsDir: roots.boundedContextsDir, publicManualDir: roots.publicManualDir };
+      const locations = {
+        boundedContextsDir: roots.boundedContextsDir,
+        generalDir: roots.generalDir,
+        publicManualDir: roots.publicManualDir,
+      };
       const chapter = await compileChapter(source, permission, displayPath(source.file), locations);
       sections.push(...chapter.sections);
       index.push(chapter.entry);
+      for (const [sectionId, urls] of chapter.linkTargets) {
+        linkTargets.set(sectionId, { file: displayPath(source.file), urls });
+      }
+      const key = `${source.boundedContext ?? GENERAL_VIDEO_FOLDER}/${lang}`;
+      declaredVideos.set(key, new Set([...(declaredVideos.get(key) ?? []), ...chapter.videoSlugs]));
       if (source.boundedContext) {
-        const key = `${source.boundedContext}/${lang}`;
-        declaredVideos.set(key, new Set([...(declaredVideos.get(key) ?? []), ...chapter.videoSlugs]));
+        const chapterName = displayPath(source.file);
+        declaredProcesses.set(key, [
+          ...(declaredProcesses.get(key) ?? []),
+          ...chapter.processIds.map((id) => ({ id, chapter: chapterName })),
+        ]);
       }
     }
+    resolveLinks(sections, new Set(index.map((entry) => entry.id)), linkTargets);
     compiled[lang] = { sections, index };
   }
 
   assertEveryStepsFileHasMarker(roots, declaredVideos, displayPath);
+  assertProcessCoverage(roots, declaredProcesses);
   return compiled;
+};
+
+/** Every `active` process has exactly one marker per language; a marker names an `active` process of its catalog. */
+const assertProcessCoverage = (
+  roots: ManualCompileRoots,
+  declaredProcesses: Map<string, { id: string; chapter: string }[]>,
+): void => {
+  const warn = roots.warn ?? ((message: string) => console.warn(message));
+  for (const bc of listDirectories(roots.boundedContextsDir)) {
+    const processesFile = join(roots.boundedContextsDir, bc, 'processes.yaml');
+    const processes = existsSync(processesFile) ? parseProcesses(readFileSync(processesFile, 'utf8')) : [];
+    const active = processes.filter((process) => process.status === 'active');
+    const languages = listLanguages(join(roots.boundedContextsDir, bc, 'manual'));
+
+    if (languages.length === 0) {
+      if (active.length > 0) {
+        warn(`Bounded context "${bc}" has no manual; processes with no section: ${active.map((process) => `${bc}.${process.id}`).join(', ')}`);
+      }
+      continue;
+    }
+
+    for (const lang of languages) {
+      const markers = declaredProcesses.get(`${bc}/${lang}`) ?? [];
+      for (const { id, chapter } of markers) {
+        const process = processes.find((candidate) => candidate.id === id);
+        if (process?.status !== 'active') {
+          const reason = process ? `is ${process.status}, not active` : 'is not in the catalog';
+          throw new Error(`Manual chapter ${chapter} has a marker <!-- process: ${id} --> for ${bc}.${id}, which ${reason}`);
+        }
+      }
+      for (const process of active) {
+        const count = markers.filter((marker) => marker.id === process.id).length;
+        if (count === 0) {
+          throw new Error(`Process ${bc}.${process.id} is active but has no marker <!-- process: ${process.id} --> in "${lang}"`);
+        }
+        if (count > 1) {
+          throw new Error(`Process ${bc}.${process.id} has its marker more than once in "${lang}"`);
+        }
+      }
+    }
+  }
 };
 
 const assertEveryStepsFileHasMarker = (
@@ -576,18 +793,26 @@ const assertEveryStepsFileHasMarker = (
   declaredVideos: Map<string, Set<string>>,
   displayPath: (file: string) => string,
 ): void => {
+  const stepsDirs: { owner: string; lang: string; videosDir: string }[] = [];
+  for (const lang of listLanguages(roots.generalDir)) {
+    stepsDirs.push({ owner: GENERAL_VIDEO_FOLDER, lang, videosDir: join(roots.generalDir, lang, 'videos') });
+  }
   for (const bc of listDirectories(roots.boundedContextsDir)) {
     const manualDir = join(roots.boundedContextsDir, bc, 'manual');
-    for (const lang of listDirectories(manualDir)) {
-      const videosDir = join(manualDir, lang, 'videos');
-      if (!existsSync(videosDir)) continue;
-      for (const name of readdirSync(videosDir).filter((entry) => entry.endsWith('.yaml')).sort()) {
-        const slug = basename(name, '.yaml');
-        if (!declaredVideos.get(`${bc}/${lang}`)?.has(slug)) {
-          throw new Error(
-            `Steps file ${displayPath(join(videosDir, name))} has no marker <!-- video: ${slug} --> in any ${bc} chapter in "${lang}"`,
-          );
-        }
+    for (const lang of listLanguages(manualDir)) {
+      stepsDirs.push({ owner: bc, lang, videosDir: join(manualDir, lang, 'videos') });
+    }
+  }
+
+  for (const { owner, lang, videosDir } of stepsDirs) {
+    if (!existsSync(videosDir)) continue;
+    for (const name of readdirSync(videosDir).filter((entry) => entry.endsWith('.yaml')).sort()) {
+      const slug = basename(name, '.yaml');
+      if (!declaredVideos.get(`${owner}/${lang}`)?.has(slug)) {
+        const scope = owner === GENERAL_VIDEO_FOLDER ? 'general' : owner;
+        throw new Error(
+          `Steps file ${displayPath(join(videosDir, name))} has no marker <!-- video: ${slug} --> in any ${scope} chapter in "${lang}"`,
+        );
       }
     }
   }

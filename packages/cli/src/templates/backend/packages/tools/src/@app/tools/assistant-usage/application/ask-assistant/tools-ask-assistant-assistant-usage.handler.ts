@@ -111,7 +111,14 @@ export class ToolsAskAssistantAssistantUsageHandler {
     const output = await this.askModel(turnId, principal.accountId, {
       question: payload.question,
       lang: payload.lang,
-      sections: sections.map(({ id, title, text }) => ({ id, title, text })),
+      sections: sections.map(({ id, title, text, screen, route, linkedFrom }) => ({
+        id,
+        title,
+        text,
+        screen,
+        route,
+        linkedFrom,
+      })),
       actions: [...offeredActions.values()].map(({ id, label, kind }) => ({ id, label, kind })),
     });
 

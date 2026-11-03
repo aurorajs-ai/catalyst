@@ -4929,14 +4929,18 @@ export type ManualSection = {
 
 export type ManualTour = {
   __typename?: 'ManualTour';
-  /** Id of the chapter that documents the screen. */
+  /** Id of the chapter that documents the screen; `general.<screen>` for a general tour. */
   id: Scalars['String']['output'];
+  /** Screen kind of a general tour (`list` or `form`); null for a bounded-context tour. */
+  screen?: Maybe<Scalars['String']['output']>;
   steps: Array<ManualTourStep>;
+  /** Title of the chapter that holds the tour. */
+  title: Scalars['String']['output'];
 };
 
 export type ManualTourStep = {
   __typename?: 'ManualTourStep';
-  /** Full value of a `data-tour` attribute on the screen. */
+  /** Full value of a `data-tour` attribute (bounded-context tour) or a bare role (general tour). */
   target: Scalars['String']['output'];
   text: Scalars['String']['output'];
   title: Scalars['String']['output'];
@@ -8468,7 +8472,9 @@ export type Query = {
    * Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
    * the sections whose screen permission the caller does not hold. A search with no result is
    * logged without the caller's identity, unless `isFailureLogged` is false (the assistant chat sends
-   * a private question and passes false, so its text never reaches a log).
+   * a private question and passes false, so its text never reaches a log). With `route`, the sections
+   * of that screen come first, each group in relevance order; every other match follows and none is
+   * dropped (the assistant chat sends the screen on display).
    */
   manualSearch: Array<ManualSearchResult>;
   oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
@@ -9838,6 +9844,7 @@ export type QueryManualSearchArgs = {
   isFailureLogged?: InputMaybe<Scalars['Boolean']['input']>;
   lang: Scalars['String']['input'];
   query: Scalars['String']['input'];
+  route?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type QueryOAuthCountAccessTokenArgs = {
@@ -12911,6 +12918,8 @@ export type ManualIndexQuery = {
     tour?: {
       __typename?: 'ManualTour';
       id: string;
+      title: string;
+      screen?: string | null;
       steps: Array<{ __typename?: 'ManualTourStep'; target: string; title: string; text: string }>;
     } | null;
   }>;
@@ -12920,6 +12929,7 @@ export type ManualSearchQueryVariables = Exact<{
   lang: Scalars['String']['input'];
   query: Scalars['String']['input'];
   isFailureLogged?: InputMaybe<Scalars['Boolean']['input']>;
+  route?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 export type ManualSearchQuery = {

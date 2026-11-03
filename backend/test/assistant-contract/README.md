@@ -10,7 +10,11 @@ reachable through `pnpm test:assistant-contract`, and the default configs only c
 
 - `*.contract-spec.ts`: a spec that calls the real provider.
 - `questions.<lang>.json`: the questions, as data (an in-scope one carries its `answerSnippet`). A
-  new chapter or language adds rows, not code.
+  new chapter or language adds rows, not code. Each may carry a `route`: the path of the screen the
+  user asks from (`/tools/key-value`, `/iam/account`). The chat always sends it to `manualSearch`,
+  so the harness passes it through the production `ManualSearchHandler` and the sections of that
+  screen rank first; without it the order is plain relevance. Give every question the route of the
+  screen it would be asked from, out-of-scope ones included.
 - `harness/`: pure helpers (scoring, retrieval check, ablation variants) with a colocated
   `*.spec.ts`; those run with the normal `pnpm test`.
 
@@ -91,16 +95,36 @@ it.
 
 ## Weak signals today
 
-The compiled manual has one chapter (`tools.key-value`, 7 sections) and declares no guided actions.
-So today:
+The battery has 40 questions (30 in scope, 10 out of scope) against a manual of 71 chapters and 372
+sections. The questions cover the three kinds of question of the retrieval design (D16):
 
-- The main run, the retrieval check and the out-of-scope questions are meaningful (about 30
-  questions).
-- The candidate comparison is weak: with 7 sections, 10 candidates is nearly the whole manual.
-- The action check is weak: every question expects no action, so it only proves the model chooses
-  none; the day a chapter declares actions, add `expectedActionIds`.
-- The ablation is weak for the same reasons (small sample, no actions): do not remove an instruction
-  on this evidence alone.
+- A common action of a concrete screen (`create-steps`, `create-register`, `list-*`, `delete-*`):
+  the screen section and the common section (`general.02-listados` / `general.03-formularios`) where
+  the steps live are expected. The common sections reach the model through the one-hop expansion of
+  the links, not through the search, so the retrieval check measures that expansion.
+- A field or action of one screen (`create-*`, `edit-*`, `screen-*`).
+- A process across screens (`process-grant-access`: the process section of `iam.account` and the
+  `iam.role`, `iam.tenant` and `iam.account` sections it links).
 
-Treat all three as implemented but not yet trustworthy until the manual has more chapters and
-actions.
+Measured offline (real `ManualOramaSearchEngine` and `ManualCatalogSectionReader`, 5 candidates, all
+permissions) on the compiled manual: of the 30 in-scope questions, 23 reach every expected section
+without `route` and 29 with it. Questions are written the way a user writes them, never reworded to
+make the search find them.
+
+Write a question the way a user in the app would, and expect the common section only when the
+answer's steps live there. Check `answerSnippet` against the compiled text after every chapter
+change: a screen section links to the common ones instead of repeating them.
+
+Weak signals:
+
+- `process-new-user` («¿Cómo creo una cuenta de usuario nueva?», from `/iam/account`) misses
+  `iam.account.dar-acceso-a-una-persona-a-la-aplicacion`: the search finds «Crear una cuenta» but
+  not the process section, and a lexical search cannot bridge the two. The expectation stays: a
+  correct answer needs the process.
+- Every question carries the route of the screen it is about, so the contract measures the best case
+  (the user asks from the right screen). Form questions carry the form route
+  (`/tools/key-value/new`, `/tools/key-value/edit/1`), which ranks as its screen. A question asked
+  from another screen ranks by relevance only.
+- Only `create-key-value` is declared (`tools.key-value`), and it is attached to every section of
+  that chapter. The action check proves little beyond that one chapter.
+- The ablation runs on a small sample: do not remove an instruction on this evidence alone.

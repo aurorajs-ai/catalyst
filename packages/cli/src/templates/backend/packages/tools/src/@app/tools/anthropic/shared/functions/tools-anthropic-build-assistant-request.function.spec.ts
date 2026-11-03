@@ -4,8 +4,22 @@ const input = {
   question: 'How do I create an invoice?',
   lang: 'es',
   sections: [
-    { id: 'sec-1', title: 'Invoices', text: 'Press New to create an invoice.' },
-    { id: 'sec-2', title: 'Suppliers', text: 'Suppliers are managed here.' },
+    {
+      id: 'sec-1',
+      title: 'Invoices',
+      text: 'Press New to create an invoice.',
+      screen: 'Invoice list',
+      route: '/billing/invoice',
+      linkedFrom: null,
+    },
+    {
+      id: 'sec-2',
+      title: 'Create a record',
+      text: 'Fill the form and press Save.',
+      screen: null,
+      route: null,
+      linkedFrom: 'sec-1',
+    },
   ],
   actions: [{ id: 'act-1', label: 'Create invoice', kind: 'create' as const }],
 };
@@ -48,6 +62,21 @@ describe('toolsAnthropicBuildAssistantRequest', () => {
     expect(system).toMatch(/business data/i);
     expect(system).toMatch(/only from the offered actions/i);
     expect(userText(request)).not.toMatch(/only from the sections/i);
+  });
+
+  it('sends the screen, the route and the linking section of each section', () => {
+    const [first, second] = userText(request).match(/<section [^>]*>/g) ?? [];
+
+    expect(first).toContain('screen="Invoice list"');
+    expect(first).toContain('route="/billing/invoice"');
+    expect(first).not.toContain('linkedFrom');
+    expect(second).toContain('linkedFrom="sec-1"');
+    expect(second).not.toContain('screen=');
+    expect(second).not.toContain('route=');
+  });
+
+  it('tells the model to read a linked section as the steps of the screen that linked it', () => {
+    expect(String(request.system)).toMatch(/linkedFrom.*screen of the section that linked it/i);
   });
 
   it('offers no action block when there is none', () => {

@@ -20,6 +20,8 @@ class EmptyLoader implements TranslocoLoader {
 
 const USERS_TOUR: Tour = {
   id: 'iam.users',
+  title: 'Users',
+  screen: null,
   steps: [{ target: 'iam.users.table', title: 'Table', text: 'The table' }],
 };
 
@@ -71,9 +73,9 @@ async function setup() {
     ],
   });
 
-  const tours = new Map<string, Tour>([['/iam/users', USERS_TOUR]]);
-  vi.spyOn(TestBed.inject(ManualService), 'tourForRoute').mockImplementation(
-    (route) => tours.get(route) ?? null,
+  const tours = new Map<string, Tour[]>([['/iam/users', [USERS_TOUR]]]);
+  vi.spyOn(TestBed.inject(ManualService), 'toursForRoute').mockImplementation(
+    (route) => tours.get(route) ?? [],
   );
   const runner = TestBed.inject(TourRunnerService);
   const register = vi.spyOn(runner, 'register');
@@ -106,9 +108,9 @@ describe('ManualHelpPanel — tour of the current screen', () => {
 
     await go('/iam/users');
 
-    expect(register).toHaveBeenLastCalledWith(USERS_TOUR);
+    expect(register).toHaveBeenLastCalledWith([USERS_TOUR]);
     expect(startIfUnseen).toHaveBeenCalledTimes(1);
-    expect(startIfUnseen).toHaveBeenCalledWith(USERS_TOUR);
+    expect(startIfUnseen).toHaveBeenCalledWith([USERS_TOUR]);
     // The driver needs the target in the DOM: starting before the render would find none.
     expect(targetsPresentAtStart).toEqual([true]);
   });
@@ -118,7 +120,7 @@ describe('ManualHelpPanel — tour of the current screen', () => {
 
     await go('/iam/users?page=2#top');
 
-    expect(startIfUnseen).toHaveBeenCalledWith(USERS_TOUR);
+    expect(startIfUnseen).toHaveBeenCalledWith([USERS_TOUR]);
   });
 
   it('clears the registered tour and starts nothing on a screen without a tour', async () => {
@@ -128,7 +130,7 @@ describe('ManualHelpPanel — tour of the current screen', () => {
 
     await go('/iam/roles');
 
-    expect(register).toHaveBeenLastCalledWith(null);
+    expect(register).toHaveBeenLastCalledWith([]);
     expect(startIfUnseen).not.toHaveBeenCalled();
   });
 });

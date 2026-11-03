@@ -46,7 +46,10 @@ import { AccountFormComponent } from './account-form.component';
     <ng-container *transloco="let t; scope: 'iam'">
       <div class="space-y-3 px-6 pt-2 pb-6">
         <!-- Header -->
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="iam.account.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideUserCog2"
@@ -76,6 +79,7 @@ import { AccountFormComponent } from './account-form.component';
                 !form.signalForm().dirty() ||
                 shell.loading()
               "
+              data-tour="iam.account.save"
               hlmBtn
               size="sm"
               form="account-form"
@@ -196,7 +200,7 @@ export default class AccountDetailComponent {
   async onSave(value: IamAccount): Promise<void> {
     try {
       await this.shell.save(value, this.mode());
-      const verb = this.mode() === 'new' ? 'Created.M' : 'Saved.M';
+      const verb = this.mode() === 'new' ? 'Created.F' : 'Saved.F';
       toast.success(
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
       );

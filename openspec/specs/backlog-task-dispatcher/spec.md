@@ -906,3 +906,15 @@ own report SHALL be bounded by the room the comment has left, never the other wa
 - **WHEN** a path in the list would spell the body section's own delimiter, or carries a control character
 - **THEN** the rendered entry cannot reproduce the delimiter and renders as a single entry, so a later
   rewrite of that section still finds it and the text around it survives
+
+### Requirement: A change to a process catalog is on the soft list
+
+The soft list SHALL include every `cliter/<bc>/processes.yaml`, so the pull request of an attempt that
+changes a process catalog is marked for human review as any soft-list change. The attempt SHALL NOT be
+refused or blocked for touching a process catalog.
+
+#### Scenario: An attempt edits a process catalog
+
+- **WHEN** a dispatched attempt changes `cliter/tools/processes.yaml`
+- **THEN** its pull request carries the human-review mark naming that file
+- **AND** the attempt closes normally
