@@ -21,6 +21,7 @@ const language = {
 const question = (id: string): ContractQuestion => ({
   id,
   question: `question-${id}`,
+  group: 'tune',
   expectedCoverage: 'ANSWERED',
   expectedSectionIds: ['s1'],
   expectedActionIds: [],
@@ -65,6 +66,42 @@ describe('runQuestions', () => {
     ]);
     expect(run.scored[0]).toMatchObject({ layer: 'harness', isParseFailure: true });
     expect(run.errors).toEqual([{ id: 'api', errorName: 'RateLimitError' }]);
+  });
+
+  it('carries the usage and the declared answer of a failed question into its record', async () => {
+    const create = vi.fn(async () =>
+      textMessage(
+        JSON.stringify({
+          answer: 'Nothing here.',
+          coverage: 'NOT_FOUND',
+          citedSectionIds: [],
+          chosenActionIds: [],
+        }),
+      ),
+    );
+
+    const run = await runQuestions({
+      client: { messages: { create } } as unknown as Anthropic,
+      model: 'test-model',
+      lang: 'es',
+      search: { search: async () => [{ id: 's1' }] } as unknown as ManualSearchEngine,
+      language,
+      questions: [question('refused')],
+      candidates: 5,
+    });
+
+    expect(run.scored[0]).toMatchObject({
+      outputTokens: 10,
+      failure: {
+        id: 'refused',
+        declaredCoverage: 'NOT_FOUND',
+        citedSectionIds: [],
+        isEverySectionSent: true,
+        reasons: ['coverage-mismatch', 'expected-section-not-cited'],
+      },
+    });
+    expect(JSON.stringify(run.scored[0])).not.toContain('question-refused');
+    expect(JSON.stringify(run.scored[0])).not.toContain('Nothing here.');
   });
 
   describe('route of the screen the user asks from', () => {

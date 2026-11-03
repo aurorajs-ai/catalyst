@@ -15,13 +15,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ablationVariants, ablationVerdict } from './harness/ablation.js';
+import { loadQuestions } from './harness/questions.js';
 import {
   productionSystemPrompt,
   runQuestions,
   type RunOptions,
   type RunResult,
 } from './harness/run.js';
-import { summarize, type ContractQuestion, type Summary } from './harness/scoring.js';
+import { summarize, type Summary } from './harness/scoring.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const API_KEY = process.env.ANTHROPIC_API_KEY;
@@ -38,12 +39,16 @@ const summarizeRun = ({ scored, errors }: RunResult): Summary => summarize(score
 const row = (label: string, summary: Summary) => ({
   run: label,
   accuracy: percent(summary.accuracy),
+  accuracyTune: percent(summary.byGroup.tune.accuracy),
+  accuracyValidate: percent(summary.byGroup.validate.accuracy),
   retrieval: percent(summary.retrievalHitRate),
   falseRefusals: summary.falseRefusals,
   falseAnswers: summary.falseAnswers,
   parseFailures: summary.parseFailures,
   errored: summary.errored,
   avgInputTokens: Math.round(summary.averageInputTokens),
+  totalOutputTokens: summary.totalOutputTokens,
+  avgOutputTokens: Math.round(summary.averageOutputTokens),
 });
 
 describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
@@ -59,9 +64,9 @@ describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
     const search = new ManualOramaSearchEngine();
     await search.index(LANG, language.sections);
 
-    const questions = JSON.parse(
-      readFileSync(join(HERE, `questions.${LANG}.json`), 'utf8'),
-    ) as ContractQuestion[];
+    const questions = loadQuestions(
+      JSON.parse(readFileSync(join(HERE, `questions.${LANG}.json`), 'utf8')),
+    );
     const known = new Set(language.sections.map(({ id }) => id));
     for (const { id, expectedSectionIds } of questions) {
       const unknown = expectedSectionIds.filter((section) => !known.has(section));
@@ -96,6 +101,16 @@ describe.skipIf(!API_KEY)(`assistant contract (${MODEL}, ${LANG})`, () => {
 
     console.table([row(`${CANDIDATES} candidates`, summary)]);
     console.log('Failures by layer:', summary.failuresByLayer, 'Failed:', summary.failedIds);
+    // Ids, enums and booleans only: the failure records never hold question or answer text.
+    console.table(
+      summary.failures.map((failure) => ({
+        ...failure,
+        expectedSectionIds: failure.expectedSectionIds.join(','),
+        citedSectionIds: failure.citedSectionIds.join(','),
+        expectedActionIds: failure.expectedActionIds.join(','),
+        chosenActionIds: failure.chosenActionIds.join(','),
+      })),
+    );
     console.log('Parse failures:', summary.parseFailures, 'Provider errors:', summary.erroredIds);
 
     expect(summary.failedIds).toEqual([]);
