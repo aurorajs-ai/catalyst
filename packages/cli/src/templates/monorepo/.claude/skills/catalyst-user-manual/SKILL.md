@@ -2,11 +2,11 @@
 name: catalyst-user-manual
 description: >
   Writes and maintains the END-USER manual of an Aurora application: one Markdown chapter per screen
-  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), and the PRD reconciliation that precedes the first
+  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), the guided-action file (`actions.yaml`), and the PRD reconciliation that precedes the first
   manual. Holds the content rules (user-visible behavior only, never internals), the chapter template
   and the three authoring stages (the first two run by the `/manual:*` commands). Trigger: `/manual:reconcile-prd`,
   `/manual:write`;
-  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; "manual de
+  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; guided actions (`actions.yaml`); "manual de
   usuario", "user manual", "help chapter", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
   Does NOT cover the manual reader, search or assistant code (see the change
   `add-in-app-user-manual`), nor developer documentation or business rules
@@ -166,9 +166,10 @@ after every sub-agent has finished:
 
 1. Run `pnpm manual:compile`. A failure names the process (`<bc>.<id>`) and the language, or the
    chapter: send it back to the sub-agent of the screen where the process starts.
-2. When a process crosses several screens, check that each of its links points to an H2 that exists
-   in the other chapter: the chapters were written in parallel and the compile does not check
-   anchors. Send a broken link back to the sub-agent of the screen where the process starts.
+2. The compile also fails on a link to a chapter or an H2 that does not exist, and names the file
+   and the link: send it back to the sub-agent that wrote that chapter. A link to a bounded context
+   with no chapter in that language is not checked: it points at an optional package the project
+   did not install.
 3. Put the compile warnings in the pull request body. A warning exists only for a bounded context
    with no manual folder (a missing marker in a bounded context with a manual is a failure, fixed
    in step 1), and lists its `active` processes:
@@ -283,6 +284,32 @@ steps:
 - A screen offers its general tour plus its own tour (if any); the first visit runs the unseen ones
   as one walk-through, and the help panel replays one chosen from a list of buttons.
 
+## Guided actions
+
+The help assistant may offer a button that takes the user to a screen. It offers only what the BC
+declares in `cliter/<bc>/manual/actions.yaml`, one file per bounded context (not per language),
+compiled with the manual. A screen without declaration offers nothing; nothing is inferred.
+
+```yaml
+- id: create-account              # unique in the whole manual, across BCs
+  route: /iam/account             # a url of the navigation tree; its permission gates the action
+  kind: create                    # open: the screen; create: its creation form
+  tourId: iam.account             # optional: id of a compiled tour (the chapter id)
+  label: { es: Crear una cuenta, en: Create an account }
+```
+
+- Top level is a list. Keys are exactly `id`, `route`, `kind`, `tourId` and `label`; any other key
+  fails the compile naming the action.
+- `route` must exist in the navigation tree. `kind` is `open` or `create`.
+- `tourId` must be the id of a tour (`tours/<chapter>.yaml`) compiled in EVERY language of the
+  bounded context; the tour comes from the declaration, never from the model.
+- `label` has one text per language in which the bounded context has a manual; a missing language
+  fails the compile. Write it as the button reads: a short verb phrase in the screen's words.
+- Each action reaches the sections of the chapter whose `route` equals the action's `route`.
+- Belongs: actions that open a screen or its creation form, and the tour to start.
+- Does not belong: prefill values (a later change adds them), actions that write, delete or approve,
+  free-text values, record ids.
+
 ## The three stages
 
 Each command runs the dossier script, then one sub-agent per module with that module's slice of the
@@ -292,7 +319,7 @@ dossier and this skill's path. Sub-agents write files; stage 2 ends with the cov
 | Stage | Command | Writes |
 | --- | --- | --- |
 | 1. Align the PRD | `/manual:reconcile-prd <prd-path>` | The PRD: what was built, what changed, what was not built |
-| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files |
+| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, and `actions.yaml` |
 | 3. Later changes | no command | The chapter, edited in the pull request of the feature (see "Keeping a chapter current") |
 
 ## Keeping a chapter current
@@ -318,7 +345,7 @@ targets; their evidence still informs the chapters of the real modules.
 pnpm manual:dossier tools               # all sources of the bounded context
 pnpm manual:record tools es             # record the videos of a bounded context, before the compile
 pnpm manual:record --general es         # record the videos of the general chapters
-pnpm manual:compile                     # validate: routes, structure, sanitizing, markers, MP4 files and tours
+pnpm manual:compile                     # validate: routes, structure, sanitizing, markers, MP4 files, tours and guided actions
 pnpm test:manual                        # tests of the compile, dossier and record scripts
 ```
 

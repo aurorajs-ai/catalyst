@@ -36,11 +36,34 @@ export interface ManualCompileRoots {
   warn?: (message: string) => void;
 }
 
+export type ManualActionKind = 'open' | 'create';
+
+/** A guided action of a screen, resolved for one language. */
+export interface ManualAction {
+  id: string;
+  route: string;
+  kind: ManualActionKind;
+  tourId?: string;
+  label: string;
+  /** Permission of the route in the navigation tree; null when the item declares none. */
+  permission: string | null;
+}
+
+/**
+ * Target of a `/manual/...` link, resolved within its language: `sectionId` for an anchored link
+ * (`/manual/<chapterId>#<sectionId>`), `chapterId` for a link without anchor (`/manual/<chapterId>`).
+ */
+export type ManualLink = { sectionId: string } | { chapterId: string };
+
 export interface ManualSection {
   id: string;
   chapterId: string;
   route: string | null;
   permission: string | null;
+  /** The declarations of `actions.yaml` whose route is the chapter's route. */
+  actions: ManualAction[];
+  /** The manual links of the section, in document order and without repeats. */
+  links: ManualLink[];
   title: string;
   html: string;
   text: string;
@@ -99,6 +122,10 @@ interface MdastNode {
   depth?: number;
   value?: string;
   children?: MdastNode[];
+}
+
+interface MdastLink extends MdastNode {
+  url?: string;
 }
 
 interface HastNode {
@@ -245,6 +272,19 @@ const hastText = (node: HastNode): string => {
 
 const toPlainText = (hast: HastNode): string => hastText(hast).replace(/\s+/g, ' ').trim();
 
+const MANUAL_LINK = /^\/manual\/([^#?]+)(?:#(.+))?$/;
+
+/** Targets of the `/manual/...` links under `nodes`, as written (unresolved), in document order. */
+const collectManualLinkTargets = (nodes: MdastNode[]): string[] => {
+  const urls: string[] = [];
+  const visit = (node: MdastLink): void => {
+    if (node.type === 'link' && node.url && MANUAL_LINK.test(node.url)) urls.push(node.url);
+    node.children?.forEach(visit);
+  };
+  nodes.forEach(visit);
+  return [...new Set(urls)];
+};
+
 const renderSection = async (
   nodes: MdastNode[],
 ): Promise<{ html: string; text: string }> => {
@@ -261,6 +301,7 @@ interface ChapterSource {
   boundedContext: string | null;
   lang: string;
   tour?: ManualTourDraft;
+  actions?: ManualAction[];
 }
 
 interface VideoLocations {
@@ -279,7 +320,14 @@ const compileChapter = async (
   permission: string | null,
   displayPath: string,
   locations: VideoLocations,
-): Promise<{ sections: ManualSection[]; entry: ManualIndexEntry; videoSlugs: string[]; processIds: string[] }> => {
+): Promise<{
+  sections: ManualSection[];
+  entry: ManualIndexEntry;
+  videoSlugs: string[];
+  processIds: string[];
+  /** Section id -> its `/manual/...` link targets as written, resolved once every chapter of the language exists. */
+  linkTargets: Map<string, string[]>;
+}> => {
   const { content } = matter(readFileSync(source.file, 'utf8'));
   const tree = markdownParser.parse(content) as unknown as MdastNode;
   const videoSlugs: string[] = [];
@@ -336,13 +384,17 @@ const compileChapter = async (
   if (intro.length > 0) groups.unshift({ title: chapterTitle, slug: INTRO_SLUG, nodes: intro });
 
   const sections: ManualSection[] = [];
+  const linkTargets = new Map<string, string[]>();
   for (const group of groups) {
     const { html, text } = await renderSection(group.nodes);
+    linkTargets.set(`${source.id}.${group.slug}`, collectManualLinkTargets(group.nodes));
     sections.push({
       id: `${source.id}.${group.slug}`,
       chapterId: source.id,
       route: source.route,
       permission,
+      actions: (source.actions ?? []).filter((action) => action.route === source.route),
+      links: [],
       title: group.title,
       html,
       text,
@@ -361,7 +413,32 @@ const compileChapter = async (
     },
     videoSlugs,
     processIds,
+    linkTargets,
   };
+};
+
+const resolveLinks = (
+  sections: ManualSection[],
+  chapterIds: Set<string>,
+  linkTargets: Map<string, { file: string; urls: string[] }>,
+): void => {
+  const sectionChapter = new Map(sections.map((section) => [section.id, section.chapterId]));
+  const ownerOf = (chapterId: string): string => chapterId.split('.')[0];
+  const owners = new Set([...chapterIds].map(ownerOf));
+  for (const section of sections) {
+    const declared = linkTargets.get(section.id);
+    for (const url of declared?.urls ?? []) {
+      const [, chapterId, sectionId] = MANUAL_LINK.exec(url)!;
+      // A package chapter may link to an optional package this project did not install: its
+      // author cannot know the install, so only a link into a present bounded context is checked.
+      if (!owners.has(ownerOf(chapterId))) continue;
+      const exists = sectionId
+        ? sectionChapter.get(sectionId) === chapterId
+        : chapterIds.has(chapterId);
+      if (!exists) throw new Error(`Manual chapter ${declared!.file} links to ${url}, which does not exist`);
+      section.links.push(sectionId ? { sectionId } : { chapterId });
+    }
+  }
 };
 
 /** Folder of a manual root (`generalDir` or `<bc>/manual`) that holds the recorded videos; it is not a language. */
@@ -434,6 +511,81 @@ const readTour = (file: string, chapterId: string | null, displayName: string): 
   return { id: chapterId ?? `general.${screen}`, screen, steps };
 };
 
+const ACTION_FIELDS = ['id', 'route', 'kind', 'tourId', 'label'] as const;
+const ACTION_KINDS: readonly string[] = ['open', 'create'];
+
+/**
+ * Reads and validates `cliter/<bc>/manual/actions.yaml` and resolves it per language. `toursByLang`
+ * holds the tour ids each language of the bounded context compiled; `langs` are the languages the
+ * bounded context has a manual in, each of which needs a label.
+ */
+const readActions = (
+  file: string,
+  displayName: string,
+  navigation: NavigationEntry[],
+  langs: string[],
+  toursByLang: Map<string, Set<string>>,
+): Map<string, ManualAction[]> => {
+  const fail = (detail: string): never => {
+    throw new Error(`Actions file ${displayName}: ${detail}`);
+  };
+
+  let document: unknown;
+  try {
+    document = parseYaml(readFileSync(file, 'utf8'));
+  } catch (error) {
+    return fail(`invalid YAML (${error instanceof Error ? error.message.split('\n')[0] : String(error)})`);
+  }
+  if (!Array.isArray(document)) return fail('expected a list of actions');
+
+  const byLang = new Map<string, ManualAction[]>(langs.map((lang) => [lang, []]));
+  const seen = new Set<string>();
+
+  document.forEach((raw: unknown, position) => {
+    if (!isRecord(raw)) return fail(`action ${position + 1} must be a mapping`);
+    const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+    if (!id) return fail(`action ${position + 1} needs a non-empty string "id"`);
+    const named = `action "${id}"`;
+
+    const unknownKey = Object.keys(raw).find((key) => !(ACTION_FIELDS as readonly string[]).includes(key));
+    if (unknownKey) return fail(`${named} has unknown key "${unknownKey}"`);
+    if (seen.has(id)) return fail(`${named} is declared twice`);
+    seen.add(id);
+
+    const route = typeof raw.route === 'string' ? raw.route.trim() : '';
+    const entry = navigation.find((item) => item.url === route);
+    if (!entry) return fail(`${named} declares route "${route}", which no navigation item has`);
+    if (typeof raw.kind !== 'string' || !ACTION_KINDS.includes(raw.kind)) {
+      return fail(`${named} needs "kind" to be one of ${ACTION_KINDS.join(', ')}`);
+    }
+    const tourId = raw.tourId;
+    if (tourId !== undefined && (typeof tourId !== 'string' || tourId.trim() === '')) {
+      return fail(`${named} needs "tourId" to be a non-empty string`);
+    }
+    if (!isRecord(raw.label)) return fail(`${named} needs "label" to be a mapping of language to text`);
+
+    for (const lang of langs) {
+      const label = raw.label[lang];
+      if (typeof label !== 'string' || label.trim() === '') {
+        return fail(`${named} has no label for language "${lang}"`);
+      }
+      if (typeof tourId === 'string' && !toursByLang.get(lang)?.has(tourId.trim())) {
+        return fail(`${named} references tour "${tourId.trim()}", which does not exist in language "${lang}"`);
+      }
+      byLang.get(lang)?.push({
+        id,
+        route,
+        kind: raw.kind as ManualActionKind,
+        ...(typeof tourId === 'string' ? { tourId: tourId.trim() } : {}),
+        label: label.trim(),
+        permission: entry.permission,
+      });
+    }
+  });
+
+  return byLang;
+};
+
 const listMarkdown = (directory: string): string[] =>
   existsSync(directory)
     ? readdirSync(directory).filter((name) => name.endsWith('.md')).sort()
@@ -495,8 +647,11 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
   }
 
   const boundedContextSources = new Map<string, ChapterSource[]>();
+  // The ask handler keys the offered actions by id across every section it sends.
+  const actionOwners = new Map<string, string>();
   for (const bc of listDirectories(roots.boundedContextsDir)) {
     const manualDir = join(roots.boundedContextsDir, bc, 'manual');
+    const bcSources: ChapterSource[] = [];
     for (const lang of listLanguages(manualDir)) {
       const langDir = join(manualDir, lang);
       const chapterNames = listMarkdown(langDir);
@@ -522,9 +677,35 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
         }
         const baseName = basename(name, '.md');
         const list = boundedContextSources.get(lang) ?? [];
-        list.push({ id: `${bc}.${baseName}`, file, route, baseName, boundedContext: bc, lang, tour: tours.get(baseName) });
+        const source: ChapterSource = { id: `${bc}.${baseName}`, file, route, baseName, boundedContext: bc, lang, tour: tours.get(baseName) };
+        list.push(source);
+        bcSources.push(source);
         boundedContextSources.set(lang, list);
       }
+    }
+
+    const actionsFile = join(manualDir, 'actions.yaml');
+    if (existsSync(actionsFile)) {
+      const langs = [...new Set(bcSources.map((source) => source.lang))];
+      const toursByLang = new Map(
+        langs.map((lang) => [
+          lang,
+          new Set(
+            [...(generalSources.get(lang) ?? []), ...bcSources.filter((source) => source.lang === lang)]
+              .filter((source) => source.tour)
+              .map((source) => source.tour!.id),
+          ),
+        ]),
+      );
+      const declared = readActions(actionsFile, displayPath(actionsFile), navigation, langs, toursByLang);
+      for (const { id } of [...declared.values()].flat()) {
+        const owner = actionOwners.get(id);
+        if (owner !== undefined && owner !== bc) {
+          throw new Error(`Action id "${id}" is declared by two bounded contexts: ${owner} and ${bc}`);
+        }
+        actionOwners.set(id, bc);
+      }
+      for (const source of bcSources) source.actions = declared.get(source.lang);
     }
   }
 
@@ -549,6 +730,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
 
     const sections: ManualSection[] = [];
     const index: ManualIndexEntry[] = [];
+    const linkTargets = new Map<string, { file: string; urls: string[] }>();
     for (const source of ordered) {
       const permission = source.route
         ? (navigation.find((entry) => entry.url === source.route)?.permission ?? null)
@@ -561,6 +743,9 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       const chapter = await compileChapter(source, permission, displayPath(source.file), locations);
       sections.push(...chapter.sections);
       index.push(chapter.entry);
+      for (const [sectionId, urls] of chapter.linkTargets) {
+        linkTargets.set(sectionId, { file: displayPath(source.file), urls });
+      }
       const key = `${source.boundedContext ?? GENERAL_VIDEO_FOLDER}/${lang}`;
       declaredVideos.set(key, new Set([...(declaredVideos.get(key) ?? []), ...chapter.videoSlugs]));
       if (source.boundedContext) {
@@ -571,6 +756,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
         ]);
       }
     }
+    resolveLinks(sections, new Set(index.map((entry) => entry.id)), linkTargets);
     compiled[lang] = { sections, index };
   }
 

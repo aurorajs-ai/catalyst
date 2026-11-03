@@ -1,0 +1,225 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:d0c2ac281dd8391543959970e4b9c08503c1200c",
+      "path": "backend/src/@app/tools/tools.seed.ts"
+    },
+    {
+      "integrity": "sha1:7d0de813c485340b6e9304d08112aa74ef4a6775",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/create/tools-create-assistant-usage-policy.handler.ts"
+    },
+    {
+      "integrity": "sha1:53bd1e949658dbfc9852b20697a223e8d092cb19",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/create/tools-create-assistant-usage-policy.service.ts"
+    },
+    {
+      "integrity": "sha1:ea25e5bf693daa224f784ee7913cc465763e2621",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/create/tools-create-assistant-usage-policies.handler.ts"
+    },
+    {
+      "integrity": "sha1:f3db9a77de0a49efdaf300f6e110f97816a564e2",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/create/tools-create-assistant-usage-policies.service.ts"
+    },
+    {
+      "integrity": "sha1:39d2b8248fb2e265c63d92bf15cb4929df73cc6f",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/delete/tools-delete-assistant-usage-policy-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:a1f08201c5022721f4b6b8576516d4a29d634b76",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/delete/tools-delete-assistant-usage-policy-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:97dc651fa54f64e789fb809a2f91b1a1ca27bdaf",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/delete/tools-delete-assistant-usage-policies.handler.ts"
+    },
+    {
+      "integrity": "sha1:418d0800d5cc628602c4bb6dc1a585567a629fef",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/delete/tools-delete-assistant-usage-policies.service.ts"
+    },
+    {
+      "integrity": "sha1:fe3bbae4a94b9caaf73055916f48573127fcd99b",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/find/tools-find-assistant-usage-policy-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b2d661329888de93ca17889a005c242b11bed7de",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/find/tools-find-assistant-usage-policy-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d674970d92498d3f4cdcc70eff1df39b1316ceca",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/find/tools-find-assistant-usage-policy.handler.ts"
+    },
+    {
+      "integrity": "sha1:68b050ecf228126d960cc6efdc251dee9f6f8cb7",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/find/tools-find-assistant-usage-policy.service.ts"
+    },
+    {
+      "integrity": "sha1:f7858951f9f7ae172ab22f092a4d1f3aec5ef7fb",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/get/tools-get-assistant-usage-policies.handler.ts"
+    },
+    {
+      "integrity": "sha1:b736d992a6e8032d6405717315057bf931503eaf",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/get/tools-get-assistant-usage-policies.service.ts"
+    },
+    {
+      "integrity": "sha1:a0de56f41dbd8b2e90008a35bf5d9e50b6442a27",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/paginate/tools-paginate-assistant-usage-policies.handler.ts"
+    },
+    {
+      "integrity": "sha1:c5fb94093908b4a2a64835528d280084a3dd7f5b",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/paginate/tools-paginate-assistant-usage-policies.service.ts"
+    },
+    {
+      "integrity": "sha1:32646b4b47d82f319e0c1ea17f4f4d431c1b8ce5",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/update/tools-update-assistant-usage-policy-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c648089c8fe368a41ab9b081d3932a10f6f8f7d3",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/update/tools-update-assistant-usage-policy-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:524794057ca213e012bd303a411c123df0a6e877",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/update/tools-update-assistant-usage-policies.handler.ts"
+    },
+    {
+      "integrity": "sha1:58af31ac3d0b22700bbcb23b3f0cdf877776b7c6",
+      "path": "backend/src/@app/tools/assistant-usage-policy/application/update/tools-update-assistant-usage-policies.service.ts"
+    },
+    {
+      "integrity": "sha1:16fb30de3308bef51a6af324f8589d6c0b0b5ccf",
+      "path": "backend/src/@app/tools/assistant-usage-policy/domain/tools-assistant-usage-policy.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:fcb92d1fc10255f2b724c7672cf2f97a25e7375e",
+      "path": "backend/src/@app/tools/assistant-usage-policy/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:5803436880fb05408cb4ca34c2075fd551128764",
+      "path": "backend/src/@app/tools/assistant-usage-policy/index.ts"
+    },
+    {
+      "integrity": "sha1:ce8aba9bc07ec29e1102f839ec26e396e3f59271",
+      "path": "backend/src/@app/tools/assistant-usage-policy/infrastructure/drizzle/tools-drizzle-assistant-usage-policy.repository.ts"
+    },
+    {
+      "integrity": "sha1:f50b0c61b903fb4b8741ee93ab5a0029b1ceca0e",
+      "path": "backend/src/@app/tools/assistant-usage-policy/infrastructure/drizzle/tools-drizzle-assistant-usage-policy.schema.ts"
+    },
+    {
+      "integrity": "sha1:cbee356addcd442607d29af380491bc7a9969bd8",
+      "path": "backend/src/@app/tools/index.ts"
+    },
+    {
+      "integrity": "sha1:2ce66baa119c3903396e3d3a84a40959794aa721",
+      "path": "backend/src/@api/tools/tools.module.ts"
+    },
+    {
+      "integrity": "sha1:d2099ccb5f1f310a70df22a432441be086f640f8",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-create-assistant-usage-policy.controller.ts"
+    },
+    {
+      "integrity": "sha1:81928d361eb571e27f997180ea1fe198acd9ce41",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-create-assistant-usage-policies.controller.ts"
+    },
+    {
+      "integrity": "sha1:eeddf5c6295b7d8c65585239da1841ba55d1c931",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-delete-assistant-usage-policy-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:17e167130da559a69f0a1396fc29d1c8e24d054d",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-delete-assistant-usage-policies.controller.ts"
+    },
+    {
+      "integrity": "sha1:98bb68f90cb6ac5dd32e25cb11dafcc413f27ac8",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-find-assistant-usage-policy-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:deb889941440c52448ab9415fda05fe468c691ed",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-find-assistant-usage-policy.controller.ts"
+    },
+    {
+      "integrity": "sha1:d94aac5daa0b9dfb7391d3a089e6df449ff613d0",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-get-assistant-usage-policies.controller.ts"
+    },
+    {
+      "integrity": "sha1:d8903e0e07c0c9776c0aa7bae3998c96f8afcd76",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-paginate-assistant-usage-policies.controller.ts"
+    },
+    {
+      "integrity": "sha1:20d24e808f7180744cad8b65fd9276f9290b0ef6",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-update-assistant-usage-policy-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:bc101119d85c3cda3474f87e93abaeb72da02f4b",
+      "path": "backend/src/@api/tools/assistant-usage-policy/controllers/tools-update-assistant-usage-policies.controller.ts"
+    },
+    {
+      "integrity": "sha1:635b10bff380d49626ccc52aab890fe12babff2a",
+      "path": "backend/src/@api/tools/assistant-usage-policy/dto/tools-assistant-usage-policy.dto.ts"
+    },
+    {
+      "integrity": "sha1:1921c27c3e0c4dd5d6db072cc2429b54acdcc764",
+      "path": "backend/src/@api/tools/assistant-usage-policy/dto/tools-create-assistant-usage-policy.dto.ts"
+    },
+    {
+      "integrity": "sha1:43ee6b39510dcc162f6fed6d9518aa09a392ec67",
+      "path": "backend/src/@api/tools/assistant-usage-policy/dto/tools-update-assistant-usage-policy-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:1b9887505073725f0538e97f3931c6cad0a6669a",
+      "path": "backend/src/@api/tools/assistant-usage-policy/dto/tools-update-assistant-usage-policies.dto.ts"
+    },
+    {
+      "integrity": "sha1:e62e64e41043d07fd2bd3c997a02cc34731d748f",
+      "path": "backend/src/@api/tools/assistant-usage-policy/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:f7225aa8617247eb3811c78c53245d9c72819832",
+      "path": "backend/src/@api/tools/assistant-usage-policy/graphql/tools-assistant-usage-policy.graphql"
+    },
+    {
+      "integrity": "sha1:ca89f9f35c5cf3aa96ded6e3a815eb813849fe53",
+      "path": "backend/src/@api/tools/assistant-usage-policy/index.ts"
+    },
+    {
+      "integrity": "sha1:a474d1b789ff4c84d209486eda2c3c1a52e95646",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-create-assistant-usage-policy.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cf5d060bf625d5fae18319154601233daf04720a",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-create-assistant-usage-policies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:87d157fb6ed9733525f05a2e573c555f34c36caf",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-delete-assistant-usage-policy-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8ca53a907d87ad8844f1e061250b1c38eab1682e",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-delete-assistant-usage-policies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1c16699922a4e84d4137e4217c3825909ae8b173",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-find-assistant-usage-policy-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4f56962e3d4846fad98c22b3bc27f66d504ab47b",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-find-assistant-usage-policy.resolver.ts"
+    },
+    {
+      "integrity": "sha1:816a99a68a28f1ebae3c77048049363f1b26556c",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-get-assistant-usage-policies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:93b1035f053eed0c4bb9c56dd60ef3c444c1a89e",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-paginate-assistant-usage-policies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:fa1f47c0aac8407c9500cb46da03d81249a7a025",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-update-assistant-usage-policy-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4946a2e8a728bc04a2a6cecb01d2e5f18554e300",
+      "path": "backend/src/@api/tools/assistant-usage-policy/resolvers/tools-update-assistant-usage-policies.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

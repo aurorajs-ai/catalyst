@@ -3,7 +3,17 @@ import type { ManualLanguage } from '../domain/index.js';
 import { ManualFindChapterHandler } from './manual-find-chapter.handler.js';
 
 function section(id: string, chapterId: string, permission: string | null) {
-  return { id, chapterId, route: null, permission, title: id, html: `<p>${id}</p>`, text: id };
+  return {
+    id,
+    chapterId,
+    route: null,
+    permission,
+    title: id,
+    html: `<p>${id}</p>`,
+    text: id,
+    actions: [],
+    links: [],
+  };
 }
 
 describe('ManualFindChapterHandler', () => {

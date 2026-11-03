@@ -28,4 +28,4 @@ With this data you can already [plan a campaign](/manual/production-planning.pro
 2. Type the **Name** (required, up to 255 characters).
 3. Click **Create**.
 
-The center appears in the list, which shows the **RowId** and the **Name**. To rename or delete a center, use the row menu: see [Act on a row](/manual/general.02-listados#general.02-listados.actuar-sobre-una-fila).
+The center appears in the list, which shows the **RowId** and the **Name**. To rename or delete a center, use the row menu: see [Act on a row](/manual/general.02-listados#general.02-listados.act-on-a-row).

@@ -1,4 +1,8 @@
 {
+  "Assistant": "Asistente",
+  "AssistantConversations": "Conversaciones",
+  "AssistantUsagePolicies": "Políticas de uso",
+  "AssistantUsages": "Consumo",
   "CustomFieldDefinitions": "Campos",
   "CustomFieldEntities": "Entidades",
   "CustomFieldGroups": "Grupos",

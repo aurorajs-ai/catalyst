@@ -76,6 +76,69 @@ describe('the application template ships no load measurements', () => {
   });
 });
 
+describe('the application template carries no part of the help-center assistant', () => {
+  // The assistant belongs to the `tools` package: its composition point travels with the package,
+  // and the contract suite is this repository's evaluation tool (it imports `@app/tools/anthropic`).
+  const MONOREPO_GITIGNORE = path.join(BACKEND_TEMPLATES, '..', 'monorepo', 'gitignore');
+
+  it('src/@config/tools-assistant/ is not shipped', () => {
+    assert.ok(!fs.existsSync(path.join(APPLICATION, 'src', '@config', 'tools-assistant')));
+  });
+
+  it('@config/index.ts does not export tools-assistant', () => {
+    const barrel = fs.readFileSync(path.join(APPLICATION, 'src', '@config', 'index.ts'), 'utf8');
+    assert.doesNotMatch(barrel, /tools-assistant/);
+  });
+
+  it('test/assistant-contract/ and vitest.config.contract.ts are not shipped', () => {
+    assert.ok(!fs.existsSync(path.join(APPLICATION, 'test', 'assistant-contract')));
+    assert.ok(!fs.existsSync(path.join(APPLICATION, 'vitest.config.contract.ts')));
+  });
+
+  it('package.json has no test:assistant-contract script', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(APPLICATION, 'package.json'), 'utf8'));
+    assert.equal(pkg.scripts['test:assistant-contract'], undefined);
+  });
+
+  it('vitest.config.ts does not collect the contract suite', () => {
+    const config = fs.readFileSync(path.join(APPLICATION, 'vitest.config.ts'), 'utf8');
+    assert.doesNotMatch(config, /assistant-contract/);
+  });
+
+  it('the monorepo gitignore has no assistant-contract line', () => {
+    assert.doesNotMatch(fs.readFileSync(MONOREPO_GITIGNORE, 'utf8'), /assistant-contract/);
+  });
+
+  it('no source file defines an assistant operation (the scaffold has no assistant GraphQL surface)', () => {
+    const offenders = fg
+      .sync(['src/**/*.{ts,graphql}', 'test/**/*.ts'], { cwd: APPLICATION, dot: true })
+      .filter((file) =>
+        /toolsAskAssistant|toolsGetAssistantStatus|ToolsAskAssistant|@app\/tools\/anthropic/.test(
+          fs.readFileSync(path.join(APPLICATION, file), 'utf8'),
+        ),
+      );
+    assert.deepEqual(offenders, []);
+  });
+
+  it('the frontend application template has no assistant operation either', () => {
+    const frontend = path.join(BACKEND_TEMPLATES, '..', 'frontend', 'application');
+    const offenders = fg
+      .sync('src/**/*.{ts,graphql}', { cwd: frontend, dot: true })
+      .filter((file) => /toolsAskAssistant|toolsGetAssistantStatus/.test(fs.readFileSync(path.join(frontend, file), 'utf8')));
+    assert.deepEqual(offenders, []);
+  });
+
+  it('the tools package ships the composition point the installers restore', () => {
+    const config = path.join(BACKEND_TEMPLATES, 'packages', 'tools', 'src', '@config', 'tools-assistant');
+    assert.ok(fs.existsSync(path.join(config, 'index.ts')));
+    assert.ok(fs.existsSync(path.join(config, 'tools-assistant.providers.ts')));
+  });
+
+  it('ManualModule, which ToolsModule imports, ships in the application base', () => {
+    assert.ok(fs.existsSync(path.join(APPLICATION, 'src', '@aurora', 'modules', 'manual', 'index.ts')));
+  });
+});
+
 describe('the identity package ships the mailer assets password recovery needs', () => {
   // `IamSendPasswordResetEmailService` injects `MailerService`; with the mailer enabled,
   // nestjs-i18n boots from `src/i18n/` and the mailer renders MJML from `src/assets/email/templates/`.

@@ -234,6 +234,112 @@ export const navigationData = () => ({
     assert.equal(enIndex[0].id, 'alpha.widget');
   });
 
+  describe('links', () => {
+    const linked = (): void => {
+      write('docs/manual/es/02-forms.md', chapter(null, '# Forms\n\n## Create\n\nx\n\n## Delete\n\ny\n'));
+      write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nx\n'));
+    };
+
+    it('resolves an anchored link to a section id', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# Widgets\n\n## Make\n\nSee [create](/manual/general.02-forms#general.02-forms.create).\n'),
+      );
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.widget.make')?.links, [
+        { sectionId: 'general.02-forms.create' },
+      ]);
+    });
+
+    it('resolves a link without anchor to a chapter id', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# Widgets\n\n## Make\n\nSee [forms](/manual/general.02-forms).\n'),
+      );
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.widget.make')?.links, [
+        { chapterId: 'general.02-forms' },
+      ]);
+    });
+
+    it('keeps document order, drops repeats and ignores non-manual links', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter(
+          '/alpha/widget',
+          '# Widgets\n\n## Make\n\n[g](/manual/alpha.gadget) [e](https://example.com) [f](/manual/general.02-forms) [g2](/manual/alpha.gadget) [a](/alpha/gadget)\n',
+        ),
+      );
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.widget.make')?.links, [
+        { chapterId: 'alpha.gadget' },
+        { chapterId: 'general.02-forms' },
+      ]);
+    });
+
+    it('gives a section with no links an empty list', async () => {
+      linked();
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.gadget.use')?.links, []);
+    });
+
+    it('resolves links against the chapters of the same language', async () => {
+      write('docs/manual/es/02-forms.md', chapter(null, '# Forms\n\n## A\n\nx\n'));
+      write('docs/manual/en/02-forms.md', chapter(null, '# Forms\n\n## A\n\nx\n'));
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[f](/manual/general.02-forms)\n'));
+      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[g](/manual/alpha.gadget)\n'));
+
+      await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/alpha\.gadget/);
+    });
+
+    it('fails naming file and link when the chapter does not exist', async () => {
+      linked();
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/general.09-nope)\n'));
+
+      await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/general\.09-nope/);
+    });
+
+    it('fails naming file and link when the anchored section does not exist', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/general.02-forms#general.02-forms.nope)\n'),
+      );
+
+      await assert.rejects(compileManual(roots), /widget\.md.*general\.02-forms#general\.02-forms\.nope/);
+    });
+
+    it('skips a link to a bounded context with no chapter in the language, as a package not installed', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# W\n\n## A\n\n[d](/manual/beta.board#beta.board.add) [g](/manual/alpha.gadget)\n'),
+      );
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.widget.a')?.links, [{ chapterId: 'alpha.gadget' }]);
+    });
+
+    it('still fails on a missing chapter of a bounded context that has chapters in the language', async () => {
+      linked();
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/alpha.nope)\n'));
+
+      await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/alpha\.nope/);
+    });
+  });
+
   describe('video markers', () => {
     const chapterWithMarker = (slug: string): string =>
       chapter('/alpha/widget', `# Widgets\n\n## Create\n\nText\n\n<!-- video: ${slug} -->\n`);
@@ -554,6 +660,163 @@ export const navigationData = () => ({
       write(tourPath, `${TOUR}route: /alpha/widget\n`);
 
       await failsNaming('route');
+    });
+  });
+
+  describe('guided actions', () => {
+    const ACTIONS = [
+      '- id: open-widgets',
+      '  route: /alpha/widget',
+      '  kind: open',
+      '  label: { es: Abrir widgets, en: Open widgets }',
+      '- id: create-widget',
+      '  route: /alpha/widget',
+      '  kind: create',
+      '  tourId: alpha.widget',
+      '  label: { es: Crear un widget, en: Create a widget }',
+      '- id: open-gadgets',
+      '  route: /alpha/gadget',
+      '  kind: open',
+      '  label: { es: Abrir gadgets, en: Open gadgets }',
+      '',
+    ].join('\n');
+    const actionsPath = 'cliter/alpha/manual/actions.yaml';
+    const TOUR = 'steps:\n  - { target: alpha.widget.header, title: Header, text: The page header }\n';
+
+    beforeEach(() => {
+      for (const lang of ['es', 'en']) {
+        write(`cliter/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+        write(`cliter/alpha/manual/${lang}/gadget.md`, chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
+        write(`cliter/alpha/manual/${lang}/tours/widget.yaml`, TOUR);
+      }
+    });
+
+    const failsNaming = async (...fragments: string[]): Promise<void> => {
+      await assert.rejects(compileManual(roots), (error: Error) =>
+        /actions\.yaml/.test(error.message) && fragments.every((fragment) => error.message.includes(fragment)),
+      );
+    };
+
+    it('attaches to each section the declarations of its chapter route, with label and permission', async () => {
+      write(actionsPath, ACTIONS);
+
+      const compiled = await compileManual(roots);
+      const widget = compiled.es.sections.find((section) => section.chapterId === 'alpha.widget');
+      const gadget = compiled.en.sections.find((section) => section.chapterId === 'alpha.gadget');
+
+      assert.deepEqual(widget?.actions, [
+        { id: 'open-widgets', route: '/alpha/widget', kind: 'open', label: 'Abrir widgets', permission: 'alpha.widget.access' },
+        {
+          id: 'create-widget',
+          route: '/alpha/widget',
+          kind: 'create',
+          tourId: 'alpha.widget',
+          label: 'Crear un widget',
+          permission: 'alpha.widget.access',
+        },
+      ]);
+      assert.deepEqual(gadget?.actions, [
+        { id: 'open-gadgets', route: '/alpha/gadget', kind: 'open', label: 'Open gadgets', permission: 'alpha.gadget.access' },
+      ]);
+    });
+
+    it('accepts a tourId of a general tour of the same language', async () => {
+      for (const lang of ['es', 'en']) {
+        write(`docs/manual/${lang}/03-forms.md`, '# Forms\n\n## Open\n\nText\n');
+        write(`docs/manual/${lang}/tours/03-forms.yaml`, 'screen: form\nsteps:\n  - { target: header, title: T, text: X }\n');
+      }
+      write(actionsPath, ACTIONS.replace('tourId: alpha.widget', 'tourId: general.form'));
+
+      const { en } = await compileManual(roots);
+      const widget = en.sections.find((section) => section.chapterId === 'alpha.widget');
+
+      assert.equal(widget?.actions.find((action) => action.id === 'create-widget')?.tourId, 'general.form');
+    });
+
+    it('gives an empty list to chapters without declarations and to general chapters', async () => {
+      write('docs/manual/es/01-start.md', '# Start\n\nText\n');
+
+      const { es } = await compileManual(roots);
+
+      assert.ok(es.sections.length > 0);
+      assert.ok(es.sections.every((section) => Array.isArray(section.actions) && section.actions.length === 0));
+    });
+
+    it('writes the declarations into the sections output', async () => {
+      write(actionsPath, ACTIONS);
+      const outDir = join(root, 'out');
+
+      writeManual(await compileManual(roots), outDir);
+
+      const sections = JSON.parse(readFileSync(join(outDir, 'manual.es.json'), 'utf8'));
+      assert.equal(
+        sections.find((section: { chapterId: string }) => section.chapterId === 'alpha.gadget').actions[0].id,
+        'open-gadgets',
+      );
+    });
+
+    it('fails naming the id and both bounded contexts when two declare the same action id', async () => {
+      write(actionsPath, ACTIONS);
+      write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# Things\n\n## Use\n\nText\n'));
+      write(
+        'cliter/beta/manual/actions.yaml',
+        '- { id: open-widgets, route: /beta/thing, kind: open, label: { es: X } }\n',
+      );
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) =>
+          ['open-widgets', 'alpha', 'beta'].every((fragment) => error.message.includes(fragment)),
+      );
+    });
+
+    it('fails naming the action and the key when a declaration has an unknown key', async () => {
+      write(actionsPath, `${ACTIONS}- { id: x, route: /alpha/widget, kind: open, label: { es: X, en: X }, prefill: { a: 1 } }\n`);
+
+      await failsNaming('x', 'prefill');
+    });
+
+    it('fails naming the action and the route when the route is outside the navigation tree', async () => {
+      write(actionsPath, '- { id: ghost, route: /nowhere, kind: open, label: { es: X, en: X } }\n');
+
+      await failsNaming('ghost', '/nowhere');
+    });
+
+    it('fails naming the action when the kind is not open or create', async () => {
+      write(actionsPath, '- { id: wipe, route: /alpha/widget, kind: delete, label: { es: X, en: X } }\n');
+
+      await failsNaming('wipe', 'kind');
+    });
+
+    it('fails naming the action and the tour when the tour id is unknown', async () => {
+      write(actionsPath, '- { id: lost, route: /alpha/widget, kind: open, tourId: alpha.nothing, label: { es: X, en: X } }\n');
+
+      await failsNaming('lost', 'alpha.nothing');
+    });
+
+    it('fails when the tour exists only in another language', async () => {
+      rmSync(join(root, 'cliter/alpha/manual/en/tours/widget.yaml'));
+      write(actionsPath, '- { id: half, route: /alpha/widget, kind: open, tourId: alpha.widget, label: { es: X, en: X } }\n');
+
+      await failsNaming('half', 'alpha.widget', 'en');
+    });
+
+    it('fails naming the action and the language when a label is missing', async () => {
+      write(actionsPath, '- { id: mute, route: /alpha/widget, kind: open, label: { es: Solo español } }\n');
+
+      await failsNaming('mute', 'en');
+    });
+
+    it('fails naming the id when two declarations share it', async () => {
+      write(actionsPath, `${ACTIONS}- { id: open-widgets, route: /alpha/gadget, kind: open, label: { es: X, en: X } }\n`);
+
+      await failsNaming('open-widgets');
+    });
+
+    it('fails when the file is not a list', async () => {
+      write(actionsPath, 'actions: []\n');
+
+      await failsNaming('list');
     });
   });
 

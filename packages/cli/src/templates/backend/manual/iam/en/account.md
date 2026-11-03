@@ -106,4 +106,4 @@ When the **Managed by** column shows a value, another module of the application 
 
 ## Delete an account
 
-See [Delete a row](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Delete an account only when it is no longer needed; to stop a person from signing in without deleting their account, [deactivate it](/manual/iam.account#iam.account.deactivate-an-account).
+See [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row). Delete an account only when it is no longer needed; to stop a person from signing in without deleting their account, [deactivate it](/manual/iam.account#iam.account.deactivate-an-account).

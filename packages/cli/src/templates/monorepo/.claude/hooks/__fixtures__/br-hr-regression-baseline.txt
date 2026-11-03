@@ -1,7 +1,7 @@
 ---
 # Business rules potencialmente relevantes para este prompt
 
-Detectadas 2 reglas activas/propuestas con relación al prompt; mostrando las 2 más relevantes. El catálogo completo vive en `cliter/<bc>/business-rules/<aggregate>.md`.
+Detectadas 4 reglas activas/propuestas con relación al prompt; mostrando las 3 más relevantes. El catálogo completo vive en `cliter/<bc>/business-rules/<aggregate>.md`.
 
 ## BR-BPP-001 — Provisión atómica del IamTenant hijo al crear un business-partner
 
@@ -115,6 +115,36 @@ BusinessPartner.deleteById
 ### Tests
 
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.servi
+
+... (truncated)
+
+## BR-TOOLS-ASSISTANT-USAGE-001 — Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | openspec/changes/archive/2026-11-03-add-help-center-assistant/proposal.md                               |
+| Trigger en | tools/assistant-usage-policy (límite efectivo de la cuenta)                                             |
+
+### Enunciado
+
+Toda llamada al proveedor consume los tokens que reporta y los registra en el libro de uso de la cuenta del token, también cuando la respuesta rechaza la pregunta o la declara fuera de alcance. Si la cuenta ha alcanzado su límite mensual o se ha alcanzado el tope global, la pregunta se rechaza antes de llamar al proveedor y no se registra nada.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                      | Resultado                                                                                                                  |
+| -- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1  | El asistente está apagado (`tools.assistant.isEnabled` distinto de `true`)                     | `DISABLED`: se rechaza antes del proveedor; no se lee el manual, no se registra uso ni se guarda turno                     |
+| 2  | El total del mes (entrada + salida) de todas las cuentas alcanza el tope global                | `GLOBAL_CAP`: se rechaza antes del proveedor; el tope se evalúa antes que el límite de la cuenta                           |
+| 3  | El tope global es `null`                                                                       | Sin tope global: no se consulta el total del mes                                                                           |
+| 4  | El total del mes de la cuenta alcanza su límite efectivo                                       | `ACCOUNT_LIMIT`: se rechaza antes del proveedor                                                                            |
+| 5  | Tope o límite igual a 0                                                                        | Bloquea desde el primer token                                                                                              |
+| 6  | Por debajo del tope y del límite (o sin ellos)                                                 | `ALLOWED`: se llama al proveedor                                                                                           |
+| 7  | El proveedor responde con una respuesta normal                                                 | Se suman sus tokens de entrada y salida a la fila `(cuenta, mes)`                                                          |
+| 8  | El proveedor responde y la respuesta declina la pregunta o la da por no cubierta (`NOT_FOUND`) | Se registran sus tokens igual que en el caso 7                                                                             |
+| 9  | El proveedor falla con un error que informa de los tokens ya gastados                          | Se registran esos tokens, no se guarda turno y se devuelve error de proveedor                                              |
+| 10 | El proveedor falla sin informar de tokens                                                      | No se registra nada (no se puede saber qué se gastó), no se guarda turno y se devuelve error de proveedor             
 
 ... (truncated)
 

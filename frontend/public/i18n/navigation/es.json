@@ -172,5 +172,9 @@
   "LegalEntityExtractionFields": "Campos de extracción de la sociedad",
   "PartnerExtractionFields": "Campos de extracción del partner",
   "Mailboxes": "Mailboxes",
-  "UserManual": "Manual de usuario"
+  "UserManual": "Manual de usuario",
+  "AssistantUsagePolicies": "Políticas de uso",
+  "AssistantUsages": "Consumo",
+  "Assistant": "Asistente",
+  "AssistantConversations": "Conversaciones"
 }

@@ -63,6 +63,13 @@ async function copyApplication() {
       // Load measurements are reference-app only: they import bounded contexts that do not ship.
       '!test/load/**',
       '!vitest.config.load.ts',
+      // The assistant contract suite is this repository's evaluation tool: it imports
+      // `@app/tools/anthropic`, a package the application does not ship.
+      '!test/assistant-contract/**',
+      '!vitest.config.contract.ts',
+      // The `tools` package ships its own composition point (`tools.mjs`); the application has no
+      // assistant model to bind. The barrel export is pruned with it by `cleanCompositionFiles()`.
+      '!src/@config/tools-assistant/**',
     ],
     { cwd: 'backend', dot: true },
   );
@@ -78,6 +85,16 @@ async function copyApplication() {
     aliases: readTsconfigAliases(`${PUBLISH}/tsconfig.json`),
   });
   for (const spec of dropped) console.log(`✓ Left out ${spec}: it imports a bounded context that does not ship`);
+}
+
+async function editVitestConfig() {
+  // The default config also collects the contract suite's helper specs; the suite does not ship.
+  const file = `${PUBLISH}/vitest.config.ts`;
+  const config = await fse.readFile(file, 'utf8');
+  const edited = config.replace(/^\s*'test\/assistant-contract\/\*\*\/\*\.spec\.ts',\n/m, '');
+  if (edited === config) throw new Error('vitest.config.ts has no assistant-contract include to drop');
+  await fse.writeFile(file, edited);
+  console.log('✓ Edited vitest.config.ts');
 }
 
 function createDirectories() {
@@ -172,6 +189,7 @@ async function editPackageJson() {
 
   // test/load and its config do not ship (see the exclusions above)
   delete pkg.scripts['test:load'];
+  delete pkg.scripts['test:assistant-contract'];
 
   // Remove auth-related devDependencies
   // delete pkg.devDependencies['****'];
@@ -268,6 +286,7 @@ await copyApplication();
 createDirectories();
 createMigrationsPlaceholder();
 await editPackageJson();
+await editVitestConfig();
 await editNestCli();
 const { backend: composition, project } = await loadScaffoldComposition();
 await writeScaffoldComposition(composition, PUBLISH);

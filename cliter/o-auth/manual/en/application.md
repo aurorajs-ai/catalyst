@@ -50,4 +50,4 @@ The application can only identify itself with the method you declare here: if it
 
 ## Edit or delete an application
 
-Use the three-dot menu of the row: see [Act on a row](/manual/general.02-listados#general.02-listados.actuar-sobre-una-fila) and [Delete a row](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Delete an application only when it is no longer used.
+Use the three-dot menu of the row: see [Act on a row](/manual/general.02-listados#general.02-listados.act-on-a-row) and [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row). Delete an application only when it is no longer used.

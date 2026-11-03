@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:695326d04648e0f669311b55ad6cec6ea80627a5",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:282e70e1315d7651750588b5cd412e859023c5e6",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/assistant-usage.columns.ts"
+    },
+    {
+      "integrity": "sha1:02018a3d68a91528253d974391d0cb48cee91b24",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:8346e85167675dfdc27c35c0e5900865426f313e",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.graphql.ts"
+    },
+    {
+      "integrity": "sha1:1d8138970046b325b2c8e3d9e95e128992c31ed8",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.list-config.ts"
+    },
+    {
+      "integrity": "sha1:d245cce7ef52fdfefc78ed1ac3b50d06c9ee53ec",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/assistant-usage.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:6ca59e81120ca2d2c3e74c0ce3064d1baa84dadd",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:4d36b0721053efd2aed0f623adf4e3a7f558b6c4",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:d70152db90656a2d4a34135623063217919835ed",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-form.component.ts"
+    },
+    {
+      "integrity": "sha1:611de6a080441396c687f9587c189a2117fd52bb",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:d5e04c2b271966a6c199fe410aa17e81bc05c3c1",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/assistant-usage-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1fc99dec0019c3dfceb78b26a16b693f7237f4da",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/features/index.ts"
+    },
+    {
+      "integrity": "sha1:5a5970899c4ccc3edaddc279418f55c5120b9923",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage/index.ts"
+    },
+    {
+      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -10,6 +10,8 @@ const section = (id: string, permission: string | null) => ({
   title: `Title ${id}`,
   html: `<p>${id}</p>`,
   text: `text ${id}`,
+  actions: [],
+  links: [],
 });
 
 const language: ManualLanguage = {
@@ -127,6 +129,157 @@ describe('ManualSearchHandler', () => {
       expect(result[0]?.id).toBe('s0');
     });
 
+    describe('route of the open screen', () => {
+      // Engine order: accounts-a, welcome, roles-a, accounts-b, roles-b.
+      const ranked: ManualLanguage = {
+        index: [],
+        sections: [
+          { ...section('accounts-a', 'iam.account.get'), route: '/iam/account' },
+          section('welcome', null),
+          { ...section('roles-a', 'iam.role.get'), route: '/iam/role' },
+          { ...section('accounts-b', 'iam.account.get'), route: '/iam/account' },
+          { ...section('roles-b', 'iam.role.get'), route: '/iam/role' },
+        ],
+      };
+      const permissions = ['iam.account.get', 'iam.role.get'];
+      const engineOrder = ranked.sections.map(({ id }) => ({ id, excerpt: id }));
+
+      beforeEach(() => {
+        catalog.get.mockReturnValue(ranked);
+        engine.search.mockResolvedValue(engineOrder);
+      });
+
+      it('moves the hits of that route first and keeps every other hit after them', async () => {
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/role',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual([
+          'roles-a',
+          'roles-b',
+          'accounts-a',
+          'welcome',
+          'accounts-b',
+        ]);
+      });
+
+      it('keeps the relevance order inside each group', async () => {
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/account',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual([
+          'accounts-a',
+          'accounts-b',
+          'welcome',
+          'roles-a',
+          'roles-b',
+        ]);
+      });
+
+      it('keeps the order of relevance without a route', async () => {
+        const result = await handler.main({ lang: 'es', query: 'x', permissions });
+
+        expect(result.map(({ id }) => id)).toEqual(engineOrder.map(({ id }) => id));
+      });
+
+      it('keeps the order of relevance for a route no section has', async () => {
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/nowhere',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual(engineOrder.map(({ id }) => id));
+      });
+
+      it('treats a form of the screen (a deeper path) as that screen', async () => {
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/account/edit/1',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual([
+          'accounts-a',
+          'accounts-b',
+          'welcome',
+          'roles-a',
+          'roles-b',
+        ]);
+      });
+
+      it('matches a screen only on whole path segments', async () => {
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/accounts',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual(engineOrder.map(({ id }) => id));
+      });
+
+      it('never reveals a screen the principal may not read, even on its own route', async () => {
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions: ['iam.account.get'],
+          route: '/iam/role',
+        });
+
+        expect(result.map(({ id }) => id)).toEqual(['accounts-a', 'welcome', 'accounts-b']);
+      });
+
+      it('applies the cap of 20 after the reordering, so the open screen is never cut', async () => {
+        const others = Array.from({ length: 25 }, (_, index) => section(`other${index}`, null));
+        const open = { ...section('open', 'iam.role.get'), route: '/iam/role' };
+        catalog.get.mockReturnValue({ index: [], sections: [...others, open] });
+        engine.search.mockResolvedValue([...others, open].map(({ id }) => ({ id, excerpt: id })));
+
+        const result = await handler.main({
+          lang: 'es',
+          query: 'x',
+          permissions,
+          route: '/iam/role',
+        });
+
+        expect(result).toHaveLength(20);
+        expect(result[0]?.id).toBe('open');
+        expect(result[1]?.id).toBe('other0');
+      });
+
+      it('still logs a failed search when the route matches nothing and isFailureLogged is on', async () => {
+        engine.search.mockResolvedValue([]);
+
+        await handler.main({ lang: 'es', query: 'xyzzy', permissions, route: '/iam/role' });
+
+        expect(log).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not log a failed search with a route when isFailureLogged is false', async () => {
+        engine.search.mockResolvedValue([]);
+
+        await handler.main({
+          lang: 'es',
+          query: 'xyzzy',
+          permissions,
+          route: '/iam/role',
+          isFailureLogged: false,
+        });
+
+        expect(log).not.toHaveBeenCalled();
+      });
+    });
+
     it('does not search nor log for a blank query', async () => {
       expect(await handler.main({ lang: 'es', query: '   ', permissions: [] })).toEqual([]);
 
@@ -148,6 +301,23 @@ describe('ManualSearchHandler', () => {
           lang: 'es',
         });
         expect(Number.isNaN(Date.parse(line.at as string))).toBe(false);
+      });
+
+      it('does not log a failed search when isFailureLogged is false', async () => {
+        await handler.main({
+          lang: 'es',
+          query: 'xyzzy',
+          permissions: [],
+          isFailureLogged: false,
+        });
+
+        expect(log).not.toHaveBeenCalled();
+      });
+
+      it('logs a failed search when isFailureLogged is true', async () => {
+        await handler.main({ lang: 'es', query: 'xyzzy', permissions: [], isFailureLogged: true });
+
+        expect(log).toHaveBeenCalledTimes(1);
       });
 
       it('logs when the only matches were forbidden: the user saw no result', async () => {
