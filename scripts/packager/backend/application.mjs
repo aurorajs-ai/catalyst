@@ -122,6 +122,13 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 6.0.0 — reject-relations-undeclared-in-field-schema (T-357). `translateStatement` rejects a
+  // relation that the FieldSchema does not declare, and the generated FieldSchema of an
+  // `i18nStrategy: table` module declares its companion relation to satisfy that check. The floor
+  // had stayed at 4.5.0 through 5.0.0 (the drizzle-orm 1.0.0-rc.5 two-step read), so a scaffolded
+  // app resolved a 4.x runtime under sources built against the workspace copy. Queries that passed
+  // before are now refused, hence the MAJOR bump.
+  //
   // 4.5.0 — decouple-bounded-context-registration-from-iam. Every `<bc>.module.ts` provides a
   // `BoundedContextDeclaration`, a class exported from core-back since 4.5.0. On a core-back below
   // 4.5.0 the import does not resolve and the copied modules do not compile. New public surface,
@@ -180,7 +187,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.5.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^6.0.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
