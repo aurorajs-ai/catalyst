@@ -1328,8 +1328,8 @@ Una `HubApp` desactivada (`isActive = false`) no da acceso: sus clientes OAuth p
 
 - `backend/src/@bridges/o-auth/application/ports/o-auth-application-provisioner.port.ts` — `OAuthProvisionInput.isActive` y el método `setActive` del puerto `IOAuthApplicationProvisioner`.
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:122` — `provision` crea el `OAuthClient` con `isActive: input.isActive`.
-- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:253` — `setActive`: exige transacción, filtra clientes propios con `filterOwnedClients` y actualiza `isActive` solo en ellos.
-- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:121` — pasa `payload.isActive` a `provision`.
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:246` — `setActive`: exige transacción, filtra clientes propios con `filterOwnedClients` y actualiza `isActive` solo en ellos.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:123` — pasa `payload.isActive` a `provision`.
 - `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.ts:111` — si el delta de `Obj.diffAtomic` trae `isActive`, ejecuta la actualización de la HubApp y `setActive` en una única transacción Drizzle.
 - `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:87` — omite las apps con `isActive === false`.
 
