@@ -14,6 +14,7 @@ import {
   loadPackageOwnedBoundedContexts,
   resolvePackageOwnedBoundedContexts,
 } from '../../../src/generator/domain/bounded-context-ownership.js';
+import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
 import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
 import { writeProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.js';
 import { PROJECT_LOCKFILE_NOT_FOUND } from '../../../src/generator/domain/project-lockfile.js';
@@ -40,15 +41,20 @@ describe('bounded-context ownership', () => {
     });
 
     it('counts a bounded context a package ships only in its frontend half', () => {
-      const dashboard = catalog.find((manifest) => manifest.name === 'dashboard')!;
-      const owners = resolvePackageOwnedBoundedContexts(catalog, {
+      const [base] = catalog;
+      const frontendOnly: PackageManifest = {
+        ...base,
+        backend: { ...base.backend, paths: [] },
+        frontend: { ...base.frontend, paths: ['src/app/domains/admin/apps/frontend-only/index.ts'] },
+        name: 'frontend-only-pkg',
+        requires: [],
+      };
+      const owners = resolvePackageOwnedBoundedContexts([frontendOnly], {
         cliVersion: '0.0.0',
-        packages: ['dashboard', ...dashboard.requires],
+        packages: ['frontend-only-pkg'],
       });
 
-      for (const boundedContext of dashboard.frontend.routes) {
-        expect(owners.get(boundedContext)?.name, boundedContext).to.equal('dashboard');
-      }
+      expect(owners.get('frontend-only')?.name).to.equal('frontend-only-pkg');
     });
 
     it('refuses a lockfile that locks a package this CLI does not ship', () => {

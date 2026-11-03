@@ -356,11 +356,16 @@ describe('catalyst generate and project.composition.ts', () => {
 
     it('a module the manifest declares in a package-owned bounded context changes no composition file', async () => {
       const backBefore = read(BACK_PROJECT);
+      const frontBefore = read(FRONT_PROJECT);
+      const generatedBefore = compositionFiles();
       const tag = makeSchema('tag', 'tags', 'IamTag', 'iam');
 
       await generateBackModule(generationContext('back', tag, owners));
+      await generateFrontModule(generationContext('front', tag, owners));
 
       expect(read(BACK_PROJECT)).to.equal(backBefore);
+      expect(read(FRONT_PROJECT)).to.equal(frontBefore);
+      expect(compositionFiles()).to.deep.equal(generatedBefore);
     });
 
     it('skips a cross-BC relation whose owner is package-owned and names its manifest', async () => {
