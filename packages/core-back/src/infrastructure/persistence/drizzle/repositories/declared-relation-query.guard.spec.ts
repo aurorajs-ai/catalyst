@@ -214,15 +214,17 @@ describe('assertRelationsDeclaredInFieldSchema', () => {
     });
 
     it('stays bounded for a dot-path repeating a self-referential relation thousands of times', () => {
-      const targetSpy = vi.fn(() => ParentSchema);
-      const spiedSchema: FieldSchema[] = [
-        { name: 'parent', type: 'relation', cardinality: 'one', target: targetSpy },
-      ];
+      // A true self-reference THROUGH the spy: every hop resolves its target by calling it again.
+      const spiedSchema: FieldSchema[] = [];
+      const targetSpy = vi.fn(() => spiedSchema);
+      spiedSchema.push({ name: 'parent', type: 'relation', cardinality: 'one', target: targetSpy });
       registerMaskedPropertySchemas({ Parent: spiedSchema });
       const path = `${'parent.'.repeat(5000)}name`;
 
       expect(() => run({ order: [{ field: path }] })).not.toThrow();
-      // Work follows the nesting maximum, not the path length.
+      // It really walks (more than one hop), and the work follows the nesting maximum, not the
+      // path length.
+      expect(targetSpy.mock.calls.length).toBeGreaterThan(1);
       expect(targetSpy.mock.calls.length).toBeLessThanOrEqual(DEFAULT_MAX_DEPTH + 1);
     });
   });
