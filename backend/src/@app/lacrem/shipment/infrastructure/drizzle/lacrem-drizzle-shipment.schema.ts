@@ -19,7 +19,7 @@ export const lacremShipmentTable = pgTable(
   'lacrem_shipment',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     executedAt: timestamp('executed_at', { mode: 'string', withTimezone: true }).notNull(),
     status: varchar('status').notNull(),
     attemptNumber: integer('attempt_number').notNull().default(1),

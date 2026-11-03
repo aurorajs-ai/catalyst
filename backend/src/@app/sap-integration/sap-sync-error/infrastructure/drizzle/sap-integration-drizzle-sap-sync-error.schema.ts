@@ -18,7 +18,7 @@ export const sapIntegrationSapSyncErrorTable = pgTable(
   'sap_integration_sap_sync_error',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     source: varchar('source').notNull(),
     entityType: varchar('entity_type', { length: 128 }).notNull(),
     entityKey: varchar('entity_key', { length: 255 }),
