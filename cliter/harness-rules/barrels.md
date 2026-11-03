@@ -494,7 +494,8 @@ módulo (`index.ts`) es la **superficie de consumo**: exporta SOLO contratos —
 tokens Symbol) y helpers públicos (funciones sueltas sin DI ni side-effects de carga) — y NUNCA
 adapters. El sub-barrel `adapters/index.ts` es la **superficie de wiring**: exporta los adapters
 concretos y lo importan exclusivamente los composition roots (`@bridges/providers/*.bridge.ts`,
-`@bridges/bridges.module.ts` y los `@api/<supplier-bc>/*.module.ts` que registran el adapter).
+`@bridges/bridges.module.ts`, los `@api/<supplier-bc>/*.module.ts` que registran el adapter y los
+`@config/<bc>/<bc>.providers.ts`, donde una instalación cambia el adapter de un puerto).
 Motivo: un barrel se ejecuta ENTERO en runtime; si re-exporta adapters, el consumidor que importa
 un token arrastra los services del supplier (`@app/<supplier-bc>`) a su grafo de módulos —
 acoplamiento consumidor→implementación y riesgo de ciclo. Corolarios: un módulo adapter-only (sin
@@ -523,7 +524,8 @@ Un futuro guard (lint) debe vigilar:
 - Un `backend/src/@bridges/<bc>/<module>/index.ts` que contenga `export * from './adapters'` o un
   re-export de un fichero `*.adapter` — adapter filtrado a la superficie de consumo (caso 3).
 - Un import `from '@bridges/<bc>/<module>/adapters'` en un fichero que NO sea
-  `@bridges/providers/*.bridge.ts`, `@bridges/bridges.module.ts` ni `@api/**/*.module.ts` —
+  `@bridges/providers/*.bridge.ts`, `@bridges/bridges.module.ts`, `@api/**/*.module.ts` ni
+  `@config/<bc>/<bc>.providers.ts` —
   implementación consumida fuera del wiring (caso 4).
 - Un fichero `backend/src/@bridges/<bc>/index.ts` — barrel de BC prohibido (caso 5).
 
