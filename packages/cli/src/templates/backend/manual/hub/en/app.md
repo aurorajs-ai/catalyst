@@ -43,7 +43,7 @@ When the application is registered, the administrator role receives access to it
 2. Change the **Name**, the **Description**, the **URL**, the **Icon**, the **Color** or **Active**. The **Code** is locked and cannot be modified.
 3. Click **Save**.
 
-"Updated successfully" appears. A deactivated application stops being shown in the Launchpad, but stays in this list. The **Redirect URI** is only asked for when registering.
+"Updated successfully" appears. A deactivated application stops being shown in the Launchpad and its users can no longer sign in to it until you reactivate it, but it stays in this list. The **Redirect URI** is only asked for when registering.
 
 ## Delete an application
 
