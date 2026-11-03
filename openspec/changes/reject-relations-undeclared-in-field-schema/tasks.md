@@ -23,7 +23,7 @@
 - [x] 4.3 Rewrite the reason of `REVIEWED_UNREGISTRABLE_AGGREGATES` in `scripts/contracts/masked-property-guard.test.ts:70-81` to the present state (design D4). Also exclude those names from the export-driven scans of that test (the companion exports are relation targets, not registrable aggregates; design D4). Verify `pnpm test:contracts` is green.
 - [x] 4.4 Add `Errors.RelationNotQueryable` to `frontend/public/i18n/en.json` and `es.json` beside `MaskedPropertyNotQueryable`, interpolating `{{relation}}` and `{{aggregate}}`. Verify both files parse and contain the key.
 - [x] 4.5 Update `backend/.claude/skills/catalyst-field-schema/references/query-statement.md` ("Unknown relation name") so it states that a relation must be declared in the aggregate's `FieldSchema` or the read is rejected with 400 `Errors.RelationNotQueryable`; then run the `catalyst-update-skill-registry` skill. Verify the registry shows no drift.
-- [ ] 4.6 Run `node scripts/packager/publish.mjs` and commit the mirror. Verify a second run leaves `git status` clean under `packages/cli/src/templates/` and `pnpm test:packager` is green.
+- [x] 4.6 Run `node scripts/packager/publish.mjs` and commit the mirror. Verify a second run leaves `git status` clean under `packages/cli/src/templates/` and `pnpm test:packager` is green.
 
 ## 5. Close the leak end to end (AC2)
 
