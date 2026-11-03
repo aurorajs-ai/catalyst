@@ -36,6 +36,10 @@ screen, open its form and start its tour, from actions each screen declares.
   contract suite gains out-of-scope, false-refusal, retrieval, candidate-count and instruction
   ablation checks, so each failure maps to content, retrieval or harness. An LLM-as-judge over real
   conversations is deferred.
+- **Retrieval over the split manual (T-338.4).** The manual now has common chapters, screen chapters
+  and processes across screens. The compiler resolves each section's links, and the assistant adds
+  the sections they point to, one hop and under the same permission filter, with the screen each
+  section belongs to (D16).
 - **Knowledge sources.** The manual stays the only source. Active business rules as a second source
   are deferred until phase A data asks for them; source code is rejected.
 - **Token quota.** Limits are counted in tokens per calendar month. An account with several roles
