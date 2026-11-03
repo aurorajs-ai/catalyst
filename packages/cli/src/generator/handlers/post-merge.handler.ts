@@ -54,7 +54,9 @@ function runPnpm(projectDir: string, args: string[]): void {
 }
 
 export const DEFAULT_POST_MERGE_STEPS: PostMergeSteps = {
-  installDependencies: (projectDir) => runPnpm(projectDir, ['install']),
+  // The merge changes package.json on purpose, so the lockfile must follow it; under CI=true pnpm
+  // defaults to --frozen-lockfile and would refuse.
+  installDependencies: (projectDir) => runPnpm(projectDir, ['install', '--no-frozen-lockfile']),
   regenerateBusinessRulesIndex,
   regenerateGraphqlTypes: (projectDir) => runPnpm(projectDir, ['back:graphql:types']),
 };
