@@ -112,6 +112,11 @@ describe('cliter/packages manifests', () => {
       expect(providers).to.contain(
         '{ provide: HelpAssistantEntry, useClass: ToolsHelpAssistantEntry }',
       );
+      // The providers are eager: importing the assistant barrel would pull the chat into the
+      // initial bundle, so the adapter comes from its own file.
+      expect(providers).to.contain(
+        "import { ToolsHelpAssistantEntry } from './domains/admin/apps/tools/assistant/tools-help-assistant-entry';",
+      );
     });
   });
 

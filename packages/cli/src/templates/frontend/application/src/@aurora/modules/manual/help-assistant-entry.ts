@@ -11,5 +11,9 @@ import type { Type } from '@angular/core';
  * binding wins (Angular resolves a token to its last provider), so an application has one assistant.
  */
 export abstract class HelpAssistantEntry {
-  abstract readonly component: Type<unknown>;
+  /**
+   * Loads the component on demand. The binding sits in the eager app providers, so a static
+   * reference would pull the whole assistant into the initial bundle.
+   */
+  abstract loadComponent(): Promise<Type<unknown>>;
 }

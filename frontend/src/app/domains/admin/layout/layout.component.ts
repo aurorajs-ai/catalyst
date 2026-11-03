@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, resource } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HelpAssistantEntry, ManualHelpPanel } from '@aurora/modules/manual';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -32,12 +32,16 @@ import { SiteHeader } from './site-header';
       </main>
     </app-sidebar>
     <au-manual-help-panel />
-    @if (helpAssistant) {
-      <ng-container [ngComponentOutlet]="helpAssistant.component" />
+    @if (helpAssistant.value(); as component) {
+      <ng-container [ngComponentOutlet]="component" />
     }
     <hlm-toaster />
   `,
 })
 export default class AdminLayout {
-  protected readonly helpAssistant = inject(HelpAssistantEntry, { optional: true });
+  private readonly helpAssistantEntry = inject(HelpAssistantEntry, { optional: true });
+
+  protected readonly helpAssistant = resource({
+    loader: () => this.helpAssistantEntry?.loadComponent() ?? Promise.resolve(null),
+  });
 }

@@ -67,7 +67,7 @@ frontend:
         from: '@aurora/modules/manual'
       adapter:
         name: ToolsHelpAssistantEntry
-        from: ./domains/admin/apps/tools/assistant
+        from: ./domains/admin/apps/tools/assistant/tools-help-assistant-entry
   paths:
     - src/app/domains/admin/apps/tools
     - public/i18n/tools
