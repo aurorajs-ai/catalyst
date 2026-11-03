@@ -45,7 +45,7 @@
       "path": "src/app/domains/admin/apps/iam/baseline-view/data-access/index.ts"
     },
     {
-      "integrity": "sha1:84840ad71fc562b5f0513a8fab03817d31c8ebbc",
+      "integrity": "sha1:298d1d8d06d6113fa42e5e67f57e2a6447b6821d",
       "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-detail.component.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:5c31caad739750e7f89b6406347595b69761be32",
+      "integrity": "sha1:76299259cb839c520e8051b0fd2ed344ee021880",
       "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-list.component.ts"
     },
     {
