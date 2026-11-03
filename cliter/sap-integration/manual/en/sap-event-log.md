@@ -31,7 +31,7 @@ If there are no events, the screen shows "No event logs found.".
 
 ## Review an event that was not processed
 
-1. Filter by **Status** equal to **Dead Letter** (see [Lists](/manual/general.02-listados#general.02-listados.filtrar-por-columnas)).
+1. Filter by **Status** equal to **Dead Letter** (see [Lists](/manual/general.02-listados#general.02-listados.filter-by-column)).
 2. Click **Open menu** and **View** in the row.
 3. Review the event data. With **Copy payload** you copy the received content.
 4. Look for the cause in [Errors](/manual/sap-integration.sap-sync-error), filtering by **Source** **Event Mesh**: the error carries the same **Event ID**.

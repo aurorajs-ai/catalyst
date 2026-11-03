@@ -42,4 +42,4 @@ The label in that language disappears and the option keeps existing in the other
 
 ## Delete an option
 
-To delete a row and confirm the notice, see [Lists](/manual/general.02-listados#general.02-listados.eliminar-una-fila).
+To delete a row and confirm the notice, see [Lists](/manual/general.02-listados#general.02-listados.delete-a-row).

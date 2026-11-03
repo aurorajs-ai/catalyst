@@ -29,4 +29,4 @@ Edit a permission like any record: see [Forms](/manual/general.03-formularios). 
 
 ## Delete a permission
 
-Delete a permission like any row: see [Delete a row](/manual/general.02-listados#general.02-listados.eliminar-una-fila). The permission disappears from the list and is no longer granted to the roles that held it.
+Delete a permission like any row: see [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row). The permission disappears from the list and is no longer granted to the roles that held it.

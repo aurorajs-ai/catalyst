@@ -21,7 +21,7 @@ The list shows:
 | **Error Message** | Cause of the failure. |
 | **Occurred At** | When it happened. |
 
-1. Filter by **Source** or by **Entity Type** to narrow the problem (see [Lists](/manual/general.02-listados#general.02-listados.filtrar-por-columnas)).
+1. Filter by **Source** or by **Entity Type** to narrow the problem (see [Lists](/manual/general.02-listados#general.02-listados.filter-by-column)).
 2. Look at the **Stage**:
    - **Fetch**: reading from SAP failed (connection, credentials, request limit). Check that SAP is reachable and that the settings of its [source](/manual/sap-integration.sap-pull-source) are correct.
    - **Project**: SAP answered, but the application could not store or interpret the data. Review the **Error Message**, and in an extraction the settings of the source (for example, a mark with only one of its two fields, or a key that is not text).
