@@ -3,9 +3,10 @@ id: T-357
 title: >-
   Impedir que una relación de vuelta desde customFieldValues saque campos
   enmascarados sin @Format
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-03T09:36:00Z'
+updated_date: '2026-11-03T10:28:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -53,3 +54,23 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-03T10:28:00Z
+
+---
+
+2026-11-03: el propietario ordena seguir doc-14 (vía directa con plan) en lugar de SDD. path:sdd -> path:direct. Tarea de framework (bc:cli), fuera del alcance de soluciones de doc-14.
+
+---
+
+created: 2026-11-03T10:28:00Z
+
+---
+
+2026-11-03: el propietario rectifica. Es tarea de framework: sigue SDD (path:sdd). Se anula el comentario #1 y la nota de doc-14.
+
+---
+<!-- COMMENTS:END -->
