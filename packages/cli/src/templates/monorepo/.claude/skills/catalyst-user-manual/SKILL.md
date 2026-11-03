@@ -255,8 +255,11 @@ steps:
   `title` and `text`, all non-empty strings; a missing or unknown field fails the compile naming the
   file and the step.
 - In a bounded-context tour, `target` is the FULL value of a `data-tour` attribute that the screen's template already carries
-  (`data-tour="tools.key-value.main-action"`). The generated templates carry six roles,
-  `<bc>.<module>.<role>`: `header`, `help`, `main-action`, `filter` and `table` on lists, `header`, `help` and `save` on forms. Read it from the frontend module under
+  (`data-tour="tools.key-value.main-action"`). The generated templates carry five roles,
+  `<bc>.<module>.<role>`: `header`, `main-action`, `filter` and `table` on lists, `header` and `save` on forms.
+  The `help` role belongs to the help action of the site header (`data-tour="layout.help"`, the same
+  element on every screen), so a bounded-context tour never targets `<bc>.<module>.help`; only the
+  general tours use the bare role `help`. Read it from the frontend module under
   `frontend/src/app/domains/admin/apps/<bc>/<module>/`; never invent a target the template lacks.
   A target missing on screen (for example hidden by a permission) is skipped at runtime.
 - `title` and `text` are end-user words in the language of the folder, with the labels the screen
@@ -282,7 +285,7 @@ steps:
 - A general tour runs on a screen of its kind: a `form` shows `save`; a `list` shows `table` and no
   `save` (a list embedded in a form page does not make that page a list).
 - A screen offers its general tour plus its own tour (if any); the first visit runs the unseen ones
-  as one walk-through, and the help panel replays one chosen from a list of buttons.
+  as one walk-through, and the "Guided tours" section of the help panel replays the one the user chooses.
 
 ## Guided actions
 

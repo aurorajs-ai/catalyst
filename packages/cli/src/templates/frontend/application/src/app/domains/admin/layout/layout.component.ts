@@ -21,8 +21,10 @@ import { SiteHeader } from './site-header';
   ],
   template: `
     <app-sidebar>
+      <!-- clip, not hidden: hidden turns main into a scroll container, so a sticky element inside
+           (the /manual index) would never stick to the viewport. -->
       <main
-        class="min-w-0 overflow-x-hidden"
+        class="min-w-0 overflow-x-clip"
         hlmSidebarInset
       >
         <app-site-header />

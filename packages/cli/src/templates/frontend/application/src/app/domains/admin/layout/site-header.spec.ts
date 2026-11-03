@@ -45,6 +45,8 @@ function configureTestBed(
     stopImpersonation?: ReturnType<typeof vi.fn>;
     signOut?: ReturnType<typeof vi.fn>;
     navigate?: ReturnType<typeof vi.fn>;
+    url?: string;
+    chapterForRoute?: (url: string) => string | null;
   } = {},
 ) {
   const stopImpersonation = overrides.stopImpersonation ?? vi.fn().mockReturnValue(of(true));
@@ -79,8 +81,14 @@ function configureTestBed(
       },
       { provide: TokenStore, useValue: { isImpersonating: signal(isImpersonating) } },
       { provide: AuthenticationService, useValue: { stopImpersonation, signOut } },
-      { provide: Router, useValue: { navigate } },
-      { provide: ManualService, useValue: { index: signal(overrides.manualIndex ?? []) } },
+      { provide: Router, useValue: { navigate, url: overrides.url ?? '/' } },
+      {
+        provide: ManualService,
+        useValue: {
+          index: signal(overrides.manualIndex ?? []),
+          chapterForRoute: overrides.chapterForRoute ?? (() => null),
+        },
+      },
     ],
   });
 
@@ -197,8 +205,29 @@ describe('SiteHeader — global help action', () => {
     expect(helpButton(fixture)).not.toBeNull();
   });
 
-  it('opens the help panel with no chapter when the button is clicked', () => {
-    const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
+  it('opens the chapter that the manual resolves from the current url', () => {
+    const chapterForRoute = vi.fn((url: string) =>
+      url === '/iam/users/edit/42' ? 'iam.users' : null,
+    );
+    const { fixture } = configureTestBed(false, {
+      manualIndex: [{ id: 'iam.users' }],
+      url: '/iam/users/edit/42',
+      chapterForRoute,
+    });
+    const help = TestBed.inject(ManualHelpService);
+
+    helpButton(fixture)!.click();
+
+    expect(chapterForRoute).toHaveBeenCalledWith('/iam/users/edit/42');
+    expect(help.isOpen()).toBe(true);
+    expect(help.location()).toEqual({ chapterId: 'iam.users', sectionId: null });
+  });
+
+  it('opens the panel with no chapter, for searching, when no chapter documents the screen', () => {
+    const { fixture } = configureTestBed(false, {
+      manualIndex: [{ id: 'iam.users' }],
+      url: '/hr/payroll',
+    });
     const help = TestBed.inject(ManualHelpService);
     expect(help.isOpen()).toBe(false);
 
@@ -206,5 +235,11 @@ describe('SiteHeader — global help action', () => {
 
     expect(help.isOpen()).toBe(true);
     expect(help.chapterId()).toBeNull();
+  });
+
+  it('carries the help tour role so the general tours can point at it', () => {
+    const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
+
+    expect(helpButton(fixture)!.getAttribute('data-tour')).toBe('layout.help');
   });
 });

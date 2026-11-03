@@ -45,21 +45,42 @@ class EmptyLoader implements TranslocoLoader {
   }
 }
 
+const SEARCH_RESULTS = [
+  {
+    id: 'iam.users--roles',
+    chapterId: 'iam.users',
+    title: 'Assign roles',
+    route: '/iam/users',
+    excerpt: 'Pick roles',
+  },
+];
+
 async function open(url: string, index: unknown[] | Observable<unknown> = INDEX) {
-  const query = vi.fn((options: { variables: { lang: string; id?: string } }) => {
-    const id = options.variables.id;
-    if (id === undefined) {
-      return isObservable(index) ? index : of({ data: { manualIndex: index } });
-    }
-    // A chapter the backend refuses answers with an error and no data.
-    return CHAPTERS[id]
-      ? of({ data: { manualChapter: CHAPTERS[id] } })
-      : of({ data: undefined, error: new Error('not found') });
-  });
+  const query = vi.fn(
+    (options: {
+      query: { definitions: readonly unknown[] };
+      variables: { lang: string; id?: string };
+    }) => {
+      if (
+        (options.query.definitions[0] as { name?: { value: string } }).name?.value ===
+        'ManualSearch'
+      ) {
+        return of({ data: { manualSearch: SEARCH_RESULTS } });
+      }
+      const id = options.variables.id;
+      if (id === undefined) {
+        return isObservable(index) ? index : of({ data: { manualIndex: index } });
+      }
+      // A chapter the backend refuses answers with an error and no data.
+      return CHAPTERS[id]
+        ? of({ data: { manualChapter: CHAPTERS[id] } })
+        : of({ data: undefined, error: new Error('not found') });
+    },
+  );
 
   TestBed.configureTestingModule({
     providers: [
-      { provide: Apollo, useValue: { query } },
+      { provide: Apollo, useValue: { query, mutate: vi.fn(() => of({ data: {} })) } },
       { provide: CurrentAccountService, useValue: { accountId: signal('account-1') } },
       provideTransloco({
         config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
@@ -209,5 +230,82 @@ describe('ManualPage', () => {
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(scrollIntoView.mock.contexts.at(-1)).toBe(root.querySelector('#iam\\.users--roles'));
+  });
+
+  describe('search', () => {
+    const settle = async (harness: {
+      fixture: { whenStable(): Promise<unknown> };
+      detectChanges(): void;
+    }) => {
+      for (let i = 0; i < 3; i++) {
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+      }
+    };
+
+    async function search(root: HTMLElement, harness: Parameters<typeof settle>[0], text: string) {
+      const input = root.querySelector<HTMLInputElement>('[data-testid="manual-search-input"]')!;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      root.querySelector('form[role="search"]')!.dispatchEvent(new Event('submit'));
+      await settle(harness);
+    }
+
+    it('replaces the chapter column with the results and keeps the index visible', async () => {
+      const { root, harness } = await open('/manual/general.welcome');
+
+      await search(root, harness, 'roles');
+
+      expect(root.querySelectorAll('[data-testid="manual-search-result"]')).toHaveLength(1);
+      expect(root.querySelector('[data-testid="manual-chapter-title"]')).toBeNull();
+      expect(root.querySelector('#general\\.welcome--hello')).toBeNull();
+      expect(root.querySelector('[data-testid="manual-index"]')).not.toBeNull();
+    });
+
+    it('opens a result at the address of its section and scrolls to it', async () => {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const { root, harness } = await open('/manual/general.welcome');
+      await search(root, harness, 'roles');
+
+      root.querySelector<HTMLElement>('[data-testid="manual-search-result"]')!.click();
+      await settle(harness);
+
+      expect(TestBed.inject(Router).url).toBe('/manual/iam.users#iam.users--roles');
+      expect(root.querySelector('[data-testid="manual-search-result"]')).toBeNull();
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(root.querySelector('#iam\\.users--roles'));
+    });
+
+    it('shows the chapter again when the clear button empties the search', async () => {
+      const { root, harness } = await open('/manual/general.welcome');
+      await search(root, harness, 'roles');
+
+      root.querySelector<HTMLButtonElement>('button[aria-label="ClearSearch"]')!.click();
+      await settle(harness);
+
+      expect(root.querySelector('[data-testid="manual-search-result"]')).toBeNull();
+      expect(root.querySelector('#general\\.welcome--hello')).not.toBeNull();
+    });
+
+    it('shows the chapter again when the user deletes the text of the search box', async () => {
+      const { root, harness } = await open('/manual/general.welcome');
+      await search(root, harness, 'roles');
+
+      const input = root.querySelector<HTMLInputElement>('[data-testid="manual-search-input"]')!;
+      input.value = '';
+      input.dispatchEvent(new Event('input'));
+      await settle(harness);
+
+      expect(root.querySelector('[data-testid="manual-search-result"]')).toBeNull();
+      expect(root.querySelector('#general\\.welcome--hello')).not.toBeNull();
+    });
+
+    it('keeps the index sticky with its own scroll while the chapter scrolls with the document', async () => {
+      const { root } = await open('/manual/iam.users');
+
+      const index = root.querySelector('[data-testid="manual-index"]')!;
+      expect(index.className).toContain('md:sticky');
+      expect(index.className).toContain('md:overflow-y-auto');
+    });
   });
 });
