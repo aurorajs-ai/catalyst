@@ -81,7 +81,7 @@
       "path": "backend/src/@app/common/country/application/update/common-update-countries.service.ts"
     },
     {
-      "integrity": "sha1:8b1206f48ef78530b21f815ec08c32c176bda4f3",
+      "integrity": "sha1:bf65f767ba1fdf5d360b4ca2fd27aa03b75cf9c5",
       "path": "backend/src/@app/common/country/domain/common-country.field-schema.ts"
     },
     {
