@@ -24,7 +24,7 @@ The list shows one row per assigned payment method, with the partner's **Tax ID 
 
 **Business Partner** and **Payment method** are required. The **IBAN** accepts up to 34 characters and the **SWIFT Code** up to 11. See [Forms](/manual/general.03-formularios) for how forms work in general.
 
-**Account Number**, **Routing Number**, **IBAN** and **SWIFT Code** are write-only: you type them once when creating and they are stored encrypted when you save. The fields are empty when you edit, because the stored value cannot be viewed.
+**Account Number**, **Routing Number**, **IBAN** and **SWIFT Code** are write-only: you type them in the form and they are stored encrypted when you save. The fields are empty when you edit, because the stored value cannot be viewed.
 
 The form also shows **Last Used At**, the date and time this payment method was last used.
 

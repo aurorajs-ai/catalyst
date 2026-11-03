@@ -275,6 +275,17 @@ describe('business-partner-portal/partner-payment-method — bank data encryptio
       expectMasked(res.body.data.businessPartnerPortalFindPartnerPaymentMethodById);
     });
 
+    it('find (GraphQL): null for the four fields, selecting the row through a query', async () => {
+      const res = await graphql({
+        query: `query ($query: QueryStatementInput) { businessPartnerPortalFindPartnerPaymentMethod(query: $query) { ${FIELDS} } }`,
+        variables: { query: { where: { id: { eq: GRAPHQL_ROW_ID } } } },
+      });
+      expect(res.body.errors).toBeUndefined();
+      const record = res.body.data.businessPartnerPortalFindPartnerPaymentMethod as Row;
+      expect(record['id']).toBe(GRAPHQL_ROW_ID);
+      expectMasked(record);
+    });
+
     it('get (GraphQL): null for the four fields', async () => {
       const res = await graphql({
         query: `query ($query: QueryStatementInput) { businessPartnerPortalGetPartnerPaymentMethods(query: $query) { ${FIELDS} } }`,
@@ -412,6 +423,10 @@ describe('business-partner-portal/partner-payment-method — bank data encryptio
         label: `rest-label-${RUN_KEY}`,
       });
       expect(res.status).toBeLessThan(300);
+      for (const property of ENCRYPTED_PROPERTIES) {
+        expect(res.body, property).not.toHaveProperty(property);
+      }
+      expect(JSON.stringify(res.body)).not.toContain(REST_PLAINTEXT.iban);
 
       const after = await readRow(REST_ROW_ID);
       for (const column of ENCRYPTED_COLUMNS) {
@@ -442,6 +457,16 @@ describe('business-partner-portal/partner-payment-method — bank data encryptio
       const res = await graphql({
         query: `query ($query: QueryStatementInput) { businessPartnerPortalGetPartnerPaymentMethods(query: $query) { id } }`,
         variables: { query: { order: [{ field: 'accountNumber', order: 'ASC' }] } },
+      });
+      expectMaskedRejection(res.body);
+    });
+
+    it('aggregation on iban is rejected', async () => {
+      const res = await graphql({
+        query: `query ($query: QueryStatementInput) { businessPartnerPortalGetPartnerPaymentMethods(query: $query) { id } }`,
+        variables: {
+          query: { aggregation: { fields: [{ fn: 'count', field: 'iban' }], groupBy: ['iban'] } },
+        },
       });
       expectMaskedRejection(res.body);
     });

@@ -24,7 +24,7 @@ La lista muestra una fila por forma de pago asignada, con el **NIF/CIF** del par
 
 **Partner** y **Forma de pago** son obligatorios. El **IBAN** admite hasta 34 caracteres y el **Código SWIFT** hasta 11. Consulta [Formularios](/manual/general.03-formularios) para el funcionamiento general del formulario.
 
-**Número de cuenta**, **Número de ruta bancaria**, **IBAN** y **Código SWIFT** son de solo escritura: al crear los escribes una vez y, al guardar, quedan cifrados. Los campos aparecen vacíos al editar, porque el valor guardado no se puede consultar.
+**Número de cuenta**, **Número de ruta bancaria**, **IBAN** y **Código SWIFT** son de solo escritura: los escribes en el formulario y, al guardar, quedan cifrados. Los campos aparecen vacíos al editar, porque el valor guardado no se puede consultar.
 
 El formulario también muestra **Último uso**, que indica la fecha y hora en que se usó por última vez esa forma de pago.
 
