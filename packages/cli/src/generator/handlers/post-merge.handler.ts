@@ -67,8 +67,12 @@ export function currentHead(projectDir: string): string {
   return git(projectDir, ['rev-parse', 'HEAD']);
 }
 
-/** What the merge that moved HEAD from `beforeHead` touched, without rename detection. */
-export function readMergeChanges(projectDir: string, beforeHead: string): MergeChanges {
+/** What changed from `beforeHead` to `toRef` (the merge result by default), without rename detection. */
+export function readMergeChanges(
+  projectDir: string,
+  beforeHead: string,
+  toRef = 'HEAD',
+): MergeChanges {
   const list = (filter?: string): string[] =>
     git(projectDir, [
       'diff',
@@ -76,7 +80,7 @@ export function readMergeChanges(projectDir: string, beforeHead: string): MergeC
       '--no-renames',
       ...(filter ? [`--diff-filter=${filter}`] : []),
       beforeHead,
-      'HEAD',
+      toRef,
     ])
       .split('\n')
       .filter(Boolean);
@@ -114,7 +118,7 @@ const POST_MERGE_COMMANDS = ['pnpm install', 'pnpm back:graphql:types', 'pnpm br
  * writes nothing.
  */
 export function logPendingPostMergeSteps(
-  context: Pick<PostMergeContext, 'envPackages' | 'log' | 'manifests' | 'projectDir'>,
+  context: Pick<PostMergeContext, 'changes' | 'envPackages' | 'log' | 'manifests' | 'projectDir'>,
   leadIn: string,
   steps: string[] = POST_MERGE_COMMANDS,
 ): void {
@@ -124,8 +128,10 @@ export function logPendingPostMergeSteps(
 
   log(
     formatPendingPostMergeSteps({
+      changedPackages: packagesWithChangedBackend(context.manifests, context.changes.changed),
       leadIn,
       requiredEnvKeys: missingRequiredEnvKeys(withKeys, envContent),
+      scripts: addedToolsSqlScripts(context.manifests, context.changes.added),
       steps,
       valuedEnvKeys: envValuesToWrite(withKeys, envContent),
     }),
