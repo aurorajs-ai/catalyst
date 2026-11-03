@@ -18,7 +18,7 @@ export const sapIntegrationSapEventLogTable = pgTable(
   'sap_integration_sap_event_log',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     eventId: varchar('event_id', { length: 128 }).notNull(),
     type: varchar('type', { length: 255 }).notNull(),
     time: timestamp('time', { mode: 'string', withTimezone: true }).notNull(),

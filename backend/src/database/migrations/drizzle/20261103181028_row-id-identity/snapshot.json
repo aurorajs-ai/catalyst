@@ -1,0 +1,258 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4b647f90-889c-40ec-a35f-44fdeaab1abf",
+  "prevIds": [
+    "311c8604-e692-4dac-9fe1-e3c9ac8fce34"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "dashboard_layout_item",
+        "row_id"
+      ],
+      "writes": [
+        "s|colprop|public.dashboard_layout_item.row_id.identity",
+        "s|colprop|public.dashboard_layout_item.row_id.default",
+        "s|colprop|public.dashboard_layout_item.row_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.dashboard_layout_item",
+        "n|sch|public",
+        "n|col|public.dashboard_layout_item.row_id"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "dashboard_layout",
+        "row_id"
+      ],
+      "writes": [
+        "s|colprop|public.dashboard_layout.row_id.identity",
+        "s|colprop|public.dashboard_layout.row_id.default",
+        "s|colprop|public.dashboard_layout.row_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.dashboard_layout",
+        "n|sch|public",
+        "n|col|public.dashboard_layout.row_id"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "hub_app",
+        "row_id"
+      ],
+      "writes": [
+        "s|colprop|public.hub_app.row_id.identity",
+        "s|colprop|public.hub_app.row_id.default",
+        "s|colprop|public.hub_app.row_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.hub_app",
+        "n|sch|public",
+        "n|col|public.hub_app.row_id"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "northwind_shipment",
+        "row_id"
+      ],
+      "writes": [
+        "s|colprop|public.northwind_shipment.row_id.identity",
+        "s|colprop|public.northwind_shipment.row_id.default",
+        "s|colprop|public.northwind_shipment.row_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.northwind_shipment",
+        "n|sch|public",
+        "n|col|public.northwind_shipment.row_id"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sap_integration_sap_event_log",
+        "row_id"
+      ],
+      "writes": [
+        "s|colprop|public.sap_integration_sap_event_log.row_id.identity",
+        "s|colprop|public.sap_integration_sap_event_log.row_id.default",
+        "s|colprop|public.sap_integration_sap_event_log.row_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.sap_integration_sap_event_log",
+        "n|sch|public",
+        "n|col|public.sap_integration_sap_event_log.row_id"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sap_integration_sap_sync_error",
+        "row_id"
+      ],
+      "writes": [
+        "s|colprop|public.sap_integration_sap_sync_error.row_id.identity",
+        "s|colprop|public.sap_integration_sap_sync_error.row_id.default",
+        "s|colprop|public.sap_integration_sap_sync_error.row_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.sap_integration_sap_sync_error",
+        "n|sch|public",
+        "n|col|public.sap_integration_sap_sync_error.row_id"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sap_integration_sap_sync_state",
+        "row_id"
+      ],
+      "writes": [
+        "s|colprop|public.sap_integration_sap_sync_state.row_id.identity",
+        "s|colprop|public.sap_integration_sap_sync_state.row_id.default",
+        "s|colprop|public.sap_integration_sap_sync_state.row_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.sap_integration_sap_sync_state",
+        "n|sch|public",
+        "n|col|public.sap_integration_sap_sync_state.row_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"dashboard_layout_item\",\"row_id\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "dashboard_layout_item_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"dashboard_layout\",\"row_id\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "dashboard_layout_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"hub_app\",\"row_id\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "hub_app_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"northwind_shipment\",\"row_id\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "northwind_shipment_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"sap_integration_sap_event_log\",\"row_id\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "sap_integration_sap_event_log_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"sap_integration_sap_sync_error\",\"row_id\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "sap_integration_sap_sync_error_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"sap_integration_sap_sync_state\",\"row_id\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "sap_integration_sap_sync_state_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    }
+  ]
+}
