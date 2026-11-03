@@ -41,7 +41,7 @@ $ npm install -g @aurorajs.dev/catalyst-cli
 $ catalyst COMMAND
 running command...
 $ catalyst (--version)
-@aurorajs.dev/catalyst-cli/2.1.0 darwin-arm64 node-v24.16.0
+@aurorajs.dev/catalyst-cli/3.0.0 darwin-arm64 node-v26.13.0
 $ catalyst --help [COMMAND]
 USAGE
   $ catalyst COMMAND
@@ -54,7 +54,7 @@ USAGE
 <!-- commands -->
 # Command Topics
 
-* [`catalyst add`](docs/add.md) - Add an Aurora package to an existing project.
+* [`catalyst add`](docs/add.md) - Add an Aurora package to an existing project through its "aurora/scaffold" branch.
 * [`catalyst ai`](docs/ai.md) - AI provider configuration sync (CLAUDE.md, AGENTS.md, skills symlinks)
 * [`catalyst autocomplete`](docs/autocomplete.md) - Display autocomplete installation instructions.
 * [`catalyst backup`](docs/backup.md) - List, take and restore the backup copies of a Coolify environment
@@ -69,7 +69,7 @@ USAGE
 * [`catalyst plugins`](docs/plugins.md) - List installed plugins.
 * [`catalyst provision`](docs/provision.md) - Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
 * [`catalyst sheets`](docs/sheets.md) - Bidirectional sync between Aurora YAML schemas and Google Sheets
-* [`catalyst upgrade`](docs/upgrade.md) - Merge the current scaffold into an installed project through its "aurora/scaffold" branch.
+* [`catalyst upgrade`](docs/upgrade.md) - Merge the current scaffold and the locked packages into an installed project through its "aurora/scaffold" branch.
 
 <!-- commandsstop -->
 
