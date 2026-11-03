@@ -92,15 +92,24 @@ export class ManualService {
   }
 
   /**
-   * Id of the chapter that documents the screen at `route`, or `null` when none does (or the
-   * index has not loaded, or the user may not read it). Reads the `index` signal, so it is
-   * reactive inside `computed()` and templates: a screen shows its help action only when this
-   * returns an id.
+   * Id of the chapter that documents the screen at `url`, or `null` when none does (or the index
+   * has not loaded, or the user may not read it). A chapter matches when its route equals the URL
+   * path or the URL continues it with `/`; the longest route wins, so `/iam/account/edit/<id>`
+   * resolves to the `/iam/account` chapter and `/iam/accounting` does not. Query string and
+   * fragment are ignored. Reads the `index` signal, so it is reactive inside `computed()` and
+   * templates.
    *
-   * @param route Screen route exactly as the navigation declares it, e.g. `/iam/users`.
+   * @param url Router URL of the screen, e.g. `/iam/users/edit/42?tab=2`.
    */
-  chapterForRoute(route: string): string | null {
-    return this._index().find((chapter) => chapter.route === route)?.id ?? null;
+  chapterForRoute(url: string): string | null {
+    const path = url.split(/[?#]/)[0];
+    let best: ManualIndexChapter | null = null;
+    for (const chapter of this._index()) {
+      const route = chapter.route;
+      if (!route || !(path === route || path.startsWith(`${route}/`))) continue;
+      if (!best || route.length > (best.route?.length ?? 0)) best = chapter;
+    }
+    return best?.id ?? null;
   }
 
   /**
