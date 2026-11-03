@@ -28,15 +28,19 @@ export interface ManualSectionRecord {
 }
 
 export interface ManualTourStepRecord {
-  /** Full value of a `data-tour` attribute on the screen. */
+  /** Full value of a `data-tour` attribute (bounded-context tour) or a bare role (general tour). */
   target: string;
   title: string;
   text: string;
 }
 
 export interface ManualTourRecord {
-  /** The id of the chapter that documents the screen. */
+  /** The id of the chapter that documents the screen; `general.<screen>` for a general tour. */
   id: string;
+  /** Title of the chapter that holds the tour. */
+  title: string;
+  /** Screen kind of a general tour (`list` or `form`); `null` for a bounded-context tour. */
+  screen: string | null;
   steps: ManualTourStepRecord[];
 }
 

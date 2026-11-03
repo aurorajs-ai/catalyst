@@ -36,9 +36,17 @@ the folders of `frontend/public/i18n/`).
    two contract blocks). Each sub-agent receives:
    - the skill path `.claude/skills/catalyst-user-manual/SKILL.md`;
    - its module's slice of the dossier (`files`, `tasks`, `rules` of that module, plus the `prds`
-     those tasks cite, plus the `_bc` evidence);
+     those tasks cite, plus the `_bc` evidence), and the dossier's `processes` with their `status`;
    - the module's navigation url (the chapter `route`);
    - the target file `cliter/<bc>/manual/<lang>/<module>.md` for each language.
+
+   A chapter documents what is specific to its screen: purpose, fields and their values, rules and its
+   own processes. It links the general chapters (`/manual/general.02-listados`,
+   `/manual/general.03-formularios`) for search, filter, columns, export, create, edit and delete,
+   and never repeats them. A process that crosses several screens is explained in the chapter of the
+   screen of its first mandatory step, under an H2 that carries the marker `<!-- process: <id> -->` for
+   each `active` process of the dossier's `processes` that it narrates (see the skill, "Processes across
+   several screens"). A `planned` or `retired` process is not narrated as a process and carries no marker.
 
    Where a task of several steps gains from a process example, the sub-agent also places the marker
    `<!-- video: <slug> -->` in the chapter and writes its steps file
@@ -47,7 +55,8 @@ the folders of `frontend/public/i18n/`).
    Where the screen's template carries `data-tour` attributes, the sub-agent also writes the tour file
    `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml` beside the chapter (format in the skill, "Guided
    tours"); every `target` is the full value of a `data-tour` attribute it found in the frontend
-   module. A screen with no `data-tour` attribute gets no tour file.
+   module. A screen with no `data-tour` attribute gets no tour file, and neither does a screen whose
+   tour would only repeat the general list and form tours (every element generic).
 
    Sub-agents run in parallel; each writes only its own files.
 
@@ -76,12 +85,21 @@ the folders of `frontend/public/i18n/`).
 
    A failure names the file (chapter, steps file, tour file or actions file); send it back to that module's sub-agent.
 
-6. **Review with the user**
+6. **Check the process coverage**
 
-   Show the list of chapters written and the sections of each. The user reads them in `/manual`
-   (`pnpm dev`), and watches the MP4 files in `cliter/<bc>/manual/media/`, before the pull request.
+   You run this step yourself, after every sub-agent has finished: only you see all the chapters.
+   Run `pnpm manual:compile`: coverage is its result over `cliter/<bc>/processes.yaml`. In a bounded
+   context with a manual, an `active` process without its marker fails the compile naming the process
+   and the language: fix it before the pull request. Only a bounded context with no manual folder
+   produces a warning; those processes go to the pull request's «Procesos sin cubrir» (see the skill,
+   "Process coverage").
+
+7. **Review with the user**
+
+   Show the list of chapters written, the sections of each and the compile warnings (bounded contexts with no manual). The user reads them
+   in `/manual` (`pnpm dev`), and watches the MP4 files in `cliter/<bc>/manual/media/`, before the
+   pull request. The pull request body carries the list «Procesos sin cubrir».
 
 **Guardrails**
 - Internal names, thresholds and permission keys never reach a chapter (see the skill's table).
 - Demonstration data only in the steps files (see the skill).
-- Do not write `releases.md` here: the first release has no log entry; stage 4 starts it.

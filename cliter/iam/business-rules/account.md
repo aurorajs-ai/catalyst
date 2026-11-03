@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-10-21
+last_updated: 2026-11-01
 keywords:
   - segundo factor
   - two-factor
@@ -1577,3 +1577,159 @@ sobre la misma clave puede perderse una.
 
 - **BR-IAM-ACCOUNT-009** — esta regla extiende su lista de operaciones de autoservicio; sus casos no cambian.
 - **BR-IAM-ACCOUNT-008** — `managedBy` queda fuera del catálogo: el titular no puede escribirlo por esta vía.
+
+---
+
+## BR-IAM-ACCOUNT-020 — El email, el username y el código de una cuenta son únicos al crearla y al actualizarla
+
+| Campo      | Valor                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                  |
+| Severidad  | `blocking`                                                                                |
+| Origen     | `openspec/changes/archive/2026-11-01-add-bc-process-catalog/proposal.md`                  |
+| Trigger en | iam/account — `iamCreateAccount`, `iamUpdateAccountById`, `iamUpdateMeAccount`            |
+
+Severidad `blocking`: el `username` y el `email` identifican la cuenta en el login; dos cuentas con el mismo valor harían ambiguo a quién pertenece una credencial.
+
+### Enunciado
+
+Antes de escribir, el handler busca otra cuenta con el mismo `username`, `email` o `code` y, si la encuentra, rechaza la operación con 409 y la clave `iam.error.uniqueEmail`, `iam.error.uniqueCode` o `iam.error.uniqueUsername` (en ese orden de prioridad si chocan varios). Al actualizar solo se comprueban los valores que cambian, de modo que conservar los propios no es una colisión; los índices únicos de la tabla (`iam_account_code`, `iam_account_email`, `iam_account_username`) respaldan la regla ante escrituras concurrentes.
+
+### Casos exhaustivos
+
+| #  | Operación                       | Entrada                                                        | Resultado                                                                         |
+| -- | ------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 1  | create                          | `email` de otra cuenta                                         | 409 `iam.error.uniqueEmail`; no se escribe nada ni se emite evento                |
+| 2  | create                          | `code` de otra cuenta                                          | 409 `iam.error.uniqueCode`; no se escribe nada                                    |
+| 3  | create                          | `username` de otra cuenta                                      | 409 `iam.error.uniqueUsername`; no se escribe nada                                |
+| 4  | create                          | `email` o `code` ausentes o `null`                             | Ese campo no se comprueba; `username` se comprueba siempre                        |
+| 5  | create                          | choca más de un campo con cuentas existentes                   | Gana el primero en el orden email, code, username                                 |
+| 6  | update (`iamUpdateAccountById`) | `email`, `code` o `username` cambiados a valores de otra cuenta | 409 con la clave del campo que choca; no se escribe nada                          |
+| 7  | update (`iamUpdateAccountById`) | los valores coinciden con los propios, o no se envían          | No se consulta la unicidad; procede                                               |
+| 8  | autoservicio (`iamUpdateMeAccount`) | `email` o `username` de otra cuenta                         | 409 `iam.error.uniqueEmail` / `iam.error.uniqueUsername`; no se escribe nada (`code` no es editable por esta vía) |
+| 9  | cualquiera                      | dos escrituras concurrentes con el mismo valor pasan la consulta | El índice único de la tabla rechaza la segunda con el 409 genérico de restricción única |
+
+### Implementa
+
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:79-114` — consulta `or` sobre `username` (siempre), `email` y `code` (si vienen) y el 409 por campo (casos 1 a 5).
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:143-187` — misma consulta, solo con los valores que cambian respecto a la cuenta guardada (casos 6, 7).
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:128-160` — unicidad de `email` y `username` en el autoservicio, excluyendo los propios (caso 8).
+- `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:42-44` — índices únicos de `code`, `email` y `username` (caso 9).
+
+### Tests
+
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > rejects when email already exists'`
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > rejects when username already exists'`
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > rejects when code already exists'`
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > skips code uniqueness check when payload.code is null'`
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > does not emit when uniqueness validation fails'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects when changed email collides with another account'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects when changed code collides with another account'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects when changed username collides with another account'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > skips uniqueness check when email matches existing (no change)'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > uniqueness > refuses a taken email with the 409 body (statusCode, translation, params) and writes nothing'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > uniqueness > refuses a taken username with the 409 body and writes nothing'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > uniqueness > does not treat keeping its own email and username as a collision'`
+
+El caso 9 no tiene test propio.
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-009** — el autoservicio del perfil, donde se aplica el caso 8.
+
+---
+
+## BR-IAM-ACCOUNT-021 — Al crear una cuenta, quien la crea debe tener todos los permisos de los roles que asigna, salvo con SUDO
+
+| Campo      | Valor                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                  |
+| Severidad  | `blocking`                                                                                |
+| Origen     | `openspec/changes/archive/2026-11-01-add-bc-process-catalog/proposal.md`                  |
+| Trigger en | iam/account — `iamCreateAccount`                                                          |
+
+Severidad `blocking`: sin esta guarda, quien tenga `iam.account.create` podría crear una cuenta con permisos que él mismo no tiene y entrar con ella (escalada de privilegios).
+
+### Enunciado
+
+Al crear una cuenta, el handler calcula los permisos de todos los roles de `roleIds` y exige que estén contenidos en `dPermissions.all` de la cuenta que llama; si falta alguno, rechaza el alta con `ConflictException` (cuerpo con `statusCode: 401`, `iam.error.insufficientPermissions`) antes de escribir. Un llamante con el permiso `SUDO` queda exento. La actualización tiene su propia regla (BR-IAM-ACCOUNT-017), que solo juzga los roles que se añaden.
+
+### Casos exhaustivos
+
+| # | Llamante                                      | Roles asignados                                        | Resultado                                                   |
+| - | --------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
+| 1 | sin `SUDO`                                    | todos sus permisos están en `dPermissions.all` del llamante | Procede                                                     |
+| 2 | sin `SUDO`                                    | al menos un permiso que el llamante no tiene           | `ConflictException` `iam.error.insufficientPermissions`; no se crea la cuenta ni el usuario |
+| 3 | con `SUDO`                                    | cualquiera                                             | Procede sin comprobar los permisos                          |
+| 4 | cualquiera                                    | `roleIds` vacío o ausente (permisos calculados vacíos) | Procede: el conjunto vacío está contenido en cualquiera     |
+| 5 | sin `SUDO` y sin `dPermissions`               | roles con algún permiso                                | `ConflictException` `iam.error.insufficientPermissions`     |
+
+### Implementa
+
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:119-130` — carga los roles con sus permisos y calcula `computedPermissions` con `iamCreatePermissionsFromRoles`.
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:155-165` — exención por `SUDO` y comprobación `Arr.contained(computedPermissions.all, callerPermissions)` (casos 1 a 5).
+
+### Tests
+
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > rejects when caller without SUDO assigns permissions they do not hold'`
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > allows caller with SUDO to assign any role'`
+
+Los casos 4 y 5 no tienen test propio.
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-017** — la guarda equivalente al actualizar, limitada a los roles que se añaden.
+- **BR-IAM-ACCOUNT-015** — la guarda de alcance de tenants que corre en la misma región del handler.
+
+---
+
+## BR-IAM-ACCOUNT-022 — Al actualizar una cuenta USER, una contraseña vacía conserva la actual
+
+| Campo      | Valor                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                  |
+| Severidad  | `informational`                                                                           |
+| Origen     | `openspec/changes/archive/2026-11-01-add-bc-process-catalog/proposal.md`                  |
+| Trigger en | iam/account — `iamUpdateAccountById` (formulario de edición de cuenta)                    |
+| Efecto en  | iam/user — `password` (no cambia)                                                         |
+
+Severidad `informational`: es una comodidad del formulario de edición. Si se rompe, el guardado se rechaza con 400 o pide reescribir la contraseña; ninguna credencial se sobrescribe con un valor vacío, porque el validador del tipo `password` lo impide.
+
+### Enunciado
+
+Al editar una cuenta USER, dejar vacío el campo de contraseña conserva la actual: el formulario quita la clave `user.password` del payload y el servidor, sin esa clave, actualiza el resto del usuario sin tocar la contraseña ni revocar sesiones. La API no admite una contraseña vacía explícita: `''` o `null` en `user.password` se rechazan con 400 en `@ApplySchema`, antes del handler, porque `password` no es anulable y exige 8 caracteres como mínimo.
+
+### Casos exhaustivos
+
+| # | `user.password` en la petición             | Resultado                                                                                                   |
+| - | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 1 | campo vacío en el formulario de edición    | El formulario omite la clave; se actualiza el usuario sin tocar la contraseña y no se revocan sesiones       |
+| 2 | clave ausente (API)                        | Igual que el caso 1                                                                                          |
+| 3 | `''` (API)                                 | 400 del validador (`user.password: password must be at least 8 characters`); no se escribe nada              |
+| 4 | `null` (API)                               | 400 del validador (`user.password: expected string, got object`); no se escribe nada                                     |
+| 5 | valor no vacío válido                      | Se guarda con hash bcrypt y se revocan todas las sesiones de la cuenta (BR-IAM-ACCOUNT-016)                  |
+| 6 | cuenta SERVICE, o petición sin bloque `user` | No se actualiza ningún usuario; la contraseña no cambia                                                    |
+
+### Implementa
+
+- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts:1041-1047` — en modo edición, una contraseña vacía se quita del payload (casos 1, 2).
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:367-384` — actualiza el usuario solo si la cuenta es USER y llega `payload.user`; sin contraseña no la escribe ni revoca sesiones (casos 2, 5, 6).
+- `packages/core-back/src/modules/type-handlers/handlers/password.type-handler.ts:7-25` — el validador rechaza `''` y `null` y el saneado aplica el hash bcrypt (casos 3, 4, 5).
+- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:61-66` — `password` declarado como no anulable.
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: la rama del handler que borra `password` cuando vale `''` o `null` (`iam-update-account-by-id.handler.ts:374-380`) no se alcanza a través de `@ApplySchema`, que rechaza esos valores antes; la regla se apoya en la clave ausente.
+
+### Tests
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > updates user without touching password when payload.user.password is omitted'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > updates user with new password when payload.user.password is non-empty'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > does not invoke user update for SERVICE accounts'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > account-wide session revocation (D5) > revokes nothing when %s'`
+
+Los casos 1, 3 y 4 no tienen test propio.
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-016** — escribir una contraseña nueva revoca todas las sesiones (caso 5).
