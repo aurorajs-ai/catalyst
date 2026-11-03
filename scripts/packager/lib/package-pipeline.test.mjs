@@ -101,6 +101,26 @@ describe('publishPackage', () => {
     assert.equal(fs.existsSync(templates(root, 'frontend', 'public/i18n/alpha/en.json')), true);
   });
 
+  it('publishes CONTEXT.md and processes.yaml of the owned bounded context, not of a foreign one', async () => {
+    const root = makeRepo(VALID);
+    for (const lang of ['en', 'es']) write(root, `frontend/public/i18n/navigation/${lang}.json`, '{}');
+    write(root, 'cliter/alpha/CONTEXT.md', '# alpha context\n');
+    write(root, 'cliter/alpha/processes.yaml', 'processes: []\n');
+    write(root, 'cliter/beta/CONTEXT.md', '# beta context\n');
+    write(root, 'cliter/beta/processes.yaml', 'processes: []\n');
+
+    await publish(root);
+
+    const sidecars = path.join(root, 'packages/cli/src/templates/backend');
+    assert.equal(fs.readFileSync(path.join(sidecars, 'context/alpha/CONTEXT.md'), 'utf8'), '# alpha context\n');
+    assert.equal(
+      fs.readFileSync(path.join(sidecars, 'processes/alpha/processes.yaml'), 'utf8'),
+      'processes: []\n',
+    );
+    assert.equal(fs.existsSync(path.join(sidecars, 'context/beta')), false);
+    assert.equal(fs.existsSync(path.join(sidecars, 'processes/beta')), false);
+  });
+
   it('does not publish a path the manifest does not declare', async () => {
     const root = makeRepo(VALID);
     for (const lang of ['en', 'es']) write(root, `frontend/public/i18n/navigation/${lang}.json`, '{}');

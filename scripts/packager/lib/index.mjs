@@ -1,3 +1,4 @@
+export { BC_FILE_SIDECARS, BC_FILE_SIDECAR_SOURCE_GLOBS, writeBcFileSidecars } from './bc-file-sidecars.mjs';
 export { BUSINESS_RULES_SOURCE_GLOB, writeBusinessRulesSidecar } from './business-rules-sidecar.mjs';
 export { MANUAL_SOURCE_GLOB, writeManualSidecar } from './manual-sidecar.mjs';
 export { cleanPublish } from './clean-publish.mjs';
