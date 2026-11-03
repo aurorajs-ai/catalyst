@@ -33,9 +33,15 @@ class AssistantEntryStub extends HelpAssistantEntry {
   }
 }
 
-async function render(withEntry: boolean): Promise<HTMLElement> {
+class FailingAssistantEntryStub extends HelpAssistantEntry {
+  loadComponent(): Promise<typeof AssistantStub> {
+    return Promise.reject(new Error('chunk load failed'));
+  }
+}
+
+async function render(entry?: new () => HelpAssistantEntry): Promise<HTMLElement> {
   TestBed.configureTestingModule({
-    providers: withEntry ? [{ provide: HelpAssistantEntry, useClass: AssistantEntryStub }] : [],
+    providers: entry ? [{ provide: HelpAssistantEntry, useClass: entry }] : [],
   });
   TestBed.overrideComponent(AdminLayout, {
     set: {
@@ -59,16 +65,23 @@ async function render(withEntry: boolean): Promise<HTMLElement> {
 
 describe('AdminLayout help assistant', () => {
   it('renders the component the bound HelpAssistantEntry loads', async () => {
-    const element = await render(true);
+    const element = await render(AssistantEntryStub);
 
     expect(element.querySelector('test-assistant')).not.toBeNull();
     expect(element.textContent).toContain('assistant-marker');
   });
 
   it('renders no assistant when nothing is bound', async () => {
-    const element = await render(false);
+    const element = await render();
 
     expect(element.querySelector('test-assistant')).toBeNull();
     expect(element.textContent).not.toContain('assistant-marker');
+  });
+
+  it('keeps the layout rendered when the assistant fails to load', async () => {
+    const element = await render(FailingAssistantEntryStub);
+
+    expect(element.querySelector('au-manual-help-panel')).not.toBeNull();
+    expect(element.querySelector('test-assistant')).toBeNull();
   });
 });

@@ -32,7 +32,7 @@ import { SiteHeader } from './site-header';
       </main>
     </app-sidebar>
     <au-manual-help-panel />
-    @if (helpAssistant.value(); as component) {
+    @if (helpAssistant.hasValue() && helpAssistant.value(); as component) {
       <ng-container [ngComponentOutlet]="component" />
     }
     <hlm-toaster />
