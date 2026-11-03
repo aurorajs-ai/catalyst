@@ -17,7 +17,7 @@ export const sapIntegrationSapSyncStateTable = pgTable(
   'sap_integration_sap_sync_state',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     connectionId: varchar('connection_id', { length: 64 }),
     entityType: varchar('entity_type', { length: 128 }).notNull(),
     lastSyncAt: timestamp('last_sync_at', { mode: 'string', withTimezone: true }),
