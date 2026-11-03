@@ -263,8 +263,7 @@ Decide once per environment, before the first boot.
    owe the repo a `pnpm db:generate --name <x>` — `db:check`/CI will catch it if you forget, but
    don't rely on that as your workflow.
 5. **The Sequelize-era env vars are gone — there is no runtime auto-sync anymore.**
-   `DATABASE_SYNCHRONIZE` / `DATABASE_SYNCHRONIZE_ALTER` (plus the unrelated dead
-   `DATABASE_DIALECT`/`DATABASE_STORAGE`/`DATABASE_SOCKET`) have zero references in core-back and
+   `DATABASE_DIALECT`/`DATABASE_STORAGE`/`DATABASE_SOCKET` have zero references in core-back and
    have been removed from `.env`. All schema DDL now arrives exclusively through committed
    migrations — if you're looking for "where does the schema get synced", the answer is "it doesn't;
    it gets migrated."
