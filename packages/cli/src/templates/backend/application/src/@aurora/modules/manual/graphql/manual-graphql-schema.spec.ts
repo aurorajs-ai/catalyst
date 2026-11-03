@@ -21,4 +21,13 @@ describe('manual.graphql', () => {
     expect(getNamedType(screen.type).name).toBe('String');
     expect(isNonNullType(screen.type)).toBe(false);
   });
+
+  it('takes an optional route on manualSearch', () => {
+    const queryType = schema.getType('Query') as GraphQLObjectType;
+    const route = queryType.getFields().manualSearch?.args.find(({ name }) => name === 'route');
+
+    expect(route).toBeDefined();
+    expect(getNamedType(route!.type).name).toBe('String');
+    expect(isNonNullType(route!.type)).toBe(false);
+  });
 });

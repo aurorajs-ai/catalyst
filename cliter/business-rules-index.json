@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-03T00:59:14.107Z",
-  "totalFiles": 41,
-  "totalRules": 307,
-  "activeRules": 220,
+  "generatedAt": "2026-11-03T07:24:10.741Z",
+  "totalFiles": 44,
+  "totalRules": 311,
+  "activeRules": 224,
   "derogatedRules": 87,
   "proposedRules": 0,
   "byId": {
@@ -20895,6 +20895,146 @@
       "severity": "blocking",
       "last_updated": "2026-10-08"
     },
+    "BR-TOOLS-ASSISTANT-CONVERSATION-001": {
+      "id": "BR-TOOLS-ASSISTANT-CONVERSATION-001",
+      "title": "Los turnos se borran de forma definitiva al superar la retención configurada, y leerlos exige un permiso propio",
+      "filePath": "cliter/tools/business-rules/assistant-conversation.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-conversation"
+      ],
+      "paths": [
+        "cliter/tools/assistant-conversation.aurora.yaml",
+        "backend/src/@app/tools/assistant-conversation/**",
+        "backend/src/@api/tools/assistant-conversation/**",
+        "backend/src/@app/tools/tools.seed.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant-conversation/**"
+      ],
+      "keywords": [
+        "conversación del asistente",
+        "assistant conversation",
+        "turno",
+        "turn",
+        "retención",
+        "retention",
+        "borrado definitivo",
+        "hard delete",
+        "permiso de lectura",
+        "read permission"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-POLICY-001": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
+      "title": "El límite mensual de una cuenta es el mayor entre las políticas de sus roles",
+      "filePath": "cliter/tools/business-rules/assistant-usage-policy.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage-policy"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage-policy.aurora.yaml",
+        "backend/src/@app/tools/assistant-usage-policy/**",
+        "backend/src/@api/tools/assistant-usage-policy/**",
+        "backend/src/@app/tools/assistant-usage/application/quota/**",
+        "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/**"
+      ],
+      "keywords": [
+        "política de uso del asistente",
+        "assistant usage policy",
+        "límite mensual de tokens",
+        "monthly token limit",
+        "límite efectivo",
+        "effective limit",
+        "tope global",
+        "global cap",
+        "rol sin política",
+        "role without policy"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-001": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-001",
+      "title": "Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama",
+      "filePath": "cliter/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage.aurora.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "tope global",
+        "global cap",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-002": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-002",
+      "title": "El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir, y nunca envía ni guarda un formulario",
+      "filePath": "cliter/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage.aurora.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "tope global",
+        "global cap",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
     "BR-TOOLS-CUSTOM-FIELD-001": {
       "id": "BR-TOOLS-CUSTOM-FIELD-001",
       "title": "Una definición de campo personalizado pertenece a un grupo y su key es inmutable",
@@ -21976,6 +22116,10 @@
       "BR-SAP-PULL-SOURCE-003"
     ],
     "tools": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001",
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002",
       "BR-TOOLS-CUSTOM-FIELD-001",
       "BR-TOOLS-CUSTOM-FIELD-004",
       "BR-TOOLS-CUSTOM-FIELD-005",
@@ -22953,6 +23097,16 @@
       "BR-SAP-PULL-SOURCE-002",
       "BR-SAP-PULL-SOURCE-003"
     ],
+    "tools/assistant-conversation": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "tools/assistant-usage-policy": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "tools/assistant-usage": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
     "tools/custom-field-definition": [
       "BR-TOOLS-CUSTOM-FIELD-001",
       "BR-TOOLS-CUSTOM-FIELD-004",
@@ -23569,7 +23723,9 @@
     ],
     "proveedor": [
       "BR-BPP-001",
-      "BR-BPP-002"
+      "BR-BPP-002",
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
     ],
     "iam tenant provisioning": [
       "BR-BPP-001",
@@ -26606,7 +26762,8 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-055",
       "BR-BPP-PURCHASE-INVOICE-HEADER-056",
       "BR-BPP-PURCHASE-INVOICE-HEADER-057",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-058"
+      "BR-BPP-PURCHASE-INVOICE-HEADER-058",
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
     ],
     "withholding": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -35371,6 +35528,111 @@
       "BR-SAP-PULL-SOURCE-002",
       "BR-SAP-PULL-SOURCE-003"
     ],
+    "conversación del asistente": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "assistant conversation": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "turno": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "turn": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "retention": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "borrado definitivo": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "hard delete": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "permiso de lectura": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "read permission": [
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "política de uso del asistente": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "assistant usage policy": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "límite mensual de tokens": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "monthly token limit": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "límite efectivo": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "effective limit": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "tope global": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "global cap": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "rol sin política": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "role without policy": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+    ],
+    "uso del asistente": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "assistant usage": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "registro de tokens": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "token ledger": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "cuota": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "quota": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "límite de la cuenta": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "account limit": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "acciones guiadas": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "guided actions": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
+    "provider": [
+      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-002"
+    ],
     "campos personalizados": [
       "BR-TOOLS-CUSTOM-FIELD-001",
       "BR-TOOLS-CUSTOM-FIELD-004",
@@ -41209,6 +41471,101 @@
         "BR-SAP-PULL-SOURCE-001",
         "BR-SAP-PULL-SOURCE-002",
         "BR-SAP-PULL-SOURCE-003"
+      ]
+    },
+    {
+      "pattern": "cliter/tools/assistant-conversation.aurora.yaml",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/assistant-conversation/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/tools/assistant-conversation/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/tools.seed.ts",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+      ]
+    },
+    {
+      "pattern": "cliter/tools/assistant-usage-policy.aurora.yaml",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/assistant-usage-policy/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/tools/assistant-usage-policy/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/assistant-usage/application/quota/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      ]
+    },
+    {
+      "pattern": "cliter/tools/assistant-usage.aurora.yaml",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-001",
+        "BR-TOOLS-ASSISTANT-USAGE-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/assistant-usage/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-001",
+        "BR-TOOLS-ASSISTANT-USAGE-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/tools/assistant-usage/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-001",
+        "BR-TOOLS-ASSISTANT-USAGE-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-001",
+        "BR-TOOLS-ASSISTANT-USAGE-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/tools/assistant/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-001",
+        "BR-TOOLS-ASSISTANT-USAGE-002"
       ]
     },
     {

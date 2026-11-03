@@ -1,4 +1,19 @@
 import {
+  ToolsAssistantConversationHandlers,
+  ToolsAssistantConversationServices,
+  ToolsDrizzleAssistantConversationRepository,
+} from './assistant-conversation/index.js';
+import {
+  ToolsAssistantUsagePolicyHandlers,
+  ToolsAssistantUsagePolicyServices,
+  ToolsDrizzleAssistantUsagePolicyRepository,
+} from './assistant-usage-policy/index.js';
+import {
+  ToolsAssistantUsageHandlers,
+  ToolsAssistantUsageServices,
+  ToolsDrizzleAssistantUsageRepository,
+} from './assistant-usage/index.js';
+import {
   ToolsCustomFieldDefinitionHandlers,
   ToolsCustomFieldDefinitionServices,
   ToolsDrizzleCustomFieldDefinitionRepository,
@@ -52,6 +67,9 @@ export const ToolsHandlers = [
   ...ToolsCustomFieldOptionHandlers,
   ...ToolsCustomFieldEntityHandlers,
   ...ToolsMailboxHandlers,
+  ...ToolsAssistantUsagePolicyHandlers,
+  ...ToolsAssistantUsageHandlers,
+  ...ToolsAssistantConversationHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -62,6 +80,9 @@ export const ToolsServices = [
   ...ToolsCustomFieldOptionServices,
   ...ToolsCustomFieldEntityServices,
   ...ToolsMailboxServices,
+  ...ToolsAssistantUsagePolicyServices,
+  ...ToolsAssistantUsageServices,
+  ...ToolsAssistantConversationServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -72,4 +93,7 @@ export const ToolsRepositories = [
   ToolsDrizzleCustomFieldOptionRepository,
   ToolsDrizzleCustomFieldEntityRepository,
   ToolsDrizzleMailboxRepository,
+  ToolsDrizzleAssistantUsagePolicyRepository,
+  ToolsDrizzleAssistantUsageRepository,
+  ToolsDrizzleAssistantConversationRepository,
 ];

@@ -1,0 +1,62 @@
+import type Anthropic from '@anthropic-ai/sdk';
+import type { ToolsAssistantModelInput } from '@app/tools/assistant-usage/domain/index.js';
+import { TOOLS_ANTHROPIC_ASSISTANT_ANSWER_JSON_SCHEMA } from '../types/index.js';
+
+// Fixed and first in the request, so every question shares the same cacheable prefix. The backend
+// validates the answer and the chosen actions: this prompt guides the model, it is not the guard.
+const SYSTEM_PROMPT = [
+  'You are the help assistant of a business application. You answer questions about how the application works.',
+  'Answer only from the sections you are given. Never use knowledge from outside them and never invent a screen, a button or a step.',
+  'Business concepts that the sections explain are in scope. Business data (records, counts, totals, the state of a document) is out of scope: say you cannot query data and, when a section explains where to find it, cite that section.',
+  'When the sections do not answer the question, say so, declare coverage NOT_FOUND and cite no section. Declare PARTIAL when they answer only part of it.',
+  'A section with linkedFrom gives the generic steps for the screen of the section that linked it: answer with the names of that screen.',
+  'Cite in citedSectionIds the ids of the sections you used, and only ids that were given.',
+  'Choose actions only from the offered actions, by their id, and only when they help the user do what the question asks. Choose none when no action helps.',
+  'Write the answer in the requested language, short and direct.',
+].join('\n');
+
+export function toolsAnthropicBuildAssistantRequest(
+  input: ToolsAssistantModelInput,
+  model: string,
+): Anthropic.MessageCreateParamsNonStreaming {
+  return {
+    model,
+    max_tokens: 2000,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: userText(input) }],
+    output_config: {
+      format: { type: 'json_schema', schema: TOOLS_ANTHROPIC_ASSISTANT_ANSWER_JSON_SCHEMA },
+      effort: 'low',
+    },
+  };
+}
+
+function userText(input: ToolsAssistantModelInput): string {
+  const sections = input.sections
+    .map((section) => {
+      const attributes = [
+        ['id', section.id],
+        ['title', section.title],
+        ['screen', section.screen],
+        ['route', section.route],
+        ['linkedFrom', section.linkedFrom],
+      ]
+        .filter(([, value]) => value !== null)
+        .map(([name, value]) => `${name}="${value}"`)
+        .join(' ');
+      return `<section ${attributes}>\n${section.text}\n</section>`;
+    })
+    .join('\n');
+  const parts = [`Language of the answer: ${input.lang}`, `Sections:\n${sections}`];
+
+  if (input.actions.length > 0) {
+    const actions = input.actions
+      .map((action) => `- id: ${action.id} | kind: ${action.kind} | label: ${action.label}`)
+      .join('\n');
+    parts.push(`Offered actions:\n${actions}`);
+  }
+
+  parts.push(`Question:\n${input.question}`);
+
+  return parts.join('\n\n');
+}

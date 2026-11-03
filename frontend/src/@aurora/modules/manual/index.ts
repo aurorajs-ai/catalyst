@@ -1,3 +1,4 @@
+export * from './help-assistant-entry';
 export * from './manual-help-panel.component';
 export * from './manual-help.service';
 export * from './manual-search.service';

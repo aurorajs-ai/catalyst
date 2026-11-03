@@ -1,0 +1,17 @@
+screen: list
+steps:
+  - target: header
+    title: The list
+    text: This screen shows every item in a table. The tools above it are the same on every list.
+  - target: filter
+    title: Filters and tools
+    text: With «Filters» you narrow the list by column; the search box next to it searches all of them. With «Columns» you choose what to see and with «Export» you download the list.
+  - target: main-action
+    title: Create an item
+    text: Press this button to open the form and add a new item.
+  - target: table
+    title: The table
+    text: Press the title of a column to sort. The three-dot menu of each row lets you edit or delete it.
+  - target: help
+    title: Help
+    text: Opens the manual of this screen. From there you can also replay this tour whenever you want.

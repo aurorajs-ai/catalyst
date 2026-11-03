@@ -49,4 +49,4 @@ For a managed tenant the row menu offers **View** instead of **Edit** and **Dele
 
 ## Edit or delete a tenant
 
-They work as in any list: see [Act on a row](/manual/general.02-listados#general.02-listados.actuar-sobre-una-fila) and [Delete a row](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Tenants managed by another module cannot be edited or deleted from here.
+They work as in any list: see [Act on a row](/manual/general.02-listados#general.02-listados.act-on-a-row) and [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row). Tenants managed by another module cannot be edited or deleted from here.

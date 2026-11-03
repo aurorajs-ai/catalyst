@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-03T00:59:14.107Z`
-- Reglas totales: **307**
-  - Activas: 220
+- Generado: `2026-11-03T07:24:10.741Z`
+- Reglas totales: **311**
+  - Activas: 224
   - Derogadas: 87
   - Propuestas: 0
-- Archivos: 41
+- Archivos: 44
 
 ## Catálogo
 
@@ -302,6 +302,10 @@
 | `BR-SAP-PULL-SOURCE-001` | La marca de cada pasada solo avanza cuando todas las páginas del ciclo quedaron guardadas como filas | sap-integration | sap-pull-source | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-source.md) |
 | `BR-SAP-PULL-SOURCE-002` | El filtro delta incluye los registros nunca modificados por su fecha y hora de creación y relee un solape de ventana antes de la marca | sap-integration | sap-pull-source | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-source.md) |
 | `BR-SAP-PULL-SOURCE-003` | Dos extracciones de la misma fuente nunca corren a la vez | sap-integration | sap-pull-source | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-source.md) |
+| `BR-TOOLS-ASSISTANT-CONVERSATION-001` | Los turnos se borran de forma definitiva al superar la retención configurada, y leerlos exige un permiso propio | tools | assistant-conversation | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-conversation.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-001` | Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama | tools | assistant-usage | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-002` | El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir, y nunca envía ni guarda un formulario | tools | assistant-usage | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-POLICY-001` | El límite mensual de una cuenta es el mayor entre las políticas de sus roles | tools | assistant-usage-policy | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage-policy.md) |
 | `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-004` | Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed) | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-005` | El `code` de una opción es inmutable tras la creación | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |

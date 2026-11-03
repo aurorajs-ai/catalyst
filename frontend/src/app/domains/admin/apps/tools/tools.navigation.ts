@@ -77,6 +77,36 @@ export const toolsNavigation: NavItem[] = [
           },
         ],
       },
+      {
+        title: 'Assistant',
+        translation: 'navigation.Assistant',
+        url: '/tools/assistant',
+        icon: 'lucideBot',
+        permission: 'tools.assistant.access',
+        items: [
+          {
+            title: 'AssistantUsagePolicies',
+            translation: 'navigation.AssistantUsagePolicies',
+            url: '/tools/assistant-usage-policy',
+            icon: 'lucideGauge',
+            permission: 'tools.assistantUsagePolicy.access',
+          },
+          {
+            title: 'AssistantUsages',
+            translation: 'navigation.AssistantUsages',
+            url: '/tools/assistant-usage',
+            icon: 'lucideActivity',
+            permission: 'tools.assistantUsage.access',
+          },
+          {
+            title: 'AssistantConversations',
+            translation: 'navigation.AssistantConversations',
+            url: '/tools/assistant-conversation',
+            icon: 'lucideMessagesSquare',
+            permission: 'tools.assistantConversation.access',
+          },
+        ],
+      },
     ],
   },
 ];

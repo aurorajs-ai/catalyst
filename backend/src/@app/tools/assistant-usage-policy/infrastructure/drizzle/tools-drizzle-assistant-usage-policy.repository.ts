@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/assistant-usage-policy.aurora.yaml
+ */
+import {
+  ToolsAssistantUsagePolicy,
+  ToolsCreateAssistantUsagePolicyInput,
+  ToolsUpdateAssistantUsagePoliciesInput,
+  ToolsUpdateAssistantUsagePolicyByIdInput,
+} from '@api/graphql.js';
+import { toolsAssistantUsagePolicyTable } from '@app/tools/assistant-usage-policy/infrastructure/drizzle/tools-drizzle-assistant-usage-policy.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsDrizzleAssistantUsagePolicyRepository extends DrizzleCatalystRepository<
+  typeof toolsAssistantUsagePolicyTable.$inferSelect,
+  ToolsAssistantUsagePolicy,
+  ToolsCreateAssistantUsagePolicyInput,
+  ToolsUpdateAssistantUsagePolicyByIdInput,
+  ToolsUpdateAssistantUsagePoliciesInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = toolsAssistantUsagePolicyTable;
+    this.queryKey = 'toolsAssistantUsagePolicy';
+    this.aggregateName = 'ToolsAssistantUsagePolicy';
+  }
+}

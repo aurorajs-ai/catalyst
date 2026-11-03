@@ -119,6 +119,15 @@ export class ManualService {
   }
 
   /**
+   * Tour with that id from any chapter of the index (the assistant's guided action declares a tour
+   * by id, not by route); `null` when none has it or the index has not loaded. Reactive.
+   */
+  tourById(id: string): Tour | null {
+    const tour = this._index().find((chapter) => chapter.tour?.id === id)?.tour;
+    return tour ? toTour(tour) : null;
+  }
+
+  /**
    * One chapter in the active language. Emits `null` when the backend refuses it or does not
    * know it (both look the same by design), or when the request fails.
    */

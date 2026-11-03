@@ -22,7 +22,7 @@ One SAP key can appear in several rows: each time it is extracted a new row is a
 
 ## Review a failed record
 
-1. Filter the list by **Status** equal to **Failed** (see [Lists](/manual/general.02-listados#general.02-listados.filtrar-por-columnas)).
+1. Filter the list by **Status** equal to **Failed** (see [Lists](/manual/general.02-listados#general.02-listados.filter-by-column)).
 2. Read the **ErrorMessage** and the **Attempts** of the row.
 3. Fix the cause the message points to.
 

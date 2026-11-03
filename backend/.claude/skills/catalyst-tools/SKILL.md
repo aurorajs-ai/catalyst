@@ -1,13 +1,14 @@
 ---
 name: catalyst-tools
 description: >
-  Platform tooling provided by the `tools` bounded context — five reusable capabilities you should
+  Platform tooling provided by the `tools` bounded context — six reusable capabilities you should
   reach for instead of reinventing them: key-value (runtime application-wide config / feature flags /
   encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs),
   migrations (DDL/DML schema evolution with activation + rollback), custom-fields (runtime-defined
   fields captured on ANY consuming aggregate via `hasCustomFields: true`, with a generated write path,
   required-field enforcement and filtering), and mailbox (a catalog of e-mail addresses the platform
-  reads and/or sends from, with an encrypted secret per direction, consumed by id through two ports).
+  reads and/or sends from, with an encrypted secret per direction, consumed by id through two ports), and assistant (the usage policies, the monthly token ledger and
+  the quota check of the help-center assistant, plus the manual section reader it consumes).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
@@ -17,6 +18,9 @@ description: >
   not name the `tools` BC. Also fires when you see `TOOLS_MAILBOX_INBOUND`, `TOOLS_MAILBOX_SENDER`,
   `IToolsMailboxInbound`, `IToolsMailboxSender`, `ToolsMailbox`, `mailboxId`, `MailboxCatalogProviders`,
   `tools.error.mailbox*`, `tools/mailbox/*` endpoints,
+  `tools.assistant.access`, `tools.assistant.ask`, `tools.assistant.*` key-values,
+  `ToolsAssistantQuotaService`, `ManualSectionReader`, `ToolsAssistantUsagePolicy`,
+  `ToolsAssistantUsage`, the assistant monthly token quota or cap,
   `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`,
   files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
@@ -29,19 +33,20 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.2'
+  version: '1.3'
 ---
 
 ## When to Use
 
 Reach for this skill at **design time**, before hand-rolling infrastructure. The `tools` BC already
-provides five battle-tested capabilities. Ask yourself, while shaping any feature:
+provides six capabilities. Ask yourself, while shaping any feature:
 
 - "Does this need a value that changes without a redeploy?" → **key-value**
 - "Does this need DB-side logic (a function, trigger, heavy calc in SQL)?" → **procedures**
 - "Does this change the schema, or backfill/transform existing data?" → **migrations**
 - "Does an entity need operator-defined fields with no YAML change per field?" → **custom-fields**
 - "Does a BC need to read or send e-mail through an address an administrator configures?" → **mailbox**
+- "Does a feature call an LLM on behalf of an account and need a per-role monthly token limit and a global cap?" → **assistant**
 
 The decisive difference is **how each is consumed**, and it changes how you design:
 
@@ -52,6 +57,7 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Add/alter a column, create a table, one-shot data migration             | **migrations**      | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
 | Runtime-defined fields on YOUR aggregate, no schema change per field      | **custom-fields**   | **Declarative (YAML) + generated code** | Set `hasCustomFields: true` on your module's YAML and regenerate         |
 | Read or send e-mail through an administrator-configured address           | **mailbox**         | **Runtime (you call it)**      | Store a `mailboxId`; inject `TOOLS_MAILBOX_INBOUND` or `TOOLS_MAILBOX_SENDER`      |
+| Bound the tokens an account may spend on the manual assistant             | **assistant**       | **Generated modules + in-BC service** | Per-role policy rows; call `ToolsAssistantQuotaService.check` before the provider |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
 the set of ports it publishes (key-value, custom-fields, mailbox; see
@@ -160,6 +166,10 @@ boot → `TOOLS_KEY_VALUE_SEEDER`.**
 
 **Types.** `ARRAY | BOOLEAN | DATE | NUMBER | OBJECT | SECRET | STRING | TIME | TIMESTAMP`. Values are
 always stored as text; `type` drives parse/serialize. `SECRET` is transparently encrypted/decrypted.
+
+**Quality of the answers.** The on-demand contract suite (real model, real key, spends money, never
+in CI) lives in `backend/test/assistant-contract/`; its `README.md` explains the three failure
+layers and what each signal points at. Run it with `pnpm --filter aurora-back test:assistant-contract`.
 
 ### Gotchas
 
@@ -633,6 +643,83 @@ always installed with the consumer. Deleting an in-use mailbox makes Postgres ra
 
 ---
 
+## assistant — usage policies, token ledger and quota
+
+Present state: the policies, the ledger, the quota check and the manual section reader. The assistant
+operation itself, conversations and guided actions are not implemented yet; the `ask-assistant` and
+`get-assistant-status` APIs of `assistant-usage` are still generated scaffolds.
+
+**What it is.** Two generated modules under the «Assistant» navigation section (`/tools/assistant`):
+
+- `ToolsAssistantUsagePolicy` (`cliter/tools/assistant-usage-policy.aurora.yaml`): one row per role,
+  `roleId` (unique, real FK to `iam_role`, `onDelete: cascade`, so deleting the role deletes its
+  policy) and `monthlyTokenLimit` (integer; 0 blocks from the first token). Admin CRUD under
+  `tools.assistantUsagePolicy.*`. The FK is allowed by HR-BRIDGES-003 E4 only because the standalone
+  `Tools` package requires Identity (D11).
+- `ToolsAssistantUsage` (`cliter/tools/assistant-usage.aurora.yaml`): the ledger, one row per
+  `(accountId, period)` with `period` as `YYYY-MM` in UTC, `inputTokens`, `outputTokens`. `accountId`
+  is a plain id with no FK, so a deleted account's tokens keep counting toward the month's total.
+  Reads and `sum` are generated; every write operation is excluded, so the ledger is NOT writable
+  through GraphQL or REST.
+
+**Permissions** (`#region tools.assistant` of `tools.seed.ts`, `roleIds: []`, granted through IAM roles
+by hand): `tools.assistant.access` (the «Assistant» menu section) and `tools.assistant.ask` (the ask
+operation, status query and chat; reserved for the operation arriving in group 2).
+
+**Key-value keys** (declared in `tools.seed.ts`, seeded at boot by `ToolsSeeder` through
+`TOOLS_KEY_VALUE_SEEDER` with `value` outside `conflictUpdateFields`, so operator values survive):
+
+| Key                               | Type    | Seeded value | Meaning                                              |
+| --------------------------------- | ------- | ------------ | ---------------------------------------------------- |
+| `tools.assistant.isEnabled`       | BOOLEAN | `null`       | Master switch; anything but `true` is off            |
+| `tools.assistant.monthlyTokenCap` | NUMBER  | `null`       | Global monthly token cap; `null` means no cap        |
+
+**The provider credential is not a key-value.** Each provider adapter reads its own environment
+variable on every question; the Anthropic adapter reads `ANTHROPIC_API_KEY` from `backend/.env`. It is
+not read at boot, so a project that never turns the assistant on boots without it. A missing or blank
+variable fails that question as a provider error, with no provider call and no usage recorded.
+
+**Write the ledger: the atomic `increment`.** `ToolsDrizzleAssistantUsageRepository.increment({
+accountId, period, inputTokens, outputTokens })` is a single `INSERT … ON CONFLICT (account_id,
+period) DO UPDATE` that adds to the counters, so concurrent records are both counted and a new period
+creates its row. It is the only writer; never update the row by read-modify-write.
+
+**Check the quota: `ToolsAssistantQuotaService`** (in `assistant-usage`, exported from
+`@app/tools/assistant-usage/index.js` with the module's services). `check({ accountId, roleIds })`
+returns `ALLOWED | DISABLED | GLOBAL_CAP | ACCOUNT_LIMIT` (`ASSISTANT_QUOTA_VERDICT`), in that order of
+evaluation. The effective account limit is the highest among the policies of the account's roles; no
+policy means no account limit and only the cap applies (the framework does not invent a limit). It
+reads its keys through the `tools` BC's own `ToolsKeyValueConfigService`, not the bridge port. The
+check is not a reservation: the overshoot is at most one call per concurrent request. A consumer in
+ANOTHER BC must not inject the service; a port for it belongs with the operation that needs it.
+
+**Read the manual: `ManualSectionReader`** (`@aurora/modules/manual/index.js`, port in
+`domain/manual-section-reader.port.ts`, adapter `ManualCatalogSectionReader`, exported by
+`ManualModule`). `read({ lang, sectionIds, permissions })` returns the sections the principal's
+`dPermissions.all` allows, in the order requested and once each; unknown or forbidden ids are dropped
+silently. The scaffold binds no assistant.
+
+**Composition point.** The three pieces are wired by their own modules: the quota service by the
+`assistant-usage` module's service list, the reader by `ManualModule` (imported by `app.module.ts`
+from its own barrel, never from the `@aurora/modules` root barrel: HR-MODGRAPH-001). The model
+provider port is `TOOLS_ASSISTANT_MODEL`, bound to the Anthropic adapter in `@config/tools-assistant/`.
+
+**Frontend mount.** The admin layout renders the chat through the port `HelpAssistantEntry`
+(`frontend/src/@aurora/modules/manual/`), never by importing `tools`. The `tools` manifest
+(`cliter/packages/tools.yaml`, `frontend.bindings`) binds it to `ToolsHelpAssistantEntry`; the scaffold
+binds nothing, so its layout shows no assistant. One assistant per app: the last binding wins. The
+port hands over a `loadComponent()` that imports the chat on demand, and the manifest imports the
+adapter's own file, not the `assistant` barrel: the bindings are eager app providers, so either
+mistake puts the chat in the initial bundle (it pushed it past the 2 MB budget error).
+
+### Gotchas
+
+- Raise a limit or cap by editing the policy row or the key value; both are read on every check.
+- The `period` is UTC: a request at 00:30 local on the 1st may still belong to the previous month.
+- `monthlyTokenCap` and a policy limit of `0` block from the first token; `null` is "off", not zero.
+
+---
+
 ## Decision summary
 
 | You need…                                                | Use            | Authored where                              | Triggered how                          |
@@ -644,6 +731,7 @@ always installed with the consumer. Deleting an in-use mailbox makes Postgres ra
 | Write/read another BC's custom-field values from code    | **custom-fields** | n/a                                         | Inject `TOOLS_CUSTOM_FIELD_VALUE_STORE`, call `saveByKey`/`readByKey` |
 | Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.aurora.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
 | Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
+| Bound per-account / global monthly tokens of the assistant | **assistant** | `cliter/tools/assistant-usage-policy.aurora.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
 ## Commands
@@ -671,6 +759,10 @@ GET  /tools/mailbox/get-secret-template       # direction=INBOUND|OUTBOUND, prov
 - **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
   `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
 - **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.
+- **Assistant**: `cliter/tools/assistant-usage*.aurora.yaml`, `backend/src/@app/tools/assistant-usage/`
+  (quota in `application/quota/`), `backend/src/@aurora/modules/manual/` (section reader), seeds in
+  `backend/src/@app/tools/tools.seed.ts`; specs `openspec/specs/tools-assistant-*/` and
+  `openspec/specs/user-manual-assistant/`.
 - **Mailbox**: ports in `backend/src/@bridges/tools/mailbox/ports/`; reader port and provider
   descriptors in `backend/src/@aurora/modules/mailbox/`; composition point
   `backend/src/@config/mailbox/` (see `catalyst-provider-composition`).

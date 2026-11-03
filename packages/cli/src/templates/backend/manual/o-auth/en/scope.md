@@ -23,4 +23,4 @@ Creating, editing or deleting a scope only changes the catalog. It does not chan
 
 ## Edit or delete a scope
 
-Use the three-dot menu of the row: see [Act on a row](/manual/general.02-listados#general.02-listados.actuar-sobre-una-fila) and [Delete a row](/manual/general.02-listados#general.02-listados.eliminar-una-fila).
+Use the three-dot menu of the row: see [Act on a row](/manual/general.02-listados#general.02-listados.act-on-a-row) and [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row).

@@ -60,6 +60,12 @@ export const auroraDrizzleSchema = {
  * Postgres database behind ONE Drizzle engine; a context split would have to unwind every entry.
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
+  toolsAssistantUsagePolicy: {
+    role: r.one.iamRole({
+      from: r.toolsAssistantUsagePolicy.roleId,
+      to: r.iamRole.id,
+    }),
+  },
   iamAccount: {
     client: r.one.oAuthClient({
       from: r.iamAccount.clientId,
@@ -288,6 +294,13 @@ export const auroraDrizzleRelations = {
   ...reportingRelations,
   ...sapIntegrationRelations,
   ...businessPartnerPortalRelations,
+  toolsAssistantUsagePolicy: {
+    ...toolsRelations.toolsAssistantUsagePolicy,
+    relations: {
+      ...toolsRelations.toolsAssistantUsagePolicy.relations,
+      ...crossBcRelations.toolsAssistantUsagePolicy.relations,
+    },
+  },
   iamAccount: {
     ...iamRelations.iamAccount,
     relations: {

@@ -21,4 +21,4 @@ This screen follows the common behavior of lists: see [Lists](/manual/general.02
 | **ExpiresAt** | When it expires. An expired code can no longer be exchanged. |
 | **IsUsed** | A check mark means it was already exchanged. A code can only be exchanged once. |
 
-Used or expired codes are not removed automatically: you can remove them from the list with **Delete**, see [Delete a row](/manual/general.02-listados#general.02-listados.eliminar-una-fila).
+Used or expired codes are not removed automatically: you can remove them from the list with **Delete**, see [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row).

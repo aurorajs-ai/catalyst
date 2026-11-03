@@ -355,6 +355,23 @@ export enum SapIntegrationSapSyncErrorStageEnum {
     PROJECT = "PROJECT"
 }
 
+export enum ToolsAssistantConversationCoverageEnum {
+    ANSWERED = "ANSWERED",
+    PARTIAL = "PARTIAL",
+    NOT_FOUND = "NOT_FOUND"
+}
+
+export enum ToolsAssistantConversationFeedbackEnum {
+    USEFUL = "USEFUL",
+    NOT_USEFUL = "NOT_USEFUL"
+}
+
+export enum ToolsAssistantConversationFeedbackReasonEnum {
+    MISSING_INFO = "MISSING_INFO",
+    INCORRECT = "INCORRECT",
+    UNCLEAR = "UNCLEAR"
+}
+
 export enum ToolsCustomFieldDefinitionTypeEnum {
     TEXT = "TEXT",
     NUMBER = "NUMBER",
@@ -3652,6 +3669,124 @@ export interface StorageAccountFileManagerFileUploadedInput {
     containerName?: Nullable<GraphQLString>;
 }
 
+export interface ToolsCreateAssistantConversationInput {
+    id: string;
+    accountId: string;
+    conversationId: string;
+    lang: GraphQLString;
+    question: GraphQLString;
+    answer: GraphQLString;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    sentSectionIds: GraphQLString[];
+    citedSectionIds: GraphQLString[];
+    inputTokens: GraphQLInt;
+    outputTokens: GraphQLInt;
+    offeredActionIds: GraphQLString[];
+    openedActionId?: Nullable<GraphQLString>;
+    isTourCompleted: GraphQLBoolean;
+    feedback?: Nullable<ToolsAssistantConversationFeedbackEnum>;
+    feedbackReason?: Nullable<ToolsAssistantConversationFeedbackReasonEnum>;
+}
+
+export interface ToolsUpdateAssistantConversationByIdInput {
+    id: string;
+    accountId?: Nullable<string>;
+    conversationId?: Nullable<string>;
+    lang?: Nullable<GraphQLString>;
+    question?: Nullable<GraphQLString>;
+    answer?: Nullable<GraphQLString>;
+    coverage?: Nullable<ToolsAssistantConversationCoverageEnum>;
+    sentSectionIds?: Nullable<GraphQLString[]>;
+    citedSectionIds?: Nullable<GraphQLString[]>;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+    offeredActionIds?: Nullable<GraphQLString[]>;
+    openedActionId?: Nullable<GraphQLString>;
+    isTourCompleted?: Nullable<GraphQLBoolean>;
+    feedback?: Nullable<ToolsAssistantConversationFeedbackEnum>;
+    feedbackReason?: Nullable<ToolsAssistantConversationFeedbackReasonEnum>;
+}
+
+export interface ToolsRateAssistantAnswerInput {
+    id: string;
+    feedback: ToolsAssistantConversationFeedbackEnum;
+    feedbackReason?: Nullable<ToolsAssistantConversationFeedbackReasonEnum>;
+}
+
+export interface ToolsReportAssistantActionInput {
+    id: string;
+    openedActionId: GraphQLString;
+    isTourCompleted?: Nullable<boolean>;
+}
+
+export interface ToolsUpdateAssistantConversationsInput {
+    id?: Nullable<string>;
+    accountId?: Nullable<string>;
+    conversationId?: Nullable<string>;
+    lang?: Nullable<GraphQLString>;
+    question?: Nullable<GraphQLString>;
+    answer?: Nullable<GraphQLString>;
+    coverage?: Nullable<ToolsAssistantConversationCoverageEnum>;
+    sentSectionIds?: Nullable<GraphQLString[]>;
+    citedSectionIds?: Nullable<GraphQLString[]>;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+    offeredActionIds?: Nullable<GraphQLString[]>;
+    openedActionId?: Nullable<GraphQLString>;
+    isTourCompleted?: Nullable<GraphQLBoolean>;
+    feedback?: Nullable<ToolsAssistantConversationFeedbackEnum>;
+    feedbackReason?: Nullable<ToolsAssistantConversationFeedbackReasonEnum>;
+}
+
+export interface ToolsCreateAssistantUsagePolicyInput {
+    id: string;
+    roleId: string;
+    monthlyTokenLimit: GraphQLInt;
+}
+
+export interface ToolsUpdateAssistantUsagePolicyByIdInput {
+    id: string;
+    roleId?: Nullable<string>;
+    monthlyTokenLimit?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateAssistantUsagePoliciesInput {
+    id?: Nullable<string>;
+    roleId?: Nullable<string>;
+    monthlyTokenLimit?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsCreateAssistantUsageInput {
+    id: string;
+    accountId: string;
+    period: GraphQLString;
+    inputTokens: GraphQLInt;
+    outputTokens: GraphQLInt;
+}
+
+export interface ToolsUpdateAssistantUsageByIdInput {
+    id: string;
+    accountId?: Nullable<string>;
+    period?: Nullable<GraphQLString>;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateAssistantUsagesInput {
+    id?: Nullable<string>;
+    accountId?: Nullable<string>;
+    period?: Nullable<GraphQLString>;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsAskAssistantInput {
+    lang: GraphQLString;
+    conversationId: string;
+    question: GraphQLString;
+    sectionIds: GraphQLString[];
+}
+
 export interface ToolsCreateCustomFieldDefinitionInput {
     id: string;
     key: GraphQLString;
@@ -4278,6 +4413,27 @@ export interface IQuery {
     sapIntegrationPaginateSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     storageAccountGetBase64FileFileManager(file: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerBase64> | Promise<Nullable<StorageAccountFileManagerBase64>>;
     storageAccountGetBase64FilesFileManager(files: StorageAccountFileManagerFileInput[]): Nullable<Nullable<StorageAccountFileManagerBase64>[]> | Promise<Nullable<Nullable<StorageAccountFileManagerBase64>[]>>;
+    toolsFindAssistantConversation(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantConversation> | Promise<Nullable<ToolsAssistantConversation>>;
+    toolsFindAssistantConversationById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantConversation> | Promise<Nullable<ToolsAssistantConversation>>;
+    toolsGetAssistantConversations(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantConversation>[] | Promise<Nullable<ToolsAssistantConversation>[]>;
+    toolsPaginateAssistantConversations(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsCountAssistantConversation(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsSumAssistantConversation(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsMaxAssistantConversation(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsMinAssistantConversation(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsFindAssistantUsagePolicy(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsFindAssistantUsagePolicyById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsGetAssistantUsagePolicies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy>[] | Promise<Nullable<ToolsAssistantUsagePolicy>[]>;
+    toolsPaginateAssistantUsagePolicies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindAssistantUsage(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsage> | Promise<Nullable<ToolsAssistantUsage>>;
+    toolsFindAssistantUsageById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsage> | Promise<Nullable<ToolsAssistantUsage>>;
+    toolsGetAssistantUsages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsage>[] | Promise<Nullable<ToolsAssistantUsage>[]>;
+    toolsPaginateAssistantUsages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsCountAssistantUsage(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsSumAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsMaxAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsMinAssistantUsage(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    toolsGetAssistantStatusAssistantUsage(): ToolsAssistantStatus | Promise<ToolsAssistantStatus>;
     toolsFindCustomFieldDefinition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsFindCustomFieldDefinitionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsGetCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
@@ -4316,7 +4472,7 @@ export interface IQuery {
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
     coreGetBase64FromFile(relativePathSegments: GraphQLString[], filename: GraphQLString): Nullable<GraphQLString> | Promise<Nullable<GraphQLString>>;
     hello(): Nullable<string> | Promise<Nullable<string>>;
-    manualSearch(lang: string, query: string): ManualSearchResult[] | Promise<ManualSearchResult[]>;
+    manualSearch(lang: string, query: string, isFailureLogged?: Nullable<boolean>, route?: Nullable<string>): ManualSearchResult[] | Promise<ManualSearchResult[]>;
     manualIndex(lang: string): ManualIndexChapter[] | Promise<ManualIndexChapter[]>;
     manualChapter(lang: string, id: string): ManualChapter | Promise<ManualChapter>;
 }
@@ -4629,6 +4785,15 @@ export interface IMutation {
     storageAccountCopyFileManager(src: StorageAccountFileManagerFileInput, dest: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFileFileManager(file: StorageAccountFileManagerFileUploadedInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFilesFileManager(files: StorageAccountFileManagerFileUploadedInput[]): Nullable<StorageAccountFileManagerFile>[] | Promise<Nullable<StorageAccountFileManagerFile>[]>;
+    toolsRateAssistantAnswerAssistantConversation(payload: ToolsRateAssistantAnswerInput): boolean | Promise<boolean>;
+    toolsReportAssistantActionAssistantConversation(payload: ToolsReportAssistantActionInput): boolean | Promise<boolean>;
+    toolsCreateAssistantUsagePolicy(payload: ToolsCreateAssistantUsagePolicyInput): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsCreateAssistantUsagePolicies(payload: Nullable<ToolsCreateAssistantUsagePolicyInput>[]): boolean | Promise<boolean>;
+    toolsUpdateAssistantUsagePolicyById(payload: ToolsUpdateAssistantUsagePolicyByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsUpdateAssistantUsagePolicies(payload: ToolsUpdateAssistantUsagePoliciesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy>[] | Promise<Nullable<ToolsAssistantUsagePolicy>[]>;
+    toolsDeleteAssistantUsagePolicyById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
+    toolsDeleteAssistantUsagePolicies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsAssistantUsagePolicy>[] | Promise<Nullable<ToolsAssistantUsagePolicy>[]>;
+    toolsAskAssistantAssistantUsage(payload: ToolsAskAssistantInput): ToolsAssistantAnswer | Promise<ToolsAssistantAnswer>;
     toolsCreateCustomFieldDefinition(payload: ToolsCreateCustomFieldDefinitionInput): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsCreateCustomFieldDefinitions(payload: Nullable<ToolsCreateCustomFieldDefinitionInput>[]): boolean | Promise<boolean>;
     toolsUpdateCustomFieldDefinitionById(payload: ToolsUpdateCustomFieldDefinitionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
@@ -6575,6 +6740,78 @@ export interface StorageAccountFileManagerFile {
     url?: Nullable<GraphQLString>;
     isUploaded: GraphQLBoolean;
     meta?: Nullable<JSON>;
+}
+
+export interface ToolsAssistantConversation {
+    id: string;
+    rowId: GraphQLInt;
+    accountId: string;
+    conversationId: string;
+    lang: GraphQLString;
+    question: GraphQLString;
+    answer: GraphQLString;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    sentSectionIds: GraphQLString[];
+    citedSectionIds: GraphQLString[];
+    inputTokens: GraphQLInt;
+    outputTokens: GraphQLInt;
+    offeredActionIds: GraphQLString[];
+    openedActionId?: Nullable<GraphQLString>;
+    isTourCompleted: GraphQLBoolean;
+    feedback?: Nullable<ToolsAssistantConversationFeedbackEnum>;
+    feedbackReason?: Nullable<ToolsAssistantConversationFeedbackReasonEnum>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAssistantUsagePolicy {
+    id: string;
+    rowId: GraphQLInt;
+    roleId: string;
+    role?: Nullable<IamRole>;
+    monthlyTokenLimit: GraphQLInt;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAssistantUsage {
+    id: string;
+    rowId: GraphQLInt;
+    accountId: string;
+    period: GraphQLString;
+    inputTokens: GraphQLInt;
+    outputTokens: GraphQLInt;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAssistantCitation {
+    sectionId: GraphQLString;
+    chapterId: GraphQLString;
+    title: GraphQLString;
+}
+
+export interface ToolsAssistantAction {
+    actionId: GraphQLString;
+    label: GraphQLString;
+    route: GraphQLString;
+    kind: GraphQLString;
+    tourId?: Nullable<GraphQLString>;
+}
+
+export interface ToolsAssistantAnswer {
+    turnId: string;
+    answer: GraphQLString;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    citations: ToolsAssistantCitation[];
+    actions: ToolsAssistantAction[];
+}
+
+export interface ToolsAssistantStatus {
+    isAvailable: boolean;
 }
 
 export interface ToolsCustomFieldDefinition {
