@@ -3,10 +3,10 @@ id: T-357
 title: >-
   Impedir que una relación de vuelta desde customFieldValues saque campos
   enmascarados sin @Format
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-03T09:36:00Z'
-updated_date: '2026-11-03T13:06:00Z'
+updated_date: '2026-11-03T13:35:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -101,6 +101,14 @@ Evidencia de los criterios (2026-11-03, rama task/T-357, change OpenSpec reject-
 #5 /processes:check: sin cambios (cli, common, fixture, o-auth). /business-rules:check: actualizados BR-TOOLS-CUSTOM-FIELD-007 (solo evidencia en Implementa y Tests; el enunciado no cambia). br:validate y processes:validate en verde.
 DoD: core-back 1244+ tests, pnpm cli:test 5035 passing, test:contracts 136/136, backend unitarios 7431, e2e completa 929 passed tras integrar origin/main. Prettier limpio en el diff; hr:lint-barrels sin violaciones en ficheros de la rama (las 9 existentes son de main).
 Verificación: conformidad de spec (3 puntos corregidos), judgment-day con dos jueces APPROVED (1 SUGGESTION de spec corregida), /code-review high (1 hallazgo verificado y corregido, re-juicio APPROVED).
+
+---
+
+created: 2026-11-03T13:35:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
