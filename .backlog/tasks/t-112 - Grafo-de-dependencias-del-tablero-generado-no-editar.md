@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-03T14:01:00Z'
+updated_date: '2026-11-03T18:16:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -35,4 +35,5 @@ LISTAS — sin dependencias abiertas
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-341 [In Progress] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure
   T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
+  T-358 [In Progress] - Las tablas con rowId autoIncrement generan la identidad en una instalación nueva
 <!-- SECTION:DESCRIPTION:END -->
