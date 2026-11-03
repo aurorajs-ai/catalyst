@@ -289,6 +289,25 @@ describe('compileManual', () => {
 
       await assert.rejects(compileManual(roots), /widget\.md.*general\.02-forms#general\.02-forms\.nope/);
     });
+
+    it('skips a link to a bounded context with no chapter in the language, as a package not installed', async () => {
+      linked();
+      write(
+        'cliter/alpha/manual/es/widget.md',
+        chapter('/alpha/widget', '# W\n\n## A\n\n[d](/manual/beta.board#beta.board.add) [g](/manual/alpha.gadget)\n'),
+      );
+
+      const { sections } = (await compileManual(roots)).es;
+
+      assert.deepEqual(sections.find((s) => s.id === 'alpha.widget.a')?.links, [{ chapterId: 'alpha.gadget' }]);
+    });
+
+    it('still fails on a missing chapter of a bounded context that has chapters in the language', async () => {
+      linked();
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# W\n\n## A\n\n[x](/manual/alpha.nope)\n'));
+
+      await assert.rejects(compileManual(roots), /widget\.md.*\/manual\/alpha\.nope/);
+    });
   });
 
   describe('video markers', () => {

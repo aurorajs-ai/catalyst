@@ -134,7 +134,9 @@ The assistant operation SHALL refuse, without calling the provider, a principal 
 ### Requirement: The assistant follows the links of the sections it reads, one hop
 
 The manual compiler SHALL resolve each `/manual/...` link of a section to a section id (anchored
-link) or a chapter id (no anchor), and SHALL fail on a link whose target does not exist. The
+link) or a chapter id (no anchor), and SHALL fail on a link whose target does not exist in a
+bounded context that has chapters in that language; a link to a bounded context with no chapter in
+that language (an optional package the project did not install) SHALL be left out of the links. The
 assistant SHALL add, for each section it reads, the targets of its links: the linked section for an
 anchored link, every section of a `general.*` chapter, and only the introduction section of another
 screen's chapter. Added sections SHALL pass the same permission filter, SHALL appear once, and SHALL
@@ -179,5 +181,11 @@ the id of the section whose link added it.
 
 #### Scenario: A broken link
 
-- **WHEN** a chapter links to a section or a chapter that does not exist
+- **WHEN** a chapter links to a section or a chapter that does not exist, in a bounded context that
+  has chapters in that language
 - **THEN** the manual compile fails and names the file and the link
+
+#### Scenario: A link to a package not installed
+
+- **WHEN** a chapter links to a bounded context that has no chapter in that language
+- **THEN** the manual compiles, and the link is not followed

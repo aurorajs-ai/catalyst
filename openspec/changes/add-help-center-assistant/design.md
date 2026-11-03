@@ -502,7 +502,9 @@ infers nothing.
 - **The compiler resolves links.** Each compiled section carries `links`: the targets of its
   `/manual/...` links, resolved to a section id (anchored link) or a chapter id (no anchor). A link
   to a chapter or section that does not exist fails the compile, so a broken link is seen where it
-  is written.
+  is written. A link to a bounded context with no chapter in that language is left out instead: a
+  package chapter may link to an optional package (`o-auth` to `dashboard`), and its author cannot
+  know which packages a project installs.
 - **The reader expands one hop.** After the cap on the searched ids, `ManualSectionReader` adds,
   for each read section and in link order:
 

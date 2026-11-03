@@ -405,10 +405,15 @@ const resolveLinks = (
   linkTargets: Map<string, { file: string; urls: string[] }>,
 ): void => {
   const sectionChapter = new Map(sections.map((section) => [section.id, section.chapterId]));
+  const ownerOf = (chapterId: string): string => chapterId.split('.')[0];
+  const owners = new Set([...chapterIds].map(ownerOf));
   for (const section of sections) {
     const declared = linkTargets.get(section.id);
     for (const url of declared?.urls ?? []) {
       const [, chapterId, sectionId] = MANUAL_LINK.exec(url)!;
+      // A package chapter may link to an optional package this project did not install: its
+      // author cannot know the install, so only a link into a present bounded context is checked.
+      if (!owners.has(ownerOf(chapterId))) continue;
       const exists = sectionId
         ? sectionChapter.get(sectionId) === chapterId
         : chapterIds.has(chapterId);
