@@ -38,17 +38,26 @@ function copyDeclaredPaths(templatesDir: string, dest: string, manifest: Package
   }
 }
 
-/** The business rules and the manual of the package's own bounded contexts, under `cliter/<bc>/`. */
+/**
+ * Sidecar folder under `templates/backend/` -> destination under `cliter/<bc>/` (empty: the
+ * bounded context folder itself). The rules and the manual are directories; `context` and
+ * `processes` hold one file each (`CONTEXT.md`, `processes.yaml`).
+ */
+const SIDECARS: ReadonlyArray<readonly [folder: string, destination: string]> = [
+  ['business-rules', 'business-rules'],
+  ['manual', 'manual'],
+  ['context', ''],
+  ['processes', ''],
+];
+
+/** The sidecars of the package's own bounded contexts, under `cliter/<bc>/`. */
 function copySidecars(templatesDir: string, dest: string, manifest: PackageManifest): void {
   for (const boundedContext of ownedBoundedContexts(manifest)) {
-    for (const [sidecar, folder] of [
-      ['business-rules', 'business-rules'],
-      ['manual', 'manual'],
-    ]) {
-      const source = join(templatesDir, 'backend', sidecar, boundedContext);
+    for (const [folder, destination] of SIDECARS) {
+      const source = join(templatesDir, 'backend', folder, boundedContext);
 
       if (fs.existsSync(source)) {
-        copyDirRecursive(source, join(dest, 'cliter', boundedContext, folder));
+        copyDirRecursive(source, join(dest, 'cliter', boundedContext, destination));
       }
     }
   }
