@@ -34,6 +34,8 @@ export interface OAuthProvisionInput {
   code: string;
   /** HubApp.name — human-readable label for the OAuth application */
   name: string;
+  /** HubApp.isActive — the OAuthClient is created with this value (BR-HUB-APP-018) */
+  isActive: boolean;
   /** Absolute http(s) redirect URI validated by the handler before calling this port */
   redirectUri: string;
 }
@@ -76,4 +78,14 @@ export interface IOAuthApplicationProvisioner {
    * @see openspec/changes/add-hub-app-deprovisioning/design.md — decisions D2, D4, D5, D6
    */
   deprovision(applicationId: string, options: RepositoryOptions): Promise<void>;
+
+  /**
+   * Switches `isActive` on the OAuthClients exclusively owned by the application (same
+   * shared-client guard as `deprovision`), so every OAuth flow rejects or accepts them
+   * (BR-OAUTH-CLIENT-001). Runs in the caller's transaction; throws without
+   * `options.transaction`.
+   *
+   * @rule BR-HUB-APP-018
+   */
+  setActive(applicationId: string, isActive: boolean, options: RepositoryOptions): Promise<void>;
 }
