@@ -1,10 +1,10 @@
 ---
 id: T-354
 title: Cifrar y enmascarar los datos bancarios de las formas de pago del proveedor
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-02T23:49:00Z'
-updated_date: '2026-11-03T09:58:00Z'
+updated_date: '2026-11-03T10:56:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -114,3 +114,15 @@ Experimento T-351 — judgment-day: ronda 1, 2 hallazgos graves verificados (CRI
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #633
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-03T10:56:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
