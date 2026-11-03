@@ -49,7 +49,7 @@ export const BusinessPartnerPortalPartnerPaymentMethodFieldSchema: FieldSchema[]
   },
   {
     name: 'accountNumber',
-    type: 'varchar',
+    type: 'encrypted',
     nullable: true,
     maxLength: 128,
   },
@@ -67,19 +67,19 @@ export const BusinessPartnerPortalPartnerPaymentMethodFieldSchema: FieldSchema[]
   },
   {
     name: 'routingNumber',
-    type: 'varchar',
+    type: 'encrypted',
     nullable: true,
     maxLength: 64,
   },
   {
     name: 'iban',
-    type: 'varchar',
+    type: 'encrypted',
     nullable: true,
     maxLength: 34,
   },
   {
     name: 'swiftCode',
-    type: 'varchar',
+    type: 'encrypted',
     nullable: true,
     maxLength: 11,
   },

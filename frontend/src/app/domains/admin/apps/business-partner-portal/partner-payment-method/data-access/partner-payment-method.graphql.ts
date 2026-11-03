@@ -60,12 +60,8 @@ export const businessPartnerPortalPartnerPaymentMethodFields: TypedDocumentNode<
       meta
     }
     label
-    accountNumber
     accountHolderName
     bankName
-    routingNumber
-    iban
-    swiftCode
     currencyCode
     expirationDate
     isPrimary

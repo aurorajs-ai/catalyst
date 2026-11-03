@@ -68,20 +68,6 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'accountNumber',
-      id: 'accountNumber',
-      size: 300,
-      minSize: 160,
-      label: () =>
-        translator?.translate('business-partner-portal.partner-payment-method.AccountNumber') ??
-        'AccountNumber',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'accountHolderName',
       id: 'accountHolderName',
       size: 300,
@@ -103,47 +89,6 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       label: () =>
         translator?.translate('business-partner-portal.partner-payment-method.BankName') ??
         'BankName',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'routingNumber',
-      id: 'routingNumber',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate('business-partner-portal.partner-payment-method.RoutingNumber') ??
-        'RoutingNumber',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'iban',
-      id: 'iban',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate('business-partner-portal.partner-payment-method.Iban') ?? 'Iban',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'swiftCode',
-      id: 'swiftCode',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate('business-partner-portal.partner-payment-method.SwiftCode') ??
-        'SwiftCode',
       sortable: true,
       searchable: true,
       filterable: true,
