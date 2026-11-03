@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-03T22:21:00Z'
-updated_date: '2026-11-03T22:22:00Z'
+updated_date: '2026-11-03T22:28:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -64,3 +64,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-03 — Consentimiento del propietario (Architectural Artifact Gate, design D7): quitar el botón «?» por pantalla de las plantillas del generador (help-action.eta, help-action-members.eta, bloque de la plantilla de listado y copias del scaffold de tools). Concedido en sesión interactiva.
+<!-- SECTION:NOTES:END -->
