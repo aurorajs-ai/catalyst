@@ -4,7 +4,7 @@ title: Cifrar y enmascarar los datos bancarios de las formas de pago del proveed
 status: In Progress
 assignee: []
 created_date: '2026-11-02T23:49:00Z'
-updated_date: '2026-11-03T09:34:00Z'
+updated_date: '2026-11-03T09:58:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -38,19 +38,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los cuatro datos bancarios se guardan cifrados en la base de datos (type: encrypted) — documentado en BR-BPP-PARTNER-PAYMENT-METHOD-001
-- [ ] #2 Las lecturas de la API devuelven los datos bancarios enmascarados; ningún consumidor del servidor los descifra hoy (medido: ninguno los lee) — documentado en BR-BPP-PARTNER-PAYMENT-METHOD-001
-- [ ] #3 Las cuatro columnas pasan a text por una migración de Drizzle; sin migración de datos: 0 filas medidas en la base de desarrollo y ninguna instalación con datos (confirmado por el owner, 2026-11-03)
-- [ ] #4 /security-review ejecutado sobre el diff, sin hallazgos confirmados abiertos
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 Los cuatro datos bancarios se guardan cifrados en la base de datos (type: encrypted) — documentado en BR-BPP-PARTNER-PAYMENT-METHOD-001
+- [x] #2 Las lecturas de la API devuelven los datos bancarios enmascarados; ningún consumidor del servidor los descifra hoy (medido: ninguno los lee) — documentado en BR-BPP-PARTNER-PAYMENT-METHOD-001
+- [x] #3 Las cuatro columnas pasan a text por una migración de Drizzle; sin migración de datos: 0 filas medidas en la base de desarrollo y ninguna instalación con datos (confirmado por el owner, 2026-11-03)
+- [x] #4 /security-review ejecutado sobre el diff, sin hallazgos confirmados abiertos
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -92,4 +92,25 @@ Experimento T-351 (doc-14): vía directa con plan, sin SDD.
 Experimento T-351: sigue doc-14. Experimento: vía directa con plan — no usar SDD (orden explícita del owner, 2026-11-03).
 
 Security review (2026-11-03): 0 hallazgos confirmados. 1 PLAUSIBLE bajo, previo al cambio y fuera de alcance por decisión del owner: los field schemas de customFieldValues no declaran la back-relation al padre, así que REST puede traversar customFieldValues → <padre> → … → partnerPaymentMethods sin @Format y devolver el texto CIFRADO (nunca el plano). Nace en la plantilla del generador (packages/cli) y afecta a todo tipo enmascarado.
+
+Evidencia de los criterios:
+- #1: partner-payment-method.aurora.yaml (type: encrypted ×4); e2e persistence: las columnas descifran al valor original.
+- #2: e2e reads (GraphQL find/findById/get/paginate, relación partnerPaymentMethods, REST findById/paginate/create/update); grep sin consumidores de descifrado. BR-BPP-PARTNER-PAYMENT-METHOD-001.
+- #3: migración 20261103092323_partner-payment-method-bank-data-encrypted (4× ALTER ... TYPE text); db:check sin drift.
+- #4: /security-review sin hallazgos confirmados; 1 PLAUSIBLE previo fuera de alcance → T-357.
+- #5: procesos de business-partner-portal sin cambios (/processes:check); reglas actualizadas BR-BPP-PARTNER-PAYMENT-METHOD-001 (/business-rules:check).
+- DoD: e2e 16/16 (comando de test de la tarea); Prettier y hr:lint-barrels en verde; PR #633.
+
+Experimento T-351 — judgment-day: ronda 1, 2 hallazgos graves verificados (CRITICAL: espejo del packager sin regenerar; WARNING real: contradicción en el manual); ronda 2 (nuevo juicio), 0.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — mode:supervised: cifrado en reposo con decisiones de diseño reservadas al owner
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 6 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #633
 <!-- SECTION:NOTES:END -->

@@ -1,10 +1,10 @@
 ---
 id: T-356
 title: El asistente de tools acierta más preguntas de la batería de contrato
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-03T08:46:00Z'
-updated_date: '2026-11-03T09:18:00Z'
+updated_date: '2026-11-03T09:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -71,4 +71,27 @@ Evidencia de los criterios (2026-11-03):
 3. Ronda 2: ajuste 73 % → 81 % (88 % recalculado tras corregir create-steps y create-register), validación 93 % → 93 %. Aviso: la configuración final (prompt original + PARTIAL en la regla de datos) no se ha ejecutado de punta a punta; la regla de citas de la ronda 2 se quitó después.
 4. questions.es.json: out-invoices PARTIAL con business-partner-portal.purchase-invoice-header.intro; el prompt dice declare PARTIAL (tools-anthropic-build-assistant-request.function.ts:10); ronda 2: 0 falsos rechazos.
 5. judgment-day: APROBADO (un juez, 6 hallazgos comprobados y corregidos, rejuicio limpio, scoreCase leído por un juez: bien así). /code-review medium: 4 corregidos, 4 sin incidente.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #630
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-03T09:56:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
