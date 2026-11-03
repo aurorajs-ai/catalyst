@@ -1613,7 +1613,17 @@ export class CodeWriter {
       );
     }
 
-    if (navMainArray.getElements().some((element) => element.getText() === `...${spreadName}`)) return;
+    // Once per bounded context across EVERY section: a project may register it under `projects`.
+    const alreadyInASection = navigationObj.getProperties().some((property) => {
+      if (!Node.isPropertyAssignment(property)) return false;
+
+      const section = property.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression);
+
+      return (
+        section?.getElements().some((element) => element.getText() === `...${spreadName}`) ?? false
+      );
+    });
+    if (alreadyInASection) return;
 
     ImportDriver.createImportItems(sourceFile, `./domains/admin/apps/${bcKebab}`, [spreadName]);
     ArrayDriver.addArrayItem(sourceFile, `...${spreadName}`, navMainArray);
@@ -1906,12 +1916,12 @@ export class CodeWriter {
     return literal;
   }
 
-  /** `[CROSS-BC RELATION SKIPPED]` — names both sides of the pair, never silent (tasks.md group 4). */
   /** True when a locked package ships `boundedContextName` (D17): its manifest wires it, not `generate`. */
   private isPackageOwned(boundedContextName: string): boolean {
     return this.packageOwnedBoundedContexts.has(toKebabCase(boundedContextName));
   }
 
+  /** `[CROSS-BC RELATION SKIPPED]` — names both sides of the pair, never silent (tasks.md group 4). */
   private logCrossBcSkip(candidate: CrossBcRelationCandidate, reason: string): void {
     this.logger.log(
       '%s %s/%s.%s -> %s/%s (%s)',

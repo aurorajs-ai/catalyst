@@ -142,6 +142,21 @@ describe('CodeWriter — frontend project.composition.ts registrations', () => {
     });
   });
 
+  describe('registerBcNavigationInProjectComposition — spread already in another section', () => {
+    it('registers nothing when the spread already sits in the projects section', async () => {
+      const seeded = SCAFFOLD_PROJECT_COMPOSITION.replace(
+        /projects: \[\]/,
+        'projects: [...salesNavigation]',
+      );
+      expect(seeded).to.not.equal(SCAFFOLD_PROJECT_COMPOSITION);
+      fs.writeFileSync(sandbox.compositionPath, seeded, 'utf8');
+
+      await makeCodeWriter(sandbox.srcDir).registerBcNavigationInProjectComposition();
+
+      expect(read()).to.equal(seeded);
+    });
+  });
+
   describe('registerBcIconsInProjectComposition', () => {
     it('spreads the icons into projectNavigationIcons and imports them from the BC aggregator', async () => {
       await makeCodeWriter(sandbox.srcDir).registerBcIconsInProjectComposition();
