@@ -1,6 +1,6 @@
 /**
  * The admin layout renders the one help-assistant component a package binds through the
- * `HelpAssistantEntry` port, and nothing when no package binds it (the scaffold).
+ * `HelpAssistantEntry` port, once it loads, and nothing when no package binds it (the scaffold).
  */
 import { NgComponentOutlet } from '@angular/common';
 import '@angular/compiler';
@@ -28,10 +28,12 @@ class RouterOutletStub {}
 class AssistantStub {}
 
 class AssistantEntryStub extends HelpAssistantEntry {
-  readonly component = AssistantStub;
+  loadComponent(): Promise<typeof AssistantStub> {
+    return Promise.resolve(AssistantStub);
+  }
 }
 
-function render(withEntry: boolean): HTMLElement {
+async function render(withEntry: boolean): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     providers: withEntry ? [{ provide: HelpAssistantEntry, useClass: AssistantEntryStub }] : [],
   });
@@ -49,20 +51,22 @@ function render(withEntry: boolean): HTMLElement {
   });
   const fixture = TestBed.createComponent(AdminLayout);
   fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
 
   return fixture.nativeElement as HTMLElement;
 }
 
 describe('AdminLayout help assistant', () => {
-  it('renders the component of the bound HelpAssistantEntry', () => {
-    const element = render(true);
+  it('renders the component the bound HelpAssistantEntry loads', async () => {
+    const element = await render(true);
 
     expect(element.querySelector('test-assistant')).not.toBeNull();
     expect(element.textContent).toContain('assistant-marker');
   });
 
-  it('renders no assistant when nothing is bound', () => {
-    const element = render(false);
+  it('renders no assistant when nothing is bound', async () => {
+    const element = await render(false);
 
     expect(element.querySelector('test-assistant')).toBeNull();
     expect(element.textContent).not.toContain('assistant-marker');

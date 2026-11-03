@@ -10,7 +10,7 @@ import { CustomFieldCatalogService } from '@aurora/components/custom-field-captu
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { HelpAssistantEntry } from '@aurora/modules/manual';
 import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account/adapters';
-import { ToolsHelpAssistantEntry } from './domains/admin/apps/tools/assistant';
+import { ToolsHelpAssistantEntry } from './domains/admin/apps/tools/assistant/tools-help-assistant-entry';
 import { CustomFieldCatalogToolsAdapter } from './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter';
 import { projectProviders } from './project.composition';
 /**

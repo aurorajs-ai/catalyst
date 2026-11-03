@@ -707,7 +707,10 @@ provider port is `TOOLS_ASSISTANT_MODEL`, bound to the Anthropic adapter in `@co
 **Frontend mount.** The admin layout renders the chat through the port `HelpAssistantEntry`
 (`frontend/src/@aurora/modules/manual/`), never by importing `tools`. The `tools` manifest
 (`cliter/packages/tools.yaml`, `frontend.bindings`) binds it to `ToolsHelpAssistantEntry`; the scaffold
-binds nothing, so its layout shows no assistant. One assistant per app: the last binding wins.
+binds nothing, so its layout shows no assistant. One assistant per app: the last binding wins. The
+port hands over a `loadComponent()` that imports the chat on demand, and the manifest imports the
+adapter's own file, not the `assistant` barrel: the bindings are eager app providers, so either
+mistake puts the chat in the initial bundle (it pushed it past the 2 MB budget error).
 
 ### Gotchas
 
