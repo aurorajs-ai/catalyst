@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { compileManual, writeManual, type ManualCompileRoots } from './compile';
+import { collectTourIds, compileManual, writeManual, type ManualCompileRoots } from './compile';
 
 const NAVIGATION_DATA = `
 import { alphaNavigation } from './apps/alpha';
@@ -286,6 +286,171 @@ export const navigationData = () => ({
     });
   });
 
+  describe('process markers', () => {
+    const processEntry = (id: string, status: string): string =>
+      `  - id: ${id}\n    goal: Goal of ${id}\n    steps:\n      - screen: alpha.widget\n    rules: []\n    status: ${status}\n`;
+    const catalog = (...entries: string[]): string => `processes:\n${entries.join('')}`;
+    const withMarkers = (...ids: string[]): string =>
+      chapter(
+        '/alpha/widget',
+        `# Widgets\n\n${ids.map((id) => `## Flow ${id}\n\n<!-- process: ${id} -->\n\nText\n`).join('\n')}`,
+      );
+
+    it('accepts one marker per active process and per language, and leaves it out of the html', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/en/widget.md', withMarkers('make-widget'));
+
+      const compiled = await compileManual(roots);
+
+      assert.doesNotMatch(compiled.es.sections.map((section) => section.html).join(''), /process:/);
+    });
+
+    it('does not read the media folder of a bounded context as a language', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/en/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/media/demo.mp4', 'mp4-bytes');
+
+      assert.deepEqual(Object.keys(await compileManual(roots)).sort(), ['en', 'es']);
+    });
+
+    it('fails naming the process and the language when an active process has no marker', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write('cliter/alpha/manual/en/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => error.message.includes('alpha.make-widget') && /"en"/.test(error.message),
+      );
+    });
+
+    it('does not require a marker for a planned or retired process', async () => {
+      write(
+        'cliter/alpha/processes.yaml',
+        catalog(processEntry('later', 'planned'), processEntry('gone', 'retired')),
+      );
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Use\n\nText\n'));
+
+      await compileManual(roots);
+    });
+
+    it('fails naming the process and the language when the marker appears twice, even across chapters', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget'));
+      write(
+        'cliter/alpha/manual/es/gadget.md',
+        chapter('/alpha/gadget', '# Gadgets\n\n## Flow\n\n<!-- process: make-widget -->\n'),
+      );
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => error.message.includes('alpha.make-widget') && /"es"/.test(error.message) && /more than once/.test(error.message),
+      );
+    });
+
+    it('fails naming the chapter and the process when the marker names an unknown id', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget', 'ghost'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /widget\.md/.test(error.message) && error.message.includes('alpha.ghost'),
+      );
+    });
+
+    it('fails naming the chapter and the process when the marker names a planned process', async () => {
+      write(
+        'cliter/alpha/processes.yaml',
+        catalog(processEntry('make-widget', 'active'), processEntry('approve-order', 'planned')),
+      );
+      write('cliter/alpha/manual/es/widget.md', withMarkers('make-widget', 'approve-order'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /widget\.md/.test(error.message) && error.message.includes('alpha.approve-order'),
+      );
+    });
+
+    it('reports without failing a bounded context with active processes and no manual folder', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('make-widget', 'active')));
+      const warnings: string[] = [];
+
+      await compileManual({ ...roots, warn: (message) => warnings.push(message) });
+
+      assert.equal(warnings.length, 1);
+      assert.ok(warnings[0].includes('alpha.make-widget'));
+    });
+
+    it('does not report a bounded context without active processes or with a manual', async () => {
+      write('cliter/alpha/processes.yaml', catalog(processEntry('later', 'planned')));
+      write('cliter/beta/processes.yaml', catalog(processEntry('make-thing', 'active')));
+      write(
+        'cliter/beta/manual/es/thing.md',
+        chapter('/beta/thing', '# Thing\n\n## Flow\n\n<!-- process: make-thing -->\n'),
+      );
+      const warnings: string[] = [];
+
+      await compileManual({ ...roots, warn: (message) => warnings.push(message) });
+
+      assert.deepEqual(warnings, []);
+    });
+  });
+
+  describe('general video markers', () => {
+    const generalChapter = (slug: string): string => chapter(null, `# Lists\n\n## Create\n\nText\n\n<!-- video: ${slug} -->\n`);
+
+    it('replaces the marker and publishes the MP4 under the general folder', async () => {
+      write('docs/manual/es/02-lists.md', generalChapter('create-key'));
+      write('docs/manual/media/create-key.mp4', 'mp4-bytes');
+
+      const html = (await compileManual(roots)).es.sections[0].html;
+
+      assert.match(html, /<video[^>]*src="\/manual\/general\/create-key\.mp4"/);
+      assert.doesNotMatch(html, /video:/);
+      assert.equal(readFileSync(join(root, 'frontend/public/manual/general/create-key.mp4'), 'utf8'), 'mp4-bytes');
+    });
+
+    it('does not read the media folder as a language', async () => {
+      write('docs/manual/es/02-lists.md', generalChapter('create-key'));
+      write('docs/manual/media/create-key.mp4', 'x');
+
+      assert.deepEqual(Object.keys(await compileManual(roots)), ['es']);
+    });
+
+    it('fails naming the chapter and the slug when the MP4 does not exist', async () => {
+      write('docs/manual/es/02-lists.md', generalChapter('create-key'));
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /02-lists\.md/.test(error.message) && error.message.includes('create-key'),
+      );
+    });
+
+    it('fails naming the steps file when no general chapter of its language has the marker', async () => {
+      write('docs/manual/es/02-lists.md', chapter(null, '# Lists\n\n## Create\n\nText\n'));
+      write('docs/manual/es/videos/orphan.yaml', 'route: /alpha/widget\n');
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /videos[/\\]orphan\.yaml/.test(error.message) && error.message.includes('orphan'),
+      );
+    });
+
+    it('does not mix the general marker with a bounded-context steps file of the same slug', async () => {
+      write('docs/manual/es/02-lists.md', generalChapter('demo'));
+      write('docs/manual/media/demo.mp4', 'x');
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('cliter/alpha/manual/es/videos/demo.yaml', 'route: /alpha/widget\n');
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /alpha[/\\]manual[/\\]es[/\\]videos[/\\]demo\.yaml/.test(error.message),
+      );
+    });
+  });
+
   describe('guided tours', () => {
     const TOUR = [
       'steps:',
@@ -313,6 +478,8 @@ export const navigationData = () => ({
 
       assert.deepEqual(widget?.tour, {
         id: 'alpha.widget',
+        title: 'Widgets',
+        screen: null,
         steps: [
           { target: 'alpha.widget.header', title: 'Header', text: 'The page header' },
           { target: 'alpha.widget.new', title: 'New', text: 'Creates a widget' },
@@ -387,6 +554,143 @@ export const navigationData = () => ({
       write(tourPath, `${TOUR}route: /alpha/widget\n`);
 
       await failsNaming('route');
+    });
+  });
+
+  describe('general tours', () => {
+    const LIST_TOUR = [
+      'screen: list',
+      'steps:',
+      '  - { target: filter, title: Filter, text: Narrow the rows }',
+      '  - { target: table, title: Table, text: The rows }',
+      '',
+    ].join('\n');
+    const FORM_TOUR = 'screen: form\nsteps:\n  - { target: save, title: Save, text: Stores the form }\n';
+
+    beforeEach(() => {
+      write('docs/manual/es/02-listados.md', chapter(null, '# Listados\n\n## Buscar\n\nText\n'));
+      write('docs/manual/es/03-formularios.md', chapter(null, '# Formularios\n\n## Crear\n\nText\n'));
+    });
+
+    const failsNaming = async (file: string, ...fragments: string[]): Promise<void> => {
+      await assert.rejects(compileManual(roots), (error: Error) =>
+        error.message.replaceAll('\\', '/').includes(file) && fragments.every((fragment) => error.message.includes(fragment)),
+      );
+    };
+
+    it('compiles a general tour with id general.<screen>, its chapter title and its screen', async () => {
+      write('docs/manual/es/tours/02-listados.yaml', LIST_TOUR);
+
+      const entry = (await compileManual(roots)).es.index.find((candidate) => candidate.id === 'general.02-listados');
+
+      assert.deepEqual(entry?.tour, {
+        id: 'general.list',
+        title: 'Listados',
+        screen: 'list',
+        steps: [
+          { target: 'filter', title: 'Filter', text: 'Narrow the rows' },
+          { target: 'table', title: 'Table', text: 'The rows' },
+        ],
+      });
+    });
+
+    it('gives the same tour id in every language', async () => {
+      write('docs/manual/en/02-lists.md', chapter(null, '# Lists\n\n## Search\n\nText\n'));
+      write('docs/manual/en/tours/02-lists.yaml', LIST_TOUR);
+      write('docs/manual/es/tours/02-listados.yaml', LIST_TOUR);
+
+      const compiled = await compileManual(roots);
+
+      assert.equal(compiled.en.index[0].tour?.id, 'general.list');
+      assert.equal(compiled.es.index[0].tour?.id, 'general.list');
+    });
+
+    it('fails naming the file when a general tour has no chapter of the same name', async () => {
+      write('docs/manual/es/tours/unknown.yaml', LIST_TOUR);
+
+      await failsNaming('tours/unknown.yaml');
+    });
+
+    it('fails naming the file when a general tour has no screen', async () => {
+      write('docs/manual/es/tours/02-listados.yaml', 'steps:\n  - { target: table, title: T, text: X }\n');
+
+      await failsNaming('tours/02-listados.yaml', 'screen');
+    });
+
+    it('fails naming the file and the kind when the screen is unknown', async () => {
+      write('docs/manual/es/tours/02-listados.yaml', 'screen: dialog\nsteps:\n  - { target: table, title: T, text: X }\n');
+
+      await failsNaming('tours/02-listados.yaml', 'dialog');
+    });
+
+    it('fails naming file and step when a step targets a role outside the six', async () => {
+      write(
+        'docs/manual/es/tours/02-listados.yaml',
+        'screen: list\nsteps:\n  - { target: table, title: T, text: X }\n  - { target: toolbar, title: T, text: X }\n',
+      );
+
+      await failsNaming('tours/02-listados.yaml', 'step 2', 'toolbar');
+    });
+
+    it('accepts each of the six roles', async () => {
+      const roles = ['header', 'help', 'main-action', 'filter', 'table', 'save'];
+      const steps = roles.map((role) => `  - { target: ${role}, title: T, text: X }`).join('\n');
+      write('docs/manual/es/tours/02-listados.yaml', `screen: list\nsteps:\n${steps}\n`);
+
+      const entry = (await compileManual(roots)).es.index.find((candidate) => candidate.id === 'general.02-listados');
+
+      assert.deepEqual(entry?.tour?.steps.map((step) => step.target), roles);
+    });
+
+    it('fails naming both files when two general tours of one language share a screen', async () => {
+      write('docs/manual/es/tours/02-listados.yaml', LIST_TOUR);
+      write('docs/manual/es/tours/03-formularios.yaml', LIST_TOUR);
+
+      await failsNaming('tours/03-formularios.yaml', 'list', '02-listados');
+    });
+
+    it('accepts one list tour and one form tour in a language', async () => {
+      write('docs/manual/es/tours/02-listados.yaml', LIST_TOUR);
+      write('docs/manual/es/tours/03-formularios.yaml', FORM_TOUR);
+
+      const { index } = (await compileManual(roots)).es;
+
+      assert.deepEqual(index.map((entry) => entry.tour?.id), ['general.list', 'general.form']);
+    });
+
+    it('fails naming the file when a bounded-context tour declares screen', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('cliter/alpha/manual/es/tours/widget.yaml', 'screen: list\nsteps:\n  - { target: alpha.widget.header, title: T, text: X }\n');
+
+      await failsNaming('tours/widget.yaml', 'screen');
+    });
+
+    it('still accepts a full data-tour value in a bounded-context tour', async () => {
+      write('cliter/alpha/manual/es/widget.md', chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      write('cliter/alpha/manual/es/tours/widget.yaml', 'steps:\n  - { target: alpha.widget.new, title: T, text: X }\n');
+
+      const entry = (await compileManual(roots)).es.index.find((candidate) => candidate.id === 'alpha.widget');
+
+      assert.equal(entry?.tour?.screen, null);
+    });
+  });
+
+  describe('collectTourIds', () => {
+    const tour = (screen: string | null): string =>
+      `${screen ? `screen: ${screen}\n` : ''}steps:\n  - { target: ${screen ? 'save' : 'a.b'}, title: T, text: X }\n`;
+
+    it('lists general.<screen> and <bc>.<chapter> of one language, without compiling', () => {
+      write('docs/manual/es/tours/02-listados.yaml', tour('list'));
+      write('docs/manual/es/tours/03-formularios.yaml', tour('form'));
+      write('docs/manual/en/tours/02-lists.yaml', tour('list'));
+      write('cliter/alpha/manual/es/tours/widget.yaml', tour(null));
+      write('cliter/alpha/manual/en/tours/gadget.yaml', tour(null));
+
+      assert.deepEqual(collectTourIds(roots, 'es'), ['general.list', 'general.form', 'alpha.widget']);
+    });
+
+    it('is empty when the language has no tour files', () => {
+      assert.deepEqual(collectTourIds(roots, 'fr'), []);
     });
   });
 });

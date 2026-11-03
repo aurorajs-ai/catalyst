@@ -3,7 +3,7 @@
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
 import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
@@ -28,11 +28,11 @@ function snapshot(root: string): Map<string, string> {
 }
 
 /**
- * A templates directory that links every entry of the real one except `backend/`, which is
- * relinked entry by entry so a fixture `processes/` sidecar (the catalog ships none yet) sits
- * beside the real ones.
+ * A templates directory that links every entry of the real one except `backend/manual/`, which is a
+ * fixture: `tools` carries chapters plus both root files, `iam` only a `CONTEXT.md`. The test then
+ * does not depend on which manuals the committed mirror holds.
  */
-function templatesWithFixtureProcesses(templates: string, tempDir: string): string {
+function templatesWithFixtureManual(templates: string, tempDir: string): string {
   const fixture = join(tempDir, 'templates');
   fs.mkdirSync(join(fixture, 'backend'), { recursive: true });
 
@@ -41,11 +41,22 @@ function templatesWithFixtureProcesses(templates: string, tempDir: string): stri
   }
 
   for (const entry of fs.readdirSync(join(templates, 'backend'))) {
-    fs.symlinkSync(join(templates, 'backend', entry), join(fixture, 'backend', entry));
+    if (entry !== 'manual') fs.symlinkSync(join(templates, 'backend', entry), join(fixture, 'backend', entry));
   }
 
-  fs.mkdirSync(join(fixture, 'backend', 'processes', 'tools'), { recursive: true });
-  fs.writeFileSync(join(fixture, 'backend', 'processes', 'tools', 'processes.yaml'), 'processes: []\n');
+  const files: Record<string, string> = {
+    'iam/CONTEXT.md': '# Iam\n',
+    'tools/CONTEXT.md': '# Tools\n',
+    'tools/en/key-value.md': 'kv\n',
+    'tools/es/key-value.md': 'clave-valor\n',
+    'tools/processes.yaml': 'processes: []\n',
+  };
+
+  for (const [relativePath, content] of Object.entries(files)) {
+    const target = join(fixture, 'backend', 'manual', relativePath);
+    fs.mkdirSync(dirname(target), { recursive: true });
+    fs.writeFileSync(target, content);
+  }
 
   return fixture;
 }
@@ -53,6 +64,7 @@ function templatesWithFixtureProcesses(templates: string, tempDir: string): stri
 describe('renderProject', () => {
   let tempDir: string;
   const templates = getBaseTemplatesDir();
+  const project = (...segments: string[]): string => join(tempDir, 'project', ...segments);
 
   beforeEach(() => {
     tempDir = fs.mkdtempSync(join(tmpdir(), 'aurora-render-project-'));
@@ -83,37 +95,47 @@ describe('renderProject', () => {
     expect(first.has('frontend/package.yaml')).to.equal(false);
   });
 
-  describe('single-file sidecars', () => {
-    it('copies the CONTEXT.md of every owned bounded context to cliter/<bc>/CONTEXT.md', () => {
+  describe('manual sidecar', () => {
+    it('copies processes.yaml and CONTEXT.md into cliter/<bc>/, not into manual/', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templates, join(tempDir, 'project'), '2.1.0', catalog);
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
 
-      for (const boundedContext of ['iam', 'o-auth', 'tools']) {
-        expect(
-          fs.readFileSync(join(tempDir, 'project', 'cliter', boundedContext, 'CONTEXT.md'), 'utf8'),
-        ).to.equal(fs.readFileSync(join(templates, 'backend', 'context', boundedContext, 'CONTEXT.md'), 'utf8'));
-      }
+      expect(fs.readFileSync(project('cliter', 'tools', 'processes.yaml'), 'utf8')).to.equal('processes: []\n');
+      expect(fs.readFileSync(project('cliter', 'tools', 'CONTEXT.md'), 'utf8')).to.equal('# Tools\n');
+      expect(fs.existsSync(project('cliter', 'tools', 'manual', 'processes.yaml'))).to.equal(false);
+      expect(fs.existsSync(project('cliter', 'tools', 'manual', 'CONTEXT.md'))).to.equal(false);
     });
 
-    it('copies a processes.yaml sidecar to cliter/<bc>/processes.yaml, only for the owning package', () => {
+    it('copies the chapters into cliter/<bc>/manual/, language folders included, beside the catalog', () => {
       const catalog = loadTemplatePackageManifests(templates);
 
-      renderProject(templatesWithFixtureProcesses(templates, tempDir), join(tempDir, 'project'), '2.1.0', catalog);
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
 
-      expect(fs.readFileSync(join(tempDir, 'project', 'cliter', 'tools', 'processes.yaml'), 'utf8')).to.equal(
-        'processes: []\n',
+      expect(fs.readFileSync(project('cliter', 'tools', 'manual', 'en', 'key-value.md'), 'utf8')).to.equal('kv\n');
+      expect(fs.readFileSync(project('cliter', 'tools', 'manual', 'es', 'key-value.md'), 'utf8')).to.equal(
+        'clave-valor\n',
       );
-      expect(fs.existsSync(join(tempDir, 'project', 'cliter', 'iam', 'processes.yaml'))).to.equal(false);
+      expect(fs.existsSync(project('cliter', 'tools', 'processes.yaml'))).to.equal(true);
+    });
+
+    it('installs a bounded context that ships only CONTEXT.md, with no manual/ folder', () => {
+      const catalog = loadTemplatePackageManifests(templates);
+
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
+
+      expect(fs.readFileSync(project('cliter', 'iam', 'CONTEXT.md'), 'utf8')).to.equal('# Iam\n');
+      expect(fs.existsSync(project('cliter', 'iam', 'manual'))).to.equal(false);
+      expect(fs.existsSync(project('cliter', 'iam', 'processes.yaml'))).to.equal(false);
     });
 
     it('copies the sidecars of the rendered packages only, not of the rest of the catalog', () => {
       const catalog = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
 
-      renderProject(templatesWithFixtureProcesses(templates, tempDir), join(tempDir, 'project'), '2.1.0', catalog);
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
 
-      expect(fs.existsSync(join(tempDir, 'project', 'cliter', 'tools', 'CONTEXT.md'))).to.equal(true);
-      expect(fs.existsSync(join(tempDir, 'project', 'cliter', 'iam'))).to.equal(false);
+      expect(fs.existsSync(project('cliter', 'tools', 'CONTEXT.md'))).to.equal(true);
+      expect(fs.existsSync(project('cliter', 'iam'))).to.equal(false);
     });
   });
 });

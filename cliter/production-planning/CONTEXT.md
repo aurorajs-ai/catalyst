@@ -22,6 +22,10 @@ de equipo, tipos de incidencia) y un dashboard de operario en tiempo real vía W
 - Trazabilidad y reporting: duración acumulada, pesos acumulados por etapa (pesaje inicial vs
   condicionado primario), motivos de parada/incidencia por lote.
 
+El recorrido del usuario entre pantallas (preparar los maestros, planificar una campaña, registrar la
+producción de un lote) está declarado en `processes.yaml`; el manual de usuario lo explica en
+`manual/`.
+
 ## Modules
 
 | Module | Aggregate | Responsibility |
@@ -33,10 +37,10 @@ de equipo, tipos de incidencia) y un dashboard de operario en tiempo real vía W
 | `issue-type` | ProductionPlanningIssueType | Catálogo de tipos de incidencia. Referenciado por `production-order-position-event.issueTypeId` cuando `typeStop = ISSUE` (BR-PROD-EVENT-001). |
 | `equipment` | ProductionPlanningEquipment | Equipos de planta (móviles o fijos), asignados a un `production-center` y opcionalmente a una `room`. Array `processes` (ids) declara qué procesos puede ejecutar. |
 | `equipment-format` | ProductionPlanningEquipmentFormat | Accesorios/variantes de configuración de un `equipment` (p.ej. tamaño de malla de un tamiz). Sin ruta de menú propia (embebido en el detalle de `equipment`). |
-| `production-order-header` | ProductionPlanningProductionOrderHeader | Cabecera de campaña de producción. Estados `PENDING → PROVISIONED/IN_PROGRESS → ON_HOLD → DONE`, más `CANCELLED`. Agrupa `positions`. Acumula `totalDuration`, `totalProcessedWeight`. |
-| `production-order-position` | ProductionPlanningProductionOrderPosition | Lote individual dentro de una campaña. Estados `PENDING → IN_PROGRESS → ON_HOLD → DONE`. Snapshot jsonb `equipments` (congelado al asignar, no vive). M2M con `iam/account` (operarios) vía el pivot `account-production-order-position`. One-to-many con `events`. |
+| `production-order-header` | ProductionPlanningProductionOrderHeader | Cabecera de campaña de producción. Estados `PENDING`, `PROVISIONED`, `IN_PROGRESS`, `ON_HOLD`, `DONE` y `CANCELLED` (ninguna pantalla ni handler propio lo asigna; solo lo leen las guardas de BR-PROD-HEADER-006 y BR-PROD-HEADER-007). Las transiciones las fijan BR-PROD-HEADER-001, -003, -005, -006, -007 y -008. Agrupa `positions`. Acumula `totalDuration`, `totalProcessedWeight`. |
+| `production-order-position` | ProductionPlanningProductionOrderPosition | Lote individual dentro de una campaña. Estados `PENDING`, `IN_PROGRESS`, `ON_HOLD` y `DONE`; las transiciones las fijan BR-PROD-HEADER-001, -002, -003 y BR-PROD-POSITION-005. Snapshot jsonb `equipments` (congelado al asignar, no vive). M2M con `iam/account` (operarios) vía el pivot `account-production-order-position`. One-to-many con `events`. |
 | `account-production-order-position` | ProductionPlanningAccountProductionOrderPosition | Pivot real (no CLI scaffold vacío) que asigna operarios (`IamAccount`) a un `position`; base del planner drag-and-drop. |
-| `production-order-position-event` | ProductionPlanningProductionOrderPositionEvent | Diario de eventos: una fila por actividad productiva sobre un `position`. Estados `IN_PROGRESS → DONE`. Cross-BC `accountId` (operario, `iam`), `processId`, `roomId`, `equipmentId`, `issueTypeId` (todos many-to-one internos salvo `accountId`). |
+| `production-order-position-event` | ProductionPlanningProductionOrderPositionEvent | Diario de eventos: una fila por actividad productiva sobre un `position`. Estados `IN_PROGRESS` y `DONE` (el paso a `DONE` lo hace `finish-production`, BR-PROD-HEADER-003). Cross-BC `accountId` (operario, `iam`), `processId`, `roomId`, `equipmentId`, `issueTypeId` (todos many-to-one internos salvo `accountId`). |
 
 > `equipment-production-order-position` (huérfano en el legacy, sin YAML de origen ni rutas que lo
 > referencien) **NO se porta** — código muerto, exclusión deliberada de este change.
@@ -64,67 +68,28 @@ iam/account (1) ──< production-order-position-event (N, opcional — operari
 production-order-position.equipments (jsonb, snapshot) ── copiado de equipment.processes al asignar
 ```
 
-## Key Business Rules
-
-Catálogo completo con casos exhaustivos, diagramas de cascada e implementación en
-`cliter/production-planning/business-rules/`. Resumen aquí para orientación rápida (ver también
-`docs/business-rules/README.md`).
-
-### Ciclo de estado del header (`production-order-header.md`)
-
-- **BR-PROD-HEADER-001**: crear el primer evento de un position sube `position.status` y
-  `header.status` a `IN_PROGRESS` incondicionalmente; `startDate` se sella solo si era `null`.
-- **BR-PROD-HEADER-002** (`proposed`, gap producto↔código): revert a `PENDING` al borrar el último
-  evento — documentada como intención, no implementada por el handler de eventos (sí lo está la
-  versión equivalente vía borrado de position, BR-PROD-HEADER-007).
-- **BR-PROD-HEADER-003**: finalizar un evento pasa el position a `ON_HOLD`; si ningún position del
-  header queda `IN_PROGRESS`, el header también pasa a `ON_HOLD`.
-- **BR-PROD-HEADER-004**: acumulación (read-modify-write, no atómica, TODO documentado) de
-  `duration` en segundos sobre `position.duration` y `header.totalDuration` al finalizar evento.
-- **BR-PROD-HEADER-005**: cerrar el último position no-terminal de un header lo pasa a
-  `DONE` + `endDate = NOW()` (sobrescribe siempre).
-- **BR-PROD-HEADER-006**: crear un position sobre un header `DONE` lo reabre a `PENDING` +
-  `endDate = null` (preserva acumulados); guard `CANCELLED` rechaza con 400.
-- **BR-PROD-HEADER-007**: borrar un position reevalúa el header con una matriz de 6 casos sobre el
-  status de las hermanas vivas; guard `CANCELLED` rechaza con 400.
-- **BR-PROD-HEADER-008**: `provision` decide `targetStatus` según existan positions `DONE`
-  históricos (`IN_PROGRESS` si sí, `PROVISIONED` si no) — cierra el ciclo de reapertura.
-
-### Position (`production-order-position.md`)
-
-- **BR-PROD-POSITION-001**: acumulación de pesos por tipo de proceso al finalizar evento
-  (`INITIAL_WEIGHING_PROCESS_ID` → `initialWeight`, `PRIMARY_CONDITIONING_PROCESS_ID` →
-  `processedWeight`).
-- **BR-PROD-POSITION-002** (`derogated`, sucedida por 006).
-- **BR-PROD-POSITION-003 / 004**: sello/reset simétrico de `position.startDate` al crear/borrar el
-  primer/último evento (hermanas de BR-PROD-HEADER-001/002).
-- **BR-PROD-POSITION-005**: cierre manual `ON_HOLD → DONE` (guard estricto, dispara BR-PROD-HEADER-005).
-- **BR-PROD-POSITION-006**: `get-processes` filtra el catálogo disponible por historial de eventos
-  (paranoid) y por el snapshot `equipments` del position — `P ∪ N ∪ E` (constantes + procesos sin
-  equipo requerido + procesos de los equipos snapshot).
-
-### Event (`production-order-position-event.md`)
-
-- **BR-PROD-EVENT-001**: al finalizar con `typeStop = ISSUE`, exige `issueTypeId` informado **o**
-  `observations` no vacío; si ambos faltan, `400 BadRequest` antes de cualquier cascada.
-
 ## Dependencies
 
 ### Uses (imports from)
 
 - **iam/account**: operario asignado a un `position` (pivot `account-production-order-position`,
-  M2M) y operario que ejecuta un `event` (`accountId`, many-to-one). Consumido vía port en
-  `@bridges/iam/` (HR-BRIDGES-002), nunca `@app/production-planning → @app/iam` directo.
+  M2M) y operario que ejecuta un `event` (`accountId`, many-to-one). La relación se tipa con
+  `IamAccountFieldSchema` (`@app/iam/account/domain`) y `IamAccountDto` (`@api/iam/account`), importados por
+  los field-schemas y DTOs generados; la lectura de operarios por rol pasa por el port
+  `@bridges/production-planning/operator-account/`, que `@bridges` implementa con `iam`.
 - **tools/key-value**: config runtime `productionPlanning.operatorAccount.roleId` (rol IAM cuyos
-  miembros aparecen en `get-operator-accounts`), vía `@bridges/tools/key-value/` (reutiliza los
-  ports establecidos por `business-partner-portal`).
+  miembros aparecen en `get-operator-accounts`, BR-PROD-POSITION-009), vía `@bridges/tools/key-value/`.
+- **reporting**: el cubo `production-performance` se registra con `ReportEngineModule.forFeature`
+  (ver Technical Notes, «Informes»).
 - **@aurora/modules/authentication**: verificación JWT RS256 del socket del gateway
   `production-dashboard` (handshake), en vez de reimplementar validación manual.
 
-### Used by (potential consumers)
+### Used by
 
-- Módulos de reporting/analytics sobre duración y peso acumulados por campaña/lote.
-- Futuro: notificaciones de incidencia (`typeStop = ISSUE`) hacia sistemas externos.
+Ningún otro bounded context importa `@app/production-planning`, `@api/production-planning` ni
+`@bridges/production-planning` (medido sobre `backend/src`; solo lo cablean `app.module.ts` y la
+configuración de Drizzle). El port de lectura `@bridges/production-planning/operator-account/` lo
+implementa la capa de composición `@bridges` con `iam`.
 
 ## Technical Notes
 
@@ -139,18 +104,29 @@ Catálogo completo con casos exhaustivos, diagramas de cascada e implementación
 ### Unidades
 
 - `duration` / `totalDuration` (header, position, event): **segundos**, no minutos. Calculado como
-  `Math.round((endAt - startAt) / 1000)`; corregido en la descripción del YAML durante este change
-  (D2), sin cambio de tipo ni comportamiento.
+  `Math.round((endAt - startAt) / 1000)`.
 - Pesos (`totalWeight`, `totalProcessedWeight`, `totalEstimatedWeight`): unidad mínima (gramos);
   el frontend de operario los presenta en kilogramos vía el pipe `grams-to-kg` y la directiva
   `kilograms-input` (redondeo al gramo).
 
 ### Snapshot `production-order-position.equipments` (jsonb)
 
-Congela `equipment.processes` (con nombre y flags) en el momento de asignar el equipo al position.
-NO se resincroniza si el `equipment` cambia sus procesos después — trade-off consciente para evitar
-una query adicional en cada `get-processes` (ver BR-PROD-POSITION-006). Reasignar el equipo refresca
-el snapshot.
+Congela `equipment.processes` (con nombre y flags) en el momento de asignar el equipo al position
+(BR-PROD-POSITION-008). Evita una query adicional en cada `get-processes` (BR-PROD-POSITION-006).
+
+### Códigos
+
+`production-order-header.code` (`YYYY/NNNN`, contador anual) y `production-order-position.code`
+(código del header + `/` + ordinal) los asignan triggers de base de datos, no el handler
+(`backend/src/database/procedures/production_planning_set_production_order_*_code/`).
+
+### Informes
+
+`shared/cubes/production-performance.cube.ts` declara el cubo `reporting.production-planning.production-performance`
+(categoría «Producción»): dimensiones producto, lote, usuario, equipo y proceso; medidas kilos, horas y
+kg/h bruto (razón de las dos sumas). Lo registra `ReportEngineModule.forFeature` y declara tres informes de
+sistema. Requiere el permiso de lectura de eventos de producción. El kg/h neto (sin limpieza ni montaje) no
+está construido.
 
 ### Realtime — gateway `production-dashboard`
 
@@ -182,20 +158,15 @@ rechazo `unauthorized` consecutivo tras un `retry` detiene el socket sin pedir o
 
 ### Excluded Operations
 
-Catálogos maestros (`production-center`, `room`, `product`, `equipment`, `equipment-format`,
-`issue-type`): excluyen `count`, `createBatch` (salvo `process`, que además excluye `createBatch`
-para producción pero sí lo declara para catálogo — ver YAML), `delete`, `getRaw`, `max`, `min`,
-`sum`, `update`, `updateAndIncrement`, `upsert` — simplicidad de catálogo, sin update libre.
+Los diez YAML excluyen `count`, `getRaw`, `max`, `min`, `sum`, `updateAndIncrement` y `upsert`, y el código lo
+respeta. `createBatch` está excluido en todos salvo `process` y `production-order-position` (que exponen
+`create-processes` y `create-production-order-positions`); el pivot `account-production-order-position`
+(derivado de `accounts` en `production-order-position`) expone `create` y `delete`, individuales y masivos.
 
-`production-order-header`: excluye además `delete`/`update` libre (solo `provision` vía
-`additionalApi`); `createBatch` explícitamente excluido (D1) porque nunca se usó en legacy.
-
-`production-order-position` / `production-order-position-event`: excluyen `delete`/`update` libre
-(mutaciones solo vía `additionalApis`: `close`/`get-processes`/`get-operator-accounts` y
-`finish-production`/`get-events-by-account` respectivamente).
-
-`account-production-order-position` (pivot): excluye `update`/`upsert` — solo `create`/`delete`
-(asignar/desasignar operario), más `get` estándar para el planner.
+Los diez YAML excluyen también `delete` y `update`, que son las operaciones masivas: `update-*-by-id` y
+`delete-*-by-id` siguen expuestos y las pantallas los usan. Las acciones propias son `provision` en `production-order-header`; `close`,
+`get-processes` y `get-operator-accounts` en `production-order-position`; `finish-production` y
+`get-events-by-account` en `production-order-position-event`.
 
 ### Security
 
@@ -207,10 +178,6 @@ para producción pero sí lo declara para catálogo — ver YAML), `delete`, `ge
 
 ## Future Considerations
 
-1. **Atomicidad de la acumulación de pesos/duración** (`finish-production`): hoy read-modify-write
-   sin lock (TODO heredado, documentado en el código, fuera de alcance de este change).
-2. **BR-PROD-HEADER-002**: cascada de revert al borrar el último evento — documentada como
-   `proposed`, no implementada; considerar si el gap producto↔código debe cerrarse.
-3. **Refresco del snapshot `equipments`**: evaluar invalidación automática si `equipment.processes`
-   cambia después de la asignación, en vez de requerir reasignación manual.
-4. **Notificaciones de incidencia**: alertas cuando un evento finaliza con `typeStop = ISSUE`.
+1. **Refresco del snapshot `equipments`**: evaluar invalidación automática si `equipment.processes`
+   cambia después de la asignación, en vez de requerir reasignación manual (BR-PROD-POSITION-008).
+2. **Notificaciones de incidencia**: alertas cuando un evento finaliza con `typeStop = ISSUE`.

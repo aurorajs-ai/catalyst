@@ -111,14 +111,10 @@ describe('publishPackage', () => {
 
     await publish(root);
 
-    const sidecars = path.join(root, 'packages/cli/src/templates/backend');
-    assert.equal(fs.readFileSync(path.join(sidecars, 'context/alpha/CONTEXT.md'), 'utf8'), '# alpha context\n');
-    assert.equal(
-      fs.readFileSync(path.join(sidecars, 'processes/alpha/processes.yaml'), 'utf8'),
-      'processes: []\n',
-    );
-    assert.equal(fs.existsSync(path.join(sidecars, 'context/beta')), false);
-    assert.equal(fs.existsSync(path.join(sidecars, 'processes/beta')), false);
+    const manual = path.join(root, 'packages/cli/src/templates/backend/manual');
+    assert.equal(fs.readFileSync(path.join(manual, 'alpha/CONTEXT.md'), 'utf8'), '# alpha context\n');
+    assert.equal(fs.readFileSync(path.join(manual, 'alpha/processes.yaml'), 'utf8'), 'processes: []\n');
+    assert.equal(fs.existsSync(path.join(manual, 'beta')), false);
   });
 
   it('does not publish a path the manifest does not declare', async () => {

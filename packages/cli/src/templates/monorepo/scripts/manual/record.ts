@@ -1,18 +1,20 @@
 /**
- * Records the video examples of a bounded context's manual from declared steps files.
+ * Records the video examples of a bounded context's manual, or of the general chapters, from
+ * declared steps files.
  *
- * A steps file (`cliter/<bc>/manual/<lang>/videos/<slug>.yaml`) holds a `route`, a `setup` that
+ * A steps file (`cliter/<bc>/manual/<lang>/videos/<slug>.yaml`, or `docs/manual/<lang>/videos/<slug>.yaml`
+ * for the general chapters) holds a `route`, a `setup` that
  * runs outside the video and the recorded `steps`. For each file the recorder creates an empty
  * database, starts the BUILT backend against it, signs in as the bootstrap administrator, runs
  * `setup` without video, then records `steps` and converts the WebM to MP4 (H.264) at
- * `cliter/<bc>/manual/media/<slug>.mp4`. It never touches the shared database: the backend and
+ * `cliter/<bc>/manual/media/<slug>.mp4` (`docs/manual/media/<slug>.mp4` for the general chapters). It never touches the shared database: the backend and
  * the frontend listen on their own ports and the queues use their own Redis database. It rebuilds
  * `backend/dist`, so a `pnpm dev` of the same checkout must be stopped first.
  *
  * The frontend takes its backend URL at build time (`AURORA_BACKEND_PORT`), so it is built once
  * for a fixed recorder backend port and the backends of the videos run on it one after another.
  *
- * Run: pnpm manual:record <bc> [<lang>]
+ * Run: pnpm manual:record <bc> [<lang>]  |  pnpm manual:record --general [<lang>]
  */
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -22,6 +24,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Locator, type Page } from 'playwright';
 import { parse } from 'yaml';
+import { collectTourIds, GENERAL_MEDIA_DIR, GENERAL_VIDEO_FOLDER } from './compile';
 
 export type Target = { role: string; name: string } | { label: string };
 
@@ -138,29 +141,46 @@ export const parseVideoSteps = (source: string, file: string): VideoSteps => {
   };
 };
 
-export const discoverVideos = (boundedContextsDir: string, bc: string, lang?: string): VideoSource[] => {
-  const manualDir = join(boundedContextsDir, bc, 'manual');
-  const languages = existsSync(manualDir)
-    ? readdirSync(manualDir, { withFileTypes: true })
+const stepsFilesOf = (languagesDir: string, scope: string, lang?: string): VideoSource[] => {
+  const languages = existsSync(languagesDir)
+    ? readdirSync(languagesDir, { withFileTypes: true })
         .filter((entry) => entry.isDirectory() && entry.name !== 'media')
         .map((entry) => entry.name)
         .filter((name) => lang === undefined || name === lang)
         .sort()
     : [];
 
-  const videos = languages.flatMap((language) => {
-    const videosDir = join(manualDir, language, 'videos');
+  return languages.flatMap((language) => {
+    const videosDir = join(languagesDir, language, 'videos');
     if (!existsSync(videosDir)) return [];
     return readdirSync(videosDir)
       .filter((name) => name.endsWith('.yaml'))
       .sort()
-      .map((name) => ({ bc, lang: language, slug: name.slice(0, -'.yaml'.length), file: join(videosDir, name) }));
+      .map((name) => ({ bc: scope, lang: language, slug: name.slice(0, -'.yaml'.length), file: join(videosDir, name) }));
   });
+};
 
-  if (videos.length === 0) {
-    throw new Error(`No steps files found for bounded context "${bc}"${lang ? ` in language "${lang}"` : ''}`);
-  }
+const assertFound = (videos: VideoSource[], what: string, lang?: string): VideoSource[] => {
+  if (videos.length === 0) throw new Error(`No steps files found for ${what}${lang ? ` in language "${lang}"` : ''}`);
   return videos;
+};
+
+export const discoverVideos = (boundedContextsDir: string, bc: string, lang?: string): VideoSource[] =>
+  assertFound(stepsFilesOf(join(boundedContextsDir, bc, 'manual'), bc, lang), `bounded context "${bc}"`, lang);
+
+export const discoverGeneralVideos = (generalDir: string, lang?: string): VideoSource[] =>
+  assertFound(stepsFilesOf(generalDir, GENERAL_VIDEO_FOLDER, lang), 'the general chapters', lang);
+
+export type RecordArgs = { general: true; lang: string | undefined } | { general: false; bc: string; lang: string | undefined };
+
+const RECORD_USAGE = 'Usage: pnpm manual:record <bc> [<lang>]  |  pnpm manual:record --general [<lang>]';
+
+export const parseRecordArgs = (args: string[]): RecordArgs => {
+  const [first, lang] = args;
+  if (!first || args.length > 2) throw new Error(RECORD_USAGE);
+  if (first === '--general') return { general: true, lang };
+  if (lang === '--general') throw new Error(RECORD_USAGE);
+  return { general: false, bc: first, lang };
 };
 
 /**
@@ -172,6 +192,9 @@ export const labelPattern = (label: string): RegExp =>
 
 export const mediaFile = (boundedContextsDir: string, bc: string, slug: string): string =>
   join(boundedContextsDir, bc, 'manual', 'media', `${slug}.mp4`);
+
+export const generalMediaFile = (generalDir: string, slug: string): string =>
+  join(generalDir, GENERAL_MEDIA_DIR, `${slug}.mp4`);
 
 const describeTarget = (target: Target): string =>
   'label' in target ? `label "${target.label}"` : `${target.role} "${target.name}"`;
@@ -366,16 +389,81 @@ const psql = (env: Record<string, string>, sql: string): void => {
 interface RecordContext {
   repoRoot: string;
   boundedContextsDir: string;
+  generalDir: string;
   backendEnv: Record<string, string>;
   frontendOrigin: string;
   workDir: string;
 }
 
+/**
+ * Marks every tour of the manual as seen for the signed-in account, through the mutation the tour
+ * runner itself calls, so no driver.js overlay covers the screen while recording.
+ */
+const markToursSeen = async (page: Page, tourIds: string[]): Promise<void> => {
+  const errors = await page.evaluate(
+    async ({ port, items }) => {
+      const credentials = JSON.parse(atob(localStorage.getItem('credentials') ?? ''));
+      const response = await fetch(`http://localhost:${port}/graphql`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credentials.accessToken}` },
+        body: JSON.stringify({
+          query: 'mutation($payload: IamMeMetaItemsInput!) { iamAddMeMetaItems(payload: $payload) }',
+          variables: { payload: { key: 'tours', items } },
+        }),
+      });
+      return (await response.json()).errors ?? null;
+    },
+    { port: BACKEND_PORT, items: tourIds },
+  );
+  if (errors) throw new Error(`Could not mark the manual tours as seen: ${JSON.stringify(errors)}`);
+};
+
+/** The catalog id of the language whose `iso6392` is `iso` (the video folder name); fails when absent. */
+export const findLangId = (langs: { id: string; iso6392: string }[], iso: string): string => {
+  const lang = langs.find((candidate) => candidate.iso6392 === iso);
+  if (!lang) throw new Error(`Language '${iso}' is not in the lang catalog (coreGetLangs.iso6392)`);
+  return lang.id;
+};
+
+/**
+ * Sets the signed-in account's profile language to `iso`, through the mutation the profile dialog
+ * calls. The app ignores the browser locale and loads in the profile language, so this is what
+ * makes a video record the screen in its own language.
+ */
+const setProfileLang = async (page: Page, iso: string): Promise<void> => {
+  const graphql = (query: string, variables?: object) =>
+    page.evaluate(
+      async ({ port, body }) => {
+        const credentials = JSON.parse(atob(localStorage.getItem('credentials') ?? ''));
+        const response = await fetch(`http://localhost:${port}/graphql`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credentials.accessToken}` },
+          body,
+        });
+        return response.json();
+      },
+      { port: BACKEND_PORT, body: JSON.stringify({ query, variables }) },
+    );
+
+  const catalog = await graphql('query { coreGetLangs { id iso6392 } }');
+  if (catalog.errors) throw new Error(`Could not read the lang catalog: ${JSON.stringify(catalog.errors)}`);
+  const langId = findLangId(catalog.data.coreGetLangs, iso);
+
+  const update = await graphql(
+    'mutation($payload: IamUpdateMeAccountInput!) { iamUpdateMeAccount(payload: $payload) { id } }',
+    { payload: { user: { langId } } },
+  );
+  if (update.errors) throw new Error(`Could not set the profile language '${iso}': ${JSON.stringify(update.errors)}`);
+};
+
 const recordVideo = async (video: VideoSource, context: RecordContext): Promise<string> => {
   const steps = parseVideoSteps(readFileSync(video.file, 'utf8'), video.file);
   const database = `aurora_manual_${video.slug.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_${process.pid}`;
   const videoDir = join(context.workDir, `${video.lang}-${video.slug}`);
-  const output = mediaFile(context.boundedContextsDir, video.bc, video.slug);
+  const output =
+    video.bc === GENERAL_VIDEO_FOLDER
+      ? generalMediaFile(context.generalDir, video.slug)
+      : mediaFile(context.boundedContextsDir, video.bc, video.slug);
 
   const browser = await chromium.launch();
   psql(context.backendEnv, `CREATE DATABASE "${database}"`);
@@ -406,6 +494,9 @@ const recordVideo = async (video: VideoSource, context: RecordContext): Promise<
     await setupPage.locator('input[type="password"]').fill(ADMIN_PASSWORD);
     await setupPage.locator('button[type="submit"]').click();
     await setupPage.waitForURL((url) => !url.pathname.startsWith('/auth/'));
+    await markToursSeen(setupPage, collectTourIds(context, video.lang));
+    await setProfileLang(setupPage, video.lang);
+    // Reload so the app boots with the new profile language before setup steps run.
     await setupPage.goto(`${context.frontendOrigin}${steps.route}`);
     await runSteps(setupPage, video, 'setup', steps.setup, false);
     const storageState = await setupContext.storageState();
@@ -457,12 +548,14 @@ const recordVideo = async (video: VideoSource, context: RecordContext): Promise<
 };
 
 const main = async (args: string[]): Promise<void> => {
-  const [bc, lang] = args;
-  if (!bc || args.length > 2) throw new Error('Usage: pnpm manual:record <bc> [<lang>]');
+  const parsed = parseRecordArgs(args);
 
   const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
   const boundedContextsDir = join(repoRoot, 'cliter');
-  const videos = discoverVideos(boundedContextsDir, bc, lang);
+  const generalDir = join(repoRoot, 'docs/manual');
+  const videos = parsed.general
+    ? discoverGeneralVideos(generalDir, parsed.lang)
+    : discoverVideos(boundedContextsDir, parsed.bc, parsed.lang);
   for (const video of videos) parseVideoSteps(readFileSync(video.file, 'utf8'), video.file);
 
   const backendEnv = readEnvFile(join(repoRoot, 'backend/.env'));
@@ -494,7 +587,7 @@ const main = async (args: string[]): Promise<void> => {
     server = await serveStatic(join(workDir, 'frontend', 'browser'), FRONTEND_PORT);
 
     for (const video of videos) {
-      const output = await recordVideo(video, { repoRoot, boundedContextsDir, backendEnv, frontendOrigin, workDir });
+      const output = await recordVideo(video, { repoRoot, boundedContextsDir, generalDir, backendEnv, frontendOrigin, workDir });
       console.log(`Recorded ${video.bc}/${video.lang}/${video.slug} -> ${output}`);
     }
   } finally {

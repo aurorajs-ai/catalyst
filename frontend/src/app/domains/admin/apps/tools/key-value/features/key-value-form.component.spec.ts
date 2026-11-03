@@ -169,6 +169,15 @@ describe('KeyValueFormComponent — rich per-type form (TDD)', () => {
     expect(component.signalForm.value().value()).toBe('false');
   });
 
+  // The detail enables Save only on a dirty form; a programmatic set does not mark it dirty.
+  it('setBooleanValue() marks the value dirty and touched, as a user edit does', () => {
+    component.signalForm.type().value.set(ToolsKeyValueTypeEnum.BOOLEAN);
+    expect(component.signalForm.value().dirty()).toBe(false);
+    component.setBooleanValue(true);
+    expect(component.signalForm.value().dirty()).toBe(true);
+    expect(component.signalForm.value().touched()).toBe(true);
+  });
+
   // ── Regression: SECRET masking CSS class driven by showValue() ──────────────
   // The input uses type="text" + [class.secret-masked]="!showValue()" (CSS
   // -webkit-text-security). This test would fail if someone reverted to
