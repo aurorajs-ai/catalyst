@@ -584,6 +584,19 @@ describe('compileManual', () => {
       ]);
     });
 
+    it('accepts a tourId of a general tour of the same language', async () => {
+      for (const lang of ['es', 'en']) {
+        write(`docs/manual/${lang}/03-forms.md`, '# Forms\n\n## Open\n\nText\n');
+        write(`docs/manual/${lang}/tours/03-forms.yaml`, 'screen: form\nsteps:\n  - { target: header, title: T, text: X }\n');
+      }
+      write(actionsPath, ACTIONS.replace('tourId: alpha.widget', 'tourId: general.form'));
+
+      const { en } = await compileManual(roots);
+      const widget = en.sections.find((section) => section.chapterId === 'alpha.widget');
+
+      assert.equal(widget?.actions.find((action) => action.id === 'create-widget')?.tourId, 'general.form');
+    });
+
     it('gives an empty list to chapters without declarations and to general chapters', async () => {
       write('docs/manual/es/01-start.md', '# Start\n\nText\n');
 

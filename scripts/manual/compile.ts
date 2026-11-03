@@ -612,7 +612,11 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       const toursByLang = new Map(
         langs.map((lang) => [
           lang,
-          new Set(bcSources.filter((source) => source.lang === lang && source.tour).map((source) => source.tour!.id)),
+          new Set(
+            [...(generalSources.get(lang) ?? []), ...bcSources.filter((source) => source.lang === lang)]
+              .filter((source) => source.tour)
+              .map((source) => source.tour!.id),
+          ),
         ]),
       );
       const declared = readActions(actionsFile, displayPath(actionsFile), navigation, langs, toursByLang);

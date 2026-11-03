@@ -552,6 +552,20 @@ describe('TourRunnerService', () => {
       expect(ended).toHaveBeenCalledWith(true);
     });
 
+    it('a requested tour leaves the screen tours listed once the screen renders', async () => {
+      const { runner, drive } = setup();
+      await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
+
+      // The screen registers before its content arrives, so no general tour applies yet.
+      runner.replayWhenRendered(TOUR, vi.fn());
+      runner.register([GENERAL_LIST, TOUR]);
+      runner.startWhenRendered([GENERAL_LIST, TOUR]);
+      mount('iam.account.header', 'iam.account.table');
+
+      await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
+      expect(runner.currentTours().map((tour) => tour.id)).toEqual(['general.list', 'iam.account.list']);
+    });
+
     it('a requested tour the user already saw still starts after its screen registers', async () => {
       const { runner, drive } = setup({ seen: [TOUR.id] });
       await firstValueFrom(TestBed.inject(TranslocoService).selectTranslation('manual'));
