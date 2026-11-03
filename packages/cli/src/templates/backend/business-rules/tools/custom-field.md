@@ -213,6 +213,7 @@ conserva, y desde el formulario no se puede borrar.
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1979,1995,2005,2026` — el guard rechaza `aggregation`, `order` y `where`.
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1925,2074` — un valor que no es cadena se rechaza sin escribir nada.
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:2036` — un update sin el valor lo conserva.
+- `backend/test/acceptance/fixture/relation-query-guard.e2e-spec.ts:263,271,279,293,305` — una lectura REST o GraphQL que atraviesa `customFieldValues.customFieldParent` se rechaza con 400 sin devolver el valor cifrado.
 - `frontend/src/@aurora/components/custom-field-capture-form/lib/build-custom-field-submission.fixtures.ts` — los casos de campo vacío y de solo espacios en edición.
 
 ### Reglas relacionadas
