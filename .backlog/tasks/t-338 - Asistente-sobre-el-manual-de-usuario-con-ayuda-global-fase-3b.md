@@ -3,10 +3,10 @@ id: T-338
 title: >-
   Asistente de la herramienta en tools: políticas de uso, conversaciones y
   acciones guiadas (fase A)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-29T12:54:00Z'
-updated_date: '2026-11-03T07:31:00Z'
+updated_date: '2026-11-03T08:16:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -115,6 +115,14 @@ created: 2026-11-03T07:31:00Z
 Motivo: el asistente de tools depende de iam sin declararlo (relación toolsAssistantUsagePolicy.role → iamRole, imports de @app/iam/role).
 Opciones a valorar: A' — sacar el asistente a un BC propio (assistant) que declare requires: [tools, identity]; u otra.
 Punto de entrada: cliter/packages/tools.yaml y cliter/packages/identity.yaml (identity ya declara requires: [tools], así que requires: [identity] en tools crearía un ciclo que package-manifest.ts rechaza).
+
+---
+
+created: 2026-11-03T08:16:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
