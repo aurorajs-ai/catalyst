@@ -1,8 +1,13 @@
 name: tools
 label: Tools
+env:
+  ANTHROPIC_API_KEY: null
 backend:
   aggregates:
     tools:
+      - assistant-conversation
+      - assistant-usage
+      - assistant-usage-policy
       - custom-field-definition
       - custom-field-entity
       - custom-field-group
@@ -11,6 +16,9 @@ backend:
       - mailbox
       - migration
       - procedure
+  relations:
+    toolsAssistantUsagePolicy:
+      role: { one: iamRole, from: roleId, to: id }
   bridges:
     imports: [tools]
     providers:
@@ -34,6 +42,7 @@ backend:
     - src/@api/tools
     - src/@app/tools
     - src/@bridges/tools
+    - src/@config/tools-assistant
     - src/@bridges/providers/tools-key-value-config.bridge.ts
     - src/@bridges/providers/tools-key-value-seeder.bridge.ts
     - src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts
@@ -53,6 +62,12 @@ frontend:
       adapter:
         name: CustomFieldCatalogToolsAdapter
         from: ./domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter
+    - token:
+        name: HelpAssistantEntry
+        from: '@aurora/modules/manual'
+      adapter:
+        name: ToolsHelpAssistantEntry
+        from: ./domains/admin/apps/tools/assistant
   paths:
     - src/app/domains/admin/apps/tools
     - public/i18n/tools

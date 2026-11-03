@@ -704,6 +704,11 @@ silently. The scaffold binds no assistant.
 from its own barrel, never from the `@aurora/modules` root barrel: HR-MODGRAPH-001). The model
 provider port is `TOOLS_ASSISTANT_MODEL`, bound to the Anthropic adapter in `@config/tools-assistant/`.
 
+**Frontend mount.** The admin layout renders the chat through the port `HelpAssistantEntry`
+(`frontend/src/@aurora/modules/manual/`), never by importing `tools`. The `tools` manifest
+(`cliter/packages/tools.yaml`, `frontend.bindings`) binds it to `ToolsHelpAssistantEntry`; the scaffold
+binds nothing, so its layout shows no assistant. One assistant per app: the last binding wins.
+
 ### Gotchas
 
 - Raise a limit or cap by editing the policy row or the key value; both are read on every check.

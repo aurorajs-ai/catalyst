@@ -7,7 +7,9 @@ import { expect } from 'chai';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.js';
 import { PACKAGES } from '../../../src/generator/domain/config.js';
+import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.js';
 import { loadPackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
 
 const MANIFESTS_DIRECTORY = fileURLToPath(
@@ -79,6 +81,38 @@ describe('cliter/packages manifests', () => {
       .to.include('src/@app/iam')
       .and.to.include('src/@app/o-auth');
     expect(identity?.backend.paths).to.not.include('src/@app/tools');
+  });
+
+  describe('the tools assistant', () => {
+    const manifests = loadPackageManifests(MANIFESTS_DIRECTORY);
+    const tools = manifests.find((manifest) => manifest.name === 'tools');
+
+    it('requires ANTHROPIC_API_KEY and ships its model composition point', () => {
+      expect(tools?.env).to.have.property('ANTHROPIC_API_KEY', null);
+      expect(tools?.backend.paths).to.include('src/@config/tools-assistant');
+    });
+
+    it('registers its three aggregates and the role relation in the backend composition', () => {
+      const files = generateBackendComposition(manifests);
+      const fieldSchemas = files['src/@config/drizzle/aurora-field-schemas.ts'];
+      const drizzle = files['src/@config/drizzle/aurora-drizzle-schema.ts'];
+
+      for (const name of ['Conversation', 'Usage', 'UsagePolicy']) {
+        expect(fieldSchemas).to.contain(`ToolsAssistant${name}FieldSchema`);
+      }
+
+      expect(drizzle).to.contain('toolsAssistantUsagePolicy');
+      expect(drizzle).to.contain('r.toolsAssistantUsagePolicy.roleId');
+    });
+
+    it('binds HelpAssistantEntry to the tools adapter in the frontend port providers', () => {
+      const providers =
+        generateFrontendComposition(manifests)['src/app/aurora-port.providers.ts'];
+
+      expect(providers).to.contain(
+        '{ provide: HelpAssistantEntry, useClass: ToolsHelpAssistantEntry }',
+      );
+    });
   });
 
   it('make hub a package that requires identity and ships its own bounded context only', () => {
