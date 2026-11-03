@@ -136,6 +136,9 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
 - [ ] 3.4 Failing tests (`pnpm --filter aurora-back test src/@app/tools/`), then implementation, of
       `screen`, `route` and `linkedFrom` in the request each adapter sends, and one line of the system
       prompt that reads a linked common section as the steps of the screen that linked it.
+- [ ] 3.4b Failing tests, then implementation, of the optional `route` of `manualSearch` (backend
+      handler and engine, GraphQL input, frontend client): the hits of that route first, the others
+      after, nothing dropped; the assistant chat sends the current route, the help sheet does not.
 - [ ] 3.5 `create-key-value` points to the tour `general.form`; the compiler rejects a `tourId` that
       no compiled tour has; the guided-action runner starts it (frontend tests of the runner).
 - [ ] 3.6 Update `backend/test/assistant-contract/questions.es.json` to the new manual: replace the

@@ -1,4 +1,5 @@
 import { computed, inject, Service, signal, type Signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
 import { TranslocoService } from '@jsverse/transloco';
@@ -63,6 +64,7 @@ export class ToolsAssistantService {
   private readonly apollo = inject(Apollo);
   private readonly account = inject(CurrentAccountService);
   private readonly transloco = inject(TranslocoService);
+  private readonly router = inject(Router);
   private readonly manualHelp = inject(ManualHelpService);
   private readonly tours = inject(TourRunnerService);
   private readonly runner = inject(ToolsGuidedActionRunner);
@@ -137,6 +139,8 @@ export class ToolsAssistantService {
    * Asks the assistant. The manual search engine picks the candidate sections (D5: the chat sends
    * their ids, the backend reads them with the principal's permissions), then the provider answers.
    * `isFailureLogged: false`: the question is private, so a search with no result must not log it.
+   * `route` is the path of the screen on display (no query string, no fragment): its sections rank
+   * first, so «how do I create one?» finds the screen the user is looking at.
    */
   ask(rawQuestion: string): void {
     const question = rawQuestion.trim();
@@ -153,7 +157,12 @@ export class ToolsAssistantService {
     this.apollo
       .query({
         query: manualSearchQuery,
-        variables: { lang, query: question, isFailureLogged: false },
+        variables: {
+          lang,
+          query: question,
+          isFailureLogged: false,
+          route: this.router.url.split(/[?#]/)[0],
+        },
         fetchPolicy: 'network-only',
       })
       .pipe(

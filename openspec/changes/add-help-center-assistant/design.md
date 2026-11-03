@@ -520,6 +520,16 @@ infers nothing.
   section). With it the model reads a common section as the steps of the screen that linked it.
 - **Processes need no mechanism of their own.** A process is one more section; its anchored links
   bring the steps of the other screens. `processes.yaml` is not read.
+- **The open screen ranks first.** The chat sends the route of the screen on display to
+  `manualSearch` (optional `route`); the search keeps every hit and moves the hits whose section
+  route equals it to the front, in their own order. It is an ordering, never a filter: a question
+  about another screen still finds it, and the reader's permission filter is unchanged. An unknown
+  route moves nothing. The help sheet search does not send it. Measured on the compiled `main`
+  manual (11 questions as a user writes them, 5 candidates, one-hop expansion): 2 of 11 reach their
+  section today, 7 of 11 with 15 candidates (20–44 sections sent), 10 of 11 with the open screen
+  first (10–18 sections sent). The miss left: «¿Cómo creo una cuenta de usuario nueva?» finds
+  «Crear una cuenta» but not the process section «Dar acceso a una persona a la aplicación»; a
+  lexical search cannot bridge it, and the contract battery records it.
 - **Guided actions point to the common tours.** The per-screen tours are gone; `create-key-value`
   uses `general.form`.
 
