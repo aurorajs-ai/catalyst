@@ -1,10 +1,10 @@
 ---
 id: T-353
 title: Impedir que la API GraphQL cree o reabra códigos de autorización OAuth
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-02T23:48:00Z'
-updated_date: '2026-11-03T10:22:00Z'
+updated_date: '2026-11-03T10:36:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -114,3 +114,15 @@ Experimento T-351: sigue doc-14 (vía directa con plan).
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #632
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-03T10:36:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
