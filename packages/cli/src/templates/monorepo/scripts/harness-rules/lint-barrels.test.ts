@@ -960,6 +960,36 @@ describe('checkBarrels002()', () => {
     assert.equal(violations.length, 0);
   });
 
+  it('002-B: import de @bridges/.../adapters desde @config/<bc>/<bc>.providers.ts → OK', () => {
+    const importer = `${BACKEND}/@config/business-partner-portal/business-partner-portal.providers.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/acme/purchase-invoice-sending/adapters/index.js',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde otro fichero de @config → violation', () => {
+    const importer = `${BACKEND}/@config/business-partner-portal/business-partner-portal.constants.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/acme/purchase-invoice-sending/adapters/index.js',
+      REPO,
+    );
+    assert.equal(violations.length, 1);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde un *.providers.ts anidado en @config → violation', () => {
+    const importer = `${BACKEND}/@config/business-partner-portal/nested/nested.providers.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/acme/purchase-invoice-sending/adapters/index.js',
+      REPO,
+    );
+    assert.equal(violations.length, 1);
+  });
+
   it('002-B: specifier que no es .../adapters → sin chequeo', () => {
     const importer = `${BACKEND}/@app/iam/user/application/create-user.handler.ts`;
     const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(

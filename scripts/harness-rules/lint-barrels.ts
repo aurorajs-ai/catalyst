@@ -594,6 +594,7 @@ export const checkBarrels002 = {
    *   - @bridges/providers/[x].bridge.ts
    *   - @bridges/bridges.module.ts
    *   - @api/[cualquier-subruta]/[x].module.ts
+   *   - @config/[bc]/[bc].providers.ts
    */
   checkAdaptersImportOutsideCompositionRoots(
     importerAbsPath: string,
@@ -689,6 +690,13 @@ function isCompositionRoot(absPath: string, repoRoot: string): boolean {
   // @api/**/*.module.ts
   const apiPrefix = path.join(backendSrc, '@api') + path.sep;
   if (absPath.startsWith(apiPrefix) && absPath.endsWith('.module.ts')) return true;
+
+  // @config/<bc>/<bc>.providers.ts: the port-binding point an installation edits to swap an adapter.
+  const configPrefix = path.join(backendSrc, '@config') + path.sep;
+  if (absPath.startsWith(configPrefix)) {
+    const [bc, file] = absPath.slice(configPrefix.length).split(path.sep);
+    if (file === `${bc}.providers.ts`) return true;
+  }
 
   return false;
 }
