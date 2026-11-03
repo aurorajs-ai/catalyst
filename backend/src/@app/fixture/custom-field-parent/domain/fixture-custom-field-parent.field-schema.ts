@@ -52,6 +52,12 @@ export const FixtureCustomFieldParentFieldSchema: FieldSchema[] = [
     nullable: true,
   },
   {
+    name: 'customFieldParentI18n',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => FixtureCustomFieldParentI18nFieldSchema,
+  },
+  {
     name: 'customFieldValues',
     type: 'relation',
     cardinality: 'many',
@@ -129,6 +135,57 @@ export const FixtureCustomFieldParentCustomFieldValueFieldSchema: FieldSchema[] 
   {
     name: 'updatedAt',
     type: 'timestamp',
+    nullable: true,
+  },
+];
+
+/**
+ * FieldSchema for the FixtureCustomFieldParentI18n companion table (i18nStrategy: table).
+ * Target of the `customFieldParentI18n` relation above: the repository only lets a query
+ * traverse relations declared here. The companion's own relation back to the parent is
+ * deliberately not declared.
+ */
+export const FixtureCustomFieldParentI18nFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+  },
+  {
+    name: 'customFieldParentId',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'langId',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'name',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 128,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
     nullable: true,
   },
 ];
