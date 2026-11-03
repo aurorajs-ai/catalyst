@@ -17,10 +17,11 @@
  */
 
 import type { ModuleDefinitionSchema, Property } from './model.js';
+import type { FieldSchemaEntry } from './property-mappers.js';
 
 import { toCamelCase, toKebabCase, toPascalCase, toSnakeCase } from '../utils/string-utils.js';
 import { getI18nProperties } from './property-filters.js';
-import { getPropertyDrizzleColumn } from './property-mappers.js';
+import { buildFieldSchemaEntries, getPropertyDrizzleColumn } from './property-mappers.js';
 
 /** camelCase FK column name on the companion table pointing back at the parent row (e.g. `countryId`). */
 export function getI18nTableForeignKeyName(schema: ModuleDefinitionSchema): string {
@@ -136,6 +137,28 @@ export function getI18nTableProperties(schema: ModuleDefinitionSchema): Property
     { name: 'updatedAt', nullable: true, type: 'dateTime' },
     { name: 'deletedAt', nullable: true, type: 'dateTime' },
   ];
+}
+
+/**
+ * Whether the aggregate emits a companion table — the SAME predicate as
+ * {@link getI18nTableExcludedFiles}. The FieldSchema template reads it to declare the parent ->
+ * companion relation, so the repository's declared-relation check accepts the relation the read
+ * handlers add server-side (`CoreAddI18nConstraintService`).
+ */
+export function hasI18nTableCompanion(schema: ModuleDefinitionSchema): boolean {
+  return (
+    schema.i18nStrategy === 'table' &&
+    getI18nProperties(schema.aggregateProperties ?? []).length > 0
+  );
+}
+
+/**
+ * FieldSchema entries of the companion table, emitted as `<AggregateName>I18nFieldSchema`.
+ * Scalar only: the companion's relation back to its parent has no consumer, so it stays
+ * undeclared and the repository rejects any query that traverses it.
+ */
+export function getI18nTableFieldSchemaEntries(schema: ModuleDefinitionSchema): FieldSchemaEntry[] {
+  return buildFieldSchemaEntries(getI18nTableProperties(schema), 'table');
 }
 
 export interface I18nTableColumn {
