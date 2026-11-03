@@ -11,13 +11,13 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideArrowRight, lucideSearch, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { filter, map, startWith } from 'rxjs';
 import { ManualChapterContent, type ManualChapterLink } from './manual-chapter-content.component';
 import { injectManualChapter } from './manual-chapter.resource';
 import { ManualHelpService } from './manual-help.service';
+import { ManualSearchResults } from './manual-search-results.component';
 import { ManualSearchService } from './manual-search.service';
 import { injectSectionScroll } from './manual-section-scroll';
 import type { Tour } from './manual-tour';
@@ -45,10 +45,10 @@ import { ManualService } from './manual.service';
     TranslocoPipe,
     NgIcon,
     HlmButtonImports,
-    HlmEmptyImports,
     HlmInputImports,
     HlmSheetImports,
     ManualChapterContent,
+    ManualSearchResults,
   ],
   providers: [
     provideTranslocoScope('manual'),
@@ -163,38 +163,12 @@ import { ManualService } from './manual.service';
             </button>
           </div>
           <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-            @if (search.searching()) {
-              <p
-                role="status"
-                class="text-muted-foreground text-sm"
-              >
-                {{ t('manual.search.Searching') }}
-              </p>
-            } @else if (search.results(); as results) {
-              @if (results.length === 0) {
-                <hlm-empty data-testid="manual-search-empty">
-                  <hlm-empty-header>
-                    <h3 hlmEmptyTitle>{{ t('manual.search.EmptyTitle') }}</h3>
-                    <p hlmEmptyDescription>{{ t('manual.search.EmptyDescription') }}</p>
-                  </hlm-empty-header>
-                </hlm-empty>
-              } @else {
-                <ul class="flex flex-col gap-2">
-                  @for (result of results; track result.id) {
-                    <li>
-                      <button
-                        data-testid="manual-search-result"
-                        type="button"
-                        class="hover:bg-accent focus-visible:ring-ring flex w-full flex-col gap-1 rounded-md border p-3 text-start outline-none focus-visible:ring-2"
-                        (click)="openResult(result)"
-                      >
-                        <span class="text-sm font-medium">{{ result.title }}</span>
-                        <span class="text-muted-foreground text-sm">{{ result.excerpt }}</span>
-                      </button>
-                    </li>
-                  }
-                </ul>
-              }
+            @if (search.searching() || search.results()) {
+              <au-manual-search-results
+                [searching]="search.searching()"
+                [results]="search.results()"
+                (resultOpen)="openResult($event)"
+              />
             } @else if (help.chapterId()) {
               <au-manual-chapter-content
                 [chapter]="chapter.value()"

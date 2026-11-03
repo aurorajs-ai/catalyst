@@ -38,7 +38,7 @@
 
 ## 6. `/manual` page (spec: search and independent scrolling)
 
-- [ ] 6.1 Write failing tests in `manual.page.spec.ts`: the search results replace the chapter column, opening a result navigates to `/manual/<chapterId>#<sectionId>` and scrolls to it, clearing restores the chapter; verify they fail
+- [x] 6.1 Write failing tests in `manual.page.spec.ts`: the search results replace the chapter column, opening a result navigates to `/manual/<chapterId>#<sectionId>` and scrolls to it, clearing restores the chapter; verify they fail
 - [ ] 6.2 Implement the search box of the page with its own `ManualSearchService`, and make the index sticky below the site header with its own scroll (D6); verify the tests of 6.1 pass and, in the browser, the index stays in place while a long chapter scrolls
 
 ## 7. Authoring guidance
