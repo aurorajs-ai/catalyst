@@ -62,23 +62,28 @@ const REVIEWED_EXEMPTION_ALLOWLIST: { file: string; aggregate: string; propertie
 ];
 
 /**
- * Aggregates whose repository exists but which have NO `*.field-schema.ts` of their own, so they
- * CANNOT be registered and are therefore not guarded. Reviewed, one by one — this is the guard's
- * fail-open boundary made explicit, and a NEW unregistrable aggregate fails this test until a
- * human decides whether it is safe.
+ * Aggregates whose repository exists but which are NOT registered under their own key, so the
+ * masked-property guard does not walk them. Reviewed, one by one: a NEW unregistered aggregate
+ * fails this test until a human decides whether it is safe.
  *
- * `CommonCountryI18n`: the i18n satellite of `CommonCountry`. The CLI folds i18n columns into the
- * parent aggregate's field schema, so the satellite has none. Its relation targets are
- * `CommonCountry` and `CommonLang`, neither of which declares a masked property, so no masked
- * value is reachable from it.
+ * `CommonCountryI18n`: the i18n satellite of `CommonCountry`. Its `FieldSchema`
+ * (`CommonCountryI18nFieldSchema`) exists as the target of the parent's `countryI18n` relation,
+ * but the satellite repository is not registered under its own key, and none of its callers
+ * passes a relation. Its relation targets are `CommonCountry` and `CommonLang`, neither of which
+ * declares a masked property, so no masked value is reachable from it. The repository's
+ * declared-relation check fails closed (500) if a caller ever passes it one.
  *
  * `FixtureCustomFieldParentI18n`: the i18n satellite of `FixtureCustomFieldParent`, same shape and
- * same cause as `CommonCountryI18n` above — `i18nStrategy: 'table'` folds the translated columns
- * into the PARENT's own `*.field-schema.ts` (verified: no `.eta` template emits a dedicated
- * FieldSchema export for an i18n-table companion, unlike the `hasCustomFields` satellite, which
- * DOES get its own export and is registered under its own key). Its relation targets are
- * `FixtureCustomFieldParent` and `CommonLang`, neither of which declares a masked property, so no
- * masked value is reachable from it.
+ * same state as `CommonCountryI18n` above (`FixtureCustomFieldParentI18nFieldSchema` is the
+ * target of the parent's `customFieldParentI18n` relation). Its relation targets are
+ * `FixtureCustomFieldParent` and `CommonLang`, neither of which declares a masked property.
+ *
+ * A companion's FieldSchema is a relation target reached through `target()` (by `formatRecord`,
+ * the masked-property guard and the declared-relation check), never looked up in the registry, so
+ * `fieldSchemaAggregateNames()` and `aggregatesDeclaringMaskedProperty()` skip these names. The
+ * masked attribution there is file-level: the fixture parent's file holds a custom-field value
+ * block with an `encrypted` entry, so matching its companion export as "declaring" a masked
+ * property would be a false attribution.
  */
 const REVIEWED_UNREGISTRABLE_AGGREGATES = ['CommonCountryI18n', 'FixtureCustomFieldParentI18n'];
 
@@ -191,7 +196,9 @@ function fieldSchemaAggregateNames(): Set<string> {
       `${path.relative(REPO_ROOT, file)}: no "export const <Name>FieldSchema" the registry key ` +
         'convention can derive from',
     );
-    for (const match of matches) names.add(match[1]);
+    for (const match of matches) {
+      if (!REVIEWED_UNREGISTRABLE_AGGREGATES.includes(match[1])) names.add(match[1]);
+    }
   }
 
   return names;
@@ -207,7 +214,9 @@ function aggregatesDeclaringMaskedProperty(): Set<string> {
   for (const file of fieldSchemaFiles) {
     const content = fs.readFileSync(file, 'utf8');
     if (!MASKED_TYPE_RE.test(content)) continue;
-    for (const match of content.matchAll(EXPORT_CONST_RE)) names.add(match[1]);
+    for (const match of content.matchAll(EXPORT_CONST_RE)) {
+      if (!REVIEWED_UNREGISTRABLE_AGGREGATES.includes(match[1])) names.add(match[1]);
+    }
   }
 
   return names;

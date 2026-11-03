@@ -173,6 +173,12 @@ relation target, the satellite repositories are not registered under their own k
 callers passes a relation, and this check fails closed if one ever does. Registering them is not
 needed by any consumer (YAGNI).
 
+Deviation found at apply: the contract test also scans every `export const <X>FieldSchema` and
+demands a registry entry, so the two companion exports would fail it. The companion's `FieldSchema`
+is a relation target reached through `target()`, never looked up in the registry, so the test now
+skips `REVIEWED_UNREGISTRABLE_AGGREGATES` in the two export-driven assertions (the "declares a
+masked property" attribution is file-level, which would also misattribute the fixture companion).
+
 The core-back unit specs that pass `relations` through a repository without registering a schema
 (`drizzle-base.repository.spec.ts`, `drizzle-catalyst.repository.spec.ts`,
 `drizzle.repository.spec.ts`) register one in their setup and reset it after.
