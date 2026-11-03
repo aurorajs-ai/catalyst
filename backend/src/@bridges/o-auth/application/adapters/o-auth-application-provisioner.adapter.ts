@@ -6,6 +6,9 @@
  *   2. OAuthCreateClientHandler       — creates the OAuthClient (AUTHORIZATION_CODE grant)
  *   3. OAuthCreateApplicationClientService — creates the M2M pivot linking them
  *
+ * setActive()  — Flips `isActive` on the exclusively-owned clients (BR-HUB-APP-018), same
+ *   transaction contract as deprovision().
+ *
  * deprovision() — Mirror teardown (add-hub-app-deprovisioning, design D3/D4):
  *   All writes receive the SAME Drizzle `tx` handle via `repositoryOptions.transaction`
  *   (design D6 — "transaction travels through the port"; F1's
@@ -116,7 +119,7 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
         grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
         name: `${input.name} — Authorization Code Client`,
         isMaster: false,
-        isActive: true,
+        isActive: input.isActive,
         scopeOptions: [],
         applicationIds: [],
         authUrl: null,
@@ -237,6 +240,49 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
       queryStatement: { where: { id: { eq: applicationId } } },
       deleteOptions: { transaction },
     });
+  }
+
+  /**
+   * Switches `isActive` on the OAuthClients exclusively owned by the application, inside
+   * the caller's transaction. Clients shared with another application are left untouched
+   * (same blast-radius guard as deprovision()). Every OAuth flow already rejects an
+   * inactive client (BR-OAUTH-CLIENT-001), so this is what cuts or restores access.
+   *
+   * @rule BR-HUB-APP-018
+   */
+  async setActive(
+    applicationId: string,
+    isActive: boolean,
+    options: RepositoryOptions,
+  ): Promise<void> {
+    const transaction = options.transaction;
+
+    // D6 contract — fail fast if called outside a transaction.
+    if (!transaction) {
+      throw new InternalServerErrorException('setActive requires an active transaction');
+    }
+
+    const pivotRows = await this.pivotRepo.get({
+      queryStatement: { where: { applicationId: { eq: applicationId } } },
+      handlerMeta: { repositoryOptions: { transaction } },
+    });
+    const ownedClientIds = await this.filterOwnedClients(
+      this.extractClientIds(pivotRows),
+      applicationId,
+      transaction,
+    );
+
+    if (ownedClientIds.length === 0) {
+      return;
+    }
+
+    await this.clientRepo.update(
+      { isActive },
+      {
+        queryStatement: { where: { id: { in: ownedClientIds } } },
+        updateOptions: { transaction },
+      },
+    );
   }
 
   // ─── private helpers ──────────────────────────────────────────────────────
