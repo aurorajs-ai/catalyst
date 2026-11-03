@@ -27,6 +27,29 @@ function snapshot(root: string): Map<string, string> {
   return files;
 }
 
+/**
+ * A templates directory that links every entry of the real one except `backend/`, which is
+ * relinked entry by entry so a fixture `processes/` sidecar (the catalog ships none yet) sits
+ * beside the real ones.
+ */
+function templatesWithFixtureProcesses(templates: string, tempDir: string): string {
+  const fixture = join(tempDir, 'templates');
+  fs.mkdirSync(join(fixture, 'backend'), { recursive: true });
+
+  for (const entry of fs.readdirSync(templates)) {
+    if (entry !== 'backend') fs.symlinkSync(join(templates, entry), join(fixture, entry));
+  }
+
+  for (const entry of fs.readdirSync(join(templates, 'backend'))) {
+    fs.symlinkSync(join(templates, 'backend', entry), join(fixture, 'backend', entry));
+  }
+
+  fs.mkdirSync(join(fixture, 'backend', 'processes', 'tools'), { recursive: true });
+  fs.writeFileSync(join(fixture, 'backend', 'processes', 'tools', 'processes.yaml'), 'processes: []\n');
+
+  return fixture;
+}
+
 describe('renderProject', () => {
   let tempDir: string;
   const templates = getBaseTemplatesDir();
@@ -58,5 +81,39 @@ describe('renderProject', () => {
     expect(first.get('aurora.lock.yaml')).to.contain('- identity').and.to.contain('- tools');
     expect(first.has('backend/package.yaml')).to.equal(false);
     expect(first.has('frontend/package.yaml')).to.equal(false);
+  });
+
+  describe('single-file sidecars', () => {
+    it('copies the CONTEXT.md of every owned bounded context to cliter/<bc>/CONTEXT.md', () => {
+      const catalog = loadTemplatePackageManifests(templates);
+
+      renderProject(templates, join(tempDir, 'project'), '2.1.0', catalog);
+
+      for (const boundedContext of ['iam', 'o-auth', 'tools']) {
+        expect(
+          fs.readFileSync(join(tempDir, 'project', 'cliter', boundedContext, 'CONTEXT.md'), 'utf8'),
+        ).to.equal(fs.readFileSync(join(templates, 'backend', 'context', boundedContext, 'CONTEXT.md'), 'utf8'));
+      }
+    });
+
+    it('copies a processes.yaml sidecar to cliter/<bc>/processes.yaml, only for the owning package', () => {
+      const catalog = loadTemplatePackageManifests(templates);
+
+      renderProject(templatesWithFixtureProcesses(templates, tempDir), join(tempDir, 'project'), '2.1.0', catalog);
+
+      expect(fs.readFileSync(join(tempDir, 'project', 'cliter', 'tools', 'processes.yaml'), 'utf8')).to.equal(
+        'processes: []\n',
+      );
+      expect(fs.existsSync(join(tempDir, 'project', 'cliter', 'iam', 'processes.yaml'))).to.equal(false);
+    });
+
+    it('copies the sidecars of the rendered packages only, not of the rest of the catalog', () => {
+      const catalog = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
+
+      renderProject(templatesWithFixtureProcesses(templates, tempDir), join(tempDir, 'project'), '2.1.0', catalog);
+
+      expect(fs.existsSync(join(tempDir, 'project', 'cliter', 'tools', 'CONTEXT.md'))).to.equal(true);
+      expect(fs.existsSync(join(tempDir, 'project', 'cliter', 'iam'))).to.equal(false);
+    });
   });
 });
