@@ -42,6 +42,13 @@ function scaffoldBranchExists(projectDir: string): boolean {
   return result.status === 0;
 }
 
+/** The tip of `aurora/scaffold`, or `''` when the branch is missing (`commitScaffold` then refuses). */
+function scaffoldTip(projectDir: string): string {
+  if (!scaffoldBranchExists(projectDir)) return '';
+
+  return git(projectDir, ['rev-parse', `refs/heads/${SCAFFOLD_BRANCH}`]);
+}
+
 function scaffoldIsMerged(projectDir: string): boolean {
   const result = spawnSync(
     'git',
@@ -169,11 +176,19 @@ export function renderAndMergeProject(options: RenderAndMergeOptions): UpgradeRe
     renderProject(templatesDir, renderedDir, cliVersion, manifests);
 
     const beforeHead = currentHead(projectDir);
+    const beforeScaffoldTip = scaffoldTip(projectDir);
     const result = commitAndMergeRendering(projectDir, renderedDir, cliVersion);
 
     if (result.status === 'conflicts') {
       logPendingPostMergeSteps(
-        { envPackages, log, manifests, projectDir },
+        {
+          // The merge stays uncommitted, so the rendering is measured against the previous scaffold tip.
+          changes: readMergeChanges(projectDir, beforeScaffoldTip, `refs/heads/${SCAFFOLD_BRANCH}`),
+          envPackages,
+          log,
+          manifests,
+          projectDir,
+        },
         'The post-merge steps did not run. After resolving the conflicts and committing, run:',
       );
     }

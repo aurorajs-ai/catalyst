@@ -57,8 +57,10 @@ describe('post-merge banner', () => {
 
     it('names the lead-in, the pending steps and the per-package db:generate', () => {
       const text = formatPendingPostMergeSteps({
+        changedPackages: ['alpha', 'beta'],
         leadIn: 'The post-merge steps did not run.',
         requiredEnvKeys: [],
+        scripts: { migrations: ['0003_seq.sql'], procedures: ['refresh'] },
         steps: STEPS,
         valuedEnvKeys: {},
       });
@@ -67,13 +69,19 @@ describe('post-merge banner', () => {
       expect(text).to.contain('  pnpm install');
       expect(text).to.contain('  pnpm back:graphql:types');
       expect(text).to.contain('  pnpm br:generate');
-      expect(text).to.contain('pnpm db:generate --name <package>');
+      expect(text).to.contain('  pnpm db:generate --name alpha');
+      expect(text).to.contain('  pnpm db:generate --name beta');
+      expect(text).to.not.contain('<package>');
+      expect(text).to.contain('  migration 0003_seq.sql').and.to.contain('  procedure refresh');
+      expect(text).to.contain('POST /tools/migration/run-scripts');
     });
 
     it('names each valued key with its value to write and each required key to set', () => {
       const text = formatPendingPostMergeSteps({
+        changedPackages: [],
         leadIn: 'x',
         requiredEnvKeys: ['MAILER_HOST'],
+        scripts: { migrations: [], procedures: [] },
         steps: STEPS,
         valuedEnvKeys: { OAUTH_STRATEGY: 'local-provider' },
       });
@@ -84,13 +92,17 @@ describe('post-merge banner', () => {
 
     it('prints no env section when no key is pending', () => {
       const text = formatPendingPostMergeSteps({
+        changedPackages: [],
         leadIn: 'x',
         requiredEnvKeys: [],
+        scripts: { migrations: [], procedures: [] },
         steps: STEPS,
         valuedEnvKeys: {},
       });
 
       expect(text).to.not.contain('backend/.env');
+      expect(text).to.not.contain('db:generate');
+      expect(text).to.not.contain('Tools SQL scripts');
     });
   });
 });

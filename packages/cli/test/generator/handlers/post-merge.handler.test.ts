@@ -172,6 +172,30 @@ describe('runPostMergeSteps', () => {
       expect(fs.existsSync(envFile())).to.equal(false);
     });
 
+    it('names the changed packages and the added tools SQL scripts, not a placeholder', () => {
+      steps.installDependencies = () => {
+        throw new Error('ENOTFOUND registry');
+      };
+
+      expect(() =>
+        run({
+          added: ['backend/src/database/migrations/0003_seq.sql'],
+          changed: ['backend/src/@app/alpha/alpha.ts'],
+          envPackages: [],
+          manifests: [
+            manifest('alpha', {}, ['src/@app/alpha', 'src/database/migrations/0003_seq.sql']),
+            manifest('beta', {}, ['src/@app/beta']),
+          ],
+        }),
+      ).to.throw(/"pnpm install" failed/);
+
+      const output = lines.join('\n');
+      expect(output).to.contain('  pnpm db:generate --name alpha');
+      expect(output).to.not.contain('--name beta').and.to.not.contain('<package>');
+      expect(output).to.contain('  migration 0003_seq');
+      expect(output).to.contain('POST /tools/migration/run-scripts');
+    });
+
     it('lists only what is still pending once the .env keys are written', () => {
       steps.regenerateGraphqlTypes = () => {
         throw new Error('codegen down');

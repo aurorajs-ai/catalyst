@@ -199,6 +199,21 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
     expect(lines.join('\n')).to.contain('pnpm install').and.to.contain('pnpm back:graphql:types');
   });
 
+  it('names the packages that changed after a conflicted merge, from the rendering against the previous scaffold tip', () => {
+    createInstalledProject();
+    fs.writeFileSync(join(project, ALPHA_FILE), '// developer alpha');
+    git(project, 'commit', '-am', 'feat: developer edit');
+    writeTree(templates, { 'backend/packages/alpha/src/@app/alpha/alpha.ts': '// alpha v2' });
+    const lines: string[] = [];
+
+    const result = upgrade({ log: (message) => lines.push(message) });
+
+    expect(result.status).to.equal('conflicts');
+    const output = lines.join('\n');
+    expect(output).to.contain('  pnpm db:generate --name alpha');
+    expect(output).to.not.contain('--name beta').and.to.not.contain('<package>');
+  });
+
   describe('.env keys of the locked packages', () => {
     const ALPHA_WITH_ENV = [
       'name: alpha',
