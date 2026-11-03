@@ -109,12 +109,5 @@ type Query {
 }
 
 type Mutation {
-  oAuthCreateAuthorizationCode(payload: OAuthCreateAuthorizationCodeInput!): OAuthAuthorizationCode
-
-  oAuthUpdateAuthorizationCodeById(
-    payload: OAuthUpdateAuthorizationCodeByIdInput!
-    constraint: QueryStatementInput
-  ): OAuthAuthorizationCode
-
   oAuthDeleteAuthorizationCodeById(id: ID!, constraint: QueryStatementInput): OAuthAuthorizationCode
 }

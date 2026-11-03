@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-03T07:24:10.741Z`
-- Reglas totales: **311**
-  - Activas: 224
+- Generado: `2026-11-03T09:45:33.138Z`
+- Reglas totales: **312**
+  - Activas: 225
   - Derogadas: 87
   - Propuestas: 0
 - Archivos: 44
@@ -228,12 +228,13 @@
 | `BR-OAUTH-APPLICATION-001` | El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible | o-auth, hub | application, app | `derogated` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/application.md) |
 | `BR-OAUTH-APPLICATION-002` | El método de autenticación declarado en `OAuthApplication.tokenEndpointAuthMethod` decide si el token endpoint y la revocación exigen secreto: `NONE` se identifica solo con `client_id`; `CLIENT_SECRET_BASIC` exige HTTP Basic con secreto bcrypt | o-auth, hub | application, app | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/application.md) |
 | `BR-OAUTH-APPLICATION-003` | El secret de OAuthApplication, cuando existe, se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara; una aplicación `NONE` no tiene secret (sucesora de BR-OAUTH-APPLICATION-001) | o-auth, hub | application, app | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/application.md) |
-| `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
-| `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
-| `BR-OAUTH-AUTHCODE-003` | Binding exacto de clientId y redirect_uri en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
-| `BR-OAUTH-AUTHCODE-004` | Verificación PKCE S256 obligatoria en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
-| `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `derogated` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
-| `BR-OAUTH-AUTHCODE-006` | `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005) | o-auth | authorization-code | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-AUTHCODE-003` | Binding exacto de clientId y redirect_uri en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-AUTHCODE-004` | Verificación PKCE S256 obligatoria en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `derogated` | `blocking` | 2026-11-03 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-AUTHCODE-006` | `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005) | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-AUTHCODE-007` | Solo `/authorize` emite un código; la API de administración y la UI no lo crean ni lo modifican | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-CLIENT-001` | Un cliente inactivo se trata como inexistente | o-auth | client | `active` | `blocking` | 2026-10-17 | [link](../../cliter/o-auth/business-rules/client.md) |
 | `BR-OAUTH-CREDENTIAL-001` | Vetos anti-escalada de la impersonación (cadena, auto-impersonación y objetivo privilegiado) | o-auth | credential | `active` | `blocking` | 2026-10-18 | [link](../../cliter/o-auth/business-rules/credential.md) |
 | `BR-OAUTH-CREDENTIAL-002` | El token de impersonación es solo access token, de TTL corto y no renovable | o-auth | credential | `derogated` | `blocking` | 2026-10-18 | [link](../../cliter/o-auth/business-rules/credential.md) |

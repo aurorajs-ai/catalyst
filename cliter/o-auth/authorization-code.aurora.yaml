@@ -108,7 +108,8 @@ excludedOperations:
   - count
   - operation: create
     layers:
-      - rest
+      - api
+      - ui
   - createBatch
   - delete
   - operation: deleteById
@@ -130,5 +131,6 @@ excludedOperations:
   - updateAndIncrement
   - operation: updateById
     layers:
-      - rest
+      - api
+      - ui
   - upsert

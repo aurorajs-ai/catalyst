@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-03T07:24:10.741Z",
+  "generatedAt": "2026-11-03T09:45:33.138Z",
   "totalFiles": 44,
-  "totalRules": 311,
-  "activeRules": 224,
+  "totalRules": 312,
+  "activeRules": 225,
   "derogatedRules": 87,
   "proposedRules": 0,
   "byId": {
@@ -17493,6 +17493,8 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
         "backend/src/@api/o-auth/flows/**",
+        "backend/src/@api/o-auth/authorization-code/**",
+        "backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -17509,11 +17511,15 @@
         "open redirect",
         "loopback",
         "puerto loopback",
-        "RFC 8252"
+        "RFC 8252",
+        "superficie de API",
+        "API surface",
+        "emisión de código",
+        "code issuance"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-11-03"
     },
     "BR-OAUTH-AUTHCODE-002": {
       "id": "BR-OAUTH-AUTHCODE-002",
@@ -17531,6 +17537,8 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
         "backend/src/@api/o-auth/flows/**",
+        "backend/src/@api/o-auth/authorization-code/**",
+        "backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -17547,11 +17555,15 @@
         "open redirect",
         "loopback",
         "puerto loopback",
-        "RFC 8252"
+        "RFC 8252",
+        "superficie de API",
+        "API surface",
+        "emisión de código",
+        "code issuance"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-11-03"
     },
     "BR-OAUTH-AUTHCODE-003": {
       "id": "BR-OAUTH-AUTHCODE-003",
@@ -17569,6 +17581,8 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
         "backend/src/@api/o-auth/flows/**",
+        "backend/src/@api/o-auth/authorization-code/**",
+        "backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -17585,11 +17599,15 @@
         "open redirect",
         "loopback",
         "puerto loopback",
-        "RFC 8252"
+        "RFC 8252",
+        "superficie de API",
+        "API surface",
+        "emisión de código",
+        "code issuance"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-11-03"
     },
     "BR-OAUTH-AUTHCODE-004": {
       "id": "BR-OAUTH-AUTHCODE-004",
@@ -17607,6 +17625,8 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
         "backend/src/@api/o-auth/flows/**",
+        "backend/src/@api/o-auth/authorization-code/**",
+        "backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -17623,11 +17643,15 @@
         "open redirect",
         "loopback",
         "puerto loopback",
-        "RFC 8252"
+        "RFC 8252",
+        "superficie de API",
+        "API surface",
+        "emisión de código",
+        "code issuance"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-11-03"
     },
     "BR-OAUTH-AUTHCODE-005": {
       "id": "BR-OAUTH-AUTHCODE-005",
@@ -17645,6 +17669,8 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
         "backend/src/@api/o-auth/flows/**",
+        "backend/src/@api/o-auth/authorization-code/**",
+        "backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -17661,11 +17687,15 @@
         "open redirect",
         "loopback",
         "puerto loopback",
-        "RFC 8252"
+        "RFC 8252",
+        "superficie de API",
+        "API surface",
+        "emisión de código",
+        "code issuance"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-11-03"
     },
     "BR-OAUTH-AUTHCODE-006": {
       "id": "BR-OAUTH-AUTHCODE-006",
@@ -17683,6 +17713,8 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
         "backend/src/@api/o-auth/flows/**",
+        "backend/src/@api/o-auth/authorization-code/**",
+        "backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -17699,11 +17731,59 @@
         "open redirect",
         "loopback",
         "puerto loopback",
-        "RFC 8252"
+        "RFC 8252",
+        "superficie de API",
+        "API surface",
+        "emisión de código",
+        "code issuance"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-11-03"
+    },
+    "BR-OAUTH-AUTHCODE-007": {
+      "id": "BR-OAUTH-AUTHCODE-007",
+      "title": "Solo `/authorize` emite un código; la API de administración y la UI no lo crean ni lo modifican",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**",
+        "backend/src/@api/o-auth/authorization-code/**",
+        "backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect",
+        "loopback",
+        "puerto loopback",
+        "RFC 8252",
+        "superficie de API",
+        "API surface",
+        "emisión de código",
+        "code issuance"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
     },
     "BR-OAUTH-CLIENT-001": {
       "id": "BR-OAUTH-CLIENT-001",
@@ -22033,6 +22113,7 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007",
       "BR-OAUTH-CLIENT-001",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
@@ -22981,7 +23062,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "o-auth/credential": [
       "BR-OAUTH-CREDENTIAL-001",
@@ -30241,7 +30323,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "refresh token revocation": [
       "BR-HUB-APP-001",
@@ -33690,7 +33773,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "código de autorización": [
       "BR-OAUTH-AUTHCODE-001",
@@ -33698,7 +33782,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "un solo uso": [
       "BR-OAUTH-AUTHCODE-001",
@@ -33707,6 +33792,7 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "single use": [
@@ -33716,6 +33802,7 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "consumo atómico": [
@@ -33724,7 +33811,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "atomic single-use": [
       "BR-OAUTH-AUTHCODE-001",
@@ -33732,7 +33820,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "s256": [
       "BR-OAUTH-AUTHCODE-001",
@@ -33740,7 +33829,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "redirect_uri": [
       "BR-OAUTH-AUTHCODE-001",
@@ -33748,7 +33838,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "invalid_grant": [
       "BR-OAUTH-AUTHCODE-001",
@@ -33757,6 +33848,7 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "open redirect": [
@@ -33766,6 +33858,7 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007",
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
@@ -33783,6 +33876,7 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007",
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
@@ -33799,7 +33893,8 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "rfc 8252": [
       "BR-OAUTH-AUTHCODE-001",
@@ -33807,7 +33902,44 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-AUTHCODE-006"
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
+    ],
+    "superficie de api": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
+    ],
+    "api surface": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
+    ],
+    "emisión de código": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
+    ],
+    "code issuance": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-AUTHCODE-007"
     ],
     "cliente inactivo": [
       "BR-OAUTH-CLIENT-001"
@@ -38808,7 +38940,8 @@
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
         "BR-OAUTH-AUTHCODE-005",
-        "BR-OAUTH-AUTHCODE-006"
+        "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-AUTHCODE-007"
       ]
     },
     {
@@ -40602,7 +40735,8 @@
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
         "BR-OAUTH-AUTHCODE-005",
-        "BR-OAUTH-AUTHCODE-006"
+        "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-AUTHCODE-007"
       ]
     },
     {
@@ -40613,7 +40747,8 @@
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
         "BR-OAUTH-AUTHCODE-005",
-        "BR-OAUTH-AUTHCODE-006"
+        "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-AUTHCODE-007"
       ]
     },
     {
@@ -40624,7 +40759,8 @@
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
         "BR-OAUTH-AUTHCODE-005",
-        "BR-OAUTH-AUTHCODE-006"
+        "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-AUTHCODE-007"
       ]
     },
     {
@@ -40635,7 +40771,32 @@
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
         "BR-OAUTH-AUTHCODE-005",
-        "BR-OAUTH-AUTHCODE-006"
+        "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-AUTHCODE-007"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/authorization-code/**",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-AUTHCODE-007"
+      ]
+    },
+    {
+      "pattern": "backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-AUTHCODE-007"
       ]
     },
     {
@@ -40647,6 +40808,7 @@
         "BR-OAUTH-AUTHCODE-004",
         "BR-OAUTH-AUTHCODE-005",
         "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-AUTHCODE-007",
         "BR-OAUTH-HUBSESSION-001",
         "BR-OAUTH-HUBSESSION-002",
         "BR-OAUTH-HUBSESSION-003",

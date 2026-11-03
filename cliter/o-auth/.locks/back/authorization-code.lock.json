@@ -45,7 +45,7 @@
       "path": "backend/src/@app/o-auth/authorization-code/application/update/o-auth-update-authorization-code-by-id.service.ts"
     },
     {
-      "integrity": "sha1:6a3c350bd20a4f8a63a8a626d9f799bb7446e6a6",
+      "integrity": "sha1:126c7db7138a25f6e7eb8e2cb5d05ea2b82a66c7",
       "path": "backend/src/@app/o-auth/authorization-code/domain/o-auth-authorization-code.field-schema.ts"
     },
     {
@@ -85,11 +85,11 @@
       "path": "backend/src/@api/o-auth/authorization-code/dto/index.ts"
     },
     {
-      "integrity": "sha1:b6e7d7315fd5f96fecd2b44a7127e2d1d6d5a82e",
+      "integrity": "sha1:dc48037554511b7506b05f64b6b5aea61293d598",
       "path": "backend/src/@api/o-auth/authorization-code/graphql/o-auth-authorization-code.graphql"
     },
     {
-      "integrity": "sha1:97d49138bf9b9f0c0a53243fdb0f7bfe5255d621",
+      "integrity": "sha1:f0500cdb7d8d57eef3c0134f733d0c9eaf34abef",
       "path": "backend/src/@api/o-auth/authorization-code/index.ts"
     },
     {
