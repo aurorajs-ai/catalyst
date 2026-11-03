@@ -19,6 +19,12 @@ export interface ManualReadSection {
   chapterId: string;
   title: string;
   text: string;
+  /** Title of the chapter the section belongs to; `null` for a general chapter. */
+  screen: string | null;
+  /** Route of the chapter; `null` for a general chapter. */
+  route: string | null;
+  /** Id of the section whose link added this one; `null` for a searched section. */
+  linkedFrom: string | null;
   /** The chapter's guided actions whose route permission the principal holds. */
   actions: ManualReadAction[];
 }
@@ -30,8 +36,9 @@ export interface ManualReadSection {
 export abstract class ManualSectionReader {
   /**
    * The sections of `lang` named by `sectionIds` that the principal may open, in the order
-   * requested and once each. Unknown ids and ids the principal's permissions do not allow are
-   * dropped, never reported.
+   * requested and once each, followed by the sections their links point to (one hop, same
+   * permission filter, once each, in the order of the searched sections and then of their links).
+   * Unknown ids and ids the principal's permissions do not allow are dropped, never reported.
    */
   abstract read(input: ManualSectionReadInput): Promise<ManualReadSection[]>;
 }

@@ -156,13 +156,13 @@
       <line x1="300" y1="596" x2="300" y2="798" stroke="#6B739A" stroke-width="1.4"/>
       <line x1="500" y1="760" x2="500" y2="798" stroke="#6B739A" stroke-width="1.4"/>
       <text class="el" x="262" y="726" text-anchor="end">estado · errores</text>
-      <text class="el" x="516" y="784" text-anchor="start">proyección al portal</text>
+      <text class="el" x="516" y="784" text-anchor="start">proyección al BC consumidor</text>
       <line x1="186" y1="798" x2="936" y2="798" stroke="#6B739A" stroke-width="1.4"/>
       <line x1="186" y1="798" x2="186" y2="830" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
       <line x1="436" y1="798" x2="436" y2="830" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
       <line x1="686" y1="798" x2="686" y2="830" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
       <line x1="936" y1="798" x2="936" y2="830" stroke="#E6A24B" stroke-width="1.4" marker-end="url(#aA)"/>
-      <text class="el" x="540" y="814" style="fill:#5d6a86;">portal ← projector · logs ← worker / pull</text>
+      <text class="el" x="540" y="814" style="fill:#5d6a86;">consumidor ← projector · logs ← worker / pull</text>
 
       <!-- aggregates -> monitoring -->
       <polyline points="436,904 436,932 432,932 432,960" fill="none" stroke="#6B739A" stroke-width="1.3" marker-end="url(#aN)"/>
@@ -247,7 +247,7 @@
       <!-- Projector (convergence) -->
       <rect class="r-comp" x="350" y="670" width="300" height="90" rx="11" style="stroke:#4FD1B5;stroke-width:1.6;"/>
       <text class="nt" x="500" y="697" style="fill:#bfeee2;">SapEventProjector</text>
-      <text class="ns" x="500" y="715">BusinessPartnerPortalBusinessPartnerProjectorAdapter</text>
+      <text class="ns" x="500" y="715">ConsumerProjectorAdapter</text>
       <text class="ns" x="500" y="731">fetchSpec(event) declara qué traer</text>
       <text class="ns" x="500" y="746">Deleted → remove(key) · resto → project(raw)</text>
 
@@ -256,15 +256,15 @@
       <text class="nt" x="830" y="697" style="font-size:12px;fill:#8fd9c8;">@bridges/sap-integration</text>
       <text class="ns" x="830" y="715">ports: SapEvent · SapEventProjector</text>
       <text class="ns" x="830" y="730">registro @Handler por tipo de evento</text>
-      <text class="ns" x="830" y="747" style="fill:#7e87ac;">adapter en @bridges/business-partner-portal</text>
+      <text class="ns" x="830" y="747" style="fill:#7e87ac;">adapter en @bridges/&lt;bc-consumidor&gt;</text>
 
       <!-- AGGREGATES (durable stores) -->
       <!-- BusinessPartner -->
       <rect class="stack" x="74" y="826" width="224" height="8" rx="3"/>
       <rect class="r-store" x="70" y="830" width="232" height="74" rx="9"/>
       <text class="nt" x="186" y="858" style="font-size:12.5px;">BusinessPartner</text>
-      <text class="ns" x="186" y="877">proveedor del portal (+ tenant y dirección)</text>
-      <text class="ns" x="186" y="892" style="fill:#7e87ac;">@app/business-partner-portal</text>
+      <text class="ns" x="186" y="877">agregado del BC consumidor</text>
+      <text class="ns" x="186" y="892" style="fill:#7e87ac;">@app/&lt;bc-consumidor&gt;</text>
 
       <!-- SapEventLog -->
       <rect class="stack" x="324" y="826" width="224" height="8" rx="3"/>
@@ -303,7 +303,7 @@
       <div class="item"><span class="num">3</span><span><b>Ingest.</b> Valida el sobre, persiste en <code>SapEventLog</code> como RECEIVED, deduplica por <code>UNIQUE(eventId)</code> y encola.</span></div>
       <div class="item"><span class="num">4</span><span><b>Cola.</b> BullMQ desacopla: capturar es rápido y durable; procesar va a su ritmo.</span></div>
       <div class="item"><span class="num">5</span><span><b>Worker.</b> <code>resolveAll(type)</code> reparte a los projectors, hace <code>mergeSpecs</code> y orquesta el fetch <span class="k">vía <code>SapClient</code></span>; marca PROCESSED o dead-letter.</span></div>
-      <div class="item"><span class="num">6</span><span><b>Projector.</b> Declara <code>fetchSpec(event)</code> (qué traer) y proyecta: Deleted → <code>remove(key)</code>, el resto → <code>project(raw)</code> sobre el portal. <span class="k">Escribe el proveedor a través de los handlers de <code>@app/business-partner-portal</code>.</span></span></div>
+      <div class="item"><span class="num">6</span><span><b>Projector.</b> Declara <code>fetchSpec(event)</code> (qué traer) y proyecta: Deleted → <code>remove(key)</code>, el resto → <code>project(raw)</code> sobre el BC consumidor. <span class="k">Escribe en su agregado a través de los handlers de <code>@app/&lt;bc-consumidor&gt;</code>.</span></span></div>
     </div>
 
     <div class="card fail">
@@ -320,7 +320,7 @@
       <h2>Ruta pull · seam cross-BC</h2>
       <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Ruta pull.</b> <code>SapPullScheduler</code> mantiene un job de la cola <code>sap-pull</code> por fuente activa; <code>SapPullWorker</code> toma un bloqueo advisory por fuente y ejecuta el extractor: dos pasadas con paginado keyset (con y sin fecha de cambio), filas <code>PENDING</code> por página y marca de agua solo tras la última. No pasa por el projector ni escribe <code>SapEventLog</code>.</span></div>
       <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Timbre.</b> Al final de cada ciclo el worker emite <code>sapIntegration.sapPullRecord.pending.&lt;código&gt;</code> sin datos; el consumidor lee las filas pendientes de <code>SapPullRecord</code> y las marca.</span></div>
-      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Seam cross-BC.</b> Los contratos viven en <code>@bridges/sap-integration</code> (ports); el adapter en <code>@bridges/business-partner-portal/business-partner/adapters</code>, que el registro de handlers descubre por <code>@Handler</code> (frontera HR-BRIDGES-001).</span></div>
+      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Seam cross-BC.</b> Los contratos viven en <code>@bridges/sap-integration</code> (ports); el adapter en <code>@bridges/&lt;bc-consumidor&gt;/…/adapters</code>, que el registro de handlers descubre por <code>@Handler</code> (frontera HR-BRIDGES-001).</span></div>
       <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Observabilidad.</b> <code>SapEventLog</code>, <code>SapSyncState</code> (lag) y <code>SapSyncError</code> alimentan el panel del frontend vía GraphQL; la ruta pull escribe las dos últimas.</span></div>
     </div>
   </div>

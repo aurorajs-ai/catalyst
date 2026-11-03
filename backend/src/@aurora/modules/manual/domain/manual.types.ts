@@ -14,6 +14,12 @@ export interface ManualActionRecord {
   permission: string | null;
 }
 
+/**
+ * Target of a `/manual/...` link, resolved by the compiler within the section's language:
+ * `sectionId` for an anchored link, `chapterId` for a link without anchor.
+ */
+export type ManualLink = { sectionId: string } | { chapterId: string };
+
 export interface ManualSectionRecord {
   id: string;
   chapterId: string;
@@ -22,21 +28,27 @@ export interface ManualSectionRecord {
   permission: string | null;
   /** Guided actions of the chapter's route (`actions.yaml`); empty when it declares none. */
   actions: ManualActionRecord[];
+  /** Manual links of the section in document order, without repeats. */
+  links: ManualLink[];
   title: string;
   html: string;
   text: string;
 }
 
 export interface ManualTourStepRecord {
-  /** Full value of a `data-tour` attribute on the screen. */
+  /** Full value of a `data-tour` attribute (bounded-context tour) or a bare role (general tour). */
   target: string;
   title: string;
   text: string;
 }
 
 export interface ManualTourRecord {
-  /** The id of the chapter that documents the screen. */
+  /** The id of the chapter that documents the screen; `general.<screen>` for a general tour. */
   id: string;
+  /** Title of the chapter that holds the tour. */
+  title: string;
+  /** Screen kind of a general tour (`list` or `form`); `null` for a bounded-context tour. */
+  screen: string | null;
   steps: ManualTourStepRecord[];
 }
 

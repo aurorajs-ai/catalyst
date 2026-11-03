@@ -4472,7 +4472,7 @@ export interface IQuery {
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
     coreGetBase64FromFile(relativePathSegments: GraphQLString[], filename: GraphQLString): Nullable<GraphQLString> | Promise<Nullable<GraphQLString>>;
     hello(): Nullable<string> | Promise<Nullable<string>>;
-    manualSearch(lang: string, query: string, isFailureLogged?: Nullable<boolean>): ManualSearchResult[] | Promise<ManualSearchResult[]>;
+    manualSearch(lang: string, query: string, isFailureLogged?: Nullable<boolean>, route?: Nullable<string>): ManualSearchResult[] | Promise<ManualSearchResult[]>;
     manualIndex(lang: string): ManualIndexChapter[] | Promise<ManualIndexChapter[]>;
     manualChapter(lang: string, id: string): ManualChapter | Promise<ManualChapter>;
 }
@@ -6979,6 +6979,8 @@ export interface ManualTourStep {
 
 export interface ManualTour {
     id: string;
+    title: string;
+    screen?: Nullable<string>;
     steps: ManualTourStep[];
 }
 

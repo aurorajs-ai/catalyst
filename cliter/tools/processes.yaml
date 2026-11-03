@@ -1,0 +1,15 @@
+processes:
+  - id: set-up-custom-field
+    goal: Un administrador añade un campo personalizado a una entidad y lo ve en el formulario de esa entidad.
+    steps:
+      - { screen: tools.custom-field-entity, optional: true }
+      - { screen: tools.custom-field-group }
+      - { screen: tools.custom-field-definition }
+      - { screen: tools.custom-field-option, optional: true }
+    rules:
+      - BR-TOOLS-CUSTOM-FIELD-001
+      - BR-TOOLS-CUSTOM-FIELD-004
+      - BR-TOOLS-CUSTOM-FIELD-005
+      - BR-TOOLS-CUSTOM-FIELD-006
+      - BR-TOOLS-CUSTOM-FIELD-008
+    status: active

@@ -132,7 +132,7 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
               name="lucidePlus"
               class="sm:mr-1"
             />
-            <span class="hidden sm:inline">{{ t('New.M') }} {{ t('iam.account.Account') }}</span>
+            <span class="hidden sm:inline">{{ t('New.F') }} {{ t('iam.account.Account') }}</span>
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
@@ -282,7 +282,7 @@ export default class AccountListComponent {
     try {
       await lastValueFrom(this.list.deleteById!(account.id));
       toast.success(
-        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );
       await this.paginated.refetch();
     } catch {

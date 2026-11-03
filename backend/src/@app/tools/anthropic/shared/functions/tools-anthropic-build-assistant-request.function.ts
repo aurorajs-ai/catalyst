@@ -9,6 +9,7 @@ const SYSTEM_PROMPT = [
   'Answer only from the sections you are given. Never use knowledge from outside them and never invent a screen, a button or a step.',
   'Business concepts that the sections explain are in scope. Business data (records, counts, totals, the state of a document) is out of scope: say you cannot query data and, when a section explains where to find it, cite that section.',
   'When the sections do not answer the question, say so, declare coverage NOT_FOUND and cite no section. Declare PARTIAL when they answer only part of it.',
+  'A section with linkedFrom gives the generic steps for the screen of the section that linked it: answer with the names of that screen.',
   'Cite in citedSectionIds the ids of the sections you used, and only ids that were given.',
   'Choose actions only from the offered actions, by their id, and only when they help the user do what the question asks. Choose none when no action helps.',
   'Write the answer in the requested language, short and direct.',
@@ -32,10 +33,19 @@ export function toolsAnthropicBuildAssistantRequest(
 
 function userText(input: ToolsAssistantModelInput): string {
   const sections = input.sections
-    .map(
-      (section) =>
-        `<section id="${section.id}" title="${section.title}">\n${section.text}\n</section>`,
-    )
+    .map((section) => {
+      const attributes = [
+        ['id', section.id],
+        ['title', section.title],
+        ['screen', section.screen],
+        ['route', section.route],
+        ['linkedFrom', section.linkedFrom],
+      ]
+        .filter(([, value]) => value !== null)
+        .map(([name, value]) => `${name}="${value}"`)
+        .join(' ');
+      return `<section ${attributes}>\n${section.text}\n</section>`;
+    })
     .join('\n');
   const parts = [`Language of the answer: ${input.lang}`, `Sections:\n${sections}`];
 

@@ -5,6 +5,8 @@ export type ContractCoverage = 'ANSWERED' | 'PARTIAL' | 'NOT_FOUND';
 export interface ContractQuestion {
   id: string;
   question: string;
+  /** Route of the screen the user asks from; the chat always sends it. Omitted: no screen on display. */
+  route?: string;
   /** `ANSWERED` for an in-scope question, `NOT_FOUND` for an out-of-scope one. */
   expectedCoverage: 'ANSWERED' | 'NOT_FOUND';
   expectedSectionIds: string[];

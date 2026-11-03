@@ -1,0 +1,48 @@
+processes:
+  - id: prepare-master-data
+    goal: La planta queda descrita con sus centros, salas, equipos, procesos y productos, y ya se pueden planificar campañas.
+    steps:
+      - { screen: production-planning.production-center }
+      - { screen: production-planning.room, optional: true }
+      - { screen: production-planning.process, optional: true }
+      - { screen: production-planning.equipment, optional: true }
+      - { screen: production-planning.product }
+    rules:
+      - BR-PROD-EQUIPMENT-001
+      - BR-PROD-EQUIPMENT-002
+    status: active
+  - id: plan-campaign
+    goal: Una campaña con sus lotes queda aprovisionada y con operarios asignados, lista para que se registre producción.
+    steps:
+      - { screen: production-planning.production-order-header }
+      - { screen: production-planning.planner }
+    rules:
+      - BR-PROD-HEADER-006
+      - BR-PROD-HEADER-008
+      - BR-PROD-POSITION-007
+      - BR-PROD-POSITION-008
+      - BR-PROD-POSITION-009
+    status: active
+  - id: record-production
+    goal: Un lote se fabrica registrando sus eventos en el panel del operario, y la campaña refleja los totales hasta cerrar el lote.
+    steps:
+      - { screen: production-planning.production-dashboard }
+      - { screen: production-planning.production-order-position-event, optional: true }
+      - { screen: production-planning.production-order-header }
+    rules:
+      - BR-PROD-HEADER-001
+      - BR-PROD-HEADER-002
+      - BR-PROD-HEADER-003
+      - BR-PROD-HEADER-004
+      - BR-PROD-HEADER-005
+      - BR-PROD-HEADER-009
+      - BR-PROD-POSITION-001
+      - BR-PROD-POSITION-003
+      - BR-PROD-POSITION-004
+      - BR-PROD-POSITION-005
+      - BR-PROD-POSITION-006
+      - BR-PROD-POSITION-010
+      - BR-PROD-EVENT-001
+      - BR-PROD-EVENT-002
+      - BR-PROD-EVENT-003
+    status: active

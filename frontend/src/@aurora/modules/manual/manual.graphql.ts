@@ -4,10 +4,11 @@ import type {
   ManualIndexChapter,
   ManualSearchResult,
   ManualSection,
+  ManualTour,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export type { ManualChapter, ManualIndexChapter, ManualSearchResult, ManualSection };
+export type { ManualChapter, ManualIndexChapter, ManualSearchResult, ManualSection, ManualTour };
 
 /**
  * The text before a chapter's first H2. The compile gives it the id `<chapter>.intro` and the
@@ -29,6 +30,8 @@ export const manualIndexQuery: TypedDocumentNode<
       route
       tour {
         id
+        title
+        screen
         steps {
           target
           title
@@ -41,10 +44,10 @@ export const manualIndexQuery: TypedDocumentNode<
 
 export const manualSearchQuery: TypedDocumentNode<
   { manualSearch: ManualSearchResult[] },
-  { lang: string; query: string; isFailureLogged?: boolean }
+  { lang: string; query: string; isFailureLogged?: boolean; route?: string }
 > = gql`
-  query ManualSearch($lang: String!, $query: String!, $isFailureLogged: Boolean) {
-    manualSearch(lang: $lang, query: $query, isFailureLogged: $isFailureLogged) {
+  query ManualSearch($lang: String!, $query: String!, $isFailureLogged: Boolean, $route: String) {
+    manualSearch(lang: $lang, query: $query, isFailureLogged: $isFailureLogged, route: $route) {
       id
       chapterId
       title

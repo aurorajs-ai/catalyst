@@ -110,3 +110,9 @@ jobs:
 
       - name: Backlog dispatcher
         run: pnpm test:backlog
+
+      - name: Process catalog
+        run: pnpm test:processes
+
+      - name: User manual compiler
+        run: pnpm test:manual

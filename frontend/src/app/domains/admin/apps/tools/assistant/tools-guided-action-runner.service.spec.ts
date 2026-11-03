@@ -13,6 +13,8 @@ import {
 
 const TOUR: Tour = {
   id: 'iam.account.list',
+  title: 'Accounts',
+  screen: null,
   steps: [{ target: 'iam.account.table', title: 'Table', text: 'The table' }],
 };
 

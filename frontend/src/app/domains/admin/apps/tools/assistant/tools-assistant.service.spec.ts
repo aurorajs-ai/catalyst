@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
 import { TranslocoService } from '@jsverse/transloco';
@@ -39,6 +40,8 @@ const ANSWER = {
 };
 
 interface Options {
+  /** Current router url, query string and fragment included. */
+  url?: string;
   permitted?: boolean;
   available?: boolean;
   accountId?: string | null;
@@ -82,6 +85,7 @@ function setup(options: Options = {}) {
         },
       },
       { provide: TranslocoService, useValue: { getActiveLang: () => 'en' } },
+      { provide: Router, useValue: { url: options.url ?? '/tools/key-value' } },
       { provide: ManualHelpService, useValue: { openHelp } },
       { provide: ToolsGuidedActionRunner, useValue: { run } },
       { provide: TourRunnerService, useValue: { isTourRunning } },
@@ -201,6 +205,16 @@ describe('ToolsAssistantService', () => {
   });
 
   describe('ask', () => {
+    it('sends the path of the open screen as route, without query string or fragment', () => {
+      const { service, query } = setup({ url: '/iam/role/edit/1?tab=permissions#top' });
+
+      service.ask('How do I give a role permissions?');
+
+      expect(query.mock.calls[0][0]).toMatchObject({
+        variables: { route: '/iam/role/edit/1' },
+      });
+    });
+
     it('searches the manual and sends the found section ids with the language and conversation', () => {
       const { service, query, mutate } = setup();
 
@@ -208,7 +222,12 @@ describe('ToolsAssistantService', () => {
 
       expect(query.mock.calls[0][0]).toMatchObject({
         query: manualSearchQuery,
-        variables: { lang: 'en', query: 'How do I create an account?', isFailureLogged: false },
+        variables: {
+          lang: 'en',
+          query: 'How do I create an account?',
+          isFailureLogged: false,
+          route: '/tools/key-value',
+        },
       });
       const [request] = mutationsOf(mutate, askAssistantAssistantUsageMutation)[0];
       expect(request.variables.payload).toMatchObject({
