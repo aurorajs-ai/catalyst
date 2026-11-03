@@ -18,7 +18,12 @@
  * so an eager load returns the whole row, `dPermissions` included, to a caller holding nothing
  * but `hub.app.update`. Found by the security review of change generate-cross-bc-drizzle-relations.
  *
- * @rule BR-HUB-APP-003 BR-HUB-APP-006 BR-HUB-APP-009 BR-HUB-APP-012
+ * MANUALLY MAINTAINED: `isActive` reaches the OAuth clients (BR-HUB-APP-018). When the
+ * `Obj.diffAtomic` delta carries `isActive`, the HubApp write and the clients' switch
+ * (`IOAuthApplicationProvisioner.setActive`) run in ONE Drizzle transaction; without it the
+ * update path is unchanged and never touches o-auth.
+ *
+ * @rule BR-HUB-APP-003 BR-HUB-APP-006 BR-HUB-APP-009 BR-HUB-APP-012 BR-HUB-APP-018
  * (New rule — immutability of code/applicationId in HubApp update — will be promoted to
  * the catalog after /opsx:archive of change add-hub-app-edit.)
  */
@@ -27,9 +32,26 @@ import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-ap
 import { HubUpdateAppByIdService } from '@app/hub/app/application/update/hub-update-app-by-id.service.js';
 import { HubAppFieldSchema } from '@app/hub/app/domain/index.js';
 import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared/index.js';
-import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ApplySchema,
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
+import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application/index.js';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+
+/**
+ * Minimal transaction-opening surface of the Drizzle connection this handler needs (kept
+ * structural so unit tests mock it without a live Postgres). Same shape as the create handler.
+ */
+interface HubTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
 
 @Injectable()
 export class HubUpdateAppByIdHandler {
@@ -37,6 +59,12 @@ export class HubUpdateAppByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: HubUpdateAppByIdService,
     private readonly findByIdService: HubFindAppByIdService,
+    /* #region customizations */
+    @Inject(OAUTH_APPLICATION_PROVISIONER)
+    private readonly provisioner: IOAuthApplicationProvisioner,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: HubTransactionalConnection,
+    /* #endregion customizations */
   ) {}
 
   @EmitEvent('hub.app.updated')
@@ -68,14 +96,38 @@ export class HubUpdateAppByIdHandler {
     // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, app);
 
-    await this.updateByIdService.main(
-      {
-        ...dataToUpdate,
-        id: payload.id,
-      },
-      safeConstraint,
-      handlerMeta,
-    );
+    const updateApp = (meta?: HandlerMeta): Promise<void> =>
+      this.updateByIdService.main(
+        {
+          ...dataToUpdate,
+          id: payload.id,
+        },
+        safeConstraint,
+        meta,
+      );
+
+    // @rule BR-HUB-APP-018 — only a real isActive change reaches the OAuth clients, and it
+    // does so atomically with the HubApp write: either both commit or neither does.
+    if (dataToUpdate.isActive === undefined) {
+      await updateApp(handlerMeta);
+    } else {
+      const isActive = dataToUpdate.isActive as boolean;
+
+      await this.db.transaction(async (tx) => {
+        const txMeta: HandlerMeta = {
+          ...handlerMeta,
+          timezone: handlerMeta?.timezone ?? process.env.TZ,
+          repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
+        };
+
+        await updateApp(txMeta);
+        await this.provisioner.setActive(
+          app.applicationId,
+          isActive,
+          txMeta.repositoryOptions ?? {},
+        );
+      });
+    }
 
     return await this.findByIdService.main(payload.id, safeConstraint, handlerMeta);
   }

@@ -5,6 +5,8 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 
 import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app/index.js';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import { HubUpdateAppByIdHandler } from './hub-update-app-by-id.handler.js';
 
 // Valid UUIDs required because @Sanitize (id type-handler) validates UUID format before main() runs.
@@ -18,9 +20,16 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
   const updateByIdService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
+  const TX = Symbol('drizzle-tx');
+  const provisioner = { setActive: vi.fn() };
+  const db = { transaction: vi.fn() };
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    provisioner.setActive.mockResolvedValue(undefined);
+    db.transaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) =>
+      callback(TX),
+    );
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -28,6 +37,8 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: HubUpdateAppByIdService, useValue: updateByIdService },
         { provide: HubFindAppByIdService, useValue: findByIdService },
+        { provide: OAUTH_APPLICATION_PROVISIONER, useValue: provisioner },
+        { provide: DRIZZLE_CONNECTION, useValue: db },
       ],
     }).compile();
 
@@ -270,5 +281,80 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
     expect(receivedPayload.name).toBe('New Name');
     expect(receivedPayload.isActive).toBe(false);
     expect(receivedPayload.sort).toBe(5);
+  });
+  // ── BR-HUB-APP-018: HubApp.isActive reaches the OAuth clients ───────────────────────────────
+  describe('isActive propagation to the OAuth clients (BR-HUB-APP-018)', () => {
+    const persistedApp = (isActive: boolean) => ({
+      id: APP_ID,
+      code: 'my-satellite',
+      name: 'My Satellite',
+      description: null,
+      url: 'https://my-satellite.example.com',
+      icon: null,
+      color: null,
+      sort: null,
+      applicationId: OAUTH_APP_ID,
+      isActive,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: null,
+      deletedAt: null,
+    });
+
+    it('deactivating: updates the HubApp and flips the clients in ONE transaction', async () => {
+      findByIdService.main.mockResolvedValue(persistedApp(true));
+
+      await handler.main({ id: APP_ID, isActive: false }, undefined, { timezone: 'UTC' });
+
+      expect(db.transaction).toHaveBeenCalledTimes(1);
+      expect(provisioner.setActive).toHaveBeenCalledWith(
+        OAUTH_APP_ID,
+        false,
+        expect.objectContaining({ transaction: TX }),
+      );
+      // the HubApp write joins the very same transaction handle
+      const updateMeta = updateByIdService.main.mock.calls[0][2];
+      expect(updateMeta.repositoryOptions.transaction).toBe(TX);
+    });
+
+    it('reactivating: propagates isActive=true', async () => {
+      findByIdService.main.mockResolvedValue(persistedApp(false));
+
+      await handler.main({ id: APP_ID, isActive: true }, undefined, { timezone: 'UTC' });
+
+      expect(provisioner.setActive).toHaveBeenCalledWith(
+        OAUTH_APP_ID,
+        true,
+        expect.objectContaining({ transaction: TX }),
+      );
+    });
+
+    it('does NOT call setActive nor open a transaction when isActive is unchanged', async () => {
+      findByIdService.main.mockResolvedValue(persistedApp(true));
+
+      await handler.main({ id: APP_ID, name: 'Renamed', isActive: true }, undefined, {
+        timezone: 'UTC',
+      });
+
+      expect(provisioner.setActive).not.toHaveBeenCalled();
+      expect(db.transaction).not.toHaveBeenCalled();
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('does NOT call setActive when the payload does not carry isActive', async () => {
+      findByIdService.main.mockResolvedValue(persistedApp(true));
+
+      await handler.main({ id: APP_ID, name: 'Renamed' }, undefined, { timezone: 'UTC' });
+
+      expect(provisioner.setActive).not.toHaveBeenCalled();
+    });
+
+    it('rolls back: a setActive failure propagates out of the transaction callback', async () => {
+      findByIdService.main.mockResolvedValue(persistedApp(true));
+      provisioner.setActive.mockRejectedValueOnce(new Error('o-auth write failed'));
+
+      await expect(
+        handler.main({ id: APP_ID, isActive: false }, undefined, { timezone: 'UTC' }),
+      ).rejects.toThrow('o-auth write failed');
+    });
   });
 });

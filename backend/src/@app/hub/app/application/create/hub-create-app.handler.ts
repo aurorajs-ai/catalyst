@@ -92,7 +92,7 @@ export class HubCreateAppHandler {
     // this transaction. Any throw inside the callback rolls the whole operation back.
     // D3/D6: the tx handle originates here and travels through the ports as
     // repositoryOptions.transaction (F1's getConnection() consumes it).
-    // @rule BR-HUB-APP-014
+    // @rule BR-HUB-APP-014 BR-HUB-APP-018
     // ————————————————————————————————————————————————————————————————————————
     let credentialBundle:
       | { applicationId: string; code: string; secret: string; redirectUri: string }
@@ -118,6 +118,7 @@ export class HubCreateAppHandler {
           clientId,
           code: payload.code as string,
           name: payload.name as string,
+          isActive: payload.isActive as boolean,
           redirectUri: payload.redirectUri as string,
         },
         txOptions.repositoryOptions ?? {},
