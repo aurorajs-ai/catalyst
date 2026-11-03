@@ -1,0 +1,27 @@
+name: storage-account
+label: Storage Account
+requires:
+  - identity
+env:
+  STORAGE_ACCOUNT_PRIVATE_PATH: null
+backend:
+  modules: [storage-account]
+  bridges:
+    imports: [storage-account]
+    providers:
+      - name: storage-account-file-manager
+        token:
+          name: STORAGE_ACCOUNT_FILE_MANAGER
+          from: '@bridges/storage-account/file-manager/index.js'
+      - name: storage-account-signed-url
+        token:
+          name: STORAGE_ACCOUNT_SIGNED_URL
+          from: '@bridges/storage-account/signed-url/index.js'
+  paths:
+    - src/@api/storage-account
+    - src/@app/storage-account
+    - src/@bridges/storage-account
+    - src/@config/storage-account
+    - src/@bridges/providers/storage-account-file-manager.bridge.ts
+    - src/@bridges/providers/storage-account-signed-url.bridge.ts
+    - test/acceptance/storage-account

@@ -38,7 +38,7 @@ function buildSchema(additionalApis: AdditionalApi[], excludedFiles: string[] = 
 }
 
 function ctxOf(schema: ModuleDefinitionSchema): GenerationContext {
-  return { baseDir: '', flags: {}, lockFiles: [], overwrittenFiles: [], schema, scope: 'back' };
+  return { baseDir: '', flags: {}, lockFiles: [], overwrittenFiles: [], packageOwnedBoundedContexts: new Map(), schema, scope: 'back' };
 }
 
 function makeResult(): GenerationResult {

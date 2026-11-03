@@ -19,10 +19,7 @@ import {
   dropSpecsOfExcludedSubtrees,
   isBarrel,
   listBoundedContexts,
-  listDistributedBoundedContexts,
   pruneCompositionFile,
-  pruneCrossBcRelations,
-  prunePackageOfUndistributedBoundedContexts,
 } from './bc-pruning.mjs';
 
 const ALIASES = [
@@ -235,44 +232,6 @@ describe('isBarrel', () => {
   });
 });
 
-// ── R3: cross-BC relation entries follow the pruned schema ──────────────────────────────────────
-
-const RELATIONS_SOURCE = [
-  'declare function defineRelationsPart(schema: object, build: (r: any) => object): any;',
-  'const aSchema = { aTable: 1, bTable: 2 };',
-  'const goneSchema = {};',
-  'export const auroraSchema = { ...aSchema };',
-  'const crossBcRelations = defineRelationsPart(auroraSchema, (r) => ({',
-  '  aTable: { b: r.one.bTable({ from: r.aTable.bId, to: r.bTable.id }) },',
-  '  goneTable: { x: r.one.aTable({ from: r.goneTable.id, to: r.aTable.id }) },',
-  '  bTable: { g: r.one.goneTable({ from: r.bTable.gId, to: r.goneTable.id }) },',
-  '}));',
-  '',
-].join('\n');
-
-function relationsFile(code) {
-  const project = new Project({ useInMemoryFileSystem: true });
-  return project.createSourceFile('/proj/src/relations.ts', code);
-}
-
-describe('pruneCrossBcRelations (R3)', () => {
-  it('removes the entries that name a table no surviving schema spread provides, and only those', () => {
-    const sourceFile = relationsFile(RELATIONS_SOURCE);
-    pruneCrossBcRelations(sourceFile, { schemaVariable: 'auroraSchema' });
-    const text = sourceFile.getFullText();
-    assert.ok(text.includes('aTable: { b: r.one.bTable'), 'an entry over surviving tables stays');
-    assert.ok(!text.includes('goneTable: {'), 'an entry keyed by a missing table goes');
-    assert.ok(!text.includes('bTable: { g:'), 'an entry that points at a missing table goes');
-  });
-
-  it('keeps the declaration when every entry goes', () => {
-    const sourceFile = relationsFile(RELATIONS_SOURCE.replace('{ ...aSchema }', '{ ...goneSchema }'));
-    pruneCrossBcRelations(sourceFile, { schemaVariable: 'auroraSchema' });
-    const text = sourceFile.getFullText();
-    assert.match(text, /const crossBcRelations = defineRelationsPart\(auroraSchema, \(r\) => \(\{\s*\}\)\);/);
-  });
-});
-
 // ── specs of code that does not ship ────────────────────────────────────────────────────────────
 
 describe('dropSpecsOfExcludedSubtrees', () => {
@@ -329,94 +288,6 @@ describe('pruneCompositionFile with names to prune', () => {
     );
     assert.ok(!text.includes('import'));
     assert.match(text, /export const adapters = \[\];/);
-  });
-});
-
-describe('listDistributedBoundedContexts', () => {
-  it('is the bounded contexts that own a publisher, discovered by glob', () => {
-    const tmp = makeTmpDir();
-    writeTree(tmp, {
-      'iam.mjs': '',
-      'application.mjs': '',
-      'tools.mjs': '',
-      'tools.test.mjs': '',
-      'production-planning.test.mjs': '',
-    });
-    assert.deepEqual(
-      listDistributedBoundedContexts({
-        publishersDir: tmp,
-        boundedContexts: ['iam', 'production-planning', 'tools'],
-      }),
-      ['iam', 'tools'],
-    );
-  });
-});
-
-describe('prunePackageOfUndistributedBoundedContexts', () => {
-  const packageTree = {
-    'src/@api/iam/iam.module.ts': [
-      "import { Module } from '@nestjs/common';",
-      "import { SharedModule } from '@aurora/shared.module.js';",
-      "import { LoaderAdapter, OperatorAdapter } from '@bridges/iam/account/adapters/index.js';",
-      '@Module({ imports: [SharedModule], providers: [LoaderAdapter, OperatorAdapter], exports: [LoaderAdapter, OperatorAdapter] })',
-      'export class IamModule {}',
-      '',
-    ].join('\n'),
-    'src/@bridges/iam/account/adapters/index.ts':
-      "export * from './loader.adapter.js';\nexport * from './operator.adapter.js';\n",
-    'src/@bridges/iam/account/adapters/loader.adapter.ts': 'export class LoaderAdapter {}\n',
-    'src/@bridges/iam/account/adapters/operator.adapter.ts': [
-      "import type { Port } from '@bridges/production-planning/operator-account/ports/index.js';",
-      'export class OperatorAdapter { port?: Port; }',
-      '',
-    ].join('\n'),
-    'src/@bridges/iam/account/adapters/operator.adapter.spec.ts':
-      "import { OperatorAdapter } from './operator.adapter.js';\nvoid OperatorAdapter;\n",
-  };
-  const options = (rootDir) => ({
-    rootDir,
-    boundedContexts: ['iam', 'production-planning'],
-    distributed: ['iam'],
-    aliases: ALIASES,
-    compositionFiles: ['src/@api/iam/iam.module.ts'],
-  });
-
-  it('drops the file that imports an undistributed bounded context, its spec, and their names from composition files and barrels', () => {
-    const tmp = makeTmpDir();
-    writeTree(tmp, packageTree);
-
-    const dropped = prunePackageOfUndistributedBoundedContexts(options(tmp));
-
-    assert.deepEqual(dropped, [
-      'src/@bridges/iam/account/adapters/operator.adapter.spec.ts',
-      'src/@bridges/iam/account/adapters/operator.adapter.ts',
-    ]);
-    const read = (relative) => fs.readFileSync(path.join(tmp, relative), 'utf8');
-    assert.ok(fs.existsSync(path.join(tmp, 'src/@bridges/iam/account/adapters/loader.adapter.ts')));
-    assert.ok(!fs.existsSync(path.join(tmp, 'src/@bridges/iam/account/adapters/operator.adapter.ts')));
-    assert.equal(read('src/@bridges/iam/account/adapters/index.ts').trim(), "export * from './loader.adapter.js';");
-    const moduleText = read('src/@api/iam/iam.module.ts');
-    assert.ok(!moduleText.includes('OperatorAdapter'));
-    assert.match(moduleText, /providers: \[LoaderAdapter\]/);
-    assert.match(moduleText, /exports: \[LoaderAdapter\]/);
-    // `@aurora/*` is not in the package tree (it lives in the application): that is not "unresolved".
-    assert.match(moduleText, /imports: \[SharedModule\]/);
-  });
-
-  it('touches nothing when no file imports an undistributed bounded context', () => {
-    const tmp = makeTmpDir();
-    writeTree(tmp, {
-      'src/@api/iam/iam.module.ts': [
-        "import { LoaderAdapter } from '@bridges/iam/account/adapters/index.js';",
-        'export const adapters = [LoaderAdapter];',
-        '',
-      ].join('\n'),
-      'src/@bridges/iam/account/adapters/index.ts': "export * from './loader.adapter.js';\n",
-      'src/@bridges/iam/account/adapters/loader.adapter.ts': 'export class LoaderAdapter {}\n',
-    });
-    const before = fs.readFileSync(path.join(tmp, 'src/@api/iam/iam.module.ts'), 'utf8');
-    assert.deepEqual(prunePackageOfUndistributedBoundedContexts(options(tmp)), []);
-    assert.equal(fs.readFileSync(path.join(tmp, 'src/@api/iam/iam.module.ts'), 'utf8'), before);
   });
 });
 

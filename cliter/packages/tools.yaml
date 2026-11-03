@@ -1,0 +1,67 @@
+name: tools
+label: Tools
+env:
+  ANTHROPIC_API_KEY: null
+backend:
+  aggregates:
+    tools:
+      - assistant-conversation
+      - assistant-usage
+      - assistant-usage-policy
+      - custom-field-definition
+      - custom-field-entity
+      - custom-field-group
+      - custom-field-option
+      - key-value
+      - mailbox
+      - migration
+      - procedure
+  relations:
+    toolsAssistantUsagePolicy:
+      role: { one: iamRole, from: roleId, to: id }
+  bridges:
+    imports: [tools]
+    providers:
+      - name: tools-key-value-config
+        token: { name: TOOLS_KEY_VALUE_CONFIG, from: '@bridges/tools/key-value/index.js' }
+      - name: tools-key-value-seeder
+        token: { name: TOOLS_KEY_VALUE_SEEDER, from: '@bridges/tools/key-value/index.js' }
+      - name: tools-custom-field-definition-reader
+        token: { name: TOOLS_CUSTOM_FIELD_DEFINITION_READER, from: '@bridges/tools/custom-field/index.js' }
+      - name: tools-custom-field-entity-registrar
+        token: { name: TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR, from: '@bridges/tools/custom-field-entity/index.js' }
+      - name: tools-custom-field-seeder
+        token: { name: TOOLS_CUSTOM_FIELD_SEEDER, from: '@bridges/tools/custom-field/index.js' }
+      - name: tools-custom-field-value-store
+        token: { name: TOOLS_CUSTOM_FIELD_VALUE_STORE, from: '@bridges/tools/custom-field/index.js' }
+      - name: tools-mailbox-inbound
+        token: { name: TOOLS_MAILBOX_INBOUND, from: '@bridges/tools/mailbox/index.js' }
+      - name: tools-mailbox-sender
+        token: { name: TOOLS_MAILBOX_SENDER, from: '@bridges/tools/mailbox/index.js' }
+  paths:
+    - src/@api/tools
+    - src/@app/tools
+    - src/@bridges/tools
+    - src/@config/tools-assistant
+    - src/@bridges/providers/tools-key-value-config.bridge.ts
+    - src/@bridges/providers/tools-key-value-seeder.bridge.ts
+    - src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts
+    - src/@bridges/providers/tools-custom-field-entity-registrar.bridge.ts
+    - src/@bridges/providers/tools-custom-field-seeder.bridge.ts
+    - src/@bridges/providers/tools-custom-field-value-store.bridge.ts
+    - src/@bridges/providers/tools-mailbox-inbound.bridge.ts
+    - src/@bridges/providers/tools-mailbox-sender.bridge.ts
+    - test/acceptance/tools
+frontend:
+  routes: [tools]
+  navigation: { navMain: [tools] }
+  bindings:
+    - token:
+        name: CustomFieldCatalogService
+        from: '@aurora/components/custom-field-capture-form/custom-field-catalog.service'
+      adapter:
+        name: CustomFieldCatalogToolsAdapter
+        from: ./domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter
+  paths:
+    - src/app/domains/admin/apps/tools
+    - public/i18n/tools

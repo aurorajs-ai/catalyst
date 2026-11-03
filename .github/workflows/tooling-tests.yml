@@ -81,6 +81,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # packages/cli is not a workspace member, so the root install leaves it out; the packager
+      # imports the CLI's manifest and composition code, which needs the CLI's own dependencies.
+      - name: Install the CLI's own dependencies
+        run: pnpm --dir packages/cli install --frozen-lockfile
+
       - name: Harness hooks
         run: pnpm test:hooks
 

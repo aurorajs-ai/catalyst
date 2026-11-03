@@ -1,7 +1,7 @@
 ---
 scope: project
 bounded_contexts: []
-last_updated: 2026-05-29
+last_updated: 2026-11-02
 keywords:
   - leaf module
   - módulo hoja
@@ -11,11 +11,14 @@ keywords:
   - aurora decorators
   - auth decorator
   - guards barrel
+  - authentication composition
+  - punto de composición de autenticación
   - module imports cycle
   - Auth is not a function
   - schedule module placement
 paths:
   - backend/src/@aurora/modules/authentication/*.module.ts
+  - backend/src/@config/authentication/*.ts
 ---
 
 # Grafo de dependencias entre módulos
@@ -24,10 +27,18 @@ paths:
 >
 > - **Módulo hoja (leaf)**: módulo cuyo array `imports` no introduce dependencias hacia capas
 >   superiores (módulos de aplicación `@api/*`). Solo importa infraestructura framework neutra.
-> - **Barrel de `@aurora/decorators`**: `auth.decorator.ts` importa los guards desde
->   `@aurora/modules/authentication` (vía su `index.ts`, que re-exporta `authentication.module`).
->   Por eso TODO controller que use `@Auth(...)` depende transitivamente de ese módulo.
-> - **Ciclo**: si un módulo alcanzado por ese barrel importa de vuelta una capa superior, Node
+> - **Punto de composición de autenticación** (`@config/authentication`): fichero generado por el CLI
+>   según los paquetes instalados. `auth.decorator.ts` aplica `UseGuards(...authenticationGuards)`
+>   con la lista que exporta. Con `identity` instalado selecciona `AuthenticationJwtGuard` +
+>   `AuthorizationPermissionsGuard`; sin él, los guards deshabilitados y los providers locales
+>   anónimo / nulo (`authenticationLocalProviders`), que `authentication.module.ts` esparce en su
+>   array `providers`. Por eso TODO controller que use `@Auth(...)` depende transitivamente de los
+>   ficheros que ese punto importa.
+> - **Fichero hoja de `authentication`**: fichero bajo `@aurora/modules/authentication/` que no
+>   importa el barrel `index.ts` (que re-exporta `authentication.module`). El punto de composición
+>   importa solo ficheros hoja (`infrastructure/guards/index.js`, `domain/ports/index.js`,
+>   adaptadores `local-provider`), nunca el barrel.
+> - **Ciclo**: si un módulo alcanzado desde un controller importa de vuelta una capa superior, Node
 >   resuelve el export parcial a `undefined` y el boot muere.
 
 ---
@@ -46,18 +57,21 @@ paths:
 `imports` solo puede contener `PassportModule.register(...)` de `@nestjs/passport` (y, conceptualmente,
 módulos `@Global()` como `BridgesModule`, que no necesitan import explícito).
 
-Todo controller usa `@Auth('...')` desde `@aurora/decorators/auth.decorator.ts`, que importa los
-guards desde `@aurora/modules/authentication`. Si `authentication.module.ts` importa un módulo de
-aplicación (`OAuthModule`, `IamModule`, o cualquier `@api/*`), la cadena se cierra en ciclo:
+Todo controller usa `@Auth('...')` desde `@aurora/decorators/auth.decorator.ts`, que lee los guards
+de `@config/authentication` (`UseGuards(...authenticationGuards)`). Ese punto de composición importa
+solo ficheros hoja de `@aurora/modules/authentication`, de modo que el decorator NO alcanza
+`authentication.module.ts`. El camino que sí lo alcanza es el barrel `@aurora/modules/authentication`,
+y por él, si `authentication.module.ts` importa un módulo de aplicación (`OAuthModule`, `IamModule`,
+o cualquier `@api/*`), la cadena se cierra en ciclo:
 
 ```
-controller.ts → @aurora/decorators → @aurora/modules/authentication (barrel)
+controller.ts → @aurora/decorators → @config/authentication → @aurora/modules/authentication (barrel)
    → authentication.module.ts → OAuthModule → … → controller.ts
 ```
 
-Node resuelve `Auth` a `undefined` (export parcial) y el arranque muere con
-`TypeError: (0 , decorators_1.Auth) is not a function`. El hint del stack apunta al controller, pero
-la RAÍZ está en `authentication.module.ts`.
+Node resuelve el símbolo que aún no se evaluó a `undefined` (export parcial) y el arranque muere
+con un `TypeError`. El hint del stack apunta al controller, pero la RAÍZ está en
+`authentication.module.ts` (o en el import de barrel del punto de composición).
 
 ### Casos exhaustivos
 
@@ -74,9 +88,12 @@ Un futuro guard / la IA debe vigilar:
 
 - Aparición de `OAuthModule`, `IamModule` o cualquier import `@api/*` en el array `imports:` de
   `authentication.module.ts` (o de otro módulo alcanzado por el barrel de `@aurora/decorators`).
-- Síntoma de regresión en runtime: el boot muere con `TypeError: (0 , decorators_1.Auth) is not a
-  function`. El stack apunta al controller (engañoso); la causa es un import de capa superior añadido
-  a un módulo que debe ser hoja → revertir ese import.
+- Aparición del barrel `@aurora/modules/authentication` (sin subruta) en
+  `@config/authentication/authentication.composition.ts`: re-exporta `authentication.module`, que
+  esparce los providers de ese mismo fichero.
+- Síntoma de regresión en runtime: el boot muere con un `TypeError` por un export `undefined`. El
+  stack apunta al controller (engañoso); la causa es un import de capa superior añadido a un módulo
+  que debe ser hoja → revertir ese import.
 
 > **Por qué advisory y no `detect` mecánico**: el constraint prohíbe TRES patrones distintos
 > (`OAuthModule`, `IamModule`, `@api/*`) y un `detect.pattern` es un único substring literal

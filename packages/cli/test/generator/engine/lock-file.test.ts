@@ -304,6 +304,7 @@ describe('lock-file merge (Defect G)', () => {
         hasI18n: false,
         moduleName: 'access-token',
         moduleNames: 'access-tokens',
+        packageOwnedBoundedContexts: new Map(),
         srcDirectory: 'backend/src',
         verbose: false,
       });
@@ -354,6 +355,7 @@ describe('lock-file merge (Defect G)', () => {
         hasI18n: false,
         moduleName: 'access-token',
         moduleNames: 'access-tokens',
+        packageOwnedBoundedContexts: new Map(),
         srcDirectory: 'backend/src',
         verbose: false,
       });

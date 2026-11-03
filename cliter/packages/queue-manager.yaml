@@ -1,0 +1,24 @@
+name: queue-manager
+label: Queue Manager
+backend:
+  modules: [queue-manager]
+  aggregates:
+    queue-manager: [queue-load-snapshot]
+  queues: [queue-manager-queue.constants]
+  paths:
+    - src/@api/queue-manager
+    - src/@app/queue-manager
+    - src/@config/bullmq/queue-manager-queue.constants.ts
+    - test/acceptance/queue-manager
+  dependencies:
+    '@nestjs/bullmq': 12.0.0
+    bullmq: 6.5.1
+    '@bull-board/api': 9.9.0
+    ioredis: 5.10.1
+frontend:
+  routes: [queue-manager]
+  navigation: { navMain: [queue-manager] }
+  widgets: [queue-manager]
+  paths:
+    - src/app/domains/admin/apps/queue-manager
+    - public/i18n/queue-manager

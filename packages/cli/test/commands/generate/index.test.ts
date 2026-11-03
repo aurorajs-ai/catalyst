@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import YAML from 'yaml';
 
+import { PROJECT_LOCKFILE_NOT_FOUND } from '../../../src/generator/domain/project-lockfile.js';
+
 // The end-of-run review-mode behaviour is verified at two levels:
 //   - resolveReviewMode precedence (flags vs TTY): test/origin/interactive/review-mode.test.ts
 //   - the interactive walk-through itself:          test/origin/interactive/review-session.test.ts
@@ -51,6 +53,7 @@ describe('generate', () => {
     });
 
     it('fails before writing anything when the module declares a relationship.modulePath with no matching schema', async () => {
+      writeFileSync(join(cwd, 'aurora.lock.yaml'), 'cliVersion: 0.0.0\npackages: []\n', 'utf8');
       const dir = join(cwd, 'cliter', 'iam');
       mkdirSync(dir, { recursive: true });
       writeFileSync(
@@ -84,6 +87,32 @@ describe('generate', () => {
 
       expect(error).to.not.equal(undefined);
       expect(error?.message).to.contain('iam/does-not-exist');
+      expect(existsSync(join(cwd, 'backend'))).to.equal(false);
+    });
+  });
+
+  // D17: the owner of a bounded context decides where `generate` registers it, and the owner is
+  // read from the lockfile, so a project without one is refused before anything is read or written.
+  describe('project lockfile', () => {
+    let cwd: string;
+    let previousCwd: string;
+
+    beforeEach(() => {
+      cwd = mkdtempSync(join(tmpdir(), 'generate-lockfile-'));
+      previousCwd = process.cwd();
+      process.chdir(cwd);
+    });
+
+    afterEach(() => {
+      process.chdir(previousCwd);
+      rmSync(cwd, { force: true, recursive: true });
+    });
+
+    it('refuses without aurora.lock.yaml, with the adoption pointer, and writes nothing', async () => {
+      const { error } = await runCommand('generate back module --name=sales/order');
+
+      expect(error?.message).to.contain(PROJECT_LOCKFILE_NOT_FOUND);
+      expect(error?.message).to.contain('Adopt an installed project');
       expect(existsSync(join(cwd, 'backend'))).to.equal(false);
     });
   });

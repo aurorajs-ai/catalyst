@@ -191,14 +191,14 @@ describe('every specifier of the backend application template resolves', () => {
   });
 });
 
-/** Packages `catalyst add identity` installs (`members` of `identity` in `generator/domain/config.ts`). */
-const IDENTITY_MEMBERS = ['iam', 'o-auth', 'tools'];
+/** Template trees `catalyst add identity` copies (`templateTrees` of `identity` in `generator/domain/config.ts`). */
+const IDENTITY_TREES = ['identity', 'tools'];
 
 describe('every specifier of the application template overlaid with the identity package resolves', () => {
-  it('iam, o-auth and tools bring no import into a bounded context nobody installs', () => {
+  it('identity and tools bring no import into a bounded context nobody installs', () => {
     const layers = [
       { root: SRC_DIR, prefix: 'src' },
-      ...IDENTITY_MEMBERS.map((member) => ({
+      ...IDENTITY_TREES.map((member) => ({
         root: path.join(PACKAGES_DIR, member, 'src'),
         prefix: 'src',
       })),
@@ -316,7 +316,7 @@ function packageLayer(packageFolder) {
 function overlayLayers(packageFolders) {
   return [
     { root: SRC_DIR, prefix: 'src' },
-    ...IDENTITY_MEMBERS.map((member) => packageLayer(member)),
+    ...IDENTITY_TREES.map((member) => packageLayer(member)),
     ...packageFolders.map((folder) => packageLayer(folder)),
   ];
 }

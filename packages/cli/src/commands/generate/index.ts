@@ -4,11 +4,13 @@ import * as fs from 'node:fs';
 
 import type { GenerationContext, Scope } from '../../generator/domain/model.js';
 
+import { loadPackageOwnedBoundedContexts } from '../../generator/domain/bounded-context-ownership.js';
 import {
   assertRelationshipModulePathsExist,
   loadSchema,
 } from '../../generator/domain/schema-loader.js';
 import { loadLockFiles } from '../../generator/engine/lock-file.js';
+import { getBaseTemplatesDir } from '../../generator/engine/template-engine.js';
 import { generateBackModule } from '../../generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../generator/handlers/front.handler.js';
 import { toCurrentPath } from '../../origin/domain/origin-file.js';
@@ -99,6 +101,15 @@ export default class Generate extends Command {
 
     const { boundedContextName, moduleName } = this.parseName(flags.name);
 
+    // D17: where a bounded context registers depends on who owns it, read from the lockfile before
+    // anything is loaded or written.
+    let packageOwnedBoundedContexts: GenerationContext['packageOwnedBoundedContexts'];
+    try {
+      packageOwnedBoundedContexts = loadPackageOwnedBoundedContexts(process.cwd(), getBaseTemplatesDir());
+    } catch (error) {
+      this.error((error as Error).message);
+    }
+
     const schema = loadSchema(boundedContextName, moduleName);
     assertRelationshipModulePathsExist(schema);
     const lockFiles = loadLockFiles(boundedContextName, moduleName, scope);
@@ -114,6 +125,7 @@ export default class Generate extends Command {
       },
       lockFiles,
       overwrittenFiles: [],
+      packageOwnedBoundedContexts,
       schema,
       scope,
     };

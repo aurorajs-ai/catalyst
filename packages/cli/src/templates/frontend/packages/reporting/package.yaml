@@ -1,0 +1,31 @@
+name: reporting
+label: Reporting
+requires:
+  - identity
+env:
+  REPORTS_DATABASE_USER: null
+  REPORTS_DATABASE_PASSWORD: null
+backend:
+  modules: [reporting]
+  aggregates:
+    reporting: [report, report-category, report-favorite]
+  relations:
+    reportingReport:
+      favorites:
+        many: iamAccount
+        from: id
+        to: id
+        through: { table: reportingReportFavorite, from: reportId, to: accountId }
+    reportingReportFavorite:
+      account: { one: iamAccount, from: accountId, to: id }
+  paths:
+    - src/@api/reporting
+    - src/@app/reporting
+    - test/acceptance/reporting
+frontend:
+  routes: [reporting]
+  navigation: { navMain: [reporting] }
+  widgets: [reporting]
+  paths:
+    - src/app/domains/admin/apps/reporting
+    - public/i18n/reporting

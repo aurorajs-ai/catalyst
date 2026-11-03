@@ -1,0 +1,23 @@
+name: common
+label: Common
+requires:
+  - identity
+backend:
+  modules: [common]
+  aggregates:
+    common:
+      - administrative-area-level-1
+      - administrative-area-level-2
+      - administrative-area-level-3
+      - country
+      - lang
+  paths:
+    - src/@api/common
+    - src/@app/common
+    - test/acceptance/common
+frontend:
+  routes: [common]
+  navigation: { navMain: [common] }
+  paths:
+    - src/app/domains/admin/apps/common
+    - public/i18n/common

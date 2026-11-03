@@ -101,6 +101,36 @@ describe('compileManual', () => {
     assert.deepEqual(sections.map((section) => section.id), ['alpha.widget.intro-2']);
   });
 
+  it('reads the entries of a spread that names a property of an imported object', async () => {
+    write(
+      'frontend/navigation-data.ts',
+      `import { projectNavigation } from './project.composition';
+
+export const navigationData = () => ({
+  projects: [...projectNavigation.projects],
+  navMain: [...projectNavigation.navMain] satisfies unknown[],
+  navSecondary: [...projectNavigation.navSecondary],
+  packages: [...projectNavigation.packages],
+});
+`,
+    );
+    write(
+      'frontend/project.composition.ts',
+      `export const projectNavigation = {
+  projects: [],
+  navMain: [{ title: 'Gadgets', url: '/alpha/gadget', permission: 'alpha.gadget.access' }],
+  navSecondary: [],
+  packages: [],
+};
+`,
+    );
+    write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
+
+    const { sections } = (await compileManual(roots)).es;
+
+    assert.equal(sections.find((section) => section.chapterId === 'alpha.gadget')?.permission, 'alpha.gadget.access');
+  });
+
   it('carries the route and reads the permission from the navigation tree', async () => {
     write('cliter/alpha/manual/es/gadget.md', chapter('/alpha/gadget', '# Gadgets\n\n## Use\n\nText\n'));
     write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# Thing\n\n## Use\n\nText\n'));
