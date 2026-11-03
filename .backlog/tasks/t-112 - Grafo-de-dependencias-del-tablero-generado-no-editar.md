@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-03T23:06:00Z'
+updated_date: '2026-11-03T23:16:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -37,4 +37,5 @@ LISTAS — sin dependencias abiertas
   T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-359 [In Progress] - Ayuda contextual única y navegación del manual con historial y búsqueda en página
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
+  T-361 [To Do] - Guardar un documento de proveedor no persiste la URL firmada de su fichero
 <!-- SECTION:DESCRIPTION:END -->
