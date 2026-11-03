@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-03T09:36:00Z'
-updated_date: '2026-11-03T10:28:00Z'
+updated_date: '2026-11-03T13:06:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -40,20 +40,35 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una prueba e2e reproduce primero la fuga por REST (customFieldValues → padre → relación con un campo enmascarado) y falla antes del arreglo
-- [ ] #2 Tras el arreglo, esa lectura no devuelve el campo enmascarado y un where/order sobre él se rechaza
-- [ ] #3 Los módulos regenerados con hasCustomFields: true del monorepo quedan actualizados y el espejo del packager sincronizado
-- [ ] #4 /security-review ejecutado sobre el diff, sin hallazgos confirmados abiertos
-- [ ] #5 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 Una prueba e2e reproduce primero la fuga por REST (customFieldValues → padre → relación con un campo enmascarado) y falla antes del arreglo
+- [x] #2 Tras el arreglo, esa lectura no devuelve el campo enmascarado y un where/order sobre él se rechaza
+- [x] #3 Los módulos regenerados con hasCustomFields: true del monorepo quedan actualizados y el espejo del packager sincronizado
+- [x] #4 /security-review ejecutado sobre el diff, sin hallazgos confirmados abiertos
+- [x] #5 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — mode:supervised y toca packages/core-back, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: corrección de triaje
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #634
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -71,6 +86,21 @@ created: 2026-11-03T10:28:00Z
 ---
 
 2026-11-03: el propietario rectifica. Es tarea de framework: sigue SDD (path:sdd). Se anula el comentario #1 y la nota de doc-14.
+
+---
+
+created: 2026-11-03T13:06:00Z
+
+---
+
+Evidencia de los criterios (2026-11-03, rama task/T-357, change OpenSpec reject-relations-undeclared-in-field-schema):
+#1 backend/test/acceptance/fixture/relation-query-guard.e2e-spec.ts (commit a04d475f9) falló en rojo antes del arreglo: status 200 y el texto cifrado de valueEncrypted en la respuesta (expected [ Array(1) ] to deeply equal []).
+#2 La misma e2e pasa 7/7: la lectura por relations, por constraint, un where y un order que atraviesan customFieldValues.customFieldParent responden 400 Errors.RelationNotQueryable sin texto cifrado; GraphQL lleva statusCode 400 y la clave en extensions.originalError. Comprobación en core-back: assertRelationsDeclaredInFieldSchema en translateStatement.
+#3 Regenerados common/country y fixture/custom-field-parent (relación a la companion i18n); los cuatro módulos con hasCustomFields no cambian su FieldSchema. Espejo del packager sincronizado: una segunda ejecución de publish.mjs deja packages/cli/src/templates limpio; test:packager 509/509.
+#4 /security-review sobre el diff: sin hallazgos.
+#5 /processes:check: sin cambios (cli, common, fixture, o-auth). /business-rules:check: actualizados BR-TOOLS-CUSTOM-FIELD-007 (solo evidencia en Implementa y Tests; el enunciado no cambia). br:validate y processes:validate en verde.
+DoD: core-back 1244+ tests, pnpm cli:test 5035 passing, test:contracts 136/136, backend unitarios 7431, e2e completa 929 passed tras integrar origin/main. Prettier limpio en el diff; hr:lint-barrels sin violaciones en ficheros de la rama (las 9 existentes son de main).
+Verificación: conformidad de spec (3 puntos corregidos), judgment-day con dos jueces APPROVED (1 SUGGESTION de spec corregida), /code-review high (1 hallazgo verificado y corregido, re-juicio APPROVED).
 
 ---
 <!-- COMMENTS:END -->
