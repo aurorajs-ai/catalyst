@@ -89,7 +89,7 @@ function joinPath(prefix: string, segment: string): string {
 
 // Own-property check: a client key such as `constructor` must not read an inherited member.
 function hasOwn(map: DrizzleRelationsMap | undefined, key: string): map is DrizzleRelationsMap {
-  return map !== undefined && Object.hasOwn(map, key);
+  return map !== undefined && Object.prototype.hasOwnProperty.call(map, key);
 }
 
 /**
