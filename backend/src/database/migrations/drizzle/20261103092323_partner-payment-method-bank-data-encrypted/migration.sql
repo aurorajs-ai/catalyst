@@ -1,0 +1,4 @@
+ALTER TABLE "business_partner_portal_partner_payment_method" ALTER COLUMN "account_number" SET DATA TYPE text USING "account_number"::text;--> statement-breakpoint
+ALTER TABLE "business_partner_portal_partner_payment_method" ALTER COLUMN "routing_number" SET DATA TYPE text USING "routing_number"::text;--> statement-breakpoint
+ALTER TABLE "business_partner_portal_partner_payment_method" ALTER COLUMN "iban" SET DATA TYPE text USING "iban"::text;--> statement-breakpoint
+ALTER TABLE "business_partner_portal_partner_payment_method" ALTER COLUMN "swift_code" SET DATA TYPE text USING "swift_code"::text;

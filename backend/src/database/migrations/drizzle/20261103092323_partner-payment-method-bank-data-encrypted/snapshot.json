@@ -1,0 +1,117 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "311c8604-e692-4dac-9fe1-e3c9ac8fce34",
+  "prevIds": [
+    "f124ecd6-76a0-428e-9134-602f5520c239"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_partner_payment_method",
+        "account_number"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_partner_payment_method.account_number.type",
+        "s|colprop|public.business_partner_portal_partner_payment_method.account_number.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_partner_payment_method",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_partner_payment_method.account_number"
+      ],
+      "sqlHash": "ceab010187ebc837"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_partner_payment_method",
+        "routing_number"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_partner_payment_method.routing_number.type",
+        "s|colprop|public.business_partner_portal_partner_payment_method.routing_number.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_partner_payment_method",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_partner_payment_method.routing_number"
+      ],
+      "sqlHash": "92bf16856d91f738"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_partner_payment_method",
+        "iban"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_partner_payment_method.iban.type",
+        "s|colprop|public.business_partner_portal_partner_payment_method.iban.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_partner_payment_method",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_partner_payment_method.iban"
+      ],
+      "sqlHash": "64090f6c551c41ce"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_partner_payment_method",
+        "swift_code"
+      ],
+      "writes": [
+        "s|colprop|public.business_partner_portal_partner_payment_method.swift_code.type",
+        "s|colprop|public.business_partner_portal_partner_payment_method.swift_code.default"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_partner_payment_method",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_partner_payment_method.swift_code"
+      ],
+      "sqlHash": "396249d036926b4c"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_partner_payment_method\",\"account_number\"]",
+      "set": {
+        "type": "text"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_partner_payment_method\",\"routing_number\"]",
+      "set": {
+        "type": "text"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_partner_payment_method\",\"iban\"]",
+      "set": {
+        "type": "text"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_partner_payment_method\",\"swift_code\"]",
+      "set": {
+        "type": "text"
+      }
+    }
+  ]
+}
