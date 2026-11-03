@@ -3,9 +3,10 @@ id: T-341
 title: >-
   Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su
   VM de Azure
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-29T23:57:00Z'
+updated_date: '2026-11-03T13:47:00Z'
 labels:
   - tier:medium
   - lane:frontier
