@@ -102,7 +102,7 @@ The scaffold SHALL ship exactly one developer-owned composition file per stack. 
 
 ### Requirement: `catalyst generate` SHALL register a bounded context by its owner
 
-`catalyst generate` SHALL read the owner of each bounded context from `aurora.lock.yaml` and the manifests the CLI ships, never from the project's folders. A bounded context that a locked package ships (its backend `@api/<bc>` or `@app/<bc>` paths, or its frontend `apps/<bc>` paths) is package-owned; any other is project-owned. Without `aurora.lock.yaml`, `catalyst generate` SHALL refuse with the message that names `catalyst add` and `catalyst upgrade`, and write nothing. A lockfile that locks a package the CLI does not ship SHALL make `catalyst generate` refuse, naming the package.
+`catalyst generate` SHALL read the owner of each bounded context from `aurora.lock.yaml` and the manifests the CLI ships, never from the project's folders. A bounded context that a locked package ships (its backend `@api/<bc>` or `@app/<bc>` paths, or its frontend `apps/<bc>` paths) is package-owned; any other is project-owned. Without `aurora.lock.yaml`, `catalyst generate` SHALL refuse with the message shared with `catalyst add` and `catalyst upgrade`, which names the adoption guide, and write nothing. A lockfile that locks a package the CLI does not ship SHALL make `catalyst generate` refuse, naming the package.
 
 For a project-owned bounded context, `catalyst generate` SHALL register the module, the aggregate field schemas and the Drizzle schema and relations spreads in `backend/src/project.composition.ts`, and the route in `projectRoutes`, the navigation in `projectNavigation.navMain` and the icons in `projectNavigationIcons` of `frontend/src/app/project.composition.ts`, each once per bounded context. A cross-BC relation of a project-owned module SHALL be written in `backend/src/project.composition.ts`: an entry in `projectCrossBcRelations`, a `defineRelationsPart` over `projectDrizzleSchema` plus the target bounded context's schema, and an override of the owner in `projectDrizzleRelations` that merges its own relations with `projectCrossBcRelations.<owner>.relations`.
 
@@ -139,7 +139,7 @@ For a package-owned bounded context, `catalyst generate` SHALL register nothing 
 #### Scenario: No lockfile
 
 - **WHEN** `catalyst generate` runs in a project without `aurora.lock.yaml`
-- **THEN** it refuses with the message that names `catalyst add` and `catalyst upgrade`, and writes nothing
+- **THEN** it refuses with the shared message that names the adoption guide, and writes nothing
 
 #### Scenario: A project route claims the landing path
 
