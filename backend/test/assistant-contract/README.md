@@ -10,7 +10,8 @@ reachable through `pnpm test:assistant-contract`, and the default configs only c
 
 - `*.contract-spec.ts`: a spec that calls the real provider.
 - `questions.<lang>.json`: the questions, as data (an in-scope one carries its `answerSnippet`). A
-  new chapter or language adds rows, not code. Each may carry a `route`: the path of the screen the
+  new chapter or language adds rows, not code. Every row declares its `group`, `tune` or `validate`;
+  a row without a valid one fails the load. Each may carry a `route`: the path of the screen the
   user asks from (`/tools/key-value`, `/iam/account`). The chat always sends it to `manualSearch`,
   so the harness passes it through the production `ManualSearchHandler` and the sections of that
   screen rank first; without it the order is plain relevance. Give every question the route of the
@@ -52,17 +53,58 @@ the SDK. It does not boot the app, so key-value, quota and the database are not 
 candidates are the first hits of the manual's own search engine (`ManualOramaSearchEngine`). The
 principal is assumed to hold every permission.
 
+## Tuning and validation groups
+
+`group` is declared in the JSON and never inferred. About two thirds of the questions are `tune`,
+the rest `validate`, and both groups keep a similar mix of in-scope and out-of-scope questions and
+of question kinds (the id prefix: `intro`, `list`, `create`, `secret`, `process`, `out`...). Both
+hold known failures.
+
+- `tune`: the questions to read the failures from and to shape a system prompt change with.
+- `validate`: the questions that judge it. A prompt change is judged on the accuracy of `validate`,
+  not on the overall figure: a gain that only shows in `tune` is overfitting to the questions that
+  were read. Never read the failure records of a `validate` question to write the change.
+
+A new question goes to the group that keeps the split and the mix.
+
+## The three expected coverages
+
+| `expectedCoverage` | The question                                                  | Passes when the model declares | Expected citations                   |
+| ------------------ | ------------------------------------------------------------- | ------------------------------ | ------------------------------------ |
+| `ANSWERED`         | The manual answers it                                         | `ANSWERED`                     | Every expected section               |
+| `PARTIAL`          | Asks for business data; the manual explains the screen for it | `PARTIAL`                      | Every expected section (that screen) |
+| `NOT_FOUND`        | Out of scope; nothing in the manual helps                     | `NOT_FOUND`                    | None                                 |
+
+A question about business data («¿Cuántas facturas de compra tengo pendientes de aprobar?», the spec
+requirement «Business concepts are in scope, business data is not») is `PARTIAL` when the manual
+explains where to find it: the assistant says it cannot query data and cites that screen's section.
+It is `NOT_FOUND` only when no section helps. `ANSWERED` and `PARTIAL` questions are in scope:
+declaring `NOT_FOUND` on them is a false refusal. Only a `NOT_FOUND` question can be a false answer.
+Each group keeps at least one `NOT_FOUND` question.
+
 ## What it reports
 
-1. **Main run.** Per question: expected coverage (`ANSWERED` for in-scope, `NOT_FOUND` for
-   out-of-scope), expected cited sections and expected action ids. The test fails listing every
-   question that missed, and the report shows failures by layer.
-2. **Retrieval, apart.** `retrieval` is the share of questions whose expected sections were among
+1. **Main run.** Per question: expected coverage (see below), expected cited sections and expected
+   action ids. The test fails listing every question that missed, and the report shows failures by
+   layer. Every run row (main and comparison) reports `accuracy` overall plus `accuracyTune` and
+   `accuracyValidate`, and the input and output tokens (`avgInputTokens`; `totalOutputTokens` and
+   `avgOutputTokens`).
+2. **Failure record.** One per failed question, in the console and in `failures` of the results
+   file: `id`, `group`, `layer`, `reasons` (every check the question missed, in this order:
+   `expected-section-not-sent`, `coverage-mismatch`, `expected-section-not-cited` for an in-scope
+   question or `unexpected-citation` for an out-of-scope one, `action-mismatch`,
+   `snippet-missing-in-sent-text` (only when the sections were sent) and `unparseable-answer`;
+   `layer` keeps its own precedence: retrieval, then content, then harness), `expectedCoverage` and
+   `declaredCoverage` (`null` when the answer could not be parsed), `expectedSectionIds` and
+   `citedSectionIds`, `expectedActionIds` and `chosenActionIds`, `isEverySectionSent` and
+   `isAnswerSnippetFound` (`null` when an expected section was not sent or the answer was
+   unparseable). Only ids, enums and booleans: never the question or the answer text.
+3. **Retrieval, apart.** `retrieval` is the share of questions whose expected sections were among
    the sections sent. It is computed before looking at the answer, so retrieval and generation fail
    separately.
-3. **Candidate comparison.** The same questions with 3 and 10 sections: accuracy against average
+4. **Candidate comparison.** The same questions with 3 and 10 sections: accuracy against average
    input tokens.
-4. **Ablation** (`CONTRACT_ABLATE=1`). The system prompt is split into its instruction lines, and
+5. **Ablation** (`CONTRACT_ABLATE=1`). The system prompt is split into its instruction lines, and
    one run per line without it. `surplus` means nothing changed; `needed` means it lost questions;
    `harmful` means it gained some; `changed` means the same count with different questions.
 
@@ -95,21 +137,25 @@ it.
 
 ## Weak signals today
 
-The battery has 40 questions (30 in scope, 10 out of scope) against a manual of 71 chapters and 372
-sections. The questions cover the three kinds of question of the retrieval design (D16):
+The battery has 40 questions (30 `ANSWERED`, 1 `PARTIAL`, 9 `NOT_FOUND`) against a manual of 71
+chapters and 372 sections. The questions cover the three kinds of question of the retrieval design
+(D16):
 
-- A common action of a concrete screen (`create-steps`, `create-register`, `list-*`, `delete-*`):
-  the screen section and the common section (`general.02-listados` / `general.03-formularios`) where
-  the steps live are expected. The common sections reach the model through the one-hop expansion of
-  the links, not through the search, so the retrieval check measures that expansion.
+- A common action of a concrete screen (`list-*`, `delete-*`): the common section of
+  `general.02-listados` where the steps live is expected (`list-*` expect only that one,
+  `delete-steps` and `delete-undo` expect it beside the screen section). It reaches the model
+  through the one-hop expansion of the links, not through the search, so the retrieval check
+  measures that expansion. `create-steps` and `create-register` expect only
+  `tools.key-value.crear-una-clave-valor`: its text already holds every step, so no
+  `general.03-formularios` section is expected.
 - A field or action of one screen (`create-*`, `edit-*`, `screen-*`).
 - A process across screens (`process-grant-access`: the process section of `iam.account` and the
   `iam.role`, `iam.tenant` and `iam.account` sections it links).
 
 Measured offline (real `ManualOramaSearchEngine` and `ManualCatalogSectionReader`, 5 candidates, all
-permissions) on the compiled manual: of the 30 in-scope questions, 23 reach every expected section
-without `route` and 29 with it. Questions are written the way a user writes them, never reworded to
-make the search find them.
+permissions) on the compiled manual and over the 30 `ANSWERED` questions (the `PARTIAL` one was not
+part of that measurement): 23 reach every expected section without `route` and 29 with it. Questions
+are written the way a user writes them, never reworded to make the search find them.
 
 Write a question the way a user in the app would, and expect the common section only when the
 answer's steps live there. Check `answerSnippet` against the compiled text after every chapter

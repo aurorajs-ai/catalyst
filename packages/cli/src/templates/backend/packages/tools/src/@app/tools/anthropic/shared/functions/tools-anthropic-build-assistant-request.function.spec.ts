@@ -79,6 +79,10 @@ describe('toolsAnthropicBuildAssistantRequest', () => {
     expect(String(request.system)).toMatch(/linkedFrom.*screen of the section that linked it/i);
   });
 
+  it('tells the model to declare PARTIAL when it declines a data question and cites where to find it', () => {
+    expect(String(request.system)).toMatch(/business data.*cite that section and declare PARTIAL/i);
+  });
+
   it('offers no action block when there is none', () => {
     const text = userText(
       toolsAnthropicBuildAssistantRequest({ ...input, actions: [] }, 'model-x'),
