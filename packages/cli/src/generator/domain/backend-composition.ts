@@ -57,11 +57,11 @@ const BRIDGES_DOC = `/**
  *
  * Imports the supplier modules whose adapters live in their own @bridges/<bc>/<module>/adapters/
  * folders, and registers the bridge entries that bind port tokens to adapters through
- * \`useExisting\`. Exception (HR-BRIDGES-003, E3): an adapter whose supplier ships in a package
+ * \`useExisting\`. Exception (HR-BRIDGES-004, E3): an adapter whose supplier ships in a package
  * installable without its consumer lives in the consumer's @bridges/ and is provided here.
  *
  * Consumers inject ports via \`@Inject(<TOKEN>)\` without importing the supplier module; only the
- * tokens are exported (HR-BRIDGES-003).
+ * tokens are exported (HR-BRIDGES-004).
  *
  * \`AuthenticationModule\` gives access to the exported \`AuthenticationCacheInvalidatorAdapter\`.
  *
@@ -70,12 +70,13 @@ const BRIDGES_DOC = `/**
 `;
 
 const DRIZZLE_DOC = `/**
- * Cross-BC relations (HR-BRIDGES-003, E2), generated from the \`relations\` of the package manifests.
- * They live here and nowhere else: each \`<bc>.relations.ts\` resolves \`defineRelations\` over its own
- * schema, so a relation to another BC's table is inexpressible there, and RQB v2 resolves the
- * relations object once, at the call site that declares the merged schema. Every bounded context's
- * tables live in ONE Postgres database behind ONE Drizzle engine; a context split would have to
- * unwind every entry below.
+ * Cross-BC relations of the package-owned bounded contexts (HR-BRIDGES-004, E2), generated from the
+ * \`relations\` of the package manifests. The relations of a project-owned bounded context live in
+ * \`projectCrossBcRelations\` of \`project.composition.ts\`, which \`catalyst generate\` maintains.
+ * Neither goes in a \`<bc>.relations.ts\`: it resolves \`defineRelations\` over its own schema, so a
+ * relation to another BC's table is inexpressible there, and RQB v2 resolves the relations object
+ * once, at the call site that declares the merged schema. Every bounded context's tables live in ONE
+ * Postgres database behind ONE Drizzle engine; a context split would have to unwind every entry.
  */
 `;
 
