@@ -20,27 +20,23 @@ import {
   TableFilters,
   TablePagination,
   TableSearch,
-  useAggregateShell,
   useBreadcrumbs,
+  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideScanBarcode } from '@ng-icons/lucide';
+import { lucideScanBarcode } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAuthorizationCodeStandaloneColumns } from '../authorization-code.columns';
-import { AUTHORIZATION_CODE_DETAIL_CONFIG } from '../data-access/authorization-code.detail-config';
 import { AUTHORIZATION_CODE_LIST_CONFIG } from '../data-access/authorization-code.list-config';
-import { AuthorizationCodeFormComponent } from './authorization-code-form.component';
 import { AuthorizationCodeListActionsCell } from './authorization-code-list-actions-cell.component';
 
 @Component({
@@ -55,11 +51,8 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmDialogImports,
-    HlmSpinnerImports,
-    AuthorizationCodeFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideScanBarcode }), provideTranslocoScope('o-auth')],
+  providers: [provideIcons({ lucideScanBarcode }), provideTranslocoScope('o-auth')],
   host: { class: 'block' },
   template: `
     <div
@@ -84,19 +77,6 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <button
-            hlmBtn
-            size="sm"
-            (click)="onNew()"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('o-auth.authorization-code.AuthorizationCode') }}
-            </span>
-          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -122,58 +102,6 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
-
-      <!-- Create / edit dialog -->
-      <hlm-dialog
-        [state]="dialogOpen() ? 'open' : 'closed'"
-        (closed)="dialogOpen.set(false)"
-        autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
-      >
-        <hlm-dialog-content
-          *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
-        >
-          <hlm-dialog-header>
-            <h3 hlmDialogTitle>
-              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
-              {{ t('o-auth.authorization-code.AuthorizationCode') }}
-            </h3>
-            <p hlmDialogDescription>
-              {{ t('o-auth.authorization-code.AuthorizationCodeDetailsDescription') }}
-            </p>
-          </hlm-dialog-header>
-          <au-authorization-code-form
-            #form
-            [initial]="dialogInitial()"
-            [mode]="dialogMode()"
-            (save)="onDialogSave($event)"
-            (cancel)="ctx.close()"
-          />
-          <hlm-dialog-footer>
-            <button
-              type="button"
-              hlmBtn
-              variant="outline"
-              (click)="ctx.close()"
-            >
-              {{ t('Cancel') }}
-            </button>
-            <button
-              type="submit"
-              [disabled]="
-                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
-              "
-              form="authorization-code-form"
-              hlmBtn
-            >
-              @if (shell.loading()) {
-                <hlm-spinner class="text-sm" />
-              }
-              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
-            </button>
-          </hlm-dialog-footer>
-        </hlm-dialog-content>
-      </hlm-dialog>
 
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
@@ -218,9 +146,6 @@ export default class AuthorizationCodeListComponent {
 
   // state
   readonly authorizationCodeToDelete = signal<OAuthAuthorizationCode | null>(null);
-  readonly dialogOpen = signal(false);
-  readonly dialogMode = signal<'new' | 'edit'>('new');
-  readonly dialogInitial = signal<OAuthAuthorizationCode | null>(null);
 
   // columns
   private readonly baseColumns = getAuthorizationCodeStandaloneColumns({
@@ -242,8 +167,6 @@ export default class AuthorizationCodeListComponent {
       cell: () =>
         flexRenderComponent(AuthorizationCodeListActionsCell, {
           inputs: {
-            onRequestEdit: (authorizationCode: OAuthAuthorizationCode) =>
-              this.onEdit(authorizationCode),
             onRequestDelete: (authorizationCode: OAuthAuthorizationCode) =>
               this.onDelete(authorizationCode),
           },
@@ -263,12 +186,9 @@ export default class AuthorizationCodeListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.AuthorizationCodes' }]);
-  readonly shell = useAggregateShell<OAuthAuthorizationCode>({
-    listConfig: AUTHORIZATION_CODE_LIST_CONFIG,
-    detailConfig: AUTHORIZATION_CODE_DETAIL_CONFIG,
-  });
+  private readonly list = useGraphqlList<OAuthAuthorizationCode>(AUTHORIZATION_CODE_LIST_CONFIG);
   protected readonly paginated = usePaginatedDataTable<OAuthAuthorizationCode>({
-    paginate: (input) => this.shell.list.paginate(input),
+    paginate: (input) => this.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -283,33 +203,6 @@ export default class AuthorizationCodeListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onNew() {
-    this.dialogMode.set('new');
-    this.dialogInitial.set(null);
-    this.dialogOpen.set(true);
-  }
-
-  async onEdit(authorizationCode: OAuthAuthorizationCode) {
-    const obj = await this.shell.fetchForEdit(authorizationCode.id);
-    this.dialogInitial.set(obj);
-    this.dialogMode.set('edit');
-    this.dialogOpen.set(true);
-  }
-
-  async onDialogSave(value: OAuthAuthorizationCode) {
-    try {
-      await this.shell.save(value, this.dialogMode());
-      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
-      toast.success(
-        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
-      );
-      this.dialogOpen.set(false);
-      await this.paginated.refetch();
-    } catch {
-      // error displayed by GRAPHQL_ERROR_HANDLER
-    }
-  }
-
   onDelete(authorizationCode: OAuthAuthorizationCode) {
     this.authorizationCodeToDelete.set(authorizationCode);
     this.deleteDialog()?.open();
@@ -320,7 +213,7 @@ export default class AuthorizationCodeListComponent {
     if (!authorizationCode) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById!(authorizationCode.id));
+      await lastValueFrom(this.list.deleteById!(authorizationCode.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

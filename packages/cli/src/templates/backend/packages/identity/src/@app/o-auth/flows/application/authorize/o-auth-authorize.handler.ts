@@ -32,6 +32,8 @@ const CODE_TTL_SECONDS_DEFAULT = 60;
  *
  * The controller owns the HTTP mechanics (reading cookie, reading query params, issuing 302).
  * This handler owns the business logic (validation, code creation, redirect computation).
+ *
+ * @rule BR-OAUTH-AUTHCODE-007 — this is the only code path that creates an authorization code.
  */
 @Injectable()
 export class OAuthAuthorizeHandler {
