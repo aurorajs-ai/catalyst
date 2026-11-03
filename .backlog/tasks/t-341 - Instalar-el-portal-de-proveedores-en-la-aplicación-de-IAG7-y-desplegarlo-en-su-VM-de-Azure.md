@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-29T23:57:00Z'
-updated_date: '2026-11-03T13:47:00Z'
+updated_date: '2026-11-03T15:47:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -35,7 +35,7 @@ Test command: pnpm back:test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 catalyst add instala cada contexto de producto, backend y frontend, en iag7-business-partner-portal siguiendo solo los avisos de los instaladores
+- [x] #1 catalyst add instala cada contexto de producto, backend y frontend, en iag7-business-partner-portal siguiendo solo los avisos de los instaladores
 - [ ] #2 El módulo @app/iag7 se copia a mano a la aplicación y la lista de pasos queda escrita en su CONTEXT.md
 - [ ] #3 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado en la aplicación nueva
 - [ ] #4 Las consideraciones del ENS aplicadas al despliegue en la VM de Azure de IAG7 están escritas en un documento del proyecto de IAG7
@@ -51,3 +51,9 @@ Test command: pnpm back:test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC #1 (2026-11-03): catalyst new + catalyst add business-partner-portal instalan los nueve paquetes (aurora.lock.yaml) en iag7-business-partner-portal; nest build 0 errores, backend arranca en :8080, frontend compila en :4200 y el admin inicia sesión. Única desviación: core-back ^4.5.0 -> ^6.0.0 a mano, porque la plantilla con ^6.0.0 está en la rama chore/release-core-back-6-cli-3 sin fusionar. Commit 26e7912 del proyecto.
+<!-- SECTION:NOTES:END -->
