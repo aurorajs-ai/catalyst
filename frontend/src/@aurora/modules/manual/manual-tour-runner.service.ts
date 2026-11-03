@@ -44,6 +44,8 @@ export class TourRunnerService {
   private pendingRender: AfterRenderRef | null = null;
   /** URL the pending wait was requested on (`replayWhenRendered`); `null` for a first-visit wait. */
   private requestedOn: string | null = null;
+  /** Tours the screen on display registered; re-listed once a requested tour finds its screen rendered. */
+  private registered: Tour[] = [];
   private readonly _isTourRunning = signal(false);
   private activeDriver: Pick<Driver, 'destroy'> | null = null;
 
@@ -61,6 +63,7 @@ export class TourRunnerService {
     // Leaving the screen ends its tour: otherwise the overlay stays over the new screen and
     // `isTourRunning` blocks that screen's own tour. Counts as closed (recorded once, like a close).
     this.activeDriver?.destroy();
+    this.registered = tours;
     this._currentTours.set(applicableTours(tours));
   }
 
@@ -95,6 +98,8 @@ export class TourRunnerService {
       () => hasAnyTarget(tour),
       () => {
         this.requestedOn = null;
+        // The pending request kept the first-visit `begin` from listing the tours of this screen.
+        this._currentTours.set(applicableTours(this.registered));
         // An explicit request wins over a first-visit tour on screen; closing it records it as seen.
         this.activeDriver?.destroy();
         this.replay(tour, onEnded);
