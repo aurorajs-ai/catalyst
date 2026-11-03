@@ -43,8 +43,8 @@
 
 ## 7. Authoring guidance
 
-- [ ] 7.1 Update `.claude/skills/catalyst-user-manual/SKILL.md` and `.claude/commands/manual/write.md` (their scaffold copies come from the mirror, regenerated again by 5.7's command after this edit): the generated templates carry the roles `header`, `main-action`, `filter`, `table`, `save`, and the `help` role belongs to the site header; verify `grep -rn "\.help\"" .claude/skills/catalyst-user-manual .claude/commands/manual` shows no per-screen help target
-- [ ] 7.2 Invoke `catalyst-update-skill-registry` after editing the skill and verify `REGISTRY.md` has no drift
+- [x] 7.1 Update `.claude/skills/catalyst-user-manual/SKILL.md` and `.claude/commands/manual/write.md` (their scaffold copies come from the mirror, regenerated again by 5.7's command after this edit): the generated templates carry the roles `header`, `main-action`, `filter`, `table`, `save`, and the `help` role belongs to the site header; verify `grep -rn "\.help\"" .claude/skills/catalyst-user-manual .claude/commands/manual` shows no per-screen help target
+- [x] 7.2 Invoke `catalyst-update-skill-registry` after editing the skill and verify `REGISTRY.md` has no drift
 
 ## 8. Verification
 

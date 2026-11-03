@@ -55,7 +55,8 @@ the folders of `frontend/public/i18n/`).
    Where the screen's template carries `data-tour` attributes, the sub-agent also writes the tour file
    `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml` beside the chapter (format in the skill, "Guided
    tours"); every `target` is the full value of a `data-tour` attribute it found in the frontend
-   module. A screen with no `data-tour` attribute gets no tour file, and neither does a screen whose
+   module (the generated screens carry `header`, `main-action`, `filter`, `table` and `save`; the
+   `help` role belongs to the site header, never a per-screen target). A screen with no `data-tour` attribute gets no tour file, and neither does a screen whose
    tour would only repeat the general list and form tours (every element generic).
 
    Sub-agents run in parallel; each writes only its own files.
