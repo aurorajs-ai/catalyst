@@ -49,6 +49,12 @@ export interface ManualAction {
   permission: string | null;
 }
 
+/**
+ * Target of a `/manual/...` link, resolved within its language: `sectionId` for an anchored link
+ * (`/manual/<chapterId>#<sectionId>`), `chapterId` for a link without anchor (`/manual/<chapterId>`).
+ */
+export type ManualLink = { sectionId: string } | { chapterId: string };
+
 export interface ManualSection {
   id: string;
   chapterId: string;
@@ -56,6 +62,8 @@ export interface ManualSection {
   permission: string | null;
   /** The declarations of `actions.yaml` whose route is the chapter's route. */
   actions: ManualAction[];
+  /** The manual links of the section, in document order and without repeats. */
+  links: ManualLink[];
   title: string;
   html: string;
   text: string;
@@ -114,6 +122,10 @@ interface MdastNode {
   depth?: number;
   value?: string;
   children?: MdastNode[];
+}
+
+interface MdastLink extends MdastNode {
+  url?: string;
 }
 
 interface HastNode {
@@ -242,6 +254,19 @@ const hastText = (node: HastNode): string => {
 
 const toPlainText = (hast: HastNode): string => hastText(hast).replace(/\s+/g, ' ').trim();
 
+const MANUAL_LINK = /^\/manual\/([^#?]+)(?:#(.+))?$/;
+
+/** Targets of the `/manual/...` links under `nodes`, as written (unresolved), in document order. */
+const collectManualLinkTargets = (nodes: MdastNode[]): string[] => {
+  const urls: string[] = [];
+  const visit = (node: MdastLink): void => {
+    if (node.type === 'link' && node.url && MANUAL_LINK.test(node.url)) urls.push(node.url);
+    node.children?.forEach(visit);
+  };
+  nodes.forEach(visit);
+  return [...new Set(urls)];
+};
+
 const renderSection = async (
   nodes: MdastNode[],
 ): Promise<{ html: string; text: string }> => {
@@ -277,7 +302,14 @@ const compileChapter = async (
   permission: string | null,
   displayPath: string,
   locations: VideoLocations,
-): Promise<{ sections: ManualSection[]; entry: ManualIndexEntry; videoSlugs: string[]; processIds: string[] }> => {
+): Promise<{
+  sections: ManualSection[];
+  entry: ManualIndexEntry;
+  videoSlugs: string[];
+  processIds: string[];
+  /** Section id -> its `/manual/...` link targets as written, resolved once every chapter of the language exists. */
+  linkTargets: Map<string, string[]>;
+}> => {
   const { content } = matter(readFileSync(source.file, 'utf8'));
   const tree = markdownParser.parse(content) as unknown as MdastNode;
   const videoSlugs: string[] = [];
@@ -334,14 +366,17 @@ const compileChapter = async (
   if (intro.length > 0) groups.unshift({ title: chapterTitle, slug: INTRO_SLUG, nodes: intro });
 
   const sections: ManualSection[] = [];
+  const linkTargets = new Map<string, string[]>();
   for (const group of groups) {
     const { html, text } = await renderSection(group.nodes);
+    linkTargets.set(`${source.id}.${group.slug}`, collectManualLinkTargets(group.nodes));
     sections.push({
       id: `${source.id}.${group.slug}`,
       chapterId: source.id,
       route: source.route,
       permission,
       actions: (source.actions ?? []).filter((action) => action.route === source.route),
+      links: [],
       title: group.title,
       html,
       text,
@@ -360,7 +395,27 @@ const compileChapter = async (
     },
     videoSlugs,
     processIds,
+    linkTargets,
   };
+};
+
+const resolveLinks = (
+  sections: ManualSection[],
+  chapterIds: Set<string>,
+  linkTargets: Map<string, { file: string; urls: string[] }>,
+): void => {
+  const sectionChapter = new Map(sections.map((section) => [section.id, section.chapterId]));
+  for (const section of sections) {
+    const declared = linkTargets.get(section.id);
+    for (const url of declared?.urls ?? []) {
+      const [, chapterId, sectionId] = MANUAL_LINK.exec(url)!;
+      const exists = sectionId
+        ? sectionChapter.get(sectionId) === chapterId
+        : chapterIds.has(chapterId);
+      if (!exists) throw new Error(`Manual chapter ${declared!.file} links to ${url}, which does not exist`);
+      section.links.push(sectionId ? { sectionId } : { chapterId });
+    }
+  }
 };
 
 /** Folder of a manual root (`generalDir` or `<bc>/manual`) that holds the recorded videos; it is not a language. */
@@ -652,6 +707,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
 
     const sections: ManualSection[] = [];
     const index: ManualIndexEntry[] = [];
+    const linkTargets = new Map<string, { file: string; urls: string[] }>();
     for (const source of ordered) {
       const permission = source.route
         ? (navigation.find((entry) => entry.url === source.route)?.permission ?? null)
@@ -664,6 +720,9 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       const chapter = await compileChapter(source, permission, displayPath(source.file), locations);
       sections.push(...chapter.sections);
       index.push(chapter.entry);
+      for (const [sectionId, urls] of chapter.linkTargets) {
+        linkTargets.set(sectionId, { file: displayPath(source.file), urls });
+      }
       const key = `${source.boundedContext ?? GENERAL_VIDEO_FOLDER}/${lang}`;
       declaredVideos.set(key, new Set([...(declaredVideos.get(key) ?? []), ...chapter.videoSlugs]));
       if (source.boundedContext) {
@@ -674,6 +733,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
         ]);
       }
     }
+    resolveLinks(sections, new Set(index.map((entry) => entry.id)), linkTargets);
     compiled[lang] = { sections, index };
   }
 

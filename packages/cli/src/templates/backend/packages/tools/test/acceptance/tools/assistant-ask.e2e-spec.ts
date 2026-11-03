@@ -133,6 +133,7 @@ const fixtureManual = () => {
     route: null,
     permission,
     actions,
+    links: [],
     title: `Title ${id}`,
     html: `<p>${id}</p>`,
     text: `Text of ${id}`,

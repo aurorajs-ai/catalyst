@@ -12,6 +12,11 @@ export interface ToolsAssistantModelSection {
   id: string;
   title: string;
   text: string;
+  /** Title of the screen the section documents; `null` for a common chapter. */
+  screen: string | null;
+  route: string | null;
+  /** Id of the section whose link added this one; `null` for a searched section. */
+  linkedFrom: string | null;
 }
 
 export interface ToolsAssistantModelAction {

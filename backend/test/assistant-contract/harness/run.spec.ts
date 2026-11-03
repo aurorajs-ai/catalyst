@@ -1,12 +1,23 @@
 import type Anthropic from '@anthropic-ai/sdk';
-import type {
-  ManualSearchEngine,
-  ManualSectionRecord,
-} from '@aurora/modules/manual/domain/index.js';
+import type { ManualLanguage, ManualSearchEngine } from '@aurora/modules/manual/domain/index.js';
 import { runQuestions } from './run.js';
 import type { ContractQuestion } from './scoring.js';
 
-const section = { id: 's1', title: 'Keys', text: 'Press New.', actions: [] };
+const language = {
+  index: [],
+  sections: [
+    {
+      id: 's1',
+      chapterId: 'c1',
+      route: null,
+      permission: null,
+      title: 'Keys',
+      text: 'Press New.',
+      actions: [],
+      links: [],
+    },
+  ],
+} as unknown as ManualLanguage;
 const question = (id: string): ContractQuestion => ({
   id,
   question: `question-${id}`,
@@ -43,7 +54,7 @@ describe('runQuestions', () => {
       model: 'test-model',
       lang: 'es',
       search: { search: async () => [{ id: 's1' }] } as unknown as ManualSearchEngine,
-      sections: [section] as unknown as ManualSectionRecord[],
+      language,
       questions: [question('api'), question('parse'), question('ok')],
       candidates: 5,
     });

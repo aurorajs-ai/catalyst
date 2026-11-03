@@ -3,10 +3,8 @@ import {
   toolsAnthropicBuildAssistantRequest,
   toolsAnthropicParseAssistantAnswer,
 } from '@app/tools/anthropic/shared/index.js';
-import type {
-  ManualSearchEngine,
-  ManualSectionRecord,
-} from '@aurora/modules/manual/domain/index.js';
+import { ManualCatalogSectionReader } from '@aurora/modules/manual/application/index.js';
+import type { ManualLanguage, ManualSearchEngine } from '@aurora/modules/manual/domain/index.js';
 import { classifyFailure, type QuestionOutcome } from './outcome.js';
 import {
   scoreCase,
@@ -22,7 +20,7 @@ export interface RunOptions {
   model: string;
   lang: string;
   search: ManualSearchEngine;
-  sections: ManualSectionRecord[];
+  language: ManualLanguage;
   questions: ContractQuestion[];
   /** Sections sent per question: the first `candidates` hits of the manual search. */
   candidates: number;
@@ -63,11 +61,13 @@ async function runQuestion(
   question: ContractQuestion,
 ): Promise<QuestionOutcome> {
   const hits = await options.search.search(options.lang, question.question);
-  const byId = new Map(options.sections.map((section) => [section.id, section]));
-  const sent = hits
-    .slice(0, options.candidates)
-    .map(({ id }) => byId.get(id))
-    .filter((section) => section !== undefined);
+  // The production reader, so the sections sent include the one-hop expansion of their links.
+  const reader = new ManualCatalogSectionReader({ get: () => options.language } as never);
+  const sent = await reader.read({
+    lang: options.lang,
+    sectionIds: hits.slice(0, options.candidates).map(({ id }) => id),
+    permissions: options.language.sections.flatMap(({ permission }) => permission ?? []),
+  });
   const offered = new Map(
     sent.flatMap((section) => section.actions).map((action) => [action.id, action]),
   );
@@ -76,7 +76,14 @@ async function runQuestion(
     {
       question: question.question,
       lang: options.lang,
-      sections: sent.map(({ id, title, text }) => ({ id, title, text })),
+      sections: sent.map(({ id, title, text, screen, route, linkedFrom }) => ({
+        id,
+        title,
+        text,
+        screen,
+        route,
+        linkedFrom,
+      })),
       actions: [...offered.values()].map(({ id, label, kind }) => ({ id, label, kind })),
     },
     options.model,

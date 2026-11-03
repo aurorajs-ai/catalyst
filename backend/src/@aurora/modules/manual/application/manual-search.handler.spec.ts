@@ -11,6 +11,7 @@ const section = (id: string, permission: string | null) => ({
   html: `<p>${id}</p>`,
   text: `text ${id}`,
   actions: [],
+  links: [],
 });
 
 const language: ManualLanguage = {

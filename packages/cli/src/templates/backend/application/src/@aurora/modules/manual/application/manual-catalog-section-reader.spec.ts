@@ -1,4 +1,4 @@
-import type { ManualLanguage } from '../domain/index.js';
+import type { ManualLanguage, ManualLink } from '../domain/index.js';
 import { ManualCatalogSectionReader } from './manual-catalog-section-reader.js';
 
 const action = (id: string, permission: string | null) => ({
@@ -13,6 +13,7 @@ const section = (
   id: string,
   permission: string | null,
   actions = [] as ReturnType<typeof action>[],
+  links = [] as ManualLink[],
 ) => ({
   id,
   chapterId: `chapter.${id}`,
@@ -22,6 +23,7 @@ const section = (
   html: `<p>${id}</p>`,
   text: `text ${id}`,
   actions,
+  links,
 });
 
 const language: ManualLanguage = {
@@ -59,6 +61,9 @@ describe('ManualCatalogSectionReader', () => {
         chapterId: 'chapter.welcome',
         title: 'Title welcome',
         text: 'text welcome',
+        screen: null,
+        route: null,
+        linkedFrom: null,
         actions: [],
       },
     ]);
@@ -130,5 +135,139 @@ describe('ManualCatalogSectionReader', () => {
     await expect(
       reader.read({ lang: 'fr', sectionIds: ['welcome'], permissions: [] }),
     ).resolves.toEqual([]);
+  });
+
+  describe('one-hop expansion of links', () => {
+    const chapter = (id: string, title: string, route: string | null, permission: string | null) => ({
+      id,
+      title,
+      route,
+      permission,
+      sectionIds: [] as string[],
+      tour: null,
+    });
+    const part = (
+      chapterId: string,
+      slug: string,
+      route: string | null,
+      permission: string | null,
+      links: ManualLink[] = [],
+    ) => ({
+      ...section(`${chapterId}.${slug}`, permission, [], links),
+      chapterId,
+      route,
+    });
+
+    const draft: ManualLanguage = {
+      index: [
+        chapter('general.forms', 'Forms', null, null),
+        chapter('app.keys', 'Keys', '/keys', 'app.key.get'),
+        chapter('app.roles', 'Roles', '/roles', 'app.role.get'),
+        chapter('app.bare', 'Bare', '/bare', null),
+      ],
+      sections: [
+        part('app.keys', 'intro', '/keys', 'app.key.get'),
+        part('app.keys', 'create', '/keys', 'app.key.get', [
+          { chapterId: 'general.forms' },
+          { chapterId: 'app.roles' },
+          { sectionId: 'app.keys.delete' },
+        ]),
+        part('app.keys', 'delete', '/keys', 'app.key.get', [{ chapterId: 'general.forms' }]),
+        part('general.forms', 'intro', null, null, [{ chapterId: 'app.keys' }]),
+        part('general.forms', 'save', null, null),
+        part('app.roles', 'intro', '/roles', 'app.role.get', [{ sectionId: 'app.keys.delete' }]),
+        part('app.roles', 'assign', '/roles', 'app.role.get'),
+        part('app.bare', 'use', '/bare', null, []),
+        part('app.bare', 'see', '/bare', null, [{ chapterId: 'app.bare' }]),
+      ],
+    };
+    const linked: ManualLanguage = {
+      ...draft,
+      index: draft.index.map((entry) => ({
+        ...entry,
+        sectionIds: draft.sections.filter((s) => s.chapterId === entry.id).map((s) => s.id),
+      })),
+    };
+    const all = ['app.key.get', 'app.role.get'];
+
+    const read = (sectionIds: string[], permissions = all) => {
+      catalog.get.mockReturnValue(linked);
+      return reader.read({ lang: 'es', sectionIds, permissions });
+    };
+    const view = (sections: Awaited<ReturnType<typeof read>>) =>
+      sections.map(({ id, linkedFrom }) => [id, linkedFrom]);
+
+    it('names the screen, the route and no origin on a searched screen section', async () => {
+      const [keys] = await read(['app.keys.delete']);
+
+      expect(keys).toMatchObject({ screen: 'Keys', route: '/keys', linkedFrom: null });
+    });
+
+    it('adds the anchored section, every section of a general chapter and only the intro of a screen chapter, in link order', async () => {
+      const sections = await read(['app.keys.create']);
+
+      expect(view(sections)).toEqual([
+        ['app.keys.create', null],
+        ['general.forms.intro', 'app.keys.create'],
+        ['general.forms.save', 'app.keys.create'],
+        ['app.roles.intro', 'app.keys.create'],
+        ['app.keys.delete', 'app.keys.create'],
+      ]);
+      expect(sections[1]).toMatchObject({ screen: null, route: null });
+      expect(sections[3]).toMatchObject({ screen: 'Roles', route: '/roles' });
+    });
+
+    it('does not send a linked section whose screen the principal may not open', async () => {
+      const sections = await read(['app.keys.create'], ['app.key.get']);
+
+      expect(sections.map(({ id }) => id)).toEqual([
+        'app.keys.create',
+        'general.forms.intro',
+        'general.forms.save',
+        'app.keys.delete',
+      ]);
+    });
+
+    it('adds a section once even when several sections link it or it was searched', async () => {
+      const sections = await read(['app.keys.create', 'app.keys.delete']);
+
+      expect(view(sections)).toEqual([
+        ['app.keys.create', null],
+        ['app.keys.delete', null],
+        ['general.forms.intro', 'app.keys.create'],
+        ['general.forms.save', 'app.keys.create'],
+        ['app.roles.intro', 'app.keys.create'],
+      ]);
+    });
+
+    it('does not expand an added section again', async () => {
+      // general.forms.intro links to app.keys: its intro must not come in.
+      const sections = await read(['app.roles.assign', 'app.keys.delete']);
+
+      expect(sections.map(({ id }) => id)).not.toContain('app.keys.intro');
+      expect(view(sections)).toEqual([
+        ['app.roles.assign', null],
+        ['app.keys.delete', null],
+        ['general.forms.intro', 'app.keys.delete'],
+        ['general.forms.save', 'app.keys.delete'],
+      ]);
+    });
+
+    it('adds nothing for a link to a screen chapter without introduction', async () => {
+      const sections = await read(['app.bare.see']);
+
+      expect(sections.map(({ id }) => id)).toEqual(['app.bare.see']);
+    });
+
+    it('adds nothing for a link whose chapter is not in the index', async () => {
+      catalog.get.mockReturnValue({
+        index: [],
+        sections: [part('x.y', 'a', null, null, [{ chapterId: 'x.missing' }])],
+      });
+
+      const sections = await reader.read({ lang: 'es', sectionIds: ['x.y.a'], permissions: [] });
+
+      expect(sections.map(({ id }) => id)).toEqual(['x.y.a']);
+    });
   });
 });
