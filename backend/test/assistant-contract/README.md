@@ -122,8 +122,9 @@ Weak signals:
   not the process section, and a lexical search cannot bridge the two. The expectation stays: a
   correct answer needs the process.
 - Every question carries the route of the screen it is about, so the contract measures the best case
-  (the user asks from the right screen). A question asked from another screen ranks by relevance
-  only.
+  (the user asks from the right screen). Form questions carry the form route
+  (`/tools/key-value/new`, `/tools/key-value/edit/1`), which ranks as its screen. A question asked
+  from another screen ranks by relevance only.
 - Only `create-key-value` is declared (`tools.key-value`), and it is attached to every section of
   that chapter. The action check proves little beyond that one chapter.
 - The ablation runs on a small sample: do not remove an instruction on this evidence alone.

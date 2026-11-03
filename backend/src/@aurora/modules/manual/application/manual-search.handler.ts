@@ -31,9 +31,14 @@ export interface ManualSearchResult {
   excerpt: string;
 }
 
-/** Stable partition: the hits of `route` first, each group in its original order. */
+/**
+ * Stable partition: the hits of the screen at `route` first, each group in its original order. A
+ * deeper path (`/tools/key-value/new`, `/tools/key-value/edit/1`) is a form of that screen.
+ */
 function openScreenFirst(hits: ManualSearchResult[], route: string): ManualSearchResult[] {
-  return [...hits.filter((hit) => hit.route === route), ...hits.filter((hit) => hit.route !== route)];
+  const isOpen = (hit: ManualSearchResult): boolean =>
+    hit.route !== null && (route === hit.route || route.startsWith(`${hit.route}/`));
+  return [...hits.filter(isOpen), ...hits.filter((hit) => !isOpen(hit))];
 }
 
 @Injectable()
