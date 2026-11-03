@@ -5,16 +5,12 @@
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
   type OAuthAuthorizationCodeFieldsFragment,
-  type OAuthCreateAuthorizationCodeMutation,
-  type OAuthCreateAuthorizationCodeMutationVariables,
   type OAuthDeleteAuthorizationCodeByIdMutation,
   type OAuthDeleteAuthorizationCodeByIdMutationVariables,
   type OAuthFindAuthorizationCodeByIdQuery,
   type OAuthFindAuthorizationCodeByIdQueryVariables,
   type OAuthPaginateAuthorizationCodesQuery,
   type OAuthPaginateAuthorizationCodesQueryVariables,
-  type OAuthUpdateAuthorizationCodeByIdMutation,
-  type OAuthUpdateAuthorizationCodeByIdMutationVariables,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
@@ -75,33 +71,6 @@ export const findByIdQuery: TypedDocumentNode<
   query OAuthFindAuthorizationCodeById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindAuthorizationCodeById(id: $id, constraint: $constraint) {
       id
-      ...OAuthAuthorizationCodeFields
-    }
-  }
-  ${oAuthAuthorizationCodeFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  OAuthCreateAuthorizationCodeMutation,
-  OAuthCreateAuthorizationCodeMutationVariables
-> = gql`
-  mutation OAuthCreateAuthorizationCode($payload: OAuthCreateAuthorizationCodeInput!) {
-    oAuthCreateAuthorizationCode(payload: $payload) {
-      ...OAuthAuthorizationCodeFields
-    }
-  }
-  ${oAuthAuthorizationCodeFields}
-`;
-
-export const updateByIdMutation: TypedDocumentNode<
-  OAuthUpdateAuthorizationCodeByIdMutation,
-  OAuthUpdateAuthorizationCodeByIdMutationVariables
-> = gql`
-  mutation OAuthUpdateAuthorizationCodeById(
-    $payload: OAuthUpdateAuthorizationCodeByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    oAuthUpdateAuthorizationCodeById(payload: $payload, constraint: $constraint) {
       ...OAuthAuthorizationCodeFields
     }
   }

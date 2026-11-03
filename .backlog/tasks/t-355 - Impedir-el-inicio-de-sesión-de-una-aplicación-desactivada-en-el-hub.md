@@ -1,10 +1,10 @@
 ---
 id: T-355
 title: Impedir el inicio de sesión de una aplicación desactivada en el hub
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-02T23:49:00Z'
-updated_date: '2026-11-03T09:42:00Z'
+updated_date: '2026-11-03T10:06:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -143,6 +143,14 @@ created: 2026-11-03T09:16:00Z
 ---
 
 2026-11-03: el propietario ordena seguir doc-14 (Experimento T-351). Diseño A: propagar HubApp.isActive a los clientes OAuth propios con IOAuthApplicationProvisioner.setActive, y ocultar la app inactiva del launchpad (decisión del propietario). Criterios reescritos para nombrar BR-HUB-APP-018; se añaden el launchpad (#3) y la creación como inactiva (#4).
+
+---
+
+created: 2026-11-03T10:06:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
