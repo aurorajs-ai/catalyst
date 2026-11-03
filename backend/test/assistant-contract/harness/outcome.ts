@@ -26,17 +26,35 @@ export function classifyFailure(
     return { kind: 'error', id: question.id, errorName };
   }
 
+  const isRetrievalHit = retrievalCheck(question.expectedSectionIds, failure.sentSectionIds).isHit;
+
   return {
     kind: 'scored',
     scored: {
       id: question.id,
+      group: question.group,
       isPass: false,
       layer: 'harness',
-      isRetrievalHit: retrievalCheck(question.expectedSectionIds, failure.sentSectionIds).isHit,
+      failure: {
+        id: question.id,
+        group: question.group,
+        layer: 'harness',
+        reasons: ['unparseable-answer'],
+        expectedCoverage: question.expectedCoverage,
+        declaredCoverage: null,
+        expectedSectionIds: question.expectedSectionIds,
+        citedSectionIds: [],
+        expectedActionIds: question.expectedActionIds,
+        chosenActionIds: [],
+        isEverySectionSent: isRetrievalHit,
+        isAnswerSnippetFound: null,
+      },
+      isRetrievalHit,
       isParseFailure: true,
       isFalseRefusal: false,
       isFalseAnswer: false,
       inputTokens: failure.usage?.inputTokens ?? 0,
+      outputTokens: failure.usage?.outputTokens ?? 0,
     },
   };
 }

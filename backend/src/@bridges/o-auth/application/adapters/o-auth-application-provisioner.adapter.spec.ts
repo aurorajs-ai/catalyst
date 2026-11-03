@@ -152,6 +152,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         clientId: FIXED_CLIENT_ID,
         code: 'myapp',
         name: 'My App',
+        isActive: true,
         redirectUri: 'https://myapp.example.com/callback',
       },
       FIXED_TX,
@@ -178,6 +179,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         clientId: FIXED_CLIENT_ID,
         code: 'myapp',
         name: 'My App',
+        isActive: true,
         redirectUri: 'https://myapp.example.com/callback',
       },
       FIXED_TX,
@@ -203,6 +205,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         clientId: FIXED_CLIENT_ID,
         code: 'myapp',
         name: 'My App',
+        isActive: true,
         redirectUri: 'https://myapp.example.com/callback',
       },
       FIXED_TX,
@@ -227,6 +230,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         clientId: FIXED_CLIENT_ID,
         code: 'myapp',
         name: 'My App',
+        isActive: true,
         redirectUri: 'https://myapp.example.com/callback',
       },
       repositoryOptions,
@@ -259,6 +263,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         clientId: FIXED_CLIENT_ID,
         code: 'myapp',
         name: 'My App',
+        isActive: true,
         redirectUri: 'https://myapp.example.com/callback',
       },
       FIXED_TX,
@@ -272,6 +277,26 @@ describe('OAuthApplicationProvisionerAdapter', () => {
     });
   });
 
+  // @rule BR-HUB-APP-018 — a HubApp registered inactive is born with inactive OAuth clients.
+  it('creates the OAuthClient with isActive taken from the input (inactive app => inactive client)', async () => {
+    await adapter.provision(
+      {
+        applicationId: FIXED_APP_ID,
+        clientId: FIXED_CLIENT_ID,
+        code: 'myapp',
+        name: 'My App',
+        isActive: false,
+        redirectUri: 'https://myapp.example.com/callback',
+      },
+      FIXED_TX,
+    );
+
+    expect(mockCreateClientHandler.main).toHaveBeenCalledWith(
+      expect.objectContaining({ id: FIXED_CLIENT_ID, isActive: false }),
+      expect.anything(),
+    );
+  });
+
   // Finding — transaction-required guard (D6 contract), symmetric with deprovision()'s guard.
   it('(guard) throws InternalServerErrorException when options.transaction is absent', async () => {
     await expect(
@@ -281,6 +306,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
           clientId: FIXED_CLIENT_ID,
           code: 'myapp',
           name: 'My App',
+          isActive: true,
           redirectUri: 'https://myapp.example.com/callback',
         },
         {},
@@ -310,6 +336,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         clientId: FIXED_CLIENT_ID,
         code: 'myapp',
         name: 'My App',
+        isActive: true,
         redirectUri: 'https://myapp.example.com/callback',
       },
       FIXED_TX,
@@ -727,6 +754,109 @@ describe('OAuthApplicationProvisionerAdapter', () => {
           }),
         );
       });
+    });
+  });
+  // @rule BR-HUB-APP-018
+  describe('setActive()', () => {
+    const APPLICATION_ID = 'app-uuid-1111';
+    const OWNED_CLIENT_ID = 'owned-client-uuid';
+    const SHARED_CLIENT_ID = 'shared-client-uuid';
+    const OTHER_APP_ID = 'other-app-uuid';
+    const TX = Symbol('tx') as any;
+
+    let pivotRepo: { get: Mock };
+    let clientRepo: { update: Mock };
+    let setActiveAdapter: OAuthApplicationProvisionerAdapter;
+
+    beforeEach(async () => {
+      vi.clearAllMocks();
+      pivotRepo = { get: vi.fn() };
+      clientRepo = { update: vi.fn().mockResolvedValue(undefined) };
+
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          OAuthApplicationProvisionerAdapter,
+          { provide: OAuthCreateApplicationHandler, useValue: { main: vi.fn() } },
+          { provide: OAuthCreateClientHandler, useValue: { main: vi.fn() } },
+          { provide: OAuthCreateApplicationClientService, useValue: { main: vi.fn() } },
+          { provide: OAuthDrizzleApplicationClientRepository, useValue: pivotRepo },
+          { provide: OAuthDrizzleAccessTokenRepository, useValue: { get: vi.fn() } },
+          { provide: OAuthDrizzleRefreshTokenRepository, useValue: { get: vi.fn() } },
+          { provide: OAuthDrizzleClientRepository, useValue: clientRepo },
+          { provide: OAuthDrizzleApplicationRepository, useValue: { get: vi.fn() } },
+        ],
+      }).compile();
+
+      setActiveAdapter = moduleRef.get(OAuthApplicationProvisionerAdapter);
+    });
+
+    it('deactivates the exclusively-owned clients inside the caller transaction', async () => {
+      // 1st pivot read: this app's clients; 2nd: cross-app references (none).
+      pivotRepo.get
+        .mockResolvedValueOnce([{ clientId: OWNED_CLIENT_ID }])
+        .mockResolvedValueOnce([]);
+
+      await setActiveAdapter.setActive(APPLICATION_ID, false, { transaction: TX });
+
+      expect(clientRepo.update).toHaveBeenCalledTimes(1);
+      const [payload, options] = clientRepo.update.mock.calls[0];
+      expect(payload).toEqual({ isActive: false });
+      expect(options.queryStatement).toEqual({ where: { id: { in: [OWNED_CLIENT_ID] } } });
+      expect(options.updateOptions).toEqual(expect.objectContaining({ transaction: TX }));
+    });
+
+    it('reactivates with the requested value (isActive: true is propagated, not hardcoded)', async () => {
+      pivotRepo.get
+        .mockResolvedValueOnce([{ clientId: OWNED_CLIENT_ID }])
+        .mockResolvedValueOnce([]);
+
+      await setActiveAdapter.setActive(APPLICATION_ID, true, { transaction: TX });
+
+      expect(clientRepo.update.mock.calls[0][0]).toEqual({ isActive: true });
+    });
+
+    it('never touches a client shared with another application', async () => {
+      pivotRepo.get
+        .mockResolvedValueOnce([{ clientId: SHARED_CLIENT_ID }, { clientId: OWNED_CLIENT_ID }])
+        .mockResolvedValueOnce([{ clientId: SHARED_CLIENT_ID, applicationId: OTHER_APP_ID }]);
+
+      await setActiveAdapter.setActive(APPLICATION_ID, false, { transaction: TX });
+
+      const ids = clientRepo.update.mock.calls[0][1].queryStatement.where.id.in as string[];
+      expect(ids).toEqual([OWNED_CLIENT_ID]);
+      expect(ids).not.toContain(SHARED_CLIENT_ID);
+    });
+
+    it('does not update anything when every client is shared or there are none', async () => {
+      pivotRepo.get
+        .mockResolvedValueOnce([{ clientId: SHARED_CLIENT_ID }])
+        .mockResolvedValueOnce([{ clientId: SHARED_CLIENT_ID, applicationId: OTHER_APP_ID }]);
+
+      await setActiveAdapter.setActive(APPLICATION_ID, false, { transaction: TX });
+
+      expect(clientRepo.update).not.toHaveBeenCalled();
+    });
+
+    it('threads the transaction into the pivot reads', async () => {
+      pivotRepo.get
+        .mockResolvedValueOnce([{ clientId: OWNED_CLIENT_ID }])
+        .mockResolvedValueOnce([]);
+
+      await setActiveAdapter.setActive(APPLICATION_ID, false, { transaction: TX });
+
+      expect(pivotRepo.get).toHaveBeenCalledTimes(2);
+      for (const [arg] of pivotRepo.get.mock.calls) {
+        expect(arg.handlerMeta.repositoryOptions.transaction).toBe(TX);
+      }
+    });
+
+    it('(guard) throws InternalServerErrorException when options.transaction is absent', async () => {
+      await expect(setActiveAdapter.setActive(APPLICATION_ID, false, {})).rejects.toThrow(
+        InternalServerErrorException,
+      );
+
+      expect(pivotRepo.get).not.toHaveBeenCalled();
+      expect(clientRepo.update).not.toHaveBeenCalled();
     });
   });
 });

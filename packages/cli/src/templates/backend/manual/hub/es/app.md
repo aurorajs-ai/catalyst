@@ -43,7 +43,7 @@ Al registrar la aplicación, el rol de administrador recibe acceso a ella. Para 
 2. Cambia el **Nombre**, la **Descripción**, la **URL**, el **Icono**, el **Color** o **Activo**. El **Código** aparece bloqueado y no se puede modificar.
 3. Pulsa **Guardar**.
 
-Aparece «Actualizado correctamente». Una aplicación desactivada deja de mostrarse en el Launchpad, pero sigue en esta lista. La **URI de redirección** solo se pide al registrar.
+Aparece «Actualizado correctamente». Una aplicación desactivada deja de mostrarse en el Launchpad y sus usuarios ya no pueden iniciar sesión en ella hasta que la reactives, pero sigue en esta lista. La **URI de redirección** solo se pide al registrar.
 
 ## Eliminar una aplicación
 

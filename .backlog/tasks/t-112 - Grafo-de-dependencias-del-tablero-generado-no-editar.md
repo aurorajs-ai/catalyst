@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-03T08:22:00Z'
+updated_date: '2026-11-03T09:22:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -35,7 +35,8 @@ LISTAS — sin dependencias abiertas
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure
   T-351 [In Progress] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
-  T-353 [To Do] - Impedir que la API GraphQL cree o reabra códigos de autorización OAuth
-  T-354 [To Do] - Cifrar y enmascarar los datos bancarios de las formas de pago del proveedor
-  T-355 [To Do] - Impedir el inicio de sesión de una aplicación desactivada en el hub
+  T-353 [In Progress] - Impedir que la API GraphQL cree o reabra códigos de autorización OAuth
+  T-354 [In Progress] - Cifrar y enmascarar los datos bancarios de las formas de pago del proveedor
+  T-355 [In Progress] - Impedir el inicio de sesión de una aplicación desactivada en el hub
+  T-356 [In Progress] - El asistente de tools acierta más preguntas de la batería de contrato
 <!-- SECTION:DESCRIPTION:END -->
