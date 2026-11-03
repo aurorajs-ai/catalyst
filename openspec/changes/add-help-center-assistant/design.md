@@ -481,6 +481,53 @@ installation that needs tenant-scoped review declares it in the YAML.
 - **Source code — REJECTED.** No permission filtering, it exposes internals, the repository can be
   ahead of the deployed build, and its token cost.
 
+### D16. Retrieval over the new manual structure (T-338.4)
+
+`main` split the manual in three (T-347, T-348): common chapters for lists and forms
+(`general.02-listados`, `general.03-formularios`), one chapter per screen with its own fields and
+actions, and processes across screens explained in the chapter of one of the screens they involve
+(marked `<!-- process: <id> -->`). A screen section does not repeat the common steps: it links to
+them. Measured on `main` (2026-11-03): 69 chapters, 290 sections, 356 links (1.01 per section, at
+most 11); 138 links carry an anchor to one section, 126 point without anchor to a `general.*`
+chapter, 92 point without anchor to another screen's chapter.
+
+Consequence: the search finds the screen section («Crear una clave-valor» for «¿Cómo doy de alta una
+clave-valor?»), but the steps live in the linked common chapter, and the model does not know which
+screen a common section is about.
+
+**Decision — follow the links the author wrote, one hop.** The links are the relation the author
+declares between a screen and the common content (golden rule 1): the assistant follows them and
+infers nothing.
+
+- **The compiler resolves links.** Each compiled section carries `links`: the targets of its
+  `/manual/...` links, resolved to a section id (anchored link) or a chapter id (no anchor). A link
+  to a chapter or section that does not exist fails the compile, so a broken link is seen where it
+  is written.
+- **The reader expands one hop.** After the cap on the searched ids, `ManualSectionReader` adds,
+  for each read section and in link order:
+
+  | Link | Added |
+  | --- | --- |
+  | Anchored | That section |
+  | No anchor, to a `general.*` chapter | Every section of that common chapter |
+  | No anchor, to another screen's chapter | Only that chapter's introduction section |
+
+  Added sections pass the same permission filter as the searched ones (a link never discloses a
+  screen the principal may not open), are never repeated, and are not expanded again.
+- **Each section names its screen.** The request sends `{ id, title, text, screen, route,
+  linkedFrom }`: `screen` is the chapter title and `route` its route (both `null` for a common
+  chapter); `linkedFrom` is the id of the section whose link added it (`null` for a searched
+  section). With it the model reads a common section as the steps of the screen that linked it.
+- **Processes need no mechanism of their own.** A process is one more section; its anchored links
+  bring the steps of the other screens. `processes.yaml` is not read.
+- **Guided actions point to the common tours.** The per-screen tours are gone; `create-key-value`
+  uses `general.form`.
+
+**Rejected.** A synonym list in the search (to be maintained by hand, and it still misses the
+screen); the current route of the user as context (fails when the question is about another
+screen); copying the common text into each screen section at compile time (duplicates content and a
+second catalog).
+
 ## Risks / Trade-offs
 
 - [Conversation text holds personal or business data] → Own read permission, real deletion after the

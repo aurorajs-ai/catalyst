@@ -118,7 +118,38 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       permission, owner-only rating, retention deletes for real, no conversation text in logs);
       `judgment-day`; `/code-review high` when `packages/` was touched.
 
-## 3. Business rules
+## 3. Adapt to the new manual structure (T-338.4, D16)
 
-- [ ] 3.1 After `/opsx:archive`, run `/business-rules:promote` for the four new rules in
+- [ ] 3.1 Merge `origin/main` into the branch and resolve the conflicts of `scripts/manual/compile.ts`
+      and its test, `manual-tour-runner.service(.spec).ts`, `manual.service.ts`, the
+      `catalyst-user-manual` skill and their packager mirrors, keeping `actions.yaml`, the `actions`
+      field, `isFailureLogged` on `manualSearch`, `tourById` and `replayWhenRendered`. The compiler
+      emits `actions` on every section (empty when the chapter declares none) and the compiled manual
+      is regenerated, so the reader needs no guard against a missing field.
+- [ ] 3.2 Failing tests (`node --test` via `tsx` on `scripts/manual/compile.test.ts`), then
+      implementation, of `links` on each compiled section: anchored link to a section id, link
+      without anchor to a chapter id, compile error naming the file and the link when the target does
+      not exist. Run it on every chapter of `main` and fix the broken links it finds at their source.
+- [ ] 3.3 Failing tests (`pnpm --filter aurora-back test src/@aurora/modules/manual/`), then
+      implementation, of the one-hop expansion in `ManualSectionReader` (D16 table): after the cap on
+      the searched ids, in link order, same permission filter, no repeats, no second hop.
+- [ ] 3.4 Failing tests (`pnpm --filter aurora-back test src/@app/tools/`), then implementation, of
+      `screen`, `route` and `linkedFrom` in the request each adapter sends, and one line of the system
+      prompt that reads a linked common section as the steps of the screen that linked it.
+- [ ] 3.5 `create-key-value` points to the tour `general.form`; the compiler rejects a `tourId` that
+      no compiled tour has; the guided-action runner starts it (frontend tests of the runner).
+- [ ] 3.6 Update `backend/test/assistant-contract/questions.es.json` to the new manual: replace the
+      ids of removed sections, set `expectedActionIds` of «¿Cómo creo una clave-valor nueva?» to
+      `create-key-value`, and add at least one question of each type (common action of a screen,
+      field or action of one screen, process across screens such as `iam.account` «Dar acceso a una
+      persona a la aplicación»). Run the paid suite only after the owner says which provider key to
+      use.
+- [ ] 3.7 Packager mirror (`node scripts/packager/publish.mjs`) and `pnpm --dir packages/cli lint`
+      before the push; SPEC CONFORMITY against the D16 requirement of `user-manual-assistant`;
+      `/security-review` (the expansion is a permission boundary); `judgment-day`; `/code-review
+      high` when `packages/` was touched.
+
+## 4. Business rules
+
+- [ ] 4.1 After `/opsx:archive`, run `/business-rules:promote` for the four new rules in
       `cliter/tools/business-rules/`, then `pnpm br:generate && pnpm br:validate`.
