@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ManualHelpPanel } from '@aurora/modules/manual';
+import { HelpAssistantEntry, ManualHelpPanel } from '@aurora/modules/manual';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 
-import { ToolsAssistantChat } from '../apps/tools/assistant';
 import { AppSidebar } from './sidebar/app-sidebar';
 import { SiteHeader } from './site-header';
 
@@ -15,7 +15,7 @@ import { SiteHeader } from './site-header';
     HlmSidebarImports,
     HlmToasterImports,
     ManualHelpPanel,
-    ToolsAssistantChat,
+    NgComponentOutlet,
     AppSidebar,
     SiteHeader,
   ],
@@ -32,8 +32,12 @@ import { SiteHeader } from './site-header';
       </main>
     </app-sidebar>
     <au-manual-help-panel />
-    <au-tools-assistant-chat />
+    @if (helpAssistant) {
+      <ng-container [ngComponentOutlet]="helpAssistant.component" />
+    }
     <hlm-toaster />
   `,
 })
-export default class AdminLayout {}
+export default class AdminLayout {
+  protected readonly helpAssistant = inject(HelpAssistantEntry, { optional: true });
+}
