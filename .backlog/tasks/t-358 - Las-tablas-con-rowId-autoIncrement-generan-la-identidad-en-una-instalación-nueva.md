@@ -3,10 +3,10 @@ id: T-358
 title: >-
   Las tablas con rowId autoIncrement generan la identidad en una instalación
   nueva
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-03T18:08:00Z'
-updated_date: '2026-11-03T18:22:00Z'
+updated_date: '2026-11-03T21:10:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -116,3 +116,15 @@ Tests: pnpm --dir packages/cli test, 5035 pasan y 0 fallan.
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #639
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-03T21:10:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
