@@ -38,26 +38,41 @@ function copyDeclaredPaths(templatesDir: string, dest: string, manifest: Package
   }
 }
 
-/**
- * Sidecar folder under `templates/backend/` -> destination under `cliter/<bc>/` (empty: the
- * bounded context folder itself). The rules and the manual are directories; `context` and
- * `processes` hold one file each (`CONTEXT.md`, `processes.yaml`).
- */
-const SIDECARS: ReadonlyArray<readonly [folder: string, destination: string]> = [
-  ['business-rules', 'business-rules'],
-  ['manual', 'manual'],
-  ['context', ''],
-  ['processes', ''],
+interface Sidecar {
+  /** Destination under `cliter/<bc>/`. */
+  readonly destination: string;
+  /** Folder under `templates/backend/`, one subfolder per bounded context. */
+  readonly folder: string;
+  /** Files at the sidecar's root that belong to `cliter/<bc>/` itself, not to `destination`. */
+  readonly rootFiles: ReadonlySet<string>;
+}
+
+const SIDECARS: readonly Sidecar[] = [
+  { destination: 'business-rules', folder: 'business-rules', rootFiles: new Set() },
+  // The packager's `SIDECAR_ROOT_FILES` (`scripts/packager/lib/manual-sidecar.mjs`).
+  { destination: 'manual', folder: 'manual', rootFiles: new Set(['CONTEXT.md', 'processes.yaml']) },
 ];
 
 /** The sidecars of the package's own bounded contexts, under `cliter/<bc>/`. */
 function copySidecars(templatesDir: string, dest: string, manifest: PackageManifest): void {
   for (const boundedContext of ownedBoundedContexts(manifest)) {
-    for (const [folder, destination] of SIDECARS) {
+    const boundedContextDir = join(dest, 'cliter', boundedContext);
+
+    for (const { destination, folder, rootFiles } of SIDECARS) {
       const source = join(templatesDir, 'backend', folder, boundedContext);
 
-      if (fs.existsSync(source)) {
-        copyDirRecursive(source, join(dest, 'cliter', boundedContext, destination));
+      if (!fs.existsSync(source)) continue;
+
+      for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+        const from = join(source, entry.name);
+        const target = rootFiles.has(entry.name) ? boundedContextDir : join(boundedContextDir, destination);
+
+        if (entry.isDirectory()) {
+          copyDirRecursive(from, join(target, entry.name));
+        } else {
+          fs.mkdirSync(target, { recursive: true });
+          fs.copyFileSync(from, join(target, entry.name));
+        }
       }
     }
   }

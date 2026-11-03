@@ -525,7 +525,11 @@ export class KeyValueFormComponent {
 
   /** Sets the value field as the string representation of a boolean. */
   setBooleanValue(checked: boolean): void {
-    this.signalForm.value().value.set(checked ? 'true' : 'false');
+    const field = this.signalForm.value();
+    field.value.set(checked ? 'true' : 'false');
+    // Not bound through [formField], so nothing marks the user's edit: Save waits for a dirty form.
+    field.markAsDirty();
+    field.markAsTouched();
   }
 
   submit(): void {

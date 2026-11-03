@@ -1,7 +1,8 @@
 /**
  * Behavior contract of `./manual-sidecar.mjs`: a bounded context ships its `cliter/<bc>/manual/`
- * tree verbatim (every `<lang>/*.md`), a bounded context without that directory ships nothing, and
- * every publish replaces its sidecar folder. Every test runs the REAL function on a tmp tree.
+ * tree verbatim (every `<lang>/*.md`) plus the two optional root files `processes.yaml` and
+ * `CONTEXT.md` of `cliter/<bc>/`, a bounded context with none of them ships nothing, and every
+ * publish replaces its sidecar folder. Every test runs the REAL function on a tmp tree.
  *
  * Runner: `node --test scripts/packager/lib/manual-sidecar.test.mjs` (or `pnpm test:packager`).
  */
@@ -62,18 +63,61 @@ describe('writeManualSidecar', () => {
     assert.equal(fs.readFileSync(path.join(outRoot, 'iam', 'es', 'account.md'), 'utf8'), account);
   });
 
-  it('keeps a releases.md verbatim: the packager adds no exclusion of its own', () => {
+  it('keeps a notes.md verbatim: the packager adds no exclusion of its own', () => {
     const root = makeTmpDir();
     const sourceRoot = path.join(root, 'cliter');
     const outRoot = path.join(root, 'out');
-    writeTree(sourceRoot, { 'iam/manual/es/releases.md': '# Releases\n' });
+    writeTree(sourceRoot, { 'iam/manual/es/notes.md': '# Notes\n' });
 
     writeManualSidecar({ boundedContext: 'iam', sourceRoot, outRoot });
 
-    assert.deepEqual(listFiles(path.join(outRoot, 'iam')), ['es/releases.md']);
+    assert.deepEqual(listFiles(path.join(outRoot, 'iam')), ['es/notes.md']);
   });
 
-  it('creates no folder for a bounded context without a manual directory', () => {
+  it('creates no folder for a bounded context with no manual, processes.yaml or CONTEXT.md', () => {
+    const root = makeTmpDir();
+    const sourceRoot = path.join(root, 'cliter');
+    const outRoot = path.join(root, 'out');
+    writeTree(sourceRoot, { 'queue-manager/queue-manager.aurora.yaml': 'x: 1' });
+
+    writeManualSidecar({ boundedContext: 'queue-manager', sourceRoot, outRoot });
+
+    assert.equal(fs.existsSync(path.join(outRoot, 'queue-manager')), false);
+  });
+
+  it('ships processes.yaml and CONTEXT.md at the sidecar root, beside the language folders', () => {
+    const root = makeTmpDir();
+    const sourceRoot = path.join(root, 'cliter');
+    const outRoot = path.join(root, 'out');
+    writeTree(sourceRoot, {
+      'tools/manual/es/key-value.md': 'kv\n',
+      'tools/processes.yaml': 'processes: []\n',
+      'tools/CONTEXT.md': '# Tools\n',
+      'tools/other.md': 'not shipped\n',
+    });
+
+    writeManualSidecar({ boundedContext: 'tools', sourceRoot, outRoot });
+
+    assert.deepEqual(listFiles(path.join(outRoot, 'tools')), [
+      'CONTEXT.md',
+      'es/key-value.md',
+      'processes.yaml',
+    ]);
+    assert.equal(fs.readFileSync(path.join(outRoot, 'tools', 'processes.yaml'), 'utf8'), 'processes: []\n');
+  });
+
+  it('ships only the root files that exist', () => {
+    const root = makeTmpDir();
+    const sourceRoot = path.join(root, 'cliter');
+    const outRoot = path.join(root, 'out');
+    writeTree(sourceRoot, { 'iam/manual/es/account.md': 'one', 'iam/CONTEXT.md': '# Iam\n' });
+
+    writeManualSidecar({ boundedContext: 'iam', sourceRoot, outRoot });
+
+    assert.deepEqual(listFiles(path.join(outRoot, 'iam')), ['CONTEXT.md', 'es/account.md']);
+  });
+
+  it('ships a bounded context that has CONTEXT.md but no manual directory', () => {
     const root = makeTmpDir();
     const sourceRoot = path.join(root, 'cliter');
     const outRoot = path.join(root, 'out');
@@ -81,7 +125,19 @@ describe('writeManualSidecar', () => {
 
     writeManualSidecar({ boundedContext: 'queue-manager', sourceRoot, outRoot });
 
-    assert.equal(fs.existsSync(path.join(outRoot, 'queue-manager')), false);
+    assert.deepEqual(listFiles(path.join(outRoot, 'queue-manager')), ['CONTEXT.md']);
+  });
+
+  it('removes a stale root file the source no longer has', () => {
+    const root = makeTmpDir();
+    const sourceRoot = path.join(root, 'cliter');
+    const outRoot = path.join(root, 'out');
+    writeTree(sourceRoot, { 'iam/manual/es/account.md': 'one' });
+    writeTree(outRoot, { 'iam/processes.yaml': 'stale' });
+
+    writeManualSidecar({ boundedContext: 'iam', sourceRoot, outRoot });
+
+    assert.deepEqual(listFiles(path.join(outRoot, 'iam')), ['es/account.md']);
   });
 
   it('removes a file of a previous run that the source no longer has', () => {

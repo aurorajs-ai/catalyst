@@ -1,0 +1,107 @@
+# Tools
+
+## Purpose
+
+Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, and a catalog of mailboxes the platform reads and sends from. Central hub for cross-cutting technical concerns.
+
+## Modules
+
+| Module | Responsibility |
+|--------|----------------|
+| migration | Database schema migration management. Tracks migration scripts (up/down), versioning, execution status, and provides APIs for running migrations programmatically. |
+| procedure | Database stored procedure, function, and trigger management. Tracks versioning, execution, and hash-based change detection for procedural database objects. |
+| webhook | Outbound webhook configuration. Defines endpoints, events to trigger, HMAC secrets for signature verification, and service-specific metadata. |
+| webhook-log | Append-only audit log for incoming webhook requests. Records URL, headers, and body of each webhook invocation for debugging and compliance. |
+| key-value | Application-wide configuration store. Supports multiple data types (string, number, boolean, date, object, array, secret) with caching and activation control. |
+| mailbox | Catalog of e-mail addresses the platform logs into: one row per address, usable by any bounded context by id. Each direction (inbound = read, outbound = send) has its own provider (inbound `GOOGLE`/`IMAP`/`MICROSOFT_365`, outbound `GOOGLE`/`MICROSOFT_365`/`SMTP`), JSON secret (BR-TOOLS-MAILBOX-001) and status (`CONFIGURED`/`VERIFIED`/`CONNECTION_ERROR`, BR-TOOLS-MAILBOX-002). Not the supplier-portal PRD's "Buzones/Códigos" (destination addresses). |
+| custom-field-group | Visual section rendered on a consuming entity's form and reuse unit for its definitions. Associates to N entities via its own `entityTypes` array of aggregateName strings (BR-TOOLS-CUSTOM-FIELD-004). `sort` orders it among sibling groups (BR-TOOLS-CUSTOM-FIELD-009). `isTab` renders it as its own runtime tab (BR-TOOLS-CUSTOM-FIELD-010). `icon` is an image URL (not a Lucide name) rendered as an `<img>` beside the label/tab trigger. `headerClasses` merges Tailwind utility classes over the default section-header style. |
+| custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to one group (BR-TOOLS-CUSTOM-FIELD-001). Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is `createOnly` (BR-TOOLS-CUSTOM-FIELD-008). An ENCRYPTED value lives in `value_encrypted` (BR-TOOLS-CUSTOM-FIELD-007). `sort` orders it among sibling definitions within its group (BR-TOOLS-CUSTOM-FIELD-009). `classes` merges Tailwind utility classes over the field's per-type default width. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
+| custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries a machine `code` (BR-TOOLS-CUSTOM-FIELD-005) plus a translatable label. |
+| custom-field-entity | Registry of aggregates enabled for custom-field association, self-registered at boot by each consuming BC through `IToolsCustomFieldEntityRegistrar`. Populates the `custom-field-group` form's `entityTypes` selector. |
+
+## Custom fields capability
+
+`hasCustomFields: true` on a consuming module's YAML (outside `tools`) opts that aggregate into
+value capture. The generator then emits, per module: a satellite table
+`<bc>_<module>_custom_field_value` (typed columns), a value repository and value service, a
+`customFieldValues` GraphQL relation and input, and a boot registration provider — no hand-written
+seeder.
+
+- **Write path.** The generated `create` and `updateById` take `customFieldValues:
+  [{ definitionId, value }]` in the same payload as the parent entity, and persist the parent plus
+  every value in ONE database transaction. Inside it, after the parent row, the values go through
+  `tools`' value store (`IToolsCustomFieldValueStore`), whose single validator
+  (`ToolsCustomFieldValueValidatorService`) checks every value against its definition, ENCRYPTED
+  included (BR-TOOLS-CUSTOM-FIELD-007). Any rejection rolls the parent back.
+- **Programmatic writes and reads.** Another bounded context (e.g. a handler filling invoice
+  fields after OCR) writes and reads an item's values through the same port, token
+  `TOOLS_CUSTOM_FIELD_VALUE_STORE`, identifying each field by its immutable definition `key`:
+  `saveByKey` (update semantics, same validation as the form, unknown key = 404) and `readByKey`
+  (key → typed value). Both accept the caller's transaction in `RepositoryOptions`; without one the
+  store opens its own.
+- **Required semantics.** BR-TOOLS-CUSTOM-FIELD-006.
+- **Bulk operations.** The generated `createBatch` and `upsert` write no custom-field values; the
+  programmatic bulk write path is a separate, not-yet-built capability.
+- **Read and filtering.** `customFieldValues` is read like any other eager-loaded relation (via
+  the query's `relations` block), and filtered the same way: a predicate nested under the
+  `customFieldValues` relation key in `where` compiles to an EXISTS, including the paginated
+  `count`. No custom-field-specific backend filter code exists.
+- **Registration.** Each opted-in module's boot provider registers its `aggregateName` in
+  `custom-field-entity` through `IToolsCustomFieldEntityRegistrar`, so it appears in the group
+  form's `entityTypes` selector with no manual seeding, and hands `tools` its generated value
+  repository — the only way the value store reaches that entity's satellite table.
+- **Frontend.** The generated form, its form-embed variant (a child edited inside its parent's
+  grid) and the generated list reach the catalog through the abstract `CustomFieldCatalogService`
+  port (`@aurora/components/custom-field-capture-form/`), never by importing the `tools` domain.
+  The concrete adapter lives in the `tools` domain and is bound in `app/aurora.provider.ts`; an
+  application that installs `tools` must add that binding, because the packager strips it from the
+  scaffold.
+- **Live example.** `cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`;
+  `custom-field-child`, no i18n) exercises the whole capability end to end, covered by
+  `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`.
+- **Layout (add-custom-field-layout).** Order and tab placement: BR-TOOLS-CUSTOM-FIELD-009,
+  BR-TOOLS-CUSTOM-FIELD-010. Admin
+  `classes`/`headerClasses` merge over the type/section defaults with `hlm()`. Because these classes
+  arrive from the database, `frontend/src/styles.css` carries a Tailwind `@source inline(...)`
+  safelist forcing the grid-span and spacing utilities into every build — see
+  `backend/.claude/skills/catalyst-tools/SKILL.md` § Layout for the full contract.
+- **Required role permissions.** Any role that uses an entity with `hasCustomFields: true` must
+  also be granted `tools.customFieldGroup.get`, `tools.customFieldDefinition.get` and
+  `tools.customFieldOption.get` — the generated list/form calls the catalog adapter, which reads
+  through these three. Permission-to-role assignment is manual (seeds ship `roleIds: []`); a role
+  missing them breaks the list/form for that entity with no generator-side guard against it.
+
+## Mailbox capability
+
+- **A catalog row is an address the platform authenticates against.** A consumer stores only the
+  `mailboxId` (a real foreign key, `ON DELETE RESTRICT`) and never a connection of its own.
+- **Secrets.** One JSON per direction (BR-TOOLS-MAILBOX-001). The form offers a per-provider
+  template (`toolsGetSecretTemplateMailbox`) with a "reload template" action.
+- **Statuses.** BR-TOOLS-MAILBOX-002. Connection tests: `toolsTestInboundConnectionMailbox` and
+  `toolsTestOutboundConnectionMailbox` (the latter sends a real e-mail to a given recipient). The
+  list shows the worst of the two directions.
+- **Two ports.** Read: `TOOLS_MAILBOX_INBOUND` resolves a connection the consumer hands to
+  `MailboxReaderService`, and `reportCredentialsRejected` reports rejected credentials
+  (BR-TOOLS-MAILBOX-002). Send: `TOOLS_MAILBOX_SENDER.send(mailboxId, mail)` (BR-TOOLS-MAILBOX-001).
+- **Requirements.** Sending needs `MAILER_ENABLED=true` (BR-TOOLS-MAILBOX-004).
+  Microsoft 365 outbound needs the Graph `Mail.Send` application permission; Google needs a service
+  account with domain-wide delegation for `https://mail.google.com/`.
+- **Out of scope.** System mail (password reset, notices) stays in `@config/mailer`.
+- Detail: `backend/.claude/skills/catalyst-tools/SKILL.md` § mailbox.
+
+## Dependencies
+
+- **Used by**: All bounded contexts (configuration), external systems (webhooks); `business-partner-portal` (legal entity references a mailbox by id)
+
+## Technical Notes
+
+- **Script Content**: upScript and downScript store raw SQL/DDL for direct database execution.
+- **Hash Verification**: procedure.hash is SHA-256 of upScript for detecting local vs. deployed differences.
+- **Event Patterns**: webhook.events supports wildcards (e.g., "user.*") for flexible event subscription.
+- **Secret Encryption**: key-value with type=SECRET is encrypted and decrypted in one place, `ToolsKeyValueConfigService` (`Crypt.encryptWithAuroraPublicKey` / `Crypt.decryptWithAuroraPrivateKey`), and masked on API reads.
+- **Get Configuration**: `ToolsKeyValueConfigService.getKeyValue(key)` reads the cache first; on a miss it reads the row, treats an inactive row as absent (`null`), parses the value by `type`, and repopulates the cache only when `isCached` is true and the type is not SECRET.
+- **Run Migrations**: the `run-scripts` handler selects `isActive=true AND isExecuted=false`, ordered by `executionOrder` ASC (no version gate), runs every up-script in ONE all-or-nothing transaction and sets `isExecuted=true` + `executedAt`; it never touches `isActive`. The single `up-script` / `down-script` handlers set or clear `isExecuted` + `executedAt`, so an uninstalled migration can be re-run.
+- **Deploy Procedures**: the `run-scripts` handler selects `isActive=true AND (isExecuted=false OR isUpdated=true)`, keeps only the highest `version` per procedure name, and deploys them in ONE all-or-nothing transaction, resetting `isUpdated`.
+- **Webhook and webhook-log are declared only.** Their YAMLs exist but no backend module or screen is generated yet. The YAML intent: a POST to every webhook whose `events` match, signed with HMAC-SHA from its `secret` so the receiver can verify it; `webhook-log` excludes `update` (append-only audit trail).
+- **Execution Order**: migration.executionOrder and procedure.sort control execution sequence within same version.
+- **Webhook Digest**: digest API generates HMAC signatures for manual testing.

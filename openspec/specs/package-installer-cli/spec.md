@@ -990,9 +990,9 @@ nothing. If a half fails, the copy does not run.
 - **THEN** that file is byte-identical to its content before the command
 - **AND** the command output counts it among the skipped existing files
 
-#### Scenario: The project's release log is never touched
+#### Scenario: A project file the sidecar does not carry is never touched
 
-- **WHEN** the project has `cliter/iam/manual/es/releases.md` and `catalyst add identity --force` runs
+- **WHEN** the project has `cliter/iam/manual/es/notes.md`, which the sidecar does not carry, and `catalyst add identity --force` runs
 - **THEN** that file is byte-identical to its content before the command
 
 ### Requirement: A supplier-portal package SHALL declare its prerequisites in its banner and the CLI SHALL NOT check them

@@ -5,7 +5,6 @@ import { pathToFileURL } from 'node:url';
 import { tsImport } from 'tsx/esm/api';
 
 import { listBoundedContexts } from './bc-pruning.mjs';
-import { writeBcFileSidecars } from './bc-file-sidecars.mjs';
 import { writeBusinessRulesSidecar } from './business-rules-sidecar.mjs';
 import { cleanPublish } from './clean-publish.mjs';
 import { copyToCLI } from './copy-to-cli.mjs';
@@ -131,11 +130,6 @@ export async function publishPackage({
       writeManualSidecar({
         boundedContext,
         outRoot: `${templatesRoot}/backend/manual`,
-        sourceRoot: `${root}/cliter`,
-      });
-      writeBcFileSidecars({
-        boundedContext,
-        outRoot: `${templatesRoot}/backend`,
         sourceRoot: `${root}/cliter`,
       });
     }

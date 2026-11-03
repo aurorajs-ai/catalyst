@@ -95,7 +95,7 @@ See `proposal.md` (Why) for the problem. Measured state that shapes the approach
 | `ctx.install([...])` | manifest npm dependencies the scaffold does not ship, pinned exact → rendered into `package.json`; `pnpm install` post-merge |
 | `setEnvValue` | manifest env keys → post-merge, written only when absent |
 | `runGraphqlTypes`, `formatWorkspaceFiles` | post-merge GraphQL types; generated files are emitted already formatted |
-| `installPackageBusinessRules`, `installPackageManual` (plus the single-file `CONTEXT.md` and `processes.yaml` sidecars, one `SIDECARS` table in `render-project.ts` fed by `BC_FILE_SIDECARS` in the packager) | sidecars copied in the render; business-rules index regenerated post-merge |
+| `installPackageBusinessRules`, `installPackageManual` (the manual sidecar also carries the bounded context's `CONTEXT.md` and `processes.yaml` at its root, `SIDECAR_ROOT_FILES` in the packager; the `SIDECARS` table in `render-project.ts` routes them to `cliter/<bc>/`) | sidecars copied in the render; business-rules index regenerated post-merge |
 | production-planning raw SQL migration | D5 channel 3, inside its copy paths; named by the computed banner line (D15) |
 | `addToSharedModule` (authorization-code) | decided in 3.7 (below): `HttpModule` is imported by the package's own module |
 | business-partner-portal invoice-number SQL | D5 channel 3, inside its copy paths; named by the computed banner line (D15) |
