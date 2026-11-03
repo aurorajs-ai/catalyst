@@ -138,7 +138,12 @@ describe('ManualCatalogSectionReader', () => {
   });
 
   describe('one-hop expansion of links', () => {
-    const chapter = (id: string, title: string, route: string | null, permission: string | null) => ({
+    const chapter = (
+      id: string,
+      title: string,
+      route: string | null,
+      permission: string | null,
+    ) => ({
       id,
       title,
       route,

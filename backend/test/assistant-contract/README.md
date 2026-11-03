@@ -11,10 +11,10 @@ reachable through `pnpm test:assistant-contract`, and the default configs only c
 - `*.contract-spec.ts`: a spec that calls the real provider.
 - `questions.<lang>.json`: the questions, as data (an in-scope one carries its `answerSnippet`). A
   new chapter or language adds rows, not code. Each may carry a `route`: the path of the screen the
-  user asks from (`/tools/key-value`, `/iam/account`). The chat always sends it to `manualSearch`, so
-  the harness passes it through the production `ManualSearchHandler` and the sections of that screen
-  rank first; without it the order is plain relevance. Give every question the route of the screen
-  it would be asked from, out-of-scope ones included.
+  user asks from (`/tools/key-value`, `/iam/account`). The chat always sends it to `manualSearch`,
+  so the harness passes it through the production `ManualSearchHandler` and the sections of that
+  screen rank first; without it the order is plain relevance. Give every question the route of the
+  screen it would be asked from, out-of-scope ones included.
 - `harness/`: pure helpers (scoring, retrieval check, ablation variants) with a colocated
   `*.spec.ts`; those run with the normal `pnpm test`.
 

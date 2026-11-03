@@ -563,7 +563,10 @@ describe('TourRunnerService', () => {
       mount('iam.account.header', 'iam.account.table');
 
       await vi.waitFor(() => expect(drive).toHaveBeenCalledTimes(1));
-      expect(runner.currentTours().map((tour) => tour.id)).toEqual(['general.list', 'iam.account.list']);
+      expect(runner.currentTours().map((tour) => tour.id)).toEqual([
+        'general.list',
+        'iam.account.list',
+      ]);
     });
 
     it('a requested tour the user already saw still starts after its screen registers', async () => {
