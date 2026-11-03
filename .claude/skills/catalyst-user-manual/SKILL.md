@@ -2,13 +2,12 @@
 name: catalyst-user-manual
 description: >
   Writes and maintains the END-USER manual of an Aurora application: one Markdown chapter per screen
-  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), a per-BC concepts chapter, the guided-action file (`actions.yaml`), a release log per bounded context, and the PRD
-  reconciliation that precedes the first manual. Holds the content rules (user-visible behavior only,
-  never internals), the chapter template, the release-log format and the four authoring stages run
-  by the `/manual:*` commands. Trigger: `/manual:reconcile-prd`, `/manual:write`, `/manual:release`;
-  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; concepts chapter, guided actions (`actions.yaml`); "manual de
-  usuario", "user manual", "help chapter", "release notes", "novedades de la versión", "changelog
-  for users", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
+  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), the guided-action file (`actions.yaml`), and the PRD reconciliation that precedes the first
+  manual. Holds the content rules (user-visible behavior only, never internals), the chapter template
+  and the three authoring stages (the first two run by the `/manual:*` commands). Trigger: `/manual:reconcile-prd`,
+  `/manual:write`;
+  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; guided actions (`actions.yaml`); "manual de
+  usuario", "user manual", "help chapter", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
   Does NOT cover the manual reader, search or assistant code (see the change
   `add-in-app-user-manual`), nor developer documentation or business rules
   (`business-rules-guard`).
@@ -20,7 +19,7 @@ metadata:
 
 ## When to Use
 
-- A release is coming and the manual of one or more bounded contexts must be written or updated.
+- The manual of one or more bounded contexts must be written or updated.
 - A PRD must be aligned with what was actually built before the first manual is written.
 - Someone edits or reviews a chapter under `cliter/<bc>/manual/<lang>/` or `docs/manual/<lang>/`.
 
@@ -50,10 +49,12 @@ A chapter id is `<bc>.<module>`; a section link is `/manual/<chapterId>#<chapter
 
 ## Sources and how much to trust each
 
-The dossier (`pnpm manual:dossier <bc> [vA..vB]`) lists the evidence per module. Read it in this
+The dossier (`pnpm manual:dossier <bc>`) lists the evidence per module. Read it in this
 order, and let the later source win when two disagree:
 
-1. **PRD** (aligned by stage 1) — the intent and the vocabulary of the business.
+1. **PRD** (aligned by stage 1) — the intent and the vocabulary of the business. The `processes` of
+   the dossier (`cliter/<bc>/processes.yaml`) are the list of processes the manual must cover; a PRD
+   is evidence for them, never the list.
 2. **Tasks** — what was decided while building; acceptance criteria are good raw material for steps.
 3. **Business rules** (`cliter/<bc>/business-rules/<module>.md`) — behavior in Spanish prose, ready to
    rephrase for the user. Use the `Enunciado`; skip `Implementa` and `Tests`.
@@ -129,8 +130,57 @@ La cuenta aparece en la lista y recibe un correo para elegir su contraseña.
 - Write in the language of the folder (`es/` in Spanish, `en/` in English), with the terms the
   screen uses in that language.
 
-General chapters (getting started, concepts) live in `docs/manual/<lang>/`, carry no frontmatter,
-and are listed first in file-name order (`01-primeros-pasos.md`).
+General chapters (getting started, concepts, lists, forms) live in `docs/manual/<lang>/`, carry no
+frontmatter, and are listed first in file-name order (`01-primeros-pasos.md`). A chapter id is
+`general.<file base name>`: link `[Listados](/manual/general.02-listados)`.
+
+## Generic behavior is written once
+
+What every generated list and form share (search, filter, columns, export, row menu, create, edit,
+delete, save, cancel, the toasts) lives ONLY in the general chapters `02-listados.md` and
+`03-formularios.md`, with their general tours and video. A screen chapter documents its purpose,
+its fields and their values, its rules and its own processes, and links the general chapters for
+the generic actions instead of repeating them. Write a tour or a video for a screen only for what
+is specific to it; when every element is generic, write no tour file.
+
+## Processes across several screens
+
+Some processes of the catalog cross several screens: to plan a campaign so the operators see it, the
+user creates the campaign on one screen and assigns its lines on another. Explain such a process
+in the chapter of the screen of its first mandatory step: one H2 with the whole sequence, carrying the
+marker `<!-- process: <id> -->` on its own line right under the heading (`<id>` is the process id of
+`cliter/<bc>/processes.yaml`), and at each step done
+on another screen, a link to the section of that screen's chapter
+(`[asignar las líneas](/manual/<bc>.<module>#<bc>.<module>.<slug>)`). The other chapters keep their
+own sections and do not repeat the process, and they carry no marker for it. There is no chapter or
+file type for processes. A task of one screen is no process: it stays in its chapter with no marker.
+
+## Process coverage
+
+Coverage is the result of `pnpm manual:compile` over `cliter/<bc>/processes.yaml`, not a list the
+orchestrator drafts. The compile fails when an `active` process has no marker in a language of a
+bounded context with a manual, when a marker appears twice in a language, or when a marker names an
+id that is not in the catalog or is not `active`. A bounded context with `active` processes and no
+manual folder is reported as a warning, not as a failure. The orchestrator closes `/manual:write`
+after every sub-agent has finished:
+
+1. Run `pnpm manual:compile`. A failure names the process (`<bc>.<id>`) and the language, or the
+   chapter: send it back to the sub-agent of the screen where the process starts.
+2. When a process crosses several screens, check that each of its links points to an H2 that exists
+   in the other chapter: the chapters were written in parallel and the compile does not check
+   anchors. Send a broken link back to the sub-agent of the screen where the process starts.
+3. Put the compile warnings in the pull request body. A warning exists only for a bounded context
+   with no manual folder (a missing marker in a bounded context with a manual is a failure, fixed
+   in step 1), and lists its `active` processes:
+
+```markdown
+## Procesos sin cubrir
+
+- tools.rotate-secret — el bounded context no tiene manual.
+```
+
+The orchestrator writes no section to close the list: the owner decides whether the manual must
+cover each process. Leave the list out of the pull request body when the compile reports no warning.
 
 ## Recorded examples
 
@@ -141,6 +191,10 @@ steps file holds what the recording does, and `pnpm manual:record` turns it into
 One steps file per video and language: `cliter/<bc>/manual/<lang>/videos/<slug>.yaml`. The slug is
 lowercase letters, digits and hyphens, and matches the marker `<!-- video: <slug> -->` of a chapter in
 the same bounded context and language.
+
+A general chapter declares videos the same way: steps in `docs/manual/<lang>/videos/<slug>.yaml`,
+MP4 in `docs/manual/media/<slug>.mp4`, recorded with `pnpm manual:record --general [lang]`. The
+general video of create, edit and delete runs on `/iam/account` (`iam` exists in every project).
 
 ```yaml
 route: /tools/key-value        # where the recording starts, session already open
@@ -199,9 +253,9 @@ steps:
 - Only the top-level key `steps`, a non-empty list in tour order. Each step has exactly `target`,
   `title` and `text`, all non-empty strings; a missing or unknown field fails the compile naming the
   file and the step.
-- `target` is the FULL value of a `data-tour` attribute that the screen's template already carries
+- In a bounded-context tour, `target` is the FULL value of a `data-tour` attribute that the screen's template already carries
   (`data-tour="tools.key-value.main-action"`). The generated templates carry six roles,
-  `<bc>.<module>.<role>`: `header`, `help`, `main-action`, `filter`, `table` and `save`. Read it from the frontend module under
+  `<bc>.<module>.<role>`: `header`, `help`, `main-action`, `filter` and `table` on lists, `header`, `help` and `save` on forms. Read it from the frontend module under
   `frontend/src/app/domains/admin/apps/<bc>/<module>/`; never invent a target the template lacks.
   A target missing on screen (for example hidden by a permission) is skipped at runtime.
 - `title` and `text` are end-user words in the language of the folder, with the labels the screen
@@ -209,41 +263,25 @@ steps:
   explain the screen: a short title and one or two sentences each.
 - Quote a `title` or `text` that contains `: ` or starts with a YAML symbol.
 
-## Concepts chapter
+### General tours
 
-One per bounded context and language: `cliter/<bc>/manual/<lang>/concepts.md`, with `route: /<bc>` like
-the release log, so it compiles with no extra code and only reaches users who may open the bounded
-context. Screen chapters answer «how do I»; this one answers «what is».
+One general tour per screen kind and language, beside the general chapter that explains it:
+`docs/manual/<lang>/tours/<chapter>.yaml` (`02-listados.yaml`, `03-formularios.yaml`). It adds one
+top-level key, `screen: list | form`, and each `target` is a bare role (`header`, `help`,
+`main-action`, `filter`, `table`, `save`), so one tour fits every generated screen of that kind.
 
-```markdown
----
-route: /invoicing
----
-
-# Conceptos de facturación
-
-Una o dos frases: qué cubre este contexto y para quién.
-
-## Factura
-
-Definición en palabras del usuario. Relación con otros conceptos: [albarán](#albarán).
-
-## Estados de una factura
-
-| Estado | Qué significa | Cuándo pasa a este estado |
-| --- | --- | --- |
-| En revisión | ... | ... |
+```yaml
+screen: list
+steps:
+  - { target: filter, title: Buscar y acotar, text: Escribe aquí para buscar en todas las columnas. }
 ```
 
-- Belongs: the business terms of the bounded context as the user sees them; states and what each
-  means; the cases that move a record into each state (when an invoice becomes blocked) with the
-  fixed business values they involve; relations between concepts; links to the screen chapters.
-- A configurable value (key-value, a setting) is named, never copied, so a change without a deploy
-  does not leave the chapter wrong.
-- Does not belong: steps (they live in the screen chapters), field names, data.
-- Source: read the BC's business rules (`cliter/<bc>/business-rules/`) to get the cases right and
-  rewrite them for the user, without `BR-` ids, internal names or implementation references.
-- Same template rules as a chapter: one H1, one H2 per concept or group of states.
+- The id is `general.list` or `general.form`, the same in every language. `screen` is required here
+  and rejected in a bounded-context tour; two general tours of one kind in one language fail.
+- A general tour runs on a screen of its kind: a `form` shows `save`; a `list` shows `table` and no
+  `save` (a list embedded in a form page does not make that page a list).
+- A screen offers its general tour plus its own tour (if any); the first visit runs the unseen ones
+  as one walk-through, and the help panel replays one chosen from a list of buttons.
 
 ## Guided actions
 
@@ -266,63 +304,36 @@ compiled with the manual. A screen without declaration offers nothing; nothing i
   bounded context; the tour comes from the declaration, never from the model.
 - `label` has one text per language in which the bounded context has a manual; a missing language
   fails the compile. Write it as the button reads: a short verb phrase in the screen's words.
-- Each action reaches the sections of the chapter whose `route` equals the action's `route`; declare
-  the `/<bc>` route only for actions of the concepts chapter or the release log.
+- Each action reaches the sections of the chapter whose `route` equals the action's `route`.
 - Belongs: actions that open a screen or its creation form, and the tour to start.
 - Does not belong: prefill values (a later change adds them), actions that write, delete or approve,
   free-text values, record ids.
 
-## Release log format
-
-One file per bounded context and language: `cliter/<bc>/manual/<lang>/releases.md`. Its `route` is
-the bounded context's root url in the navigation tree (`/<bc>`), so it compiles like any chapter and
-is visible to whoever may open the bounded context. Newest entry first; every bounded context uses
-exactly these headings:
-
-```markdown
----
-route: /tools
----
-
-# Novedades
-
-## v1.1.0 — 2026-11-12
-
-### Nuevo
-
-- Puedes asignar un buzón a cada sociedad. [Ver buzones](/manual/tools.mailbox)
-
-### Cambios
-
-- La lista de procedimientos muestra la fecha de la última ejecución.
-
-### Retirado
-
-- La exportación a CSV de la lista de campos personalizados.
-```
-
-Leave out a heading with no items. Bug fixes enter only when the user saw the bug. A bounded context
-with an empty dossier for a release gets no entry.
-
-## Version lines
-
-- **aurora-catalyst** keeps no release log: a package manual describes the package's current state,
-  and the version of `@aurorajs.dev/catalyst-cli` that ships it identifies it. Stage 4 runs in
-  installed projects.
-- **An installed project** releases with `pnpm release` (tag `vX.Y.Z`), which is the version the
-  user sees in the sidebar. Release log entries use that version.
-
-## The four stages
+## The three stages
 
 Each command runs the dossier script, then one sub-agent per module with that module's slice of the
-dossier and this skill's path. Sub-agents write files; a person reviews them in the pull request.
+dossier and this skill's path. Sub-agents write files; stage 2 ends with the coverage check
+(see "Process coverage"); a person reviews them in the pull request.
 
 | Stage | Command | Writes |
 | --- | --- | --- |
 | 1. Align the PRD | `/manual:reconcile-prd <prd-path>` | The PRD: what was built, what changed, what was not built |
-| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, `concepts.md` and `actions.yaml` |
-| 3. Release log | (part of stage 4) | `cliter/<bc>/manual/<lang>/releases.md` |
-| 4. Later releases | `/manual:release <vA>..<vB> [lang]` | Changed chapters + one release log entry per changed bounded context |
+| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, and `actions.yaml` |
+| 3. Later changes | no command | The chapter, edited in the pull request of the feature (see "Keeping a chapter current") |
+
+## Keeping a chapter current
+
+After the first manual, a chapter changes with the behavior it describes, and no separate log records
+the change:
+
+- A package bounded context (`iam`, `tools`, ...) changes its chapter in aurora-catalyst, and the
+  chapter reaches an installed project with the package.
+- A project's own bounded context edits its chapter, with AI assistance, in the same pull request as
+  the feature.
+
+The edit follows the same rules as a first chapter: if a video steps file changes, run
+`pnpm manual:record` again for that bounded context; then run `pnpm manual:compile`, so the process
+coverage check runs before the pull request.
 
 Skip the pseudo-modules the dossier reports with no screen of their own (`_bc`, `shared`) as chapter
 targets; their evidence still informs the chapters of the real modules.
@@ -330,9 +341,9 @@ targets; their evidence still informs the chapters of the real modules.
 ## Commands
 
 ```bash
-pnpm manual:dossier tools               # first release: all sources of the bounded context
-pnpm manual:dossier tools v1.0.0..v1.1.0 # later release: only what changed
+pnpm manual:dossier tools               # all sources of the bounded context
 pnpm manual:record tools es             # record the videos of a bounded context, before the compile
+pnpm manual:record --general es         # record the videos of the general chapters
 pnpm manual:compile                     # validate: routes, structure, sanitizing, markers, MP4 files, tours and guided actions
 pnpm test:manual                        # tests of the compile, dossier and record scripts
 ```

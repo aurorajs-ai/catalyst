@@ -6,14 +6,14 @@ created_date: '2026-10-16 10:00'
 ---
 # Contrato de la app de BTP de IAG7 para el envío de facturas
 
-Resultado del spike T-158. Fija cómo envía el portal una factura a IAG7 y qué decide eso en T-159, T-279, T-280 y T-281.
+Resultado del spike T-158. Fija cómo envía el portal una factura a IAG7 y qué decide eso en T-159, T-279, T-280 y T-281. Estado: construido y archivado (T-159, T-279, T-280, T-281 en Done; PR #504).
 
 ## Resumen
 
 - El portal no envía las facturas a S/4. Las envía a una app propia de IAG7 en BTP (Cloud Foundry), que las valida y después las vuelca en SAP.
 - Hay un único método: `POST /travel/invoice`, JSON, autenticado con un token OAuth2 *client credentials* de XSUAA.
 - El acuse es el id interno de la factura en BTP. No es un documento de SAP: la factura queda en BTP hasta que pasa sus validaciones.
-- La app responde 200 siempre que recibe la factura. No valida nada en la llamada: un job posterior de BTP agrupa los expedientes y los valida. El portal no se entera del resultado.
+- La app responde 200 siempre que recibe la factura. No valida nada en la llamada: un job posterior de BTP agrupa los expedientes y los valida. El portal no se entera del resultado. Para el portal, `SENT` significa que BTP recibió la factura, no que esté contabilizada en SAP.
 - Los impuestos viajan por línea con porcentaje, neto e importe, **sin `taxCode`**. BTP asigna el código al bajar la factura a SAP; si no puede, la factura no baja y se queda en BTP.
 - La clave de una factura en BTP es `reference` + proveedor + año. Un reenvío con la misma clave actualiza la factura existente y devuelve el mismo id.
 - El `SapClient` de `sap-integration` no participa en el envío: el host y la autenticación son otros.
@@ -37,9 +37,9 @@ El desarrollador de BTP recomienda pedir un token por llamada. Las credenciales 
 ## Petición
 
 - `Content-Type: application/json`, `Authorization: Bearer <token>`.
-- El cuerpo es un **array** de `InvoiceDTO`. El portal envía una factura por llamada: es lo que BTP espera, y cada factura tiene así su propio acuse y su propio reintento.
+- El cuerpo es un **array** de `InvoiceDTO`. El portal envía una factura por llamada: es lo que BTP espera, y cada factura tiene así su propio acuse y su propio reintento. Se pide un token nuevo por cada envío.
 - Las fechas van como instante UTC a medianoche: `2026-10-15T00:00:00.000Z`. Una columna `date` del portal se convierte sin desplazamiento de zona.
-- Todas las facturas son en EUR. El contrato no tiene un campo de moneda.
+- Todas las facturas son en EUR. El contrato no tiene un campo de moneda. El portal no lo comprueba: la moneda de la factura no viaja ni se valida antes del envío.
 
 ## Respuesta
 
@@ -56,9 +56,11 @@ El desarrollador de BTP recomienda pedir un token por llamada. Las credenciales 
 - La app responde **HTTP 200** aunque haya errores funcionales. Al recibir la factura no la valida: lo hace después un job de BTP que agrupa los expedientes. Los errores se quedan en BTP, donde se corrige o se borra la factura.
 - Ninguna de las siete sondas devolvió un mensaje, ni siquiera la de un total de 999 € con líneas que suman 110 €.
 - El estado de una factura (validada, con error, contabilizada en SAP) solo se ve dentro de BTP. El desarrollador ofrece crear un servicio de consulta si el portal lo necesita; hoy ningún requisito lo pide.
-- Por eso el estado «Error de envío» del portal cubre solo:
-  - un fallo de transporte: red, tiempo agotado, token rechazado o un código 4xx/5xx;
-  - una respuesta 200 con algún mensaje `messageType: E`, o sin un id en `content`.
+- Por eso la factura pasa a «Error» en el portal, con el aviso «Error al enviar al ERP» y el aviso a los contactos de la sociedad:
+  - se reintenta antes (espera exponencial, 5 intentos por defecto) solo un fallo de transporte: red, tiempo agotado (30 s por petición), token no obtenido, 401 o 5xx;
+  - pasa a Error de inmediato cualquier otro 4xx, un 200 con mensaje `E`, un 200 sin id, un cuerpo ilegible, una factura sin sociedad, sin número de factura del proveedor o sin fecha;
+  - un 200 con mensajes `S`, `I` o `W` se confirma y los mensajes se guardan en la traza;
+  - la factura sale de Error solo con Reprocesar.
 - La validación aritmética del portal (reglas de impuestos y tolerancias de la sociedad) es la única barrera antes del envío.
 
 ## Idempotencia
@@ -67,6 +69,8 @@ La clave de una factura en BTP es **`reference` + proveedor + año**, y no se pu
 
 - Un reintento tras un fallo de transporte es seguro: no crea una segunda factura en BTP.
 - Dos facturas distintas con la misma clave se pisan en BTP. Es el caso de un duplicado que un revisor fuerza en el portal (`isDuplicateForced`): el segundo envío sobrescribe el primero.
+- En el portal el doble envío se evita con un único trabajo por factura (`send-<id>`), y el trabajo solo envía mientras la factura siga en estado listo para enviar.
+- Decisión de T-159: un duplicado forzado se envía igual; ambas facturas del portal comparten `externalId`.
 
 ## Impuestos
 
@@ -78,8 +82,8 @@ BTP asigna el `taxCode` cuando baja la factura a SAP, con su propia lógica (tip
 
 Consecuencias:
 
-- `tax.externalId` no viaja a IAG7. Un impuesto sin pareja en el catálogo no impide el envío, así que IAG7 puede activar `legalEntity.sendWithUnmatchedTaxes` (T-211). El riesgo de un impuesto sin código pasa a BTP, que retiene la factura.
-- Un impuesto ambiguo sigue sin enviarse: lo decide la regla del portal, no BTP.
+- `tax.externalId` no viaja a IAG7. Un impuesto sin pareja en el catálogo no impide el envío, así que IAG7 puede activar `legalEntity.sendWithUnmatchedTaxes` (T-211). El riesgo de un impuesto sin código pasa a BTP, que retiene la factura. Sin el indicador, un impuesto sin pareja deja la factura en revisión antes de llegar al envío.
+- Un impuesto ambiguo no llega nunca a estado listo para envío: lo decide la regla del portal, no BTP.
 
 Casos medidos (todos aceptados con 200, sin mensajes; el código se asigna después, en BTP):
 
@@ -89,19 +93,19 @@ Casos medidos (todos aceptados con 200, sin mensajes; el código se asigna despu
 | Recargo de equivalencia | `21 %` + `5,2 %` | `13479563-84ad-4d84-bdc5-2a2767430b2b` | La acepta; cada entrada de la lista recibe su código al bajar a SAP |
 | IRPF | `21 %` + `-15 %` | `1568cafb-3ccd-441a-9559-1597553139f4` | La acepta, pero BTP no contempla retenciones |
 
-La retención de IRPF no está contemplada en BTP. El desarrollador ofrece añadir los campos cuando se necesiten. Hoy una retención llega a BTP como una entrada más, con porcentaje negativo (sonda 05). Qué hace el portal con una factura con retención es una decisión de T-159.
+La retención de IRPF no está contemplada en BTP. El desarrollador ofrece añadir los campos cuando se necesiten. Hoy una retención llega a BTP como una entrada más, con porcentaje negativo (sonda 05). El portal envía la retención como una entrada más, con porcentaje e importe negativos, en la línea y en el desglose de cabecera; el total de la línea resta su cuota. Se reconoce como retención por la categoría fiscal del catálogo o, si no hay impuesto del catálogo, por tener signo contrario a su base. El campo propio de BTP sigue pendiente (ver «Pendiente con el desarrollador de BTP»).
 
 ## Abonos
 
-- Cada línea lleva `debitCreditIndicator`: `S` (cargo, por defecto) o `H` (abono).
-- Los importes van **en positivo**. El signo lo da el indicador, porque así baja a SAP.
-- `referenceInvoice` lleva el número de la factura original. Solo se usa en abonos. El portal no tiene ese dato: lo añade T-281.
+- Cada línea lleva `debitCreditIndicator`: `S` (cargo, por defecto) o `H` (abono). El portal pone `H` si el neto de la línea es negativo y `S` en otro caso (una línea a cero es `S`).
+- Los importes van **en positivo**. El signo lo da el indicador, porque así baja a SAP. El portal envía todos los importes, incluidos `invoiceAmount` y los de la cabecera, en valor absoluto.
+- `referenceInvoice` lleva el número de la factura original. Solo se usa en abonos. El portal lo toma del número de la factura original que guarda (T-281); vacío si no hay.
 
 ## Proveedor, sociedad y consolidación
 
 - `supplierNumber` es el campo `Supplier` del API de Business Partner de SAP. Es optativo: si llega vacío, BTP resuelve el proveedor con `supplierDocument` (CIF) y `supplierName`.
 - `companyCode` es optativo: BTP resuelve la sociedad por su CIF (`companyDocument`).
-- Una factura de un proveedor extranjero consolidada bajo su proveedor español asociado viaja con los datos de ese proveedor español. Para BTP no hay diferencia entre extranjero y nacional: todo proveedor tiene que existir en SAP.
+- Una factura de un proveedor extranjero consolidada bajo su proveedor español asociado viaja con los datos de ese proveedor español. Para BTP no hay diferencia entre extranjero y nacional: todo proveedor tiene que existir en SAP. La consolidación no la hace el envío: la hace la acción `ASSOCIATE_TO_SUPPLIER` de la tabla de identificación del motor de reglas, tras la cual la factura copia los datos del maestro del proveedor asociado (nombre, CIF, id externo), y el adaptador envía lo que lleva la factura. Un proveedor sin id externo viaja con `supplierNumber` vacío y BTP lo resuelve por CIF y nombre; el portal no exige que exista en SAP.
 
 ## Origen de cada campo en el portal
 
@@ -127,29 +131,31 @@ Cabecera (`InvoiceDTO`):
 | `taxType`, `rate`, `taxAmount`, `validateAmount` | no se envían: BTP los ignora |
 | comisiones y descuentos de cabecera (`commission*`, `discount*`, `vat*`, `taxCode*`) | sin origen; no se envían |
 
+En el portal, `reference` va sin espacios iniciales ni finales; `invoiceDate` se arma por concatenación (`<fecha>T00:00:00.000Z`); un texto sin valor viaja como cadena vacía; `taxType`, `rate`, `taxAmount`, `validateAmount`, `clientId`, `clientDocument`, `glAccount`, `beginDate` y `endDate` no se construyen nunca.
+
 Línea (`InvoicePositionDTO`):
 
 | Campo | Origen en el portal |
 | --- | --- |
 | `quantity` | `purchase-invoice-position.quantity` |
-| `netAmount` | `purchase-invoice-position.positionTotal` (neto, sin impuestos) |
-| `totalAmount` | `positionTotal` + suma de los `amount` de sus impuestos |
+| `netAmount` | valor absoluto de `purchase-invoice-position.positionTotal` (neto, sin impuestos) |
+| `totalAmount` | valor absoluto de (neto + aportación firmada de cada impuesto: impuesto ordinario con el signo de la línea, retención con el contrario), redondeado a céntimos |
 | `description`, `text` | `purchase-invoice-position.description` |
-| `assignment` | campo personalizado de línea «localizador» del perfil de IAG7 (T-275, T-276) |
-| `pax` | nombre del pasajero: campo personalizado de línea, aún no declarado en el perfil de IAG7 |
-| `debitCreditIndicator` | `H` si la factura es un abono, `S` en otro caso; importes en positivo |
+| `assignment` | campo personalizado de línea «localizador» del perfil de IAG7 (T-275, T-276); se lee la clave `locator` del valor personalizado de la línea, y va vacío si no hay valor o no es texto; qué proveedor lo extrae es dato de perfil |
+| `pax` | construido: viaja siempre como cadena vacía (nombre del pasajero) |
+| `debitCreditIndicator` | `H` si el neto de la línea es negativo, `S` en otro caso (una línea a cero es `S`); importes en valor absoluto |
 | `invoicePositionTaxDTO[]` | `purchase-invoice-position-tax`: `percentage`, `amount`; `netAmount` = `positionTotal` de la línea |
 | `glAccount` | no se envía: BTP la determina por su cuenta |
 | `beginDate`, `endDate`, `comimissionFee`, `comimissionTaxes` | sin origen; no se envían |
 
-El código de agencia no viaja a BTP. Solo sirve en el portal, para reenviar la factura por email.
+El código de agencia no viaja a BTP (no existe en el DTO). Solo sirve en el portal, para reenviar la factura por email.
 
 ## PDF de la factura
 
 BTP no guarda los PDF (no tiene DMS ni object store). Pide un servicio del portal: con el id de nuestra factura forma la URL y descarga el PDF, autenticado con OAuth2 *client credentials*.
 
 - T-279 añade el grant *client credentials* al endpoint de token de `o-auth`.
-- T-280 añade el endpoint de descarga, protegido con `@Auth` y un permiso propio.
+- T-280 añade el endpoint de descarga, protegido con `@Auth` y un permiso propio: `GET …/purchase-invoice-header/download-supplier-document/:id`, que responde 404 sin factura o sin documento, con cabeceras de seguridad y leyendo el fichero en cada petición. Sirve el documento de cualquier factura, no solo las enviadas.
 - Nuestro id viaja en `InvoiceDTO.internalId` (`string`, «Id interno para la descarga»), que BTP añadió al contrato el 2026-10-16. Lleva `purchase-invoice-header.id`, el mismo id con el que el endpoint de T-280 localiza la factura.
 
 ## División entre producto y `@app/iag7`
@@ -161,6 +167,12 @@ BTP no guarda los PDF (no tiene DMS ni object store). Pide un servicio del porta
 | Adaptador BTP | `@app/iag7` | Token de XSUAA, traducción a `InvoiceDTO`, lectura de `StandardResponse` |
 
 `@app/iag7` no entra en el espejo del empaquetador: T-170 lo copia a mano a la aplicación de IAG7.
+
+Configuración: cuatro variables de entorno (URL de factura, URL de token, id y secreto) son obligatorias al arrancar si el adaptador está enlazado; si falta una, el arranque falla nombrándola. El espejo excluye `iag7` (test).
+
+## Tras la confirmación
+
+El job emite el evento de envío confirmado (`…purchaseInvoiceHeader.sentToErp`) que dispara el archivado; `externalId` y la traza `SENT_TO_ERP` se escriben en la misma transacción que pasa la factura a `SENT`.
 
 ## Sondas
 
@@ -221,6 +233,6 @@ Respuesta:
 
 ## Pendiente con el desarrollador de BTP
 
-- Los campos para enviar una retención de IRPF, si IAG7 recibe facturas con retención.
+- Los campos para enviar una retención de IRPF, si IAG7 recibe facturas con retención. Mientras tanto el portal envía la retención como entrada negativa (sonda 05).
 
 Las siete facturas de prueba se pueden borrar en BTP.

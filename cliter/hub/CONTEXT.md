@@ -14,7 +14,7 @@ volver a autenticarse.
 - SSO (Single Sign-On) entre la aplicación central y las satélite vía OAuth 2.0 Authorization Code
   Flow (RS256 + JWKS), reutilizando el bounded context `o-auth`
 - Launchpad centralizado para acceder a todas las aplicaciones registradas
-- Provisión del cliente OAuth de cada aplicación (con su set de permisos/scopes) en el momento del
+- Provisión del cliente OAuth de cada aplicación y de su permiso de acceso por app en el momento del
   registro
 
 **El HUB NO aprovisiona infraestructura.** La aplicación satélite ya existe — instalación previa o
@@ -64,9 +64,8 @@ relación con el HUB:
 La aplicación central mantiene una sesión SSO (la `hub_session`, gestionada por el BC `o-auth`): una
 vez que el usuario inicia sesión en la central, saltar a una app satélite emite el authorization code
 sin pedir credenciales de nuevo (fast-path). La cookie es un JWT cuyo `jti` es el id de una fila
-revocable `o_auth_session`; `/authorize` carga esa fila en cada petición, así que el logout, la
-desactivación de la cuenta o un cambio de contraseña terminan la sesión aunque se conserve una copia
-de la cookie.
+revocable `o_auth_session`; `/authorize` carga esa fila en cada petición, así que una copia de la
+cookie no sobrevive al fin de la sesión (BR-OAUTH-HUBSESSION-003, BR-IAM-ACCOUNT-016).
 
 ## SSO Architecture (HUB <-> apps satélite)
 
@@ -95,6 +94,8 @@ entre dominios distintos por las restricciones de cookies de terceros y CORS.
        &redirect_uri=https://facturacion.com/auth/callback
        &state=random-csrf-token
        &scope=openid profile
+       &code_challenge=<S256 del code_verifier>
+       &code_challenge_method=S256
 
 3. El Authorization Server detecta la sesión activa del usuario (hub_session, cookie httpOnly)
    - Si tiene sesión  -> genera el authorization code
@@ -105,7 +106,7 @@ entre dominios distintos por las restricciones de cookies de terceros y CORS.
 
 5. La app satélite (BACKEND, server-to-server) intercambia el code por tokens:
    POST central.dominio.com/oauth/token
-   { grant_type: "authorization_code", code, client_id, client_secret, redirect_uri }
+   { grant_type: "authorization_code", code, client_id, client_secret, redirect_uri, code_verifier }
 
 6. El Authorization Server responde con tokens:
    { access_token (JWT RS256), refresh_token, expires_in, token_type: "Bearer" }
@@ -151,11 +152,11 @@ GET {hub}/​.well-known/openid-configuration
 | Authorization Code Flow | Funciona                          | Funciona                            | Estándar, no depende del dominio      |
 | Token exchange          | Server-to-server POST             | Server-to-server POST               | Sin restricción CORS (es backend)     |
 | Refresh token           | Cookie httpOnly en `.dominio.com` | Cookie httpOnly en el dominio satélite | Cada app gestiona su propio refresh   |
-| Seguridad del code      | Corta vida, un solo uso           | Igual                               | PKCE recomendado para SPAs            |
+| Seguridad del code      | BR-OAUTH-AUTHCODE-001/002/004     | Igual                               | Estándar, no depende del dominio      |
 
-PKCE (Proof Key for Code Exchange) se recomienda especialmente para apps satélite sin backend
-confidencial: la app genera `code_verifier` + `code_challenge` (SHA256), envía el challenge en
-`/authorize` y el verifier en `/token`, y previene la interceptación del authorization code.
+PKCE (Proof Key for Code Exchange): la app genera `code_verifier` + `code_challenge` (SHA256), envía
+el challenge en `/authorize` y el verifier en `/token`, lo que previene la interceptación del
+authorization code. El canje lo exige siempre (BR-OAUTH-AUTHCODE-004).
 
 ## Registro de una aplicación (registrar != aprovisionar)
 
@@ -163,18 +164,22 @@ El HUB no crea infraestructura. La app satélite **ya está desplegada**. El reg
 **alta en el catálogo + configuración del SSO**:
 
 ```
-$ (alta desde el launchpad del HUB, o vía API)
+$ (alta desde la pantalla Apps del HUB, `/hub/app`, o vía API)
 
    1. Alta del HubApp
       - Metadatos: code, name, url, icon, color, sort
 
    2. Provisión del OAuth client en o-auth (authorization_code)
       - Crea la OAuthApplication (client_id público = code) + el OAuthClient (grantType)
-      - Asocia su set de scopes/permisos
       - Registra el redirect_uri autorizado
       - Guarda la referencia en HubApp (applicationId -- one-to-one a la OAuthApplication)
 
-   3. Entrega de credenciales a la app satélite (.env) — el contrato de la estrategia aurora-hub
+   2b. Provisión del permiso de acceso por app en iam (puertos @bridges/iam), en la misma transacción
+      - Crea el IamBoundedContext de la app (name = code) y el permiso `hub.app.<code>.access`
+      - Asigna el permiso al rol Administrator (BR-HUB-APP-014)
+
+   3. Entrega de credenciales a la app satélite (.env), una sola vez (BR-HUB-APP-003) — el contrato de
+      la estrategia aurora-hub
       OAUTH_STRATEGY=aurora-hub
       OAUTH_APPLICATION_CODE=facturacion
       OAUTH_APPLICATION_SECRET=generated-secret
@@ -188,9 +193,8 @@ A partir de aquí, la app satélite se desarrolla con normalidad: se configura e
 (`OAUTH_STRATEGY=aurora-hub`) apuntando a `OAUTH_HUB_SERVER_URL` y autentica a sus usuarios contra
 el hub.
 
-> **Dueño único de la provisión OAuth:** el caso de uso "registrar app" del HUB es el único punto que
-> crea el cliente OAuth de una app satélite (vía un puerto cross-BC hacia `o-auth`). No debe existir
-> una segunda ruta que cree clients por su cuenta, para evitar drift entre HUB y `o-auth`.
+> **Dueño único de la provisión OAuth:** ver BR-HUB-APP-006. La provisión va por un puerto cross-BC
+> hacia `o-auth`.
 
 ## Modules
 
@@ -207,7 +211,7 @@ el hub.
                 |      | M2M (pivot OAuthApplicationClient,   |
                 |      v       avoidConstraint)               |
                 | OAuthClient(authorization_code)            |  redirect, scopeOptions, lifetimes
-                | OAuthScope                                  |  (set de permisos por app)
+                | OAuthScope                                  |  (el registro no lo usa)
                 +---------------------+----------------------+
                                       ^
               applicationId           | one-to-one (avoidConstraint: sin FK física)
@@ -228,52 +232,15 @@ El enlace a `o-auth` es una relación **one-to-one a `OAuthApplication`** con `a
 lógica de provisión va por el puerto cross-BC; la identidad (`code` = client_id, `secret` =
 client_secret) vive en la `OAuthApplication`.
 
-## Key Business Rules
-
-### App Registration
-
-- **Unicidad de `code`**: cada app tiene un `code` único, inmutable después del registro (es el
-  `client_id` público del flujo OAuth)
-- **`applicationId` único**: relación 1:1 entre una app y su `OAuthApplication`
-- **Delete atómico con deprovisión OAuth**: borrar un `HubApp` ejecuta en UNA transacción
-  Sequelize el borrado físico del `HubApp` + el HARD delete de su `OAuthApplication`, `OAuthClient`(s),
-  pivot `OAuthApplicationClient` y los refresh tokens de esos clients. Los access tokens se dejan
-  expirar (los purga `TokenRetentionService`). Cualquier fallo revierte todo (sin estado parcial).
-  **Asimetría deliberada**: el `HubApp` no tiene `paranoid: true` en runtime (el campo `deletedAt`
-  existe como intención documentada, no como comportamiento activo); las credenciales OAuth
-  desaparecen físicamente (`force: true`), liberando el `code` único para re-registro.
-  Un `HubApp` ya borrado conserva su `applicationId` apuntando a un `OAuthApplication` físicamente
-  borrado — sin error de FK por `avoidConstraint`; los reads con `include` devuelven `null`.
-
-### SSO Rules
-
-- **Sin OAuth, sin SSO**: una app sin su `OAuthApplication` asociada no participa del flujo de
-  autorización
-- **Apps inactivas**: con `isActive = false` la app se oculta del launchpad y el Authorization Server
-  rechaza los requests con su `client_id`
-- **Validación de token**: las apps satélite DEBEN validar el JWT vía JWKS (RS256), nunca con secreto
-  compartido (HS256), y comprobar el emisor (`iss` = `Aurora Catalyst`, una constante compartida por
-  el signer del hub y los consumidores), la cabecera `typ: at+jwt` y que `aud` sea su propio
-  `OAuthApplication.code` (`OAUTH_APPLICATION_CODE`, obligatorio en modo `aurora-hub`): un token
-  emitido para otra satélite se rechaza
-- **Revocación en satélites**: una satélite no puede leer las filas `o_auth_access_token` del hub, así
-  que no puede comprobar la revocación en cada petición como hace el hub. Cachea la cuenta 5 minutos
-  con clave el `jti` del token; al expirar la entrada consulta al hub (`iamMeAccount`), cuyo guard sí
-  comprueba la fila. Un token revocado en el hub deja de funcionar en una satélite en un máximo de
-  5 minutos
-- **Whitelist de redirect_uri**: el Authorization Server solo redirige el authorization code al
-  `redirect_uri` exacto registrado para el cliente
-- **Authorization code**: vida corta y un solo uso, vinculado al `client_id` (ver reglas
-  `BR-OAUTH-AUTHCODE-*` en el BC `o-auth` — el HUB las consume, no las modifica)
-
 ## Dependencies
 
 ### Uses (imports from)
 
 - **o-auth** (vía puerto cross-BC): provisión de la `OAuthApplication` + su `OAuthClient`
-  (authorization_code) + scopes en el registro de una app. Enlace one-to-one con `avoidConstraint`.
-- **iam** (referencia): roles/permisos que respaldan los scopes OAuth y los usuarios que se
-  autentican.
+  (authorization_code, sin scopes: `scopeOptions` vacío) en el registro de una app. Enlace one-to-one con `avoidConstraint`.
+- **iam** (vía puertos `@bridges/iam`): el alta crea el `IamBoundedContext` por-app y el permiso
+  `hub.app.<code>.access` (BR-HUB-APP-014), y el borrado los elimina (BR-HUB-APP-015). Los usuarios
+  que se autentican son cuentas de iam.
 
 ### Used by (consumers)
 
@@ -293,11 +260,26 @@ client_secret) vive en la `OAuthApplication`.
 - Auditing habilitado (`hasAuditing: true`)
 - Sin multi-tenancy (`hasTenant: false`) — el HUB es central
 
+### Datos y borrado
+
+- `applicationId` tiene índice único: relación 1:1 entre una app y su `OAuthApplication`.
+- El borrado de un `HubApp` no toca los access tokens de su cliente: expiran solos y los purga
+  `TokenRetentionService` (BR-HUB-APP-015 cubre el resto de la cascada).
+
+### Visibilidad y SSO
+
+- `isActive = false` solo oculta la app en el launchpad: la consulta del frontend filtra por
+  `isActive` (`hub-launchpad.component.ts:320`). El Authorization Server no consulta `HubApp.isActive`,
+  así que una app desactivada sigue pudiendo iniciar sesión.
+- Una app satélite no puede leer las filas `o_auth_access_token` del hub: cachea la cuenta 5 minutos
+  con clave el `jti` (`CACHE_TTL_MS`, `cache-key.ts`) y al expirar consulta `iamMeAccount` al hub. Un
+  token revocado en el hub puede seguir siendo válido en una satélite hasta 5 minutos.
+- En modo `aurora-hub`, `OAUTH_APPLICATION_CODE` es obligatorio: sin él el arranque falla en lugar de
+  omitir la comprobación de audiencia (`aurora-hub-consumer.adapter.ts:25-32`). El emisor es la
+  constante compartida `TOKEN_ISSUER` (`token-format.ts`).
+
 ## Future Considerations
 
-1. **Favoritos por usuario**: módulo pivot `IamAccount <-> HubApp` para que cada usuario marque sus
-   apps favoritas en el launchpad
-2. **KPIs / Usage Analytics**: métricas por app favorita (logins, uso) — segunda iteración
-3. **Control de acceso usuario-app**: qué usuarios ven/acceden a qué apps
-4. **App Health Checks**: monitoreo de disponibilidad de las apps satélite desde el HUB
-5. **Categorías / tags**: organización del catálogo
+1. **KPIs / Usage Analytics**: métricas por app favorita (logins, uso) — segunda iteración
+2. **App Health Checks**: monitoreo de disponibilidad de las apps satélite desde el HUB
+3. **Categorías / tags**: organización del catálogo

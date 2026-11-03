@@ -93,14 +93,57 @@ describe('installPackageManual', () => {
     expect(message).to.equal(undefined);
   });
 
-  it('never touches a file the sidecar does not carry, such as the project release log', async () => {
+  it('copies processes.yaml and CONTEXT.md into cliter/<bc>/, not into manual/', async () => {
+    writeTree(sidecarRoot, {
+      'tools/CONTEXT.md': '# Tools\n',
+      'tools/es/key-value.md': 'kv\n',
+      'tools/processes.yaml': 'processes: []\n',
+    });
+
+    const message = await installPackageManual(find('identity'), {}, sidecarRoot);
+
+    expect(fs.readFileSync(join(tempDir, 'cliter', 'tools', 'processes.yaml'), 'utf8')).to.equal('processes: []\n');
+    expect(fs.readFileSync(join(tempDir, 'cliter', 'tools', 'CONTEXT.md'), 'utf8')).to.equal('# Tools\n');
+    expect(fs.existsSync(join(manualDir('tools'), 'processes.yaml'))).to.be.false;
+    expect(fs.existsSync(join(manualDir('tools'), 'CONTEXT.md'))).to.be.false;
+    expect(fs.readFileSync(join(manualDir('tools'), 'es', 'key-value.md'), 'utf8')).to.equal('kv\n');
+    expect(message).to.equal(undefined);
+  });
+
+  it('installs a bounded context that ships only CONTEXT.md', async () => {
+    writeTree(sidecarRoot, { 'iam/CONTEXT.md': '# Iam\n' });
+
+    await installPackageManual(find('identity'), {}, sidecarRoot);
+
+    expect(fs.readFileSync(join(tempDir, 'cliter', 'iam', 'CONTEXT.md'), 'utf8')).to.equal('# Iam\n');
+  });
+
+  it('keeps an edited root file, counts it in the same skipped message, and --force overwrites it', async () => {
+    writeTree(sidecarRoot, { 'iam/es/account.md': 'cuentas\n', 'iam/processes.yaml': 'shipped\n' });
+    writeTree(tempDir, {
+      'cliter/iam/manual/es/account.md': 'local edits\n',
+      'cliter/iam/processes.yaml': 'local processes\n',
+    });
+
+    const message = await installPackageManual(find('identity'), {}, sidecarRoot);
+
+    expect(fs.readFileSync(join(tempDir, 'cliter', 'iam', 'processes.yaml'), 'utf8')).to.equal('local processes\n');
+    expect(message).to.include('Skipped 2 existing manual file(s)');
+
+    const forced = await installPackageManual(find('identity'), { force: true }, sidecarRoot);
+
+    expect(fs.readFileSync(join(tempDir, 'cliter', 'iam', 'processes.yaml'), 'utf8')).to.equal('shipped\n');
+    expect(forced).to.equal(undefined);
+  });
+
+  it('never touches a file the sidecar does not carry, such as a chapter the project wrote', async () => {
     writeTree(sidecarRoot, { 'iam/es/account.md': 'cuentas\n' });
-    writeTree(tempDir, { 'cliter/iam/manual/es/releases.md': 'project log\n' });
+    writeTree(tempDir, { 'cliter/iam/manual/es/notes.md': 'project notes\n' });
 
     await installPackageManual(find('identity'), { force: true }, sidecarRoot);
 
-    expect(fs.readFileSync(join(manualDir('iam'), 'es', 'releases.md'), 'utf8')).to.equal(
-      'project log\n',
+    expect(fs.readFileSync(join(manualDir('iam'), 'es', 'notes.md'), 'utf8')).to.equal(
+      'project notes\n',
     );
   });
 });

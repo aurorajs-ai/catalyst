@@ -1472,6 +1472,39 @@ describe('touchesMirroredRoot', () => {
   it('is false with no roots at all rather than matching everything', () => {
     assert.equal(touchesMirroredRoot(['backend/src/@app/iam/x.ts'], []), false);
   });
+
+  describe('a `*` segment (the cliter roots of the drift workflow)', () => {
+    const cliterRoots = [
+      'cliter/*/manual/**',
+      'cliter/*/business-rules/*.md',
+      'cliter/*/processes.yaml',
+      'cliter/*/CONTEXT.md',
+    ];
+
+    it('matches a real path of each of the four roots', () => {
+      for (const file of [
+        'cliter/iam/manual/es/account.md',
+        'cliter/iam/business-rules/role.md',
+        'cliter/iam/processes.yaml',
+        'cliter/iam/CONTEXT.md',
+      ]) {
+        assert.equal(touchesMirroredRoot([file], cliterRoots), true, file);
+      }
+    });
+
+    it('does not match a deeper or different path', () => {
+      for (const file of [
+        'cliter/iam/x/processes.yaml',
+        'cliter/iam/processes.yaml.bak',
+        'cliter/iam/business-rules/sub/role.md',
+        'cliter/iam/business-rules/role.txt',
+        'cliter/processes.yaml',
+        'cliter/iam/other/CONTEXT.md',
+      ]) {
+        assert.equal(touchesMirroredRoot([file], cliterRoots), false, file);
+      }
+    });
+  });
 });
 
 describe('runMirrorRegen', () => {

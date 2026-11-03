@@ -1,12 +1,14 @@
-import type { ManualLanguage } from '../domain/index.js';
+import type { ManualLanguage, ManualTourRecord } from '../domain/index.js';
 import { ManualFindIndexHandler } from './manual-find-index.handler.js';
 
 const TOUR = {
   id: 'accounts',
+  title: 'Title accounts',
+  screen: null,
   steps: [{ target: 'accounts.header', title: 'Header', text: 'The page header' }],
 };
 
-const entry = (id: string, permission: string | null, tour: typeof TOUR | null = null) => ({
+const entry = (id: string, permission: string | null, tour: ManualTourRecord | null = null) => ({
   id,
   title: `Title ${id}`,
   route: permission ? `/${id}` : null,
@@ -58,6 +60,23 @@ describe('ManualFindIndexHandler', () => {
       route: '/accounts',
       tour: TOUR,
     });
+  });
+
+  it('returns the general tour of a general chapter with its kind and chapter title', () => {
+    const generalTour: ManualTourRecord = {
+      id: 'general.list',
+      title: 'Lists',
+      screen: 'list',
+      steps: [{ target: 'table', title: 'Table', text: 'The rows' }],
+    };
+    catalog.get.mockReturnValue({
+      index: [entry('general.02-lists', null, generalTour)],
+      sections: [],
+    });
+
+    const [chapter] = handler.main({ lang: 'es', permissions: [] });
+
+    expect(chapter.tour).toEqual(generalTour);
   });
 
   it('asks the catalog for the requested language', () => {

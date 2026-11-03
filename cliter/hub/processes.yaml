@@ -1,0 +1,12 @@
+processes:
+  - id: register-app
+    goal: Un administrador registra una aplicación satélite para que sus usuarios la abran desde el Launchpad con su sesión ya iniciada.
+    steps:
+      - { screen: hub.app }
+      - { screen: hub.launchpad }
+    rules:
+      - BR-HUB-APP-003
+      - BR-HUB-APP-014
+      - BR-HUB-APP-016
+      - BR-HUB-APP-017
+    status: active

@@ -1,0 +1,11 @@
+screen: form
+steps:
+  - target: header
+    title: El formulario
+    text: Aquí creas un elemento nuevo o editas uno existente. Los campos con asterisco son obligatorios.
+  - target: save
+    title: Guardar
+    text: Este botón se activa cuando has cambiado algo y todos los campos son válidos. Con «Cancelar» sales sin guardar.
+  - target: help
+    title: Ayuda
+    text: Abre el manual de esta pantalla. Desde ahí también puedes repetir este recorrido cuando quieras.

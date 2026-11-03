@@ -1,0 +1,8 @@
+route: /iam/bounded-context
+steps:
+  - click: { role: link, name: Nuevo Bounded Context }
+  - fill: { label: Nombre, value: Catálogo de demostración }
+  - fill: { label: Raíz, value: catalogo-demo }
+  - click: { role: button, name: Crear }
+  - fill: { role: textbox, name: Filtrar por todas las columnas..., value: Catálogo de demostración }
+  - expect: { role: cell, name: Catálogo de demostración }
