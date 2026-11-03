@@ -149,8 +149,10 @@ statement that references no relation MUST execute unchanged on such an aggregat
 
 The check MUST NOT raise its own error for a statement whose shape diverges from the DSL (a block of
 the wrong type, a non-string `order.field`, a nesting deeper than the DSL maximum). It skips what it
-cannot walk, so the DSL validator's own path-annotated error reaches the caller. Its work MUST stay
-bounded by the DSL nesting maximum, never by the length of a dot-path.
+cannot walk, so the DSL validator's own path-annotated error reaches the caller. The one exception is
+the relation name itself: an undeclared name is rejected with this check's error whatever the shape
+of its node (`relations: { <undeclared>: null }`), because the name is known before the node is
+inspected. Its work MUST stay bounded by the DSL nesting maximum, never by the length of a dot-path.
 
 #### Scenario: A malformed relations block reaches the validator
 
