@@ -9,4 +9,5 @@ processes:
       - BR-HUB-APP-014
       - BR-HUB-APP-016
       - BR-HUB-APP-017
+      - BR-HUB-APP-018
     status: active

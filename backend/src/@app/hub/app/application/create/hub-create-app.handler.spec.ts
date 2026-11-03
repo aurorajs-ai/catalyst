@@ -381,6 +381,29 @@ describe('HubCreateAppHandler', () => {
     );
   });
 
+  // @rule BR-HUB-APP-018 — an app registered inactive is born with inactive OAuth clients.
+  it.each([true, false])('provisioner receives isActive=%s from the payload', async (isActive) => {
+    await handler.main(buildPayload({ isActive }));
+
+    expect(provisioner.provision).toHaveBeenCalledWith(
+      expect.objectContaining({ isActive }),
+      expect.anything(),
+    );
+  });
+
+  // A REST body may omit isActive; the client must still be born active, like the HubApp row.
+  it('provisioner receives isActive=true when the payload omits isActive', async () => {
+    const payload = buildPayload();
+    delete (payload as { isActive?: boolean }).isActive;
+
+    await handler.main(payload);
+
+    expect(provisioner.provision).toHaveBeenCalledWith(
+      expect.objectContaining({ isActive: true }),
+      expect.anything(),
+    );
+  });
+
   // ─── IAM writes (D3 + D-collision, H2.5 tasks 3.1/3.2) ──────────────────────
 
   describe('IAM per-app bounded-context + permission + admin attach (D3)', () => {
