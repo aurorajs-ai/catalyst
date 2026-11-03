@@ -10,7 +10,7 @@ aggregates:
   - o-auth/application-client
   - iam/bounded-context
   - iam/permission
-last_updated: 2026-09-03
+last_updated: 2026-11-03
 keywords:
   - app satélite
   - satellite app
@@ -869,6 +869,7 @@ El endpoint `hubGetApps`, una vez autorizado por `hub.launchpad.access` (BR-HUB-
 | 4 | App con `<code>.access` inexistente en IAM (ventana pre-migración) | cualquiera | esa app | App omitida para todos; admin incluido |
 | 5 | Caller sin `currentAccount` (ruta no-auth hipotética, FIX 5) | — | cualquiera | Lista vacía `[]` (fail-closed) |
 | 6 | Caller con `dPermissions` falsy (FIX 5) | — | cualquiera | Lista vacía `[]` (fail-closed) |
+| 7 | Usuario con `hub.app.facturacion.access` | `['hub.app.facturacion.access', ...]` | facturacion con `isActive: false` | App omitida aunque tenga el permiso (BR-HUB-APP-018) |
 
 ### Implementa
 
@@ -1059,6 +1060,7 @@ HubPerAppPermissionSeeder (boot, paralelo):
 | 7 | válido | válida | presente | libre | libre | error en alguna de las 7 escrituras | rollback completo: 0 filas comprometidas |
 | 8 | válido | válida | presente | libre | libre | rol Administrator ausente | TX confirma: 6 escrituras; attach es no-op sin error |
 | 9 | (seeder) HubApp sin permiso canónico | — | — | — | no existe | create BC (si falta) + create permission `hub.app.<code>.access` + attachToRole |
+| 10 | válido | válida | presente | libre | libre | `isActive: false` en el registro | TX confirma las 7 escrituras; el `OAuthClient` nace con `isActive: false` (BR-HUB-APP-018) |
 
 ### Implementa
 
@@ -1095,6 +1097,7 @@ HubPerAppPermissionSeeder (boot, paralelo):
 - **BR-HUB-APP-015** — regla espejo para la deprovisión; comparten el patrón transaccional y los puertos cross-BC.
 - **BR-HUB-APP-013** — la inmutabilidad de `applicationId` que esa regla fuerza en el update asume que esta provisión es la única vía de vinculación; son complementarias.
 - **BR-HUB-APP-003** — el secret generado en esta transacción se expone una sola vez.
+- **BR-HUB-APP-018** — el `isActive` de la app registrada se propaga al `OAuthClient` creado en esta transacción.
 
 ---
 
@@ -1238,6 +1241,7 @@ El endpoint `hubGetApps`, una vez autorizado por `hub.launchpad.access` (BR-HUB-
 - **BR-HUB-APP-014** — el permiso `hub.app.<code>.access` que este filtro evalúa lo crea BR-HUB-APP-014 en el registro.
 - **BR-HUB-APP-015** — el permiso `hub.app.<code>.access` desaparece con el `HubApp` vía BR-HUB-APP-015.
 - **BR-HUB-APP-017** — complementaria: define el `code` como namespace estable y determinista del que este filtro deriva el nombre del permiso.
+- **BR-HUB-APP-018** — añade la condición `isActive !== false` al filtro de esta regla; el filtro por permiso no cambia.
 
 ---
 
@@ -1290,3 +1294,61 @@ El `code` de un `HubApp` es el namespace de la app satélite en IAM: de él se d
 - **BR-HUB-APP-016** — el filtro de visibilidad usa `hubAppAccessPermissionName(a.code)` para derivar el nombre del permiso del mismo `code` que esta regla rige.
 - **BR-HUB-APP-013** — la inmutabilidad de `code` que esa regla fuerza en el update preserva el invariante de namespace que esta regla establece en el registro.
 
+---
+
+## BR-HUB-APP-018 — Una HubApp desactivada no da acceso: sus clientes OAuth propios quedan inactivos y no aparece en el launchpad
+
+| Campo     | Valor                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                            |
+| Severidad | `blocking`                                                                                                          |
+| Origen    | retro-documentada                                                                                                   |
+| Trigger en | hub/app                                                                                                            |
+| Efecto en | o-auth/client (`isActive`)                                                                                          |
+
+### Enunciado
+
+Una `HubApp` desactivada (`isActive = false`) no da acceso: sus clientes OAuth propios quedan inactivos (el inicio de sesión y la emisión de tokens fallan por BR-OAUTH-CLIENT-001) y la app no aparece en el launchpad; reactivarla devuelve ambas cosas. Una `HubApp` creada inactiva nace con sus clientes inactivos. Son «clientes propios» los `OAuthClient` vinculados por el pivot únicamente a la `OAuthApplication` de esa app; un cliente compartido con otra aplicación no se toca. El cambio de `HubApp.isActive` y el de sus clientes se confirman en una única transacción todo-o-nada. Los access tokens ya emitidos siguen siendo válidos hasta que caducan.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Se desactiva una app activa (`isActive` pasa de `true` a `false`) | HubApp y clientes propios quedan inactivos en una sola transacción; login y emisión de token fallan (`unauthorized_client`); la app desaparece del launchpad |
+| 2 | Se reactiva una app inactiva (`false` → `true`) | HubApp y clientes propios vuelven a activos; login y emisión funcionan; la app reaparece en el launchpad para quien tenga `hub.app.<code>.access` |
+| 3 | Se registra una app con `isActive: false` | El `OAuthClient` nace con `isActive: false`; la app no aparece en el launchpad |
+| 4 | El cliente de la app está compartido con otra aplicación | El cliente compartido no se modifica; solo se cambian los clientes exclusivos de esta app |
+| 5 | Se actualiza la app sin cambiar `isActive` (otro campo, o el mismo valor) | No se abre transacción ni se toca o-auth; solo se actualiza la HubApp |
+| 6 | Falla la escritura de los clientes al desactivar | Rollback completo: la HubApp conserva su `isActive` anterior |
+| 7 | Un access token se emitió antes de la desactivación | Sigue siendo válido hasta que caduca; no se revoca |
+| 8 | Un refresh token de la app desactivada | La renovación falla por BR-OAUTH-CLIENT-001 (cliente emisor inactivo) |
+| 9 | Una app inactiva y un usuario con su permiso `hub.app.<code>.access` | La app se omite del launchpad aunque tenga el permiso |
+
+### Implementa
+
+- `backend/src/@bridges/o-auth/application/ports/o-auth-application-provisioner.port.ts` — `OAuthProvisionInput.isActive` y el método `setActive` del puerto `IOAuthApplicationProvisioner`.
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:122` — `provision` crea el `OAuthClient` con `isActive: input.isActive`.
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:246` — `setActive`: exige transacción, filtra clientes propios con `filterOwnedClients` y actualiza `isActive` solo en ellos.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:123` — pasa `payload.isActive` a `provision`.
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.ts:111` — si el delta de `Obj.diffAtomic` trae `isActive`, ejecuta la actualización de la HubApp y `setActive` en una única transacción Drizzle.
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:87` — omite las apps con `isActive === false`.
+
+### Tests
+
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'creates the OAuthClient with isActive taken from the input (inactive app => inactive client)'`
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'setActive() > deactivates the exclusively-owned clients inside the caller transaction'`
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'setActive() > reactivates with the requested value (isActive: true is propagated, not hardcoded)'`
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'setActive() > never touches a client shared with another application'`
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'setActive() > (guard) throws InternalServerErrorException when options.transaction is absent'`
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'provisioner receives isActive=%s from the payload'`
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.spec.ts:'isActive propagation to the OAuth clients (BR-HUB-APP-018) > deactivating: updates the HubApp and flips the clients in ONE transaction'`
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.spec.ts:'isActive propagation to the OAuth clients (BR-HUB-APP-018) > does NOT call setActive nor open a transaction when isActive is unchanged'`
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.spec.ts:'isActive propagation to the OAuth clients (BR-HUB-APP-018) > rolls back: a setActive failure propagates out of the transaction callback'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'(filter-5) omits an inactive app even when the caller holds its permission'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-CLIENT-001** — un cliente inactivo se trata como inexistente en todos los flujos; es el mecanismo que convierte `isActive = false` en corte de acceso.
+- **BR-HUB-APP-014** — el registro provisiona el `OAuthClient`; esta regla fija con qué `isActive` nace.
+- **BR-HUB-APP-015** — comparte con esta regla el guard de clientes compartidos (`filterOwnedClients`).
+- **BR-HUB-APP-016** — el filtro del launchpad por permiso; esta regla le añade la condición `isActive !== false`.
