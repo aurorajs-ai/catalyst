@@ -25,6 +25,7 @@
   "Errors": {
     "UniqueConstraint": "A record with {{field}}: '{{value}}' already exists.",
     "MaskedPropertyNotQueryable": "The \"{{property}}\" field of {{aggregate}} cannot be used to filter, sort, or aggregate.",
+    "RelationNotQueryable": "The \"{{relation}}\" relation of {{aggregate}} is not available in queries.",
     "TenantScopeQueryRejected": "The query is not allowed in this tenant-scoped operation: \"{{path}}\" is not available here.",
     "HubAppAccountsNotQueryable": "The \"{{path}}\" relation of {{aggregate}} cannot be used to filter, sort, or aggregate."
   },

@@ -25,6 +25,7 @@ import {
   DrizzleRqbWith,
   DrizzleTableLike,
 } from '../drizzle.criteria.js';
+import { assertRelationsDeclaredInFieldSchema } from './declared-relation-query.guard.js';
 
 /**
  * Minimal execution surface of a Drizzle database handle (or a transaction
@@ -140,7 +141,14 @@ export abstract class DrizzleRepositoryBase {
     // `implements()` returns the rich translation descriptor directly.
     // The relations context (design D5) lets the criteria classify a scoped to-many `order`
     // dot-path; a connection with no relations registry passes `undefined` through unchanged.
-    return this.criteria.implements(queryStatement, cQMetadata, this.resolveRelationsContext());
+    const relationsContext = this.resolveRelationsContext();
+
+    // The one seam every statement crosses on its way to SQL, so no subclass hook can skip it.
+    // It runs first: its 400 must win over the criteria's and Drizzle's 500s for the same
+    // statement. Not part of the masked-property hooks on purpose — those can be overridden.
+    assertRelationsDeclaredInFieldSchema(this.aggregateName, queryStatement, relationsContext);
+
+    return this.criteria.implements(queryStatement, cQMetadata, relationsContext);
   }
 
   protected compileWhereSql(translation: DrizzleQueryTranslation): unknown {

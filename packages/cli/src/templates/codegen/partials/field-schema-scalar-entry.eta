@@ -1,0 +1,27 @@
+  {
+    name: '<%= it.entry.name %>',
+    type: '<%= it.entry.type %>',
+<% if (it.entry.nullable !== undefined) { -%>
+    nullable: <%= it.entry.nullable %>,
+<% } -%>
+<% if (it.entry.maxLength !== undefined) { -%>
+    maxLength: <%= it.entry.maxLength %>,
+<% } -%>
+<% if (it.entry.enumOptions) { -%>
+    enumOptions: [<%= it.entry.enumOptions.map((o) => `'${o}'`).join(', ') %>],
+<% } -%>
+<% if (it.entry.decimals) { -%>
+    decimals: [<%= it.entry.decimals[0] %>, <%= it.entry.decimals[1] %>],
+<% } -%>
+<% if (it.entry.rules && it.entry.rules.translationKey) { -%>
+    rules: { minLength: <%= it.entry.rules.minLength %>, translationKey: '<%= it.entry.rules.translationKey %>' },
+<% } else if (it.entry.rules) { -%>
+    rules: { minLength: <%= it.entry.rules.minLength %> },
+<% } -%>
+<% if (it.entry.readOnly) { -%>
+    readOnly: true,
+<% } -%>
+<% if (it.entry.createOnly) { -%>
+    createOnly: true,
+<% } -%>
+  },

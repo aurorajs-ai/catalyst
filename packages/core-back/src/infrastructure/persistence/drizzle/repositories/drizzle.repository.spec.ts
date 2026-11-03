@@ -177,6 +177,28 @@ function createRepo(dbOptions: Parameters<typeof createMockDb>[0] = {}) {
 
 const UUID_A = '11111111-1111-4111-8111-111111111111';
 
+// The declared-relation check rejects any relation the registered FieldSchema does not declare, so
+// every spec that sends `relations` through a repository registers a schema naming the relations
+// its fixtures use (a relation Drizzle lacks is still declared, to keep reaching the Drizzle error).
+const DECLARED_RELATION_NAMES = ['role', 'roleMates'];
+const FIXTURE_FIELD_SCHEMA: FieldSchema[] = [
+  { name: 'id', type: 'id', nullable: false },
+  ...DECLARED_RELATION_NAMES.map((name): FieldSchema => ({
+    name,
+    type: 'relation',
+    cardinality: 'many',
+    target: () => [{ name: 'id', type: 'id', nullable: false }],
+  })),
+];
+
+beforeEach(() => {
+  registerMaskedPropertySchemas({ User: FIXTURE_FIELD_SCHEMA });
+});
+
+afterEach(() => {
+  registerMaskedPropertySchemas({});
+});
+
 describe('DrizzleRepository — read paths', () => {
   beforeEach(() => {
     vi.clearAllMocks();

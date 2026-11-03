@@ -20,11 +20,17 @@ export interface DrizzleConfigModuleOptions {
   relations?: unknown;
   /**
    * Aggregate name → `FieldSchema[]`, for EVERY aggregate the application exposes
-   * (guard-masked-properties-in-query-dsl, design D2). Populates the masked-property query
-   * guard's registry: an aggregate absent from this map is not walked at all, and because the
-   * guard follows relation edges through the PARENT's schema, an unregistered parent leaves every
-   * masked child reachable from it queryable. Additive: an unset or empty map leaves every
-   * aggregate unguarded, so a consumer that registers nothing sees no behavior change.
+   * (guard-masked-properties-in-query-dsl, design D2). Populates the registry two guards read:
+   *
+   * - the masked-property query guard, which follows relation edges through the PARENT's schema,
+   *   so an unregistered parent leaves every masked child reachable from it queryable;
+   * - the declared-relation check, which only lets a statement traverse a relation the
+   *   aggregate's `FieldSchema` declares. An aggregate absent from this map CANNOT traverse
+   *   relations: a statement that references one fails with a 500 naming the aggregate. A
+   *   statement with no relation reference still runs.
+   *
+   * A consumer that registers nothing therefore keeps working only while it never requests,
+   * filters or sorts through a relation.
    */
   maskedPropertySchemas?: Record<string, FieldSchema[]>;
 }
