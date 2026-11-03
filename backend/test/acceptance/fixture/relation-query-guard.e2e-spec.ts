@@ -302,6 +302,32 @@ describe('fixture — undeclared relation cannot bypass the valueEncrypted maski
     });
   });
 
+  it('GraphQL: the rejection carries statusCode 400 and the translation key in extensions.originalError', async () => {
+    const res = await graphql(
+      `
+        query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldParents(query: $query) {
+            total
+            count
+            rows
+          }
+        }
+      `,
+      { query: { where: { id: { eq: PARENT_ID } }, relations: BACK_RELATION_WALK } },
+    );
+
+    const originalError = res.body.errors?.[0]?.extensions?.originalError;
+    expect(originalError).toBeDefined();
+    expect(originalError.statusCode).toBe(400);
+    expect(originalError.translation).toBe('Errors.RelationNotQueryable');
+    expect(originalError.params).toEqual({
+      relation: UNDECLARED_BACK_RELATION,
+      aggregate: expect.any(String),
+    });
+    expect(collectEncryptedValues(res.body)).toEqual([]);
+    expect(JSON.stringify(res.body)).not.toContain(persistedCiphertext);
+  });
+
   describe('declared relations keep working', () => {
     it('relations: { customFieldValues: true } returns the value row with valueEncrypted masked', async () => {
       const res = await paginate({

@@ -9,11 +9,15 @@
  */
 
 import { expect } from 'chai';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
 import { render } from '../../../src/generator/engine/template-engine.js';
+import { EMBEDDED_SCHEMA, PLAIN_SCHEMA } from './__fixtures__/field-schema-unchanged.fixture.js';
 
 const TEMPLATE_FIELD_SCHEMA =
   'backend/@app/__module_name__/domain/__bounded_context_name__-__module_name__.field-schema.ts.eta';
@@ -66,6 +70,11 @@ function extractEntry(block: string, name: string): string {
 function entryNames(block: string): string[] {
   return [...block.matchAll(/\n {2}\{\n\s*name: '([^']+)'/g)].map((match) => match[1]);
 }
+
+const SNAPSHOTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '__fixtures__', 'snapshots');
+
+const snapshot = (name: string): string =>
+  readFileSync(path.join(SNAPSHOTS, `field-schema-unchanged-${name}.txt`), 'utf8');
 
 describe("backend codegen — FieldSchema declares the i18n 'table' companion relation", () => {
   describe("i18nStrategy: 'table' with isI18n properties (common/country)", () => {
@@ -166,18 +175,17 @@ describe("backend codegen — FieldSchema declares the i18n 'table' companion re
       expect(output).to.not.include('countryI18n');
       expect(output).to.not.include('I18nFieldSchema');
     });
+  });
 
-    it('is byte-identical to the same aggregate declaring no i18n strategy at all', () => {
-      const withoutI18n: Partial<ModuleDefinitionSchema> = {
-        aggregateProperties: [
-          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-          { maxLength: 2, name: 'iso2', nullable: false, type: 'char' },
-        ],
-      };
+  describe('aggregates without the companion are byte-identical to the template before this change', () => {
+    // The snapshots were rendered by the template as it was BEFORE the companion relation and the
+    // scalar-entry partial existed, so a whitespace or branch regression in the partial fails here.
+    it('a plain aggregate with every scalar branch, both relation kinds and custom fields', () => {
+      expect(renderFieldSchema(PLAIN_SCHEMA)).to.equal(snapshot('plain'));
+    });
 
-      expect(renderFieldSchema(buildCountrySchema(withoutI18n))).to.equal(
-        renderFieldSchema(buildCountrySchema({ ...withoutI18n, i18nStrategy: undefined })),
-      );
+    it("an i18nStrategy: 'embedded' aggregate", () => {
+      expect(renderFieldSchema(EMBEDDED_SCHEMA)).to.equal(snapshot('embedded'));
     });
   });
 
