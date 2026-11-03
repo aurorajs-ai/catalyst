@@ -4092,7 +4092,7 @@ export type HubApp = {
   icon?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the registered app. UUID v4 format, generated automatically on creation. Used as primary key for referencing this app across the HUB, in SSO token claims, and CLI provisioning workflows. */
   id: Scalars['ID']['output'];
-  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
+  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad, and login and token issuance of its own OAuth clients fail; reactivating it restores both. Access tokens already issued stay valid until they expire. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
   isActive: Scalars['GraphQLBoolean']['output'];
   /** Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB launchpad, app launcher, and navigation menus. Can be updated without affecting infrastructure. */
   name: Scalars['GraphQLString']['output'];
