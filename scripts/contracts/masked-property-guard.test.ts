@@ -35,7 +35,16 @@ import { MASKED_PROPERTY_TYPES } from '../../packages/core-back/src/modules/type
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const BACKEND_SRC = path.join(REPO_ROOT, 'backend/src');
+/**
+ * The registry is assembled at two points: the generated `aurora-field-schemas.ts` (the package
+ * aggregates) spreads the developer-owned `projectFieldSchemas` of `project.composition.ts` (the
+ * project aggregates) last. The registered set is the union of both literals.
+ */
 const REGISTRY_FILE = path.join(BACKEND_SRC, '@config/drizzle/aurora-field-schemas.ts');
+const PROJECT_COMPOSITION_FILE = path.join(BACKEND_SRC, 'project.composition.ts');
+const REGISTRY_FILES_LABEL = [REGISTRY_FILE, PROJECT_COMPOSITION_FILE]
+  .map((file) => path.relative(REPO_ROOT, file))
+  .join(' + ');
 
 /**
  * The reviewed allowlist of `unsafeAllowMaskedPropertyQuery(` call sites (design D5 — "the set of
@@ -204,19 +213,35 @@ function aggregatesDeclaringMaskedProperty(): Set<string> {
   return names;
 }
 
-/** Aggregate names registered as object-literal keys in `aurora-field-schemas.ts`. */
-function registeredAggregateNames(): Set<string> {
-  const content = fs.readFileSync(REGISTRY_FILE, 'utf8');
-  const objectMatch = content.match(/export const auroraFieldSchemas[^{]*\{([\s\S]*?)\n\};/);
+/** The body of the exported object literal `exportName` in `file`. */
+function exportedObjectLiteralBody(file: string, exportName: string): string {
+  const content = fs.readFileSync(file, 'utf8');
+  const objectMatch = content.match(
+    new RegExp(`export const ${exportName}\\b[^{]*\\{([\\s\\S]*?)\\n\\};`),
+  );
   assert.ok(
     objectMatch,
-    `${path.relative(REPO_ROOT, REGISTRY_FILE)}: could not locate the exported ` +
-      '"auroraFieldSchemas" object literal',
+    `${path.relative(REPO_ROOT, file)}: could not locate the exported "${exportName}" object literal`,
   );
+  return objectMatch[1];
+}
 
-  const names = new Set<string>();
-  for (const match of objectMatch[1].matchAll(/^\s*(\w+):/gm)) names.add(match[1]);
-  return names;
+function objectLiteralKeys(body: string): string[] {
+  return [...body.matchAll(/^\s*(\w+):/gm)].map((match) => match[1]);
+}
+
+const PROJECT_SPREAD_RE = /^\s*\.\.\.projectFieldSchemas,?\s*$/m;
+
+/**
+ * Aggregate names registered as object-literal keys of `auroraFieldSchemas` (generated) and of
+ * `projectFieldSchemas` (developer-owned). The project keys only count while the generated map
+ * spreads them, which the coverage suite asserts on its own.
+ */
+function registeredAggregateNames(): Set<string> {
+  return new Set([
+    ...objectLiteralKeys(exportedObjectLiteralBody(REGISTRY_FILE, 'auroraFieldSchemas')),
+    ...objectLiteralKeys(exportedObjectLiteralBody(PROJECT_COMPOSITION_FILE, 'projectFieldSchemas')),
+  ]);
 }
 
 interface ExemptionCallSite {
@@ -279,6 +304,17 @@ describe('masked-property query guard — registry coverage (backend repositorie
   const declaringAggregates = aggregatesDeclaringMaskedProperty();
   const registeredAggregates = registeredAggregateNames();
 
+  it('auroraFieldSchemas spreads projectFieldSchemas — otherwise every project registration is dead', () => {
+    const body = exportedObjectLiteralBody(REGISTRY_FILE, 'auroraFieldSchemas');
+
+    assert.ok(
+      PROJECT_SPREAD_RE.test(body),
+      `${path.relative(REPO_ROOT, REGISTRY_FILE)}: the auroraFieldSchemas literal does not spread ` +
+        '`...projectFieldSchemas`, so the aggregates registered in ' +
+        `${path.relative(REPO_ROOT, PROJECT_COMPOSITION_FILE)} are NOT guarded.`,
+    );
+  });
+
   it('EVERY aggregate a repository exposes is registered, or is a reviewed unregistrable exception', () => {
     const unguarded = [...repositoryAggregates]
       .filter((name) => !registeredAggregates.has(name))
@@ -289,7 +325,7 @@ describe('masked-property query guard — registry coverage (backend repositorie
       unguarded,
       [],
       'Aggregate(s) whose repository exists but which are NOT registered in ' +
-        `${path.relative(REPO_ROOT, REGISTRY_FILE)} — they are NOT guarded, and any masked ` +
+        `${REGISTRY_FILES_LABEL} — they are NOT guarded, and any masked ` +
         `property reachable from them by relation is queryable: ${unguarded.join(', ')}`,
     );
   });
@@ -302,7 +338,7 @@ describe('masked-property query guard — registry coverage (backend repositorie
     assert.deepEqual(
       missing,
       [],
-      `Field-schema export(s) with no entry in ${path.relative(REPO_ROOT, REGISTRY_FILE)}: ${missing.join(', ')}`,
+      `Field-schema export(s) with no entry in ${REGISTRY_FILES_LABEL}: ${missing.join(', ')}`,
     );
   });
 
@@ -488,12 +524,13 @@ describe('masked-property query guard — registry VALUES resolve (not just key 
     );
   });
 
-  it('the imported map has the same keys the source-text scan found', () => {
+  it('the imported map (project spread included) has the same keys the source-text scan found', () => {
     const fromSource = [...registeredAggregateNames()].sort();
     assert.deepEqual(
       [...probe.keys].sort(),
       fromSource,
-      'The keys the map exposes at runtime differ from the keys parsed out of its source text',
+      'The keys the map exposes at runtime differ from the keys parsed out of the source text of ' +
+        `${REGISTRY_FILES_LABEL}`,
     );
   });
 });
@@ -571,21 +608,20 @@ describe('masked-property query guard — no aggregate enables an unformatted (g
 
 /**
  * `masked-property-query-guard` spec, requirement "Every aggregate is registered, and the registry
- * is enforced statically", scenario "Registration survives regeneration". True by construction:
- * `aurora-field-schemas.ts` carries no `@aurora-catalyst-generated` header, so no `catalyst
- * generate` run can ever overwrite it — unlike every `*.field-schema.ts` it imports FROM, which
- * DO carry that header and are regenerated routinely. Pinned here so a future edit that
- * accidentally reintroduces the header (e.g. copy-pasting from a generated sibling) fails loudly
- * instead of silently exposing the registry to the next regen.
+ * is enforced statically", scenario "Registration survives regeneration". `aurora-field-schemas.ts`
+ * is generated whole from the package manifests on every render; the project's own registrations
+ * live in `project.composition.ts`, which carries no `@aurora-catalyst-generated` header, so no
+ * render overwrites them. Pinned here so copying the header in from a generated sibling fails
+ * loudly instead of exposing the project registrations to the next render.
  */
-describe('masked-property query guard — the registry file survives regeneration by construction', () => {
-  it('aurora-field-schemas.ts carries no @aurora-catalyst-generated header', () => {
-    const content = fs.readFileSync(REGISTRY_FILE, 'utf8');
+describe('masked-property query guard — project registrations survive regeneration by construction', () => {
+  it('project.composition.ts carries no @aurora-catalyst-generated header', () => {
+    const content = fs.readFileSync(PROJECT_COMPOSITION_FILE, 'utf8');
 
     assert.ok(
       !content.includes('@aurora-catalyst-generated'),
-      `${path.relative(REPO_ROOT, REGISTRY_FILE)} carries the generated-file header — a future ` +
-        '`catalyst generate` run could overwrite it and silently drop the registry.',
+      `${path.relative(REPO_ROOT, PROJECT_COMPOSITION_FILE)} carries the generated-file header — a ` +
+        'render could overwrite it and silently drop the project registrations.',
     );
   });
 });

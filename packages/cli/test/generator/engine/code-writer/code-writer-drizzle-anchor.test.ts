@@ -36,6 +36,7 @@ import type {
 } from '../../../../src/generator/domain/model.js';
 
 import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import { SCAFFOLD_BACKEND_PROJECT_COMPOSITION } from '../../../helpers/scaffold-project-composition.js';
 
 interface Sandbox {
   cleanup: () => void;
@@ -56,6 +57,12 @@ function makeSandbox(): Sandbox {
         target: 'ES2022',
       },
     }),
+    'utf8',
+  );
+
+  fs.writeFileSync(
+    path.join(srcDir, 'project.composition.ts'),
+    SCAFFOLD_BACKEND_PROJECT_COMPOSITION,
     'utf8',
   );
 
@@ -85,6 +92,7 @@ function makeCodeWriter(
     hasI18n: false,
     moduleName,
     moduleNames,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
@@ -105,6 +113,7 @@ function makeI18nCodeWriter(
     i18nStrategy,
     moduleName,
     moduleNames,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
@@ -125,6 +134,7 @@ function makeCustomFieldValueCodeWriter(
     hasI18n: false,
     moduleName,
     moduleNames,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
@@ -379,6 +389,8 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       );
       const schema: ModuleDefinitionSchema = {
         ...makeSchema('custom-fields-sample', 'custom-fields-samples'),
+        // makeSchema derives the aggregate name from the kebab module name, which is not an identifier
+        aggregateName: 'IamCustomFieldsSample',
         hasCustomFields: true,
       };
 

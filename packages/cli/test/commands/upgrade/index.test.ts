@@ -10,6 +10,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import Upgrade from '../../../src/commands/upgrade/index.js';
 import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
 import {
   bootstrapScaffoldRepository,
@@ -29,7 +30,7 @@ describe('upgrade', () => {
 
   /** Renders the real scaffold; `scaffoldTail` is appended to the file `CONFLICTED_FILE` first. */
   function createProject(scaffoldTail = ''): void {
-    renderScaffold(getBaseTemplatesDir(), project);
+    renderScaffold(getBaseTemplatesDir(), project, '2.1.0');
     fs.appendFileSync(join(project, CONFLICTED_FILE), scaffoldTail);
     bootstrapScaffoldRepository(project);
   }
@@ -81,5 +82,14 @@ describe('upgrade', () => {
     expect(error).to.not.equal(undefined);
     expect(error?.message).to.contain('aurora/scaffold');
     expect(error?.message).to.contain('not found');
+  });
+
+  it('describes the lockfile, the vendor branch and the unrun post-merge steps in its help', () => {
+    expect(Upgrade.description).to.contain('aurora.lock.yaml');
+    expect(Upgrade.description).to.contain('refuses to run without it');
+    expect(Upgrade.description).to.contain('every locked package');
+    expect(Upgrade.description).to.contain('aurora/scaffold');
+    expect(Upgrade.description).to.contain('names the post-merge steps to run after the resolution');
+    expect(Upgrade.description).to.contain('leaves the merge in progress');
   });
 });

@@ -5,7 +5,7 @@
  *  - The CLI distributes schema definitions, never migrations: a project's migration history starts
  *    with its own first `pnpm db:generate`. Shipping the reference-app migrations made `db:migrate`
  *    fail on an empty database.
- *  - The `o-auth` package carries the bridges the identity install wires, or the application
+ *  - The `identity` package carries the o-auth bridges its install wires, or the application
  *    fails to boot with an unresolved `ACCOUNT_CACHE_INVALIDATOR` / `IAM_ACCOUNT_SESSION_REVOKER`.
  *
  * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`).
@@ -21,7 +21,7 @@ const PACKAGER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(PACKAGER_DIR, '..', '..', '..');
 const BACKEND_TEMPLATES = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend');
 const APPLICATION = path.join(BACKEND_TEMPLATES, 'application');
-const O_AUTH_PROVIDERS = path.join(BACKEND_TEMPLATES, 'packages', 'o-auth', 'src', '@bridges', 'providers');
+const IDENTITY_PROVIDERS = path.join(BACKEND_TEMPLATES, 'packages', 'identity', 'src', '@bridges', 'providers');
 
 describe('the application template ships no migrations and no procedures', () => {
   for (const directory of ['migrations', 'procedures']) {
@@ -41,7 +41,7 @@ describe('the application template keeps the folder drizzle migrates from', () =
   });
 });
 
-describe('the o-auth package ships the bridges the identity install wires', () => {
+describe('the identity package ships the o-auth bridges its install wires', () => {
   const EXPECTED = [
     ['iam-client-reader.bridge.ts', 'IAM_CLIENT_READER', 'OAuthClientReaderAdapter'],
     ['account-cache-invalidator.bridge.ts', 'ACCOUNT_CACHE_INVALIDATOR', 'AuthenticationCacheInvalidatorAdapter'],
@@ -52,7 +52,7 @@ describe('the o-auth package ships the bridges the identity install wires', () =
 
   for (const [file, token, adapter] of EXPECTED) {
     it(`${file} binds ${token} to ${adapter} via useExisting`, () => {
-      const content = fs.readFileSync(path.join(O_AUTH_PROVIDERS, file), 'utf8');
+      const content = fs.readFileSync(path.join(IDENTITY_PROVIDERS, file), 'utf8');
       assert.match(content, new RegExp(`provide:\\s*${token}\\b`));
       assert.match(content, new RegExp(`useExisting:\\s*${adapter}\\b`));
     });
@@ -139,11 +139,11 @@ describe('the application template carries no part of the help-center assistant'
   });
 });
 
-describe('the iam package ships the mailer assets password recovery needs', () => {
+describe('the identity package ships the mailer assets password recovery needs', () => {
   // `IamSendPasswordResetEmailService` injects `MailerService`; with the mailer enabled,
   // nestjs-i18n boots from `src/i18n/` and the mailer renders MJML from `src/assets/email/templates/`.
   // The application scaffold excludes both folders, so the package must carry them.
-  const IAM_PACKAGE = path.join(BACKEND_TEMPLATES, 'packages', 'iam');
+  const IDENTITY_PACKAGE = path.join(BACKEND_TEMPLATES, 'packages', 'identity');
   const SHIPPED = [
     ['src', 'i18n', 'en', 'iam.json'],
     ['src', 'i18n', 'es', 'iam.json'],
@@ -158,13 +158,13 @@ describe('the iam package ships the mailer assets password recovery needs', () =
 
   for (const segments of SHIPPED) {
     it(`${segments.join('/')} exists`, () => {
-      assert.ok(fs.existsSync(path.join(IAM_PACKAGE, ...segments)));
+      assert.ok(fs.existsSync(path.join(IDENTITY_PACKAGE, ...segments)));
     });
   }
 
   for (const segments of NOT_SHIPPED) {
     it(`${segments.join('/')} is not shipped`, () => {
-      assert.ok(!fs.existsSync(path.join(IAM_PACKAGE, ...segments)));
+      assert.ok(!fs.existsSync(path.join(IDENTITY_PACKAGE, ...segments)));
     });
   }
 });

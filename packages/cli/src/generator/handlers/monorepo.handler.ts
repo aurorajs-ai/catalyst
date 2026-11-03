@@ -3,15 +3,17 @@ import * as fs from 'node:fs';
 import { join } from 'node:path';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
+import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
 import { getBaseTemplatesDir } from '../engine/template-engine.js';
 import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
+import { writeOAuthKeyPair } from './oauth-key-pair.js';
 
 /**
  * Renders the scaffold (monorepo root, `backend/` and `frontend/` applications) into `dest`.
  * Shared by `catalyst new` and `catalyst upgrade`. It runs only the copy: the install, the `.env`
  * copy and the GraphQL codegen stay out, so their output never belongs to a rendering.
  */
-export function renderScaffold(templatesDir: string, dest: string): void {
+export function renderScaffold(templatesDir: string, dest: string, cliVersion: string): void {
   const monorepoSrc = join(templatesDir, 'monorepo');
   if (!fs.existsSync(monorepoSrc)) {
     throw new Error(`Monorepo template not found at ${monorepoSrc}`);
@@ -34,6 +36,9 @@ export function renderScaffold(templatesDir: string, dest: string): void {
   }
 
   copyDirRecursive(frontAppSrc, join(dest, 'frontend'));
+
+  // No package is installed yet: the lockfile is part of every rendering
+  writeProjectLockfile(dest, { cliVersion, packages: [] });
 }
 
 /**
@@ -55,6 +60,7 @@ export function bootstrapScaffoldRepository(projectDir: string): void {
 export async function newMonorepo(
   appName: string,
   _flags: { force?: boolean },
+  cliVersion: string,
 ): Promise<void> {
   if (!appName)
     throw new Error('Project name is required to create a monorepo');
@@ -62,7 +68,7 @@ export async function newMonorepo(
   const templatesDir = getBaseTemplatesDir();
 
   // 1. Render the scaffold
-  renderScaffold(templatesDir, appName);
+  renderScaffold(templatesDir, appName, cliVersion);
 
   // 2. Commit it as the merge base of future upgrades, before the install adds anything
   bootstrapScaffoldRepository(appName);
@@ -83,7 +89,11 @@ export async function newMonorepo(
     fs.copyFileSync(envSrc, join(appName, 'backend', '.env'));
   }
 
-  // 6. Generate GraphQL types
+  // 6. Generate the OAuth key pair like `catalyst keys`; `backend/.gitignore` ignores `.keys`, and
+  // the scaffold commit already exists, so the keys never enter it
+  writeOAuthKeyPair(join(appName, 'backend', '.keys'));
+
+  // 7. Generate GraphQL types
   execSync('pnpm --filter aurora-back graphql:types', {
     cwd: appName,
     env: cleanEnv,

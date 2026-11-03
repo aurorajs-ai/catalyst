@@ -78,6 +78,7 @@ function makeCodeWriter(srcDir: string): CodeWriter {
     hasI18n: false,
     moduleName: 'user',
     moduleNames: 'users',
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
@@ -139,14 +140,16 @@ export const permissions = [
 ];
 `;
 
-const EMPTY_AGGREGATION = `export const auroraDrizzleSchema = {};
+const PROJECT_COMPOSITION = `import type { FieldSchema } from '@aurorajs.dev/core-back';
+import type { ModuleMetadata } from '@nestjs/common';
 
-export const auroraDrizzleRelations = {};
-`;
+export const projectModules: NonNullable<ModuleMetadata['imports']> = [];
 
-const EMPTY_FIELD_SCHEMA_REGISTRY = `import { FieldSchema } from '@aurorajs.dev/core-back';
+export const projectDrizzleSchema = {};
 
-export const auroraFieldSchemas: Record<string, FieldSchema[]> = {};
+export const projectDrizzleRelations = {};
+
+export const projectFieldSchemas: Record<string, FieldSchema[]> = {};
 `;
 
 const API_BC_MODULE = `import { SharedModule } from '@aurora/shared.module';
@@ -162,22 +165,12 @@ import { Module } from '@nestjs/common';
 export class IamModule {}
 `;
 
-const APP_MODULE = `import { Module } from '@nestjs/common';
-
-@Module({
-  imports: [],
-  controllers: [],
-  providers: [],
-})
-export class AppModule {}
-`;
-
 const APP_BC_BARREL = `export const IamHandlers = [];
 export const IamServices = [];
 export const IamRepositories = [];
 `;
 
-// ─── the seven REQUIRED-APPEND patchers ──────────────────────────────────────
+// ─── the REQUIRED-APPEND patchers ──────────────────────────────────────
 
 interface RequiredAppendCase {
   /** Substring the error must name so the operator can act on it. */
@@ -204,8 +197,11 @@ const REQUIRED_APPEND_CASES: RequiredAppendCase[] = [
     expectedInError: 'Drizzle relations entry',
     // `declareBackSchemaInBcRelations` creates the file from its own skeleton
     // when absent, so "entry missing" is the skeleton with no module property.
-    install: (srcDir) =>
-      writeFileAt(
+    install(srcDir) {
+      // `declareBackSchemaInBcRelations` also registers the BC in the developer-owned composition file.
+      writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION);
+
+      return writeFileAt(
         path.join(srcDir, '@app', 'iam', 'iam.relations.ts'),
         `import { defineRelations } from 'drizzle-orm';
 
@@ -215,29 +211,31 @@ export const iamSchema = {
 export const iamRelations = defineRelations(iamSchema, (r) => ({
 }));
 `,
-      ),
+      );
+    },
     invoke: (writer) => writer.declareBackSchemaInBcRelations(makeSchema()),
     name: 'declareBackSchemaInBcRelations → <bc>.relations.ts',
   },
   {
+    expectedInError: 'IamModule',
+    install: (srcDir) =>
+      writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION),
+    invoke: (writer) => writer.declareBackBoundedContextModuleInProjectComposition(),
+    name: 'declareBackBoundedContextModuleInProjectComposition → project.composition.ts',
+  },
+  {
     expectedInError: 'iamSchema',
     install: (srcDir) =>
-      writeFileAt(
-        path.join(srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'),
-        EMPTY_AGGREGATION,
-      ),
-    invoke: (writer) => writer.registerBcInDrizzleAggregation('iam'),
-    name: 'registerBcInDrizzleAggregation → aurora-drizzle-schema.ts',
+      writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION),
+    invoke: (writer) => writer.registerBcInProjectDrizzle('iam'),
+    name: 'registerBcInProjectDrizzle → project.composition.ts',
   },
   {
     expectedInError: 'IamUser: IamUserFieldSchema',
     install: (srcDir) =>
-      writeFileAt(
-        path.join(srcDir, '@config', 'drizzle', 'aurora-field-schemas.ts'),
-        EMPTY_FIELD_SCHEMA_REGISTRY,
-      ),
-    invoke: (writer) => writer.registerModuleInFieldSchemaRegistry(makeSchema()),
-    name: 'registerModuleInFieldSchemaRegistry → aurora-field-schemas.ts',
+      writeFileAt(path.join(srcDir, 'project.composition.ts'), PROJECT_COMPOSITION),
+    invoke: (writer) => writer.registerModuleInProjectFieldSchemas(makeSchema()),
+    name: 'registerModuleInProjectFieldSchemas → project.composition.ts',
   },
   {
     expectedInError: 'resolver and controller registration',
@@ -248,14 +246,6 @@ export const iamRelations = defineRelations(iamSchema, (r) => ({
       ),
     invoke: (writer) => writer.declareBackApplicationItemsInModule(),
     name: 'declareBackApplicationItemsInModule → @api/<bc>/<bc>.module.ts',
-  },
-  {
-    expectedInError: 'IamModule',
-    install: (srcDir) =>
-      writeFileAt(path.join(srcDir, 'app.module.ts'), APP_MODULE),
-    invoke: (writer) =>
-      writer.declareBackBoundedContextModuleInApplicationModule(),
-    name: 'declareBackBoundedContextModuleInApplicationModule → app.module.ts',
   },
   {
     expectedInError: 'handler, service and repository registration',

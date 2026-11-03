@@ -15,41 +15,20 @@
  *
  * Order-independence (5.3/5.4) is verified by running two INDEPENDENT
  * sandboxes with the modules generated in opposite orders and comparing the
- * resulting assembly files byte-for-byte.
+ * cross-BC section of the resulting `project.composition.ts` byte-for-byte.
  */
 
 import { expect } from 'chai';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { Node, Project, SyntaxKind } from 'ts-morph';
 
 import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.js';
 
 import { saveSchema } from '../../../../src/generator/domain/schema-loader.js';
 import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
-
-const buildAggregationSkeleton = (imports: string, schemaSpreads: string, relationsSpreads: string) => `${imports}
-import { defineRelationsPart } from 'drizzle-orm';
-
-export const auroraDrizzleSchema = {
-${schemaSpreads}
-};
-
-const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
-}));
-
-export const auroraDrizzleRelations = {
-${relationsSpreads}
-};
-`;
-
-const THREE_BC_SKELETON = buildAggregationSkeleton(
-  `import { hubRelations, hubSchema } from '@app/hub/hub.relations';
-import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations';
-import { iamRelations, iamSchema } from '@app/iam/iam.relations';`,
-  '  ...hubSchema,\n  ...oAuthSchema,\n  ...iamSchema,',
-  '  ...hubRelations,\n  ...oAuthRelations,\n  ...iamRelations,',
-);
+import { SCAFFOLD_BACKEND_PROJECT_COMPOSITION } from '../../../helpers/scaffold-project-composition.js';
 
 interface Sandbox {
   cleanup: () => void;
@@ -66,7 +45,7 @@ interface Sandbox {
  */
 const REAL_CWD = process.cwd();
 
-function makeSandbox(skeleton: string): Sandbox {
+function makeSandbox(): Sandbox {
   const root = fs.mkdtempSync(path.join(tmpdir(), 'cross-bc-trigger-'));
   const srcDir = path.join(root, 'src');
   fs.mkdirSync(srcDir, { recursive: true });
@@ -78,9 +57,11 @@ function makeSandbox(skeleton: string): Sandbox {
     'utf8',
   );
 
-  const aggregationDir = path.join(srcDir, '@config', 'drizzle');
-  fs.mkdirSync(aggregationDir, { recursive: true });
-  fs.writeFileSync(path.join(aggregationDir, 'aurora-drizzle-schema.ts'), skeleton, 'utf8');
+  fs.writeFileSync(
+    path.join(srcDir, 'project.composition.ts'),
+    SCAFFOLD_BACKEND_PROJECT_COMPOSITION,
+    'utf8',
+  );
 
   return {
     cleanup() {
@@ -91,8 +72,26 @@ function makeSandbox(skeleton: string): Sandbox {
   };
 }
 
-function readAggregation(sandbox: Sandbox): string {
-  return fs.readFileSync(path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'), 'utf8');
+function readProjectComposition(sandbox: Sandbox): string {
+  return fs.readFileSync(path.join(sandbox.srcDir, 'project.composition.ts'), 'utf8');
+}
+
+/**
+ * The cross-BC part of `project.composition.ts`: the `projectCrossBcRelations` statement and the
+ * named overrides of `projectDrizzleRelations`. The module, schema and field-schema registrations
+ * around it follow generation order by design, so only this part is compared across orders.
+ */
+function crossBcSection(content: string): string {
+  const sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile('p.ts', content);
+  const statement = sourceFile.getVariableStatement('projectCrossBcRelations')?.getText() ?? '';
+  const overrides = sourceFile
+    .getVariableDeclarationOrThrow('projectDrizzleRelations')
+    .getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression)
+    .getProperties()
+    .filter((property) => Node.isPropertyAssignment(property))
+    .map((property) => property.getText());
+
+  return [statement, ...overrides].join('\n');
 }
 
 /** Runs `fn` with `process.cwd()` pointed at `sandbox.root`, always restoring to {@link REAL_CWD} afterwards. */
@@ -122,6 +121,7 @@ async function generateModule(sandbox: Sandbox, schema: ModuleDefinitionSchema):
     hasI18n: false,
     moduleName: modKebab,
     moduleNames: schema.moduleNames,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), sandbox.srcDir),
   });
 
@@ -226,35 +226,34 @@ function hubAppWithThirdEdge(): ModuleDefinitionSchema {
 
 describe('declareBackSchemaInBcRelations — cross-BC bidirectional trigger (tasks.md group 5)', () => {
   it('generating A (target B absent) writes nothing for A->B; generating B afterwards writes the A->B entry, modifying no other property (5.1)', async () => {
-    const sandbox = makeSandbox(THREE_BC_SKELETON);
+    const sandbox = makeSandbox();
     try {
       await withSandbox(sandbox, async () => {
         await generateModule(sandbox, hubAppSchema());
       });
-      const afterA = readAggregation(sandbox);
+      const afterA = readProjectComposition(sandbox);
       expect(afterA).to.not.contain('oAuthApplication');
-      // nothing besides the leading spreads present yet
-      expect(afterA).to.equal(THREE_BC_SKELETON);
+      expect(afterA).to.not.contain('projectCrossBcRelations');
 
       await withSandbox(sandbox, async () => {
         await generateModule(sandbox, oAuthApplicationSchema());
       });
-      const afterB = readAggregation(sandbox);
+      const afterB = readProjectComposition(sandbox);
       expect(afterB).to.match(
         /hubApp:\s*\{\s*\n\s*application:\s*r\.one\.oAuthApplication\(\{\s*\n\s*from:\s*r\.hubApp\.applicationId,\s*\n\s*to:\s*r\.oAuthApplication\.id,/,
       );
-      // the leading spreads (every other property) are untouched
+      // the project registrations are untouched by the cross-BC upsert
       expect(afterB).to.contain('...hubSchema');
       expect(afterB).to.contain('...oAuthSchema');
-      expect(afterB).to.contain('...iamSchema');
+      expect(afterB).to.contain('...projectCrossBcRelations.hubApp.relations');
     } finally {
       sandbox.cleanup();
     }
   });
 
-  it('order-independence: A-then-B and B-then-A converge to a BYTE-IDENTICAL assembly file (5.3)', async () => {
-    const sandboxAB = makeSandbox(THREE_BC_SKELETON);
-    const sandboxBA = makeSandbox(THREE_BC_SKELETON);
+  it('order-independence: A-then-B and B-then-A converge to a byte-identical cross-BC section of project.composition.ts (5.3)', async () => {
+    const sandboxAB = makeSandbox();
+    const sandboxBA = makeSandbox();
     try {
       await withSandbox(sandboxAB, async () => {
         await generateModule(sandboxAB, hubAppSchema());
@@ -266,8 +265,8 @@ describe('declareBackSchemaInBcRelations — cross-BC bidirectional trigger (tas
         await generateModule(sandboxBA, hubAppSchema());
       });
 
-      const finalAB = readAggregation(sandboxAB);
-      const finalBA = readAggregation(sandboxBA);
+      const finalAB = crossBcSection(readProjectComposition(sandboxAB));
+      const finalBA = crossBcSection(readProjectComposition(sandboxBA));
 
       // both directions of the pair actually landed, in BOTH orders —
       // otherwise this test would pass vacuously (nothing to compare).
@@ -298,7 +297,7 @@ describe('declareBackSchemaInBcRelations — cross-BC bidirectional trigger (tas
     const sandboxes: Sandbox[] = [];
     try {
       for (const ordering of orderings) {
-        const sandbox = makeSandbox(THREE_BC_SKELETON);
+        const sandbox = makeSandbox();
         sandboxes.push(sandbox);
         // eslint-disable-next-line no-await-in-loop
         await withSandbox(sandbox, async () => {
@@ -307,7 +306,7 @@ describe('declareBackSchemaInBcRelations — cross-BC bidirectional trigger (tas
             await generateModule(sandbox, buildSchema());
           }
         });
-        finals.push(readAggregation(sandbox));
+        finals.push(crossBcSection(readProjectComposition(sandbox)));
       }
 
       // all three cross-BC entries landed in EVERY ordering...

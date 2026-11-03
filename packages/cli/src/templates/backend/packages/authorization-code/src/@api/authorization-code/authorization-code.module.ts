@@ -1,10 +1,12 @@
 import { SharedModule } from '@aurora/shared.module.js';
+import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { AuthController } from './controllers/index.js';
 import { PkceVerifierStoreService } from './pkce/index.js';
 
 @Module({
-  imports: [SharedModule],
+  // HttpModule lives here, not in SharedModule: `AuthController` is the only HttpService consumer.
+  imports: [SharedModule, HttpModule],
   controllers: [AuthController],
   providers: [
     // Manually maintained — server-side PKCE verifier store.

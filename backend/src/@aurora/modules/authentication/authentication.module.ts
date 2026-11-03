@@ -1,3 +1,4 @@
+import { authenticationLocalProviders } from '@config/authentication/index.js';
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
 import { HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';
@@ -21,6 +22,10 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
  * The `TokenRetentionService` (which needs OAuth repositories) lives at
  * `@app/o-auth/shared/services/token-retention.service` and is registered in `OAuthModule`,
  * not here, for the same reason.
+ *
+ * The local `ACCOUNT_LOADER` / `ACCESS_TOKEN_STATE_READER` defaults come from the
+ * `@config/authentication` composition point: the scaffold declares them, a project with
+ * `identity` declares none (a binding inside this module would shadow the global IAM bridge).
  *
  * `AuthenticationBootWarning` emits a prominent log on `onModuleInit` when
  * `OAUTH_STRATEGY=none` is active, mitigating the footgun of the new default.
@@ -48,6 +53,7 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
     AuthenticationBootWarning,
     AuthenticationCacheInvalidatorAdapter,
     AccessTokenLivenessService,
+    ...authenticationLocalProviders,
   ],
   exports: [
     JWT_SIGNER,

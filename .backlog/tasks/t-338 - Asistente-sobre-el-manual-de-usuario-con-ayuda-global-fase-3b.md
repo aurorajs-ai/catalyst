@@ -3,10 +3,10 @@ id: T-338
 title: >-
   Asistente de la herramienta en tools: políticas de uso, conversaciones y
   acciones guiadas (fase A)
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-10-29T12:54:00Z'
-updated_date: '2026-11-02T16:01:00Z'
+updated_date: '2026-11-03T00:11:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -22,7 +22,7 @@ documentation:
   - openspec/changes/add-help-center-assistant/design.md
 priority: low
 type: feature
-ordinal: 199501
+ordinal: 109500.5
 ---
 
 ## Description

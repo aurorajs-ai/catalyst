@@ -147,6 +147,7 @@ function makeTenantPropertyMissingCtx(schema: ModuleDefinitionSchema): Generatio
     flags: {},
     lockFiles: [],
     overwrittenFiles: [],
+    packageOwnedBoundedContexts: new Map(),
     schema,
     scope: 'back',
   };
