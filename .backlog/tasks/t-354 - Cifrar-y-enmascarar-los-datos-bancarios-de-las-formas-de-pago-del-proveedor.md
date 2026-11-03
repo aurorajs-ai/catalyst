@@ -27,7 +27,7 @@ Detectado al documentar business-partner-portal (PR #624). `partner-payment-meth
 
 Complex: cambia el almacenamiento (cifrado en reposo), exige migrar las filas existentes y decidir qué lectura devuelve el dato en claro (por ejemplo, el envío al ERP) y cuál lo enmascara. Hay un precedente en la plataforma: los valores SECRET de tools/key-value se cifran y la API los devuelve enmascarados (BR-TOOLS-KEY-VALUE-001).
 
-Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/partner-payment-method/
+Test command: cd backend && npx vitest run --config ./vitest.config.e2e.ts test/acceptance/business-partner-portal/partner-payment-method-bank-data-encryption.e2e-spec.ts
 
 Files to touch:
 - cliter/business-partner-portal/partner-payment-method.aurora.yaml
