@@ -3,10 +3,10 @@ id: T-351
 title: >-
   Experimento: vía directa con plan para las tareas de solución, frente a SDD y
   a la vía directa sin plan
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-11-02T09:37:00Z'
+updated_date: '2026-11-03T09:51:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -57,3 +57,15 @@ Files to touch: .backlog/docs/doc-10 - Línea-base-de-estadísticas-del-harness.
 <!-- SECTION:NOTES:BEGIN -->
 Criterio 1 (línea base): doc-10, sección «Medición del 2026-11-02 — calidad por vía», commit en task/T-351, PR #611 en borrador. Script en doc-10 § Método «Calidad por vía (T-351)». Cifra a igualar o batir: solución Complex por SDD 0,32 arreglos por 1.000 líneas escritas a mano; solución Medium directa 0,61. El PR #611 se fusiona solo al final: al fusionarlo, el reconciliador pasa T-351 a Done.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-03T09:51:00Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-351/, y con updated_date de hace 24.2h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+<!-- COMMENTS:END -->
