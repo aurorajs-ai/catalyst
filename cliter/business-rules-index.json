@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-03T10:10:26.454Z",
-  "totalFiles": 44,
-  "totalRules": 313,
-  "activeRules": 226,
+  "generatedAt": "2026-11-03T10:30:20.116Z",
+  "totalFiles": 45,
+  "totalRules": 314,
+  "activeRules": 227,
   "derogatedRules": 87,
   "proposedRules": 0,
   "byId": {
@@ -2248,6 +2248,43 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-10-24"
+    },
+    "BR-BPP-PARTNER-PAYMENT-METHOD-001": {
+      "id": "BR-BPP-PARTNER-PAYMENT-METHOD-001",
+      "title": "Los datos bancarios del partner se guardan cifrados y son de solo escritura",
+      "filePath": "cliter/business-partner-portal/business-rules/partner-payment-method.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/partner-payment-method"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/partner-payment-method/**",
+        "backend/src/@api/business-partner-portal/partner-payment-method/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/**",
+        "backend/test/acceptance/business-partner-portal/partner-payment-method-bank-data-encryption.e2e-spec.ts",
+        "cliter/business-partner-portal/partner-payment-method.aurora.yaml"
+      ],
+      "keywords": [
+        "partner payment method",
+        "forma de pago del partner",
+        "bank data",
+        "datos bancarios",
+        "encrypted",
+        "cifrado",
+        "accountNumber",
+        "routingNumber",
+        "iban",
+        "swiftCode",
+        "write-only",
+        "solo escritura",
+        "masked property",
+        "propiedad enmascarada"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-001": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -21975,6 +22012,7 @@
       "BR-BPP-006",
       "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
       "BR-BPP-PARTNER-EXTRACTION-FIELD-002",
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001",
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
       "BR-BPP-PURCHASE-INVOICE-HEADER-002",
       "BR-BPP-PURCHASE-INVOICE-HEADER-003",
@@ -22785,6 +22823,9 @@
     "business-partner-portal/extraction-template-field": [
       "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
       "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "business-partner-portal/partner-payment-method": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
     ],
     "business-partner-portal/purchase-invoice-header": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -24195,13 +24236,15 @@
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
       "BR-BPP-LEGAL-ENTITY-003",
-      "BR-BPP-LEGAL-ENTITY-004"
+      "BR-BPP-LEGAL-ENTITY-004",
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
     ],
     "cifrado": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
       "BR-BPP-LEGAL-ENTITY-003",
       "BR-BPP-LEGAL-ENTITY-004",
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001",
       "BR-TOOLS-KEY-VALUE-001"
     ],
     "invoice ingestion": [
@@ -24500,6 +24543,42 @@
     "precarga": [
       "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
       "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "partner payment method": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "forma de pago del partner": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "bank data": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "datos bancarios": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "accountnumber": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "routingnumber": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "iban": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "swiftcode": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "write-only": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "solo escritura": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "masked property": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+    ],
+    "propiedad enmascarada": [
+      "BR-BPP-PARTNER-PAYMENT-METHOD-001"
     ],
     "purchase invoice": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -36690,6 +36769,36 @@
       "ruleIds": [
         "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
         "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/partner-payment-method/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/business-partner-portal/partner-payment-method/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+      ]
+    },
+    {
+      "pattern": "backend/test/acceptance/business-partner-portal/partner-payment-method-bank-data-encryption.e2e-spec.ts",
+      "ruleIds": [
+        "BR-BPP-PARTNER-PAYMENT-METHOD-001"
+      ]
+    },
+    {
+      "pattern": "cliter/business-partner-portal/partner-payment-method.aurora.yaml",
+      "ruleIds": [
+        "BR-BPP-PARTNER-PAYMENT-METHOD-001"
       ]
     },
     {
