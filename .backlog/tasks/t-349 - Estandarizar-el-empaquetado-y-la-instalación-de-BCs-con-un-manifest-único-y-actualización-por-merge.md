@@ -3,10 +3,10 @@ id: T-349
 title: >-
   Estandarizar el empaquetado y la instalación de BCs con un manifest único y
   actualización por merge
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-01T01:24:00Z'
-updated_date: '2026-11-03T01:01:00Z'
+updated_date: '2026-11-03T01:46:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -79,4 +79,27 @@ Evidencia de los criterios de aceptación (rama task/T-349, HEAD 25c8a56be):
 - Verificación: 8.1 conformidad (06004e269, eac87ba68), 8.2 security review sin hallazgos, 8.3 judgment-day APPROVED en la ronda 3 (25c8a56be). Lint del CLI: 0 errores, 128 warnings.
 
 PR #626 abierta a main: https://github.com/avvale/aurora-catalyst/pull/626. Merge de origin/main en cd747448f: se conserva el reparto del sidecar del manual de T-350 (processes.yaml y CONTEXT.md en templates/backend/manual/<bc>/, el render los copia a cliter/<bc>/); se retira bc-file-sidecars. Revisión con contexto nuevo de la resolución: sin defectos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #626
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-03T01:46:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
