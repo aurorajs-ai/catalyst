@@ -1,12 +1,4 @@
-import {
-  afterNextRender,
-  Component,
-  computed,
-  effect,
-  inject,
-  Injector,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -17,6 +9,7 @@ import { map } from 'rxjs';
 import { listContainerClass } from '../../lib/list-container-class';
 import { ManualChapterContent, type ManualChapterLink } from './manual-chapter-content.component';
 import { injectManualChapter } from './manual-chapter.resource';
+import { injectSectionScroll } from './manual-section-scroll';
 import { isIntroSection } from './manual.graphql';
 import { ManualService } from './manual.service';
 
@@ -120,7 +113,6 @@ export default class ManualPage {
   private readonly manual = inject(ManualService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly injector = inject(Injector);
 
   protected readonly containerClass = listContainerClass('standalone');
   protected readonly index = this.manual.index;
@@ -138,37 +130,13 @@ export default class ManualPage {
     return current?.sections.filter((section) => !isIntroSection(current, section)) ?? [];
   });
 
-  /**
-   * Section of a followed link, scrolled to once ITS chapter has rendered. The chapter id travels
-   * with it because the router navigation is async: until it lands, the rendered chapter is still
-   * the previous one and the target section does not exist yet.
-   */
-  private readonly pendingSection = signal<{ chapterId: string; sectionId: string } | null>(null);
-
-  constructor() {
-    effect(() => {
-      const pending = this.pendingSection();
-      if (
-        !pending ||
-        this.selectedId() !== pending.chapterId ||
-        this.chapter.value()?.id !== pending.chapterId
-      ) {
-        return;
-      }
-      afterNextRender(
-        () => {
-          document.getElementById(pending.sectionId)?.scrollIntoView({ behavior: 'smooth' });
-          this.pendingSection.set(null);
-        },
-        { injector: this.injector },
-      );
-    });
-  }
+  /** Scrolls to the section of a followed link once ITS chapter is the rendered one. */
+  private readonly sectionScroll = injectSectionScroll(() =>
+    this.selectedId() === this.chapter.value()?.id ? this.selectedId() : null,
+  );
 
   protected openLink(link: ManualChapterLink): void {
-    this.pendingSection.set(
-      link.sectionId ? { chapterId: link.chapterId, sectionId: link.sectionId } : null,
-    );
+    this.sectionScroll.scrollTo(link);
     void this.router.navigate(['/manual', link.chapterId]);
   }
 
