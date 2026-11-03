@@ -1,0 +1,69 @@
+name: automation
+label: Automation
+requires:
+  - identity
+backend:
+  modules: [automation]
+  aggregates:
+    automation:
+      - rules-engine-action
+      - rules-engine-action-type
+      - rules-engine-condition
+      - rules-engine-definition
+      - rules-engine-definition-cell
+      - rules-engine-definition-column
+      - rules-engine-definition-row
+      - rules-engine-entity
+      - rules-engine-field
+      - rules-engine-operator
+      - rules-engine-rule
+      - state-machine-category
+      - state-machine-history
+      - state-machine-machine
+      - state-machine-state
+      - state-machine-transition
+      - state-machine-transition-role
+  relations:
+    automationStateMachineHistory:
+      account: { one: iamAccount, from: accountId, to: id }
+    automationStateMachineTransition:
+      roles:
+        many: iamRole
+        from: id
+        to: id
+        through:
+          table: automationStateMachineTransitionRole
+          from: stateMachineTransitionId
+          to: roleId
+    automationStateMachineTransitionRole:
+      role: { one: iamRole, from: roleId, to: id }
+  bridges:
+    imports: [automation]
+    providers:
+      - name: automation-rules-engine-evaluator
+        token: { name: AUTOMATION_RULES_ENGINE_EVALUATOR, from: '@bridges/automation/rules-engine/index.js' }
+      - name: automation-rules-engine-registrar
+        token: { name: AUTOMATION_RULES_ENGINE_REGISTRAR, from: '@bridges/automation/rules-engine/index.js' }
+      - name: automation-state-machine-reader
+        token: { name: AUTOMATION_STATE_MACHINE_READER, from: '@bridges/automation/state-machine/index.js' }
+      - name: automation-state-machine-registrar
+        token: { name: AUTOMATION_STATE_MACHINE_REGISTRAR, from: '@bridges/automation/state-machine/index.js' }
+      - name: automation-state-machine-transitioner
+        token: { name: AUTOMATION_STATE_MACHINE_TRANSITIONER, from: '@bridges/automation/state-machine/index.js' }
+  paths:
+    - src/@api/automation
+    - src/@app/automation
+    - src/@bridges/automation
+    - src/@bridges/providers/automation-rules-engine-evaluator.bridge.ts
+    - src/@bridges/providers/automation-rules-engine-registrar.bridge.ts
+    - src/@bridges/providers/automation-state-machine-reader.bridge.ts
+    - src/@bridges/providers/automation-state-machine-registrar.bridge.ts
+    - src/@bridges/providers/automation-state-machine-transitioner.bridge.ts
+    - src/i18n/en/automation.json
+    - src/i18n/es/automation.json
+frontend:
+  routes: [automation]
+  navigation: { navMain: [automation] }
+  paths:
+    - src/app/domains/admin/apps/automation
+    - public/i18n/automation

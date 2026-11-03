@@ -97,6 +97,7 @@ function makeWriter(): CodeWriter {
     i18nStrategy: 'embedded',
     moduleName: 'account-production-order-position',
     moduleNames: 'accounts-production-order-positions',
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: 'src',
   });
 }

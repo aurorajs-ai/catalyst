@@ -1,0 +1,6 @@
+name: authorization-code
+label: Authorization Code
+backend:
+  modules: [authorization-code]
+  paths:
+    - src/@api/authorization-code

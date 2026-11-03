@@ -2,22 +2,29 @@ import { Command, Flags } from '@oclif/core';
 
 import { SCAFFOLD_BRANCH } from '../../generator/domain/config.js';
 import { getBaseTemplatesDir } from '../../generator/engine/template-engine.js';
-import { upgradeScaffold } from '../../generator/handlers/upgrade.handler.js';
+import { upgradeProject } from '../../generator/handlers/upgrade.handler.js';
 
 export default class Upgrade extends Command {
   // `oclif readme --multi` regenerates docs/upgrade.md from this text on every prepack: keep the
   // command's documentation here, never in the generated file.
   static override description = `Run it from the root of the project, on the branch that should receive the upgrade. git must be on the PATH.
 
-1. It renders the scaffold of the running CLI into a temporary directory, with the same copy "catalyst new" performs. The install, the backend/.env copy and the GraphQL codegen are not part of that copy, so pnpm-lock.yaml, backend/.env and backend/src/@api/graphql.ts never enter the rendering.
-2. It commits that rendering on "${SCAFFOLD_BRANCH}" as a child of its tip, without switching branches or touching the working tree. When the rendering equals the tip it creates no commit, and it reports the scaffold as up to date only when the tip is already contained in the checked-out branch; otherwise it runs the merge again.
-3. It runs "git merge --no-edit ${SCAFFOLD_BRANCH}" on the checked-out branch.
+1. It reads the installed packages from aurora.lock.yaml and refuses to run without it, or when the running CLI no longer ships a locked package.
+2. It renders the scaffold of the running CLI plus every locked package into a temporary directory, with the composition files generated from the package manifests and the lockfile updated to the running CLI version. The install, the backend/.env copy and the GraphQL codegen are not part of that rendering, so pnpm-lock.yaml, backend/.env and backend/src/@api/graphql.ts never enter it.
+3. It commits that rendering on "${SCAFFOLD_BRANCH}" as a child of its tip, without switching branches or touching the working tree. When the rendering equals the tip it creates no commit, and it reports the scaffold as up to date only when the tip is already contained in the checked-out branch; otherwise it runs the merge again.
+4. It runs "git merge --no-edit ${SCAFFOLD_BRANCH}" on the checked-out branch.
+5. After a merge without conflict it installs the dependencies, appends to backend/.env the keys with a declared value that any locked package declares and the file lacks (an existing value is never changed), regenerates the GraphQL types and the business-rules index, and prints what is left to do: "pnpm db:generate --name <package>" for each package whose backend changed, the required keys missing in backend/.env and the tools SQL scripts to run. It never generates or applies a schema migration.
 
-Git's three-way merge resolves ownership. A file the project never changed (for example under backend/src/@aurora/) takes the new scaffold's content. A file the project changed (wiring, custom module declarations, aurora.yaml) keeps its changes and receives only the scaffold's own delta. A file the scaffold removed and the project never changed is deleted.
+Git's three-way merge resolves ownership. A file the project never changed (for example under backend/src/@aurora/) takes the new rendering's content. A file the project changed (wiring, custom module declarations, aurora.yaml) keeps its changes and receives only the rendering's own delta. A file the rendering removed and the project never changed is deleted.
 
-When the project and the scaffold change the same lines, the command exits non-zero, lists the conflicted files and leaves the merge in progress. Resolve the markers, then "git add" and "git commit", or discard the upgrade with "git merge --abort"; the next run merges the same scaffold again.
+When the project and the rendering change the same lines, the command exits non-zero, lists the conflicted files, names the post-merge steps to run after the resolution together with the backend/.env keys to add (with their value) or to set, and leaves the merge in progress. Resolve the markers, then "git add" and "git commit", or discard the upgrade with "git merge --abort"; the next run merges the same rendering again.
 
-The "${SCAFFOLD_BRANCH}" branch must exist: "catalyst new" creates it. It lives in the clone that ran "catalyst new" until it is pushed: after each upgrade, "git push origin ${SCAFFOLD_BRANCH}" together with the merged branch, and a fresh clone gets it with "git fetch origin ${SCAFFOLD_BRANCH}:${SCAFFOLD_BRANCH}". Packages installed with "catalyst add" and the framework npm packages are not part of the scaffold; they update with "catalyst add <package> --force" and through npm.`;
+The "${SCAFFOLD_BRANCH}" branch must exist: "catalyst new" creates it. It lives in the clone that ran "catalyst new" until it is pushed: after each upgrade, "git push origin ${SCAFFOLD_BRANCH}" together with the merged branch, and a fresh clone gets it with "git fetch origin ${SCAFFOLD_BRANCH}:${SCAFFOLD_BRANCH}". Installed packages upgrade here together with the scaffold; the framework npm packages update through npm.
+
+A post-merge step that fails (for example the install without network) stops the command with a non-zero exit after the merge commit: it names the failed step and the ones not run, and prints the pending backend/.env keys, because a rerun finds the project up to date.
+
+To restore a file to its pristine rendering: git checkout ${SCAFFOLD_BRANCH} -- <path>
+To undo a completed upgrade: git reset --hard ORIG_HEAD`;
 
   static override examples = [
     '<%= config.bin %> upgrade',
@@ -32,7 +39,7 @@ The "${SCAFFOLD_BRANCH}" branch must exist: "catalyst new" creates it. It lives 
     }),
   };
 
-  static override summary = `Merge the current scaffold into an installed project through its "${SCAFFOLD_BRANCH}" branch.`;
+  static override summary = `Merge the current scaffold and the locked packages into an installed project through its "${SCAFFOLD_BRANCH}" branch.`;
 
   public async run(): Promise<void> {
     const { flags } = await this.parse(Upgrade);
@@ -41,11 +48,12 @@ The "${SCAFFOLD_BRANCH}" branch must exist: "catalyst new" creates it. It lives 
       this.log(`Rendering the scaffold of catalyst-cli ${this.config.version}...`);
     }
 
-    const result = upgradeScaffold(
-      process.cwd(),
-      getBaseTemplatesDir(),
-      this.config.version,
-    );
+    const result = upgradeProject({
+      cliVersion: this.config.version,
+      log: (message) => this.log(message),
+      projectDir: process.cwd(),
+      templatesDir: getBaseTemplatesDir(),
+    });
 
     if (result.status === 'up-to-date') {
       this.log('The scaffold is already up to date.');

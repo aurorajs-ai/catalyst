@@ -59,6 +59,7 @@ function makeCodeWriter(srcDir: string, verbose = false): CodeWriter {
     hasI18n: false,
     moduleName: 'user',
     moduleNames: 'users',
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
     verbose,
   });

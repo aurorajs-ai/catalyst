@@ -24,6 +24,7 @@ import type { CrossBcRelationCandidate } from './relations-builder.js';
 import { toKebabCase } from '../utils/string-utils.js';
 import { SCHEMA_DEFINITION_EXTENSION } from './config.js';
 import { buildPivotSchema, type ModuleDefinitionSchema } from './model.js';
+import { PACKAGE_MANIFESTS_FOLDER } from './package-manifest.js';
 import { getManyToManyRelationshipProperties } from './property-filters.js';
 import { buildCrossBcRelationCandidates } from './relations-builder.js';
 import { loadSchema } from './schema-loader.js';
@@ -50,6 +51,8 @@ export function discoverDeclaredCrossBcRelations(cwd: string): CrossBcRelationCa
   const discovered: CrossBcRelationCandidate[] = [];
 
   for (const boundedContextName of fs.readdirSync(cliterDir)) {
+    if (boundedContextName === PACKAGE_MANIFESTS_FOLDER) continue;
+
     const bcDir = path.join(cliterDir, boundedContextName);
     if (!fs.statSync(bcDir).isDirectory()) continue;
 

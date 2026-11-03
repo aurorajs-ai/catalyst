@@ -1,9 +1,9 @@
 import { Command, Flags } from '@oclif/core';
 import chalk from 'chalk';
-import { generateKeyPairSync } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import ora from 'ora';
+
+import { writeOAuthKeyPair } from '../../generator/handlers/oauth-key-pair.js';
 
 export default class Keys extends Command {
   static description =
@@ -28,24 +28,12 @@ export default class Keys extends Command {
 
     const spinner = ora('Generating RSA 2048-bit keypair').start();
 
-    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      privateKeyEncoding: { format: 'pem', type: 'pkcs1' },
-      publicKeyEncoding: { format: 'pem', type: 'pkcs1' },
-    });
-
-    spinner.succeed('Keypair generated');
-
     const dir = flags.out
       ? resolve(flags.out)
       : join(process.cwd(), 'backend', '.keys');
-    mkdirSync(dir, { recursive: true });
+    const { privatePath, publicPath } = writeOAuthKeyPair(dir);
 
-    const privatePath = join(dir, 'oauth-private.key');
-    const publicPath = join(dir, 'oauth-public.key');
-
-    writeFileSync(privatePath, privateKey, { mode: 0o600 });
-    writeFileSync(publicPath, publicKey);
+    spinner.succeed('Keypair generated');
 
     this.log('');
     this.log(
