@@ -585,7 +585,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
     });
 
     it('a null relation node reaches the validator, annotated with $.relations', async () => {
-      const res = await postMalformed({ relations: { client: null } });
+      // A declared relation: an undeclared name is rejected earlier by the declared-relation check.
+      const res = await postMalformed({ relations: { clients: null } });
 
       expect(res.body.errors?.[0]?.message).toContain('$.relations');
     });
