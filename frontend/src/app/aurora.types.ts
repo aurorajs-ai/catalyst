@@ -8472,7 +8472,9 @@ export type Query = {
    * Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
    * the sections whose screen permission the caller does not hold. A search with no result is
    * logged without the caller's identity, unless `isFailureLogged` is false (the assistant chat sends
-   * a private question and passes false, so its text never reaches a log).
+   * a private question and passes false, so its text never reaches a log). With `route`, the sections
+   * of that screen come first, each group in relevance order; every other match follows and none is
+   * dropped (the assistant chat sends the screen on display).
    */
   manualSearch: Array<ManualSearchResult>;
   oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
@@ -9842,6 +9844,7 @@ export type QueryManualSearchArgs = {
   isFailureLogged?: InputMaybe<Scalars['Boolean']['input']>;
   lang: Scalars['String']['input'];
   query: Scalars['String']['input'];
+  route?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type QueryOAuthCountAccessTokenArgs = {
@@ -12926,6 +12929,7 @@ export type ManualSearchQueryVariables = Exact<{
   lang: Scalars['String']['input'];
   query: Scalars['String']['input'];
   isFailureLogged?: InputMaybe<Scalars['Boolean']['input']>;
+  route?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 export type ManualSearchQuery = {

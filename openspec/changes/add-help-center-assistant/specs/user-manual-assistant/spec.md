@@ -170,6 +170,13 @@ the id of the section whose link added it.
 - **WHEN** a read section links to another screen's chapter without an anchor
 - **THEN** only the introduction section of that chapter is added
 
+#### Scenario: The open screen ranks first
+
+- **WHEN** the chat asks from `/tools/key-value` «¿Cuántos caracteres puede tener una clave?»
+- **THEN** the search returns the key-value sections that match before the matching sections of
+  other screens, and keeps those other sections after them
+- **AND** a search without a route, or with a route no section has, keeps the order of relevance
+
 #### Scenario: A broken link
 
 - **WHEN** a chapter links to a section or a chapter that does not exist

@@ -3,7 +3,10 @@ import {
   toolsAnthropicBuildAssistantRequest,
   toolsAnthropicParseAssistantAnswer,
 } from '@app/tools/anthropic/shared/index.js';
-import { ManualCatalogSectionReader } from '@aurora/modules/manual/application/index.js';
+import {
+  ManualCatalogSectionReader,
+  ManualSearchHandler,
+} from '@aurora/modules/manual/application/index.js';
 import type { ManualLanguage, ManualSearchEngine } from '@aurora/modules/manual/domain/index.js';
 import { classifyFailure, type QuestionOutcome } from './outcome.js';
 import {
@@ -60,13 +63,21 @@ async function runQuestion(
   options: RunOptions,
   question: ContractQuestion,
 ): Promise<QuestionOutcome> {
-  const hits = await options.search.search(options.lang, question.question);
-  // The production reader, so the sections sent include the one-hop expansion of their links.
-  const reader = new ManualCatalogSectionReader({ get: () => options.language } as never);
-  const sent = await reader.read({
+  // The production handler, so the open screen ranks first exactly as in the chat, and the
+  // production reader, so the sections sent include the one-hop expansion of their links.
+  const catalog = { get: () => options.language } as never;
+  const permissions = options.language.sections.flatMap(({ permission }) => permission ?? []);
+  const hits = await new ManualSearchHandler(catalog, options.search).main({
+    lang: options.lang,
+    query: question.question,
+    permissions,
+    isFailureLogged: false,
+    ...(question.route ? { route: question.route } : {}),
+  });
+  const sent = await new ManualCatalogSectionReader(catalog).read({
     lang: options.lang,
     sectionIds: hits.slice(0, options.candidates).map(({ id }) => id),
-    permissions: options.language.sections.flatMap(({ permission }) => permission ?? []),
+    permissions,
   });
   const offered = new Map(
     sent.flatMap((section) => section.actions).map((action) => [action.id, action]),
