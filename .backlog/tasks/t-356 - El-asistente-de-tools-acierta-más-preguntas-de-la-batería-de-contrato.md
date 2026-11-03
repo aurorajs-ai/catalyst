@@ -4,7 +4,7 @@ title: El asistente de tools acierta más preguntas de la batería de contrato
 status: In Progress
 assignee: []
 created_date: '2026-11-03T08:46:00Z'
-updated_date: '2026-11-03T08:47:00Z'
+updated_date: '2026-11-03T09:11:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,7 +42,7 @@ Files to touch:
 - [ ] #1 El informe de la batería guarda, por cada pregunta fallida, la cobertura declarada, las secciones citadas, las secciones esperadas y si estaban entre las candidatas
 - [ ] #2 Las preguntas se dividen en un grupo de ajuste y otro de validación, y el informe da los aciertos de cada grupo por separado
 - [ ] #3 Tras el ajuste del prompt de sistema, los aciertos del grupo de validación no bajan y los del grupo de ajuste suben
-- [ ] #4 out-invoices se declara NOT_FOUND y no aparece ningún rechazo falso nuevo
+- [ ] #4 out-invoices cumple la spec user-manual-assistant (Business concepts are in scope, business data is not): dice que no puede consultar datos, declara PARTIAL y cita la introducción de facturas de compra; no aparece ningún rechazo falso nuevo
 - [ ] #5 Pasan judgment-day (un juez) y /code-review medium
 <!-- AC:END -->
 
@@ -53,3 +53,13 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-03, rondas de pago (claude-haiku-5-5, 5 candidatas, unos 0,06 USD cada una):
+- Ronda 1 (línea base): total 80 %, ajuste 73 %, validación 93 %.
+- Ronda 2 (prompt: citar toda sección usada, enlazadas incluidas; expectativas corregidas de type-json, secret-how y out-invoices): total 85 %, ajuste 81 %, validación 93 %, 0 falsas respuestas, 0 falsos rechazos.
+- Tras la ronda 2, create-steps y create-register esperan solo la sección de la pantalla: su texto ya contiene todos los pasos (decisión del propietario). Recalculado con los ids citados de la ronda 2: ajuste 88 %, total 90 %. Sin ronda 3: no hay hipótesis medida y la variación entre ejecuciones (1-2 preguntas) es del tamaño del efecto.
+- Fallos que quedan: list-secret-search y process-grant-access citan de menos (fallo real del modelo); type-json alterna la acción entre rondas; process-new-user es de búsqueda (validación).
+<!-- SECTION:NOTES:END -->

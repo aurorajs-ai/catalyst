@@ -1,15 +1,16 @@
 ---
 id: T-354
 title: Cifrar y enmascarar los datos bancarios de las formas de pago del proveedor
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-02T23:49:00Z'
+updated_date: '2026-11-03T09:11:00Z'
 labels:
   - tier:complex
   - lane:frontier
-  - path:sdd
   - mode:supervised
   - bc:business-partner-portal
+  - path:direct
 milestone: m-25
 dependencies: []
 references:
@@ -51,3 +52,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Experimento T-351: sigue doc-14. Experimento: vía directa con plan — no usar SDD (orden explícita del owner, 2026-11-03).
+<!-- SECTION:NOTES:END -->

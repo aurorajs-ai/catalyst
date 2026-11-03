@@ -1,9 +1,10 @@
 ---
 id: T-355
 title: Impedir el inicio de sesión de una aplicación desactivada en el hub
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-02T23:49:00Z'
+updated_date: '2026-11-03T09:11:00Z'
 labels:
   - tier:medium
   - lane:frontier
