@@ -141,13 +141,13 @@ the implementation. Runner: `pnpm --filter aurora-back test <path under test>`.
       after, nothing dropped; the assistant chat sends the current route, the help sheet does not.
 - [x] 3.5 `create-key-value` points to the tour `general.form`; the compiler rejects a `tourId` that
       no compiled tour has; the guided-action runner starts it (frontend tests of the runner).
-- [ ] 3.6 Update `backend/test/assistant-contract/questions.es.json` to the new manual: replace the
+- [x] 3.6 Update `backend/test/assistant-contract/questions.es.json` to the new manual: replace the
       ids of removed sections, set `expectedActionIds` of «¿Cómo creo una clave-valor nueva?» to
       `create-key-value`, and add at least one question of each type (common action of a screen,
       field or action of one screen, process across screens such as `iam.account` «Dar acceso a una
       persona a la aplicación»). Run the paid suite only after the owner says which provider key to
       use.
-- [ ] 3.7 Packager mirror (`node scripts/packager/publish.mjs`) and `pnpm --dir packages/cli lint`
+- [x] 3.7 Packager mirror (`node scripts/packager/publish.mjs`) and `pnpm --dir packages/cli lint`
       before the push; SPEC CONFORMITY against the D16 requirement of `user-manual-assistant`;
       `/security-review` (the expansion is a permission boundary); `judgment-day`; `/code-review
       high` when `packages/` was touched.

@@ -30,7 +30,10 @@ export class ManualCatalogSectionReader extends ManualSectionReader {
     const byId = new Map(sections.map((section) => [section.id, section]));
     const chapters = new Map(index.map((chapter) => [chapter.id, chapter]));
 
-    const toRead = (section: ManualSectionRecord, linkedFrom: string | null): ManualReadSection => ({
+    const toRead = (
+      section: ManualSectionRecord,
+      linkedFrom: string | null,
+    ): ManualReadSection => ({
       id: section.id,
       chapterId: section.chapterId,
       title: section.title,
@@ -48,8 +51,7 @@ export class ManualCatalogSectionReader extends ManualSectionReader {
       const chapter = chapters.get(link.chapterId);
       if (!chapter) return [];
       // A general chapter holds the common steps; of a screen chapter only the introduction comes in.
-      const ids =
-        chapter.route === null ? chapter.sectionIds : [`${link.chapterId}.${INTRO_SLUG}`];
+      const ids = chapter.route === null ? chapter.sectionIds : [`${link.chapterId}.${INTRO_SLUG}`];
       return ids.flatMap((id) => byId.get(id) ?? []);
     };
 
