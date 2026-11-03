@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
 
 import {
+  DEFAULT_POST_MERGE_STEPS,
   type PostMergeSteps,
   runPostMergeSteps,
 } from '../../../src/generator/handlers/post-merge.handler.js';
@@ -210,6 +211,60 @@ describe('runPostMergeSteps', () => {
       expect(output).to.not.contain('Add these keys');
       expect(output).to.contain('MAILER_HOST');
       expect(calls).to.deep.equal(['install']);
+    });
+  });
+
+  describe('DEFAULT_POST_MERGE_STEPS.installDependencies', () => {
+    let installDir: string;
+    let previousCi: string | undefined;
+
+    beforeEach(() => {
+      installDir = fs.mkdtempSync(join(tmpdir(), 'post-merge-install-'));
+      previousCi = process.env.CI;
+      process.env.CI = 'true';
+    });
+
+    afterEach(() => {
+      if (previousCi === undefined) delete process.env.CI;
+      else process.env.CI = previousCi;
+      fs.rmSync(installDir, { force: true, recursive: true });
+    });
+
+    // The merge changes package.json on purpose, so the install must update the lockfile; under
+    // CI=true pnpm defaults to --frozen-lockfile and refuses. Offline: dropping a dependency needs
+    // no registry.
+    it('updates a lockfile the merge left out of date, even under CI=true', () => {
+      fs.writeFileSync(join(installDir, 'package.json'), '{"name":"p","version":"1.0.0"}\n');
+      fs.writeFileSync(
+        join(installDir, 'pnpm-lock.yaml'),
+        [
+          "lockfileVersion: '9.0'",
+          '',
+          'settings:',
+          '  autoInstallPeers: true',
+          '  excludeLinksFromLockfile: false',
+          '',
+          'importers:',
+          '',
+          '  .:',
+          '    dependencies:',
+          '      is-odd:',
+          '        specifier: ^3.0.0',
+          '        version: 3.0.1',
+          '',
+          'packages:',
+          '',
+          '  is-odd@3.0.1:',
+          '    resolution: {integrity: sha512-CQpnWPrDwmP1+SMHXZhtLtJv90yiyVfluGsX5iNCVkrhQtU3TQHsUWPG9wkdk9Lgd5yNpAg9jQEo90CBaXgWMA==}',
+          "    engines: {node: '>=4'}",
+          '',
+        ].join('\n'),
+      );
+
+      expect(() => DEFAULT_POST_MERGE_STEPS.installDependencies(installDir)).not.to.throw();
+      expect(fs.readFileSync(join(installDir, 'pnpm-lock.yaml'), 'utf8')).not.to.contain(
+        'specifier: ^3.0.0',
+      );
     });
   });
 });
