@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-01T01:24:00Z'
-updated_date: '2026-11-03T00:44:00Z'
+updated_date: '2026-11-03T01:01:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,7 +56,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -77,4 +77,6 @@ Evidencia de los criterios de aceptación (rama task/T-349, HEAD 25c8a56be):
 - #6: idempotencia de add cubierta por tests del CLI (5283 passing, 0 failing).
 - #7: globex-production-planning adoptado en la rama local chore/adopt-aurora-lockfile (marca 7b1265fbb; backend arranca). acme adoptado también (8c48c5a2c).
 - Verificación: 8.1 conformidad (06004e269, eac87ba68), 8.2 security review sin hallazgos, 8.3 judgment-day APPROVED en la ronda 3 (25c8a56be). Lint del CLI: 0 errores, 128 warnings.
+
+PR #626 abierta a main: https://github.com/avvale/aurora-catalyst/pull/626. Merge de origin/main en cd747448f: se conserva el reparto del sidecar del manual de T-350 (processes.yaml y CONTEXT.md en templates/backend/manual/<bc>/, el render los copia a cliter/<bc>/); se retira bc-file-sidecars. Revisión con contexto nuevo de la resolución: sin defectos.
 <!-- SECTION:NOTES:END -->
