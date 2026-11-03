@@ -46,3 +46,5 @@ The file holds the columns of the list that can be exported, with the filters yo
 3. Press **Delete** to confirm, or **Cancel** to leave it as it is.
 
 The message «Deleted successfully» appears and the row disappears from the list.
+
+<!-- video: create-edit-delete -->
