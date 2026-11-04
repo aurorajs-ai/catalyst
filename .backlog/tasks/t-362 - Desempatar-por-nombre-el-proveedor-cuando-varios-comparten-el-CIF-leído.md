@@ -1,0 +1,71 @@
+---
+id: T-362
+title: Desempatar por nombre el proveedor cuando varios comparten el CIF leído
+status: In Progress
+assignee: []
+created_date: '2026-11-04T08:41:00Z'
+updated_date: '2026-11-04T08:49:00Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:business-partner-portal
+milestone: m-16
+dependencies: []
+references:
+  - T-341
+  - T-142
+priority: medium
+type: enhancement
+ordinal: 233001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Cuando el CIF leído de una factura coincide con varios proveedores, la identificación devuelve `SEVERAL` y la factura va a revisión humana, aunque el nombre leído señale de forma evidente a uno de ellos. Medido en ACME (T-341): el CIF `B70000039` coincide con «APARTHOTEL CONVENCION ROBLEDA» y «CORVELA MADRID CENTER», y Document Intelligence lee «CORVELA MADRID CENTER». Cada factura de ese proveedor exige una revisión que el nombre resolvería.
+
+Propuesta: un desempate por nombre que se aplica solo cuando la búsqueda por CIF devuelve 2 candidatos o más, sin límite superior. El CIF leído coincide con todos los candidatos, así que el nombre no corrige ningún dato leído: solo elige entre proveedores válidos.
+
+1. Normalizar el nombre leído (`supplierLegalName`) y el de cada candidato: mayúsculas, sin acentos ni signos, y sin palabras que no distinguen (formas jurídicas como «S.A.» o «S.L.»).
+2. Comparar por palabras, no por caracteres: la parte de las palabras del nombre más corto que aparece en el otro. «CORVELA MADRID» frente a «CORVELA MADRID CENTER» vale 1; frente a «APARTHOTEL CONVENCION ROBLEDA» vale 0. Un prefijo como «HOTEL CORVELA MADRID CENTER» no penaliza.
+3. Asignar solo con ganador claro: la mejor puntuación supera un umbral Y le saca una ventaja mínima a la segunda. Sin ganador claro, o sin nombre leído, el resultado sigue siendo `SEVERAL` y la factura va a revisión, como hoy.
+4. Umbral y ventaja como claves key-value del BC (`TOOLS_KEY_VALUE_CONFIG`), sembradas en `business-partner-portal.seed.ts`, como `businessPartnerPortal.documentExtraction.doubtThreshold`.
+5. Traza informativa con los candidatos y sus puntuaciones. La traza no decide el flujo.
+
+Aplica a los dos caminos que hoy devuelven `SEVERAL`: el caso 1 (canal portal con CIF que contradice al proveedor del canal) y el caso 3 (búsqueda por CIF).
+
+Alternativa descartada: pedir al modelo del paso 2 que elija. Cuesta en cada factura, no es determinista y solo cubre las facturas que pasan por el paso 2.
+
+Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/shared/purchase-invoice-identification/
+
+Files to touch:
+- backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.ts
+- backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.ts
+- backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-supplier-name-match.function.ts
+- backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/index.ts
+- backend/src/@app/business-partner-portal/business-partner-portal.seed.ts
+- backend/src/@api/business-partner-portal/shared/types/business-partner-portal.types.ts
+- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Con 2 o más candidatos por CIF y un nombre leído que supera el umbral y la ventaja, se asigna ese proveedor; test con 2 candidatos y con 10
+- [ ] #2 Sin ganador claro (bajo el umbral, empate o ventaja insuficiente) o sin nombre leído, el resultado sigue siendo SEVERAL y la factura va a revisión; un test por cada salida
+- [ ] #3 La comparación es por palabras normalizadas: un prefijo o sufijo extra («HOTEL CORVELA MADRID CENTER», «CORVELA MADRID») no impide la coincidencia; test de la función
+- [ ] #4 Umbral y ventaja son claves key-value sembradas, leídas en cada identificación
+- [ ] #5 Una traza informativa registra los candidatos y sus puntuaciones cuando se aplica el desempate
+- [ ] #6 Se aplica en los caminos que hoy devuelven SEVERAL: caso 1 (canal portal) y caso 3 (búsqueda por CIF)
+- [ ] #7 BR-BPP-PURCHASE-INVOICE-HEADER-038 actualizada con el desempate y citada con @rule en el código
+- [ ] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->

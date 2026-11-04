@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-03T22:21:00Z'
-updated_date: '2026-11-03T22:28:00Z'
+updated_date: '2026-11-04T08:48:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -46,22 +46,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pulsar un resultado de búsqueda abre su capítulo y desplaza la vista a la sección del resultado
-- [ ] #2 El «?» de cabecera abre el capítulo de la pantalla actual (prefijo de ruta más largo) o, si no hay capítulo, el buscador
-- [ ] #3 El botón «?» por pantalla desaparece de las pantallas y de las plantillas del generador
-- [ ] #4 El sheet muestra los recorridos de la pantalla en una sección «Recorridos guiados» bajo el buscador
-- [ ] #5 El paso help del tour general de listados resalta el «?» de cabecera
-- [ ] #6 El sheet tiene flechas atrás/adelante que recorren capítulos y secciones, sin los resultados de búsqueda, y el historial se reinicia al abrir el sheet
-- [ ] #7 Borrar la búsqueda (X o caja vacía) vuelve al contenido anterior a la búsqueda, en el sheet y en la página
-- [ ] #8 La página /manual tiene buscador con resultados en la columna de contenido, y el índice y el contenido se desplazan por separado
-- [ ] #9 El skill catalyst-user-manual y /manual:write dejan de enseñar el botón por pantalla
+- [x] #1 Pulsar un resultado de búsqueda abre su capítulo y desplaza la vista a la sección del resultado
+- [x] #2 El «?» de cabecera abre el capítulo de la pantalla actual (prefijo de ruta más largo) o, si no hay capítulo, el buscador
+- [x] #3 El botón «?» por pantalla desaparece de las pantallas y de las plantillas del generador
+- [x] #4 El sheet muestra los recorridos de la pantalla en una sección «Recorridos guiados» bajo el buscador
+- [x] #5 El paso help del tour general de listados resalta el «?» de cabecera
+- [x] #6 El sheet tiene flechas atrás/adelante que recorren capítulos y secciones, sin los resultados de búsqueda, y el historial se reinicia al abrir el sheet
+- [x] #7 Borrar la búsqueda (X o caja vacía) vuelve al contenido anterior a la búsqueda, en el sheet y en la página
+- [x] #8 La página /manual tiene buscador con resultados en la columna de contenido, y el índice y el contenido se desplazan por separado
+- [x] #9 El skill catalyst-user-manual y /manual:write dejan de enseñar el botón por pantalla
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -69,4 +69,16 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-03 — Consentimiento del propietario (Architectural Artifact Gate, design D7): quitar el botón «?» por pantalla de las plantillas del generador (help-action.eta, help-action-members.eta, bloque de la plantilla de listado y copias del scaffold de tools). Concedido en sesión interactiva.
+
+2026-11-04 — Evidencia de los criterios (rama task/T-359, commit 0c2cf207c):
+- #1 Resultado → sección: manual-section-scroll.ts (búsqueda dentro del host), manual-help-panel.component.ts y manual.page.ts (go() con fragmento). Tests: manual-help-panel-navigation.component.spec.ts «opens a result…», manual.page.spec.ts «opens a result at the address of its section…», «scrolls to a result whose address is the current one…». Comprobado en el navegador.
+- #2 «?» de cabecera por prefijo más largo: manual.service.ts chapterForRoute; site-header.ts. Tests: manual.service.spec.ts (prefijo, frontera de segmento), site-header.spec.ts.
+- #3 Sin «?» por pantalla: 8 pantallas limpias; help-action*.eta borrados. Tests: packages/cli/test/codegen/frontend/help-action-header.test.ts, data-tour-targets.test.ts; goldens actualizados.
+- #4 «Recorridos guiados» bajo el buscador: manual-help-panel.component.ts. Tests: manual-help-panel.component.spec.ts (sección presente/ausente, orden en el DOM).
+- #5 Paso help → layout.help: site-header.ts data-tour="layout.help". Test: site-header.spec.ts. Texto del paso ajustado para pantallas sin capítulo (docs/manual/{es,en}/tours/02,03).
+- #6 Historial del sheet: manual-help.service.ts. Tests: manual-help.service.spec.ts, manual-help-panel-navigation.component.spec.ts (atrás/adelante, resultados no son entrada, reinicio al abrir, vuelta arriba sin sección).
+- #7 Borrar búsqueda restaura: manual-search-box.component.ts compartido. Tests en el panel y en la página (X y caja vacía). Comprobado en el navegador por el propietario.
+- #8 /manual con buscador e índice sticky: manual.page.ts, layout.component.ts (overflow-x-clip). Tests: manual.page.spec.ts; sticky comprobado en el navegador.
+- #9 Guía de autoría: .claude/skills/catalyst-user-manual/SKILL.md y .claude/commands/manual/write.md; REGISTRY sin deriva.
+DoD: 245 tests de frontend (manual, site-header, asistente) y 5035 de pnpm cli:test en verde; Prettier limpio en los 31 ficheros de frontend del diff; hr:lint-barrels sin violaciones en ficheros del diff (las 35 que reporta existen ya en main). Revisiones: conformidad de spec (8.3), judgment-day con dos jueces + /code-review high (8.4), 9 hallazgos verificados y corregidos, dos rejuicios acotados sin defectos abiertos.
 <!-- SECTION:NOTES:END -->
