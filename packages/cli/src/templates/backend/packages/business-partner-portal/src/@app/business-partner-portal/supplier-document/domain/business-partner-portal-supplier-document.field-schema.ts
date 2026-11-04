@@ -100,6 +100,7 @@ export const BusinessPartnerPortalSupplierDocumentFieldSchema: FieldSchema[] = [
     name: 'file',
     type: 'jsonb',
     nullable: true,
+    createOnly: true,
   },
   {
     name: 'fileHash',

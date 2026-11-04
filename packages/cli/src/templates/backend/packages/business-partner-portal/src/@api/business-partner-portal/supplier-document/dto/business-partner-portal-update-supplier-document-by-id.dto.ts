@@ -78,13 +78,6 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdDto {
   classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum;
 
   @ApiProperty({
-    type: Object,
-    description:
-      'Descriptor of the stored file, exactly as returned by the storage-account file-manager port (StorageAccountFileManagerFile). Supplier-document files are always stored private. Structure: {id: string, originFilename: string, filename: string, mimetype: string, extension: string, relativePathSegments: string[], containerName?: string, width?: number, height?: number, size?: number, url?: string, isUploaded: boolean, visibility?: public | private, meta?: object}. url is persisted UNSIGNED: every read signs it into a short-lived URL through the storage-account signed-url port, and a signed URL is never stored because it expires. NULL if upload not completed.',
-  })
-  file?: any;
-
-  @ApiProperty({
     type: String,
     description:
       'SHA-256 hash of the uploaded file content. Used for duplicate detection (prevent same invoice uploaded twice), integrity verification, and audit trail. Calculated server-side after upload completes. NULL during upload or if calculation fails. Indexed for fast duplicate lookups. 64 chars for hex-encoded SHA-256.',

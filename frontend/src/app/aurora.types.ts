@@ -2962,7 +2962,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
   externalCompanyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   externalDocumentId?: InputMaybe<Scalars['GraphQLString']['input']>;
   externalProcessingStatus?: InputMaybe<Scalars['GraphQLString']['input']>;
-  file?: InputMaybe<Scalars['JSON']['input']>;
   fileHash?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isArchived?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -2997,7 +2996,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   externalCompanyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   externalDocumentId?: InputMaybe<Scalars['GraphQLString']['input']>;
   externalProcessingStatus?: InputMaybe<Scalars['GraphQLString']['input']>;
-  file?: InputMaybe<Scalars['JSON']['input']>;
   fileHash?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isArchived?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
