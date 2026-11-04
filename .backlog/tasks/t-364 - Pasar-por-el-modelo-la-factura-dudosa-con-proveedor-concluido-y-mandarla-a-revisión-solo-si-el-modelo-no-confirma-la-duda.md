@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-04T12:28:00Z'
-updated_date: '2026-11-04T13:33:00Z'
+updated_date: '2026-11-04T13:47:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -154,4 +154,15 @@ Experimento T-351 (doc-14) — rondas de judgment-day (1 juez, Medium directa):
 - Corrección del orquestador antes del juicio: EQUAL/KEPT_HUMAN_CORRECTION con discrepancia contaban como no resueltos (contra el criterio #5).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/645 (rama task/T-364). El reconciliador cierra la tarea al fusionar.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — mode:supervised en la tarea; diseño abierto (marca de duda) decidido con el usuario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #645
 <!-- SECTION:NOTES:END -->
