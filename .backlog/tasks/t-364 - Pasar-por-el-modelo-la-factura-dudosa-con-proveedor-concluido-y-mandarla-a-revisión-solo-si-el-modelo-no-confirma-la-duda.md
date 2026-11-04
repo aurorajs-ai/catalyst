@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-04T12:28:00Z'
-updated_date: '2026-11-04T13:11:00Z'
+updated_date: '2026-11-04T13:33:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -68,7 +68,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -152,4 +152,6 @@ Experimento T-351 (doc-14) — rondas de judgment-day (1 juez, Medium directa):
 - Ronda 1: 1 hallazgo grave verificado (CRITICAL: confianza null en el snapshot vs ?? 0 del clasificador -> factura dudosa sin campos causantes llegaba a EXTRACTED) + 3 WARNING reales (BR-023 seguía activa, BR-024 remitía a -044, Reprocesar desde ERROR sin documentar). /code-review medium coincidió en el CRITICAL.
 - Ronda 2 (re-juicio acotado): 0 graves; 1 WARNING teórico (valor sustituido por el paso 2 vuelve a contar como causante al reprocesar) -> documentado en BR-061, sin código.
 - Corrección del orquestador antes del juicio: EQUAL/KEPT_HUMAN_CORRECTION con discrepancia contaban como no resueltos (contra el criterio #5).
+
+PR: https://github.com/avvale/aurora-catalyst/pull/645 (rama task/T-364). El reconciliador cierra la tarea al fusionar.
 <!-- SECTION:NOTES:END -->
