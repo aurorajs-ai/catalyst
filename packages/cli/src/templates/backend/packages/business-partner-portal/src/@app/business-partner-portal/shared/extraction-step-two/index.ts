@@ -8,4 +8,6 @@ export * from './business-partner-portal-extraction-step-two-unrecoverable.error
 export * from './business-partner-portal-extraction-step-two-values.types.js';
 export * from './business-partner-portal-extraction-step-two.service.js';
 export * from './business-partner-portal-extraction-step-two.types.js';
+export * from './business-partner-portal-find-doubt-causing-fields.function.js';
+export * from './business-partner-portal-is-doubt-unresolved.function.js';
 export * from './business-partner-portal-reconcile-extraction-step-two.function.js';

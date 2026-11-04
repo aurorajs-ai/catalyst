@@ -13,6 +13,7 @@ export interface BusinessPartnerPortalExtractionStepTwoDecisionField extends Bus
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND = {
   PROFILE_FIELD: 'PROFILE_FIELD',
   LOW_CONFIDENCE: 'LOW_CONFIDENCE',
+  DOUBT_CAUSE: 'DOUBT_CAUSE',
 } as const;
 
 interface BusinessPartnerPortalExtractionStepTwoReasonBase {
@@ -31,9 +32,15 @@ export interface BusinessPartnerPortalExtractionStepTwoLowConfidenceReason exten
   confidence: number;
 }
 
+/** A key field of a doubtful document: asked whatever its confidence is against the step 2 threshold. */
+export interface BusinessPartnerPortalExtractionStepTwoDoubtCauseReason extends BusinessPartnerPortalExtractionStepTwoReasonBase {
+  kind: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.DOUBT_CAUSE;
+}
+
 export type BusinessPartnerPortalExtractionStepTwoReason =
   | BusinessPartnerPortalExtractionStepTwoProfileFieldReason
-  | BusinessPartnerPortalExtractionStepTwoLowConfidenceReason;
+  | BusinessPartnerPortalExtractionStepTwoLowConfidenceReason
+  | BusinessPartnerPortalExtractionStepTwoDoubtCauseReason;
 
 export interface BusinessPartnerPortalExtractionStepTwoDecision {
   isNeeded: boolean;
