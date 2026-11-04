@@ -1,3 +1,5 @@
+import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service.js';
 import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-partner-portal/business-partner/application/get/business-partner-portal-get-business-partners.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
@@ -6,7 +8,16 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service.js';
-import { DRIZZLE_CONNECTION, HandlerMeta, type DrizzleDatabaseLike } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  HandlerMeta,
+  uuid,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import {
+  IToolsKeyValueConfig,
+  TOOLS_KEY_VALUE_CONFIG,
+} from '@bridges/tools/key-value/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type {
   BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
@@ -19,9 +30,16 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceSupplierCopyChanges,
 } from './business-partner-portal-purchase-invoice-master-data-copy.service.js';
 import {
+  businessPartnerPortalChooseSupplierByName,
+  type BusinessPartnerPortalSupplierNameScore,
+} from './business-partner-portal-supplier-name-match.function.js';
+import {
   businessPartnerPortalTinKeys,
   businessPartnerPortalTinsMatch,
 } from './business-partner-portal-tin-keys.function.js';
+
+const isUnitInterval = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
 
 type Supplier = BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome['supplier'];
 type LegalEntity = BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome['legalEntity'];
@@ -34,6 +52,19 @@ interface InvoiceForSupplier {
   fiscalPositionId?: string | null;
 }
 
+/** Informational trace of the name tie-break, ready for `CreatePurchaseInvoiceTraceService`. */
+interface SupplierNameTieBreakTrace {
+  id: string;
+  purchaseInvoiceHeaderId: string;
+  eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  accountId: string | null;
+  detail: {
+    readName: string | null;
+    candidates: BusinessPartnerPortalSupplierNameScore[];
+    winnerId: string | null;
+  };
+}
+
 interface SupplierResolution {
   outcome: Supplier;
   /** Value of `businessPartnerId` after the step. */
@@ -42,6 +73,8 @@ interface SupplierResolution {
     changes: BusinessPartnerPortalPurchaseInvoiceSupplierCopyChanges;
     trace: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyTrace;
   } | null;
+  /** Set when two or more suppliers shared the CIF; written, never read back to decide. */
+  tieBreakTrace?: SupplierNameTieBreakTrace;
 }
 
 interface LegalEntityResolution {
@@ -59,9 +92,11 @@ interface LegalEntityResolution {
  * only (no marker of previous runs), never moves the invoice and never notifies: it reports an
  * outcome and the verdict step acts on it. A CIF read that disagrees with the master is never
  * overwritten and never taken as true, so a second run on the same data reports the same outcome
- * and writes nothing. The header update and the copy trace lines commit or roll back together.
+ * and writes neither the header nor the copy traces; with two or more candidates it writes the
+ * informational name tie-break trace again. The header update and the copy trace lines commit or
+ * roll back together.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-038
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-059
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-041
  */
@@ -78,6 +113,7 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
     private readonly findLegalEntityService: BusinessPartnerPortalFindLegalEntityByIdService,
     private readonly getLegalEntitiesService: BusinessPartnerPortalGetLegalEntitiesService,
     private readonly copyService: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+    @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
   ) {}
 
   async main({
@@ -110,8 +146,12 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
       ...supplier.copy?.changes,
       ...legalEntity.copy?.changes,
     };
-    const traces = [supplier.copy?.trace, legalEntity.copy?.trace].filter(
-      (trace): trace is BusinessPartnerPortalPurchaseInvoiceMasterDataCopyTrace => !!trace,
+    const traces = [supplier.copy?.trace, supplier.tieBreakTrace, legalEntity.copy?.trace].filter(
+      (
+        trace,
+      ): trace is
+        BusinessPartnerPortalPurchaseInvoiceMasterDataCopyTrace | SupplierNameTieBreakTrace =>
+        !!trace,
     );
 
     if (Object.keys(payload).length > 0 || traces.length > 0) {
@@ -151,8 +191,8 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
     // tin is not taken as true, so the channel supplier is neither assigned nor copied. The read CIF
     // is searched among the suppliers like in case 3: a unique match is assigned (its tin matches
     // the CIF read, so the copy overwrites nothing that disagrees); no match keeps the mismatch for
-    // the review; several matches keep it too and report them. A master without tin contradicts
-    // nothing, as in case 2.
+    // the review; several matches are tie-broken by the read name and, without a clear winner, keep
+    // the mismatch and report SEVERAL. A master without tin contradicts nothing, as in case 2.
     if (!invoice.businessPartnerId && channelBusinessPartnerId) {
       const channelPartner = await this.findPartnerService.main(channelBusinessPartnerId);
 
@@ -161,19 +201,18 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
         businessPartnerPortalTinKeys(channelPartner.tin).length > 0 &&
         !businessPartnerPortalTinsMatch(readTin, channelPartner.tin)
       ) {
-        const candidates = await this.searchSuppliers(readTin);
+        const byTin = await this.resolveByReadTin(invoice, readTin, origin);
 
-        if (candidates.length === 1) {
-          return await this.assignedByTin(invoice, candidates[0].id, origin);
-        }
+        if ('resolution' in byTin) return byTin.resolution;
 
         return {
           outcome: {
-            status: candidates.length > 1 ? 'SEVERAL' : 'TIN_MISMATCH',
+            status: byTin.candidatesCount > 1 ? 'SEVERAL' : 'TIN_MISMATCH',
             tinMismatch: { readTin: readTin!, supplierTin: channelPartner.tin! },
           },
           businessPartnerId: null,
           copy: null,
+          tieBreakTrace: byTin.tieBreakTrace,
         };
       }
 
@@ -203,17 +242,82 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
     }
 
     // 3. Search by the invoice CIF among the partners that are suppliers.
-    const candidates = await this.searchSuppliers(readTin);
+    const byTin = await this.resolveByReadTin(invoice, readTin, origin);
 
-    if (candidates.length === 1) {
-      return await this.assignedByTin(invoice, candidates[0].id, origin);
-    }
+    if ('resolution' in byTin) return byTin.resolution;
 
     return {
-      outcome: { status: candidates.length > 1 ? 'SEVERAL' : 'NOT_FOUND', tinMismatch: null },
+      outcome: { status: byTin.candidatesCount > 1 ? 'SEVERAL' : 'NOT_FOUND', tinMismatch: null },
       businessPartnerId: null,
       copy: null,
+      tieBreakTrace: byTin.tieBreakTrace,
     };
+  }
+
+  /** Searches the suppliers by the CIF read: assigns the one that wins, or reports how many matched. */
+  private async resolveByReadTin(
+    invoice: InvoiceForSupplier,
+    readTin: string | null,
+    origin: BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
+  ): Promise<
+    | { resolution: SupplierResolution }
+    | { candidatesCount: number; tieBreakTrace?: SupplierNameTieBreakTrace }
+  > {
+    const candidates = await this.searchSuppliers(readTin);
+    const { winnerId, tieBreakTrace } = await this.pickCandidate(invoice, candidates);
+
+    if (winnerId) {
+      return { resolution: await this.assignedByTin(invoice, winnerId, origin, tieBreakTrace) };
+    }
+
+    return { candidatesCount: candidates.length, tieBreakTrace };
+  }
+
+  /**
+   * A single candidate is the supplier. Several share the CIF, so the read name only chooses among
+   * them when one wins clearly; otherwise null and the invoice stays `SEVERAL` for the review. The
+   * thresholds are read on every call, so editing a key applies to the next identification.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-059
+   */
+  private async pickCandidate(
+    invoice: InvoiceForSupplier,
+    candidates: Array<{ id: string; tenant?: { name?: string | null } | null }>,
+  ): Promise<{ winnerId: string | null; tieBreakTrace?: SupplierNameTieBreakTrace }> {
+    if (candidates.length < 2) return { winnerId: candidates[0]?.id ?? null };
+
+    const readName = invoice.supplierLegalName ?? null;
+    const { winnerId, scores } = businessPartnerPortalChooseSupplierByName({
+      readName,
+      candidates: candidates.map(({ id, tenant }) => ({ id, name: tenant?.name })),
+      threshold: await this.readUnitIntervalKey(
+        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_IDENTIFICATION_SUPPLIER_NAME_MATCH_THRESHOLD,
+      ),
+      margin: await this.readUnitIntervalKey(
+        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_IDENTIFICATION_SUPPLIER_NAME_MATCH_MARGIN,
+      ),
+    });
+
+    return {
+      winnerId,
+      tieBreakTrace: {
+        id: uuid(),
+        purchaseInvoiceHeaderId: invoice.id,
+        eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SUPPLIER_NAME_TIEBREAK,
+        accountId: null,
+        detail: { readName, candidates: scores, winnerId },
+      },
+    };
+  }
+
+  private async readUnitIntervalKey(key: BusinessPartnerKeysEnum): Promise<number> {
+    const value = await this.keyValueConfig.getKeyValue(key);
+
+    if (!isUnitInterval(value)) {
+      throw new Error(`Key-value "${key}" must be a number between 0 and 1, got: ${String(value)}`);
+    }
+
+    return value;
   }
 
   // The stored keys and their GIN index make the key overlap the match rule itself, so the result is
@@ -226,6 +330,8 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
           where: {
             and: [{ tinKeys: { overlap: readKeys } }, { type: { contains: ['SUPPLIER'] } }],
           },
+          // The tenant carries the supplier name that the tie-break compares.
+          relations: { tenant: true },
         })
       : [];
   }
@@ -234,10 +340,12 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
     invoice: InvoiceForSupplier,
     businessPartnerId: string,
     origin: BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
+    tieBreakTrace?: SupplierNameTieBreakTrace,
   ): Promise<SupplierResolution> {
     return {
       outcome: { status: 'ASSIGNED_BY_TIN', tinMismatch: null },
       businessPartnerId,
+      tieBreakTrace,
       copy: await this.copyService.supplier({
         invoice,
         businessPartnerId,
