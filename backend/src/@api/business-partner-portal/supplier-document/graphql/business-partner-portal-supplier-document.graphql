@@ -229,7 +229,6 @@ input BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
   documentType: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum
   status: BusinessPartnerPortalSupplierDocumentStatusEnum
   classification: BusinessPartnerPortalSupplierDocumentClassificationEnum
-  file: JSON
   fileHash: GraphQLString
   supplierInvoiceNumber: GraphQLString
   supplierInvoiceDate: GraphQLISODateTime
@@ -290,7 +289,6 @@ input BusinessPartnerPortalUpdateSupplierDocumentsInput {
   documentType: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum
   status: BusinessPartnerPortalSupplierDocumentStatusEnum
   classification: BusinessPartnerPortalSupplierDocumentClassificationEnum
-  file: JSON
   fileHash: GraphQLString
   supplierInvoiceNumber: GraphQLString
   supplierInvoiceDate: GraphQLISODateTime
