@@ -2,8 +2,16 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
+import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  disabled,
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+  submit,
+} from '@angular/forms/signals';
 import {
   DatePicker,
   DateTimePicker,
@@ -731,6 +739,14 @@ export class SupplierDocumentFormComponent {
     };
   });
 
+  // disabled()'s `when` must not read the required `mode` input: the shell's
+  // Save button reads `signalForm().invalid()` before this component's inputs
+  // are bound, and that read throws NG0950. An effect runs after the binding.
+  private readonly createOnlyEditTransport = signal(false);
+  private readonly syncCreateOnlyEditTransport = effect(() => {
+    this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
+  });
+
   readonly signalForm = form(this.model, (path) => {
     required(path.receptionChannel);
     maxLength(path.documentNumber, 64);
@@ -744,11 +760,17 @@ export class SupplierDocumentFormComponent {
     maxLength(path.externalProcessingStatus, 64);
     maxLength(path.errorCode, 64);
     required(path.retryCount);
+    disabled(path.file, { when: () => this.createOnlyEditTransport() });
   });
 
   submit(): void {
     submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as BusinessPartnerPortalSupplierDocument);
+      const { file, ...createOnlyRest } = this.model();
+      this.save.emit(
+        ((this.transportMode() ?? this.mode()) === 'edit'
+          ? createOnlyRest
+          : this.model()) as unknown as BusinessPartnerPortalSupplierDocument,
+      );
     });
   }
 }
