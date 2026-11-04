@@ -1667,7 +1667,7 @@ export type BusinessPartnerPortalPartnerPaymentMethod = {
   __typename?: 'BusinessPartnerPortalPartnerPaymentMethod';
   /** Name of the account holder as it appears on bank statements or credit cards. Used for verification and matching during payment processing. Should match legal name or authorized user. NULL indicates not required or not applicable. Examples: "John Smith", "ABC Corporation", "John Smith DBA Smith's Shop". Important for avoiding payment rejections. */
   accountHolderName?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMethod.isAccountNumberRequired is true. Should be masked or partially hidden in UI for security (e.g., show only last 4 digits). NULL indicates not applicable for this payment method. Used in payment processing. Format varies by payment method and country. */
+  /** Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMethod.isAccountNumberRequired is true. NULL indicates not applicable for this payment method. Used in payment processing. Format varies by payment method and country. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   accountNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Name of the financial institution or bank. Used for reference and documentation. NULL indicates not applicable (e.g., for digital wallets or credit cards). Examples: "Chase Bank", "HSBC", "Banco Santander". Useful for financial reporting and partner communication. Not used for routing (see routingNumber). */
   bankName?: Maybe<Scalars['GraphQLString']['output']>;
@@ -1682,7 +1682,7 @@ export type BusinessPartnerPortalPartnerPaymentMethod = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration date for time-limited payment methods (credit cards, prepaid cards). NULL indicates no expiration or not applicable. Used to alert users about expiring payment methods and prevent failed transactions. Format: YYYY-MM-DD. System should warn before expiration and block use after expiration. Only month and year are typically relevant (day defaults to last day of month). */
   expirationDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** International Bank Account Number (IBAN). ISO 13616 standard format, up to 34 alphanumeric characters. Used for SEPA and international transfers within Europe and supported countries. NULL indicates not applicable or not required. Example: DE89370400440532013000. Validated against checksum algorithm. Required for European bank transfers and recommended for international payments. */
+  /** International Bank Account Number (IBAN). ISO 13616 standard format, up to 34 alphanumeric characters. Used for SEPA and international transfers within Europe and supported countries. NULL indicates not applicable or not required. Example: DE89370400440532013000. Validated against checksum algorithm. Required for European bank transfers and recommended for international payments. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   iban?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the partner payment method. UUID v4 format, generated automatically on creation. Used as primary key for referencing this payment method configuration in payment processing, invoicing, and financial transactions. */
   id: Scalars['ID']['output'];
@@ -1699,11 +1699,11 @@ export type BusinessPartnerPortalPartnerPaymentMethod = {
   paymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
   /** Foreign key reference to the payment method catalog defining the type of payment method (credit card, bank transfer, etc.). Required field establishing the many-to-one relationship. Indexed for efficient queries and reporting by payment type. Constraint enforced to ensure valid payment methods. Determines which fields are required (e.g., account number for bank transfer). */
   paymentMethodId: Scalars['ID']['output'];
-  /** Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMethod.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments. */
+  /** Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMethod.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   routingNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Auto-incrementing sequential identifier for the partner payment method. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** SWIFT/BIC code for international wire transfers. 8 or 11 characters identifying the bank (ISO 9362 standard). Required for cross-border payments outside SEPA zone. NULL indicates not applicable or domestic-only account. Example: COBADEFFXXX. Used together with IBAN for international transfers or with accountNumber for non-IBAN countries. */
+  /** SWIFT/BIC code for international wire transfers. 8 or 11 characters identifying the bank (ISO 9362 standard). Required for cross-border payments outside SEPA zone. NULL indicates not applicable or domestic-only account. Example: COBADEFFXXX. Used together with IBAN for international transfers or with accountNumber for non-IBAN countries. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   swiftCode?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last modification to this partner payment method. Automatically updated on any field change. Used for tracking payment configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to sensitive payment information and security audits. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -20058,12 +20058,8 @@ export type BusinessPartnerPortalPartnerPaymentMethodFieldsFragment = {
   businessPartnerId: string;
   paymentMethodId: string;
   label?: string | null;
-  accountNumber?: string | null;
   accountHolderName?: string | null;
   bankName?: string | null;
-  routingNumber?: string | null;
-  iban?: string | null;
-  swiftCode?: string | null;
   currencyCode?: string | null;
   expirationDate?: string | null;
   isPrimary: boolean;
@@ -20129,12 +20125,8 @@ export type BusinessPartnerPortalGetPartnerPaymentMethodsQuery = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -20191,12 +20183,8 @@ export type BusinessPartnerPortalFindPartnerPaymentMethodByIdQuery = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -20253,12 +20241,8 @@ export type BusinessPartnerPortalFindPartnerPaymentMethodQuery = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -20313,12 +20297,8 @@ export type BusinessPartnerPortalCreatePartnerPaymentMethodMutation = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -20374,12 +20354,8 @@ export type BusinessPartnerPortalUpdatePartnerPaymentMethodByIdMutation = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -20435,12 +20411,8 @@ export type BusinessPartnerPortalDeletePartnerPaymentMethodByIdMutation = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
