@@ -99,6 +99,44 @@ describe('ManualService', () => {
       expect(service.chapterForRoute('/iam/users')).toBe('iam.users');
     });
 
+    it('resolves a form route to the chapter of its list route', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.chapterForRoute('/iam/users/edit/42')).toBe('iam.users');
+    });
+
+    it('does not match a route that only shares the start of a segment', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.chapterForRoute('/iam/usersx')).toBeNull();
+      expect(service.chapterForRoute('/iam/users-archive/1')).toBeNull();
+    });
+
+    it('prefers the longest matching route', () => {
+      const audit = { id: 'iam.users.audit', title: 'Audit', route: '/iam/users/audit' };
+      INDEX_BY_LANG['en'].push(audit);
+      try {
+        const { service, start } = setup();
+        start();
+
+        expect(service.chapterForRoute('/iam/users/audit/2026')).toBe('iam.users.audit');
+        expect(service.chapterForRoute('/iam/users/audit')).toBe('iam.users.audit');
+        expect(service.chapterForRoute('/iam/users/edit/1')).toBe('iam.users');
+      } finally {
+        INDEX_BY_LANG['en'].pop();
+      }
+    });
+
+    it('ignores the query string and the fragment', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.chapterForRoute('/iam/users?page=2')).toBe('iam.users');
+      expect(service.chapterForRoute('/iam/users/edit/42#top')).toBe('iam.users');
+    });
+
     it('returns null for a route no chapter documents', () => {
       const { service, start } = setup();
       start();
@@ -184,6 +222,8 @@ describe('ManualService', () => {
 
       expect(service.tourById('iam.users')).toEqual({
         id: 'iam.users',
+        title: 'Users',
+        screen: null,
         steps: [{ target: 'iam.users.table', title: 'Table', text: 'The table' }],
       });
     });

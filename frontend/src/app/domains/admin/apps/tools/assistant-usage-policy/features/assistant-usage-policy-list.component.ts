@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/assistant-usage-policy.aurora.yaml
  */
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -15,8 +15,6 @@ import {
   getToggleableColumns,
   HeadSelection,
   listContainerClass,
-  ManualHelpService,
-  ManualService,
   RowSelection,
   TableExport,
   TableFilters,
@@ -31,13 +29,12 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleHelp, lucideGauge, lucidePlus } from '@ng-icons/lucide';
+import { lucideGauge, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type IamRole, type ToolsAssistantUsagePolicy } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -61,15 +58,11 @@ import { AssistantUsagePolicyListActionsCell } from './assistant-usage-policy-li
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmTooltipImports,
     HlmDialogImports,
     HlmSpinnerImports,
     AssistantUsagePolicyFormComponent,
   ],
-  providers: [
-    provideIcons({ lucidePlus, lucideGauge, lucideCircleHelp }),
-    provideTranslocoScope('tools'),
-  ],
+  providers: [provideIcons({ lucidePlus, lucideGauge }), provideTranslocoScope('tools')],
   host: { class: 'block' },
   template: `
     <div
@@ -84,22 +77,6 @@ import { AssistantUsagePolicyListActionsCell } from './assistant-usage-policy-li
           />
           {{ t('tools.assistant-usage-policy.Title') }}
         </h1>
-        <div class="flex shrink-0 items-center gap-2">
-          @if (helpChapterId(); as helpId) {
-            <button
-              type="button"
-              [attr.aria-label]="t('Help')"
-              [hlmTooltip]="t('Help')"
-              hlmBtn
-              variant="ghost"
-              size="icon-sm"
-              position="bottom"
-              (click)="manualHelp.openHelp(helpId)"
-            >
-              <ng-icon name="lucideCircleHelp" />
-            </button>
-          }
-        </div>
       </div>
 
       <!-- Toolbar -->
@@ -239,11 +216,6 @@ export default class AssistantUsagePolicyListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
-  private readonly manual = inject(ManualService);
-  protected readonly manualHelp = inject(ManualHelpService);
-  protected readonly helpChapterId = computed(() =>
-    this.manual.chapterForRoute('/tools/assistant-usage-policy'),
-  );
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);

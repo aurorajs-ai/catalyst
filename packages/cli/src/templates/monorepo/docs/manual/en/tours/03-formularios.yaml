@@ -8,4 +8,4 @@ steps:
     text: This button turns on when you have changed something and every field is valid. With «Cancel» you leave without saving.
   - target: help
     title: Help
-    text: Opens the manual of this screen. From there you can also replay this tour whenever you want.
+    text: "Opens the help: the manual of this screen or, if it has none, the manual search. From there you can also replay this tour whenever you want."

@@ -257,6 +257,38 @@ describe('ManualHelpPanel', () => {
       expect(buttons()).toEqual([]);
     });
 
+    it('shows no "Guided tours" section when no tour applies', async () => {
+      const { fixture, help } = await setup();
+
+      help.openHelp('iam.users');
+      await settle(fixture);
+
+      expect(overlay().querySelector('[data-testid="manual-guided-tours"]')).toBeNull();
+    });
+
+    it('lists the tours in a "Guided tours" section below the search box, with no chapter too', async () => {
+      const { fixture, help } = await setup();
+      const anchor = document.createElement('div');
+      anchor.setAttribute('data-tour', 'iam.users.table');
+      document.body.append(anchor);
+      TestBed.inject(TourRunnerService).register([LISTS_TOUR, USERS_TOUR]);
+
+      help.openSearch();
+      await settle(fixture);
+
+      const section = overlay().querySelector('[data-testid="manual-guided-tours"]')!;
+      const input = overlay().querySelector('[data-testid="manual-search-input"]')!;
+      expect(section).not.toBeNull();
+      expect(section.textContent).toContain('manual.help.GuidedTours');
+      expect(section.querySelectorAll('[data-testid="manual-replay-tour"]')).toHaveLength(2);
+      expect(
+        input.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        overlay().querySelector('hlm-sheet-header [data-testid="manual-replay-tour"]'),
+      ).toBeNull();
+    });
+
     it('shows one button per applicable tour, labelled with its title', async () => {
       const { fixture, help } = await setup();
       const anchor = document.createElement('div');

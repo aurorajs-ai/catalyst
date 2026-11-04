@@ -128,17 +128,18 @@ type Theme = 'light' | 'dark' | 'system';
           </ng-container>
         }
 
-        <!-- Global help: opens the manual panel for searching, from any screen -->
+        <!-- The only help action: the chapter of the current screen, or the search when none documents it -->
         @if (manual.index().length) {
           <ng-container *transloco="let t">
             <button
               data-testid="site-header-help"
               [hlmTooltip]="t('navigation.Help')"
+              data-tour="layout.help"
               position="bottom"
               hlmBtn
               variant="ghost"
               size="icon-sm"
-              (click)="manualHelp.openSearch()"
+              (click)="openHelp()"
             >
               <ng-icon name="lucideCircleHelp" />
               <span class="sr-only">{{ t('navigation.Help') }}</span>
@@ -321,6 +322,13 @@ export class SiteHeader {
     this.document.addEventListener('fullscreenchange', () => {
       this.isFullscreen.set(!!this.document.fullscreenElement);
     });
+  }
+
+  /** Opens the chapter that documents the current screen; with none, the panel opens to search. */
+  openHelp(): void {
+    const chapterId = this.manual.chapterForRoute(this.router.url);
+    if (chapterId) this.manualHelp.openHelp(chapterId);
+    else this.manualHelp.openSearch();
   }
 
   setLang(lang: string) {
