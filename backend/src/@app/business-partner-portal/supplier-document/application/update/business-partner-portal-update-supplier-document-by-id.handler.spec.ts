@@ -136,7 +136,7 @@ describe('BusinessPartnerPortalUpdateSupplierDocumentByIdHandler — ocrData wri
       expect(updateByIdService.main).not.toHaveBeenCalled();
     });
 
-    // BR-BPP-SUPPLIER-DOCUMENT-018: only the extraction links a document.
+    // BR-BPP-SUPPLIER-DOCUMENT-023: only the extraction links a document.
     it('rejects an update that moves a document INTO LINKED — update service NOT called', async () => {
       findByIdService.main.mockResolvedValue({
         id,

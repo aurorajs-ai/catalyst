@@ -51,6 +51,8 @@ export interface BusinessPartnerPortalAzureTable {
 }
 
 export interface BusinessPartnerPortalAzureAnalyzeResult {
+  /** Full text of the document, as Azure read it. */
+  content?: string;
   documents?: BusinessPartnerPortalAzureDocument[];
   tables?: BusinessPartnerPortalAzureTable[];
 }
