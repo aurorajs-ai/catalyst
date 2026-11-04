@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-04T12:41:00Z'
+updated_date: '2026-11-04T14:02:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,5 +36,4 @@ LISTAS — sin dependencias abiertas
   T-341 [In Progress] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure
   T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-364 [In Progress] - Pasar por el modelo la factura dudosa con proveedor concluido y mandarla a revisión solo si el modelo no confirma la duda
 <!-- SECTION:DESCRIPTION:END -->
