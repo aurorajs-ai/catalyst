@@ -49,9 +49,10 @@ break the tour.
 When a user opens a screen, the screen SHALL start, as one walk-through, every tour that applies to
 it and that the user has not seen yet: first the general tour, then the own tour of the screen. When
 the user finishes or closes that walk-through, every tour in it SHALL count as seen, and the screen
-SHALL NOT start a seen tour again on its own, on any device of that user. The help action SHALL list
-every tour that applies to the screen, by its title, and SHALL replay the one the user chooses, from
-its first step. When no tour applies to the screen, the help action SHALL NOT offer a replay.
+SHALL NOT start a seen tour again on its own, on any device of that user. The help panel SHALL show,
+below its search box, a section titled "Guided tours" that lists every tour that applies to the
+current screen, by its title, and SHALL replay the one the user chooses, from its first step. When no
+tour applies to the screen, the help panel SHALL NOT show that section.
 
 #### Scenario: The tour does not repeat
 
@@ -73,9 +74,15 @@ its first step. When no tour applies to the screen, the help action SHALL NOT of
 
 #### Scenario: The user replays the tour
 
-- **WHEN** the user opens the help action on a list screen with an own tour and chooses the general list tour
-- **THEN** the help action lists the general list tour and the own tour by their titles
+- **WHEN** the user opens the help panel on a list screen with an own tour and chooses the general
+  list tour in its "Guided tours" section
+- **THEN** the section lists the general list tour and the own tour by their titles
 - **AND** only the general list tour starts, from its first step
+
+#### Scenario: No tour, no section
+
+- **WHEN** the user opens the help panel on a screen to which no tour applies
+- **THEN** the help panel shows no "Guided tours" section
 
 ### Requirement: General tours explain every list and every form once
 
@@ -83,7 +90,8 @@ The general chapters of the manual MAY declare one tour per language for each sc
 `docs/manual/<lang>/tours/<chapter>.yaml`, named after its general chapter. A general tour SHALL
 declare its screen kind, `list` or `form`, and each step SHALL target an element by its role, one of
 `header`, `help`, `main-action`, `filter`, `table` or `save`, so that one tour fits every generated
-screen of that kind. Its id SHALL be `general.<kind>`, the same in every language. A general tour
+screen of that kind. The `help` role SHALL be carried by the help action of the site header, the same
+element on every screen. Its id SHALL be `general.<kind>`, the same in every language. A general tour
 SHALL apply to a screen of its kind: a `form` screen shows `save`; a `list` screen shows `table` and
 no `save`, so a list embedded in a form page does not make that page a list. The compile SHALL fail when a general tour has no screen kind, an unknown kind, a role
 outside the list, or when two general tours of one language declare the same kind.
@@ -98,6 +106,11 @@ outside the list, or when two general tours of one language declare the same kin
 - **WHEN** a user opens a form page for the first time and has not seen
   `general.form`
 - **THEN** the general form tour highlights the header and the save button of that form
+
+#### Scenario: The help step highlights the site-header help action
+
+- **WHEN** the general list tour reaches its `help` step on any list screen
+- **THEN** it highlights the help action of the site header
 
 #### Scenario: A general tour is seen once in every language
 
