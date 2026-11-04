@@ -226,9 +226,9 @@ export class ToolsAssistantService {
     }
   }
 
-  /** A citation opens the help sheet on its chapter; the chat keeps its state meanwhile. */
-  openCitation(citation: Pick<ToolsAssistantCitation, 'chapterId'>): void {
-    this.manualHelp.openHelp(citation.chapterId);
+  /** A citation opens the help sheet on its chapter and section; the chat keeps its state meanwhile. */
+  openCitation(citation: Pick<ToolsAssistantCitation, 'chapterId' | 'sectionId'>): void {
+    this.manualHelp.openHelp(citation.chapterId, citation.sectionId);
   }
 
   private rate(turnId: string, rating: ToolsAssistantRating): void {

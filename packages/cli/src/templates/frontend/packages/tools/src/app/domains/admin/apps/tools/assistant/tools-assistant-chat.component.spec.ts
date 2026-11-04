@@ -308,7 +308,7 @@ describe('ToolsAssistantChat', () => {
 
       $$('assistant-citation')[0].click();
 
-      expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account');
+      expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account', 'iam.account.intro');
     });
 
     it('labels the citations as the manual, apart from the actions', async () => {

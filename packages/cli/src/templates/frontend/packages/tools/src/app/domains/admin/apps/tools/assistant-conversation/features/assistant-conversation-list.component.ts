@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/assistant-conversation.aurora.yaml
  */
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -14,8 +14,6 @@ import {
   getToggleableColumns,
   HeadSelection,
   listContainerClass,
-  ManualHelpService,
-  ManualService,
   RowSelection,
   TableExport,
   TableFilters,
@@ -29,9 +27,8 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleHelp, lucideMessagesSquare } from '@ng-icons/lucide';
+import { lucideMessagesSquare } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { getAssistantConversationStandaloneColumns } from '../assistant-conversation.columns';
@@ -49,12 +46,8 @@ import { AssistantConversationListActionsCell } from './assistant-conversation-l
     TablePagination,
     TableSearch,
     HlmButtonImports,
-    HlmTooltipImports,
   ],
-  providers: [
-    provideIcons({ lucideMessagesSquare, lucideCircleHelp }),
-    provideTranslocoScope('tools'),
-  ],
+  providers: [provideIcons({ lucideMessagesSquare }), provideTranslocoScope('tools')],
   host: { class: 'block' },
   template: `
     <div
@@ -72,23 +65,6 @@ import { AssistantConversationListActionsCell } from './assistant-conversation-l
           />
           {{ t('tools.assistant-conversation.Title') }}
         </h1>
-        <div class="flex shrink-0 items-center gap-2">
-          @if (helpChapterId(); as helpId) {
-            <button
-              type="button"
-              [attr.aria-label]="t('Help')"
-              [hlmTooltip]="t('Help')"
-              hlmBtn
-              data-tour="tools.assistant-conversation.help"
-              variant="ghost"
-              size="icon-sm"
-              position="bottom"
-              (click)="manualHelp.openHelp(helpId)"
-            >
-              <ng-icon name="lucideCircleHelp" />
-            </button>
-          }
-        </div>
       </div>
 
       <!-- Toolbar -->
@@ -133,11 +109,6 @@ export default class AssistantConversationListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
-  private readonly manual = inject(ManualService);
-  protected readonly manualHelp = inject(ManualHelpService);
-  protected readonly helpChapterId = computed(() =>
-    this.manual.chapterForRoute('/tools/assistant-conversation'),
-  );
 
   // widgets
 
