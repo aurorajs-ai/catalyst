@@ -180,6 +180,76 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       expect(header.total).toBe(121.5506);
     });
 
+    describe('supplier tax id taken from the document text', () => {
+      // Footer of invoice 9c049df4: Azure read no VendorTaxId, the customer's id was read.
+      const footerContent =
+        'Cliente CIF: A84523505 ... CONVENCIÓN 2000, S.L. - C.I.F.B82597345 - Paseo Reina Cristina, 9';
+
+      const withoutVendorTaxId = (
+        content: string | undefined,
+        customerTaxId = 'A84523505',
+      ): BusinessPartnerPortalAzureAnalyzeResult => {
+        const result = fullInvoice();
+        delete result.documents![0]!.fields!.VendorTaxId;
+        result.documents![0]!.fields!.CustomerTaxId = text(customerTaxId);
+        result.content = content;
+
+        return result;
+      };
+
+      it('takes the only id that is not the customer one, with a null confidence', () => {
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(
+          withoutVendorTaxId(footerContent),
+          [],
+        );
+
+        expect(header.supplierTaxId).toBe('B82597345');
+        expect(header.confidence.supplierTaxId).toBeNull();
+      });
+
+      it('never takes the customer id as the supplier one, with or without the ES prefix', () => {
+        const only = 'Cliente CIF: A84523505';
+
+        expect(
+          businessPartnerPortalAzureMapInvoiceResult(withoutVendorTaxId(only), []).header
+            .supplierTaxId,
+        ).toBeNull();
+        expect(
+          businessPartnerPortalAzureMapInvoiceResult(withoutVendorTaxId(only, 'ESA84523505'), [])
+            .header.supplierTaxId,
+        ).toBeNull();
+      });
+
+      it('stays null when the text has no tax id', () => {
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(
+          withoutVendorTaxId('Factura 2026/0001'),
+          [],
+        );
+
+        expect(header.supplierTaxId).toBeNull();
+        expect(header.confidence.supplierTaxId).toBeNull();
+      });
+
+      it('stays null when two ids remain after discarding the customer one', () => {
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(
+          withoutVendorTaxId(`${footerContent} Matriz CIF A12345674`),
+          [],
+        );
+
+        expect(header.supplierTaxId).toBeNull();
+      });
+
+      it('ignores the text when VendorTaxId has a value', () => {
+        const result = fullInvoice();
+        result.content = 'Pie C.I.F.B82597345';
+
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+        expect(header.supplierTaxId).toBe('XX00000001');
+        expect(header.confidence.supplierTaxId).toBe(0.9);
+      });
+    });
+
     it('returns null everywhere, and empty collections, for an empty analysis', () => {
       const mapped = businessPartnerPortalAzureMapInvoiceResult({}, ['Anything']);
 

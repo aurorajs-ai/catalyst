@@ -40,7 +40,7 @@ export interface BusinessPartnerPortalReconcileInvoiceLineAmountsResult {
  * is not rounding, or one of the two totals was not read, nothing is converted: the tax validation
  * of the invoice reports the mismatch.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-018
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-023
  */
 export function businessPartnerPortalReconcileInvoiceLineAmounts({
   lines,
