@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-04T12:28:00Z'
-updated_date: '2026-11-04T12:35:00Z'
+updated_date: '2026-11-04T12:45:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -55,11 +55,12 @@ Files to touch:
 - [ ] #2 Con el proveedor sin concluir (SEVERAL, NOT_FOUND o TIN_MISMATCH), la factura dudosa pasa a IN_REVIEW con DOUBTFUL_DOCUMENT sin pasar por el modelo
 - [ ] #3 Con el proveedor concluido (ASSIGNED_BY_CHANNEL, ASSIGNED_BY_TIN, ASSIGNED_BY_RULE o KEPT), la factura dudosa pasa a EXTENDING
 - [ ] #4 El paso 2 de una factura dudosa pide siempre los campos que causaron la duda (los de confianza bajo doubtThreshold), aunque superen el umbral del paso 2
-- [ ] #5 En PROCESSING, la duda se da por resuelta solo si el paso 2 leyó cada campo que la causó y ninguno está en stepTwoDiscrepancies; si no, la factura pasa a IN_REVIEW con DOUBTFUL_DOCUMENT
-- [ ] #6 Una factura no dudosa sigue el flujo actual sin cambios
-- [ ] #7 Tests: dudosa sin proveedor, dudosa con proveedor y modelo que confirma, dudosa con proveedor y discrepancia en un campo causante, y campo causante sobre el umbral del paso 2
-- [ ] #8 BR-044, BR-046 y la regla de clasificación de supplier-document actualizadas, con @rule en el código que cambia
-- [ ] #9 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #5 Al final del paso 2 (enfoque B del plan), la duda se da por resuelta solo si cada campo que la causó salió EQUAL, REPLACED sin discrepancia o KEPT_HUMAN_CORRECTION; con NOT_FOUND o discrepancia en alguno, la factura pasa a IN_REVIEW con DOUBTFUL_DOCUMENT en la misma transacción que las escrituras del paso 2. Documentado en BR-046
+- [ ] #6 Reprocesar una factura dudosa desde IN_REVIEW (sin EXTENDING_FAILED) vuelve a pedir al modelo los campos que causaron la duda: la marca es supplier-document.classification = DOUBTFUL. Documentado en BR-046
+- [ ] #7 Una factura no dudosa sigue el flujo actual sin cambios
+- [ ] #8 Tests: dudosa sin proveedor, dudosa con proveedor y modelo que confirma, dudosa con proveedor y discrepancia en un campo causante, dudosa con NOT_FOUND en un campo causante, campo causante sobre el umbral del paso 2, y no dudosa sin cambios
+- [ ] #9 BR-044, BR-046 y la regla de clasificación de supplier-document actualizadas, con @rule en el código que cambia
+- [ ] #10 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
