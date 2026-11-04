@@ -1744,7 +1744,6 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status?: Nullable<BusinessPartnerPortalSupplierDocumentStatusEnum>;
     classification?: Nullable<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
-    file?: Nullable<JSON>;
     fileHash?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     supplierInvoiceDate?: Nullable<GraphQLISODateTime>;
@@ -1805,7 +1804,6 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status?: Nullable<BusinessPartnerPortalSupplierDocumentStatusEnum>;
     classification?: Nullable<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
-    file?: Nullable<JSON>;
     fileHash?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     supplierInvoiceDate?: Nullable<GraphQLISODateTime>;
