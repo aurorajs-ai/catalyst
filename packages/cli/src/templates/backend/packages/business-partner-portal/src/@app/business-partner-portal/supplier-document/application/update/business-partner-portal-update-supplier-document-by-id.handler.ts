@@ -29,7 +29,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
  * no payload moves one into LINKED either.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-017
- * @rule BR-BPP-SUPPLIER-DOCUMENT-018
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-023
  */
 // #endregion
 @Injectable()
