@@ -169,7 +169,7 @@ export const businessPartnerPortalToCountryCode = (
  * `confidence` with the OCR confidence of every value copied from the OCR, and `null` for a value
  * that is computed, deduced or set without reading; the invoice rows carry none.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-018
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-023
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
