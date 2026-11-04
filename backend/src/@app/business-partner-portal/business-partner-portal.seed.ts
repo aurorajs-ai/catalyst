@@ -871,6 +871,26 @@ export const keyValues = [
       'When true, extraction step 2 sends its request through the Anthropic Message Batches API: cheaper, but the answer can take up to 24 hours and the invoice waits in the EXTENDING state',
   },
   {
+    id: '7d1c9a52-3e0b-4f6e-9a47-2b8f5c1d6e03',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_IDENTIFICATION_SUPPLIER_NAME_MATCH_THRESHOLD,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '0.8',
+    isCached: true,
+    isActive: true,
+    description:
+      'Minimum name score (0 to 1) a supplier needs to be assigned when the CIF read matches several suppliers. The score is the share of the words of the shorter name, read or master, found in the other one',
+  },
+  {
+    id: 'c5a84e17-9b2d-4d3a-8e61-f0a7b3d29c48',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_IDENTIFICATION_SUPPLIER_NAME_MATCH_MARGIN,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '0.3',
+    isCached: true,
+    isActive: true,
+    description:
+      'Minimum lead (0 to 1) of the best supplier name score over the second best to assign it when the CIF read matches several suppliers. A tie never assigns',
+  },
+  {
     id: 'e074eb2d-6442-4926-85a9-5e98442cec56',
     key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PROCESSING_TIMEOUT_MINUTES,
     type: ToolsKeyValueTypeEnum.NUMBER,

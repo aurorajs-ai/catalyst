@@ -531,7 +531,8 @@
     "EventType.SENT_TO_ERP": "Enviada al ERP",
     "EventType.SEND_FAILED": "Envío al ERP fallido",
     "EventType.ARCHIVED": "Archivada",
-    "EventType.ARCHIVE_FAILED": "Archivado fallido"
+    "EventType.ARCHIVE_FAILED": "Archivado fallido",
+    "EventType.SUPPLIER_NAME_TIEBREAK": "Desempate de proveedor por nombre"
   },
   "partner-address": {
     "RowId": "ID de fila",

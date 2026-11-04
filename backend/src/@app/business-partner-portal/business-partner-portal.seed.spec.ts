@@ -61,6 +61,20 @@ describe('business-partner-portal seed key-values', () => {
     });
   });
 
+  describe('supplier name tie-break keys', () => {
+    it.each([
+      ['businessPartnerPortal.identification.supplierNameMatch.threshold', '0.8'],
+      ['businessPartnerPortal.identification.supplierNameMatch.margin', '0.3'],
+    ])('seeds %s as a cached NUMBER with its default %s', (key, value) => {
+      expect(entryOf(key)).toMatchObject({
+        type: ToolsKeyValueTypeEnum.NUMBER,
+        value,
+        isCached: true,
+        isActive: true,
+      });
+    });
+  });
+
   describe('processing timeout key', () => {
     it('seeds the timeout in minutes as a NUMBER with no value: the sweep reads 60 when it has none', () => {
       expect(entryOf('businessPartnerPortal.processing.timeoutMinutes')).toMatchObject({

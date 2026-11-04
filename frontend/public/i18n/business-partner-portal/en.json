@@ -531,7 +531,8 @@
     "EventType.SENT_TO_ERP": "Sent to ERP",
     "EventType.SEND_FAILED": "ERP send failed",
     "EventType.ARCHIVED": "Archived",
-    "EventType.ARCHIVE_FAILED": "Archive failed"
+    "EventType.ARCHIVE_FAILED": "Archive failed",
+    "EventType.SUPPLIER_NAME_TIEBREAK": "Supplier name tie-break"
   },
   "partner-address": {
     "RowId": "Row ID",
