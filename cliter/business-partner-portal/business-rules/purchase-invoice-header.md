@@ -4119,7 +4119,7 @@ El veredicto convierte el resultado de la identificación en los cuatro issues q
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | openspec/changes/archive/2026-10-24-split-invoice-state-and-issues/specs/business-partner-portal-purchase-invoice-lifecycle/spec.md |
 | Trigger en | business-partner-portal/supplier-document (la extracción crea la factura); business-partner-portal/purchase-invoice-header (fin de la extracción en `RECEIVED`) |
@@ -4167,6 +4167,11 @@ Al terminar la extracción, con la factura en `RECEIVED`, se guardan los valores
 - **BR-BPP-PURCHASE-INVOICE-HEADER-046** — el paso 2 que puede seguir.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-052** — quién quita `DOUBTFUL_DOCUMENT` y `EXTRACTION_FAILED`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-015** — derogada; esta regla la sustituye.
+
+### Derogación
+
+Derogada el 2026-11-04 por **BR-BPP-PURCHASE-INVOICE-HEADER-060** (Backlog T-364).
+Razón: una factura dudosa ya no pasa a `IN_REVIEW` al terminar la extracción sin identificar: se enruta por su proveedor y solo va a revisión sin modelo si el proveedor no se concluye; el Enunciado original («si el documento era dudoso ... `IN_REVIEW` ... sin identificar») ya no describe ese caso. La regla se conserva para las citas históricas.
 
 ---
 
@@ -4255,7 +4260,7 @@ La validación fiscal corre en cada `PROCESSING`, sobre datos ya guardados y sin
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | openspec/changes/archive/2026-10-24-split-invoice-state-and-issues/specs/business-partner-portal-purchase-invoice-extraction-step-two/spec.md |
 | Trigger en | business-partner-portal/purchase-invoice-header (decisión en la rutina compartida; entrada en `EXTENDING`; transición manual `IN_REVIEW` → `EXTENDING`) |
@@ -4336,6 +4341,11 @@ rutina compartida ──decisión──► EXTENDING ──trabajo──► EXTR
 - **BR-BPP-PURCHASE-INVOICE-HEADER-048** — la tabla de negocio lee `stepTwoDiscrepancies`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar repite el paso 2 con `EXTENDING_FAILED`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-026** — derogada; esta regla la sustituye (con -027, -028 y -031).
+
+### Derogación
+
+Derogada el 2026-11-04 por **BR-BPP-PURCHASE-INVOICE-HEADER-061** (Backlog T-364).
+Razón: el paso 2 de una factura dudosa pide siempre los campos que causaron la duda y termina en `IN_REVIEW` con `DOUBTFUL_DOCUMENT` si el modelo no los confirma; el Enunciado original («no pone issues») ya no describe ese caso. La regla se conserva para las citas históricas.
 
 ---
 
@@ -5131,3 +5141,177 @@ El primer paso de la identificación (el «resolver») asigna `businessPartnerId
 - **BR-BPP-PURCHASE-INVOICE-HEADER-040** — puntos en los que corre la identificación.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-038** — derogada; esta regla la sustituye.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-004** — derogada antes por -038, que esta regla continúa.
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-060 — Sustituye a -044: el final de la extracción, en `RECEIVED`, pasa a `IN_REVIEW` con `EXTRACTION_FAILED`; si no, enruta: una factura dudosa sin proveedor concluido va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin pasar por el modelo, y el resto a `EXTENDING` o `EXTRACTED`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-364 (pasar por el modelo la factura dudosa con proveedor concluido); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-044 |
+| Trigger en | business-partner-portal/supplier-document (la extracción crea la factura); business-partner-portal/purchase-invoice-header (fin de la extracción en `RECEIVED`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`, valores personalizados de cabecera); business-partner-portal/purchase-invoice-trace (`EXTRACTION_HANDLER_ERROR`) |
+
+### Enunciado
+
+Al terminar la extracción, con la factura en `RECEIVED`, se guardan los valores extraídos de las definiciones activas de cabecera, se emite el evento «factura extraída» y se espera a todos sus oyentes. Si falló un oyente o el guardado de valores, la factura pasa de `RECEIVED` a `IN_REVIEW` con `EXTRACTION_FAILED` (más `DOUBTFUL_DOCUMENT` si el documento era dudoso), en un solo movimiento y sin identificar. Si no, la rutina compartida identifica al proveedor (CIF leído, CIF del texto y desempate por nombre) y decide. Una factura no dudosa sigue como antes: decide el paso 2 y pasa a `EXTENDING` o `EXTRACTED`. Una factura dudosa (su documento se clasificó `DOUBTFUL`, BR-BPP-SUPPLIER-DOCUMENT-024) se decide primero por su proveedor: con el proveedor sin concluir (`SEVERAL`, `NOT_FOUND` o `TIN_MISMATCH`) pasa a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin decidir el paso 2 y sin llamar al modelo; con el proveedor concluido (`ASSIGNED_BY_CHANNEL`, `ASSIGNED_BY_TIN`, `ASSIGNED_BY_RULE` o `KEPT`) sigue el camino normal, y el paso 2 pide siempre los campos que causaron la duda (BR-BPP-PURCHASE-INVOICE-HEADER-061). La decisión del paso 2 no se escribe en la traza.
+
+### Casos exhaustivos
+
+| # | Documento | Oyentes y guardado de valores | Resultado |
+| - | --------- | ----------------------------- | --------- |
+| 1 | No dudoso | Todos bien | Rutina compartida desde `RECEIVED` con origen `IDENTIFICATION`: `EXTENDING` si hace falta el paso 2, `EXTRACTED` si no; sin traza |
+| 2 | Dudoso, proveedor concluido (`ASSIGNED_BY_CHANNEL`, `ASSIGNED_BY_TIN`, `ASSIGNED_BY_RULE`, `KEPT`) | Todos bien | Rutina compartida desde `RECEIVED`: `EXTENDING` (el paso 2 pide los campos causantes de la duda); si la decisión no pide ningún campo, `EXTRACTED`; sin `DOUBTFUL_DOCUMENT` en este punto |
+| 2b | Dudoso, proveedor sin concluir (`SEVERAL`, `NOT_FOUND`, `TIN_MISMATCH`) | Todos bien | `RECEIVED` → `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, tras los oyentes y tras identificar; sin decidir el paso 2 ni llamar al modelo; sin los issues de proveedor, que pone `PROCESSING` |
+| 3 | No dudoso | Falla un oyente | Traza `EXTRACTION_HANDLER_ERROR` por oyente fallido, sin cuenta; `IN_REVIEW` con `EXTRACTION_FAILED` |
+| 4 | Dudoso | Falla un oyente | Un solo movimiento a `IN_REVIEW` con los dos issues, sin identificar |
+| 5 | Cualquiera | El almacén rechaza un valor, o no se pueden leer las definiciones | Traza con el paso; sigue con los oyentes y va a `IN_REVIEW` con `EXTRACTION_FAILED` (más `DOUBTFUL_DOCUMENT` si era dudoso), sin identificar |
+| 6 | Cualquiera | Un oyente lento | Se espera a todos antes de mover |
+| 7 | Cualquiera | El movimiento falla | Falla visiblemente: la factura no se queda en silencio en `RECEIVED` |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.ts` — `main`: guarda valores, espera a los oyentes, traza fallos, va a `IN_REVIEW` con `EXTRACTION_FAILED` (y `DOUBTFUL_DOCUMENT` si era dudoso) o llama a la rutina compartida con `isDoubtful`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.ts` — `main`: identifica; con `isDoubtful` y proveedor sin concluir mueve a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` sin decidir el paso 2
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'custom field values of the header' > 'saves before the listeners run and before the routing (identification, step 2 decision and move)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'custom field values of the header' > 'when the store rejects a value' > 'does not make the flow throw, still runs the listeners and sends the invoice to review without identification'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'order (the flow waits for every handler)' > 'routes a clean invoice from RECEIVED and writes no trace'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'order (the flow waits for every handler)' > 'never writes the EXTRACTION_STEP_TWO_REQUESTED trace: the decision travels nowhere'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'routing' > 'hands the invoice to the shared routine with the RECEIVED state and the IDENTIFICATION origin: it identifies, decides step 2 and moves there'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'routing' > 'routes a doubtful document too, telling the routine it is doubtful: the supplier decides where it goes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'routing' > 'does not route when a listener failed'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'doubtful document' > 'is routed after the handlers, not moved to review by this service'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'a failing handler' > 'leaves the invoice in review holding EXTRACTION_FAILED instead of losing it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'a failing handler' > 'moves a doubtful invoice with a failing handler to review once, holding both issues'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'fails visibly when the mover cannot move the invoice, instead of leaving the invoice silently in RECEIVED'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.spec.ts:'doubtful document' > 'goes to IN_REVIEW holding DOUBTFUL_DOCUMENT, without deciding step 2, when the supplier is SEVERAL'` (también `NOT_FOUND` y `TIN_MISMATCH`)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.spec.ts:'doubtful document' > 'goes the usual way (EXTENDING when step 2 is needed) when the supplier is ASSIGNED_BY_CHANNEL'` (también `ASSIGNED_BY_TIN`, `ASSIGNED_BY_RULE` y `KEPT`)
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-013** — crea la factura y confirma la transacción que precede a este flujo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la rutina compartida.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-061** — el paso 2 que puede seguir y que pide siempre los campos causantes de la duda.
+- **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que marca la factura dudosa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-052** — quién quita `DOUBTFUL_DOCUMENT` y `EXTRACTION_FAILED`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-044** — derogada; esta regla la sustituye.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-061 — Sustituye a -046: el paso 2 se decide en cada retorno al flujo, corre en `EXTENDING` y termina en `EXTRACTED` guardando la lista de campos discrepantes, salvo una factura dudosa cuyos campos causantes no confirma el modelo, que termina en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`; si falla, pasa a `IN_REVIEW` con `EXTENDING_FAILED`, desde donde la transición manual `IN_REVIEW` -> `EXTENDING`, permitida solo con ese issue, repite el paso 2; ningún paso lee la traza
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-364 (pasar por el modelo la factura dudosa con proveedor concluido); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-046 |
+| Trigger en | business-partner-portal/purchase-invoice-header (decisión en la rutina compartida; entrada en `EXTENDING`; transición manual `IN_REVIEW` → `EXTENDING`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`, `stepTwoDiscrepancies`, valores leídos, `extractedData`); business-partner-portal/purchase-invoice-trace (`EXTRACTION_STEP_TWO_FIELDS_READ`, `EXTRACTION_HANDLER_ERROR`) |
+
+### Enunciado
+
+El paso 2 (una segunda lectura del documento por un modelo) se decide con datos guardados cada vez que la rutina compartida devuelve la factura al flujo: hace falta si el perfil efectivo tiene algún campo, si un campo del diccionario con valor tiene una confianza del paso 1 bajo el umbral `businessPartnerPortal.extractionStepTwo.confidenceThreshold` (un umbral nulo apaga ese disparador) o si la factura es dudosa. Una factura es dudosa cuando el documento enlazado (1:1) tiene `classification = DOUBTFUL` (BR-BPP-SUPPLIER-DOCUMENT-024); sus campos causantes se recalculan en cada decisión con datos guardados: `supplierInvoiceNumber`, `invoiceDate` y `totalAmount` cuya confianza de `extractedData.header.confidence` está bajo `businessPartnerPortal.documentExtraction.doubtThreshold`; una confianza nula o ausente cuenta como 0, como en el clasificador, así que un valor que el paso 2 sustituyó (confianza nula) vuelve a contar como causante en una decisión posterior. De una factura dudosa el paso 2 pide SIEMPRE esos campos, aunque superen el umbral del paso 2 o este esté apagado; un doubtThreshold que no es un número hace fallar la decisión de forma visible. La decisión corre en cada retorno al flujo de la rutina compartida, así que Reprocesar una factura dudosa desde `IN_REVIEW` (sin `EXTENDING_FAILED`) vuelve a pedir esos campos al modelo; Reprocesar desde `ERROR` también pasa por la rutina compartida, así que una factura dudosa vuelve a pedir los campos causantes aunque una persona la hubiera aceptado con el movimiento manual a `EXTRACTED`, y la salida de la persona sigue siendo ese movimiento manual a `EXTRACTED`, que nunca ejecuta el paso 2. Entrar en `EXTENDING` encola el trabajo, que en cada intento recalcula los campos a leer; solo sustituye un valor que sigue igual al extraído, conserva una corrección humana, nunca crea posiciones ni escribe un campo `ENCRYPTED`, y en una transacción escribe lo leído, la traza y la lista `stepTwoDiscrepancies` (sustituyendo la anterior, sin valores) mientras mueve la factura a `EXTRACTED`; no pone issues. La excepción es la factura dudosa: con la conciliación en memoria, si algún campo causante no se encontró (`NOT_FOUND`), se sustituyó con discrepancia (`REPLACED` discrepante) o no tiene entrada, la misma transacción la mueve a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` en lugar de a `EXTRACTED`; `EXTENDING` → `EXTRACTED` y `EXTENDING` → `IN_REVIEW` comparten escrituras y lista `stepTwoDiscrepancies`. Cuentan como confirmados `EQUAL`, `REPLACED` sin discrepancia y `KEPT_HUMAN_CORRECTION`, con o sin discrepancia: con `EQUAL` o `KEPT_HUMAN_CORRECTION` el valor actual es de una persona y prevalece. La decisión no lee la traza. Si agota los intentos, el error no tiene remedio, el almacén rechaza los valores personalizados o falla el encolado, la factura pasa a `IN_REVIEW` con `EXTENDING_FAILED`, desde donde la transición manual `IN_REVIEW` → `EXTENDING`, permitida solo con ese issue, repite el paso 2. Ningún paso lee la traza.
+
+### Diagrama de cascada
+
+```
+rutina compartida ──decisión──► EXTENDING ──trabajo──► EXTRACTED (stepTwoDiscrepancies)
+                                   │
+                                   ├─ factura dudosa y campo causante no confirmado
+                                   │    ▼
+                                   │  IN_REVIEW + DOUBTFUL_DOCUMENT (mismas escrituras)
+                                   │
+                                   └─ fallo agotado / sin remedio / rechazo / encolado fallido
+                                        ▼
+                                   IN_REVIEW + EXTENDING_FAILED
+                                        │ transición manual (solo con el issue)
+                                        ▼
+                                   EXTENDING (quita EXTENDING_FAILED)
+```
+
+### Casos exhaustivos
+
+| # | Momento | Situación | Resultado |
+| - | ------- | --------- | --------- |
+| 1 | Decisión | El perfil efectivo tiene al menos un campo, obligatorio o no | `EXTENDING`; se piden los campos del perfil |
+| 2 | Decisión | Perfil vacío; un campo del diccionario con valor bajo el umbral | `EXTENDING`; se pide ese campo con el contexto del diccionario |
+| 3 | Decisión | Perfil vacío; todas las confianzas en o sobre el umbral, o umbral nulo | `EXTRACTED` |
+| 4 | Decisión | Campo sin valor, sin confianza o fuera del diccionario | No dispara el paso 2 |
+| 5 | Trabajo | La factura ya no está en `EXTENDING` | No hace nada |
+| 6 | Trabajo | Respuesta del modelo | Sustituye solo valores iguales al extraído (`REPLACED`), conserva los distintos (`KEPT_HUMAN_CORRECTION`); guarda en la misma transacción que el paso a `EXTRACTED` la lista de entradas discrepantes `{ scope, origin, code, positionId }`; sin issues |
+| 7 | Trabajo | Nada que leer | No llama al modelo y pasa a `EXTRACTED` |
+| 8 | Trabajo | Lote pendiente | Se aplaza sin registrar fallo y recoge después con la referencia guardada |
+| 9 | Trabajo | Fallo del modelo con intentos | Se reintenta con espera exponencial sin escribir nada |
+| 10 | Trabajo | Intentos agotados o error sin remedio | Traza `EXTRACTION_HANDLER_ERROR`; `EXTENDING` → `IN_REVIEW` con `EXTENDING_FAILED` |
+| 11 | Trabajo | El almacén rechaza los valores personalizados | No reintenta; traza y `IN_REVIEW` con `EXTENDING_FAILED`, sin pasar por `EXTRACTED` |
+| 12 | Encolado | Falla al entrar en `EXTENDING` | Traza del paso de encolado y `IN_REVIEW` con `EXTENDING_FAILED` |
+| 13 | Transición manual `IN_REVIEW` → `EXTENDING` | Con `EXTENDING_FAILED` | Se acepta, quita solo ese issue y encola un trabajo nuevo (id distinto) |
+| 14 | Transición manual a `EXTENDING` | Sin `EXTENDING_FAILED`, también desde `ERROR` | Se rechaza; a `EXTENDING` desde `ERROR` solo llega Reprocesar |
+| 15 | Decisión | Factura dudosa con un campo causante sobre el umbral del paso 2 (o umbral nulo) | `EXTENDING`; se pide ese campo con el contexto del diccionario |
+| 16 | Decisión | Factura no dudosa | Sin campos causantes; decide como en los casos 1 a 4 |
+| 17 | Decisión | Factura dudosa y `doubtThreshold` que no es un número | Falla visiblemente; la factura no se mueve |
+| 18 | Trabajo | Factura dudosa; cada campo causante sale `EQUAL`, `REPLACED` sin discrepancia o `KEPT_HUMAN_CORRECTION` | Como el caso 6: `EXTRACTED`, sin issues |
+| 19 | Trabajo | Factura dudosa; un campo causante sale `REPLACED` discrepante | `EXTENDING` → `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, con las escrituras y la lista `stepTwoDiscrepancies` en la misma transacción |
+| 20 | Trabajo | Factura dudosa; el modelo no encuentra un campo causante (`NOT_FOUND`) o el campo no tiene entrada | `EXTENDING` → `IN_REVIEW` con `DOUBTFUL_DOCUMENT` |
+| 21 | Trabajo | Factura no dudosa con discrepancias | `EXTRACTED` como en el caso 6; la tabla de negocio decide |
+| 22 | Reprocesar | Factura dudosa en `IN_REVIEW` sin `EXTENDING_FAILED`, con proveedor o sin él | La rutina compartida decide otra vez el paso 2 y vuelve a pedir los campos causantes; sin proveedor, el modelo lee con el perfil por defecto y `PROCESSING` pone después `WITHOUT_SUPPLIER` |
+| 23 | Reprocesar | Factura dudosa en `ERROR`, aunque una persona la aceptara antes con el movimiento manual a `EXTRACTED` | La rutina compartida decide otra vez el paso 2 y vuelve a pedir los campos causantes; el movimiento manual a `EXTRACTED` no ejecuta nunca el paso 2 y sigue siendo la salida de la persona |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.ts:42` — decisión pura: disparadores de perfil y de baja confianza y campos a leer
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.ts:54` — reúne perfil, diccionario, instantánea y umbral; la usan la rutina compartida y el trabajo
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.ts:54` — la rutina compartida decide el paso 2 tras identificar
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.ts:90` — `process`: solo en `EXTENDING` (l.95); concilia y mueve a `EXTRACTED`, o a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` si la duda sigue en pie, con `stepTwoDiscrepancies` (l.144-157); rechazo de valores a revisión (l.159-166)
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.ts:178` — `onWorkerFailed`: intentos agotados o error sin remedio a `IN_REVIEW` con `EXTENDING_FAILED` (`sendToReview`, l.254)
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.ts:82` — conciliación de lo leído con lo actual y lo extraído
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.ts:48` — encolado; un fallo lleva a `IN_REVIEW` con `EXTENDING_FAILED` (`failVisibly`, l.66)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:94` — guarda de la transición manual a `EXTENDING`: exige `EXTENDING_FAILED` (l.94-105) y quita solo ese issue (l.109-110)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.ts:73` — entrar en `EXTENDING` encola el trabajo
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-find-doubt-causing-fields.function.ts` — `businessPartnerPortalFindDoubtCausingFields`: campos causantes recalculados desde `extractedData` y `doubtThreshold`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-unresolved.function.ts` — `businessPartnerPortalIsDoubtUnresolved`: la duda sigue en pie si un campo causante es `NOT_FOUND`, `REPLACED` discrepante o no tiene entrada
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'businessPartnerPortalDecideExtractionStepTwo' > 'profile trigger' > 'is needed when the profile has one field, required or not'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'businessPartnerPortalDecideExtractionStepTwo' > 'low-confidence trigger' > 'is needed with an empty profile when a dictionary field with a value is under the threshold'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'businessPartnerPortalDecideExtractionStepTwo' > 'low-confidence trigger' > 'is not needed with a null threshold, whatever the confidences are'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.spec.ts:'moves to EXTENDING when step 2 is needed'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.spec.ts:'moves to EXTRACTED when step 2 is not needed'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a direct answer' > 'stores in the move, replacing the previous list, only the discrepant entries as { scope, origin, code, positionId } with no value, and sets no issue'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a direct answer' > 'writes inside the transaction of the move to EXTRACTED, so the writes and the move commit or roll back together'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a direct answer' > 'does not call the model when there is nothing to read, and still moves to EXTRACTED'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'the value store rejected the custom values' > 'moves the invoice from EXTENDING straight to IN_REVIEW adding EXTENDING_FAILED in one move, without passing through EXTRACTED'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'onWorkerFailed' > 'traces the failure and moves the invoice to IN_REVIEW with EXTENDING_FAILED when the attempts are exhausted'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.spec.ts:'a failed enqueue' > 'moves the invoice to IN_REVIEW adding EXTENDING_FAILED, so the stuck invoice is visible and can repeat step 2'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.spec.ts:'gives a reprocess of the same invoice a different job id, so a retained completed job cannot swallow it'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.spec.ts:'businessPartnerPortalReconcileExtractionStepTwo' > 'header fixed fields' > 'KEEPS a human correction: the current value differs from what step 1 extracted'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.spec.ts:'businessPartnerPortalReconcileExtractionStepTwo' > 'header fixed fields' > 'treats a field with no extracted value as extracted empty: a gap step 2 filled is not a discrepancy'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.spec.ts:'the repeat of step 2: a manual move into EXTENDING' > 'is allowed while the invoice holds EXTENDING_FAILED and clears only that issue, in the transaction of the move'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.spec.ts:'the repeat of step 2: a manual move into EXTENDING' > 'refuses it for an invoice in ERROR too: ERROR to EXTENDING is reachable only through the reprocess operation'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful document' > 'requests a doubt-causing field even when its confidence is above the step 2 threshold'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-decide-extraction-step-two.function.spec.ts:'doubtful document' > 'requests nothing extra for a non-doubtful invoice'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.spec.ts:'doubtful document' > 'requests the doubt-causing field the step 2 threshold alone would not request, found through the 1:1 supplier document'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.spec.ts:'doubtful document' > 'fails visibly when a doubtful invoice has an invalid doubt threshold'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-find-doubt-causing-fields.function.spec.ts:'businessPartnerPortalFindDoubtCausingFields' > 'returns the key fields whose confidence is under the threshold'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-unresolved.function.spec.ts:'businessPartnerPortalIsDoubtUnresolved' > 'is unresolved when a causing field was NOT_FOUND'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'goes to EXTRACTED when the model confirms every causing field (EQUAL)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'goes to IN_REVIEW holding DOUBTFUL_DOCUMENT when a causing field is discrepant, in the same move as the writes and the discrepancy list'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a doubtful invoice (the document was classified DOUBTFUL)' > 'goes to IN_REVIEW holding DOUBTFUL_DOCUMENT when the model did not find a causing field (NOT_FOUND)'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'a non-doubtful invoice' > 'keeps going to EXTRACTED with a discrepancy, whatever the field: the business table decides'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PARTNER-EXTRACTION-FIELD-001** — perfil efectivo que lee la decisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-030** — la instantánea `extractedData` que actualiza el paso 2.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la rutina compartida que decide el paso 2.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-048** — la tabla de negocio lee `stepTwoDiscrepancies`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar repite el paso 2 con `EXTENDING_FAILED`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-060** — el final de la extracción que enruta la factura dudosa.
+- **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que marca la factura dudosa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-046** — derogada; esta regla la sustituye.
+
+---

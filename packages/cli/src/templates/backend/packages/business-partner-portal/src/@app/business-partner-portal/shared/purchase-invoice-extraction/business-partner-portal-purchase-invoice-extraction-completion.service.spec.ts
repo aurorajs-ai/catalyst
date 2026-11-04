@@ -254,13 +254,20 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
         invoiceId: INVOICE_ID,
         fromStateCode: 'RECEIVED',
         origin: 'IDENTIFICATION',
+        isDoubtful: false,
       });
     });
 
-    it('does not route a doubtful document', async () => {
+    it('routes a doubtful document too, telling the routine it is doubtful: the supplier decides where it goes', async () => {
       await complete({ isDoubtful: true });
 
-      expect(routingService.main).not.toHaveBeenCalled();
+      expect(routingService.main).toHaveBeenCalledWith({
+        invoiceId: INVOICE_ID,
+        fromStateCode: 'RECEIVED',
+        origin: 'IDENTIFICATION',
+        isDoubtful: true,
+      });
+      expect(stateMover.moveTo).not.toHaveBeenCalled();
     });
 
     it('does not route when a listener failed', async () => {
@@ -275,7 +282,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
   });
 
   describe('doubtful document', () => {
-    it('goes from RECEIVED to IN_REVIEW holding DOUBTFUL_DOCUMENT, after the handlers', async () => {
+    it('is routed after the handlers, not moved to review by this service', async () => {
       eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
         await new Promise((resolve) => setTimeout(resolve, 10));
         sequence.push('handler-done');
@@ -283,8 +290,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
       await complete({ isDoubtful: true });
 
-      expect(sequence).toEqual(['handler-done', 'move:IN_REVIEW']);
-      expect(writtenIssues()).toEqual(['DOUBTFUL_DOCUMENT']);
+      expect(sequence).toEqual(['handler-done', 'route']);
       expect(createTraceService.main).not.toHaveBeenCalled();
     });
   });

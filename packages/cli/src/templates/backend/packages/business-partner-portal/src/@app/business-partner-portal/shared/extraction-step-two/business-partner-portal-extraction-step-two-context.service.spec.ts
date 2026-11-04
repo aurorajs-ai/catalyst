@@ -226,15 +226,26 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     expect(context.requestedFields).toBe(context.request.requestedFields);
   });
 
+  it('hands over the doubt-causing codes of the decision, so the worker judges them on the same data', async () => {
+    decisionService.main.mockResolvedValue({
+      ...(await decisionService.main()),
+      doubtCausingCodes: ['totalAmount'],
+    });
+
+    expect((await service.main('inv-1')).doubtCausingCodes).toEqual(['totalAmount']);
+  });
+
   it('reads nothing from storage nor the definitions when there is nothing to request', async () => {
     decisionService.main.mockResolvedValue({
       decision: { isNeeded: false, requestedFields: [], reasons: [] },
       snapshot,
+      doubtCausingCodes: ['totalAmount'],
     });
 
     const context = await service.main('inv-1');
 
     expect(context.requestedFields).toEqual([]);
+    expect(context.doubtCausingCodes).toEqual(['totalAmount']);
     expect(fileManager.readFile).not.toHaveBeenCalled();
     expect(definitionReader.listActiveDefinitions).not.toHaveBeenCalled();
   });
