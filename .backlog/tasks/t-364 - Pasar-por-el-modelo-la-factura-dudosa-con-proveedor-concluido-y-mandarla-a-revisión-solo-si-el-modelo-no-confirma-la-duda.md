@@ -3,10 +3,10 @@ id: T-364
 title: >-
   Pasar por el modelo la factura dudosa con proveedor concluido y mandarla a
   revisión solo si el modelo no confirma la duda
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-04T12:28:00Z'
-updated_date: '2026-11-04T13:47:00Z'
+updated_date: '2026-11-04T13:55:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -166,3 +166,15 @@ PR: https://github.com/avvale/aurora-catalyst/pull/645 (rama task/T-364). El rec
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #645
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-04T13:55:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
