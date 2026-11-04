@@ -3,10 +3,10 @@ id: T-359
 title: >-
   Ayuda contextual única y navegación del manual con historial y búsqueda en
   página
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-03T22:21:00Z'
-updated_date: '2026-11-04T08:48:00Z'
+updated_date: '2026-11-04T11:25:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -81,4 +81,27 @@ Files to touch:
 - #8 /manual con buscador e índice sticky: manual.page.ts, layout.component.ts (overflow-x-clip). Tests: manual.page.spec.ts; sticky comprobado en el navegador.
 - #9 Guía de autoría: .claude/skills/catalyst-user-manual/SKILL.md y .claude/commands/manual/write.md; REGISTRY sin deriva.
 DoD: 245 tests de frontend (manual, site-header, asistente) y 5035 de pnpm cli:test en verde; Prettier limpio en los 31 ficheros de frontend del diff; hr:lint-barrels sin violaciones en ficheros del diff (las 35 que reporta existen ya en main). Revisiones: conformidad de spec (8.3), judgment-day con dos jueces + /code-review high (8.4), 9 hallazgos verificados y corregidos, dos rejuicios acotados sin defectos abiertos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #643
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-04T11:25:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
