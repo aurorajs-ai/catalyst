@@ -1,22 +1,16 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, effect, ElementRef, inject, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
-import {
-  provideTranslocoScope,
-  TranslocoDirective,
-  TranslocoPipe,
-  TranslocoService,
-} from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowLeft, lucideArrowRight, lucideSearch, lucideX } from '@ng-icons/lucide';
+import { lucideArrowLeft, lucideArrowRight } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { filter, map, startWith } from 'rxjs';
 import { ManualChapterContent, type ManualChapterLink } from './manual-chapter-content.component';
 import { injectManualChapter } from './manual-chapter.resource';
 import { ManualHelpService } from './manual-help.service';
+import { ManualSearchBox } from './manual-search-box.component';
 import { ManualSearchResults } from './manual-search-results.component';
 import { ManualSearchService } from './manual-search.service';
 import { injectSectionScroll } from './manual-section-scroll';
@@ -40,19 +34,17 @@ import { ManualService } from './manual.service';
 @Component({
   selector: 'au-manual-help-panel',
   imports: [
-    ReactiveFormsModule,
     TranslocoDirective,
-    TranslocoPipe,
     NgIcon,
     HlmButtonImports,
-    HlmInputImports,
     HlmSheetImports,
     ManualChapterContent,
+    ManualSearchBox,
     ManualSearchResults,
   ],
   providers: [
     provideTranslocoScope('manual'),
-    provideIcons({ lucideArrowLeft, lucideArrowRight, lucideSearch, lucideX }),
+    provideIcons({ lucideArrowLeft, lucideArrowRight }),
     // Per host: a search typed here never shows on the `/manual` page.
     ManualSearchService,
   ],
@@ -77,39 +69,7 @@ import { ManualService } from './manual.service';
             <p hlmSheetDescription>{{ t('manual.help.Description') }}</p>
           </hlm-sheet-header>
         </ng-container>
-        <form
-          role="search"
-          class="px-4"
-          (submit)="submit($event)"
-        >
-          <!-- Same look as the list search (au-table-search), which searches as you type instead. -->
-          <div class="relative w-full">
-            <ng-icon
-              name="lucideSearch"
-              class="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 text-sm"
-            />
-            <input
-              #searchInput
-              data-testid="manual-search-input"
-              type="search"
-              class="w-full pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden"
-              [attr.aria-label]="'manual.search.Label' | transloco"
-              [formControl]="query"
-              [placeholder]="'manual.search.Placeholder' | transloco"
-              hlmInput
-            />
-            @if (queryValue()) {
-              <button
-                type="button"
-                class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 absolute top-1/2 right-3 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-xs transition-colors"
-                [attr.aria-label]="'ClearSearch' | transloco"
-                (click)="clear(searchInput)"
-              >
-                <ng-icon name="lucideX" />
-              </button>
-            }
-          </div>
-        </form>
+        <au-manual-search-box class="px-4" />
         <ng-container *transloco="let t; scope: 'manual'">
           @if (tours.currentTours().length > 0) {
             <section
@@ -162,7 +122,11 @@ import { ManualService } from './manual.service';
               <ng-icon name="lucideArrowRight" />
             </button>
           </div>
-          <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          <div
+            #scrollRoot
+            data-testid="manual-help-scroll"
+            class="min-h-0 flex-1 overflow-y-auto px-4 pb-4"
+          >
             @if (search.searching() || search.results()) {
               <au-manual-search-results
                 [searching]="search.searching()"
@@ -199,10 +163,12 @@ export class ManualHelpPanel {
     { requireSync: true },
   );
   protected readonly chapter = injectManualChapter(this.help.chapterId);
-  protected readonly query = new FormControl('', { nonNullable: true });
-  protected readonly queryValue = toSignal(this.query.valueChanges, { initialValue: '' });
-  private readonly sectionScroll = injectSectionScroll(() =>
-    this.chapter.isLoading() ? null : (this.chapter.value()?.id ?? null),
+  private readonly searchBox = viewChild(ManualSearchBox);
+  private readonly scrollRoot = viewChild<ElementRef<HTMLElement>>('scrollRoot');
+  private readonly sectionScroll = injectSectionScroll(
+    () => (this.chapter.isLoading() ? null : (this.chapter.value()?.id ?? null)),
+    () => this.scrollRoot()?.nativeElement ?? null,
+    { topWithoutSection: true },
   );
 
   constructor() {
@@ -228,16 +194,20 @@ export class ManualHelpPanel {
       if (location) this.sectionScroll.scrollTo(location);
     });
 
-    // An emptied box (the clear button or the keyboard) hides the results; the content under them
-    // was never replaced, so the previous chapter, or the empty panel, is what shows again.
+    // A new location (back, forward, an assistant citation) must show, not stay under the results
+    // of an abandoned search; one left without a click is reported as such.
     effect(() => {
-      if (this.queryValue() === '') untracked(() => this.search.reset());
+      if (!this.help.location()) return;
+      untracked(() => {
+        this.searchBox()?.reset();
+        this.search.reset();
+      });
     });
 
     // Closing the panel by any path ends the search; one left without a click is reported.
     effect(() => {
       if (this.help.isOpen()) return;
-      this.query.reset();
+      this.searchBox()?.reset();
       this.search.reset();
     });
   }
@@ -246,16 +216,6 @@ export class ManualHelpPanel {
   protected replayTour(tour: Tour): void {
     this.help.close();
     this.tours.replay(tour);
-  }
-
-  protected clear(input: HTMLInputElement): void {
-    this.query.setValue('');
-    input.focus();
-  }
-
-  protected submit(event: Event): void {
-    event.preventDefault();
-    this.search.search(this.query.value);
   }
 
   protected openResult(result: ManualSearchResult): void {

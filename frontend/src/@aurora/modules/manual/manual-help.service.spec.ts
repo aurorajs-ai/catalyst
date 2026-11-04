@@ -141,8 +141,9 @@ describe('ManualHelpService', () => {
       help.navigate('iam.roles');
 
       help.close();
-      help.openHelp('iam.tenants');
 
+      expect(help.isOpen()).toBe(false);
+      expect(help.location()).toBeNull();
       expect(help.canGoBack()).toBe(false);
       expect(help.canGoForward()).toBe(false);
     });

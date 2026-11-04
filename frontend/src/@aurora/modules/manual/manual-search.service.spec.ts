@@ -77,4 +77,14 @@ describe('ManualSearchService', () => {
     );
     expect(search.results()).toBeNull();
   });
+
+  it('reports the pending search once when its injector is destroyed', () => {
+    const { search, mutate } = setup();
+    search.search('block');
+    expect(mutate).not.toHaveBeenCalled();
+
+    TestBed.resetTestingModule();
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+  });
 });

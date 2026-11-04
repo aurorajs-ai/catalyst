@@ -1,4 +1,4 @@
-import { inject, Injectable, signal, type Signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import type { ManualLocation } from './manual-help.service';
@@ -28,6 +28,11 @@ export class ManualSearchService {
   private readonly _searching = signal(false);
   private pending: SearchedQuery | null = null;
   private latestSearch = 0;
+
+  constructor() {
+    // Leaving the host (the panel unmounts, the user leaves /manual) with results and no click.
+    inject(DestroyRef).onDestroy(() => this.reset());
+  }
 
   /** Results of the last search; `null` when none is on screen (never searched, or one was opened). */
   readonly results: Signal<ManualSearchResult[] | null> = this._results.asReadonly();

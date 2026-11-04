@@ -124,9 +124,11 @@ async function search(fixture: Parameters<typeof settle>[0], text: string) {
 
 describe('ManualHelpPanel navigation', () => {
   const originalScrollIntoView = Element.prototype.scrollIntoView;
+  const originalScrollTo = Element.prototype.scrollTo;
 
   afterEach(() => {
     Element.prototype.scrollIntoView = originalScrollIntoView;
+    Element.prototype.scrollTo = originalScrollTo;
     TestBed.resetTestingModule();
     document.body.querySelectorAll('.cdk-overlay-container').forEach((node) => node.remove());
   });
@@ -258,5 +260,60 @@ describe('ManualHelpPanel navigation', () => {
 
     expect(panel().querySelector('[data-testid="manual-search-result"]')).toBeNull();
     expect(panel().querySelector('section')).toBeNull();
+    expect(panel().querySelector('au-manual-chapter-content')).toBeNull();
+  });
+
+  it('hides the results and shows the previous chapter when back is pressed while they are shown', async () => {
+    const { fixture, help } = await setup();
+    help.openHelp('iam.users');
+    await settle(fixture);
+    panel().querySelector<HTMLAnchorElement>('a[href="/manual/iam.forms"]')!.click();
+    await settle(fixture);
+    await search(fixture, 'roles');
+    expect(panel().querySelector('[data-testid="manual-search-result"]')).not.toBeNull();
+
+    button('manual-help-back').click();
+    await settle(fixture);
+
+    expect(panel().querySelector('[data-testid="manual-search-result"]')).toBeNull();
+    expect(panel().textContent).toContain('Users body');
+    expect(
+      panel().querySelector<HTMLInputElement>('[data-testid="manual-search-input"]')!.value,
+    ).toBe('');
+  });
+
+  it('hides the results when an assistant citation opens another chapter', async () => {
+    const { fixture, help } = await setup();
+    help.openHelp('iam.users');
+    await settle(fixture);
+    await search(fixture, 'roles');
+
+    help.openHelp('iam.forms');
+    await settle(fixture);
+
+    expect(panel().querySelector('[data-testid="manual-search-result"]')).toBeNull();
+    expect(panel().textContent).toContain('Forms body');
+  });
+
+  it('scrolls the panel to the top when the history goes back to a location with no section', async () => {
+    const scrollTo = vi.fn();
+    Element.prototype.scrollTo = scrollTo;
+    const { fixture, help } = await setup();
+    help.openHelp('iam.users');
+    await settle(fixture);
+    panel()
+      .querySelector<HTMLAnchorElement>('a[href="/manual/iam.roles#iam.roles--list"]')!
+      .click();
+    await settle(fixture);
+    scrollTo.mockClear();
+
+    button('manual-help-back').click();
+    await settle(fixture);
+
+    expect(panel().textContent).toContain('Users body');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+    expect(scrollTo.mock.contexts.at(-1)).toBe(
+      panel().querySelector('[data-testid="manual-help-scroll"]'),
+    );
   });
 });
