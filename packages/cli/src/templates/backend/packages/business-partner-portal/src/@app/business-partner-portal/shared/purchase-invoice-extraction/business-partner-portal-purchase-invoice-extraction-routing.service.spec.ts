@@ -150,4 +150,81 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService', () => {
     expect(stepTwoDecisionService.main).not.toHaveBeenCalled();
     expect(stateMover.moveToIfIn).not.toHaveBeenCalled();
   });
+
+  describe('doubtful document', () => {
+    const route = () =>
+      service.main({
+        invoiceId: INVOICE_ID,
+        fromStateCode: 'RECEIVED',
+        origin: 'IDENTIFICATION',
+        isDoubtful: true,
+      });
+    const identifiedAs = (status: string) =>
+      identificationService.main.mockImplementation(async () => {
+        sequence.push('identify');
+        return { supplier: { status, tinMismatch: null } };
+      });
+
+    it.each(['SEVERAL', 'NOT_FOUND', 'TIN_MISMATCH'])(
+      'goes to IN_REVIEW holding DOUBTFUL_DOCUMENT, without deciding step 2, when the supplier is %s',
+      async (status) => {
+        identifiedAs(status);
+
+        await route();
+
+        expect(sequence).toEqual(['identify', 'move']);
+        expect(stepTwoDecisionService.main).not.toHaveBeenCalled();
+        expect(stateMover.moveToIfIn).toHaveBeenCalledWith(INVOICE_ID, 'RECEIVED', 'IN_REVIEW', {
+          issueChanges: { add: ['DOUBTFUL_DOCUMENT'] },
+          account: undefined,
+        });
+      },
+    );
+
+    it.each(['ASSIGNED_BY_CHANNEL', 'ASSIGNED_BY_TIN', 'ASSIGNED_BY_RULE', 'KEPT'])(
+      'goes the usual way (EXTENDING when step 2 is needed) when the supplier is %s',
+      async (status) => {
+        identifiedAs(status);
+        decide(true);
+
+        await route();
+
+        expect(stateMover.moveToIfIn).toHaveBeenCalledWith(INVOICE_ID, 'RECEIVED', 'EXTENDING', {
+          account: undefined,
+        });
+      },
+    );
+
+    it('keeps the issue changes of the caller when it sends the invoice to review', async () => {
+      identifiedAs('NOT_FOUND');
+
+      await service.main({
+        invoiceId: INVOICE_ID,
+        fromStateCode: 'RECEIVED',
+        origin: 'IDENTIFICATION',
+        isDoubtful: true,
+        changes: { issueChanges: { remove: ['WITHOUT_SUPPLIER' as const] } } as never,
+      });
+
+      expect(stateMover.moveToIfIn.mock.calls[0][3].issueChanges).toEqual({
+        remove: ['WITHOUT_SUPPLIER'],
+        add: ['DOUBTFUL_DOCUMENT'],
+      });
+    });
+
+    it('does not look at the supplier of a non-doubtful invoice', async () => {
+      identifiedAs('NOT_FOUND');
+
+      await service.main({
+        invoiceId: INVOICE_ID,
+        fromStateCode: 'RECEIVED',
+        origin: 'IDENTIFICATION',
+        isDoubtful: false,
+      });
+
+      expect(stateMover.moveToIfIn).toHaveBeenCalledWith(INVOICE_ID, 'RECEIVED', 'EXTRACTED', {
+        account: undefined,
+      });
+    });
+  });
 });

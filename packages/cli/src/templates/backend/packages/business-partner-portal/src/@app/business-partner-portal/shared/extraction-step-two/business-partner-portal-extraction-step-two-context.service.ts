@@ -60,6 +60,8 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   /** The active custom field definitions, keyed `SCOPE:code`. */
   customFields: Record<string, BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition>;
+  /** The header fixed fields behind the doubt of a doubtful invoice; empty for any other one. */
+  doubtCausingCodes: string[];
 }
 
 /**
@@ -85,7 +87,10 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     invoiceId: string,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalExtractionStepTwoContext> {
-    const { decision, snapshot } = await this.decisionService.main(invoiceId, handlerMeta);
+    const { decision, snapshot, doubtCausingCodes } = await this.decisionService.main(
+      invoiceId,
+      handlerMeta,
+    );
     const current = await this.currentValuesService.main(invoiceId, handlerMeta);
 
     if (decision.requestedFields.length === 0) {
@@ -99,6 +104,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
         current,
         snapshot,
         customFields: {},
+        doubtCausingCodes,
       };
     }
 
@@ -126,6 +132,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
       current,
       snapshot,
       customFields: Object.fromEntries(customFields),
+      doubtCausingCodes,
     };
   }
 
