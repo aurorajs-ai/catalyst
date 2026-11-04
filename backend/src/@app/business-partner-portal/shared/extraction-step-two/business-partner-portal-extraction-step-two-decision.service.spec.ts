@@ -1,10 +1,12 @@
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import {
+  BusinessPartnerPortalSupplierDocumentClassificationEnum,
   BusinessPartnerPortalExtractionFieldOriginEnum as Origin,
   BusinessPartnerPortalExtractionFieldScopeEnum as Scope,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalGetExtractionFieldsService } from '@app/business-partner-portal/extraction-field/application/get/business-partner-portal-get-extraction-fields.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.js';
 import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalExtractionProfileService } from '../services/business-partner-portal-extraction-profile.service.js';
@@ -16,6 +18,7 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
   const findInvoiceService = { main: vi.fn() };
   const profileService = { main: vi.fn() };
   const getFieldsService = { main: vi.fn() };
+  const getSupplierDocumentsService = { main: vi.fn() };
   const keyValueConfig = { getKeyValue: vi.fn(), setKeyValue: vi.fn() };
   const handlerMeta = { repositoryOptions: { transaction: 'TX' } };
   let service: BusinessPartnerPortalExtractionStepTwoDecisionService;
@@ -33,6 +36,9 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
     getFieldsService.main.mockResolvedValue([
       { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', context: 'Date of issue' },
     ]);
+    getSupplierDocumentsService.main.mockResolvedValue([
+      { classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE },
+    ]);
     keyValueConfig.getKeyValue.mockResolvedValue(0.8);
 
     const moduleRef = await Test.createTestingModule({
@@ -44,6 +50,10 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
         },
         { provide: BusinessPartnerPortalExtractionProfileService, useValue: profileService },
         { provide: BusinessPartnerPortalGetExtractionFieldsService, useValue: getFieldsService },
+        {
+          provide: BusinessPartnerPortalGetSupplierDocumentsService,
+          useValue: getSupplierDocumentsService,
+        },
         { provide: TOOLS_KEY_VALUE_CONFIG, useValue: keyValueConfig },
       ],
     }).compile();
@@ -118,5 +128,65 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
 
     expect(findInvoiceService.main).toHaveBeenCalledWith('inv-1', {}, handlerMeta);
     expect(profileService.main).toHaveBeenCalledWith('inv-1', handlerMeta);
+  });
+
+  describe('doubtful document', () => {
+    const DOUBT_KEY =
+      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD;
+    // 0.9 is above the step 2 threshold (0.8) and under the doubt threshold (0.95).
+    const doubtfulSnapshot = {
+      header: {
+        totalAmount: 261,
+        confidence: { totalAmount: 0.9, invoiceDate: 0.99, supplierInvoiceNumber: 0.99 },
+      },
+      positions: [],
+      extraFields: [],
+    };
+
+    beforeEach(() => {
+      findInvoiceService.main.mockResolvedValue({ id: 'inv-1', extractedData: doubtfulSnapshot });
+      getFieldsService.main.mockResolvedValue([
+        { scope: Scope.HEADER, origin: Origin.FIXED, code: 'totalAmount', context: 'Total' },
+        { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', context: 'Date' },
+      ]);
+      getSupplierDocumentsService.main.mockResolvedValue([
+        { classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL },
+      ]);
+      keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
+        key === DOUBT_KEY ? 0.95 : 0.8,
+      );
+    });
+
+    it('requests the doubt-causing field the step 2 threshold alone would not request, found through the 1:1 supplier document', async () => {
+      const { decision, doubtCausingCodes } = await service.main('inv-1');
+
+      expect(getSupplierDocumentsService.main).toHaveBeenCalledWith(
+        { where: { purchaseInvoiceHeaderId: { eq: 'inv-1' } }, limit: 1 },
+        undefined,
+        undefined,
+      );
+      expect(doubtCausingCodes).toEqual(['totalAmount']);
+      expect(decision.requestedFields.map((field) => field.code)).toEqual(['totalAmount']);
+    });
+
+    it('does not read the doubt threshold nor request anything extra for a non-doubtful invoice', async () => {
+      getSupplierDocumentsService.main.mockResolvedValue([
+        { classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE },
+      ]);
+
+      const { decision, doubtCausingCodes } = await service.main('inv-1');
+
+      expect(doubtCausingCodes).toEqual([]);
+      expect(decision.isNeeded).toBe(false);
+      expect(keyValueConfig.getKeyValue).not.toHaveBeenCalledWith(DOUBT_KEY);
+    });
+
+    it('fails visibly when a doubtful invoice has an invalid doubt threshold', async () => {
+      keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
+        key === DOUBT_KEY ? null : 0.8,
+      );
+
+      await expect(service.main('inv-1')).rejects.toThrow(DOUBT_KEY);
+    });
   });
 });

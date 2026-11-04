@@ -346,4 +346,51 @@ describe('businessPartnerPortalDecideExtractionStepTwo', () => {
       expect(decide({ confidenceThreshold: undefined }).isNeeded).toBe(false);
     });
   });
+
+  describe('doubtful document', () => {
+    it('requests a doubt-causing field even when its confidence is above the step 2 threshold', () => {
+      // invoiceDate 0.95 is above the 0.8 step 2 threshold: only the doubt can request it.
+      const decision = decide({ doubtCausingCodes: ['invoiceDate'] });
+
+      expect(decision.isNeeded).toBe(true);
+      expect(decision.requestedFields).toEqual([
+        expect.objectContaining({
+          scope: Scope.HEADER,
+          origin: Origin.FIXED,
+          code: 'invoiceDate',
+          dictionaryContext: 'Date of issue',
+        }),
+      ]);
+      expect(decision.reasons).toEqual([
+        {
+          kind: 'DOUBT_CAUSE',
+          scope: Scope.HEADER,
+          origin: Origin.FIXED,
+          code: 'invoiceDate',
+        },
+      ]);
+    });
+
+    it('requests it even with the step 2 trigger off (null threshold)', () => {
+      const decision = decide({ doubtCausingCodes: ['invoiceDate'], confidenceThreshold: null });
+
+      expect(decision.requestedFields.map((field) => field.code)).toEqual(['invoiceDate']);
+    });
+
+    it('asks a field once when the profile, the low confidence and the doubt all name it', () => {
+      const decision = decide({
+        profile: [profileField({ code: 'invoiceDate', origin: Origin.FIXED })],
+        extractedData: snapshot({
+          header: { invoiceDate: '2026-10-01', confidence: { invoiceDate: 0.1 } },
+        }),
+        doubtCausingCodes: ['invoiceDate'],
+      });
+
+      expect(decision.requestedFields.map((field) => field.code)).toEqual(['invoiceDate']);
+    });
+
+    it('requests nothing extra for a non-doubtful invoice', () => {
+      expect(decide({ doubtCausingCodes: [] }).isNeeded).toBe(false);
+    });
+  });
 });

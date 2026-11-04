@@ -32,10 +32,12 @@ interface LowConfidenceField {
  * a tax amount, never counts. A null threshold turns the low-confidence trigger off and leaves the
  * profile one working; any other non-number, or a number outside 0..1, fails visibly. A field that
  * is in the profile keeps its profile row; a low-confidence one outside it carries its dictionary
- * context only. Pure: the caller decides whether the origin allows step 2 at all.
+ * context only. The header fixed fields that caused the doubt of a doubtful document
+ * (`doubtCausingCodes`) are ALWAYS requested, even above the threshold or with the trigger off.
+ * Pure: the caller decides whether the origin allows step 2 at all.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
  */
 export function businessPartnerPortalDecideExtractionStepTwo(input: {
   profile: readonly BusinessPartnerPortalEffectiveExtractionField[];
@@ -43,6 +45,8 @@ export function businessPartnerPortalDecideExtractionStepTwo(input: {
   extractedData: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   /** The raw key-value: null or undefined (no row value) turns the low-confidence trigger off. */
   confidenceThreshold: unknown;
+  /** The codes of the header fixed fields behind a doubtful document; empty when it is not doubtful. */
+  doubtCausingCodes?: readonly string[];
 }): BusinessPartnerPortalExtractionStepTwoDecision {
   const threshold = parseThreshold(input.confidenceThreshold);
   const requested = new Map<string, BusinessPartnerPortalExtractionStepTwoDecisionField>();
@@ -93,6 +97,42 @@ export function businessPartnerPortalDecideExtractionStepTwo(input: {
           isRequired: false,
         });
       }
+    }
+  }
+
+  for (const code of input.doubtCausingCodes ?? []) {
+    const doubtKey = fieldKey({
+      scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
+      origin: BusinessPartnerPortalExtractionFieldOriginEnum.FIXED,
+      code,
+    });
+    const dictionaryField = input.dictionary.find((field) => fieldKey(field) === doubtKey);
+
+    // A key field the dictionary does not declare cannot be asked. The fixed header fields are
+    // seeded in the dictionary, so this does not happen in practice; when step 2 runs, a causing
+    // field without an entry keeps the doubt (see is-doubt-unresolved).
+    if (!dictionaryField) {
+      continue;
+    }
+
+    reasons.push({
+      kind: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_REASON_KIND.DOUBT_CAUSE,
+      scope: dictionaryField.scope,
+      origin: dictionaryField.origin,
+      code: dictionaryField.code,
+    });
+
+    if (!requested.has(doubtKey)) {
+      requested.set(doubtKey, {
+        scope: dictionaryField.scope,
+        origin: dictionaryField.origin,
+        code: dictionaryField.code,
+        dictionaryContext: dictionaryField.context ?? null,
+        profileContext: null,
+        admittedValues: [],
+        choices: null,
+        isRequired: false,
+      });
     }
   }
 

@@ -25,6 +25,7 @@ import {
   type BusinessPartnerPortalExtractionStepTwoRequest,
   type BusinessPartnerPortalExtractionStepTwoResult,
 } from './business-partner-portal-extraction-step-two.types.js';
+import { businessPartnerPortalIsDoubtUnresolved } from './business-partner-portal-is-doubt-unresolved.function.js';
 import { businessPartnerPortalReconcileExtractionStepTwo } from './business-partner-portal-reconcile-extraction-step-two.function.js';
 
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
@@ -48,7 +49,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * persisted data, asks the step 2 port for the answer (or collects a pending batch), reconciles it
  * and, in one transaction, writes it, replaces `stepTwoDiscrepancies` with the discrepant fields and
  * moves the invoice to `EXTRACTED`, whose entry enqueues the processing job. It sets no issue: a
- * discrepancy is invoice data the business table reads.
+ * discrepancy is invoice data the business table reads. The one exception is a doubtful invoice
+ * (its document was classified `DOUBTFUL`): when the model did not find, or contradicts, a field that
+ * caused the doubt, the same transaction moves it to `IN_REVIEW` with `DOUBTFUL_DOCUMENT` instead.
  *
  * - A batch still processing defers the job (`moveToDelayed` + `DelayedError`): BullMQ records no
  *   failure and the next pass collects with the ref the job kept.
@@ -63,7 +66,8 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * `process()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-024
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE, {
@@ -127,16 +131,23 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
       customFields: context.customFields,
     });
 
+    // Decided on the reconciliation in memory, never on the trace.
+    const isDoubtUnresolved = businessPartnerPortalIsDoubtUnresolved(
+      reconciliation.entries,
+      context.doubtCausingCodes,
+    );
+
     try {
       // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
       // the move's transaction: a failure of either rolls both back, so a retry starts from
       // untouched data.
       await this.stateMover.moveTo(
         invoiceId,
-        STATE.EXTRACTED,
+        isDoubtUnresolved ? STATE.IN_REVIEW : STATE.EXTRACTED,
         undefined,
         (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta),
         {
+          ...(isDoubtUnresolved ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
           invoiceChanges: {
             stepTwoDiscrepancies: reconciliation.entries
               .filter(({ isDiscrepant }) => isDiscrepant)

@@ -53,6 +53,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       extraFields: [],
     },
     customFields: {},
+    doubtCausingCodes: [],
     ...overrides,
   });
 
@@ -149,6 +150,85 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       await worker.process(job() as never, 'token');
 
       expect(stepTwo.submit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a doubtful invoice (the document was classified DOUBTFUL)', () => {
+    const doubtful = () =>
+      contextService.main.mockResolvedValue(context({ doubtCausingCodes: ['invoiceDate'] }));
+    const answerWith = (value: string | null) =>
+      stepTwo.submit.mockResolvedValue({
+        status: 'completed',
+        answer: { header: value === null ? [] : [{ code: 'invoiceDate', value }], lines: [] },
+      });
+
+    it('goes to EXTRACTED when the model confirms every causing field (EQUAL)', async () => {
+      doubtful();
+      answerWith('2026-10-01');
+
+      await worker.process(job() as never, 'token');
+
+      expect(sequence).toEqual(['write', 'move:EXTRACTED']);
+      expect(movedWith().issueChanges).toBeUndefined();
+    });
+
+    it('goes to IN_REVIEW holding DOUBTFUL_DOCUMENT when a causing field is discrepant, in the same move as the writes and the discrepancy list', async () => {
+      doubtful();
+      answerWith('2026-10-02');
+
+      await worker.process(job() as never, 'token');
+
+      expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+      expect(stateMover.moveTo).toHaveBeenCalledWith(
+        'inv-1',
+        'IN_REVIEW',
+        undefined,
+        expect.any(Function),
+        expect.objectContaining({
+          issueChanges: { add: ['DOUBTFUL_DOCUMENT'] },
+          invoiceChanges: {
+            stepTwoDiscrepancies: [
+              { scope: Scope.HEADER, origin: Origin.FIXED, code: 'invoiceDate', positionId: null },
+            ],
+          },
+        }),
+      );
+      expect(writer.main.mock.calls[0]![2]).toBe(txMeta);
+    });
+
+    it('goes to IN_REVIEW holding DOUBTFUL_DOCUMENT when the model did not find a causing field (NOT_FOUND)', async () => {
+      doubtful();
+      answerWith(null);
+
+      await worker.process(job() as never, 'token');
+
+      expect(sequence).toEqual(['write', 'move:IN_REVIEW']);
+      expect(movedWith().issueChanges).toEqual({ add: ['DOUBTFUL_DOCUMENT'] });
+    });
+
+    it('counts a person correction (KEPT_HUMAN_CORRECTION) without discrepancy as confirmed', async () => {
+      contextService.main.mockResolvedValue(
+        context({
+          doubtCausingCodes: ['invoiceDate'],
+          current: { header: { fixed: { invoiceDate: '2026-10-05' }, custom: {} }, positions: [] },
+        }),
+      );
+      // The model agrees with what the OCR read; a person changed the value afterwards.
+      answerWith('2026-10-01');
+
+      await worker.process(job() as never, 'token');
+
+      expect(stateMover.moveTo.mock.calls.at(-1)![1]).toBe('EXTRACTED');
+    });
+  });
+
+  describe('a non-doubtful invoice', () => {
+    it('keeps going to EXTRACTED with a discrepancy, whatever the field: the business table decides', async () => {
+      await worker.process(job() as never, 'token');
+
+      expect(sequence).toEqual(['write', 'move:EXTRACTED']);
+      expect(movedWith().issueChanges).toBeUndefined();
+      expect(movedWith().invoiceChanges.stepTwoDiscrepancies).toHaveLength(1);
     });
   });
 
