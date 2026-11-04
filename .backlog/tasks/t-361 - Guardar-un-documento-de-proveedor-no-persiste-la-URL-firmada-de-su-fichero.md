@@ -1,10 +1,10 @@
 ---
 id: T-361
 title: Guardar un documento de proveedor no persiste la URL firmada de su fichero
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-03T23:06:00Z'
-updated_date: '2026-11-04T08:15:00Z'
+updated_date: '2026-11-04T09:12:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -41,16 +41,51 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Editar y guardar un documento de proveedor desde el formulario deja el file.url persistido sin parámetros exp/sig, con test que falla antes del arreglo
-- [ ] #2 Tras editar y guardar, la descarga del PDF del documento responde 200, medido en el navegador
-- [ ] #3 Si el corte va en la plantilla del generador, el test es del .eta y el formulario se regenera; si va en el formulario, queda dentro de #region AI customizations
-- [ ] #4 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Editar y guardar un documento de proveedor desde el formulario deja el file.url persistido sin parámetros exp/sig, con test que falla antes del arreglo
+- [x] #2 Tras editar y guardar, la descarga del PDF del documento responde 200, medido en el navegador
+- [x] #3 Si el corte va en la plantilla del generador, el test es del .eta y el formulario se regenera; si va en el formulario, queda dentro de #region AI customizations
+- [x] #4 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Corte: `file` declarado `createOnly: true` en el YAML y regenerado (sin cambio de plantilla; el formulario lleva exactamente la emisión createOnly del generador).
+- AC#1: supplier-document-form.component.spec.ts falla antes (`'file' in payload` true en edit) y pasa después; suite front del módulo 25/25, back supplier-document 219/219.
+- AC#2: navegador, worktree :4290/:9170, documento a71b3b44: update sin clave `file`, sin errores; fila con url sin firmar; descarga 200, PDF de 104720 bytes, un solo par exp/sig. El PDF original no existía en ningún checkout: se copió un PDF de fixture al almacenamiento del worktree.
+- AC#3: corte en el YAML; formulario regenerado (hunks createOnly), no se toca packages/cli/src/templates/codegen. No hay test de .eta porque la plantilla no cambia.
+- AC#4: /processes:check sin cambios; /business-rules:check sin cambios (BR-BPP-SUPPLIER-DOCUMENT-022 ya lo exigía).
+- DoD: Prettier OK; hr:lint-barrels sin hallazgos en el diff (35 previos en main); PR #640 mergeada.
+- Fuera de alcance: filas ya persistidas con firma (ACME 16c3feaf) no se reparan.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea mode:supervised trabajada en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #640
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-04T09:05:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
