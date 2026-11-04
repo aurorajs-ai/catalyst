@@ -8,4 +8,4 @@ steps:
     text: Este botón se activa cuando has cambiado algo y todos los campos son válidos. Con «Cancelar» sales sin guardar.
   - target: help
     title: Ayuda
-    text: Abre el manual de esta pantalla. Desde ahí también puedes repetir este recorrido cuando quieras.
+    text: "Abre la ayuda: el manual de esta pantalla o, si no tiene, el buscador del manual. Desde ahí también puedes repetir este recorrido cuando quieras."

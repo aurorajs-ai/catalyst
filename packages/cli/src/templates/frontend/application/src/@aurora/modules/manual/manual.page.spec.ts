@@ -207,9 +207,22 @@ describe('ManualPage', () => {
       harness.detectChanges();
     }
 
-    expect(TestBed.inject(Router).url).toBe('/manual/iam.users');
+    expect(TestBed.inject(Router).url).toBe('/manual/iam.users#iam.users--roles');
     expect(scrollIntoView).toHaveBeenCalled();
     expect(scrollIntoView.mock.contexts.at(-1)).toBe(root.querySelector('#iam\\.users--roles'));
+  });
+
+  it('scrolls to the section of the address fragment once the chapter renders (reload, back, forward)', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const { root, harness } = await open('/manual/iam.users#iam.users--roles');
+    for (let i = 0; i < 3; i++) {
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    }
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(root.querySelector('#iam\\.users--roles'));
   });
 
   it('keeps the pending section until the target chapter is the rendered one', async () => {
@@ -276,6 +289,37 @@ describe('ManualPage', () => {
       expect(scrollIntoView.mock.contexts.at(-1)).toBe(root.querySelector('#iam\\.users--roles'));
     });
 
+    it('scrolls once to a result in another section of the chapter on screen', async () => {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const { root, harness } = await open('/manual/iam.users');
+      await settle(harness);
+      scrollIntoView.mockClear();
+      await search(root, harness, 'roles');
+
+      root.querySelector<HTMLElement>('[data-testid="manual-search-result"]')!.click();
+      await settle(harness);
+
+      expect(TestBed.inject(Router).url).toBe('/manual/iam.users#iam.users--roles');
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+
+    it('scrolls to a result whose address is the current one, which the router ignores', async () => {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const { root, harness } = await open('/manual/iam.users#iam.users--roles');
+      await settle(harness);
+      scrollIntoView.mockClear();
+      await search(root, harness, 'roles');
+
+      root.querySelector<HTMLElement>('[data-testid="manual-search-result"]')!.click();
+      await settle(harness);
+
+      expect(TestBed.inject(Router).url).toBe('/manual/iam.users#iam.users--roles');
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.contexts[0]).toBe(root.querySelector('#iam\\.users--roles'));
+    });
+
     it('shows the chapter again when the clear button empties the search', async () => {
       const { root, harness } = await open('/manual/general.welcome');
       await search(root, harness, 'roles');
@@ -298,6 +342,23 @@ describe('ManualPage', () => {
 
       expect(root.querySelector('[data-testid="manual-search-result"]')).toBeNull();
       expect(root.querySelector('#general\\.welcome--hello')).not.toBeNull();
+    });
+
+    it('shows the chapter of another index entry instead of the old results', async () => {
+      const { root, harness } = await open('/manual/general.welcome');
+      await search(root, harness, 'roles');
+      expect(root.querySelector('[data-testid="manual-search-result"]')).not.toBeNull();
+
+      root.querySelectorAll<HTMLAnchorElement>('[data-testid="manual-index"] a')[1].click();
+      await settle(harness);
+
+      expect(root.querySelector('[data-testid="manual-search-result"]')).toBeNull();
+      expect(root.querySelector('[data-testid="manual-chapter-title"]')?.textContent).toContain(
+        'Users',
+      );
+      expect(
+        root.querySelector<HTMLInputElement>('[data-testid="manual-search-input"]')!.value,
+      ).toBe('');
     });
 
     it('keeps the index sticky with its own scroll while the chapter scrolls with the document', async () => {

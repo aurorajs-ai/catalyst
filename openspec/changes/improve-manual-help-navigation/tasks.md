@@ -23,8 +23,8 @@
 
 - [x] 4.1 Write failing tests in the help-panel specs: opening a result shows its chapter with the section in view; a link inside a chapter pushes a history entry; back and forward move between entries and are disabled at the ends; a list of results is not an entry; clearing with the button or by emptying the box restores the previous content; the "Guided tours" section lists the current tours below the search box and is absent with no tours; verify they fail
 - [x] 4.2 Implement the panel: provide its own `ManualSearchService`, open results and links through `ManualHelpService.navigate`, scroll with the helper of 3.4, add the back and forward actions below the search box, reset the search when the box becomes empty, move the replay buttons into the "Guided tours" section; verify the tests of 4.1 pass
-- [ ] 4.3 Hide the native cancel button of the search box (`[&::-webkit-search-cancel-button]:hidden`, as in `report-catalog.component.ts`) only if the Minor fix has not landed on `main` yet; verify one clear button shows in the browser
-- [ ] 4.4 Add the i18n keys `manual.help.GuidedTours`, `manual.help.Back`, `manual.help.Forward` in `frontend/public/i18n/manual/es.json` and `en.json`, and verify the panel renders the Spanish and English labels
+- [x] 4.3 Hide the native cancel button of the search box (`[&::-webkit-search-cancel-button]:hidden`, as in `report-catalog.component.ts`) only if the Minor fix has not landed on `main` yet; verify one clear button shows in the browser
+- [x] 4.4 Add the i18n keys `manual.help.GuidedTours`, `manual.help.Back`, `manual.help.Forward` in `frontend/public/i18n/manual/es.json` and `en.json`, and verify the panel renders the Spanish and English labels
 
 ## 5. One contextual help action (D1, D7)
 
@@ -39,7 +39,7 @@
 ## 6. `/manual` page (spec: search and independent scrolling)
 
 - [x] 6.1 Write failing tests in `manual.page.spec.ts`: the search results replace the chapter column, opening a result navigates to `/manual/<chapterId>#<sectionId>` and scrolls to it, clearing restores the chapter; verify they fail
-- [ ] 6.2 Implement the search box of the page with its own `ManualSearchService`, and make the index sticky below the site header with its own scroll (D6); verify the tests of 6.1 pass and, in the browser, the index stays in place while a long chapter scrolls
+- [x] 6.2 Implement the search box of the page with its own `ManualSearchService`, and make the index sticky below the site header with its own scroll (D6); verify the tests of 6.1 pass and, in the browser, the index stays in place while a long chapter scrolls
 
 ## 7. Authoring guidance
 
@@ -48,7 +48,7 @@
 
 ## 8. Verification
 
-- [ ] 8.1 Run the scoped frontend tests `pnpm --filter aurora-front test --include src/@aurora/modules/manual --watch=false`, the site-header and assistant specs, and `pnpm cli:test`; verify all pass
-- [ ] 8.2 In the browser (`pnpm dev` from the worktree): search "crear una cuenta" and open the result, follow a link and go back and forward, clear the search, replay a tour from "Guided tours", open help on `/iam/account/edit/<id>`; verify each behaves as the specs say
-- [ ] 8.3 SPEC CONFORMITY: a read-only verifier in fresh context, not the implementer, walks every requirement and scenario of `specs/in-app-user-manual/spec.md` and `specs/guided-tours/spec.md` and classifies each one as implemented, partial or missing with file:line and the covering test; any partial or missing item goes back to implementation
-- [ ] 8.4 `judgment-day` in fresh context (two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge) plus `/code-review high`, because the diff touches `packages/`; fix verified findings before the PR
+- [x] 8.1 Run the scoped frontend tests `pnpm --filter aurora-front test --include src/@aurora/modules/manual --watch=false`, the site-header and assistant specs, and `pnpm cli:test`; verify all pass
+- [x] 8.2 In the browser (`pnpm dev` from the worktree): search "crear una cuenta" and open the result, follow a link and go back and forward, clear the search, replay a tour from "Guided tours", open help on `/iam/account/edit/<id>`; verify each behaves as the specs say
+- [x] 8.3 SPEC CONFORMITY: a read-only verifier in fresh context, not the implementer, walks every requirement and scenario of `specs/in-app-user-manual/spec.md` and `specs/guided-tours/spec.md` and classifies each one as implemented, partial or missing with file:line and the covering test; any partial or missing item goes back to implementation
+- [x] 8.4 `judgment-day` in fresh context (two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge) plus `/code-review high`, because the diff touches `packages/`; fix verified findings before the PR

@@ -114,8 +114,9 @@ scroll is what the browser restores on back and forward, and what `scrollIntoVie
 ### D7 - The site-header help action carries `data-tour="layout.help"` and is the only help action
 
 The tour runner needs no change: `[data-tour$=".help"]` finds `layout.help` on every screen. The
-general tours keep `target: help`; their step texts ("Abre el manual de esta pantalla...") stay true.
-The page-header help action is removed from the 9 hand-maintained screens and from the generator
+general tours keep `target: help`; their step texts say that the help opens the manual of the screen
+or, on a screen without a chapter, the search of the manual.
+The page-header help action is removed from the 8 hand-maintained screens and from the generator
 (`help-action.eta`, `help-action-members.eta`, their includes in the form frames and the detail
 template, the inline block of the list template, and the scaffold copies of the `tools` screens).
 
