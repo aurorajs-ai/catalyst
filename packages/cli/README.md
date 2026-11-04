@@ -407,7 +407,7 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 | `BOOTSTRAP_ADMIN_EMAIL` | The first user's email (the login) |
 | `BOOTSTRAP_ADMIN_PASSWORD` | The first user's password. A secret: it lives only in the encrypted file. When unset the seeder uses the default `admin1234`, a value that is public, so always set it |
 | `LOGGER_ERROR_LOG_PATH`, `LOGGER_CONSOLE_LOG_PATH` | Under the image's log directory: `/app/backend/logs/error.log` and `/app/backend/logs/console.log`. The backend does not boot without them |
-| `APP_TIMEZONE`, `TZ` | Your time zone |
+| `APP_TIMEZONE` | Your time zone |
 
 **The first user.** The seeder creates the admin only on a system with no accounts, and only when `BOOTSTRAP_SEED=true` (outside production it runs without the variable). On later boots it creates nothing and never changes the password; it only completes the Administrator role's permissions. A system that already has accounts but no bootstrap admin does not get one back. After the first deployment `BOOTSTRAP_SEED` can be removed from the encrypted file. The email and password are read when the process starts, so set both before the first deploy: they cannot be changed from the variables afterwards, so change the password through the application.
 
