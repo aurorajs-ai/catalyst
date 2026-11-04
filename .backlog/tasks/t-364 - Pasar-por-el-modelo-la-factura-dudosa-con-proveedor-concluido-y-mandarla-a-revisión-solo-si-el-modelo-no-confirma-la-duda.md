@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-04T12:28:00Z'
-updated_date: '2026-11-04T12:29:00Z'
+updated_date: '2026-11-04T12:35:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -69,3 +69,64 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Experimento T-351: sigue doc-14.
+
+## 1. Catálogos consultados
+
+- Reglas de negocio (business-partner-portal):
+  - BR-BPP-PURCHASE-INVOICE-HEADER-044 (final de la extracción), -046 (paso 2), -051 (estado e issues: cada issue pertenece a un estado), -052 (quién quita `DOUBTFUL_DOCUMENT`).
+  - BR-BPP-SUPPLIER-DOCUMENT-006 (clasificación INVOICE / DOUBTFUL / NOT_INVOICE con umbrales de key-value).
+  - Sin contradicción con el enfoque elegido (B). El enfoque A contradice BR-051 (blocking).
+- Reglas del harness por `byPath` (`backend/src/@app/**`): HR-BARRELS-001..005, HR-MODES-001, HR-CODEGEN-001, HR-PERSISTENCE-001, HR-FLOWS-001, HR-ACL-001. Ningún VIOLATE previsto.
+
+## 2. Declaraciones
+
+- Procesos afectados: None. `business-partner-portal.review-supplier-invoice` no cambia de pantallas ni de pasos; se revisa con /processes:check.
+- Reglas de negocio:
+  - extiende BR-BPP-PURCHASE-INVOICE-HEADER-044: la factura dudosa pasa por el enrutado; sin proveedor concluido va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`; con proveedor concluido va a `EXTENDING`.
+  - extiende BR-BPP-PURCHASE-INVOICE-HEADER-046: el paso 2 de una factura dudosa pide siempre los campos causantes, y termina en `IN_REVIEW` con `DOUBTFUL_DOCUMENT` si no confirma alguno.
+  - extiende BR-BPP-SUPPLIER-DOCUMENT-006: DOUBTFUL ya no implica revisión directa.
+  - mantiene BR-051 y BR-052.
+- Reglas del harness: COMPLY en todas; HR-PERSISTENCE-001 no aplica (no hay update con delta nuevo).
+
+## 3. Diseño
+
+Hechos medidos que condicionan el diseño:
+
+- La reconciliación del paso 2 solo pone la confianza a null con `REPLACED`. Con `EQUAL` (el modelo confirma) y `NOT_FOUND` la confianza queda baja, así que los datos guardados no dicen qué leyó el paso 2.
+- La única fuente persistida de lo que leyó el paso 2 es la traza, y ningún paso lee la traza (BR-046).
+- `DOUBTFUL_DOCUMENT` pertenece a `IN_REVIEW` (BR-051, `ISSUE_HOME_STATE`).
+- La clasificación DOUBTFUL vive en `supplier-document.classification`, enlazado 1:1 con la factura.
+- El worker del paso 2 tiene la reconciliación en memoria justo antes de mover a `EXTRACTED`.
+
+Enfoque A — marca en la factura y decisión en PROCESSING (criterio #5 literal):
+- `DOUBTFUL_DOCUMENT` viaja por `EXTENDING`, `EXTRACTED` y `PROCESSING`; la reconciliación pone la confianza a null también con `EQUAL`; PROCESSING recalcula los campos causantes sobre el snapshot.
+- Pro: la decisión queda en PROCESSING, como dice el criterio #5.
+- Contra: enmienda BR-051 (blocking) y el mover de estados; cambia el significado de la confianza del snapshot para todas las facturas, no solo las dudosas; toca la lista de issues del front.
+
+Enfoque B — decisión al final del paso 2 (ELEGIDO):
+- La marca es `supplier-document.classification = DOUBTFUL`, que ya existe y no cambia.
+- Los campos causantes se recalculan sin columna nueva: `supplierInvoiceNumber`, `invoiceDate` y `totalAmount` con confianza del snapshot bajo `documentExtraction.doubtThreshold`.
+- La decisión del paso 2 añade siempre los campos causantes a los pedidos.
+- El worker, con la reconciliación en memoria, mira las entradas de los campos causantes. Si alguna es `NOT_FOUND` o discrepante, mueve a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, con las escrituras y `stepTwoDiscrepancies` en la misma transacción. Si no, mueve a `EXTRACTED` como hoy.
+- `KEPT_HUMAN_CORRECTION` cuenta como confirmado: una persona ya decidió el valor.
+- Pro: no hay columna nueva, no se enmienda BR-051 y la traza no decide nada. La aceptación manual a `EXTRACTED` no entra en bucle, porque PROCESSING no vuelve a decidir la duda.
+- Contra: el criterio #5 cambia de sitio (de PROCESSING al final del paso 2); `processing.service.ts` no se toca.
+
+Motivo de la elección: B usa solo mecanismos que ya existen y no relaja una regla blocking.
+
+Estrategia de test: Vitest unitario sobre la función de decisión (pura) y sobre el worker y el servicio de fin de extracción con dobles de los puertos. Runner: `pnpm --filter aurora-back test src/@app/business-partner-portal/`.
+
+## 4. Pasos (TDD: test que falla antes de cada implementación)
+
+1. Función pura de campos causantes (snapshot + umbral → lista de campos): test de los tres campos, de un valor vacío y de confianza null.
+2. Decisión del paso 2: test de un campo causante sobre el umbral del paso 2 que se pide igual (criterio #7.4); luego la implementación en `decide-extraction-step-two.function.ts` y en el servicio y los tipos de decisión.
+3. Fin de extracción: tests de dudosa sin proveedor (`IN_REVIEW` + `DOUBTFUL_DOCUMENT`, sin modelo) y dudosa con proveedor (`EXTENDING`); luego `extraction-completion.service.ts` y el enrutado.
+4. Worker del paso 2: tests de modelo que confirma (`EXTRACTED`) y de discrepancia o `NOT_FOUND` en un campo causante (`IN_REVIEW` + `DOUBTFUL_DOCUMENT`); luego la implementación.
+5. Factura no dudosa: test de regresión del flujo actual.
+6. Reglas BR-044, BR-046 y BR-BPP-SUPPLIER-DOCUMENT-006 con `business-rules-guard`, `@rule` en cada función cambiada, `pnpm br:validate`, /processes:check y /business-rules:check.
+<!-- SECTION:PLAN:END -->
