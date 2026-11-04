@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-04T14:02:00Z'
+updated_date: '2026-11-04T14:12:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -33,7 +33,9 @@ LISTAS — sin dependencias abiertas
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-341 [In Progress] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure
+  T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de ACME
   T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
+EN ESPERA
+  T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
