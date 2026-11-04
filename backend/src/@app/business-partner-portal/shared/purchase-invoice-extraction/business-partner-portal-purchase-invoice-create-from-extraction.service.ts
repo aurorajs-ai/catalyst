@@ -70,7 +70,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * legal entity, read before the transaction opens, or one cent when the document has none.
  *
  * The same write that links the document moves it to `LINKED` and stamps `linkedAt`, so a
- * document with an invoice never shows as pending (BR-BPP-SUPPLIER-DOCUMENT-018).
+ * document with an invoice never shows as pending (BR-BPP-SUPPLIER-DOCUMENT-023).
  *
  * A breakdown the OCR read with only the tax amount gets its percentage deduced before the mapping
  * (`businessPartnerPortalDeduceBreakdownTaxRate`): the decision needs the read figures and the
@@ -79,7 +79,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * the line taxes. A deduction is traced in the same transaction. Without a legal entity there is
  * no country, so nothing is deduced.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-018
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-023
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-SUPPLIER-DOCUMENT-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
