@@ -15,6 +15,8 @@ const PASSWORD_KEY = 'REPORTS_DATABASE_PASSWORD';
 const PRINTABLE_ASCII = /^[\u0020-\u007E]+$/;
 const SCRAM_ITERATIONS = 4096;
 const SAFE_IDENTIFIER = /^[A-Z_a-z][\w-]{0,62}$/;
+// A Coolify resource uuid names the container, and it may start with a digit (measured: 6tx3icwtwmktyo8tyvf4uuvv).
+const SAFE_CONTAINER = /^[\dA-Za-z][\w-]{0,62}$/;
 const STATE_MARKER = 'REPORTS_ROLE_STATE=';
 const VERIFIER_MARKER = 'REPORTS_ROLE_VERIFIER=';
 const RESULT_LINE = /^REPORTS_ROLE=(created|aligned|unchanged)$/m;
@@ -113,7 +115,10 @@ export function readReportsRoleDeclaration(options: {
 
 /** `docker exec -i <container> psql ...`: the script is read from stdin, and psql stops at the first error. */
 export function buildReportsRoleArgv(options: { container: string; database: string; user: string }): string[] {
-  assertSafeIdentifier(options.container, 'database container');
+  if (!SAFE_CONTAINER.test(options.container)) {
+    throw new Error(`The database container "${options.container}" is not a safe container name (letters, digits, "_" and "-", up to 63 characters).`);
+  }
+
   assertSafeIdentifier(options.database, 'database name');
   assertSafeIdentifier(options.user, 'database user');
 
