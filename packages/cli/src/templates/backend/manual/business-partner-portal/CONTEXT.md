@@ -210,7 +210,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
 La identificacion asigna proveedor (`businessPartnerId`) y sociedad (`legalEntityId`) por los CIF de la
 factura y copia los datos fiscales de los maestros. Se compone de pasos que se llaman uno tras otro y
 deciden siempre desde los datos actuales, sin marcas de evaluaciones previas; ningun paso lee la traza de
-la factura para decidir. Reglas: BR-BPP-PURCHASE-INVOICE-HEADER-038 (resolver), -039 (copia desde el
+la factura para decidir. Reglas: BR-BPP-PURCHASE-INVOICE-HEADER-059 (resolver), -039 (copia desde el
 maestro), -040 (donde corre y liberacion por el alta de un proveedor), -041 (divergencia del canal PORTAL),
 -042 (duplicados), -043 (veredicto), -045 (validacion fiscal), -047 (campos obligatorios), -049 (tabla de
 negocio) y -053 (orden en `PROCESSING`).
@@ -694,7 +694,7 @@ de su cabecera. Es de solo lectura. Detalles de implementacion:
 - Las entradas salen ordenadas por `scope`, luego por `code` y luego por `origin` (un mismo `code` puede
   existir como `FIXED` y como `CUSTOM`).
 - Con `businessPartnerId` nulo no se lee el nivel proveedor y con `legalEntityId` nulo no se lee el nivel
-  sociedad (ambos son nulos hasta identificar la factura, BR-BPP-PURCHASE-INVOICE-HEADER-038); con ambos
+  sociedad (ambos son nulos hasta identificar la factura, BR-BPP-PURCHASE-INVOICE-HEADER-059); con ambos
   nulos solo aplica el nivel global. Una factura inexistente propaga el error de no encontrada.
 
 **Prefill como guia.** Al dar de alta una fila desde la cuadricula de una sociedad o de un proveedor, al elegir el

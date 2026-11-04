@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-10-24
+last_updated: 2026-11-04
 keywords:
   - purchase invoice
   - factura de compra
@@ -221,7 +221,7 @@ Razón: los nombres de los campos adicionales ya no salen de la configuración k
 
 ### Enunciado
 
-Un CIF se normaliza pasándolo a mayúsculas y eliminando TODO carácter fuera de `A-Z` y `0-9` (espacios, guiones, puntos, barras, paréntesis, etc.; solo ASCII, a propósito, para que el SQL de la migración de relleno defina lo mismo). Cada CIF normalizado produce dos claves: el valor completo y el valor sin sus dos primeros caracteres cuando ambos son letras (prefijo de país). Dos CIF coinciden cuando comparten al menos una clave; un CIF nulo o sin letras ni dígitos no coincide con nada. Una etiqueta impresa (`RNC`, `NIF`) NO se elimina: se conserva como letras, límite conocido. Los socios de negocio guardan sus claves en `business-partner.tinKeys` (`varchar[]`, índice GIN, `readOnly`, `NULL` cuando no hay ninguna clave), que calculan los manejadores de creación y de actualización por id a partir del `tin` resultante y que rellenó una migración Drizzle personalizada para los socios existentes; así la búsqueda de proveedor por CIF es un solapamiento de arrays indexado (BR-BPP-PURCHASE-INVOICE-HEADER-038) y no hay columna normalizada en las facturas.
+Un CIF se normaliza pasándolo a mayúsculas y eliminando TODO carácter fuera de `A-Z` y `0-9` (espacios, guiones, puntos, barras, paréntesis, etc.; solo ASCII, a propósito, para que el SQL de la migración de relleno defina lo mismo). Cada CIF normalizado produce dos claves: el valor completo y el valor sin sus dos primeros caracteres cuando ambos son letras (prefijo de país). Dos CIF coinciden cuando comparten al menos una clave; un CIF nulo o sin letras ni dígitos no coincide con nada. Una etiqueta impresa (`RNC`, `NIF`) NO se elimina: se conserva como letras, límite conocido. Los socios de negocio guardan sus claves en `business-partner.tinKeys` (`varchar[]`, índice GIN, `readOnly`, `NULL` cuando no hay ninguna clave), que calculan los manejadores de creación y de actualización por id a partir del `tin` resultante y que rellenó una migración Drizzle personalizada para los socios existentes; así la búsqueda de proveedor por CIF es un solapamiento de arrays indexado (BR-BPP-PURCHASE-INVOICE-HEADER-059) y no hay columna normalizada en las facturas.
 
 ### Casos exhaustivos
 
@@ -273,7 +273,7 @@ Un CIF se normaliza pasándolo a mayúsculas y eliminando TODO carácter fuera d
 
 ### Reglas relacionadas
 
-- **BR-BPP-PURCHASE-INVOICE-HEADER-038** — usa esta comparación (y el solapamiento indexado de `tinKeys`) para casar proveedor y sociedad.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — usa esta comparación (y el solapamiento indexado de `tinKeys`) para casar proveedor y sociedad.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la liberación por alta de proveedor filtra con la misma comparación las facturas en revisión.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-041** — la divergencia con el proveedor del canal PORTAL es «no coinciden» según esta regla.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-044** — la identificación que usa esta comparación sigue al fin de la extracción.
@@ -3317,7 +3317,7 @@ Derogada el 2026-10-24 a partir del cambio archivado `openspec/changes/archive/2
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | openspec/changes/archive/2026-10-24-split-invoice-state-and-issues/specs/business-partner-portal-purchase-invoice-identification/spec.md |
 | Trigger en | business-partner-portal/purchase-invoice-header (identificación en `RECEIVED` con origen `IDENTIFICATION` y en cada `PROCESSING` con origen `RE_IDENTIFICATION`) |
@@ -3370,6 +3370,10 @@ El primer paso de la identificación (el «resolver») asigna `businessPartnerId
 - **BR-BPP-PURCHASE-INVOICE-HEADER-040** — puntos en los que corre la identificación.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-004** — derogada; esta regla la sustituye.
 
+### Derogación
+
+Derogada el 2026-11-04 a partir de Backlog T-362. Reemplazada por **BR-BPP-PURCHASE-INVOICE-HEADER-059**. Razón breve: cuando el CIF leído coincide con varios proveedores, el nombre leído desempata entre ellos; el resultado `SEVERAL` deja de ser el único para esos casos, y una segunda pasada deja de escribir «nada» porque con varios candidatos repite la traza informativa del desempate.
+
 ---
 
 ## BR-BPP-PURCHASE-INVOICE-HEADER-039 — Sustituye a -006: al asignar proveedor o sociedad se vuelcan los datos fiscales del maestro y un cambio posterior del maestro no toca la factura
@@ -3418,7 +3422,7 @@ Al asignar un proveedor o una sociedad a la factura se copian a la cabecera los 
 
 ### Reglas relacionadas
 
-- **BR-BPP-PURCHASE-INVOICE-HEADER-038** — el resolver decide cuándo asigna y, por tanto, cuándo copia.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolver decide cuándo asigna y, por tanto, cuándo copia.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-057** — el guardado de la revisión copia al asignar pero no reidentifica.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — derogada; esta regla la sustituye.
 
@@ -3533,7 +3537,7 @@ Si el CIF de proveedor leído en una factura del canal PORTAL contradice al del 
 
 ### Reglas relacionadas
 
-- **BR-BPP-PURCHASE-INVOICE-HEADER-038** — regla general del resolver.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — regla general del resolver.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-043** — el veredicto pone los issues.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la liberación por alta de proveedor y su excepción con `SEVERAL_SUPPLIERS`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-008** — derogada; esta regla la sustituye.
@@ -3635,7 +3639,7 @@ El veredicto convierte el resultado de la identificación en los cuatro issues q
 
 ### Reglas relacionadas
 
-- **BR-BPP-PURCHASE-INVOICE-HEADER-038** — el resolver produce el resultado.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolver produce el resultado.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-041** — divergencia del canal PORTAL.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-052** — cada control es dueño de sus issues.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-053** — el proceso que decide la salida.
@@ -4458,3 +4462,74 @@ Tras el envío confirmado, el trabajo de archivado sube el documento al FTP de l
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-050** — el envío confirmado que precede al archivado.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-051** — `ARCHIVE_FAILED` es el issue de `SENT`.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-059 — Sustituye a -038: el resolver desempata por el nombre leído entre los proveedores que comparten el CIF, no asigna el proveedor del canal si el CIF leído no coincide y nunca sobrescribe un CIF leído de proveedor o de cliente que discrepa del maestro; repetido sobre los mismos datos da el mismo resultado y no escribe cabecera ni trazas de copia (con varios candidatos repite la traza del desempate)
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-362 |
+| Trigger en | business-partner-portal/purchase-invoice-header (identificación en `RECEIVED` con origen `IDENTIFICATION` y en cada `PROCESSING` con origen `RE_IDENTIFICATION`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`businessPartnerId`, `legalEntityId` y los datos fiscales copiados); business-partner-portal/purchase-invoice-trace (líneas de copia y traza informativa `SUPPLIER_NAME_TIEBREAK`) |
+
+### Enunciado
+
+El primer paso de la identificación (el «resolver») asigna `businessPartnerId` y `legalEntityId` a partir de los CIF que lleva la factura y decide solo con los datos actuales, sin marcas de pasadas anteriores. Un CIF leído que contradice al maestro nunca se sobrescribe ni se da por bueno: el proveedor del canal PORTAL no se asigna si su CIF no coincide con el leído (BR-BPP-PURCHASE-INVOICE-HEADER-041), y una sociedad solo se asigna por coincidencia única del CIF de cliente. Cuando el CIF leído coincide con varios proveedores, el nombre leído (`supplierLegalName`) desempata solo entre ellos: no corrige ningún dato leído, porque el CIF coincide con todos, y solo elige entre proveedores válidos. Nombre leído y nombres de los proveedores se normalizan (mayúsculas, sin acentos ni puntuación, sin formas jurídicas como `S.A.`, `S.L.` o `SLU`) y se comparan por palabras: la puntuación de cada candidato es la proporción de palabras del nombre más corto que aparecen en el otro, de modo que un prefijo o sufijo extra no penaliza. Se asigna el candidato con mejor puntuación solo si alcanza el umbral y le saca al segundo al menos el margen mínimo (nunca con empate); sin ganador claro, o sin nombre leído, el resultado sigue siendo `SEVERAL` y la factura va a revisión. Umbral y margen son claves key-value (`businessPartnerPortal.identification.supplierNameMatch.threshold`, por defecto 0,8, y `.margin`, por defecto 0,3) que se leen en cada identificación con varios candidatos. Siempre que el desempate corre (dos o más candidatos), con o sin ganador, el resolver escribe en la misma transacción una traza informativa `SUPPLIER_NAME_TIEBREAK` con el nombre leído, cada candidato con su puntuación y el proveedor ganador (nulo si no hay); la traza nunca se lee para decidir. El resolver no mueve la factura ni pone issues: devuelve un resultado en memoria para el veredicto (BR-BPP-PURCHASE-INVOICE-HEADER-043). La actualización de la cabecera y las líneas de traza de la copia se confirman o se revierten juntas, y una segunda pasada sobre los mismos datos da el mismo resultado y no escribe la cabecera ni las trazas de copia; con varios candidatos escribe de nuevo la traza `SUPPLIER_NAME_TIEBREAK`.
+
+### Casos exhaustivos
+
+| # | Lado | Situación | Resultado |
+| - | ---- | --------- | --------- |
+| 1 | Proveedor | Canal PORTAL, factura sin proveedor, el CIF leído coincide con el del proveedor del canal, o falta alguno de los dos CIF | Asigna el proveedor del canal (`ASSIGNED_BY_CHANNEL`) y copia su maestro (BR-BPP-PURCHASE-INVOICE-HEADER-039), aunque no sea de tipo `SUPPLIER` |
+| 2 | Proveedor | Canal PORTAL, el CIF leído contradice al del proveedor del canal | No asigna el del canal; busca el CIF leído entre los proveedores (BR-BPP-PURCHASE-INVOICE-HEADER-041) |
+| 3 | Proveedor | Factura con proveedor asignado cuyo CIF coincide con el leído, o cuyo maestro no tiene CIF | Lo conserva (`KEPT`) sin copiar nada |
+| 4 | Proveedor | Factura sin canal PORTAL, o con un proveedor asignado cuyo CIF ya no coincide: un único proveedor de tipo `SUPPLIER` comparte una clave del CIF leído | Asigna ese proveedor (`ASSIGNED_BY_TIN`) y copia su maestro |
+| 5 | Proveedor | Como el caso 4, con varios candidatos y sin ganador claro por nombre (por debajo del umbral, empate, margen insuficiente o sin nombre leído) | No asigna ninguno (`SEVERAL`); un proveedor asignado antes queda vacío |
+| 5b | Proveedor | Como el caso 4, o como el caso 2 (canal PORTAL cuyo proveedor contradice el CIF leído), con dos o más candidatos y un nombre leído que alcanza el umbral con el margen mínimo sobre el segundo | Asigna ese candidato (`ASSIGNED_BY_TIN`) y copia su maestro; en ambos casos, con varios candidatos, escribe la traza `SUPPLIER_NAME_TIEBREAK` |
+| 6 | Proveedor | Como el caso 4, sin candidatos o sin CIF leído | No asigna ninguno (`NOT_FOUND`); un proveedor asignado antes queda vacío |
+| 7 | Sociedad | El CIF de cliente leído coincide con la sociedad asignada | La conserva (`KEPT`) sin copiar nada |
+| 8 | Sociedad | Una única sociedad coincide con el CIF de cliente leído | La asigna (`ASSIGNED_BY_TIN`), aunque sustituya a la del canal, y copia su maestro |
+| 9 | Sociedad | Ninguna o varias coinciden, o falta el CIF de cliente | Conserva la sociedad asignada (o ninguna), no copia nada y no toca el CIF leído (`WITHOUT_LEGAL_ENTITY`, con el CIF leído para la traza) |
+| 10 | Ambos | Segunda pasada sobre los mismos datos | Mismo resultado; no escribe cabecera ni trazas de copia (con varios candidatos escribe de nuevo la traza `SUPPLIER_NAME_TIEBREAK`) |
+| 11 | Ambos | Falla la escritura de una línea de traza | No persiste nada: la cabecera se revierte con la traza |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'PORTAL channel' > 'assigns the channel supplier and reports no mismatch when it has no tin in the master: nothing contradicts the CIF read'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'PORTAL channel' > 'reports no mismatch when the read CIF is missing'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'PORTAL channel' > 'assigns the channel supplier even when it is not of type SUPPLIER'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'keeps the assigned supplier without a copy when the CIF matches its tin'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'keeps an assigned supplier whose master tin is NULL: a PORTAL re-evaluation never reports NOT_FOUND'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'searches by the stored keys of the invoice CIF among the SUPPLIER partners and assigns the only candidate'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'assigns none and reports SEVERAL when two candidates share the CIF'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'clears a previously assigned supplier whose CIF no longer matches anything'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier' > 'reports NOT_FOUND without searching when the invoice carries no CIF'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'legal entity' > 'keeps the assigned legal entity without a copy when the customer CIF matches'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'legal entity' > 'lets a unique customer CIF match override the channel legal entity and copies it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'legal entity' > 'gives the same outcome and writes nothing when that invoice is identified again'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'legal entity' > 'treats a missing customer CIF like one without a legal entity: keeps the assigned one and copies nothing'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'persistence' > 'writes the header update and the copy trace lines in one transaction with the transaction in the repository options'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'persistence' > 'persists nothing when a trace write rejects'`
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier name tie-break' > 'TIN lookup (case 3)' > 'assigns the candidate whose name matches the read one and copies its master data'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier name tie-break' > 'TIN lookup (case 3)' > 'assigns the right candidate among ten'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier name tie-break' > 'TIN lookup (case 3)' > 'reads both keys on every identification, so a change applies to the next run'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier name tie-break' > 'PORTAL channel whose supplier contradicts the CIF read (case 1)' > 'assigns the candidate whose name matches and reports no mismatch'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-supplier-name-match.function.spec.ts:'businessPartnerPortalChooseSupplierByName' > 'has no winner when two candidates tie'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-supplier-name-match.function.spec.ts:'businessPartnerPortalChooseSupplierByName' > 'picks a winner whose lead equals the margin even when the float subtraction falls short'`
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier name tie-break' > 'trace' > 'writes the candidates with their scores and the winner, in the transaction of the other writes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier name tie-break' > 'trace' > 'writes the scores with a null winner when no candidate wins, and nothing else is written'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-003** — comparación de CIF por claves normalizadas que usa el resolver.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-039** — copia del maestro al asignar.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-041** — rama del canal PORTAL cuando el CIF leído lo contradice.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-043** — el veredicto convierte el resultado en issues.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-040** — puntos en los que corre la identificación.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-038** — derogada; esta regla la sustituye.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-004** — derogada antes por -038, que esta regla continúa.
