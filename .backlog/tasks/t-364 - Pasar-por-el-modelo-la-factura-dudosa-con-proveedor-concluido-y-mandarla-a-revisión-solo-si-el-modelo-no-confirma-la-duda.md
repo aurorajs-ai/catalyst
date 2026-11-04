@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-04T12:28:00Z'
-updated_date: '2026-11-04T12:45:00Z'
+updated_date: '2026-11-04T13:11:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -51,23 +51,23 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Al terminar la extracción, una factura DOUBTFUL pasa por el enrutado: se identifica al proveedor (CIF del texto y desempate por nombre) antes de decidir nada
-- [ ] #2 Con el proveedor sin concluir (SEVERAL, NOT_FOUND o TIN_MISMATCH), la factura dudosa pasa a IN_REVIEW con DOUBTFUL_DOCUMENT sin pasar por el modelo
-- [ ] #3 Con el proveedor concluido (ASSIGNED_BY_CHANNEL, ASSIGNED_BY_TIN, ASSIGNED_BY_RULE o KEPT), la factura dudosa pasa a EXTENDING
-- [ ] #4 El paso 2 de una factura dudosa pide siempre los campos que causaron la duda (los de confianza bajo doubtThreshold), aunque superen el umbral del paso 2
-- [ ] #5 Al final del paso 2 (enfoque B del plan), la duda se da por resuelta solo si cada campo que la causó salió EQUAL, REPLACED sin discrepancia o KEPT_HUMAN_CORRECTION; con NOT_FOUND o discrepancia en alguno, la factura pasa a IN_REVIEW con DOUBTFUL_DOCUMENT en la misma transacción que las escrituras del paso 2. Documentado en BR-046
-- [ ] #6 Reprocesar una factura dudosa desde IN_REVIEW (sin EXTENDING_FAILED) vuelve a pedir al modelo los campos que causaron la duda: la marca es supplier-document.classification = DOUBTFUL. Documentado en BR-046
-- [ ] #7 Una factura no dudosa sigue el flujo actual sin cambios
-- [ ] #8 Tests: dudosa sin proveedor, dudosa con proveedor y modelo que confirma, dudosa con proveedor y discrepancia en un campo causante, dudosa con NOT_FOUND en un campo causante, campo causante sobre el umbral del paso 2, y no dudosa sin cambios
-- [ ] #9 BR-044, BR-046 y la regla de clasificación de supplier-document actualizadas, con @rule en el código que cambia
-- [ ] #10 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Al terminar la extracción, una factura DOUBTFUL pasa por el enrutado: se identifica al proveedor (CIF del texto y desempate por nombre) antes de decidir nada
+- [x] #2 Con el proveedor sin concluir (SEVERAL, NOT_FOUND o TIN_MISMATCH), la factura dudosa pasa a IN_REVIEW con DOUBTFUL_DOCUMENT sin pasar por el modelo
+- [x] #3 Con el proveedor concluido (ASSIGNED_BY_CHANNEL, ASSIGNED_BY_TIN, ASSIGNED_BY_RULE o KEPT), la factura dudosa pasa a EXTENDING
+- [x] #4 El paso 2 de una factura dudosa pide siempre los campos que causaron la duda (los de confianza bajo doubtThreshold), aunque superen el umbral del paso 2
+- [x] #5 Al final del paso 2 (enfoque B del plan), la duda se da por resuelta solo si cada campo que la causó salió EQUAL, REPLACED sin discrepancia o KEPT_HUMAN_CORRECTION; con NOT_FOUND o discrepancia en alguno, la factura pasa a IN_REVIEW con DOUBTFUL_DOCUMENT en la misma transacción que las escrituras del paso 2. Documentado en BR-046
+- [x] #6 Reprocesar una factura dudosa desde IN_REVIEW (sin EXTENDING_FAILED) vuelve a pedir al modelo los campos que causaron la duda: la marca es supplier-document.classification = DOUBTFUL. Documentado en BR-046
+- [x] #7 Una factura no dudosa sigue el flujo actual sin cambios
+- [x] #8 Tests: dudosa sin proveedor, dudosa con proveedor y modelo que confirma, dudosa con proveedor y discrepancia en un campo causante, dudosa con NOT_FOUND en un campo causante, campo causante sobre el umbral del paso 2, y no dudosa sin cambios
+- [x] #9 BR-044, BR-046 y la regla de clasificación de supplier-document actualizadas, con @rule en el código que cambia
+- [x] #10 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -131,3 +131,25 @@ Estrategia de test: Vitest unitario sobre la función de decisión (pura) y sobr
 5. Factura no dudosa: test de regresión del flujo actual.
 6. Reglas BR-044, BR-046 y BR-BPP-SUPPLIER-DOCUMENT-006 con `business-rules-guard`, `@rule` en cada función cambiada, `pnpm br:validate`, /processes:check y /business-rules:check.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de criterios (rama task/T-364, commit 310aa3496):
+- #1 completion.service.ts pasa isDoubtful al enrutado; routing.service.ts identifica antes de decidir.
+- #2 routing.service.ts: SEVERAL/NOT_FOUND/TIN_MISMATCH -> IN_REVIEW + DOUBTFUL_DOCUMENT sin decisión; routing.service.spec.ts.
+- #3 routing.service.ts: proveedor concluido -> EXTENDING (los 4 estados en el spec).
+- #4 decide-extraction-step-two.function.ts (DOUBT_CAUSE); spec 'causing field above the step-two threshold still requested'.
+- #5 is-doubt-unresolved.function.ts + worker.ts (mismo moveTo que el writer); BR-061 casos 18-20.
+- #6 Reprocesar -> routing -> decision.service.ts; BR-061 casos 22-23 (IN_REVIEW y ERROR).
+- #7 decision.service.ts devuelve [] si no es DOUBTFUL; tests de no dudosa en worker, routing y decide.
+- #8 tests en routing, worker (confirma, discrepancia, NOT_FOUND, no dudosa), decide (sobre umbral).
+- #9 BR-044 -> -060, BR-046 -> -061, SUPPLIER-DOCUMENT-023 -> -024 (derogación + sucesora); @rule en las funciones cambiadas.
+- #10 /processes:check: business-partner-portal sin cambios. /business-rules:check: actualizados BR-BPP-PURCHASE-INVOICE-HEADER-060, -061, BR-BPP-SUPPLIER-DOCUMENT-024 (derogadas -044, -046, SUPPLIER-DOCUMENT-023).
+- Tests: pnpm --filter aurora-back test src/@app/business-partner-portal/ -> 151 files, 2195 tests passed. br:validate 0/0. hr:lint-barrels sin violaciones.
+
+Experimento T-351 (doc-14) — rondas de judgment-day (1 juez, Medium directa):
+- Ronda 1: 1 hallazgo grave verificado (CRITICAL: confianza null en el snapshot vs ?? 0 del clasificador -> factura dudosa sin campos causantes llegaba a EXTRACTED) + 3 WARNING reales (BR-023 seguía activa, BR-024 remitía a -044, Reprocesar desde ERROR sin documentar). /code-review medium coincidió en el CRITICAL.
+- Ronda 2 (re-juicio acotado): 0 graves; 1 WARNING teórico (valor sustituido por el paso 2 vuelve a contar como causante al reprocesar) -> documentado en BR-061, sin código.
+- Corrección del orquestador antes del juicio: EQUAL/KEPT_HUMAN_CORRECTION con discrepancia contaban como no resueltos (contra el criterio #5).
+<!-- SECTION:NOTES:END -->
