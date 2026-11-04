@@ -13,6 +13,7 @@ import type {
   BusinessPartnerPortalAzureField,
   BusinessPartnerPortalAzureTable,
 } from '../types/index.js';
+import { businessPartnerPortalAzureTaxIdFromContent } from './business-partner-portal-azure-tax-id-from-content.function.js';
 
 type AzureFields = Record<string, BusinessPartnerPortalAzureField>;
 
@@ -31,7 +32,7 @@ export function businessPartnerPortalAzureMapInvoiceResult(
   const fields: AzureFields = analyzeResult.documents?.[0]?.fields ?? {};
 
   return {
-    header: mapHeader(fields),
+    header: mapHeader(fields, analyzeResult.content),
     lines: mapLines(fields.Items),
     taxes: mapTaxes(fields.TaxDetails),
     extraFields: mapExtraFields(fields, extraFieldNames),
@@ -39,11 +40,22 @@ export function businessPartnerPortalAzureMapInvoiceResult(
   };
 }
 
-function mapHeader(fields: AzureFields): BusinessPartnerPortalInvoiceOcrHeader {
-  const supplierTaxId = readString(fields.VendorTaxId);
+/**
+ * `supplierTaxId` is the `VendorTaxId` field; only when Azure read none, it is taken from the full
+ * document text, and then its confidence is null (the mapping computed it, it was not read).
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-023
+ */
+function mapHeader(
+  fields: AzureFields,
+  content: string | undefined,
+): BusinessPartnerPortalInvoiceOcrHeader {
+  const vendorTaxId = readString(fields.VendorTaxId);
+  const customerTaxId = readString(fields.CustomerTaxId);
+  const supplierTaxId =
+    vendorTaxId ?? businessPartnerPortalAzureTaxIdFromContent(content, customerTaxId);
   const supplierName = readString(fields.VendorName);
   const supplierAddress = readAddress(fields.VendorAddress);
-  const customerTaxId = readString(fields.CustomerTaxId);
   const invoiceNumber = readString(fields.InvoiceId);
   const invoiceDate = readDate(fields.InvoiceDate);
   const dueDate = readDate(fields.DueDate);
@@ -72,7 +84,7 @@ function mapHeader(fields: AzureFields): BusinessPartnerPortalInvoiceOcrHeader {
     totalTax,
     total,
     confidence: {
-      supplierTaxId: readConfidence(supplierTaxId, fields.VendorTaxId),
+      supplierTaxId: readConfidence(vendorTaxId, fields.VendorTaxId),
       supplierName: readConfidence(supplierName, fields.VendorName),
       supplierAddress: readConfidence(supplierAddress, fields.VendorAddress),
       customerTaxId: readConfidence(customerTaxId, fields.CustomerTaxId),
