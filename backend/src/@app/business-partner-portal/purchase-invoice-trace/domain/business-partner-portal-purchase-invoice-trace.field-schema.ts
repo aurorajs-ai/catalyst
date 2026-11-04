@@ -40,6 +40,7 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
       'LEGAL_ENTITY_DATA_COPIED',
       'SUPPLIER_TIN_MISMATCH',
       'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+      'SUPPLIER_NAME_TIEBREAK',
       'TAX_UNMATCHED',
       'TAX_AMBIGUOUS',
       'TAX_AMOUNT_MISMATCH',

@@ -89,6 +89,13 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
                   )
                 }}
               </hlm-select-item>
+              <hlm-select-item value="SUPPLIER_NAME_TIEBREAK">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.SUPPLIER_NAME_TIEBREAK'
+                  )
+                }}
+              </hlm-select-item>
               <hlm-select-item value="TAX_UNMATCHED">
                 {{ t('business-partner-portal.purchase-invoice-trace.EventType.TAX_UNMATCHED') }}
               </hlm-select-item>
