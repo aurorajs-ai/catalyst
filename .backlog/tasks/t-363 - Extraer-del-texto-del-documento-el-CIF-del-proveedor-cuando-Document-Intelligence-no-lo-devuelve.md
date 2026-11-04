@@ -3,10 +3,10 @@ id: T-363
 title: >-
   Extraer del texto del documento el CIF del proveedor cuando Document
   Intelligence no lo devuelve
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-04T10:52:00Z'
-updated_date: '2026-11-04T11:22:00Z'
+updated_date: '2026-11-04T11:56:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -60,6 +60,21 @@ Files to touch:
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #644
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -90,6 +105,14 @@ Evidencia de los criterios (rama task/T-363):
 - Confianza del id tomado del texto: null (decisión del propietario, 2026-11-04). Medido: doubtThreshold solo usa la confianza de clasificación; la confianza de campo solo activa el paso 2.
 - DoD: tests del BC 2157/2157; Prettier OK; hr:lint-barrels sin avisos en ficheros del diff (35 preexistentes).
 - Revisión: judgment-day (1 juez, 2 rondas) APPROVED + /code-review medium; hallazgos verificados corregidos, el resto sin incidente.
+
+---
+
+created: 2026-11-04T11:56:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
