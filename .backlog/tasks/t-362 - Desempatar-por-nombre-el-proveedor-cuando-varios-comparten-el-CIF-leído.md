@@ -1,10 +1,10 @@
 ---
 id: T-362
 title: Desempatar por nombre el proveedor cuando varios comparten el CIF leído
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-04T08:41:00Z'
-updated_date: '2026-11-04T10:24:00Z'
+updated_date: '2026-11-04T10:40:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -98,3 +98,15 @@ PR: https://github.com/avvale/aurora-catalyst/pull/641
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #641
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-04T10:40:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
