@@ -149,7 +149,7 @@ transacción única
 - `backend/src/@app/automation/state-machine-state/application/delete/automation-delete-state-machine-state-by-id.handler.spec.ts:69` — `'rejects deleting the initial state and leaves it in place'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:43` — `'rejects two initial states naming the machine'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:52` — `'rejects a declaration with no initial state'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:255` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:241` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:160` — `'rejects when the machine has no initial state, writing nothing'`
 - `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:250` — `'flags exactly one initial state and marks the declared minimum states'`
 
@@ -338,12 +338,11 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:108` — `'creates the machine, categories, minimum states and initial configuration in ONE transaction'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:130` — `'wires the ids: categories point at the machine, states at machine and category, transitions at states'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:176` — `'seeds every state with its per-locale name and the derived search text and locales'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:241` — `'does not touch the name a client already edited on an existing state'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:196` — `'writes parents before children (machine, categories, states, transitions)'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:235` — `'writes nothing when everything declared already exists, and does not reseed the client-deleted ON_HOLD'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:255` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:284` — `'creates a category added to the declaration'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:307` — `'rejects an invalid declaration naming the machine and writes nothing'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:241` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:270` — `'creates a category added to the declaration'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:293` — `'rejects an invalid declaration naming the machine and writes nothing'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:61` — `'rejects a state code declared twice, across minimum and configured states'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:70` — `'rejects a category code declared twice'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:79` — `'rejects a state that references an unknown category, naming the state'`
