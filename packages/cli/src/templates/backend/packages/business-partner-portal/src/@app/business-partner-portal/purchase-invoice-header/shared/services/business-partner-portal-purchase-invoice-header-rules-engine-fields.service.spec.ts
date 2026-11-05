@@ -100,6 +100,22 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService', (
     expect(field('SUPPLIER_EXISTS').valueType).toBe('TEXT');
   });
 
+  it('types SUPPLIER_MASTER_EXTERNAL_ID as REFERENCE, so a rule picks the supplier from the master', async () => {
+    const externalId = field('SUPPLIER_MASTER_EXTERNAL_ID');
+
+    expect(externalId.valueType).toBe('REFERENCE');
+
+    const result = await externalId.options!({ search: 'acme', limit: 10 });
+
+    expect(result).toEqual([{ code: 'S-100', label: 'Acme Supplies (S-100)' }]);
+    expect(getPartnersService.main.mock.calls[0][0].where.and).toEqual(
+      expect.arrayContaining([
+        { type: { contains: ['SUPPLIER'] } },
+        { externalId: { isNull: false } },
+      ]),
+    );
+  });
+
   it('reads an invoice field from the PERSISTED invoice through the run options, not from the item', async () => {
     stored.supplierTin = 'ES-B12345678';
 

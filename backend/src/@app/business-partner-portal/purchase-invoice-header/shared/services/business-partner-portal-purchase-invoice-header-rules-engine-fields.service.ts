@@ -4,9 +4,10 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-partner-portal/business-partner/index.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
-import type { RepositoryOptions } from '@aurorajs.dev/core-back';
+import type { QueryStatement, RepositoryOptions } from '@aurorajs.dev/core-back';
 import type {
   AutomationRulesEngineFieldDeclaration,
+  AutomationRulesEngineOptionsResolver,
   AutomationRulesEngineValueType,
 } from '@bridges/automation/rules-engine/index.js';
 import { Injectable } from '@nestjs/common';
@@ -24,7 +25,7 @@ type Partner = BusinessPartnerPortalBusinessPartner;
 interface ReadField<TSource> {
   code: string;
   label: string;
-  valueType: Extract<AutomationRulesEngineValueType, 'TEXT' | 'NUMBER'>;
+  valueType: Extract<AutomationRulesEngineValueType, 'TEXT' | 'NUMBER' | 'REFERENCE'>;
   read: (source: TSource) => unknown;
 }
 
@@ -102,7 +103,8 @@ const SUPPLIER_MASTER_FIELDS: ReadField<Partner>[] = [
   {
     code: 'SUPPLIER_MASTER_EXTERNAL_ID',
     label: 'Supplier external id (master)',
-    valueType: 'TEXT',
+    // A rule picks the supplier from the master instead of typing its code.
+    valueType: 'REFERENCE',
     read: (partner) => partner.externalId,
   },
   {
@@ -118,6 +120,9 @@ const SUPPLIER_MASTER_FIELDS: ReadField<Partner>[] = [
     read: (partner) => partner.email,
   },
 ];
+
+/** Postgres `LIKE` reads `\`, `%` and `_` as pattern syntax; a person's search text is plain text. */
+const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
 
 /** A number comes back as a number whatever the stored representation (`100.00` equals `100`). */
 const asNumber = (value: unknown): number | null =>
@@ -165,6 +170,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService 
         code,
         label,
         valueType,
+        options: valueType === 'REFERENCE' ? this.supplierOptions() : undefined,
         resolve: async (item: Item, options: RepositoryOptions) => {
           const partner = await this.persistedSupplier(item.id, options);
 
@@ -172,6 +178,38 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService 
         },
       })),
     ];
+  }
+
+  /**
+   * Only suppliers that carry an `externalId`: it is the code a rule stores, the action reads and the
+   * SUPPLIER_MASTER_EXTERNAL_ID condition compares.
+   */
+  supplierOptions(): AutomationRulesEngineOptionsResolver {
+    return async ({ codes, search, limit }) => {
+      const clauses: Record<string, unknown>[] = [
+        { type: { contains: ['SUPPLIER'] } },
+        { externalId: { isNull: false } },
+      ];
+
+      if (codes) clauses.push({ externalId: { in: codes } });
+
+      if (search) {
+        const pattern = `%${escapeLike(search)}%`;
+
+        clauses.push({ or: [{ externalId: { iLike: pattern } }, { tin: { iLike: pattern } }] });
+      }
+
+      const partners = await this.getPartnersService.main({
+        where: { and: clauses },
+        relations: { tenant: true },
+        limit,
+      } as QueryStatement);
+
+      return partners.map((partner) => ({
+        code: partner.externalId!,
+        label: `${partner.tenant?.name ?? partner.tin ?? partner.externalId} (${partner.externalId})`,
+      }));
+    };
   }
 
   persisted(invoiceId: string, options: RepositoryOptions): Promise<Invoice> {
