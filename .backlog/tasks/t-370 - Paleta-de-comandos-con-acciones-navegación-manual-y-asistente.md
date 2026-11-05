@@ -4,7 +4,7 @@ title: Paleta de comandos con acciones, navegación, manual y asistente
 status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-05T20:23:00Z'
+updated_date: '2026-11-05T20:38:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -63,3 +63,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-05 — Consentimiento del propietario (Architectural Artifact Gate, design D10 de add-command-palette): módulo nuevo @aurora/modules/command-palette con su README, puertos CommandPaletteNavigation y CommandPaletteAssistant, y traslado del ejecutor de acciones guiadas de tools a @aurora/modules/manual (GuidedActionRunner). Sin registro de fuentes multi-token: descartado por el propietario tras comparar las dos arquitecturas (una búsqueda global futura se uniría en el backend). Concedido en sesión interactiva.
+<!-- SECTION:NOTES:END -->
