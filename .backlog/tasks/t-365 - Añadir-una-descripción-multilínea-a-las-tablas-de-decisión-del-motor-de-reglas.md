@@ -4,7 +4,7 @@ title: Añadir una descripción multilínea a las tablas de decisión del motor 
 status: In Progress
 assignee: []
 created_date: '2026-11-05T10:08:00Z'
-updated_date: '2026-11-05T22:32:00Z'
+updated_date: '2026-11-05T23:31:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -47,20 +47,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La definición (AutomationRulesEngineDefinition) tiene un campo description de texto multilínea y opcional, en el YAML, la tabla (migración generada con drizzle-kit) y la API GraphQL y REST
-- [ ] #2 Guardar la definición escribe la descripción en la misma transacción que la estructura, las filas y las reglas generadas; documentado en BR-AUTOMATION-RULES-ENGINE-013 (mantiene o extiende)
-- [ ] #3 Cambiar la descripción es un cambio de la parte de estructura y exige el permiso de estructura; documentado en BR-AUTOMATION-RULES-ENGINE-016 (extiende)
-- [ ] #4 El editor de la estructura de la tabla muestra y edita la descripción con un textarea, con sus textos en es y en
-- [ ] #5 El panel de la tabla muestra la descripción a quien la consulta, también sin permiso de estructura
-- [ ] #6 Procesos y reglas de negocio de automation revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 La definición (AutomationRulesEngineDefinition) tiene un campo description de texto multilínea y opcional, en el YAML, la tabla (migración generada con drizzle-kit) y la API GraphQL y REST
+- [x] #2 Guardar la definición escribe la descripción en la misma transacción que la estructura, las filas y las reglas generadas; documentado en BR-AUTOMATION-RULES-ENGINE-013 (mantiene o extiende)
+- [x] #3 Cambiar la descripción es un cambio de la parte de estructura y exige el permiso de estructura; documentado en BR-AUTOMATION-RULES-ENGINE-016 (extiende)
+- [x] #4 El editor de la estructura de la tabla muestra y edita la descripción con un textarea, con sus textos en es y en
+- [x] #5 El panel de la tabla muestra la descripción a quien la consulta, también sin permiso de estructura
+- [x] #6 Procesos y reglas de negocio de automation revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -94,3 +94,35 @@ Files to touch:
 8. Documentación: BR-016 y BR-013 con business-rules-guard (+ índice), CONTEXT.md (Decision tables, Admin panel), manual es/en de rules-engine-definition (texto de permisos). /processes:check y /business-rules:check.
 9. Gates: judgment-day (1 juez, veredicto doble defectos + conformidad; toca autorización → 2 jueces), /code-review medium, /security-review (toca el cableado de permisos).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios (PR #651)
+
+- #1 YAML `cliter/automation/rules-engine-definition.aurora.yaml:49`; migración `backend/src/database/migrations/drizzle/20261105224016_automation-rules-engine-definition-description/migration.sql`; GraphQL `automation-rules-engine-definition.graphql:25,84`; REST `automation-save-rules-engine-definition.dto.ts:106-113`.
+- #2 `automation-rules-engine-write-plan.function.ts:125,131`, dentro de la transacción del handler del guardado; documentado en BR-AUTOMATION-RULES-ENGINE-030, que extiende BR-013 (enlace en BR-013).
+- #3 `automation-rules-engine-definition-permission-parts.function.ts:51` (`structureChanged`); 403 con solo el permiso de filas en el spec del handler; documentado en BR-030, que extiende BR-016 (enlace en BR-016).
+- #4 `rules-engine-definition-editor.component.ts:119-134` (hlmTextarea, deshabilitado sin canEditStructure); i18n `EditorDescription` y `EditorDescriptionPlaceholder` en `frontend/public/i18n/automation/{en,es}.json:212-213`.
+- #5 `rules-engine-definition-table.component.ts:110-116`, sin puerta de permiso; spec de la tabla con un lector sin permisos.
+- #6 /processes:check: sin cambios de pasos; BR-030 añadida a `rules:` de `automation.author-decision-table`. /business-rules:check: actualizados BR-AUTOMATION-RULES-ENGINE-030 (nueva), -013 y -016 (solo enlaces); br:validate 0 errores y 0 avisos.
+- DoD #1: `npx vitest run src/@app/automation/` (402) y el `ng test` acotado (260) en verde. La suite completa del backend tiene 1 fallo que ya existe en main (`aurora-field-schemas.spec.ts`, commit 4ae7366e2), fuera del alcance.
+- DoD #2: Prettier y hr:lint-barrels limpios en el diff.
+
+## Experimento T-351 (doc-14)
+
+- Plan escrito antes de la primera delegación.
+- Ronda 1 de judgment-day (2 jueces): 0 hallazgos graves (BLOCKER/CRITICAL) verificados; 1 WARNING real verificado (el caso 3 de BR-030 no coincidía con el plan de escritura; solo se corrigió texto); 1 WARNING teórico pasado a INFO.
+- Ronda 2 (re-juicio, 1 juez): 0 hallazgos; APPROVED.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised de la tarea; sesión interactiva con el usuario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #651
+<!-- SECTION:NOTES:END -->
