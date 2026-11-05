@@ -2463,7 +2463,7 @@ La definición lleva `description`, un texto libre opcional de varias líneas. E
 | --- | --- | --- |
 | 1 | Definición nueva con descripción | La definición se crea con ese texto, con sus saltos de línea, en la transacción del guardado |
 | 2 | Definición nueva sin descripción | Se crea con `description` `null` |
-| 3 | Definición guardada cuya descripción cambia | Cambio atómico de la definición con solo `description`; las reglas generadas no reciben ningún cambio |
+| 3 | Definición guardada cuya descripción cambia | Cambio atómico de la definición con solo `description`; ningún campo de las reglas generadas cambia por ella (sus condiciones y acciones se recrean como en todo guardado, BR-013) |
 | 4 | Se vacía una descripción guardada | Se escribe `null` |
 | 5 | Payload sin descripción (o `null`) sobre una definición sin descripción | No es un cambio: `null` y ausente son lo mismo, no se escribe nada y no se exige ningún permiso por ella |
 | 6 | Payload con la descripción igual a la guardada | No es un cambio |
@@ -2491,7 +2491,7 @@ La definición lleva `description`, un texto libre opcional de varias líneas. E
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:119` — `'counts a changed description as structure only'`
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:128` — `'counts adding and clearing a description as structure'`
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:139` — `'does not count a missing description as a change when none is stored'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:410` — `'updates only the description when it changes, leaving the rules untouched'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:410` — `'updates only the description when it changes, with no update to any rule field'`
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:420` — `'writes a cleared description as null, and omits it when it is unchanged'`
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-persisted-state.function.spec.ts:13` — `'reads a definition without description as null'`
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:244` — `'writes the description in the plan of the transaction'`
@@ -2509,4 +2509,4 @@ La definición lleva `description`, un texto libre opcional de varias líneas. E
 
 **Severidad `blocking`**: sin el permiso de estructura sobre la descripción, quien solo rellena valores podría reescribir la documentación de una tabla que otro diseñó; y si el guardado no la escribiera en la transacción, la tabla podría quedar con una descripción que no corresponde a su estructura.
 
-**Diferencias título vs. código**: coincide. Matiz: el caso 13 sale del plan de escritura, que no pasa la descripción a los campos de la regla (`ruleFields`); ningún test lo afirma con esa formulación, lo cubre `'updates only the description when it changes, leaving the rules untouched'`. Los casos 5 y 6 de BR-016 siguen valiendo para el resto de la estructura.
+**Diferencias título vs. código**: coincide. Matiz: el caso 13 sale del plan de escritura, que no pasa la descripción a los campos de la regla (`ruleFields`); ningún test lo afirma con esa formulación, lo cubre `'updates only the description when it changes, with no update to any rule field'`. Los casos 5 y 6 de BR-016 siguen valiendo para el resto de la estructura.

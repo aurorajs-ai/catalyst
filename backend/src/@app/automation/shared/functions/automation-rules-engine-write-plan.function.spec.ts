@@ -407,7 +407,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
       ]);
     });
 
-    it('updates only the description when it changes, leaving the rules untouched', () => {
+    it('updates only the description when it changes, with no update to any rule field', () => {
       const edited = plan({ ...unchangedPayload(), description: 'Routes by code and region' });
 
       expect(edited.updateDefinition).toEqual({
