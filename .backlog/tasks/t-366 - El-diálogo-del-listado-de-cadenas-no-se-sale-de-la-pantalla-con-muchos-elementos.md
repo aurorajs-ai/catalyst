@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T19:13:00Z'
-updated_date: '2026-11-05T20:28:00Z'
+updated_date: '2026-11-05T20:34:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -38,19 +38,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Con más líneas de las que caben, el diálogo de string-list mide como máximo 90vh y su pie con Cancelar y Aplicar queda visible
-- [ ] #2 En el modo «Añadir en bloque», el textarea toma scroll vertical cuando el diálogo llega a 90vh, en vez de crecer
-- [ ] #3 En el modo normal, la lista de elementos sigue con su scroll y el diálogo tampoco pasa de 90vh
-- [ ] #4 El modo inline (sin diálogo) no cambia de comportamiento
-- [ ] #5 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Con más líneas de las que caben, el diálogo de string-list mide como máximo 90vh y su pie con Cancelar y Aplicar queda visible
+- [x] #2 En el modo «Añadir en bloque», el textarea toma scroll vertical cuando el diálogo llega a 90vh, en vez de crecer
+- [x] #3 En el modo normal, la lista de elementos sigue con su scroll y el diálogo tampoco pasa de 90vh
+- [x] #4 El modo inline (sin diálogo) no cambia de comportamiento
+- [x] #5 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -61,3 +61,14 @@ Files to touch:
 3. Diseño: hlm-dialog-content de string-list pasa a 'flex max-h-[90vh] flex-col' (sustituye el grid base); cabecera y pie shrink-0; el cuerpo 'flex min-h-0 flex-1 flex-col gap-3'. El textarea (min-h-16 explícito) y la lista (overflow-auto) encogen y toman scroll. bulkTpl, listTpl y hlmTextarea no cambian, así el modo inline queda igual. Alternativa descartada: max-h en hlmTextarea (cambia todos los textarea de la app y no limita el diálogo).
 4. Test: Minor sin lógica, sin TDD (jsdom no mide layout). Evidencia de CA en el navegador real. Story nueva con muchas entradas.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (navegador real, localhost:4258, formulario de campo de plantilla de extracción, 80 líneas):
+- CA1/CA2: modo en bloque con ventana de 873 px: diálogo 786 px = 90vh; textarea 550 px visibles de 1616 (scroll); pie en 773-805, dentro de la ventana.
+- CA3: modo normal, 80 elementos: lista 298 de 2959 px (scroll), diálogo 590 px. Ventana de 383 px: diálogo 345 px = 90vh, lista encoge a 53 px, Aplicar en y=340.
+- CA4: bulkTpl, listTpl y hlmTextarea sin cambios; solo cambian las clases del hlm-dialog-content y su cuerpo (rama dialog).
+- CA5: sin cambios. framework no tiene processes.yaml ni reglas de negocio; ninguna regla por ruta de string-list.
+- DoD: 93 tests acotados en verde; Prettier ok; hr:lint-barrels sin avisos en el diff (35 previos en main).
+<!-- SECTION:NOTES:END -->
