@@ -80,6 +80,8 @@ function delta<T extends Record<string, unknown>>(
  * cell carries `value` or, under a LIST operator, `values`; both sides of the cell delta read
  * `values` as `null` when absent, and the condition a cell generates copies it.
  *
+ * @rule BR-AUTOMATION-RULES-ENGINE-013 (the definition, its description included, is written with
+ * the rest of the structure)
  * @rule BR-AUTOMATION-RULES-ENGINE-021
  * @rule BR-AUTOMATION-RULES-ENGINE-028 (the row's stop flag is copied to its rule, like `isActive`)
  */
@@ -119,13 +121,14 @@ export function automationRulesEngineBuildWritePlan(
       id: desired.id,
       entityId: desired.entityId,
       name: desired.name,
+      description: desired.description ?? null,
       sort: input.sortOfNewDefinition,
     };
   } else {
     plan.updateDefinition = delta(
       persisted.id,
-      { name: desired.name },
-      { name: persisted.name },
+      { name: desired.name, description: desired.description ?? null },
+      { name: persisted.name, description: persisted.description },
     ) as AutomationUpdateRulesEngineDefinitionByIdInput | null;
   }
 
