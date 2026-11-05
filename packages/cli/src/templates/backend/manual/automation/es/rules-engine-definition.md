@@ -13,7 +13,7 @@ Una regla se cumple cuando se cumplen todas sus condiciones; una regla sin condi
 Abre **Reglas** en el grupo **Motor de reglas** del menú **Automatización**.
 
 1. Elige la entidad en el selector **Entidad**.
-2. Revisa sus definiciones: cada una es una tarjeta con su nombre y su tabla.
+2. Revisa sus definiciones: cada una es una tarjeta con su nombre, su descripción (si la tiene) y su tabla.
 
 En cada tabla, las columnas de condición llevan el nombre del campo y del operador; las de acción, el nombre del tipo de acción. Cada celda muestra su valor, o «Cualquier valor» (condición) o «Sin acción» (acción) cuando está vacía. La columna **Estado** marca las filas **Inactiva** y las que **Para aquí**.
 
@@ -34,10 +34,11 @@ Al guardar, la definición completa se escribe de una vez: si algo no es válido
 
 1. En **Reglas**, elige la **Entidad** y pulsa **Nueva definición**.
 2. Escribe el **Nombre** de la definición. Es obligatorio y admite hasta 128 caracteres.
-3. En **Condiciones (si…)**, pulsa **Añadir condición**. Elige el **Campo** y el **Operador**. El desplegable de operadores ofrece solo los que admiten el tipo del campo.
-4. Si el campo es de texto o número y el operador recibe un valor, puedes rellenar **Valores permitidos**: la lista de valores entre los que se podrá elegir en las filas.
-5. En **Acciones (entonces…)**, pulsa **Añadir acción** y elige el **Tipo de acción**.
-6. Repite los pasos 3 a 5 para cada columna que necesites. Con **Mover … antes**, **Mover … después** y **Eliminar la columna …** cambias el orden de las columnas o las quitas. Las acciones de una fila se ejecutan en el orden de sus columnas.
+3. Si quieres, escribe una **Descripción** que explique para qué sirve la tabla. Es opcional, admite varias líneas y la ve cualquiera que consulte la definición.
+4. En **Condiciones (si…)**, pulsa **Añadir condición**. Elige el **Campo** y el **Operador**. El desplegable de operadores ofrece solo los que admiten el tipo del campo.
+5. Si el campo es de texto o número y el operador recibe un valor, puedes rellenar **Valores permitidos**: la lista de valores entre los que se podrá elegir en las filas.
+6. En **Acciones (entonces…)**, pulsa **Añadir acción** y elige el **Tipo de acción**.
+7. Repite los pasos 4 a 6 para cada columna que necesites. Con **Mover … antes**, **Mover … después** y **Eliminar la columna …** cambias el orden de las columnas o las quitas. Las acciones de una fila se ejecutan en el orden de sus columnas.
 
 El botón **Nueva definición** solo aparece si tu cuenta puede cambiar la estructura de las definiciones.
 
@@ -66,12 +67,12 @@ El orden de las reglas es el orden en que aparecen: todas las filas de una defin
 ## Editar una definición
 
 1. En la tarjeta de la definición, pulsa el icono del lápiz (**Editar …**).
-2. Cambia el nombre, las columnas o las filas, como al crearla.
+2. Cambia el nombre, la descripción, las columnas o las filas, como al crearla.
 3. Pulsa **Guardar**.
 
 Aparece el aviso «Guardado» y vuelves a la lista de la entidad. Si intentas salir con cambios sin guardar, la pantalla pregunta «¿Salir sin guardar?»: elige **Seguir editando** para conservarlos o **Salir sin guardar** para descartarlos.
 
-Qué puedes cambiar depende de tu cuenta: sin permiso para cambiar la estructura no puedes modificar el nombre ni las columnas ni crear, ordenar o eliminar definiciones, y sin permiso para cambiar las filas no puedes añadir, quitar, activar, ordenar ni rellenar filas. Los controles que no puedes usar aparecen desactivados.
+Qué puedes cambiar depende de tu cuenta: sin permiso para cambiar la estructura no puedes modificar el nombre, la descripción ni las columnas, ni crear, ordenar o eliminar definiciones, y sin permiso para cambiar las filas no puedes añadir, quitar, activar, ordenar ni rellenar filas. Los controles que no puedes usar aparecen desactivados.
 
 ## Eliminar una definición
 

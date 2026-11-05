@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0a4e72f9-29a8-4edd-8cf0-d29fcf4f0598",
+  "prevIds": [
+    "4b647f90-889c-40ec-a35f-44fdeaab1abf"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "automation_rules_engine_definition",
+        "description"
+      ],
+      "writes": [
+        "s|col|public.automation_rules_engine_definition.description",
+        "n|col|public.automation_rules_engine_definition.description",
+        "e|col|public.automation_rules_engine_definition.description"
+      ],
+      "reads": [
+        "n|tbl|public.automation_rules_engine_definition",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_definition",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

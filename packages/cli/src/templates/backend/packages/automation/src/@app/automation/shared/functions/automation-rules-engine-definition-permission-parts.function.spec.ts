@@ -19,6 +19,7 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
     id: 'def-1',
     entityId: 'entity-1',
     name: 'Routing',
+    description: 'Routes by code',
     sort: 0,
     columns: [
       {
@@ -66,6 +67,7 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
     id: 'def-1',
     entityId: 'entity-1',
     name: 'Routing',
+    description: 'Routes by code',
     columns: [
       {
         id: 'col-code',
@@ -112,6 +114,43 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
       structure: true,
       rows: false,
     });
+  });
+
+  it('counts a changed description as structure only', () => {
+    const payload = { ...unchangedPayload(), description: 'Routes by code and region' };
+
+    expect(automationRulesEngineDefinitionPermissionParts(persisted, payload)).toEqual({
+      structure: true,
+      rows: false,
+    });
+  });
+
+  it('counts adding and clearing a description as structure', () => {
+    const cleared = { ...unchangedPayload(), description: null };
+    const added = { ...unchangedPayload(), description: 'Now documented' };
+    const withoutDescription = { ...persisted, description: null };
+
+    expect(automationRulesEngineDefinitionPermissionParts(persisted, cleared).structure).toBe(true);
+    expect(
+      automationRulesEngineDefinitionPermissionParts(withoutDescription, added).structure,
+    ).toBe(true);
+  });
+
+  it('does not count a missing description as a change when none is stored', () => {
+    const withoutDescription = { ...persisted, description: null };
+    const omitted = { ...unchangedPayload() };
+    delete omitted.description;
+
+    expect(automationRulesEngineDefinitionPermissionParts(withoutDescription, omitted)).toEqual({
+      structure: false,
+      rows: false,
+    });
+    expect(
+      automationRulesEngineDefinitionPermissionParts(withoutDescription, {
+        ...omitted,
+        description: null,
+      }),
+    ).toEqual({ structure: false, rows: false });
   });
 
   it('counts an added column without cells as structure only', () => {
