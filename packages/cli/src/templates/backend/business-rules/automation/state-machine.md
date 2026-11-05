@@ -8,7 +8,7 @@ aggregates:
   - automation/state-machine-transition
   - automation/state-machine-transition-role
   - automation/state-machine-history
-last_updated: 2026-09-30
+last_updated: 2026-11-06
 keywords:
   - máquina de estados
   - state machine
@@ -52,7 +52,7 @@ paths:
 
 ### Enunciado
 
-Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada arranque) no se puede eliminar y no puede cambiar de categoría; su `name` y su `color` siguen siendo editables. El `code` de **todo** estado (mínimo o no) es `createOnly`: se fija al crear y ninguna operación de actualización lo reescribe. `isMinimum` es `readOnly`: solo lo escribe el registro, así que ningún cliente puede promover o degradar un estado. Los guards comparan con la fila persistida, de modo que un update que reenvía la misma categoría se acepta.
+Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada arranque) no se puede eliminar y no puede cambiar de categoría; su nombre (`nameI18n`, en cada idioma del panel) y su `color` siguen siendo editables. El `code` de **todo** estado (mínimo o no) es `createOnly`: se fija al crear y ninguna operación de actualización lo reescribe. `isMinimum` es `readOnly`: solo lo escribe el registro, así que ningún cliente puede promover o degradar un estado. Los guards comparan con la fila persistida, de modo que un update que reenvía la misma categoría se acepta.
 
 ### Casos exhaustivos
 
@@ -61,7 +61,7 @@ Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada a
 | 1 | mínimo | eliminar                                         | `BadRequestException` traducida `automation.error.stateMachineMinimumNotDeletable`; la fila queda  |
 | 2 | mínimo | actualizar con `categoryId` distinto del actual  | `BadRequestException` `automation.error.stateMachineMinimumCategoryImmutable`                      |
 | 3 | mínimo | actualizar reenviando el mismo `categoryId`      | Procede (el guard compara con lo persistido)                                                  |
-| 4 | mínimo | actualizar `name` y/o `color`                    | Procede                                                                                       |
+| 4 | mínimo | actualizar `nameI18n` y/o `color`                | Procede                                                                                       |
 | 5 | no mínimo | actualizar `categoryId` a otra categoría de su misma máquina | Procede                                                                           |
 | 6 | no mínimo | eliminar (y no es el inicial)                 | Procede                                                                                       |
 | 7 | cualquiera | actualizar `code`                             | El campo es `createOnly`: no forma parte de la entrada de update, así que no se puede reescribir |
@@ -69,24 +69,25 @@ Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada a
 
 ### Asunciones a verificar
 
-- **[VERIFICAR caso 7]**: la garantía de `code` inmutable descansa en `createOnly` de la YAML (`state-machine-state.aurora.yaml:60`) y en el DTO de update generado; no hay test que envíe un `code` a la actualización. El código no aporta un guard hand-written para él.
-- **[VERIFICAR caso 8]**: `readOnly` de `isMinimum` está declarado (YAML:86, field-schema:75) pero ningún spec de este BC lo ejercita; el análogo probado es `stateId` (BR-AUTOMATION-STATE-MACHINE-007).
+- **[VERIFICAR caso 7]**: la garantía de `code` inmutable descansa en `createOnly` de la YAML (`state-machine-state.aurora.yaml:61`) y en el DTO de update generado; no hay test que envíe un `code` a la actualización. El código no aporta un guard hand-written para él.
+- **[VERIFICAR caso 8]**: `readOnly` de `isMinimum` está declarado (YAML:88, field-schema:79) pero ningún spec de este BC lo ejercita; el análogo probado es `stateId` (BR-AUTOMATION-STATE-MACHINE-007).
 
 ### Tests
 
 - `backend/src/@app/automation/state-machine-state/application/delete/automation-delete-state-machine-state-by-id.handler.spec.ts:56` — `'rejects deleting a minimum state and leaves it in place'`
 - `backend/src/@app/automation/state-machine-state/application/delete/automation-delete-state-machine-state-by-id.handler.spec.ts:82` — `'deletes a plain state and returns it'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:123` — `'rejects a category change on a minimum state, even inside its own machine'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:138` — `'accepts an echoed, unchanged category on a minimum state'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:155` — `'accepts a name and color change on a minimum state'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:113` — `'accepts a category of the same machine on a non-minimum state'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:318` — `'rejects deleting a minimum state with a translated error and keeps the row'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:245` — `'flags exactly one initial state and marks the declared minimum states'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:169` — `'rejects a category change on a minimum state, even inside its own machine'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:184` — `'accepts an echoed, unchanged category on a minimum state'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:201` — `'accepts a name and color change on a minimum state'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:159` — `'accepts a category of the same machine on a non-minimum state'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:112` — `'recomputes the derived search text and locales when the name changes'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:323` — `'rejects deleting a minimum state with a translated error and keeps the row'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:250` — `'flags exactly one initial state and marks the declared minimum states'`
 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-STATE-MACHINE-002** — el estado inicial tampoco se elimina; un estado mínimo puede ser además el inicial.
-- **BR-AUTOMATION-STATE-MACHINE-005** — el registro asegura los estados mínimos en cada arranque y nunca sobrescribe `name` ni `color`.
+- **BR-AUTOMATION-STATE-MACHINE-005** — el registro asegura los estados mínimos en cada arranque y nunca sobrescribe el nombre (en ningún idioma) ni el `color`.
 - **BR-AUTOMATION-STATE-MACHINE-006** — la categoría de un estado no mínimo debe ser de su misma máquina.
 
 **Severidad `blocking`**: el código del consumidor depende de estos estados por `code` (`IAutomationStateMachineReader.findStateByCode`); borrarlos o moverlos de categoría rompe el filtrado por categoría y las transiciones del consumidor.
@@ -137,20 +138,20 @@ transacción única
 
 ### Tests
 
-- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:101` — `'creates a non-initial state directly, with no transaction and no initial switch'`
-- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:110` — `'clears the previous initial state and creates the new one inside ONE transaction'`
-- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:137` — `'does not create the state when clearing the previous initial fails'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:173` — `'clears the previous initial state and flags the new one inside ONE transaction'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:192` — `'does not flag the new state when clearing the previous initial fails'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:203` — `'leaves the current initial state alone when an update echoes isInitial true'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:217` — `'rejects unflagging the current initial state'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:232` — `'accepts an echoed isInitial false on a state that is not the initial one'`
+- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:126` — `'creates a non-initial state directly, with no transaction and no initial switch'`
+- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:138` — `'clears the previous initial state and creates the new one inside ONE transaction'`
+- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:165` — `'does not create the state when clearing the previous initial fails'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:219` — `'clears the previous initial state and flags the new one inside ONE transaction'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:238` — `'does not flag the new state when clearing the previous initial fails'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:249` — `'leaves the current initial state alone when an update echoes isInitial true'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:267` — `'rejects unflagging the current initial state'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:282` — `'accepts an echoed isInitial false on a state that is not the initial one'`
 - `backend/src/@app/automation/state-machine-state/application/delete/automation-delete-state-machine-state-by-id.handler.spec.ts:69` — `'rejects deleting the initial state and leaves it in place'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:36` — `'rejects two initial states naming the machine'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:45` — `'rejects a declaration with no initial state'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:213` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:148` — `'rejects when the machine has no initial state, writing nothing'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:245` — `'flags exactly one initial state and marks the declared minimum states'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:43` — `'rejects two initial states naming the machine'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:52` — `'rejects a declaration with no initial state'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:255` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:160` — `'rejects when the machine has no initial state, writing nothing'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:250` — `'flags exactly one initial state and marks the declared minimum states'`
 
 ### Reglas relacionadas
 
@@ -174,7 +175,7 @@ transacción única
 
 ### Enunciado
 
-El puerto `IAutomationStateMachineTransitioner.transition` solo ejecuta una transición si existe una fila (máquina, origen, destino, `isAutomatic`) exacta para el modo pedido. Una transición manual exige que la cuenta tenga al menos uno de los roles de la fila; sin cuenta o con una fila sin roles no la ejecuta nadie (fail-closed). Una automática no mira roles y no registra cuenta. El rechazo es una `BadRequestException` traducida lanzada antes de escribir el historial, con clave distinta por modo y con los nombres de los estados como parámetros.
+El puerto `IAutomationStateMachineTransitioner.transition` solo ejecuta una transición si existe una fila (máquina, origen, destino, `isAutomatic`) exacta para el modo pedido. Una transición manual exige que la cuenta tenga al menos uno de los roles de la fila; sin cuenta o con una fila sin roles no la ejecuta nadie (fail-closed). Una automática no mira roles y no registra cuenta. El rechazo es una `BadRequestException` traducida lanzada antes de escribir el historial, con clave distinta por modo y con el nombre de cada estado como parámetro: el de su idioma de respaldo (fallback) del sistema, porque el mensaje no depende del idioma de la petición; su `code` si no tiene nombre en ningún idioma; su id si la fila no existe.
 
 ### Casos exhaustivos
 
@@ -191,6 +192,7 @@ El puerto `IAutomationStateMachineTransitioner.transition` solo ejecuta una tran
 | 9 | manual y automática del mismo par | solo existe la de un modo | —                                 | Solo el modo con fila procede; el otro falla con su clave `...NotFound`                                 |
 | 10 | petición obsoleta (el estado guardado ya no es el origen) | no hay fila desde el estado guardado | —          | Rechazada como caso 1/2 sin lógica extra: el consumidor pasa su estado ALMACENADO como origen         |
 | 11 | vía API (GraphQL/REST) del consumidor | — | —                                       | Siempre modo manual con comprobación de roles, sea lo que sea que traiga el cuerpo; el modo automático solo lo pide código en proceso |
+| 12 | manual o automática, fila inexistente | — | un estado sin nombre en ningún idioma, o cuyo id no resuelve a una fila | El parámetro del nombre es el `code` del estado, o su id si no hay fila; el rechazo sigue siendo el del caso 1/2 |
 
 ### Diagrama de cascada
 
@@ -215,23 +217,25 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 ### Tests
 
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:180` — `'rejects when no machine is registered for the entity type'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:194` — `it.each` `'rejects a missing $key edge with state names as params and writes no history'` (manual y automática)
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:235` — `'falls back to the state id when a state does not resolve to a row'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:247` — `'does not look up the state names on the happy path beyond the target state'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:255` — `'rejects a manual transition when the account holds none of the authorized roles'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:267` — `'rejects a manual transition with no roles for EVERYONE (fail-closed)'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:278` — `'rejects a manual transition requested with no account'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:289` — `'accepts a manual transition when the account holds one of the roles and records the account'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:310` — `'runs an automatic transition ignoring roles and records no account'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:192` — `'rejects when no machine is registered for the entity type'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:206` — `it.each` `'rejects a missing $key edge with state names as params and writes no history'` (manual y automática)
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:247` — `'names the states in the fallback language of the system'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:264` — `'uses the state code when the state has no name in any language'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:279` — `'falls back to the state id when a state does not resolve to a row'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:291` — `'does not look up the state names on the happy path beyond the target state'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:299` — `'rejects a manual transition when the account holds none of the authorized roles'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:311` — `'rejects a manual transition with no roles for EVERYONE (fail-closed)'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:322` — `'rejects a manual transition requested with no account'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:333` — `'accepts a manual transition when the account holds one of the roles and records the account'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:354` — `'runs an automatic transition ignoring roles and records no account'`
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.spec.ts:87` — `'requests an automatic transition only through the trailing in-process argument, with no account of its own'`
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.spec.ts:95` — `'ignores an isAutomatic smuggled into the payload: the role-checked manual mode runs'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:459` — `'is rejected for an account holding none of the roles, and changes nothing'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:472` — `'is accepted for an account holding an authorized role and records that account'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:485` — `'with no roles on the edge is rejected for everyone'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:381` — `'runs ignoring roles and records no account'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:501` — `'is rejected when the edge from the stored state does not exist'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:516` — `'is unreachable in both modes but stays in the configuration'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:464` — `'is rejected for an account holding none of the roles, and changes nothing'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:477` — `'is accepted for an account holding an authorized role and records that account'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:490` — `'with no roles on the edge is rejected for everyone'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:386` — `'runs ignoring roles and records no account'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:506` — `'is rejected when the edge from the stored state does not exist'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:521` — `'is unreachable in both modes but stays in the configuration'`
 
 ### Reglas relacionadas
 
@@ -276,19 +280,19 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 ### Tests
 
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:100` — `'returns the initial state snapshot and writes a history row with an empty from state'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:126` — `'records an entry with no account as automatic'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:135` — `'rejects when no machine is registered for the entity type, writing nothing'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:159` — `'reads inside the consumer transaction too'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:321` — `'carries the consumer transaction on the transition lookup and the history write'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:112` — `'returns the initial state snapshot and writes a history row with an empty from state'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:138` — `'records an entry with no account as automatic'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:147` — `'rejects when no machine is registered for the entity type, writing nothing'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:171` — `'reads inside the consumer transaction too'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:365` — `'carries the consumer transaction on the transition lookup and the history write'`
 - `backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.spec.ts:43` — `'enters the machine and persists the returned initial state as stateId, in one transaction'`
 - `backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.spec.ts:61` — `'enters BEFORE writing the item, so a rejected entry leaves no row'`
 - `backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.spec.ts:69` — `'forwards the current account to the entry, so the history records who created the item'`
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.spec.ts:62` — `'writes the new stateId, in the same transaction, only after the port accepts'`
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.spec.ts:75` — `'leaves the item untouched when the port rejects'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:342` — `'creates an item at the initial state and records the entry in the history'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:381` — `'runs ignoring roles and records no account'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:472` — `'is accepted for an account holding an authorized role and records that account'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:347` — `'creates an item at the initial state and records the entry in the history'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:386` — `'runs ignoring roles and records no account'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:477` — `'is accepted for an account holding an authorized role and records that account'`
 
 ### Reglas relacionadas
 
@@ -311,7 +315,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 ### Enunciado
 
-`IAutomationStateMachineRegistrar.register` corre en una única transacción: en cada arranque crea la máquina, cada categoría y cada estado mínimo declarados si faltan (buscados por `entityType` / `code`) y nunca actualiza una fila existente, de modo que `label`, `name`, `color` y `sort` editados por el cliente sobreviven. Los estados y transiciones de `initialConfiguration` y la marca de inicial se escriben solo en el arranque que crea la máquina, para no resucitar lo que el cliente borró. Una declaración inconsistente falla con un `Error` plano antes de escribir nada.
+`IAutomationStateMachineRegistrar.register` corre en una única transacción: en cada arranque crea la máquina, cada categoría y cada estado mínimo declarados si faltan (buscados por `entityType` / `code`) y nunca actualiza una fila existente, de modo que `label`, el nombre (en cualquier idioma), `color` y `sort` editados por el cliente sobreviven. La declaración de cada estado lleva su nombre por idioma (`nameI18n`); como la siembra solo inserta, un nombre que el cliente editó nunca se pisa y un idioma añadido después a la declaración no llega a una fila ya existente. Las filas anteriores a que la declaración llevara idiomas recibieron los suyos de la migración `20261105225330_state-machine-state-name-i18n`. Los estados y transiciones de `initialConfiguration` y la marca de inicial se escriben solo en el arranque que crea la máquina, para no resucitar lo que el cliente borró. Una declaración inconsistente falla con un `Error` plano antes de escribir nada.
 
 ### Casos exhaustivos
 
@@ -320,7 +324,8 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 | 1 | Primer arranque (la máquina no existe)                                        | En UNA transacción: máquina, categorías, mínimos (uno inicial), configuración inicial y transiciones con sus roles |
 | 2 | Arranque posterior, todo lo declarado ya existe                               | No escribe nada                                                                               |
 | 3 | Arranque posterior, un estado de `initialConfiguration` borrado por el cliente | No se recrea                                                                                  |
-| 4 | Arranque posterior, el cliente renombró un estado mínimo                      | El nombre se conserva (no hay servicio de update en el registro)                              |
+| 4 | Arranque posterior, el cliente renombró un estado mínimo (en cualquier idioma) | El nombre se conserva (no hay servicio de update en el registro)                             |
+| 4b | Arranque posterior, la declaración añade un idioma al nombre de un estado que ya existe | La fila no se escribe: conserva los idiomas que tiene                              |
 | 5 | Arranque posterior, categoría añadida a la declaración                        | Se crea                                                                                       |
 | 6 | Arranque posterior, estado mínimo añadido a la declaración                    | Se crea como mínimo y NO inicial                                                              |
 | 7 | Declaración con código de categoría o de estado duplicado                     | `Error` plano `Invalid state machine declaration for "<entityType>": ...`; nada escrito       |
@@ -330,21 +335,24 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 ### Tests
 
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:100` — `'creates the machine, categories, minimum states and initial configuration in ONE transaction'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:122` — `'wires the ids: categories point at the machine, states at machine and category, transitions at states'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:168` — `'writes parents before children (machine, categories, states, transitions)'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:207` — `'writes nothing when everything declared already exists, and does not reseed the client-deleted ON_HOLD'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:213` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:237` — `'creates a category added to the declaration'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:256` — `'rejects an invalid declaration naming the machine and writes nothing'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:54` — `'rejects a state code declared twice, across minimum and configured states'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:63` — `'rejects a category code declared twice'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:72` — `'rejects a state that references an unknown category, naming the state'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:81` — `'rejects a transition whose from state is unknown, naming the edge'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:108` — `'creates the machine, categories, minimum states and initial configuration in ONE transaction'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:130` — `'wires the ids: categories point at the machine, states at machine and category, transitions at states'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:176` — `'seeds every state with its per-locale name and the derived search text and locales'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:241` — `'does not touch the name a client already edited on an existing state'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:196` — `'writes parents before children (machine, categories, states, transitions)'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:235` — `'writes nothing when everything declared already exists, and does not reseed the client-deleted ON_HOLD'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:255` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:284` — `'creates a category added to the declaration'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:307` — `'rejects an invalid declaration naming the machine and writes nothing'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:61` — `'rejects a state code declared twice, across minimum and configured states'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:70` — `'rejects a category code declared twice'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:79` — `'rejects a state that references an unknown category, naming the state'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:88` — `'rejects a transition whose from state is unknown, naming the edge'`
 - `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.spec.ts:31` — `'registers the machine ONCE at bootstrap, through the registrar token'`
 - `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.spec.ts:40` — `'declares the categories, minimum states and initial state of the fixture machine'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:233` — `'holds exactly the categories the consumer declared'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:262` — `'re-registering on a later boot creates nothing and overwrites no client edit'`
+- `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.spec.ts:67` — `'names every state in Spanish and English'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:238` — `'holds exactly the categories the consumer declared'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:267` — `'re-registering on a later boot creates nothing and overwrites no client edit'`
 
 ### Reglas relacionadas
 
@@ -399,10 +407,10 @@ El estado origen y el destino de una transición, y la categoría de un estado, 
 - `backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.handler.spec.ts:78` — `'rejects a new to state of another machine with the FULL translated-error body'`
 - `backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.handler.spec.ts:100` — `'rejects a new from state of another machine'`
 - `backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.handler.spec.ts:114` — `'does not look the states up when the payload leaves them unchanged'`
-- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:73` — `'rejects a category of another machine with the FULL translated-error body'`
-- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:93` — `'rejects a category that does not exist'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:95` — `'rejects a category of another machine (non-minimum state)'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:113` — `'accepts a category of the same machine on a non-minimum state'`
+- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:90` — `'rejects a category of another machine with the FULL translated-error body'`
+- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:118` — `'rejects a category that does not exist'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:141` — `'rejects a category of another machine (non-minimum state)'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:159` — `'accepts a category of the same machine on a non-minimum state'`
 
 ### Reglas relacionadas
 
@@ -445,9 +453,9 @@ Cada entidad consumidora guarda su estado actual en una columna `stateId` (relac
 
 ### Tests
 
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:361` — `'rejects a create carrying stateId with a 400'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:369` — `'rejects an update carrying stateId with a 400 and keeps the stored state'`
-- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:342` — `'creates an item at the initial state and records the entry in the history'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:366` — `'rejects a create carrying stateId with a 400'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:374` — `'rejects an update carrying stateId with a 400 and keeps the stored state'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:347` — `'creates an item at the initial state and records the entry in the history'`
 - `backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.spec.ts:43` — `'enters the machine and persists the returned initial state as stateId, in one transaction'`
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.spec.ts:62` — `'writes the new stateId, in the same transaction, only after the port accepts'`
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.spec.ts:75` — `'leaves the item untouched when the port rejects'`

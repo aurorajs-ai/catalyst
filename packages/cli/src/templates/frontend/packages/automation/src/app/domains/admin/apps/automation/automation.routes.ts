@@ -182,4 +182,18 @@ export const automationRoutes: Routes = [
     data: { mode: 'edit' },
     resolve: { item: rulesEngineActionTypeDetailResolver },
   },
+  {
+    path: 'state-machine-state/new/:id/:langId',
+    loadComponent: () =>
+      import('./state-machine-state/features/state-machine-state-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: stateMachineStateNewResolver },
+  },
+  {
+    path: 'state-machine-state/edit/:id/:langId',
+    loadComponent: () =>
+      import('./state-machine-state/features/state-machine-state-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: stateMachineStateDetailResolver },
+  },
 ];

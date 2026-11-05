@@ -16,7 +16,8 @@ export interface AutomationStateMachineCategoryDeclaration {
 export interface AutomationStateMachineStateDeclaration {
   /** Machine-scoped code, unique across `minimumStates` and `initialConfiguration.states`. */
   code: string;
-  name: string;
+  /** Name per locale (for example `{ es: 'Recibido', en: 'Received' }`), seeded once with the state row. */
+  nameI18n: Record<string, string>;
   /** Code of a category declared in the same declaration. */
   categoryCode: string;
   color?: string;
