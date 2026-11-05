@@ -4,7 +4,7 @@ title: Los nombres de los estados de una máquina se traducen por idioma
 status: In Progress
 assignee: []
 created_date: '2026-11-05T19:36:00Z'
-updated_date: '2026-11-05T22:50:00Z'
+updated_date: '2026-11-05T23:38:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -105,4 +105,6 @@ Experimento T-351: vía directa con plan (doc-14). Sin SDD.
 
 <!-- SECTION:NOTES:BEGIN -->
 Decisión del propietario (2026-11-05): migración opción A. Las filas existentes de estados sembrados (máquina por entityType + code) reciben su mapa {es, en} del producto; cualquier otra fila recibe su name actual bajo el idioma base es. Solo afecta a las filas que existen al ejecutar la migración.
+
+judgment-day (doc-14): ronda 1, dos jueces: 2 hallazgos graves verificados (banco de carga leía la columna name eliminada; manual pedía filtrar por la columna Estado) + 1 test tautológico; 1 WARNING real refutado como preexistente (el formulario de estados no tiene máquina ni categoría, igual en origin/main). Rejuicio (un juez): 1 hallazgo grave verificado (el espejo del packager no se republicó tras la corrección), resuelto con publish.mjs; test:packager 509/509. JUDGMENT: APPROVED.
 <!-- SECTION:NOTES:END -->
