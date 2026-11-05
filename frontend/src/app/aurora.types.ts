@@ -13103,6 +13103,7 @@ export type AutomationRulesEngineDefinitionPanelFieldsFragment = {
   id: string;
   entityId: string;
   name: string;
+  description?: string | null;
   sort: number;
   columns?: Array<{
     __typename?: 'AutomationRulesEngineDefinitionColumn';
@@ -13143,6 +13144,7 @@ export type AutomationGetRulesEngineDefinitionsForPanelQuery = {
     id: string;
     entityId: string;
     name: string;
+    description?: string | null;
     sort: number;
     columns?: Array<{
       __typename?: 'AutomationRulesEngineDefinitionColumn';
@@ -13183,6 +13185,7 @@ export type AutomationSaveRulesEngineDefinitionMutation = {
     id: string;
     entityId: string;
     name: string;
+    description?: string | null;
     sort: number;
     columns?: Array<{
       __typename?: 'AutomationRulesEngineDefinitionColumn';

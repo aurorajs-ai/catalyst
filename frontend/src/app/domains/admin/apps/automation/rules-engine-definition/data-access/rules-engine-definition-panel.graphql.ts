@@ -29,6 +29,7 @@ export const automationRulesEngineDefinitionPanelFields: TypedDocumentNode<
     id
     entityId
     name
+    description
     sort
     columns {
       id
