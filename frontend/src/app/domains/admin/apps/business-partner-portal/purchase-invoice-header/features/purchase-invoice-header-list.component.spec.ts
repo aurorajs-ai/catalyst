@@ -30,7 +30,7 @@ globalThis.IntersectionObserver ??= class {
 const row = (id: string, stateCode: string, issues: string[] = []) => ({
   id,
   invoiceNumber: `PINV-${id}`,
-  state: { code: stateCode, name: stateCode },
+  state: { code: stateCode, nameI18n: { en: stateCode } },
   issues,
 });
 

@@ -132,7 +132,7 @@ import { StateMachineStateListTranslationsCell } from './state-machine-state-lis
               {{ t('Delete') }} {{ t('automation.state-machine-state.StateMachineState') }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: stateMachineStateToDelete()?.name }) }}
+              {{ t('DeleteConfirmation', { name: stateMachineStateToDelete()?.code }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

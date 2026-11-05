@@ -10,7 +10,7 @@ i18nStrategy: embedded
 front:
   outlineIcon: lucideCircleDot
   solidIcon: lucideCircleDot
-  displayField: name
+  displayField: "{code}"
 description: |
   Module for the states of a state machine. Each state carries a machine-scoped code, a client-editable name and color, and a category chosen among its machine's categories. Exactly one state per machine is the initial state. States the consumer declares as minimum (isMinimum) are ensured by the boot registration and can be neither deleted nor moved to another category; every other state is client-owned configuration. A non-initial state with no incoming transition is unreachable, which is how a reserved state exists without any dedicated flag. Write guards live in the create, update-by-id and delete-by-id handlers; bulk writes are excluded so no path bypasses them.
 aggregateProperties:
