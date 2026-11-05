@@ -44,13 +44,14 @@ export const automationStateMachineStateFields: TypedDocumentNode<
       sort
     }
     code
-    name
+    nameI18n
     color
     isInitial
     isMinimum
     sort
     createdAt
     updatedAt
+    translatedLocales
   }
 `;
 
