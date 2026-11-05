@@ -89,6 +89,11 @@ describe('github/coolify pipeline set', () => {
       expect(dockerfile).to.match(/FROM nginx:[\d.]+-alpine@sha256:[\da-f]{64}/);
       expect(dockerfile).to.contain('try_files $uri $uri/ /index.html');
     });
+
+    it('serves .mjs as JavaScript, because a browser refuses a module worker of another type', () => {
+      // nginx's mime.types has no .mjs entry; the pdf.js worker is loaded as a module worker.
+      expect(dockerfile).to.match(/location ~\* \\\.mjs\$ \{[^}]*default_type text\/javascript;/);
+    });
   });
 
   describe('deploy workflow', () => {

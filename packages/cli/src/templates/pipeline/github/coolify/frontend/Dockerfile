@@ -20,6 +20,7 @@ RUN printf '%s\n' \
   '  location / { try_files $uri $uri/ /index.html; }' \
   '  location = /index.html { add_header Cache-Control "no-cache"; }' \
   '  location ~* \.(?:js|css|woff2?|svg|png|jpg|webp|ico)$ { expires 1y; add_header Cache-Control "public, immutable"; }' \
+  '  location ~* \.mjs$ { default_type text/javascript; expires 1y; add_header Cache-Control "public, immutable"; }' \
   '}' > /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/frontend/dist/frontend/browser /usr/share/nginx/html
 EXPOSE 80
