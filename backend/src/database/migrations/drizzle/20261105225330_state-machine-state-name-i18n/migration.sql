@@ -3,8 +3,8 @@
 ALTER TABLE "automation_state_machine_state" ADD COLUMN "name_i18n" jsonb;--> statement-breakpoint
 ALTER TABLE "automation_state_machine_state" ADD COLUMN "name_i18n_search_text" text;--> statement-breakpoint
 ALTER TABLE "automation_state_machine_state" ADD COLUMN "translated_locales" varchar(10)[];--> statement-breakpoint
--- The states declared by the two boot registrations get their Spanish and English names. The
--- literals mirror the registrations (matched by machine entity_type + state code). A row whose
+-- The product-seeded states (the two boot registrations and an earlier seeding migration) get
+-- their Spanish and English names, matched by machine entity_type + state code. A row whose
 -- name is no longer the seeded English literal was renamed by the client: it falls through to the
 -- generic rule below and keeps its edit.
 UPDATE "automation_state_machine_state" AS s
@@ -20,6 +20,9 @@ FROM (VALUES
   ('BusinessPartnerPortalPurchaseInvoiceHeader', 'SENT', 'Enviada', 'Sent'),
   ('BusinessPartnerPortalPurchaseInvoiceHeader', 'ARCHIVED', 'Archivada', 'Archived'),
   ('BusinessPartnerPortalPurchaseInvoiceHeader', 'ERROR', 'Error', 'Error'),
+  -- Seeded by migration 20261018195608_add-purchase-invoice-extension-states, not by a registration.
+  ('BusinessPartnerPortalPurchaseInvoiceHeader', 'EXTENSION_IN_PROGRESS', 'Ampliación en curso', 'Extension in progress'),
+  ('BusinessPartnerPortalPurchaseInvoiceHeader', 'EXTENSION_FAILED', 'Ampliación fallida', 'Extension failed'),
   ('FixtureStatefulItem', 'RECEIVED', 'Recibido', 'Received'),
   ('FixtureStatefulItem', 'READY', 'Listo', 'Ready'),
   ('FixtureStatefulItem', 'SENT', 'Enviado', 'Sent'),
