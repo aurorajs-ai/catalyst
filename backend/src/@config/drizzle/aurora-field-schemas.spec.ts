@@ -124,7 +124,7 @@ describe('auroraFieldSchemas', () => {
     );
   });
 
-  it('exactly eight aggregates declare a masked property of their own', () => {
+  it('exactly nine aggregates declare a masked property of their own', () => {
     const declaring = Object.entries(auroraFieldSchemas)
       .filter(([, schema]) => maskedNames(schema).length > 0)
       .map(([name]) => name)
@@ -132,6 +132,8 @@ describe('auroraFieldSchemas', () => {
 
     expect(declaring).toEqual([
       'BusinessPartnerPortalLegalEntityCustomFieldValue',
+      // The bank details of a payment method are `encrypted`.
+      'BusinessPartnerPortalPartnerPaymentMethod',
       'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue',
       'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue',
       // `hasCustomFields` satellites: `valueEncrypted` holds the value of an encrypted custom field.
