@@ -10,12 +10,25 @@ import {
  * delete both rely on.
  */
 describe('automationRulesEngineToPersistedDefinition', () => {
+  it('reads a definition without description as null', () => {
+    const persisted = automationRulesEngineToPersistedDefinition({
+      id: 'def-1',
+      rowId: 7,
+      entityId: 'entity-1',
+      name: 'Routing',
+      sort: 0,
+    });
+
+    expect(persisted.description).toBeNull();
+  });
+
   it('maps columns, rows and cells, dropping the columns the functions never read', () => {
     const persisted = automationRulesEngineToPersistedDefinition({
       id: 'def-1',
       rowId: 7,
       entityId: 'entity-1',
       name: 'Routing',
+      description: 'Routes by code',
       sort: 2,
       columns: [
         {
@@ -46,6 +59,7 @@ describe('automationRulesEngineToPersistedDefinition', () => {
       id: 'def-1',
       entityId: 'entity-1',
       name: 'Routing',
+      description: 'Routes by code',
       sort: 2,
       columns: [
         {

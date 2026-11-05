@@ -209,6 +209,8 @@
     "TableDragRow": "Reordenar la fila {{position}}. Usa las flechas arriba y abajo para moverla.",
     "TableDragDefinition": "Reordenar {{name}}. Usa las flechas arriba y abajo para moverla.",
     "EditorName": "Nombre",
+    "EditorDescription": "Descripción",
+    "EditorDescriptionPlaceholder": "Explica para qué sirve esta tabla",
     "EditorAddCondition": "Añadir condición",
     "EditorAddAction": "Añadir acción",
     "EditorField": "Campo",
