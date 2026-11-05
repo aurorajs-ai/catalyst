@@ -71,6 +71,7 @@ export type AutomationCreateRulesEngineDefinitionColumnInput = {
 };
 
 export type AutomationCreateRulesEngineDefinitionInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
   entityId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
@@ -278,6 +279,8 @@ export type AutomationRulesEngineDefinition = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Optional multiline free text explaining what the definition is for. Part of the table structure: changing it requires the structure permission. It is not propagated to the generated rules. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
   entity?: Maybe<AutomationRulesEngineEntity>;
   /** Foreign key to the rules-engine entity this definition evaluates. Fixed at creation (createOnly): its columns point at the fields and action types of that entity's catalog, and its generated rules belong to it. */
   entityId: Scalars['ID']['output'];
@@ -544,6 +547,7 @@ export type AutomationSaveRulesEngineDefinitionColumnInput = {
  */
 export type AutomationSaveRulesEngineDefinitionInput = {
   columns: Array<AutomationSaveRulesEngineDefinitionColumnInput>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
   entityId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
@@ -744,6 +748,7 @@ export type AutomationUpdateRulesEngineConditionsInput = {
 };
 
 export type AutomationUpdateRulesEngineDefinitionByIdInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -796,6 +801,7 @@ export type AutomationUpdateRulesEngineDefinitionRowsInput = {
 };
 
 export type AutomationUpdateRulesEngineDefinitionsInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;

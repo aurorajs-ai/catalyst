@@ -589,18 +589,21 @@ export interface AutomationCreateRulesEngineDefinitionInput {
     id: string;
     entityId: string;
     name: GraphQLString;
+    description?: Nullable<GraphQLString>;
     sort: GraphQLInt;
 }
 
 export interface AutomationUpdateRulesEngineDefinitionByIdInput {
     id: string;
     name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
 }
 
 export interface AutomationUpdateRulesEngineDefinitionsInput {
     id?: Nullable<string>;
     name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
 }
 
@@ -608,6 +611,7 @@ export interface AutomationSaveRulesEngineDefinitionInput {
     id: string;
     entityId: string;
     name: GraphQLString;
+    description?: Nullable<GraphQLString>;
     columns: AutomationSaveRulesEngineDefinitionColumnInput[];
     rows: AutomationSaveRulesEngineDefinitionRowInput[];
 }
@@ -4924,6 +4928,7 @@ export interface AutomationRulesEngineDefinition {
     entityId: string;
     entity?: Nullable<AutomationRulesEngineEntity>;
     name: GraphQLString;
+    description?: Nullable<GraphQLString>;
     sort: GraphQLInt;
     columns?: Nullable<Nullable<AutomationRulesEngineDefinitionColumn>[]>;
     rows?: Nullable<Nullable<AutomationRulesEngineDefinitionRow>[]>;
