@@ -114,7 +114,7 @@ documento describe un comportamiento cubierto por una regla, cita su id y no lo 
 El ciclo de vida de la cabecera (`purchase-invoice-header`) lo gobierna la maquina de estados
 configurable del BC `automation` (PRD F9 y seccion 3). `stateId` es `readOnly` en el YAML: ninguna
 creacion ni edicion generica lo escribe. Una factura nueva entra por el puerto `enter` en el estado
-inicial (`Received`) y cada cambio posterior pasa por la operacion `transition`, que valida la arista
+inicial (`RECEIVED`) y cada cambio posterior pasa por la operacion `transition`, que valida la arista
 contra el estado almacenado y deja una fila de historial en la misma transaccion.
 
 Estados, categorias e issues: BR-BPP-PURCHASE-INVOICE-HEADER-051 (10 estados, 7 categorias, 15 issues) y
@@ -125,6 +125,8 @@ estado son constantes tipadas en `purchase-invoice-header/shared/services/`
 transiciones son datos que el cliente edita sin despliegue; las **categorias** (`ENTRY`, `REVIEW`,
 `WAITING`, `READY_TO_SEND`, `SENT`, `ERROR`, `ARCHIVED`) son el vocabulario fijo sobre el que razona el
 codigo.
+
+Cada estado se declara con su nombre en espanol e ingles (`nameI18n`) y el cliente puede editarlo por idioma; la tabla siguiente muestra el nombre en ingles, y las pantallas muestran el del idioma del panel.
 
 | Estado (codigo)         | Categoria       | Notas                                                                                     |
 | ----------------------- | --------------- | ----------------------------------------------------------------------------------------- |
