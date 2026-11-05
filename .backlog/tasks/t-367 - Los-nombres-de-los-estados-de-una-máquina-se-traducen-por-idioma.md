@@ -4,7 +4,7 @@ title: Los nombres de los estados de una máquina se traducen por idioma
 status: In Progress
 assignee: []
 created_date: '2026-11-05T19:36:00Z'
-updated_date: '2026-11-05T22:39:00Z'
+updated_date: '2026-11-05T22:50:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -100,3 +100,9 @@ Experimento T-351: vía directa con plan (doc-14). Sin SDD.
 7. Reglas (BR-001, -003, -005), CONTEXT.md de automation, /processes:check y /business-rules:check de los dos BC.
 8. node scripts/packager/publish.mjs (automation y BPP se espejan); Prettier y lint de barrels.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión del propietario (2026-11-05): migración opción A. Las filas existentes de estados sembrados (máquina por entityType + code) reciben su mapa {es, en} del producto; cualquier otra fila recibe su name actual bajo el idioma base es. Solo afecta a las filas que existen al ejecutar la migración.
+<!-- SECTION:NOTES:END -->
