@@ -3,10 +3,10 @@ id: T-366
 title: >-
   El diálogo del listado de cadenas no se sale de la pantalla con muchos
   elementos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T19:13:00Z'
-updated_date: '2026-11-05T20:34:00Z'
+updated_date: '2026-11-05T22:08:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -71,4 +71,17 @@ Evidencia (navegador real, localhost:4258, formulario de campo de plantilla de e
 - CA4: bulkTpl, listTpl y hlmTextarea sin cambios; solo cambian las clases del hlm-dialog-content y su cuerpo (rama dialog).
 - CA5: sin cambios. framework no tiene processes.yaml ni reglas de negocio; ninguna regla por ruta de string-list.
 - DoD: 93 tests acotados en verde; Prettier ok; hr:lint-barrels sin avisos en el diff (35 previos en main).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised de la tarea
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #650
+
+Nota: la intervención humana fue el login en la app local para medir el diálogo. El primer push falló en el CI por el espejo del packager sin regenerar; se corrigió con un commit en el mismo PR.
 <!-- SECTION:NOTES:END -->
