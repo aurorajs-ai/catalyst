@@ -3,9 +3,10 @@ id: T-366
 title: >-
   El diálogo del listado de cadenas no se sale de la pantalla con muchos
   elementos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T19:13:00Z'
+updated_date: '2026-11-05T20:28:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -51,3 +52,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Catálogos: tier Minor de framework, sin proceso ni regla de negocio que toque el layout del diálogo. Reglas del harness: comprobar byPath de string-list.
+2. Declaraciones: procesos None; reglas de negocio None; reglas del harness según byPath.
+3. Diseño: hlm-dialog-content de string-list pasa a 'flex max-h-[90vh] flex-col' (sustituye el grid base); cabecera y pie shrink-0; el cuerpo 'flex min-h-0 flex-1 flex-col gap-3'. El textarea (min-h-16 explícito) y la lista (overflow-auto) encogen y toman scroll. bulkTpl, listTpl y hlmTextarea no cambian, así el modo inline queda igual. Alternativa descartada: max-h en hlmTextarea (cambia todos los textarea de la app y no limita el diálogo).
+4. Test: Minor sin lógica, sin TDD (jsdom no mide layout). Evidencia de CA en el navegador real. Story nueva con muchas entradas.
+<!-- SECTION:PLAN:END -->
