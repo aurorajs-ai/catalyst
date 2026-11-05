@@ -41,7 +41,8 @@ function columnChanged(
 }
 
 /**
- * @rule BR-AUTOMATION-RULES-ENGINE-016 (the description is part of the structure)
+ * @rule BR-AUTOMATION-RULES-ENGINE-016
+ * @rule BR-AUTOMATION-RULES-ENGINE-030 (the description is part of the structure)
  */
 function structureChanged(
   persisted: AutomationRulesEnginePersistedDefinition,
