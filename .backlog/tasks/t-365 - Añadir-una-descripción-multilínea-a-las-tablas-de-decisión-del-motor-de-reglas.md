@@ -1,9 +1,10 @@
 ---
 id: T-365
 title: Añadir una descripción multilínea a las tablas de decisión del motor de reglas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T10:08:00Z'
+updated_date: '2026-11-05T22:27:00Z'
 labels:
   - tier:medium
   - lane:frontier
