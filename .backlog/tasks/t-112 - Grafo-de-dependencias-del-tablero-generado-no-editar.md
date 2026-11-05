@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-05T19:28:00Z'
+updated_date: '2026-11-05T19:48:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -38,6 +38,9 @@ LISTAS — sin dependencias abiertas
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-365 [To Do] - Añadir una descripción multilínea a las tablas de decisión del motor de reglas
   T-366 [To Do] - El diálogo del listado de cadenas no se sale de la pantalla con muchos elementos
+  T-367 [To Do] - Los nombres de los estados de una máquina se traducen por idioma
+  T-368 [To Do] - Una entidad puede tener una máquina de estados por campo
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
+  T-369 [To Do] - SAP informa el estado contable de una factura enviada: contabilizada, pagada o anulada  espera a: T-367, T-368
 <!-- SECTION:DESCRIPTION:END -->
