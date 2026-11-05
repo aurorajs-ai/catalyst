@@ -1,9 +1,10 @@
 ---
 id: T-367
 title: Los nombres de los estados de una máquina se traducen por idioma
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T19:36:00Z'
+updated_date: '2026-11-05T22:39:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -62,3 +63,40 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Experimento T-351: vía directa con plan (doc-14). Sin SDD.
+
+## 1. Catálogos consultados
+- Reglas de negocio automation: BR-AUTOMATION-STATE-MACHINE-001 (name y color editables en un estado mínimo), -003 (el error de transición lleva los nombres de los estados), -005 (la registración asegura y nunca pisa name/color/sort). Ninguna contradicción.
+- Reglas de negocio business-partner-portal: -051, -035, -024 no nombran el nombre del estado. Ninguna contradicción.
+- Reglas del harness (byPath de los ficheros previstos): HR-CODEGEN-001, HR-BARRELS-001..005, HR-BRIDGES-001..004, HR-MODES-001, HR-PERSISTENCE-001, HR-ACL-001, HR-FLOWS-001. Ningún VIOLATE.
+
+## 2. Declaraciones
+- Procesos: automation.shape-lifecycle — revisar (el paso state-machine-state edita el nombre por idioma; sin cambio de pasos previsto). business-partner-portal: None.
+- Reglas de negocio: BR-AUTOMATION-STATE-MACHINE-005 extiende (la declaración lleva el nombre por idioma; sigue siendo solo inserción). BR-AUTOMATION-STATE-MACHINE-001 mantiene (texto: name → nameI18n). BR-AUTOMATION-STATE-MACHINE-003 mantiene (el error resuelve el nombre en un idioma).
+- Reglas del harness: HR-CODEGEN-001 COMPLY (regenerar y conciliar .origin). HR-BARRELS-001 COMPLY (las registraciones importan del barrel de @bridges). HR-BRIDGES-001 COMPLY (el contrato del puerto cambia dentro de @bridges). Resto: no aplica.
+
+## 3. Diseño
+- YAML: state-machine-state pasa a `i18nStrategy: embedded` y `name` a `isI18n: true`, igual que tools/custom-field-option. El generador deriva name_i18n (jsonb), name_i18n_search_text y translated_locales.
+- Migración (pnpm db:generate + paso --custom de datos), sin perder ningún nombre:
+  - A (elegida): los estados que siembran las registraciones (por entityType de la máquina + code) reciben su mapa {es, en} del producto; cualquier otro estado (creado por el cliente) recibe su name actual bajo el idioma base `es`. Pro: el dato queda correcto en ambos idiomas. Contra: la migración repite los literales de las registraciones.
+  - B: todo name actual va a `es`. Pro: trivial. Contra: "Received" queda guardado como texto español.
+- Registración: la declaración pasa de `name: string` a `nameI18n: Record<lang, string>` con es y en. El registrador sigue siendo solo inserción (BR-005): no pisa un nombre editado porque no escribe filas existentes.
+- Lecturas backend: el snapshot del puerto lleva nameI18n; el error del transicionador resuelve el nombre en el idioma base y, si falta, el code; la búsqueda de opciones de estado del motor de reglas pasa de iLike sobre name a iLike sobre nameI18nSearchText.
+- Front: todo lector de state.name usa resolveI18nValue (listado, etiqueta, detalle, línea de tiempo de la factura; columnas de transición, historial y stateful-item; selects de la transición). La columna de estado del listado de facturas usa id `state.sort` (ordena por sort) y deja de buscar por texto.
+- Pantalla de estados: formulario de un idioma por pantalla con rutas :langId y columna de traducciones, como custom-field-option.
+- Tests: Vitest backend (`pnpm --filter aurora-back test src/@app/automation/` y los specs de @bridges y de las registraciones); specs front acotados con `ng test --include`.
+
+## 4. Pasos (TDD: test que falla antes de cada implementación)
+1. YAML + `catalyst generate` del módulo state-machine-state (back y front); conciliar .origin.
+2. Migración de esquema + migración de datos; test: un estado mínimo y uno del cliente conservan el nombre.
+3. Puerto y registrador: spec que falla con nameI18n; implementación; registraciones BPP y fixture con es/en.
+4. Lectores backend: specs del transicionador y del servicio de opciones de estado.
+5. Front de la pantalla de estados (formulario por idioma, traducciones).
+6. Front de la factura y del resto de lectores; columna de estado con sort.
+7. Reglas (BR-001, -003, -005), CONTEXT.md de automation, /processes:check y /business-rules:check de los dos BC.
+8. node scripts/packager/publish.mjs (automation y BPP se espejan); Prettier y lint de barrels.
+<!-- SECTION:PLAN:END -->
