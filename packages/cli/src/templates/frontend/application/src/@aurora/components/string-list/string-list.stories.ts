@@ -179,6 +179,23 @@ export const Sortable: Story = {
   },
 };
 
+// ─── Many entries ────────────────────────────────────────────────────────────
+
+export const ManyEntries: Story = {
+  args: {
+    value: Array.from({ length: 60 }, (_, index) => `B${String(index + 1).padStart(8, '0')}`),
+    label: 'Supplier tax ids',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Sixty entries, more than fit on screen. The dialog never grows past 90vh: the list scrolls, and in "Add in bulk" the textarea scrolls instead of growing, so the header and the Cancel / Apply footer stay visible. When Storybook is reintroduced, a `play` interaction would: open the dialog on a 600px-high viewport, switch to bulk add, paste 80 lines and assert the Apply button is inside the viewport.',
+      },
+    },
+  },
+};
+
 // ─── With validator ──────────────────────────────────────────────────────────
 
 export const WithValidator: Story = {
