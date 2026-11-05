@@ -18,11 +18,9 @@ import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@ap
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
 import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.js';
-import type { QueryStatement } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_RULES_ENGINE_REGISTRAR,
   type AutomationRulesEngineEntityDeclaration,
-  type AutomationRulesEngineOptionsResolver,
   type IAutomationRulesEngineRegistrar,
 } from '@bridges/automation/rules-engine/index.js';
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
@@ -39,9 +37,6 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_AC
 } as const;
 
 const ACTION = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ACTION;
-
-/** Postgres `LIKE` reads `\`, `%` and `_` as pattern syntax; a person's search text is plain text. */
-const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
 
 /**
  * `ASSOCIATE_TO_SUPPLIER` repeats the copy of the supplier's fiscal data into the header, as any
@@ -78,7 +73,7 @@ export class BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngi
               label: 'Supplier',
               type: 'REFERENCE',
               required: true,
-              options: this.supplierOptions(),
+              options: this.fieldsService.supplierOptions(),
             },
           ],
           execute: async ({ item, parameters, options }) => {
@@ -133,35 +128,6 @@ export class BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngi
           },
         },
       ],
-    };
-  }
-
-  /** Only suppliers that carry an `externalId`: it is the code a rule stores and the action reads. */
-  private supplierOptions(): AutomationRulesEngineOptionsResolver {
-    return async ({ codes, search, limit }) => {
-      const clauses: Record<string, unknown>[] = [
-        { type: { contains: ['SUPPLIER'] } },
-        { externalId: { isNull: false } },
-      ];
-
-      if (codes) clauses.push({ externalId: { in: codes } });
-
-      if (search) {
-        const pattern = `%${escapeLike(search)}%`;
-
-        clauses.push({ or: [{ externalId: { iLike: pattern } }, { tin: { iLike: pattern } }] });
-      }
-
-      const partners = await this.getPartnersService.main({
-        where: { and: clauses },
-        relations: { tenant: true },
-        limit,
-      } as QueryStatement);
-
-      return partners.map((partner) => ({
-        code: partner.externalId!,
-        label: `${partner.tenant?.name ?? partner.tin ?? partner.externalId} (${partner.externalId})`,
-      }));
     };
   }
 }
