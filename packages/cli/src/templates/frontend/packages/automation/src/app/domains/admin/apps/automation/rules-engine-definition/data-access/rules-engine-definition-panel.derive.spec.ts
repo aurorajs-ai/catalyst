@@ -110,6 +110,7 @@ const source: RulesEngineDefinitionSource = {
   id: 'd-1',
   entityId: 'e-1',
   name: 'Routing',
+  description: 'Routes by code',
   sort: 10,
   columns: [
     {
@@ -269,6 +270,11 @@ describe('draftFromDefinition', () => {
     expect(draft.columns[1].allowedValues).toBeNull();
   });
 
+  it('should keep the description, and read a missing one as an empty text', () => {
+    expect(persistedDraft().description).toBe('Routes by code');
+    expect(draftFromDefinition({ ...source, description: null }).description).toBe('');
+  });
+
   it('should copy the stops-evaluation flag of every row', () => {
     const draft = persistedDraft();
 
@@ -291,6 +297,7 @@ describe('emptyDraft', () => {
       id: 'd-new',
       entityId: 'e-9',
       name: '',
+      description: '',
       columns: [],
       rows: [],
     });
@@ -386,6 +393,21 @@ describe('draftToSavePayload', () => {
     expect(payload.rows.map((row) => row.isActive)).toEqual([true, false]);
   });
 
+  it('should send the description, keeping its inner line breaks', () => {
+    const draft = persistedDraft();
+    draft.description = 'First line\n\nThird line';
+
+    expect(draftToSavePayload(draft).description).toBe('First line\n\nThird line');
+  });
+
+  it('should send a blank or whitespace-only description as null', () => {
+    const empty = { ...persistedDraft(), description: '' };
+    const spaces = { ...persistedDraft(), description: ' \n  \t ' };
+
+    expect(draftToSavePayload(empty).description).toBeNull();
+    expect(draftToSavePayload(spaces).description).toBeNull();
+  });
+
   it('should send the stops-evaluation flag of every row', () => {
     const payload = draftToSavePayload(persistedDraft());
 
@@ -443,6 +465,22 @@ describe('definitionDirtyParts', () => {
       structure: true,
       rows: false,
     });
+  });
+
+  it('should report structure only for a changed description', () => {
+    const current = edited((draft) => (draft.description = 'Routes by code and region'));
+
+    expect(definitionDirtyParts(persistedDraft(), current)).toEqual({
+      structure: true,
+      rows: false,
+    });
+  });
+
+  it('should not report a description that only changes from empty to whitespace', () => {
+    const original = { ...persistedDraft(), description: '' };
+    const current = { ...persistedDraft(), description: '  ' };
+
+    expect(definitionDirtyParts(original, current)).toEqual({ structure: false, rows: false });
   });
 
   it('should report structure only for a changed allowed-values list', () => {

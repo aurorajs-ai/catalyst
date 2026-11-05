@@ -16,6 +16,7 @@ export function automationRulesEngineToPersistedDefinition(
     id: definition.id,
     entityId: definition.entityId,
     name: definition.name,
+    description: definition.description ?? null,
     sort: definition.sort,
     columns: (definition.columns ?? []).map((column) => ({
       id: column!.id,
