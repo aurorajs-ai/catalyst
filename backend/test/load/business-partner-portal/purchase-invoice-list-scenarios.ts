@@ -43,7 +43,6 @@ export const PURCHASE_INVOICE_LIST_RELATIONS = {
 /** `getSearchableColumnIds(baseColumns)`: every column declared `searchable: true`, in order. */
 export const PURCHASE_INVOICE_SEARCH_COLUMN_IDS = [
   'invoiceNumber',
-  'state.name',
   'supplierInvoiceNumber',
   'originalSupplierInvoiceNumber',
   'externalId',
@@ -87,7 +86,7 @@ export interface ListScenario {
 
 export interface ListScenarioInputs {
   /** Name of the state to filter by. */
-  stateName: string;
+  stateCode: string;
   legalEntityName: string;
   /** Rows in the table: positions the deep page on its last page. */
   total: number;
@@ -122,11 +121,11 @@ function scenario(name: string, where: WhereNode | undefined, offset = 0): ListS
 }
 
 export function buildListScenarios(inputs: ListScenarioInputs): ListScenario[] {
-  const { stateName, legalEntityName, total, searchTerm } = inputs;
+  const { stateCode, legalEntityName, total, searchTerm } = inputs;
 
   return [
     scenario('default page', undefined),
-    scenario('filter by state', nest('state.name', { eq: stateName })),
+    scenario('filter by state', nest('state.code', { eq: stateCode })),
     scenario('filter by legal entity', nest('legalEntity.name', { eq: legalEntityName })),
     scenario('invoice date range', {
       and: [nest('invoiceDate', { gt: '2026-01-01' }), nest('invoiceDate', { lt: '2026-03-01' })],
