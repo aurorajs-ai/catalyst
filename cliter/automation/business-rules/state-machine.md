@@ -378,7 +378,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:148` — `if (!isFirstBoot || !declaration.initialConfiguration) return;`: la configuración inicial solo en el primer arranque; `:154-166` transiciones con `roleIds`.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.ts:8` — validación pura previa a cualquier escritura.
 - `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts:92` — el consumidor de referencia registra en `onApplicationBootstrap`.
-- `backend/src/database/migrations/drizzle/20261105225330_state-machine-state-name-i18n/migration.sql` — rellena `nameI18n` de las filas existentes: un estado declarado cuyo nombre actual coincide con el literal inglés sembrado recibe `{es, en}`; cualquier otra fila conserva su nombre actual bajo `es`.
+- `backend/src/database/migrations/drizzle/20261105225330_state-machine-state-name-i18n/migration.sql` — rellena `nameI18n` de las filas existentes: un estado sembrado por el producto (declarado en una registración o insertado por una migración anterior) cuyo nombre actual coincide con el literal inglés sembrado recibe `{es, en}`; cualquier otra fila conserva su nombre actual bajo `es`.
 
 ### Tests
 
