@@ -12,7 +12,7 @@ export function toAutomationStateMachineStateSnapshot(
   return {
     id: state.id,
     code: state.code,
-    name: state.name,
+    nameI18n: state.nameI18n,
     color: state.color ?? null,
     categoryCode: state.category!.code,
     isInitial: state.isInitial,
