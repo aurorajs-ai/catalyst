@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-04T14:12:00Z'
+updated_date: '2026-11-05T10:17:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,6 +36,7 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
   T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
+  T-365 [To Do] - Añadir una descripción multilínea a las tablas de decisión del motor de reglas
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
