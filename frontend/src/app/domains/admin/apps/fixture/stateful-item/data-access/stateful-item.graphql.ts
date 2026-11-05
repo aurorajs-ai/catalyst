@@ -37,7 +37,8 @@ export const fixtureStatefulItemFields: TypedDocumentNode<
       id
       rowId
       code
-      name
+      nameI18n
+      translatedLocales
       color
       isInitial
       isMinimum
