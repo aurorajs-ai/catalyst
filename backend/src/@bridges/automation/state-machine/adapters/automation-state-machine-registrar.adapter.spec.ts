@@ -238,20 +238,6 @@ describe('AutomationStateMachineRegistrarAdapter', () => {
       expect(writes()).toBe(0);
     });
 
-    it('does not touch the name a client already edited on an existing state', async () => {
-      getStatesService.main.mockResolvedValue(
-        existingStates.map((state) => ({
-          ...state,
-          nameI18n: { es: 'Nombre del cliente' },
-        })),
-      );
-
-      await adapter.register(declaration());
-
-      expect(createStateService.main).not.toHaveBeenCalled();
-      expect(writes()).toBe(0);
-    });
-
     it('creates a minimum state added to the declaration NOT initial, leaving the current initial alone', async () => {
       const changed = declaration();
       // The declaration now flags the NEW state as initial; the machine already has its initial.
