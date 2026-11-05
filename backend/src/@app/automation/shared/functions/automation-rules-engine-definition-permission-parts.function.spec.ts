@@ -131,9 +131,9 @@ describe('automationRulesEngineDefinitionPermissionParts', () => {
     const withoutDescription = { ...persisted, description: null };
 
     expect(automationRulesEngineDefinitionPermissionParts(persisted, cleared).structure).toBe(true);
-    expect(automationRulesEngineDefinitionPermissionParts(withoutDescription, added).structure).toBe(
-      true,
-    );
+    expect(
+      automationRulesEngineDefinitionPermissionParts(withoutDescription, added).structure,
+    ).toBe(true);
   });
 
   it('does not count a missing description as a change when none is stored', () => {
