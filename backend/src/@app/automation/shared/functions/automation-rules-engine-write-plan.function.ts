@@ -80,8 +80,9 @@ function delta<T extends Record<string, unknown>>(
  * cell carries `value` or, under a LIST operator, `values`; both sides of the cell delta read
  * `values` as `null` when absent, and the condition a cell generates copies it.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-013 (the definition, its description included, is written with
- * the rest of the structure)
+ * @rule BR-AUTOMATION-RULES-ENGINE-013
+ * @rule BR-AUTOMATION-RULES-ENGINE-030 (the definition write carries its description, and the rules
+ * do not)
  * @rule BR-AUTOMATION-RULES-ENGINE-021
  * @rule BR-AUTOMATION-RULES-ENGINE-028 (the row's stop flag is copied to its rule, like `isActive`)
  */
