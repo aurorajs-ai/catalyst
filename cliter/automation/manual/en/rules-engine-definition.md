@@ -13,7 +13,7 @@ A rule holds when all its conditions hold; a rule with no conditions always hold
 Open **Rules** in the **Rules engine** group of the **Automation** menu.
 
 1. Choose the entity in the **Entity** selector.
-2. Review its definitions: each one is a card with its name and its table.
+2. Review its definitions: each one is a card with its name, its description (when it has one) and its table.
 
 In each table, the condition columns carry the name of the field and the operator; the action columns, the name of the action type. Each cell shows its value, or "Any value" (condition) or "No action" (action) when it is empty. The **Status** column marks the rows that are **Inactive** and those that **Stops here**.
 
@@ -34,10 +34,11 @@ When you save, the whole definition is written at once: if anything is not valid
 
 1. In **Rules**, choose the **Entity** and click **New definition**.
 2. Type the **Name** of the definition. It is required and accepts up to 128 characters.
-3. Under **Conditions (if…)**, click **Add condition**. Choose the **Field** and the **Operator**. The operator dropdown offers only those that accept the type of the field.
-4. If the field is text or number and the operator takes a value, you can fill in **Allowed values**: the list of values to choose from in the rows.
-5. Under **Actions (then…)**, click **Add action** and choose the **Action type**.
-6. Repeat steps 3 to 5 for each column you need. With **Move ... earlier**, **Move ... later** and **Remove column ...** you change the order of the columns or remove them. The actions of a row run in the order of their columns.
+3. If you want, write a **Description** that explains what the table is for. It is optional, accepts several lines and is shown to everyone who sees the definition.
+4. Under **Conditions (if…)**, click **Add condition**. Choose the **Field** and the **Operator**. The operator dropdown offers only those that accept the type of the field.
+5. If the field is text or number and the operator takes a value, you can fill in **Allowed values**: the list of values to choose from in the rows.
+6. Under **Actions (then…)**, click **Add action** and choose the **Action type**.
+7. Repeat steps 4 to 6 for each column you need. With **Move ... earlier**, **Move ... later** and **Remove column ...** you change the order of the columns or remove them. The actions of a row run in the order of their columns.
 
 The **New definition** button only appears if your account can change the structure of definitions.
 
@@ -66,12 +67,12 @@ The order of the rules is the order they appear in: all the rows of a definition
 ## Edit a definition
 
 1. On the definition's card, click the pencil icon (**Edit ...**).
-2. Change the name, the columns or the rows, as when creating it.
+2. Change the name, the description, the columns or the rows, as when creating it.
 3. Click **Save**.
 
 The message "Saved" appears and you return to the entity's list. If you try to leave with unsaved changes, the screen asks "Leave without saving?": choose **Keep editing** to keep them or **Leave without saving** to discard them.
 
-What you can change depends on your account: without permission to change the structure you cannot modify the name or the columns, nor create, reorder or delete definitions, and without permission to change the rows you cannot add, remove, activate, reorder or fill in rows. The controls you cannot use appear disabled.
+What you can change depends on your account: without permission to change the structure you cannot modify the name, the description or the columns, nor create, reorder or delete definitions, and without permission to change the rows you cannot add, remove, activate, reorder or fill in rows. The controls you cannot use appear disabled.
 
 ## Delete a definition
 

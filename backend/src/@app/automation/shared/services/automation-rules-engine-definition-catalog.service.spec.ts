@@ -148,6 +148,7 @@ describe('AutomationRulesEngineDefinitionCatalogService', () => {
         id: 'def-1',
         entityId: 'entity-1',
         name: 'Routing',
+        description: null,
         sort: 0,
         columns: [
           {

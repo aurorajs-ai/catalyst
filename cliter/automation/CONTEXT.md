@@ -87,7 +87,7 @@ entity that opts in (BR-AUTOMATION-RULES-ENGINE-009). It persists no result and 
   text or resolved from stored codes. The target is looked up in the entity's catalog, then in the
   running registration, then by type. `MOVE_TO_STATE`'s `stateCode` offers the states of the entity's
   machine.
-- **Decision tables.** Four modules hold a table: a definition (one entity, a name and a position),
+- **Decision tables.** Four modules hold a table: a definition (one entity, a name, an optional multiline description and a position; the description is documentation only and is not copied to the generated rules),
   its columns (condition or action), its rows and the cells where a row meets a column. What saving
   writes and how rows become rules, conditions and actions: BR-AUTOMATION-RULES-ENGINE-021,
   BR-AUTOMATION-RULES-ENGINE-013 and BR-AUTOMATION-RULES-ENGINE-028. Three operations write them, each

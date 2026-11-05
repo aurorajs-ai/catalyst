@@ -46,6 +46,11 @@ aggregateProperties:
     nullable: false
     description: |
       Human-readable name of the definition. Every rule generated from its rows carries this name, which is why it shares the rule name length.
+  - name: description
+    type: text
+    nullable: true
+    description: |
+      Optional multiline free text explaining what the definition is for. Part of the table structure: changing it requires the structure permission. It is not propagated to the generated rules.
   - name: sort
     type: smallint
     unsigned: true

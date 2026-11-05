@@ -61,6 +61,7 @@ function persisted(): DefinitionDraft {
     id: 'd-1',
     entityId: 'e-1',
     name: 'Routing',
+    description: 'Routes by code',
     columns: [
       {
         id: 'c-code',
@@ -233,6 +234,16 @@ function testButton(fixture: ComponentFixture<unknown>, id: string): HTMLButtonE
 function typeInto(fixture: ComponentFixture<unknown>, input: HTMLInputElement, text: string): void {
   input.value = text;
   input.dispatchEvent(new Event('input'));
+  fixture.detectChanges();
+}
+
+function typeIntoTextarea(
+  fixture: ComponentFixture<unknown>,
+  textarea: HTMLTextAreaElement,
+  text: string,
+): void {
+  textarea.value = text;
+  textarea.dispatchEvent(new Event('input'));
   fixture.detectChanges();
 }
 
@@ -472,6 +483,22 @@ describe('RulesEngineDefinitionEditor', () => {
   });
 
   describe('editing the structure', () => {
+    it('should show the description in a textarea and report an edit with its line breaks', async () => {
+      const state = await setup();
+      const textarea = byLabel<HTMLTextAreaElement>(state.fixture, 'Description');
+
+      expect(textarea.tagName).toBe('TEXTAREA');
+      expect(textarea.value).toBe('Routes by code');
+
+      typeIntoTextarea(state.fixture, textarea, 'Routes by code\nand region');
+
+      expect(lastChange(state).description).toBe('Routes by code\nand region');
+
+      testButton(state.fixture, 'save').click();
+
+      expect(state.saved[0].description).toBe('Routes by code\nand region');
+    });
+
     it('should report each edit with the name typed', async () => {
       const state = await setup();
 
@@ -915,6 +942,7 @@ describe('RulesEngineDefinitionEditor', () => {
       const { fixture } = await setup({ canEditStructure: false, canEditRows: true });
 
       expect(byLabel(fixture, 'Name').disabled).toBe(true);
+      expect(byLabel<HTMLTextAreaElement>(fixture, 'Description').disabled).toBe(true);
       expect(byLabel<HTMLSelectElement>(fixture, 'Field', 0).disabled).toBe(true);
       expect(byLabel<HTMLSelectElement>(fixture, 'Operator', 0).disabled).toBe(true);
       expect(byLabel<HTMLSelectElement>(fixture, 'Action type', 0).disabled).toBe(true);
@@ -938,6 +966,7 @@ describe('RulesEngineDefinitionEditor', () => {
       const { fixture } = await setup({ canEditStructure: true, canEditRows: false });
 
       expect(byLabel(fixture, 'Name').disabled).toBe(false);
+      expect(byLabel<HTMLTextAreaElement>(fixture, 'Description').disabled).toBe(false);
       expect(testButton(fixture, 'add-condition').disabled).toBe(false);
       expect(button(fixture, 'Remove column Note equals').disabled).toBe(false);
 

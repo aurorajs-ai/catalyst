@@ -22,6 +22,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
     id: 'def-1',
     entityId: 'entity-1',
     name: 'Routing',
+    description: 'Routes by code',
     sort: 0,
     columns: [
       {
@@ -97,6 +98,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
     id: 'def-1',
     entityId: 'entity-1',
     name: 'Routing',
+    description: 'Routes by code',
     columns: [
       { id: 'c-code', kind: CONDITION, fieldId: 'f-code', operatorId: 'op-equals' },
       { id: 'c-hold', kind: ACTION, actionTypeId: 't-hold' },
@@ -168,6 +170,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
         id: 'def-1',
         entityId: 'entity-1',
         name: 'Routing',
+        description: 'Routes by code',
         sort: 3,
       });
       expect(created.updateDefinition).toBeNull();
@@ -402,6 +405,27 @@ describe('automationRulesEngineBuildWritePlan', () => {
         { id: 'rule-1', name: 'Routing v2' },
         { id: 'rule-2', name: 'Routing v2' },
       ]);
+    });
+
+    it('updates only the description when it changes, with no update to any rule field', () => {
+      const edited = plan({ ...unchangedPayload(), description: 'Routes by code and region' });
+
+      expect(edited.updateDefinition).toEqual({
+        id: 'def-1',
+        description: 'Routes by code and region',
+      });
+      expect(edited.updateRules).toEqual([]);
+    });
+
+    it('writes a cleared description as null, and omits it when it is unchanged', () => {
+      const cleared = plan({ ...unchangedPayload(), description: null });
+      const alreadyEmpty = plan(
+        { ...unchangedPayload(), description: undefined },
+        { persisted: { ...persisted, description: null } },
+      );
+
+      expect(cleared.updateDefinition).toEqual({ id: 'def-1', description: null });
+      expect(alreadyEmpty.updateDefinition).toBeNull();
     });
 
     it('updates the active flag of the row and of its rule, and the rule priority', () => {

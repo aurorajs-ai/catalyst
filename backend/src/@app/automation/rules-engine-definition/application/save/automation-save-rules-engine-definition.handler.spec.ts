@@ -241,6 +241,16 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
       expect(plan.createRules).toEqual([expect.objectContaining({ priority: 30 })]);
     });
 
+    it('writes the description in the plan of the transaction', async () => {
+      const desired = { ...payload(), description: 'Routes by code\nand region' };
+
+      await handler.main(desired, handlerMeta());
+
+      expect(executor.main.mock.calls[0]![0].createDefinition).toEqual(
+        expect.objectContaining({ id: 'def-1', description: 'Routes by code\nand region' }),
+      );
+    });
+
     it('returns the saved definition with its relations, read after the transaction', async () => {
       const saved = { id: 'def-1', entityId: ENTITY_ID, name: 'Routing', sort: 0 };
       findDefinitionService.main.mockResolvedValueOnce(null).mockResolvedValueOnce(saved);
@@ -335,6 +345,30 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
     it('rejects a structure change from an account that holds only the rows permission (403)', async () => {
       const desired = payload();
       desired.name = 'Routing v2';
+
+      const rejection = handler.main(
+        desired,
+        handlerMeta([AUTOMATION_RULES_ENGINE_ROWS_PERMISSION]),
+      );
+
+      await expect(rejection).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(rejection).rejects.toThrow(AUTOMATION_RULES_ENGINE_STRUCTURE_PERMISSION);
+      expectNoWrite();
+    });
+
+    it('plans a changed description as a definition delta', async () => {
+      const desired = { ...payload(), description: 'Routes by code' };
+
+      await handler.main(desired, handlerMeta());
+
+      expect(executor.main.mock.calls[0]![0].updateDefinition).toEqual({
+        id: 'def-1',
+        description: 'Routes by code',
+      });
+    });
+
+    it('rejects a description change from an account that holds only the rows permission (403)', async () => {
+      const desired = { ...payload(), description: 'Routes by code' };
 
       const rejection = handler.main(
         desired,
