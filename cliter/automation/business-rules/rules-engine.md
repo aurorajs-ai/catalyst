@@ -2478,9 +2478,9 @@ La definición lleva `description`, un texto libre opcional de varias líneas. E
 ### Implementa
 
 - `cliter/automation/rules-engine-definition.aurora.yaml` — `description` (`text`, `nullable: true`); migración `backend/src/database/migrations/drizzle/20261105224016_automation-rules-engine-definition-description/migration.sql`.
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:124` — la definición nueva lleva la descripción; el cambio de la definición existente la compara contra lo guardado (`:130`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:125` — la definición nueva lleva la descripción; el cambio de la definición existente la compara contra lo guardado (`:131`).
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-persisted-state.function.ts:19` — lo guardado lleva la descripción, `null` si falta.
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:50` — `structureChanged`: una descripción distinta de la guardada es cambio de estructura (`null` y ausente se igualan).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:51` — `structureChanged`: una descripción distinta de la guardada es cambio de estructura (`null` y ausente se igualan).
 - `backend/src/@api/automation/rules-engine-definition/graphql/automation-rules-engine-definition.graphql` y `.../dto/automation-save-rules-engine-definition.dto.ts` — `description` opcional en la entrada del guardado.
 - `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:194` — el payload envía `null` si el texto está en blanco; `definitionDirtyParts` la cuenta como estructura (`:301`).
 - `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.ts:121` — cuadro de texto bajo el nombre, deshabilitado sin `canEditStructure`.
