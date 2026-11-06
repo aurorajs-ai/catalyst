@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-05T23:52:00Z'
+updated_date: '2026-11-06T07:44:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,12 +36,11 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de ACME
   T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-367 [In Progress] - Los nombres de los estados de una máquina se traducen por idioma
   T-368 [To Do] - Una entidad puede tener una máquina de estados por campo
   T-370 [In Progress] - Paleta de comandos con acciones, navegación, manual y asistente
   T-372 [To Do] - Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo de facturas
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
-  T-369 [To Do] - SAP informa el estado contable de una factura enviada: contabilizada, pagada o anulada  espera a: T-367, T-368
+  T-369 [To Do] - SAP informa el estado contable de una factura enviada: contabilizada, pagada o anulada  espera a: T-368
   T-371 [To Do] - El asistente rellena el formulario de una acción guiada con los datos de la pregunta  espera a: T-370
 <!-- SECTION:DESCRIPTION:END -->

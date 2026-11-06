@@ -1,10 +1,10 @@
 ---
 id: T-367
 title: Los nombres de los estados de una máquina se traducen por idioma
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T19:36:00Z'
-updated_date: '2026-11-06T00:04:00Z'
+updated_date: '2026-11-06T07:35:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -138,6 +138,14 @@ Evidencia de cierre (PR #653):
 - #6: automation — procesos sin cambios; reglas actualizadas BR-AUTOMATION-STATE-MACHINE-008 (nueva), -001, -003, -005 (renombre del campo y citas).
 - #7: business-partner-portal — procesos sin cambios; reglas sin cambios; CONTEXT.md ajustado.
 - DoD #1: vitest automation+bridges+fixture+bpp 2768/2768. DoD #2: Prettier limpio en el diff (graphql.ts generado ya fallaba en main); hr:lint-barrels sale con código 2 solo por ficheros fuera del diff. DoD #4: PR #653.
+
+---
+
+created: 2026-11-06T07:35:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
