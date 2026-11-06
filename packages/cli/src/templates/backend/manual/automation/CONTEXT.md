@@ -42,10 +42,10 @@ it: retry counting, scheduling, notices and concurrency on the consumer's row st
 - **State names.** A state name is stored per language (`nameI18n`) and is editable per language on
   the state screen, for the states the client creates as well as the declared ones. The declaration
   carries each declared name in every product language; seeding is insert-only, so a name the client
-  edited is never overwritten (BR-AUTOMATION-STATE-MACHINE-005, which also holds the migration that
-  gave existing rows their languages). Readers resolve the name with the panel language; the
-  transitioner error resolves it with the fallback language of the system, then the state `code`
-  (BR-AUTOMATION-STATE-MACHINE-003).
+  edited is never overwritten, and the migration gave existing rows their languages. Readers resolve
+  the name with the panel language; the transitioner error resolves it with the fallback language of
+  the system, then the state `code`. Rule: BR-AUTOMATION-STATE-MACHINE-008, which extends
+  BR-AUTOMATION-STATE-MACHINE-003 and BR-AUTOMATION-STATE-MACHINE-005.
 - **Guards** live in the generated handlers of each module, so the admin screens and the ports
   share them: BR-AUTOMATION-STATE-MACHINE-001 (minimum states), BR-AUTOMATION-STATE-MACHINE-002
   (initial state) and BR-AUTOMATION-STATE-MACHINE-006 (machine ownership).

@@ -52,7 +52,7 @@ paths:
 
 ### Enunciado
 
-Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada arranque) no se puede eliminar y no puede cambiar de categoría; su nombre (`nameI18n`, en cada idioma del panel) y su `color` siguen siendo editables. El `code` de **todo** estado (mínimo o no) es `createOnly`: se fija al crear y ninguna operación de actualización lo reescribe. `isMinimum` es `readOnly`: solo lo escribe el registro, así que ningún cliente puede promover o degradar un estado. Los guards comparan con la fila persistida, de modo que un update que reenvía la misma categoría se acepta.
+Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada arranque) no se puede eliminar y no puede cambiar de categoría; su `nameI18n` y su `color` siguen siendo editables. El `code` de **todo** estado (mínimo o no) es `createOnly`: se fija al crear y ninguna operación de actualización lo reescribe. `isMinimum` es `readOnly`: solo lo escribe el registro, así que ningún cliente puede promover o degradar un estado. Los guards comparan con la fila persistida, de modo que un update que reenvía la misma categoría se acepta.
 
 ### Casos exhaustivos
 
@@ -78,7 +78,7 @@ Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada a
 - `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.ts:59` — si `categoryId` cambia respecto al persistido y el estado es mínimo, rechaza (líneas 60-66); si no es mínimo, exige que la categoría sea de su máquina (BR-006).
 - `cliter/automation/state-machine-state.aurora.yaml:61` — `code` `createOnly`; `:88` — `isMinimum` `readOnly`.
 - `backend/src/@app/automation/state-machine-state/domain/automation-state-machine-state.field-schema.ts:79` — `isMinimum` `readOnly` en el FieldSchema.
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:126` — el registro escribe `isMinimum` a través del servicio de creación (no del handler, que rechazaría el campo `readOnly`).
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:127` — el registro escribe `isMinimum` a través del servicio de creación (no del handler, que rechazaría el campo `readOnly`).
 
 ### Tests
 
@@ -88,14 +88,13 @@ Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada a
 - `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:184` — `'accepts an echoed, unchanged category on a minimum state'`
 - `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:201` — `'accepts a name and color change on a minimum state'`
 - `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:159` — `'accepts a category of the same machine on a non-minimum state'`
-- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:112` — `'recomputes the derived search text and locales when the name changes'`
 - `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:323` — `'rejects deleting a minimum state with a translated error and keeps the row'`
 - `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:250` — `'flags exactly one initial state and marks the declared minimum states'`
 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-STATE-MACHINE-002** — el estado inicial tampoco se elimina; un estado mínimo puede ser además el inicial.
-- **BR-AUTOMATION-STATE-MACHINE-005** — el registro asegura los estados mínimos en cada arranque y nunca sobrescribe el nombre (en ningún idioma) ni el `color`.
+- **BR-AUTOMATION-STATE-MACHINE-005** — el registro asegura los estados mínimos en cada arranque y nunca sobrescribe `nameI18n` ni `color`.
 - **BR-AUTOMATION-STATE-MACHINE-006** — la categoría de un estado no mínimo debe ser de su misma máquina.
 
 **Severidad `blocking`**: el código del consumidor depende de estos estados por `code` (`IAutomationStateMachineReader.findStateByCode`); borrarlos o moverlos de categoría rompe el filtrado por categoría y las transiciones del consumidor.
@@ -150,7 +149,7 @@ transacción única
 - `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.ts:79` — rechaza desmarcar el inicial actual; `:89` `flagsAsInitial`; `:115-144` transacción que desmarca el previo y marca este.
 - `backend/src/@app/automation/state-machine-state/application/delete/automation-delete-state-machine-state-by-id.handler.ts:47` — rechaza eliminar el inicial.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.ts:44` — la declaración debe traer exactamente un inicial.
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:137` — `isInitial: isFirstBoot && Boolean(state.isInitial)`: el inicial solo se fija cuando la máquina no existía.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:138` — `isInitial: isFirstBoot && Boolean(state.isInitial)`: el inicial solo se fija cuando la máquina no existía.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:41` — `enter` busca el inicial y rechaza con `stateMachineInitialStateMissing` si no hay.
 
 ### Tests
@@ -192,7 +191,7 @@ transacción única
 
 ### Enunciado
 
-El puerto `IAutomationStateMachineTransitioner.transition` solo ejecuta una transición si existe una fila (máquina, origen, destino, `isAutomatic`) exacta para el modo pedido. Una transición manual exige que la cuenta tenga al menos uno de los roles de la fila; sin cuenta o con una fila sin roles no la ejecuta nadie (fail-closed). Una automática no mira roles y no registra cuenta. El rechazo es una `BadRequestException` traducida lanzada antes de escribir el historial, con clave distinta por modo y con el nombre de cada estado como parámetro: el de su idioma de respaldo (fallback) del sistema, porque el mensaje no depende del idioma de la petición; su `code` si no tiene nombre en ningún idioma; su id si la fila no existe.
+El puerto `IAutomationStateMachineTransitioner.transition` solo ejecuta una transición si existe una fila (máquina, origen, destino, `isAutomatic`) exacta para el modo pedido. Una transición manual exige que la cuenta tenga al menos uno de los roles de la fila; sin cuenta o con una fila sin roles no la ejecuta nadie (fail-closed). Una automática no mira roles y no registra cuenta. El rechazo es una `BadRequestException` traducida lanzada antes de escribir el historial, con clave distinta por modo y con los nombres de los estados como parámetros.
 
 ### Casos exhaustivos
 
@@ -209,7 +208,6 @@ El puerto `IAutomationStateMachineTransitioner.transition` solo ejecuta una tran
 | 9 | manual y automática del mismo par | solo existe la de un modo | —                                 | Solo el modo con fila procede; el otro falla con su clave `...NotFound`                                 |
 | 10 | petición obsoleta (el estado guardado ya no es el origen) | no hay fila desde el estado guardado | —          | Rechazada como caso 1/2 sin lógica extra: el consumidor pasa su estado ALMACENADO como origen         |
 | 11 | vía API (GraphQL/REST) del consumidor | — | —                                       | Siempre modo manual con comprobación de roles, sea lo que sea que traiga el cuerpo; el modo automático solo lo pide código en proceso |
-| 12 | manual o automática, fila inexistente | — | un estado sin nombre en ningún idioma, o cuyo id no resuelve a una fila | El parámetro del nombre es el `code` del estado, o su id si no hay fila; el rechazo sigue siendo el del caso 1/2 |
 
 ### Diagrama de cascada
 
@@ -235,10 +233,10 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 ### Implementa
 
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:96` — busca la fila por máquina, origen, destino y modo, con la relación `roles`.
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:110` — sin fila: clave por modo y nombres de los estados leídos solo en este camino de rechazo (`:174` `resolveStateName`: `nameI18n` resuelto en el idioma de respaldo del sistema, luego el `code` del estado, y el id si el estado no existe).
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:110` — sin fila: clave por modo y nombres de los estados leídos solo en este camino de rechazo (`:175` `resolveStateName`, que cae al id si el estado no existe).
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:127` — autorización manual: intersección de roles de la cuenta con los de la fila; sin cuenta o sin roles, la intersección es vacía (fail-closed).
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:154` — `accountId: isAutomatic ? null : (account?.id ?? null)`.
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:194` — `resolveMachineId`: `stateMachineNotRegistered`.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:195` — `resolveMachineId`: `stateMachineNotRegistered`.
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.ts:45` — el modo automático es un argumento final en proceso; el resolver y el controlador nunca lo pasan y `payload` no se lee para el modo (`:66` `options?.isAutomatic ?? false`).
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.ts:64` — el origen es `statefulItem.stateId` (estado almacenado).
 - `backend/src/i18n/en/automation.json:10-12` (y `es/automation.json`) — claves traducidas de los rechazos.
@@ -247,8 +245,6 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:192` — `'rejects when no machine is registered for the entity type'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:206` — `it.each` `'rejects a missing $key edge with state names as params and writes no history'` (manual y automática)
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:247` — `'names the states in the fallback language of the system'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:264` — `'uses the state code when the state has no name in any language'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:279` — `'falls back to the state id when a state does not resolve to a row'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:291` — `'does not look up the state names on the happy path beyond the target state'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:299` — `'rejects a manual transition when the account holds none of the authorized roles'`
@@ -270,6 +266,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 - **BR-TOOLS-CUSTOM-FIELD-004** — mismo criterio fail-closed: una transición manual sin roles no la ejecuta nadie, igual que un grupo sin `entity_types` no aflora en ninguna entidad.
 - **BR-AUTOMATION-STATE-MACHINE-004** — cada transición aceptada deja su fila de historial.
 - **BR-AUTOMATION-STATE-MACHINE-007** — el estado almacenado solo cambia a través de este puerto.
+- **BR-AUTOMATION-STATE-MACHINE-008** — extendida: el nombre de cada estado en el rechazo se resuelve en el idioma de respaldo del sistema, con el `code` o el id como último recurso.
 
 **Severidad `blocking`**: es la barrera de autorización del ciclo de vida; romperla permite saltar aristas no configuradas o ejecutar acciones manuales sin rol.
 
@@ -352,7 +349,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 ### Enunciado
 
-`IAutomationStateMachineRegistrar.register` corre en una única transacción: en cada arranque crea la máquina, cada categoría y cada estado mínimo declarados si faltan (buscados por `entityType` / `code`) y nunca actualiza una fila existente, de modo que `label`, el nombre (en cualquier idioma), `color` y `sort` editados por el cliente sobreviven. La declaración de cada estado lleva su nombre por idioma (`nameI18n`); como la siembra solo inserta, un nombre que el cliente editó nunca se pisa y un idioma añadido después a la declaración no llega a una fila ya existente. Las filas anteriores a que la declaración llevara idiomas recibieron los suyos de la migración `20261105225330_state-machine-state-name-i18n`. Los estados y transiciones de `initialConfiguration` y la marca de inicial se escriben solo en el arranque que crea la máquina, para no resucitar lo que el cliente borró. Una declaración inconsistente falla con un `Error` plano antes de escribir nada.
+`IAutomationStateMachineRegistrar.register` corre en una única transacción: en cada arranque crea la máquina, cada categoría y cada estado mínimo declarados si faltan (buscados por `entityType` / `code`) y nunca actualiza una fila existente, de modo que `label`, `nameI18n`, `color` y `sort` editados por el cliente sobreviven. Los estados y transiciones de `initialConfiguration` y la marca de inicial se escriben solo en el arranque que crea la máquina, para no resucitar lo que el cliente borró. Una declaración inconsistente falla con un `Error` plano antes de escribir nada.
 
 ### Casos exhaustivos
 
@@ -361,8 +358,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 | 1 | Primer arranque (la máquina no existe)                                        | En UNA transacción: máquina, categorías, mínimos (uno inicial), configuración inicial y transiciones con sus roles |
 | 2 | Arranque posterior, todo lo declarado ya existe                               | No escribe nada                                                                               |
 | 3 | Arranque posterior, un estado de `initialConfiguration` borrado por el cliente | No se recrea                                                                                  |
-| 4 | Arranque posterior, el cliente renombró un estado mínimo (en cualquier idioma) | El nombre se conserva (no hay servicio de update en el registro)                             |
-| 4b | Arranque posterior, la declaración añade un idioma al nombre de un estado que ya existe | La fila no se escribe: conserva los idiomas que tiene                              |
+| 4 | Arranque posterior, el cliente renombró un estado mínimo                      | El nombre se conserva (no hay servicio de update en el registro)                              |
 | 5 | Arranque posterior, categoría añadida a la declaración                        | Se crea                                                                                       |
 | 6 | Arranque posterior, estado mínimo añadido a la declaración                    | Se crea como mínimo y NO inicial                                                              |
 | 7 | Declaración con código de categoría o de estado duplicado                     | `Error` plano `Invalid state machine declaration for "<entityType>": ...`; nada escrito       |
@@ -372,19 +368,17 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 ### Implementa
 
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:62` — `register`: valida y abre la transacción única (65).
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:77` — `isFirstBoot`: la máquina se crea solo si no existe (72-85).
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:96` — categorías: se salta la que ya existe; `:144` estados mínimos: idem (`:116` `createState` escribe `nameI18n` con `nameI18nSearchText` y `translatedLocales` derivados, porque llama al servicio de creación y no al handler).
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:148` — `if (!isFirstBoot || !declaration.initialConfiguration) return;`: la configuración inicial solo en el primer arranque; `:154-166` transiciones con `roleIds`.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:63` — `register`: valida y abre la transacción única (66).
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:78` — `isFirstBoot`: la máquina se crea solo si no existe (73-86).
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:97` — categorías: se salta la que ya existe; `:145` estados mínimos: idem.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:149` — `if (!isFirstBoot || !declaration.initialConfiguration) return;`: la configuración inicial solo en el primer arranque; `:155-167` transiciones con `roleIds`.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.ts:8` — validación pura previa a cualquier escritura.
 - `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts:92` — el consumidor de referencia registra en `onApplicationBootstrap`.
-- `backend/src/database/migrations/drizzle/20261105225330_state-machine-state-name-i18n/migration.sql` — rellena `nameI18n` de las filas existentes: un estado sembrado por el producto (declarado en una registración o insertado por una migración anterior) cuyo nombre actual coincide con el literal inglés sembrado recibe `{es, en}`; cualquier otra fila conserva su nombre actual bajo `es`.
 
 ### Tests
 
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:108` — `'creates the machine, categories, minimum states and initial configuration in ONE transaction'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:130` — `'wires the ids: categories point at the machine, states at machine and category, transitions at states'`
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:176` — `'seeds every state with its per-locale name and the derived search text and locales'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:196` — `'writes parents before children (machine, categories, states, transitions)'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:235` — `'writes nothing when everything declared already exists, and does not reseed the client-deleted ON_HOLD'`
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:241` — `'creates a minimum state added to the declaration NOT initial, leaving the current initial alone'`
@@ -396,7 +390,6 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:88` — `'rejects a transition whose from state is unknown, naming the edge'`
 - `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.spec.ts:31` — `'registers the machine ONCE at bootstrap, through the registrar token'`
 - `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.spec.ts:40` — `'declares the categories, minimum states and initial state of the fixture machine'`
-- `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.spec.ts:67` — `'names every state in Spanish and English'`
 - `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:238` — `'holds exactly the categories the consumer declared'`
 - `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:267` — `'re-registering on a later boot creates nothing and overwrites no client edit'`
 
@@ -405,6 +398,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 - **BR-AUTOMATION-STATE-MACHINE-001** — los estados mínimos que el registro asegura.
 - **BR-AUTOMATION-STATE-MACHINE-002** — el inicial solo se fija en el primer arranque.
 - **BR-AUTOMATION-STATE-MACHINE-006** — el registro es el único que crea máquinas y categorías.
+- **BR-AUTOMATION-STATE-MACHINE-008** — extendida: la declaración lleva el nombre por idioma, la siembra solo inserta y las filas existentes recibieron sus idiomas de una migración.
 
 **Severidad `blocking`**: sobrescribir la configuración editada por el cliente en cada arranque, o dejar la máquina a medio escribir, corrompe el ciclo de vida de todos los elementos del consumidor.
 
@@ -452,7 +446,7 @@ El estado origen y el destino de una transición, y la categoría de un estado, 
 - `cliter/automation/state-machine-machine.aurora.yaml:34` y `:59-79` — `entityType` `createOnly`; create/delete excluidos.
 - `cliter/automation/state-machine-category.aurora.yaml:33`, `:50` y `:80-100` — `machineId` y `code` `createOnly`; create/delete excluidos.
 - `cliter/automation/state-machine-state.aurora.yaml:33` y `cliter/automation/state-machine-transition.aurora.yaml:33` — `machineId` `createOnly`.
-- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:81` y `:100` — únicos escritores de máquina y categoría.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:82` y `:101` — únicos escritores de máquina y categoría.
 
 ### Tests
 
@@ -532,3 +526,71 @@ Cada entidad consumidora guarda su estado actual en una columna `stateId` (relac
 **Severidad `blocking`**: si el `stateId` se pudiera escribir por la API genérica, se saltaría la validación de aristas, la autorización por rol y el historial.
 
 **Diferencias proposal vs. código**: coincide. Matices: el update handler del consumidor no tiene guard propio; el rechazo lo hace `readOnly` en el pipeline; y la regla no la impone `automation` sino la declaración del consumidor, de ahí que no exista test ni guard en `automation` que fuerce a un consumidor nuevo a hacerlo.
+
+## BR-AUTOMATION-STATE-MACHINE-008 — El nombre de un estado se guarda por idioma y se edita por idioma; la siembra solo inserta y el rechazo de una transición nombra los estados en el idioma de respaldo del sistema
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | Backlog T-367 |
+| Efecto en | automation/state-machine-state |
+
+### Enunciado
+
+El nombre de un estado se guarda por idioma en `nameI18n` y se edita por idioma, tanto en un estado declarado por el consumidor como en uno que crea el cliente; las claves de idioma se validan contra los idiomas activos del sistema al crear y al actualizar. El registro siembra el nombre de cada estado en los idiomas que trae la declaración y, como solo inserta (BR-005), nunca pisa un nombre que el cliente editó ni añade un idioma declarado después a una fila ya existente. Las filas anteriores recibieron sus idiomas de la migración `20261105225330_state-machine-state-name-i18n`: un estado sembrado por el producto cuyo nombre actual coincide con el literal inglés sembrado recibe `{es, en}` (incluidos `EXTENSION_IN_PROGRESS` y `EXTENSION_FAILED`, sembrados por la migración `20261018195608`), y cualquier otra fila conserva su nombre actual bajo `es`. El rechazo de una transición inexistente lleva el nombre de cada estado en el idioma de respaldo (fallback) del sistema, porque el mensaje no depende del idioma de la petición; su `code` si no tiene nombre en ningún idioma; su id si la fila no existe.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Primer arranque: la declaración trae el nombre de cada estado en `es` y `en` | Cada estado se crea con ese `nameI18n` y con `nameI18nSearchText` y `translatedLocales` derivados (el registro llama al servicio de creación, no al handler) |
+| 2 | El cliente crea o actualiza un estado con `nameI18n` de idiomas activos | Procede; las columnas derivadas se recalculan con el nombre nuevo |
+| 3 | Crear o actualizar con una clave de idioma que no es un idioma activo del sistema | `BadRequestException`; no se escribe nada |
+| 4 | Arranque posterior, el cliente editó el nombre de un estado en cualquier idioma | El nombre se conserva (BR-005 caso 4) |
+| 5 | Arranque posterior, la declaración añade un idioma al nombre de un estado que ya existe | La fila no se escribe: conserva los idiomas que tiene |
+| 6 | Migración: estado sembrado por el producto cuyo nombre actual es el literal inglés sembrado | Recibe `{es, en}` |
+| 7 | Migración: `EXTENSION_IN_PROGRESS` o `EXTENSION_FAILED` de la máquina de facturas de compra, con el literal inglés sembrado | Reciben `{es, en}` |
+| 8 | Migración: cualquier otra fila (estado del cliente, o declarado y renombrado por el cliente) | Conserva su nombre actual bajo `es`; no se traduce nada en nombre del cliente |
+| 9 | Transición sin fila, estado con nombre | El parámetro del nombre es el del idioma de respaldo del sistema |
+| 10 | Transición sin fila, estado sin nombre en ningún idioma | El parámetro del nombre es el `code` del estado |
+| 11 | Transición sin fila, id que no resuelve a una fila | El parámetro del nombre es el id |
+
+### Asunciones a verificar
+
+- **[VERIFICAR caso 6]**: ninguna prueba ejercita la migración `20261105225330_state-machine-state-name-i18n` (los casos 6, 7 y 8 descansan en su SQL); el mapeo `{es, en}` está escrito en la propia migración, por entidad y código.
+
+### Implementa
+
+- `cliter/automation/state-machine-state.aurora.yaml:64` — `name` con `isI18n: true`: el generador deriva `nameI18n`, `nameI18nSearchText` y `translatedLocales`.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:117` — `createState` escribe `nameI18n` con las columnas derivadas (`:124-125`); `:146` y `:152` solo crean si el estado no existe (insert-only).
+- `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts:37` — la máquina de referencia declara cada estado en `es` y `en`.
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.ts:71` — la máquina de facturas de compra declara cada estado en `es` y `en`.
+- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.ts:49` — `assertActiveLocales` sobre `nameI18n`; `:51-52` columnas derivadas.
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.ts:99` — `assertActiveLocales` sobre `nameI18n`; `:102-110` columnas derivadas.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:175` — `resolveStateName`: `nameI18n` en el idioma de respaldo, luego el `code`, y el id si el estado no existe.
+- `backend/src/database/migrations/drizzle/20261105225330_state-machine-state-name-i18n/migration.sql` — añade las columnas, rellena `nameI18n` de las filas existentes (casos 6 a 8) y elimina `name`.
+
+### Tests
+
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:176` — `'seeds every state with its per-locale name and the derived search text and locales'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:235` — `'writes nothing when everything declared already exists, and does not reseed the client-deleted ON_HOLD'`
+- `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.spec.ts:67` — `'names every state in Spanish and English'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.spec.ts:87` — `'names every state in Spanish and English'`
+- `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.spec.ts:110` — `'rejects a name with a locale that is not an active system language, and writes nothing'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:112` — `'recomputes the derived search text and locales when the name changes'`
+- `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.spec.ts:131` — `'rejects a locale that is not an active system language, and writes nothing'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:247` — `'names the states in the fallback language of the system'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:264` — `'uses the state code when the state has no name in any language'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:279` — `'falls back to the state id when a state does not resolve to a row'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:267` — `'re-registering on a later boot creates nothing and overwrites no client edit'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-STATE-MACHINE-003** — extiende: el rechazo de una transición inexistente nombra cada estado con su nombre en el idioma de respaldo del sistema, su `code` o su id.
+- **BR-AUTOMATION-STATE-MACHINE-005** — extiende: la siembra del nombre por idioma es insert-only, y las filas existentes recibieron sus idiomas de la migración.
+- **BR-AUTOMATION-STATE-MACHINE-001** — relacionada: el nombre de un estado mínimo sigue siendo editable, ahora en cada idioma.
+
+**Severidad `blocking`**: si la siembra pisara un nombre editado, o la migración no conservara el nombre de las filas existentes, el cliente perdería sus ediciones; y si el mensaje de rechazo no resolviera el nombre sin lanzar, una transición inexistente fallaría con un error distinto del esperado.
+
+**Diferencias título vs. código**: coincide. Matiz: los casos 6 a 8 no tienen prueba; los cubre la lectura del SQL de la migración.
