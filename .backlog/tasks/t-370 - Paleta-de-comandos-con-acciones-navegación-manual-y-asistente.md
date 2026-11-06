@@ -1,10 +1,10 @@
 ---
 id: T-370
 title: Paleta de comandos con acciones, navegación, manual y asistente
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-06T20:59:00Z'
+updated_date: '2026-11-06T22:53:00Z'
 labels:
   - tier:complex
   - lane:frontier
