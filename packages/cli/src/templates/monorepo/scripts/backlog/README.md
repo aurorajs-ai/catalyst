@@ -592,10 +592,22 @@ pass. A callback with no sentinel (a human moving a task) is unaffected.
 
 ## Installing the `launchd` recovery timer
 
-1. Copy `scripts/backlog/dev.aurora.backlog-dispatch.plist` to
-   `~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist`, replacing the three absolute paths
-   inside it (your `which npx`, your main checkout as `WorkingDirectory`, and
-   `<main checkout>/.backlog/.dispatch/launchd.log` for both `StandardOutPath`/`StandardErrorPath`).
+1. Install `scripts/backlog/dev.aurora.backlog-dispatch.plist` into `~/Library/LaunchAgents/`,
+   replacing its three markers. launchd expands no variables, so the installed copy needs your
+   machine's absolute paths: `__NODE_BIN__` (the directory of the active `npx`), `__REPO_ROOT__`
+   (your main checkout, never a worktree) and `__PATH__` (the directories of every binary the pass
+   and its workers call, then the system ones). Run this from the main checkout, in a shell where
+   the active Node is the one the dispatcher must use:
+
+   ```sh
+   NODE_BIN="$(dirname "$(command -v npx)")"   # e.g. /Users/<you>/.nvm/versions/node/v26.13.0/bin
+   REPO_ROOT="$(pwd)"
+   LAUNCHD_PATH="$(for c in npx pnpm backlog claude gh openspec catalyst; do dirname "$(command -v "$c")"; done | awk '!seen[$0]++' | paste -sd: -):/usr/bin:/bin:/usr/sbin:/sbin"
+   sed -e "s|__NODE_BIN__|$NODE_BIN|g" -e "s|__REPO_ROOT__|$REPO_ROOT|g" -e "s|__PATH__|$LAUNCHD_PATH|g" \
+     scripts/backlog/dev.aurora.backlog-dispatch.plist > ~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist
+   ```
+
+   After a Node upgrade or a rename of the checkout, run it again and reload (step 3).
    The command itself detaches the reconciler into `reconciler.log` and exits — launchd tracks the
    pid of what it starts, and the reconciler lives as long as its worker, so running it directly
    would silence the timer for the whole length of every dispatch.
@@ -605,7 +617,9 @@ pass. A callback with no sentinel (a human moving a task) is unaffected.
 3. Load: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist`.
    Remove: `launchctl bootout gui/$(id -u)/dev.aurora.backlog-dispatch`, then delete the plist.
 
-Validate any edit with `plutil -lint dev.aurora.backlog-dispatch.plist` first.
+Validate any edit with `plutil -lint dev.aurora.backlog-dispatch.plist` first, and check that no
+marker survived: `grep -c '__[A-Z_]*__' ~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist`
+must print `0`.
 
 ## Operator commands
 
