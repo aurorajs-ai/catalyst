@@ -3,6 +3,11 @@ import { AutomationFindStateMachineMachineService } from '@app/automation/state-
 import { AutomationFindStateMachineStateService } from '@app/automation/state-machine-state/index.js';
 import { AutomationFindStateMachineTransitionService } from '@app/automation/state-machine-transition/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  CoreGetFallbackLangService,
+  CoreGetLangsService,
+  CoreI18nEmbeddedService,
+} from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AutomationStateMachineTransitionerAdapter } from './automation-state-machine-transitioner.adapter.js';
@@ -50,7 +55,8 @@ const stateRow = (id: string, code: string, isInitial: boolean) => ({
   id,
   machineId: MACHINE_ID,
   code,
-  name: `${code} name`,
+  nameI18n: { es: `${code} nombre`, en: `${code} name` },
+  translatedLocales: ['es', 'en'],
   color: '#123456',
   isInitial,
   category: { code: `${code}_CATEGORY` },
@@ -64,6 +70,7 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
   const findStateService = { main: vi.fn() };
   const findTransitionService = { main: vi.fn() };
   const createHistoryService = { main: vi.fn() };
+  const fallbackLangService = { get: vi.fn() };
 
   let adapter: AutomationStateMachineTransitionerAdapter;
 
@@ -78,6 +85,7 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    fallbackLangService.get.mockResolvedValue({ iso6392: 'es' });
     findMachineService.main.mockResolvedValue({ id: MACHINE_ID, entityType: ENTITY_TYPE });
     findStateService.main.mockImplementation(async (query: { where: Record<string, unknown> }) => {
       if (query.where.isInitial) return stateRow(INITIAL_ID, 'RECEIVED', true);
@@ -91,6 +99,9 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
         { provide: AutomationFindStateMachineStateService, useValue: findStateService },
         { provide: AutomationFindStateMachineTransitionService, useValue: findTransitionService },
         { provide: AutomationCreateStateMachineHistoryService, useValue: createHistoryService },
+        CoreI18nEmbeddedService,
+        { provide: CoreGetLangsService, useValue: { get: vi.fn() } },
+        { provide: CoreGetFallbackLangService, useValue: fallbackLangService },
       ],
     }).compile();
 
@@ -104,7 +115,7 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
       expect(snapshot).toEqual({
         id: INITIAL_ID,
         code: 'RECEIVED',
-        name: 'RECEIVED name',
+        nameI18n: { es: 'RECEIVED nombre', en: 'RECEIVED name' },
         color: '#123456',
         categoryCode: 'RECEIVED_CATEGORY',
         isInitial: true,
@@ -213,8 +224,8 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
           translation: `automation.error.${key}`,
           params: {
             entityType: ENTITY_TYPE,
-            fromStateName: 'ERROR name',
-            toStateName: 'READY name',
+            fromStateName: 'ERROR nombre',
+            toStateName: 'READY nombre',
           },
         });
         // The row is looked up by machine, edge and MODE, with its roles.
@@ -232,6 +243,38 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
         expect(createHistoryService.main).not.toHaveBeenCalled();
       },
     );
+
+    it('names the states in the fallback language of the system', async () => {
+      findTransitionService.main.mockResolvedValue(null);
+      fallbackLangService.get.mockResolvedValue({ iso6392: 'en' });
+      findStateService.main.mockImplementation(
+        async ({ where }: { where: { id: { eq: string } } }) =>
+          where.id.eq === ERROR_ID
+            ? stateRow(ERROR_ID, 'ERROR', false)
+            : stateRow(READY_ID, 'READY', false),
+      );
+
+      const body = await bodyOf(run(false, makeAccount([ROLE_R])));
+
+      expect(body).toMatchObject({
+        params: { fromStateName: 'ERROR name', toStateName: 'READY name' },
+      });
+    });
+
+    it('uses the state code when the state has no name in any language', async () => {
+      findTransitionService.main.mockResolvedValue(null);
+      findStateService.main.mockImplementation(
+        async ({ where }: { where: { id: { eq: string } } }) => ({
+          ...stateRow(where.id.eq, where.id.eq === ERROR_ID ? 'ERROR' : 'READY', false),
+          nameI18n: {},
+          translatedLocales: [],
+        }),
+      );
+
+      const body = await bodyOf(run(false, makeAccount([ROLE_R])));
+
+      expect(body).toMatchObject({ params: { fromStateName: 'ERROR', toStateName: 'READY' } });
+    });
 
     it('falls back to the state id when a state does not resolve to a row', async () => {
       findTransitionService.main.mockResolvedValue(null);

@@ -8,7 +8,7 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { CustomFieldCatalogService } from '@aurora';
 import { PDF_VIEWER_ENGINE, type PdfViewerEngine } from '@aurora/components/pdf-viewer';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderIssuesEnum,
@@ -71,7 +71,7 @@ const invoice = (
     subtotal: 100,
     taxAmount: 21,
     totalAmount: 121,
-    state: { name: 'In review', category: { code: 'REVIEW' } },
+    state: { nameI18n: { en: 'In review', es: 'En revisión' }, category: { code: 'REVIEW' } },
     customFieldValues: [],
     traces: [],
     stateHistories: [
@@ -80,7 +80,7 @@ const invoice = (
         isAutomatic: true,
         createdAt: '2026-09-01T10:00:00.000Z',
         fromState: null,
-        toState: { id: 's-1', name: 'In review', color: 'amber' },
+        toState: { id: 's-1', nameI18n: { en: 'In review' }, color: 'amber' },
       },
     ],
     supplierDocument: {
@@ -161,8 +161,9 @@ function setup(
             Saved: { M: 'Saved' },
             Successfully: 'successfully',
           },
+          es: {},
         },
-        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
       }),
     ],
     providers: [
@@ -239,7 +240,12 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
   it('shows the page header: icon and title, and under it the toolbar with the invoice number, its state as a tag and the actions', async () => {
     const { fixture } = setup(
       invoice({
-        state: { name: 'In review', color: '#f59e0b', category: { code: 'REVIEW' } },
+        state: {
+          nameI18n: { en: 'In review', es: 'En revisión' },
+          translatedLocales: ['en', 'es'],
+          color: '#f59e0b',
+          category: { code: 'REVIEW' },
+        },
       } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
     );
     await settle(fixture);
@@ -259,6 +265,14 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
     expect(
       (tag.querySelector('[data-testid="state-dot"]') as HTMLElement).style.backgroundColor,
     ).toBe('rgb(245, 158, 11)');
+  });
+
+  it('shows the state name in the active language of the panel', async () => {
+    const { fixture } = setup();
+    TestBed.inject(TranslocoService).setActiveLang('es');
+    await settle(fixture);
+
+    expect(el(fixture, 'invoice-state')?.textContent?.trim()).toBe('En revisión');
   });
 
   it('keeps the invoice number and its state while editing', async () => {
@@ -533,7 +547,7 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       overrides: Partial<BusinessPartnerPortalPurchaseInvoiceHeader> = {},
     ) =>
       invoice({
-        state: { code, name: code, category: { code: 'REVIEW' } },
+        state: { code, nameI18n: { en: code }, category: { code: 'REVIEW' } },
         issues,
         ...overrides,
       } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);

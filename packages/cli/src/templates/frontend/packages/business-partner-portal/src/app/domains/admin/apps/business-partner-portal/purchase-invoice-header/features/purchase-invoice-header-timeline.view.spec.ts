@@ -13,7 +13,7 @@ const history = (
     accountId: 'acc-1',
     createdAt: '2026-10-01T10:00:00Z',
     fromState: null,
-    toState: { id: 's-1', name: 'Received', color: '#10b981' },
+    toState: { id: 's-1', nameI18n: { en: 'Received' }, color: '#10b981' },
     ...overrides,
   }) as NonNullable<Invoice['stateHistories']>[number];
 
@@ -80,8 +80,13 @@ describe('buildPurchaseInvoiceTimeline', () => {
     const [entry] = buildPurchaseInvoiceTimeline({
       stateHistories: [
         history({
-          fromState: { id: 's-1', name: 'Received', color: '#10b981' },
-          toState: { id: 's-2', name: 'In review', color: null },
+          fromState: {
+            id: 's-1',
+            nameI18n: { en: 'Received', es: 'Recibida' },
+            translatedLocales: ['en', 'es'],
+            color: '#10b981',
+          },
+          toState: { id: 's-2', nameI18n: { en: 'In review' }, color: null },
           isAutomatic: true,
           accountId: null,
         }),
@@ -92,8 +97,14 @@ describe('buildPurchaseInvoiceTimeline', () => {
       kind: 'state',
       isAutomatic: true,
       isSystem: true,
-      fromState: { name: 'Received', color: '#10b981' },
-      toState: { name: 'In review', color: null },
+      // The per-locale map travels untouched: the badge resolves it, so a language switch
+      // repaints the timeline without rebuilding it.
+      fromState: {
+        nameI18n: { en: 'Received', es: 'Recibida' },
+        translatedLocales: ['en', 'es'],
+        color: '#10b981',
+      },
+      toState: { nameI18n: { en: 'In review' }, translatedLocales: [], color: null },
     });
   });
 

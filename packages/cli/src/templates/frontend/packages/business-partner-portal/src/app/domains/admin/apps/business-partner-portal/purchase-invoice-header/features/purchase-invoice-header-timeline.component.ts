@@ -57,7 +57,8 @@ const ACTION_STATUS_COLORS: StatusColorMap = { succeeded: 'green', failed: 'red'
                 <div class="flex flex-wrap items-center gap-2">
                   @if (entry.fromState; as from) {
                     <au-purchase-invoice-header-state-badge
-                      [name]="from.name"
+                      [nameI18n]="from.nameI18n"
+                      [translatedLocales]="from.translatedLocales"
                       [color]="from.color"
                     />
                     <span aria-hidden="true">→</span>
@@ -67,7 +68,8 @@ const ACTION_STATUS_COLORS: StatusColorMap = { succeeded: 'green', failed: 'red'
                     </span>
                   }
                   <au-purchase-invoice-header-state-badge
-                    [name]="entry.toState.name"
+                    [nameI18n]="entry.toState.nameI18n"
+                    [translatedLocales]="entry.toState.translatedLocales"
                     [color]="entry.toState.color"
                   />
                   <span class="text-muted-foreground text-xs">

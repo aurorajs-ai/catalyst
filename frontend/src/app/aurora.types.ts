@@ -147,7 +147,7 @@ export type AutomationCreateStateMachineStateInput = {
   id: Scalars['ID']['input'];
   isInitial: Scalars['GraphQLBoolean']['input'];
   machineId: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
+  nameI18n: Scalars['JSON']['input'];
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
@@ -662,12 +662,13 @@ export type AutomationStateMachineState = {
   machine?: Maybe<AutomationStateMachineMachine>;
   /** Foreign key to the state machine this state belongs to. Fixed at creation (createOnly): moving a state to another machine would orphan its transitions and history. Combined with code, forms the unique constraint that keeps a state code unambiguous within its machine. */
   machineId: Scalars['ID']['output'];
-  /** Human-readable name of the state shown in the admin screens and to end users. Client-editable on every state, minimum states included: the registration never overwrites it once the row exists. */
-  name: Scalars['GraphQLString']['output'];
+  /** Human-readable, translatable name of the state, keyed by locale — e.g. { "en": "Draft", "es": "Borrador" }. Shown in the admin screens and to end users in the panel language. Client-editable on every state, minimum states included: the registration seeds it once per row and never overwrites it afterwards. Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. The generator derives the technical columns from this single declaration: name_i18n (the per-locale map), name_i18n_search_text (plain-text concatenation of every locale, for server-side iLike search across all of them — an internal column, deliberately not exposed over GraphQL) and translated_locales (the locale codes actually present, which lets the read path fall back to an available locale when the requested one is missing). */
+  nameI18n: Scalars['JSON']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all state records. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Display order of this state among the other states of its machine. Ascending, NULLs last. Client-editable. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -900,7 +901,7 @@ export type AutomationUpdateStateMachineStateByIdInput = {
   color?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isInitial?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  nameI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
@@ -909,7 +910,7 @@ export type AutomationUpdateStateMachineStatesInput = {
   color?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isInitial?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  nameI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
@@ -13746,7 +13747,8 @@ export type AutomationStateMachineHistoryFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -13757,7 +13759,8 @@ export type AutomationStateMachineHistoryFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -13806,7 +13809,8 @@ export type AutomationGetStateMachineHistoriesQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13817,7 +13821,8 @@ export type AutomationGetStateMachineHistoriesQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13857,7 +13862,8 @@ export type AutomationFindStateMachineHistoryByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13868,7 +13874,8 @@ export type AutomationFindStateMachineHistoryByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13908,7 +13915,8 @@ export type AutomationFindStateMachineHistoryQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13919,7 +13927,8 @@ export type AutomationFindStateMachineHistoryQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14024,13 +14033,14 @@ export type AutomationStateMachineStateFieldsFragment = {
   machineId: string;
   categoryId: string;
   code: string;
-  name: string;
+  nameI18n: any;
   color?: string | null;
   isInitial: boolean;
   isMinimum: boolean;
   sort?: number | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  translatedLocales?: Array<string> | null;
   machine?: {
     __typename?: 'AutomationStateMachineMachine';
     id: string;
@@ -14072,13 +14082,14 @@ export type AutomationGetStateMachineStatesQuery = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -14111,13 +14122,14 @@ export type AutomationFindStateMachineStateByIdQuery = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -14150,13 +14162,14 @@ export type AutomationFindStateMachineStateQuery = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -14187,13 +14200,14 @@ export type AutomationCreateStateMachineStateMutation = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -14225,13 +14239,14 @@ export type AutomationUpdateStateMachineStateByIdMutation = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -14263,13 +14278,14 @@ export type AutomationDeleteStateMachineStateByIdMutation = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -14582,7 +14598,8 @@ export type AutomationStateMachineTransitionFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -14593,7 +14610,8 @@ export type AutomationStateMachineTransitionFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -14650,7 +14668,8 @@ export type AutomationGetStateMachineTransitionsQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14661,7 +14680,8 @@ export type AutomationGetStateMachineTransitionsQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14709,7 +14729,8 @@ export type AutomationFindStateMachineTransitionByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14720,7 +14741,8 @@ export type AutomationFindStateMachineTransitionByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14768,7 +14790,8 @@ export type AutomationFindStateMachineTransitionQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14779,7 +14802,8 @@ export type AutomationFindStateMachineTransitionQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14825,7 +14849,8 @@ export type AutomationCreateStateMachineTransitionMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14836,7 +14861,8 @@ export type AutomationCreateStateMachineTransitionMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14883,7 +14909,8 @@ export type AutomationUpdateStateMachineTransitionByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14894,7 +14921,8 @@ export type AutomationUpdateStateMachineTransitionByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14941,7 +14969,8 @@ export type AutomationDeleteStateMachineTransitionByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14952,7 +14981,8 @@ export type AutomationDeleteStateMachineTransitionByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -20747,7 +20777,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -20929,7 +20960,8 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21085,14 +21117,16 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       fromState?: {
         __typename?: 'AutomationStateMachineState';
         id: string;
-        name: string;
+        nameI18n: any;
+        translatedLocales?: Array<string> | null;
         color?: string | null;
       } | null;
       toState?: {
         __typename?: 'AutomationStateMachineState';
         id: string;
         code: string;
-        name: string;
+        nameI18n: any;
+        translatedLocales?: Array<string> | null;
         color?: string | null;
       } | null;
     } | null> | null;
@@ -21184,7 +21218,8 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21357,7 +21392,8 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21529,7 +21565,8 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21701,7 +21738,8 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21872,7 +21910,8 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -22043,7 +22082,8 @@ export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -22214,7 +22254,8 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -22385,7 +22426,8 @@ export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -22657,7 +22699,8 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28801,7 +28844,8 @@ export type FixtureStatefulItemFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -28840,7 +28884,8 @@ export type FixtureGetStatefulItemsQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28870,7 +28915,8 @@ export type FixtureFindStatefulItemByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28900,7 +28946,8 @@ export type FixtureFindStatefulItemQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28928,7 +28975,8 @@ export type FixtureCreateStatefulItemMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28957,7 +29005,8 @@ export type FixtureUpdateStatefulItemByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28986,7 +29035,8 @@ export type FixtureDeleteStatefulItemByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -29014,7 +29064,8 @@ export type FixtureTransitionStatefulItemMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
