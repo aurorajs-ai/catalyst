@@ -58,6 +58,7 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
 
   /**
    * @rule BR-AUTOMATION-STATE-MACHINE-005
+   * @rule BR-AUTOMATION-STATE-MACHINE-008
    */
   async register(declaration: AutomationStateMachineDeclaration): Promise<void> {
     assertValidAutomationStateMachineDeclaration(declaration);

@@ -170,6 +170,7 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
    * an id that resolves to no row as the id.
    *
    * @rule BR-AUTOMATION-STATE-MACHINE-003
+   * @rule BR-AUTOMATION-STATE-MACHINE-008
    */
   private async resolveStateName(stateId: string, handlerMeta: HandlerMeta): Promise<string> {
     const state = await this.findStateService.main(

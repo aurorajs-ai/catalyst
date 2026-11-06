@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-05T23:48:48.679Z`
-- Reglas totales: **319**
-  - Activas: 227
+- Generado: `2026-11-06T00:03:02.730Z`
+- Reglas totales: **320**
+  - Activas: 228
   - Derogadas: 92
   - Propuestas: 0
 - Archivos: 45
@@ -49,6 +49,7 @@
 | `BR-AUTOMATION-STATE-MACHINE-005` | El registro asegura en cada arranque la máquina, sus categorías y sus estados mínimos, y siembra la configuración inicial una sola vez | automation | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-11-06 | [link](../../cliter/automation/business-rules/state-machine.md) |
 | `BR-AUTOMATION-STATE-MACHINE-006` | Los extremos de una transición y la categoría de un estado pertenecen a su máquina, y el cliente no crea ni elimina máquinas ni categorías | automation | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-11-06 | [link](../../cliter/automation/business-rules/state-machine.md) |
 | `BR-AUTOMATION-STATE-MACHINE-007` | El estado actual lo guarda el consumidor en un `stateId` de solo lectura que solo cambia a través del puerto | automation | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-11-06 | [link](../../cliter/automation/business-rules/state-machine.md) |
+| `BR-AUTOMATION-STATE-MACHINE-008` | El nombre de un estado se guarda por idioma y se edita por idioma; la siembra solo inserta y el rechazo de una transición nombra los estados en el idioma de respaldo del sistema | automation | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-11-06 | [link](../../cliter/automation/business-rules/state-machine.md) |
 | `BR-BPP-001` | Provisión atómica del IamTenant hijo al crear un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-10-20 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
