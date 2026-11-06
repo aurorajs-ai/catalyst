@@ -2,9 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Template: before installing, replace the absolute paths below with your own machine's
-	     values — the `npx` inside ProgramArguments (`which npx`), WorkingDirectory (your main
-	     checkout), and the StandardOutPath/StandardErrorPath log file under it. -->
+	<!-- Template: launchd expands no variables (`~`, `$HOME`, relative paths), so the installed copy
+	     needs absolute paths. Replace the three markers with your own machine's values before
+	     installing — scripts/backlog/README.md has the command:
+	       __NODE_BIN__  directory of the active node/npx (`dirname "$(command -v npx)"`)
+	       __REPO_ROOT__ your main checkout, never a worktree
+	       __PATH__      the directories of node, pnpm, backlog, claude, gh, openspec and catalyst
+	     A marker left in place fails visibly: launchd cannot start a job with a missing path. -->
 	<key>Label</key>
 	<string>dev.aurora.backlog-dispatch</string>
 
@@ -30,13 +34,13 @@
 		<string>-c</string>
 		<!-- Absolute path to npx required: launchd does not source a login shell's PATH (no nvm).
 		     The cwd is WorkingDirectory below, so the relative paths here resolve against it. -->
-		<string>mkdir -p .backlog/.dispatch; nohup /Users/carlos/.nvm/versions/node/v24.16.0/bin/npx --loglevel=error tsx scripts/backlog/dispatch.ts &gt;&gt; .backlog/.dispatch/reconciler.log 2&gt;&amp;1 &lt; /dev/null &amp;</string>
+		<string>mkdir -p .backlog/.dispatch; nohup __NODE_BIN__/npx --loglevel=error tsx scripts/backlog/dispatch.ts &gt;&gt; .backlog/.dispatch/reconciler.log 2&gt;&amp;1 &lt; /dev/null &amp;</string>
 	</array>
 
 	<!-- Same entry point onStatusChange invokes in .backlog/config.yml, so the timer trigger
 	     and the callback trigger run the identical reconciler pass. -->
 	<key>WorkingDirectory</key>
-	<string>/Users/carlos/Projects/aurora/aurora-catalyst</string>
+	<string>__REPO_ROOT__</string>
 
 	<!-- Recovery path for a missed onStatusChange/PR-merge event, not the primary trigger:
 	     5 minutes is a conservative default, tuned after the first real dispatch runs
@@ -60,22 +64,21 @@
 	     this PATH too, so the binaries its lane grants bare — `openspec` and `catalyst`, both
 	     installed globally by pnpm — need their directory listed as well: without it every
 	     `path:sdd` task fails with `command not found`, and the lane grants no absolute-path form
-	     to fall back on (measured on T-94, 2026-09-15). Replace the nvm version, the pnpm global
-	     bin directory and the Homebrew prefix with your own machine's values
-	     (`command -v node gh claude openspec`). -->
+	     to fall back on (measured on T-94, 2026-09-15). Keep `/usr/bin:/bin:/usr/sbin:/sbin` at the
+	     end of __PATH__. -->
 	<key>EnvironmentVariables</key>
 	<dict>
 		<key>PATH</key>
-		<string>/Users/carlos/.nvm/versions/node/v24.16.0/bin:/Users/carlos/Library/pnpm/bin:/Users/carlos/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<string>__PATH__</string>
 	</dict>
 
 	<!-- The launcher's own output only — the reconciler's goes to `reconciler.log` through the
 	     redirection above. Kept so a failure of `mkdir` or `nohup` itself still lands somewhere a
 	     person reads. -->
 	<key>StandardOutPath</key>
-	<string>/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/launchd.log</string>
+	<string>__REPO_ROOT__/.backlog/.dispatch/launchd.log</string>
 
 	<key>StandardErrorPath</key>
-	<string>/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/launchd.log</string>
+	<string>__REPO_ROOT__/.backlog/.dispatch/launchd.log</string>
 </dict>
 </plist>
