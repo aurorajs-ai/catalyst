@@ -1,10 +1,10 @@
 ---
 id: T-370
 title: Paleta de comandos con acciones, navegación, manual y asistente
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-05T20:38:00Z'
+updated_date: '2026-11-06T20:59:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -69,3 +69,15 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-05 — Consentimiento del propietario (Architectural Artifact Gate, design D10 de add-command-palette): módulo nuevo @aurora/modules/command-palette con su README, puertos CommandPaletteNavigation y CommandPaletteAssistant, y traslado del ejecutor de acciones guiadas de tools a @aurora/modules/manual (GuidedActionRunner). Sin registro de fuentes multi-token: descartado por el propietario tras comparar las dos arquitecturas (una búsqueda global futura se uniría en el backend). Concedido en sesión interactiva.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-06T20:59:00Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-370/, y con updated_date de hace 24.2h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+<!-- COMMENTS:END -->
