@@ -104,7 +104,8 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       id
       rowId
       code
-      name
+      nameI18n
+      translatedLocales
       color
       isInitial
       isMinimum
@@ -272,13 +273,15 @@ export const findByIdQuery: TypedDocumentNode<
         createdAt
         fromState {
           id
-          name
+          nameI18n
+          translatedLocales
           color
         }
         toState {
           id
           code
-          name
+          nameI18n
+          translatedLocales
           color
         }
       }

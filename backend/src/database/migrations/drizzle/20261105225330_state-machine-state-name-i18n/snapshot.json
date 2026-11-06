@@ -1,0 +1,137 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "aae87cac-cdfc-4f8e-8a61-1524809abcc9",
+  "prevIds": [
+    "4b647f90-889c-40ec-a35f-44fdeaab1abf"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "automation_state_machine_state",
+        "name_i18n"
+      ],
+      "writes": [
+        "s|col|public.automation_state_machine_state.name_i18n",
+        "n|col|public.automation_state_machine_state.name_i18n",
+        "e|col|public.automation_state_machine_state.name_i18n"
+      ],
+      "reads": [
+        "n|tbl|public.automation_state_machine_state",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "automation_state_machine_state",
+        "name_i18n_search_text"
+      ],
+      "writes": [
+        "s|col|public.automation_state_machine_state.name_i18n_search_text",
+        "n|col|public.automation_state_machine_state.name_i18n_search_text",
+        "e|col|public.automation_state_machine_state.name_i18n_search_text"
+      ],
+      "reads": [
+        "n|tbl|public.automation_state_machine_state",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "automation_state_machine_state",
+        "translated_locales"
+      ],
+      "writes": [
+        "s|col|public.automation_state_machine_state.translated_locales",
+        "n|col|public.automation_state_machine_state.translated_locales",
+        "e|col|public.automation_state_machine_state.translated_locales"
+      ],
+      "reads": [
+        "n|tbl|public.automation_state_machine_state",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "automation_state_machine_state",
+        "name"
+      ],
+      "writes": [
+        "s|col|public.automation_state_machine_state.name",
+        "n|col|public.automation_state_machine_state.name",
+        "e|col|public.automation_state_machine_state.name"
+      ],
+      "reads": [
+        "n|tbl|public.automation_state_machine_state",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_state_machine_state",
+        "name": "name_i18n",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_state_machine_state",
+        "name": "name_i18n_search_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_state_machine_state",
+        "name": "translated_locales",
+        "type": "varchar(10)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"automation_state_machine_state\",\"name\"]"
+    }
+  ]
+}

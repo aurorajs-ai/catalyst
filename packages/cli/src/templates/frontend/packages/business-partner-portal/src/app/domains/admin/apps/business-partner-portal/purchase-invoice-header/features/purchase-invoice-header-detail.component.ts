@@ -168,7 +168,8 @@ const FLOW_ACTION_VIEW: Record<
                   variant="outline"
                 >
                   <au-purchase-invoice-header-state-badge
-                    [name]="current.state?.name"
+                    [nameI18n]="current.state?.nameI18n"
+                    [translatedLocales]="current.state?.translatedLocales"
                     [color]="current.state?.color"
                   />
                 </span>
