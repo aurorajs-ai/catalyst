@@ -191,15 +191,6 @@ export default class CustomFieldOptionListComponent {
         }),
     },
     {
-      id: 'translations',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () => flexRenderComponent(CustomFieldOptionListTranslationsCell),
-    },
-    {
       id: 'select',
       sticky: 'left',
       size: 40,
@@ -207,6 +198,15 @@ export default class CustomFieldOptionListComponent {
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(CustomFieldOptionListTranslationsCell),
     },
     ...this.baseColumns,
   ];
