@@ -197,15 +197,6 @@ export default class StateMachineStateListComponent {
         }),
     },
     {
-      id: 'translations',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () => flexRenderComponent(StateMachineStateListTranslationsCell),
-    },
-    {
       id: 'select',
       sticky: 'left',
       size: 40,
@@ -213,6 +204,15 @@ export default class StateMachineStateListComponent {
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(StateMachineStateListTranslationsCell),
     },
     ...this.baseColumns,
   ];
