@@ -200,15 +200,6 @@ export default class CustomFieldDefinitionListComponent {
         }),
     },
     {
-      id: 'translations',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () => flexRenderComponent(CustomFieldDefinitionListTranslationsCell),
-    },
-    {
       id: 'select',
       sticky: 'left',
       size: 40,
@@ -216,6 +207,15 @@ export default class CustomFieldDefinitionListComponent {
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(CustomFieldDefinitionListTranslationsCell),
     },
     ...this.baseColumns,
   ];
