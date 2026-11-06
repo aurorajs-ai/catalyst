@@ -209,6 +209,8 @@
     "TableDragRow": "Reorder row {{position}}. Use the up and down arrow keys to move it.",
     "TableDragDefinition": "Reorder {{name}}. Use the up and down arrow keys to move it.",
     "EditorName": "Name",
+    "EditorDescription": "Description",
+    "EditorDescriptionPlaceholder": "Explain what this table is for",
     "EditorAddCondition": "Add condition",
     "EditorAddAction": "Add action",
     "EditorField": "Field",

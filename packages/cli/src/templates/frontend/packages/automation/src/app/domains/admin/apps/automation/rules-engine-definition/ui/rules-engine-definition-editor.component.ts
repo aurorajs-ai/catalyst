@@ -21,6 +21,7 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
   AutomationRulesEngineOperatorValueKindEnum as ValueKind,
@@ -73,6 +74,7 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
     HlmSpinnerImports,
     HlmSwitchImports,
     HlmTableImports,
+    HlmTextareaImports,
     RulesEngineDefinitionCell,
     StringListImports,
   ],
@@ -113,6 +115,24 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
               (input)="setName($event)"
             />
           </div>
+          <!-- #region AI customizations -->
+          <div hlmField>
+            <label
+              [for]="idOf('description')"
+              hlmFieldLabel
+            >
+              {{ t('automation.rules-engine-definition.EditorDescription') }}
+            </label>
+            <textarea
+              [disabled]="!canEditStructure()"
+              [id]="idOf('description')"
+              [placeholder]="t('automation.rules-engine-definition.EditorDescriptionPlaceholder')"
+              [value]="working().description"
+              hlmTextarea
+              (input)="setDescription($event)"
+            ></textarea>
+          </div>
+          <!-- #endregion AI customizations -->
 
           <section
             class="flex flex-col gap-3"
@@ -579,8 +599,8 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                       }
                       <td hlmTd>
                         <button
-                          class="border-muted-foreground/40 hover:border-muted-foreground mr-1 size-5 rounded-full border text-xs transition-colors hover:bg-transparent"
                           type="button"
+                          class="border-muted-foreground/40 hover:border-muted-foreground mr-1 size-5 rounded-full border text-xs transition-colors hover:bg-transparent"
                           [attr.aria-label]="
                             t('automation.rules-engine-definition.EditorMoveRowEarlier', {
                               position: index + 1,
@@ -595,8 +615,8 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                           <ng-icon name="lucideChevronUp" />
                         </button>
                         <button
-                          class="border-muted-foreground/40 hover:border-muted-foreground size-5 rounded-full border text-xs transition-colors hover:bg-transparent"
                           type="button"
+                          class="border-muted-foreground/40 hover:border-muted-foreground size-5 rounded-full border text-xs transition-colors hover:bg-transparent"
                           [attr.aria-label]="
                             t('automation.rules-engine-definition.EditorMoveRowLater', {
                               position: index + 1,
@@ -611,8 +631,8 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                           <ng-icon name="lucideChevronDown" />
                         </button>
                         <button
-                          class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 ml-4 size-5 rounded-full text-xs transition-colors"
                           type="button"
+                          class="bg-muted-foreground/30 text-foreground hover:bg-muted-foreground/50 ml-4 size-5 rounded-full text-xs transition-colors"
                           [attr.aria-label]="
                             t('automation.rules-engine-definition.EditorRemoveRow', {
                               position: index + 1,
@@ -780,6 +800,14 @@ export class RulesEngineDefinitionEditor {
 
     this.edit((draft) => ({ ...draft, name }));
   }
+
+  /* #region AI customizations */
+  protected setDescription(event: Event): void {
+    const description = (event.target as HTMLTextAreaElement).value;
+
+    this.edit((draft) => ({ ...draft, description }));
+  }
+  /* #endregion AI customizations */
 
   protected addColumn(kind: ColumnKind): void {
     const column: DraftColumn = {
