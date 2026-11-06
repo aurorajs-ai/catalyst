@@ -12,7 +12,7 @@ aggregates:
   - automation/rules-engine-mailbox
   - automation/rules-engine-destination-code
   - automation/rules-engine-destination-code-mailbox
-last_updated: 2026-10-20
+last_updated: 2026-11-05
 keywords:
   - motor de reglas
   - rules engine
@@ -873,10 +873,10 @@ El guardado recibe el estado completo deseado de una definición y escribe la de
 
 ### Tests
 
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:188` — `'applies the plan and renumbers the entity, both on the transaction handle'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:239` — `'returns the saved definition with its relations, read after the transaction'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:391` — `'rejects when a write fails in the middle of the plan and does not renumber or return'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:403` — `'rejects when the renumbering fails, so a half-renumbered entity is never committed'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:193` — `'applies the plan and renumbers the entity, both on the transaction handle'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:254` — `'returns the saved definition with its relations, read after the transaction'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:456` — `'rejects when a write fails in the middle of the plan and does not renumber or return'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:468` — `'rejects when the renumbering fails, so a half-renumbered entity is never committed'`
 - `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.spec.ts:198` — `'applies the groups in the order the foreign keys require'`
 - `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.spec.ts:229` — `'hands every write the same handler meta, so all of them share the transaction'`
 - `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.spec.ts:236` — `'stops at the first failing write and rejects, leaving the rest unwritten'`
@@ -891,6 +891,7 @@ El guardado recibe el estado completo deseado de una definición y escribe la de
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-012** — qué escribe el plan.
+- **BR-AUTOMATION-RULES-ENGINE-030** — la descripción de la definición se escribe en esta misma transacción, con el resto de la estructura.
 - **BR-AUTOMATION-RULES-ENGINE-014** — la renumeración que cierra la transacción.
 - **BR-AUTOMATION-RULES-ENGINE-015** y **BR-AUTOMATION-RULES-ENGINE-016** — las comprobaciones que se hacen antes de la primera escritura.
 - **BR-AUTOMATION-RULES-ENGINE-004** — contraste: en la evaluación cada acción tiene su propio punto de guardado y el fallo de una no deshace a las demás; aquí no hay aislamiento parcial.
@@ -1111,8 +1112,8 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 ### Implementa
 
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:10` — constantes de los dos permisos (`:10`, `:14`).
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:116` — `automationRulesEngineDefinitionPermissionParts`: definición nueva (`:120`), si no estructura (`structureChanged` `:43`) y filas (`rowsChanged` `:88`; solo columnas que se conservan en `:103`).
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:131` — `automationRulesEngineDefinitionMissingPermissions`: los permisos de las partes cambiadas que la cuenta no tiene, en orden estable.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:133` — `automationRulesEngineDefinitionPermissionParts`: definición nueva (`:138`), si no estructura (`structureChanged` `:46`) y filas (`rowsChanged` `:105`; solo columnas que se conservan en `:120`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:148` — `automationRulesEngineDefinitionMissingPermissions`: los permisos de las partes cambiadas que la cuenta no tiene, en orden estable.
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:92` — cálculo de las partes y `ForbiddenException` (`:98`), antes de validar (`:106`) y de escribir.
 - `backend/src/@api/automation/rules-engine-definition/resolvers/automation-save-rules-engine-definition.resolver.ts:22` y `.../controllers/automation-save-rules-engine-definition.controller.ts:24` — `@Auth` con ambos permisos (basta uno para pasar el guard; el manejador exige el de cada parte cambiada).
 - `backend/src/@api/automation/rules-engine-definition/resolvers/automation-reorder-rules-engine-definition.resolver.ts:15`, `.../controllers/automation-reorder-rules-engine-definition.controller.ts:17`, `.../controllers/automation-delete-rules-engine-definition-by-id.controller.ts:17` — `@Auth('automation.rulesEngineDefinition.update')`.
@@ -1122,21 +1123,21 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 
 ### Tests
 
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:93` — `'touches nothing when the payload equals the persisted state'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:100` — `'counts a changed name as structure only'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:109` — `'counts an added column without cells as structure only'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:144` — `'counts deleting a column, with its cells, as structure only'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:155` — `'counts an edited cell as rows only'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:185` — `'counts a filled cell in a column added by the same save as both parts'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:201` — `'counts the active flag, a removed row and a reordered row as rows only'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:217` — `'needs both parts for a new definition that carries rows'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:224` — `'needs the structure part only for a new definition without rows'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:260` — `'uses the two generated permission names of design D10'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:304` — `'rejects a structure change from an account that holds only the rows permission (403)'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:318` — `'rejects a row change from an account that holds only the structure permission (403)'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:332` — `'accepts a row change from an account that holds only the rows permission'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:341` — `'checks the permissions before it validates anything'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:352` — `'treats a request with no account as having no permission'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:103` — `'touches nothing when the payload equals the persisted state'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:110` — `'counts a changed name as structure only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:156` — `'counts an added column without cells as structure only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:191` — `'counts deleting a column, with its cells, as structure only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:202` — `'counts an edited cell as rows only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:294` — `'counts a filled cell in a column added by the same save as both parts'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:310` — `'counts the active flag, a removed row and a reordered row as rows only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:340` — `'needs both parts for a new definition that carries rows'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:347` — `'needs the structure part only for a new definition without rows'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:383` — `'uses the two generated permission names of design D10'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:345` — `'rejects a structure change from an account that holds only the rows permission (403)'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:383` — `'rejects a row change from an account that holds only the structure permission (403)'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:397` — `'accepts a row change from an account that holds only the rows permission'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:406` — `'checks the permissions before it validates anything'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:417` — `'treats a request with no account as having no permission'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1987` — `'answers 401 to an anonymous caller on every operation, over REST'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2012` — `'answers 401 to an anonymous caller on every operation, over GraphQL'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2031` — `'rejects an account with neither definition permission at the guard'`
@@ -1158,6 +1159,7 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 - **BR-AUTOMATION-RULES-ENGINE-013** — el rechazo ocurre antes de la transacción de escritura.
 - **BR-AUTOMATION-RULES-ENGINE-014** — reordenar definiciones es estructura y reordenar filas es filas.
 - **BR-AUTOMATION-RULES-ENGINE-028** — la marca «parar aquí» de una fila también es parte de filas.
+- **BR-AUTOMATION-RULES-ENGINE-030** — la descripción de la definición también es parte de estructura.
 
 **Severidad `blocking`**: sin la separación, quien solo debe rellenar valores de la tabla podría añadir o quitar columnas, y quien solo diseña la estructura podría cambiar los valores que gobiernan los envíos; son dos responsabilidades distintas del administrador.
 
@@ -2439,3 +2441,72 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-025**; todo lo que esa regla fijaba sig
 **Severidad `blocking`**: un valor de tipo equivocado (un texto en un `NUMBER`, un correo mal formado, un código de opción inexistente, un elemento vacío en una lista, un `yes` donde el evaluador espera `true`) se guardaría sin que ninguna clave foránea lo impida y fallaría en cada evaluación, o nunca casaría, o enviaría la acción a un destinatario inválido.
 
 **Diferencias título vs. código**: coincide. Matiz: los valores y parámetros se guardan como códigos, y la existencia de un código de opción se comprueba solo al guardar: si después desaparece de las opciones del consumidor, la regla ya guardada no se revalida. En una lista `OPTIONS` o `REFERENCE` los códigos se teclean como fichas y se validan en el servidor. La comprobación de tipos vive en el guardado de la definición; no existe en otra vía de escritura porque no hay otra (BR-021). Una regla guardada con `true` o `false` sobre un campo que antes era `TEXT` u `OPTIONS` conserva su resultado: el evaluador compara la forma textual del hecho. Un `body` de `FORWARD_PDF` guardado cuando el parámetro era `TEXT` sigue siendo una cadena válida para `MULTILINE_TEXT`; el registro reescribe el tipo del parámetro en el siguiente arranque y no hace falta migración.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-030 — La definición de una tabla de decisión lleva una descripción opcional de varias líneas, que se guarda con el resto de la estructura, cambiarla exige el permiso de estructura y no se copia a las reglas generadas.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | Backlog T-365 |
+| Efecto en | automation/rules-engine-definition |
+
+### Enunciado
+
+La definición lleva `description`, un texto libre opcional de varias líneas. El guardado la escribe en la misma transacción que la definición, sus columnas, sus filas y sus reglas generadas (BR-013). Añadirla, cambiarla o vaciarla es un cambio de la parte de estructura y exige `automation.rulesEngineDefinition.update` (BR-016); el panel envía un texto en blanco como `null`, y eso no cuenta como cambio frente a una definición sin descripción. La descripción es solo documentación de la tabla: no se copia a las reglas que genera (BR-012). Quien puede ver la tabla ve la descripción, tenga o no el permiso de estructura.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Definición nueva con descripción | La definición se crea con ese texto, con sus saltos de línea, en la transacción del guardado |
+| 2 | Definición nueva sin descripción | Se crea con `description` `null` |
+| 3 | Definición guardada cuya descripción cambia | Cambio atómico de la definición con solo `description`; ningún campo de las reglas generadas cambia por ella (sus condiciones y acciones se recrean como en todo guardado, BR-013) |
+| 4 | Se vacía una descripción guardada | Se escribe `null` |
+| 5 | Payload sin descripción (o `null`) sobre una definición sin descripción | No es un cambio: `null` y ausente son lo mismo, no se escribe nada y no se exige ningún permiso por ella |
+| 6 | Payload con la descripción igual a la guardada | No es un cambio |
+| 7 | Cuenta con solo el permiso de filas que cambia la descripción | `ForbiddenException` 403 del manejador con el permiso de estructura que falta; nada escrito |
+| 8 | Cuenta con solo el permiso de estructura que cambia la descripción | Procede |
+| 9 | Panel: texto vacío o solo espacios y saltos de línea | Se envía `null`; frente a una definición sin descripción no marca la definición como modificada |
+| 10 | Panel: texto con saltos de línea interiores | Se envía tal cual, sin recortar los saltos interiores |
+| 11 | Panel: editor sin el permiso de estructura | El cuadro de texto de la descripción está deshabilitado |
+| 12 | Panel: lectura de la tabla, con o sin permiso de estructura | Muestra la descripción respetando los saltos de línea; si no hay descripción, no muestra nada |
+| 13 | Una regla generada por una fila de la definición | No lleva descripción: la regla conserva solo lo que BR-012 define |
+
+### Implementa
+
+- `cliter/automation/rules-engine-definition.aurora.yaml` — `description` (`text`, `nullable: true`); migración `backend/src/database/migrations/drizzle/20261105224016_automation-rules-engine-definition-description/migration.sql`.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:125` — la definición nueva lleva la descripción; el cambio de la definición existente la compara contra lo guardado (`:131`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-persisted-state.function.ts:19` — lo guardado lleva la descripción, `null` si falta.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:51` — `structureChanged`: una descripción distinta de la guardada es cambio de estructura (`null` y ausente se igualan).
+- `backend/src/@api/automation/rules-engine-definition/graphql/automation-rules-engine-definition.graphql` y `.../dto/automation-save-rules-engine-definition.dto.ts` — `description` opcional en la entrada del guardado.
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:194` — el payload envía `null` si el texto está en blanco; `definitionDirtyParts` la cuenta como estructura (`:301`).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.ts:121` — cuadro de texto bajo el nombre, deshabilitado sin `canEditStructure`.
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-table.component.ts:110` — la tarjeta de la definición muestra la descripción a cualquier lector.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:119` — `'counts a changed description as structure only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:128` — `'counts adding and clearing a description as structure'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:139` — `'does not count a missing description as a change when none is stored'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:410` — `'updates only the description when it changes, with no update to any rule field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:420` — `'writes a cleared description as null, and omits it when it is unchanged'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-persisted-state.function.spec.ts:13` — `'reads a definition without description as null'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:244` — `'writes the description in the plan of the transaction'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:370` — `'rejects a description change from an account that holds only the rows permission (403)'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:403` — `'should send a blank or whitespace-only description as null'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:470` — `'should report structure only for a changed description'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.spec.ts:486` — `'should show the description in a textarea and report an edit with its line breaks'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-table.component.spec.ts:195` — `'should show the description to a reader with no permission, keeping its line breaks'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-013** — extiende: la descripción se escribe en la misma transacción que el resto del guardado.
+- **BR-AUTOMATION-RULES-ENGINE-016** — extiende: la descripción es parte de estructura y exige el permiso de estructura.
+- **BR-AUTOMATION-RULES-ENGINE-012** — relacionada: la descripción no se propaga a las reglas generadas.
+
+**Severidad `blocking`**: sin el permiso de estructura sobre la descripción, quien solo rellena valores podría reescribir la documentación de una tabla que otro diseñó; y si el guardado no la escribiera en la transacción, la tabla podría quedar con una descripción que no corresponde a su estructura.
+
+**Diferencias título vs. código**: coincide. Matiz: el caso 13 sale del plan de escritura, que no pasa la descripción a los campos de la regla (`ruleFields`); ningún test lo afirma con esa formulación, lo cubre `'updates only the description when it changes, with no update to any rule field'`. Los casos 5 y 6 de BR-016 siguen valiendo para el resto de la estructura.
