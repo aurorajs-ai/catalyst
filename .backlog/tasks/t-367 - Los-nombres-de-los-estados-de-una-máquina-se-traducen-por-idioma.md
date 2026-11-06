@@ -1,10 +1,10 @@
 ---
 id: T-367
 title: Los nombres de los estados de una máquina se traducen por idioma
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T19:36:00Z'
-updated_date: '2026-11-06T22:22:00Z'
+updated_date: '2026-11-06T22:56:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -154,6 +154,14 @@ created: 2026-11-06T22:22:00Z
 ---
 
 Done escrito a mano revertido a In Progress: la rama task/T-367 existe pero GitHub no reporta su PR como mergeada (estado: sin PR).
+
+---
+
+created: 2026-11-06T22:56:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
