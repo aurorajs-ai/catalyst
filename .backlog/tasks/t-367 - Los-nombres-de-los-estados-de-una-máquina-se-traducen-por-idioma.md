@@ -4,7 +4,7 @@ title: Los nombres de los estados de una máquina se traducen por idioma
 status: In Progress
 assignee: []
 created_date: '2026-11-05T19:36:00Z'
-updated_date: '2026-11-05T23:38:00Z'
+updated_date: '2026-11-06T00:04:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -47,21 +47,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El nombre de un estado se guarda por idioma (nameI18n) y los nombres actuales pasan al idioma base en una migración, sin perder ninguno
-- [ ] #2 La pantalla de estados permite escribir el nombre en cada idioma del panel, también en los estados que crea el cliente
-- [ ] #3 El listado, la etiqueta, el detalle y la línea de tiempo de la factura muestran el nombre del estado en el idioma del panel
-- [ ] #4 La columna de estado del listado de facturas ordena por el orden del estado (sort)
-- [ ] #5 La registración siembra los nombres de los estados en los idiomas del producto y no pisa un nombre que el cliente ya editó
-- [ ] #6 Procesos y reglas de negocio de automation revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #7 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 El nombre de un estado se guarda por idioma (nameI18n) y los nombres actuales pasan al idioma base en una migración, sin perder ninguno
+- [x] #2 La pantalla de estados permite escribir el nombre en cada idioma del panel, también en los estados que crea el cliente
+- [x] #3 El listado, la etiqueta, el detalle y la línea de tiempo de la factura muestran el nombre del estado en el idioma del panel
+- [x] #4 La columna de estado del listado de facturas ordena por el orden del estado (sort)
+- [x] #5 La registración siembra los nombres de los estados en los idiomas del producto y no pisa un nombre que el cliente ya editó
+- [x] #6 Procesos y reglas de negocio de automation revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #7 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -107,4 +107,37 @@ Experimento T-351: vía directa con plan (doc-14). Sin SDD.
 Decisión del propietario (2026-11-05): migración opción A. Las filas existentes de estados sembrados (máquina por entityType + code) reciben su mapa {es, en} del producto; cualquier otra fila recibe su name actual bajo el idioma base es. Solo afecta a las filas que existen al ejecutar la migración.
 
 judgment-day (doc-14): ronda 1, dos jueces: 2 hallazgos graves verificados (banco de carga leía la columna name eliminada; manual pedía filtrar por la columna Estado) + 1 test tautológico; 1 WARNING real refutado como preexistente (el formulario de estados no tiene máquina ni categoría, igual en origin/main). Rejuicio (un juez): 1 hallazgo grave verificado (el espejo del packager no se republicó tras la corrección), resuelto con publish.mjs; test:packager 509/509. JUDGMENT: APPROVED.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea Complex del experimento doc-14, trabajada en sesión con el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #653
+
+Notas doc-14 adicionales: /code-review high dio 1 hallazgo grave verificado (la migración no traducía EXTENSION_IN_PROGRESS y EXTENSION_FAILED, sembrados por la migración 20261018195608), corregido y probado. El orquestador corrigió además una violación de la convención del catálogo (había editado el enunciado de BR-003 y BR-005): el comportamiento nuevo pasó a BR-AUTOMATION-STATE-MACHINE-008. Intervenciones humanas: opción A de la migración, aprobación de las correcciones de la ronda 1, nota de la PR para proyectos instalados.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-06T00:04:00Z
+
+---
+
+Evidencia de cierre (PR #653):
+- #1: state-machine-state.aurora.yaml (isI18n) + migración 20261105225330_state-machine-state-name-i18n (añade, rellena, elimina name en una transacción); probada en PostgreSQL desechable. Documentado en BR-AUTOMATION-STATE-MACHINE-008.
+- #2: rutas new/edit/:id/:langId, formulario por idioma y columna de traducciones (frontend/.../automation/state-machine-state/); handlers validan las claves de idioma. Documentado en BR-008 y CONTEXT.md de automation.
+- #3: etiqueta de estado con resolveI18nValue y langChanges$ (purchase-invoice-header-state-badge.component.ts), usada por listado, detalle y línea de tiempo; specs en verde.
+- #4: columna id state.sort, sortable (purchase-invoice-header.columns.ts).
+- #5: registraciones BPP y fixture con es/en; registrador solo inserción. Documentado en BR-008 (extiende BR-005).
+- #6: automation — procesos sin cambios; reglas actualizadas BR-AUTOMATION-STATE-MACHINE-008 (nueva), -001, -003, -005 (renombre del campo y citas).
+- #7: business-partner-portal — procesos sin cambios; reglas sin cambios; CONTEXT.md ajustado.
+- DoD #1: vitest automation+bridges+fixture+bpp 2768/2768. DoD #2: Prettier limpio en el diff (graphql.ts generado ya fallaba en main); hr:lint-barrels sale con código 2 solo por ficheros fuera del diff. DoD #4: PR #653.
+
+---
+<!-- COMMENTS:END -->
