@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { ManualTourRecord } from '../domain/index.js';
+import type { ManualActionRecord, ManualTourRecord } from '../domain/index.js';
 import { ManualCatalogService } from '../infrastructure/index.js';
 import { isManualChapterAllowed } from './manual-chapter-access.js';
 
@@ -9,11 +9,15 @@ export interface ManualFindIndexInput {
   permissions: string[];
 }
 
+/** A guided action as the client sees it: the permission stays behind, the chapter's filter covers it. */
+export type ManualIndexAction = Omit<ManualActionRecord, 'permission'>;
+
 export interface ManualIndexChapter {
   id: string;
   title: string;
   route: string | null;
   tour: ManualTourRecord | null;
+  actions: ManualIndexAction[];
 }
 
 @Injectable()
@@ -24,6 +28,18 @@ export class ManualFindIndexHandler {
     return this.catalog
       .get(lang)
       .index.filter((chapter) => isManualChapterAllowed(chapter, permissions))
-      .map(({ id, title, route, tour }) => ({ id, title, route, tour }));
+      .map(({ id, title, route, tour, actions }) => ({
+        id,
+        title,
+        route,
+        tour,
+        actions: actions.map(({ id, route, kind, tourId, label }) => ({
+          id,
+          route,
+          kind,
+          tourId,
+          label,
+        })),
+      }));
   }
 }

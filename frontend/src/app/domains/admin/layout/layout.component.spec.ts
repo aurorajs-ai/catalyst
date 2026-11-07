@@ -4,9 +4,11 @@
  */
 import { NgComponentOutlet } from '@angular/common';
 import '@angular/compiler';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HelpAssistantEntry } from '@aurora/modules/manual';
+import { NgIconsToken } from '@ng-icons/core';
+import { navigationIcons } from '../navigation-data';
 import AdminLayout from './layout.component';
 
 @Component({ selector: 'app-sidebar', template: '<ng-content />' })
@@ -17,6 +19,9 @@ class SiteHeaderStub {}
 
 @Component({ selector: 'au-manual-help-panel', template: '' })
 class HelpPanelStub {}
+
+@Component({ selector: 'au-command-palette', template: '' })
+class CommandPaletteStub {}
 
 @Component({ selector: 'hlm-toaster', template: '' })
 class ToasterStub {}
@@ -50,6 +55,7 @@ async function render(entry?: new () => HelpAssistantEntry): Promise<HTMLElement
         SidebarStub,
         SiteHeaderStub,
         HelpPanelStub,
+        CommandPaletteStub,
         ToasterStub,
         RouterOutletStub,
       ],
@@ -83,5 +89,47 @@ describe('AdminLayout help assistant', () => {
 
     expect(element.querySelector('au-manual-help-panel')).not.toBeNull();
     expect(element.querySelector('test-assistant')).toBeNull();
+  });
+});
+
+describe('AdminLayout command palette', () => {
+  it('mounts the command palette once, whatever the bindings', async () => {
+    const element = await render();
+
+    expect(element.querySelectorAll('au-command-palette')).toHaveLength(1);
+  });
+
+  it('makes the navigation icons resolvable where the palette is mounted', async () => {
+    // WHY: Go to rows render the sidebar icon names; `@aurora` cannot import them (D6), so the
+    // layout that mounts the palette provides them.
+    let resolvable: Record<string, string>[] | null = null;
+
+    @Component({ selector: 'au-command-palette', template: '' })
+    class IconProbeStub {
+      constructor() {
+        resolvable = inject(NgIconsToken, { optional: true }) as Record<string, string>[] | null;
+      }
+    }
+
+    TestBed.overrideComponent(AdminLayout, {
+      set: {
+        imports: [
+          NgComponentOutlet,
+          SidebarStub,
+          SiteHeaderStub,
+          HelpPanelStub,
+          IconProbeStub,
+          ToasterStub,
+          RouterOutletStub,
+        ],
+      },
+    });
+    const fixture = TestBed.createComponent(AdminLayout);
+    fixture.detectChanges();
+
+    const names = Object.keys(navigationIcons);
+    expect(names.length).toBeGreaterThan(0);
+    const provided = Object.assign({}, ...(resolvable ?? []));
+    expect(names.filter((name) => !(name in provided))).toEqual([]);
   });
 });

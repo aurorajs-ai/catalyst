@@ -1,4 +1,4 @@
-import { inject, Injector, Service, signal, type Signal } from '@angular/core';
+import { computed, inject, Injector, Service, signal, type Signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { TranslocoService } from '@jsverse/transloco';
@@ -18,6 +18,7 @@ import {
   manualChapterQuery,
   manualIndexQuery,
   type ManualChapter,
+  type ManualIndexAction,
   type ManualIndexChapter,
   type ManualTour,
 } from './manual.graphql';
@@ -45,6 +46,11 @@ export class ManualService {
 
   /** Chapters of the manual in the active language, in reading order (general ones first). */
   readonly index: Signal<ManualIndexChapter[]> = this._index.asReadonly();
+
+  /** Guided actions of every chapter of the index, in reading order. */
+  readonly actions: Signal<ManualIndexAction[]> = computed(() =>
+    this._index().flatMap((chapter) => chapter.actions),
+  );
 
   /** Whether the index response has arrived at least once (an empty or failed one counts); false while no account is present. */
   readonly indexLoaded: Signal<boolean> = this._indexLoaded.asReadonly();
@@ -110,6 +116,11 @@ export class ManualService {
       if (!best || route.length > (best.route?.length ?? 0)) best = chapter;
     }
     return best?.id ?? null;
+  }
+
+  /** Guided actions of one chapter; empty for an unknown id or a chapter that declares none. Reactive. */
+  actionsForChapter(chapterId: string): ManualIndexAction[] {
+    return this._index().find((chapter) => chapter.id === chapterId)?.actions ?? [];
   }
 
   /**

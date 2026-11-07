@@ -720,6 +720,38 @@ export const navigationData = () => ({
       ]);
     });
 
+    it('carries on each index entry the actions of its route, resolved to the output language', async () => {
+      write(actionsPath, ACTIONS);
+
+      const { en } = await compileManual(roots);
+      const widget = en.index.find((entry) => entry.id === 'alpha.widget');
+      const gadget = en.index.find((entry) => entry.id === 'alpha.gadget');
+
+      assert.deepEqual(
+        widget?.actions.map((action) => [action.id, action.label]),
+        [
+          ['open-widgets', 'Open widgets'],
+          ['create-widget', 'Create a widget'],
+        ],
+      );
+      assert.deepEqual(
+        gadget?.actions.map((action) => [action.id, action.label]),
+        [['open-gadgets', 'Open gadgets']],
+      );
+    });
+
+    it('gives an empty actions list to an index entry without declaration and to a general chapter', async () => {
+      write(actionsPath, '- { id: only-widgets, route: /alpha/widget, kind: open, label: { es: X, en: X } }\n');
+      write('docs/manual/es/01-start.md', '# Start\n\nText\n');
+
+      const { es } = await compileManual(roots);
+
+      assert.deepEqual(es.index.find((entry) => entry.id === 'alpha.gadget')?.actions, []);
+      const general = es.index.find((entry) => entry.route === null);
+      assert.ok(general);
+      assert.deepEqual(general.actions, []);
+    });
+
     it('accepts a tourId of a general tour of the same language', async () => {
       for (const lang of ['es', 'en']) {
         write(`docs/manual/${lang}/03-forms.md`, '# Forms\n\n## Open\n\nText\n');

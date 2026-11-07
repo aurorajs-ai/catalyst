@@ -150,6 +150,7 @@ describe('ManualCatalogSectionReader', () => {
       permission,
       sectionIds: [] as string[],
       tour: null,
+      actions: [],
     });
     const part = (
       chapterId: string,

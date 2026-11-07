@@ -309,6 +309,7 @@ compiled with the manual. A screen without declaration offers nothing; nothing i
 - `label` has one text per language in which the bounded context has a manual; a missing language
   fails the compile. Write it as the button reads: a short verb phrase in the screen's words.
 - Each action reaches the sections of the chapter whose `route` equals the action's `route`.
+- A declared action also appears in the command palette (groups Actions and "On this screen"), not only in the assistant. The palette is described in `frontend/src/@aurora/modules/command-palette/README.md`: four groups (actions, go to, manual, assistant) and two ports (`CommandPaletteNavigation`, `CommandPaletteAssistant`).
 - Belongs: actions that open a screen or its creation form, and the tour to start.
 - Does not belong: prefill values (a later change adds them), actions that write, delete or approve,
   free-text values, record ids.

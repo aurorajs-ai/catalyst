@@ -27,6 +27,26 @@ type ManualTour {
   steps: [ManualTourStep!]!
 }
 
+type ManualIndexAction {
+  id: ID!
+  """
+  Route of the screen the action opens.
+  """
+  route: String!
+  """
+  `open` (the screen) or `create` (the screen and its creation form).
+  """
+  kind: String!
+  """
+  Already translated to the language of the index.
+  """
+  label: String!
+  """
+  Id of the guided tour the action may start; null when it declares none.
+  """
+  tourId: String
+}
+
 type ManualIndexChapter {
   id: ID!
   title: String!
@@ -38,6 +58,10 @@ type ManualIndexChapter {
   Guided tour of the screen; null when the chapter has none.
   """
   tour: ManualTour
+  """
+  Guided actions declared for the screen; empty when it declares none.
+  """
+  actions: [ManualIndexAction!]!
 }
 
 type ManualSection {

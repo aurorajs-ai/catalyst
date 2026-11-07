@@ -129,6 +129,16 @@ user submits (spec `user-manual-search`). The text is debounced by 200 ms and th
 (`switchMap`). Empty text sends no request. A failed request shows no manual group, since the global
 error link already reports it.
 
+Accents (owner decision 2026-11-06, criterion 7 of T-370): the manual search ignores accents for every
+caller, because the palette must find «configuración» when the user types «configuracion». The cause
+was measured: the Spanish stemmer knows the suffix «ación» but not «acion». The engine gives the Orama tokenizer one pipeline per word, on indexing and on querying alike: strip
+diacritics, restore the accent of the stemmer's accented derivational suffixes («acion» -> «ación»,
+«ucion» -> «ución», «logia» -> «logía», «logias» -> «logías»), stem, then strip diacritics from the
+stem. Both spellings therefore produce the same tokens by construction and the same ordered results,
+and inflected forms still match («configuración» finds «configuraciones» and «configurar»). The
+verbal accented suffixes of the stemmer are not restored: their unaccented forms («ia», «io») end
+ordinary nouns. The stored documents keep their accents, so excerpts show the original text.
+
 ### D6 - Navigation reaches `@aurora` through the `CommandPaletteNavigation` port
 
 - **Port (`@aurora/modules/command-palette`):** `abstract class CommandPaletteNavigation { abstract

@@ -3,7 +3,12 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CurrentAccountService } from '@aurora/modules/authentication';
-import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
+import {
+  GuidedActionRunner,
+  ManualHelpService,
+  manualSearchQuery,
+  TourRunnerService,
+} from '@aurora/modules/manual';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ToolsAssistantConversationFeedbackEnum as Feedback,
@@ -12,16 +17,15 @@ import {
 import { Apollo } from 'apollo-angular';
 import { NEVER, of, Subject, throwError, type Observable } from 'rxjs';
 import { vi } from 'vitest';
-import { rateAssistantAnswerAssistantConversationMutation } from '../assistant-conversation/data-access';
+import {
+  rateAssistantAnswerAssistantConversationMutation,
+  reportAssistantActionAssistantConversationMutation,
+} from '../assistant-conversation/data-access';
 import {
   askAssistantAssistantUsageMutation,
   getAssistantStatusAssistantUsageQuery,
 } from '../assistant-usage/data-access';
-import { ToolsAssistantService } from './tools-assistant.service';
-import {
-  ToolsGuidedActionRunner,
-  type ToolsGuidedAction,
-} from './tools-guided-action-runner.service';
+import { ToolsAssistantService, type ToolsGuidedAction } from './tools-assistant.service';
 
 const ACTION: ToolsGuidedAction = {
   actionId: 'iam.account.open',
@@ -71,7 +75,10 @@ function setup(options: Options = {}) {
         ? of({ data: { toolsAskAssistantAssistantUsage: ANSWER } })
         : of({ data: { toolsRateAssistantAnswerAssistantConversation: true } }),
   );
-  const run = vi.fn(() => Promise.resolve());
+  const run = vi.fn(
+    (_action: unknown, _options?: { withTour?: boolean; onTourCompleted?: () => void }) =>
+      Promise.resolve(true),
+  );
   const openHelp = vi.fn();
 
   TestBed.configureTestingModule({
@@ -87,7 +94,7 @@ function setup(options: Options = {}) {
       { provide: TranslocoService, useValue: { getActiveLang: () => 'en' } },
       { provide: Router, useValue: { url: options.url ?? '/tools/key-value' } },
       { provide: ManualHelpService, useValue: { openHelp } },
-      { provide: ToolsGuidedActionRunner, useValue: { run } },
+      { provide: GuidedActionRunner, useValue: { run } },
       { provide: TourRunnerService, useValue: { isTourRunning } },
     ],
   });
@@ -416,23 +423,88 @@ describe('ToolsAssistantService', () => {
   });
 
   describe('actions and citations', () => {
-    it('runs the action with the action, the turn id of the answer and the tour choice', async () => {
+    it('runs the framework runner with the action mapped to its declaration and the tour choice', async () => {
       const { service, run } = setup();
       service.ask('q');
 
       await service.runAction('turn-1', ACTION, true);
       await service.runAction('turn-1', ACTION, false);
 
-      expect(run.mock.calls).toEqual([
-        [ACTION, 'turn-1', true],
-        [ACTION, 'turn-1', false],
+      const declared = {
+        id: ACTION.actionId,
+        route: ACTION.route,
+        kind: ACTION.kind,
+        tourId: ACTION.tourId,
+      };
+      expect(run.mock.calls.map(([action, options]) => [action, options?.withTour])).toEqual([
+        [declared, true],
+        [declared, false],
       ]);
+    });
+
+    it('reports the opened action on the turn only when the runner resolves true', async () => {
+      const { service, run, mutate } = setup();
+      service.ask('q');
+      mutate.mockClear();
+
+      run.mockResolvedValueOnce(false);
+      await service.runAction('turn-1', ACTION, false);
+      expect(mutationsOf(mutate, reportAssistantActionAssistantConversationMutation)).toEqual([]);
+
+      await service.runAction('turn-1', ACTION, false);
+      expect(mutationsOf(mutate, reportAssistantActionAssistantConversationMutation)).toEqual([
+        [
+          {
+            mutation: reportAssistantActionAssistantConversationMutation,
+            variables: { payload: { id: 'turn-1', openedActionId: ACTION.actionId } },
+          },
+        ],
+      ]);
+    });
+
+    it('reports the completed tour through onTourCompleted, and only then', async () => {
+      const { service, run, mutate } = setup();
+      service.ask('q');
+      await service.runAction('turn-1', ACTION, true);
+      const reportedByRunAction = mutationsOf(
+        mutate,
+        reportAssistantActionAssistantConversationMutation,
+      ).map(([request]) => request.variables.payload);
+      expect(reportedByRunAction.some((payload) => payload['isTourCompleted'])).toBe(false);
+      mutate.mockClear();
+
+      run.mock.calls[0][1]?.onTourCompleted?.();
+
+      expect(mutationsOf(mutate, reportAssistantActionAssistantConversationMutation)).toEqual([
+        [
+          {
+            mutation: reportAssistantActionAssistantConversationMutation,
+            variables: {
+              payload: { id: 'turn-1', openedActionId: ACTION.actionId, isTourCompleted: true },
+            },
+          },
+        ],
+      ]);
+    });
+
+    it('sends no mutation other than the two reports when running an action', async () => {
+      const { service, run, mutate } = setup();
+      service.ask('q');
+      mutate.mockClear();
+
+      await service.runAction('turn-1', ACTION, true);
+      run.mock.calls[0][1]?.onTourCompleted?.();
+
+      expect(mutate).toHaveBeenCalledTimes(2);
+      for (const [request] of mutate.mock.calls) {
+        expect(request.mutation).toBe(reportAssistantActionAssistantConversationMutation);
+      }
     });
 
     it('shows the preparing step while the runner works, then clears it', async () => {
       const { service, run } = setup();
       let finish: () => void = () => undefined;
-      run.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+      run.mockReturnValue(new Promise<boolean>((resolve) => (finish = () => resolve(true))));
 
       const done = service.runAction('turn-1', ACTION, true);
       expect(service.steps()).toEqual([
@@ -447,7 +519,7 @@ describe('ToolsAssistantService', () => {
 
     it('omits the tour step for an action with no tour', async () => {
       const { service, run } = setup();
-      run.mockReturnValue(new Promise<void>(() => undefined));
+      run.mockReturnValue(new Promise<boolean>(() => undefined));
 
       void service.runAction('turn-1', { ...ACTION, tourId: null }, true);
 
@@ -456,7 +528,7 @@ describe('ToolsAssistantService', () => {
 
     it('omits the tour step when the user chose no guide, even if the action has a tour', async () => {
       const { service, run } = setup();
-      run.mockReturnValue(new Promise<void>(() => undefined));
+      run.mockReturnValue(new Promise<boolean>(() => undefined));
 
       void service.runAction('turn-1', ACTION, false);
 

@@ -18,6 +18,7 @@ import {
   ThemePaletteService,
   TokenStore,
 } from '@aurora';
+import { CommandPaletteService } from '@aurora/modules/command-palette';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { of } from 'rxjs';
@@ -59,6 +60,7 @@ function configureTestBed(
       TranslocoTestingModule.forRoot({
         langs: {
           en: {
+            'command-palette': { Trigger: 'Search…' },
             navigation: {
               Impersonation: {
                 Tooltip: 'End impersonation',
@@ -241,5 +243,47 @@ describe('SiteHeader — global help action', () => {
     const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
 
     expect(helpButton(fixture)!.getAttribute('data-tour')).toBe('layout.help');
+  });
+});
+
+describe('SiteHeader — command palette trigger', () => {
+  const trigger = (fixture: ReturnType<typeof configureTestBed>['fixture']) =>
+    fixture.nativeElement.querySelector(
+      '[data-testid="command-palette-trigger"]',
+    ) as HTMLButtonElement | null;
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is rendered immediately before the help action', () => {
+    const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
+    const help = fixture.nativeElement.querySelector('[data-testid="site-header-help"]');
+
+    expect(trigger(fixture)).not.toBeNull();
+    expect(trigger(fixture)!.closest('au-command-palette-trigger')!.nextElementSibling).toBe(help);
+  });
+
+  it('shows the shortcut of macOS', () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    const { fixture } = configureTestBed(false);
+
+    expect(trigger(fixture)!.querySelector('kbd')!.textContent!.trim()).toBe('⌘ K');
+    expect(trigger(fixture)!.textContent).toContain('Search…');
+  });
+
+  it('shows Ctrl K on other systems', () => {
+    vi.stubGlobal('navigator', { platform: 'Win32' });
+    const { fixture } = configureTestBed(false);
+
+    expect(trigger(fixture)!.querySelector('kbd')!.textContent!.trim()).toBe('Ctrl K');
+  });
+
+  it('opens the palette', () => {
+    const { fixture } = configureTestBed(false);
+    const palette = TestBed.inject(CommandPaletteService);
+    expect(palette.isOpen()).toBe(false);
+
+    trigger(fixture)!.click();
+
+    expect(palette.isOpen()).toBe(true);
   });
 });
