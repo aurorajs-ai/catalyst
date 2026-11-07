@@ -41,6 +41,8 @@ async function copyApplication() {
       '!node_modules/**',
       '!package-lock.json',
       '!postman/**',
+      // Local storage of the files uploaded through the running app (gitignored): never scaffold.
+      '!private/**',
       '!public/**',
       // `src/@app`, `src/@api`, `src/@bridges/providers` and the `@bridges/<bc>` / `@config/<bc>`
       // subtree of every bounded context, derived from the directories of `backend/src/@app/`.

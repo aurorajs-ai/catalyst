@@ -30,4 +30,24 @@ describe('manual.graphql', () => {
     expect(getNamedType(route!.type).name).toBe('String');
     expect(isNonNullType(route!.type)).toBe(false);
   });
+
+  it('exposes the guided actions of a chapter as a required list of required ManualIndexAction', () => {
+    const chapterType = schema.getType('ManualIndexChapter') as GraphQLObjectType;
+    const actions = chapterType.getFields().actions;
+
+    expect(actions).toBeDefined();
+    expect(String(actions.type)).toBe('[ManualIndexAction!]!');
+  });
+
+  it('describes a ManualIndexAction with id, route, kind, label and an optional tourId, and no permission', () => {
+    const actionType = schema.getType('ManualIndexAction') as GraphQLObjectType;
+    const fields = actionType.getFields();
+
+    expect(Object.keys(fields).sort()).toEqual(['id', 'kind', 'label', 'route', 'tourId']);
+    expect(String(fields.id.type)).toBe('ID!');
+    expect(String(fields.route.type)).toBe('String!');
+    expect(String(fields.kind.type)).toBe('String!');
+    expect(String(fields.label.type)).toBe('String!');
+    expect(String(fields.tourId.type)).toBe('String');
+  });
 });

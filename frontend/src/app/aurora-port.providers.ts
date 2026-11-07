@@ -8,8 +8,10 @@
 import type { EnvironmentProviders, Provider } from '@angular/core';
 import { CustomFieldCatalogService } from '@aurora/components/custom-field-capture-form/custom-field-catalog.service';
 import { CurrentAccountService } from '@aurora/modules/authentication';
+import { CommandPaletteAssistant } from '@aurora/modules/command-palette/command-palette-assistant';
 import { HelpAssistantEntry } from '@aurora/modules/manual';
 import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account/adapters';
+import { ToolsCommandPaletteAssistant } from './domains/admin/apps/tools/assistant/tools-command-palette-assistant';
 import { ToolsHelpAssistantEntry } from './domains/admin/apps/tools/assistant/tools-help-assistant-entry';
 import { CustomFieldCatalogToolsAdapter } from './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter';
 import { projectProviders } from './project.composition';
@@ -22,5 +24,6 @@ export const auroraPortProviders: Array<EnvironmentProviders | Provider> = [
   { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter },
   { provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter },
   { provide: HelpAssistantEntry, useClass: ToolsHelpAssistantEntry },
+  { provide: CommandPaletteAssistant, useClass: ToolsCommandPaletteAssistant },
   ...projectProviders,
 ];

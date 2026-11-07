@@ -1,15 +1,13 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { NavigationEnd, Router } from '@angular/router';
-import { ManualService, TourRunnerService, type Tour } from '@aurora/modules/manual';
 import { Apollo } from 'apollo-angular';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { vi } from 'vitest';
-import { reportAssistantActionAssistantConversationMutation } from '../assistant-conversation/data-access';
-import {
-  ToolsGuidedActionRunner,
-  type ToolsGuidedAction,
-} from './tools-guided-action-runner.service';
+import { GuidedActionRunner, type GuidedAction } from './guided-action-runner.service';
+import type { Tour } from './manual-tour';
+import { TourRunnerService } from './manual-tour-runner.service';
+import { ManualService } from './manual.service';
 
 const TOUR: Tour = {
   id: 'iam.account.list',
@@ -18,23 +16,19 @@ const TOUR: Tour = {
   steps: [{ target: 'iam.account.table', title: 'Table', text: 'The table' }],
 };
 
-const OPEN: ToolsGuidedAction = {
-  actionId: 'iam.account.open',
-  label: 'Open accounts',
+const OPEN: GuidedAction = {
+  id: 'iam.account.open',
   route: '/iam/account',
   kind: 'open',
   tourId: 'iam.account.list',
 };
 
-const CREATE: ToolsGuidedAction = {
-  actionId: 'iam.account.create',
-  label: 'Create an account',
+const CREATE: GuidedAction = {
+  id: 'iam.account.create',
   route: '/iam/account',
   kind: 'create',
   tourId: 'iam.account.list',
 };
-
-const TURN_ID = 'turn-1';
 
 /** The generated list carries its create control as `data-tour="<bc>.<module>.main-action"`. */
 function mountMainAction(tag: 'a' | 'button'): { clicked: ReturnType<typeof vi.fn> } {
@@ -60,8 +54,9 @@ function setup(options: { navigated?: boolean; alreadyOnRoute?: boolean } = {}) 
   const replayWhenRendered = vi.fn((_tour: Tour, _onEnded?: (completed: boolean) => void) => {
     order.push('tour');
   });
-  const mutate = vi.fn((_options: unknown) => of({}));
   const tourById = vi.fn((id: string) => (id === TOUR.id ? TOUR : null));
+  // The runner must not depend on Apollo; any call on it is a mutation or query it must not send.
+  const apollo = { mutate: vi.fn(), query: vi.fn(), watchQuery: vi.fn() };
 
   TestBed.configureTestingModule({
     providers: [
@@ -77,14 +72,14 @@ function setup(options: { navigated?: boolean; alreadyOnRoute?: boolean } = {}) 
       },
       { provide: TourRunnerService, useValue: { replayWhenRendered } },
       { provide: ManualService, useValue: { tourById } },
-      { provide: Apollo, useValue: { mutate } },
+      { provide: Apollo, useValue: apollo },
     ],
   });
   return {
-    runner: TestBed.inject(ToolsGuidedActionRunner),
+    runner: TestBed.inject(GuidedActionRunner),
     navigate,
     replayWhenRendered,
-    mutate,
+    apollo,
     order,
     events,
     setNavigating: (value: boolean) => (navigating = value),
@@ -94,7 +89,7 @@ function setup(options: { navigated?: boolean; alreadyOnRoute?: boolean } = {}) 
 
 const flush = () => new Promise((resolve) => setTimeout(resolve));
 
-describe('ToolsGuidedActionRunner', () => {
+describe('GuidedActionRunner', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
     document.body.replaceChildren();
@@ -104,15 +99,48 @@ describe('ToolsGuidedActionRunner', () => {
   it('navigates to the declared route for an `open` action', async () => {
     const { runner, navigate } = setup({ navigated: true });
 
-    await runner.run(OPEN, TURN_ID, true);
+    await runner.run(OPEN);
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account']);
   });
 
-  it('starts the declared tour only after the navigation resolved', async () => {
+  it('resolves `true` once the screen was reached', async () => {
+    const { runner } = setup({ navigated: true });
+
+    expect(await runner.run(OPEN)).toBe(true);
+  });
+
+  it('resolves `true` when the router ignores a navigation to the screen it is already on', async () => {
+    const { runner } = setup({ navigated: false, alreadyOnRoute: true });
+
+    expect(await runner.run(OPEN, { withTour: true })).toBe(true);
+  });
+
+  it('resolves `false` and does nothing else when the navigation is refused on another screen', async () => {
+    const { clicked } = mountMainAction('button');
+    const { runner, replayWhenRendered } = setup({ navigated: false, alreadyOnRoute: false });
+
+    const arrived = await runner.run(CREATE, { withTour: true });
+
+    expect(arrived).toBe(false);
+    expect(replayWhenRendered).not.toHaveBeenCalled();
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it('starts no tour unless the caller asks for it', async () => {
+    const { runner, replayWhenRendered } = setup({ navigated: true });
+
+    await runner.run(OPEN);
+    await runner.run(OPEN, {});
+    await runner.run(OPEN, { withTour: false });
+
+    expect(replayWhenRendered).not.toHaveBeenCalled();
+  });
+
+  it('starts the declared tour with `withTour`, only after the navigation resolved', async () => {
     const { runner, replayWhenRendered, resolveNavigation } = setup();
 
-    const done = runner.run(OPEN, TURN_ID, true);
+    const done = runner.run(OPEN, { withTour: true });
     await flush();
     expect(replayWhenRendered).not.toHaveBeenCalled();
 
@@ -126,7 +154,7 @@ describe('ToolsGuidedActionRunner', () => {
   it('starts no tour when the action declares none', async () => {
     const { runner, replayWhenRendered } = setup({ navigated: true });
 
-    await runner.run({ ...OPEN, tourId: null }, TURN_ID, true);
+    await runner.run({ ...OPEN, tourId: null }, { withTour: true });
 
     expect(replayWhenRendered).not.toHaveBeenCalled();
   });
@@ -134,28 +162,35 @@ describe('ToolsGuidedActionRunner', () => {
   it('starts no tour when the declared tour is not in the manual index', async () => {
     const { runner, replayWhenRendered } = setup({ navigated: true });
 
-    await runner.run({ ...OPEN, tourId: 'unknown.tour' }, TURN_ID, true);
+    await runner.run({ ...OPEN, tourId: 'unknown.tour' }, { withTour: true });
 
     expect(replayWhenRendered).not.toHaveBeenCalled();
   });
 
-  it('does nothing else when the navigation is refused on another screen', async () => {
-    const { runner, replayWhenRendered, mutate } = setup({
-      navigated: false,
-      alreadyOnRoute: false,
-    });
+  it('calls `onTourCompleted` when the tour completes, and not when the user closes it', async () => {
+    const onTourCompleted = vi.fn();
+    const { runner, replayWhenRendered } = setup({ navigated: true });
+    await runner.run(OPEN, { withTour: true, onTourCompleted });
 
-    await runner.run(OPEN, TURN_ID, true);
+    replayWhenRendered.mock.calls[0][1]?.(false);
+    expect(onTourCompleted).not.toHaveBeenCalled();
 
-    expect(replayWhenRendered).not.toHaveBeenCalled();
-    expect(mutate).not.toHaveBeenCalled();
+    replayWhenRendered.mock.calls[0][1]?.(true);
+    expect(onTourCompleted).toHaveBeenCalledTimes(1);
+  });
+
+  it('completes a tour without a callback', async () => {
+    const { runner, replayWhenRendered } = setup({ navigated: true });
+    await runner.run(OPEN, { withTour: true });
+
+    expect(() => replayWhenRendered.mock.calls[0][1]?.(true)).not.toThrow();
   });
 
   it('for `create` in view mode activates the list control that links to the creation route', async () => {
     const { clicked } = mountMainAction('a');
     const { runner, navigate, order } = setup({ navigated: true });
 
-    await runner.run(CREATE, TURN_ID, true);
+    await runner.run(CREATE, { withTour: true });
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['/iam/account']);
     expect(clicked).toHaveBeenCalledTimes(1);
@@ -172,7 +207,7 @@ describe('ToolsGuidedActionRunner', () => {
       setNavigating(true);
     });
 
-    const done = runner.run(CREATE, TURN_ID, true);
+    const done = runner.run(CREATE, { withTour: true });
     await flush();
     expect(clicked).toHaveBeenCalledTimes(1);
     expect(replayWhenRendered).not.toHaveBeenCalled();
@@ -184,50 +219,40 @@ describe('ToolsGuidedActionRunner', () => {
     expect(order).toEqual(['navigate', 'click', 'navigationEnd', 'tour']);
   });
 
-  it('for `create` in dialog mode starts the tour without waiting for a navigation', async () => {
-    mountMainAction('button');
+  it('for `create` in dialog mode activates the list control and starts the tour without waiting for a navigation', async () => {
+    const { clicked } = mountMainAction('button');
     const { runner, replayWhenRendered } = setup({ navigated: true });
 
-    await runner.run(CREATE, TURN_ID, true);
+    await runner.run(CREATE, { withTour: true });
 
+    expect(clicked).toHaveBeenCalledTimes(1);
     expect(replayWhenRendered).toHaveBeenCalledTimes(1);
-  });
-
-  it('continues when the router refuses a navigation to the screen it is already on', async () => {
-    const { runner, replayWhenRendered, mutate } = setup({
-      navigated: false,
-      alreadyOnRoute: true,
-    });
-
-    await runner.run(OPEN, TURN_ID, true);
-
-    expect(replayWhenRendered).toHaveBeenCalledTimes(1);
-    expect(mutate).toHaveBeenCalledTimes(1);
   });
 
   it('creates from the screen it is already on', async () => {
     const { clicked } = mountMainAction('button');
     const { runner, replayWhenRendered } = setup({ navigated: false, alreadyOnRoute: true });
 
-    await runner.run(CREATE, TURN_ID, true);
+    await runner.run(CREATE, { withTour: true });
 
     expect(clicked).toHaveBeenCalledTimes(1);
     expect(replayWhenRendered).toHaveBeenCalledTimes(1);
   });
 
-  it('for `create` in dialog mode activates the list control that opens the dialog', async () => {
+  it('without a tour still opens the creation form for `create`', async () => {
     const { clicked } = mountMainAction('button');
-    const { runner } = setup({ navigated: true });
+    const { runner, replayWhenRendered } = setup({ navigated: true });
 
-    await runner.run(CREATE, TURN_ID, true);
+    await runner.run(CREATE);
 
     expect(clicked).toHaveBeenCalledTimes(1);
+    expect(replayWhenRendered).not.toHaveBeenCalled();
   });
 
   it('waits for the create control to render before activating it and starting the tour', async () => {
     const { runner, replayWhenRendered } = setup({ navigated: true });
 
-    const done = runner.run(CREATE, TURN_ID, true);
+    const done = runner.run(CREATE, { withTour: true });
     await flush();
     expect(replayWhenRendered).not.toHaveBeenCalled();
 
@@ -242,73 +267,23 @@ describe('ToolsGuidedActionRunner', () => {
     vi.useFakeTimers();
     const { runner, replayWhenRendered } = setup({ navigated: true });
 
-    const done = runner.run(CREATE, TURN_ID, true);
+    const done = runner.run(CREATE, { withTour: true });
     await vi.advanceTimersByTimeAsync(10_000);
     await done;
 
     expect(replayWhenRendered).toHaveBeenCalledTimes(1);
   });
 
-  it('reports the opened action on the turn', async () => {
-    const { runner, mutate } = setup({ navigated: true });
-
-    await runner.run(OPEN, TURN_ID, true);
-
-    expect(mutate).toHaveBeenCalledExactlyOnceWith({
-      mutation: reportAssistantActionAssistantConversationMutation,
-      variables: { payload: { id: TURN_ID, openedActionId: OPEN.actionId } },
-    });
-  });
-
-  it('reports the completed tour afterwards, and nothing when the user closed it', async () => {
-    const { runner, mutate, replayWhenRendered } = setup({ navigated: true });
-    await runner.run(OPEN, TURN_ID, true);
-    mutate.mockClear();
-
-    replayWhenRendered.mock.calls[0][1]?.(false);
-    expect(mutate).not.toHaveBeenCalled();
-
-    replayWhenRendered.mock.calls[0][1]?.(true);
-    expect(mutate).toHaveBeenCalledExactlyOnceWith({
-      mutation: reportAssistantActionAssistantConversationMutation,
-      variables: {
-        payload: { id: TURN_ID, openedActionId: OPEN.actionId, isTourCompleted: true },
-      },
-    });
-  });
-
-  it('without the guide opens the screen and reports it, but starts no declared tour', async () => {
-    const { runner, replayWhenRendered, mutate } = setup({ navigated: true });
-
-    await runner.run(OPEN, TURN_ID, false);
-
-    expect(replayWhenRendered).not.toHaveBeenCalled();
-    expect(mutate).toHaveBeenCalledExactlyOnceWith({
-      mutation: reportAssistantActionAssistantConversationMutation,
-      variables: { payload: { id: TURN_ID, openedActionId: OPEN.actionId } },
-    });
-  });
-
-  it('without the guide still opens the creation form for `create`', async () => {
-    const { clicked } = mountMainAction('button');
-    const { runner, replayWhenRendered } = setup({ navigated: true });
-
-    await runner.run(CREATE, TURN_ID, false);
-
-    expect(clicked).toHaveBeenCalledTimes(1);
-    expect(replayWhenRendered).not.toHaveBeenCalled();
-  });
-
-  it('never calls a mutation other than the turn report', async () => {
+  it('sends no mutation and no query, whatever the action and options', async () => {
     mountMainAction('button');
-    const { runner, mutate, replayWhenRendered } = setup({ navigated: true });
+    const { runner, apollo, replayWhenRendered } = setup({ navigated: true });
 
-    await runner.run(CREATE, TURN_ID, true);
+    await runner.run(CREATE, { withTour: true, onTourCompleted: () => undefined });
     replayWhenRendered.mock.calls[0][1]?.(true);
+    await runner.run(OPEN, { withTour: true });
 
-    expect(mutate).toHaveBeenCalledTimes(2);
-    for (const [call] of mutate.mock.calls) {
-      expect(call).toMatchObject({ mutation: reportAssistantActionAssistantConversationMutation });
-    }
+    expect(apollo.mutate).not.toHaveBeenCalled();
+    expect(apollo.query).not.toHaveBeenCalled();
+    expect(apollo.watchQuery).not.toHaveBeenCalled();
   });
 });

@@ -6987,11 +6987,20 @@ export interface ManualTour {
     steps: ManualTourStep[];
 }
 
+export interface ManualIndexAction {
+    id: string;
+    route: string;
+    kind: string;
+    label: string;
+    tourId?: Nullable<string>;
+}
+
 export interface ManualIndexChapter {
     id: string;
     title: string;
     route?: Nullable<string>;
     tour?: Nullable<ManualTour>;
+    actions: ManualIndexAction[];
 }
 
 export interface ManualSection {
