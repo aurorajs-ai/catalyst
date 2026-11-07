@@ -451,7 +451,7 @@ A `grid-elements-manager` or `grid-select-multiple-elements` property that decla
 SHALL render its section card INSIDE that tab of the detail form's tab strip. The tab list SHALL
 come from ONE domain function, `getFormTabs` (`property-filters.ts`), which marks each tab `fields`
 or `relations` (a tab whose every visible property is a relation section is a `relations` tab; a tab
-that mixes both is a `fields` tab). Order and label rules are those of field tabs: first appearance
+that mixes both fails generation, see the scenario "Mixed tab fails generation"). Order and label rules are those of field tabs: first appearance
 after the `detailSort` sort, label key `<bc>.<mod>.<TabPascal>`.
 
 The form component SHALL render, for each relation tab, a trigger and a panel only when `mode()` is
@@ -465,9 +465,9 @@ in that tab.
 
 The detail shell SHALL project each relation card of a relation tab into `<au-<mod>-form>` inside an
 element carrying `auFormTab="<tabId>"`, reusing the same card markup it emits below the form. A
-relation WITHOUT `widget.tab`, or whose tab also holds fields, SHALL render exactly as without
+relation WITHOUT `widget.tab` SHALL render exactly as without
 the feature: a card below the form. `form-embed` SHALL ignore relation tabs entirely. The generator
-SHALL warn (`console.warn`) when a tab mixes fields and relation sections.
+SHALL fail generation, before any file is written, when a tab mixes fields and relation sections.
 
 #### Scenario: Relation tab renders a projection slot outside the form, in edit mode only
 
@@ -492,10 +492,10 @@ SHALL warn (`console.warn`) when a tab mixes fields and relation sections.
 - **WHEN** a relation section declares no `widget.tab`, or declares a tab that also holds fields
 - **THEN** its card renders below the form with the same markup as before this requirement, and the form tag stays self-closing when nothing is projected
 
-#### Scenario: Mixed tab warns
+#### Scenario: Mixed tab fails generation
 
-- **WHEN** a tab holds both fields and a relation section
-- **THEN** the generator emits a `[widget.tab warning]` naming the tab, and the relation renders below the form
+- **WHEN** a tab holds both fields and a relation section (and `detailMode` is not `dialog`)
+- **THEN** generation throws a `[widget.tab ERROR]` naming `<bc>/<module>`, the tab id and the relation properties, and tells the developer to give each relation section its own tab id
 
 #### Scenario: form-embed ignores relation tabs
 

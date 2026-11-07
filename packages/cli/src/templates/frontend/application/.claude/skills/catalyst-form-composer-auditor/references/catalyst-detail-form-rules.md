@@ -191,7 +191,7 @@ tab (edit mode only) with a projection slot; the detail shell projects the card 
 ```
 
 Audit rules: a relation tab holds ONLY relation sections (a tab that mixes fields and a relation
-makes the generator warn, and the relation stays below the form); a relation tab has no error
+fails generation); a relation tab has no error
 badge; the form opens on the first tab that has fields; order and label follow the field-tab rules
 (`detailSort`, first appearance, `<bc>.<mod>.<TabPascal>`). A relation without `widget.tab` is a
 card below the form, unchanged.
