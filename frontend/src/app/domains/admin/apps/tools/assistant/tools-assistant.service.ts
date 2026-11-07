@@ -1,25 +1,36 @@
 import { computed, inject, Service, signal, type Signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CurrentAccountService } from '@aurora/modules/authentication';
-import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
+import {
+  GuidedActionRunner,
+  ManualHelpService,
+  manualSearchQuery,
+  TourRunnerService,
+} from '@aurora/modules/manual';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ToolsAssistantConversationFeedbackEnum,
   ToolsAssistantConversationFeedbackReasonEnum,
+  type ToolsAssistantAction,
   type ToolsAssistantAnswer,
   type ToolsAssistantCitation,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { finalize, map, switchMap, tap } from 'rxjs';
-import { rateAssistantAnswerAssistantConversationMutation } from '../assistant-conversation/data-access';
+import {
+  rateAssistantAnswerAssistantConversationMutation,
+  reportAssistantActionAssistantConversationMutation,
+} from '../assistant-conversation/data-access';
 import {
   askAssistantAssistantUsageMutation,
   getAssistantStatusAssistantUsageQuery,
 } from '../assistant-usage/data-access';
-import {
-  ToolsGuidedActionRunner,
-  type ToolsGuidedAction,
-} from './tools-guided-action-runner.service';
+
+/** An action the backend already validated against the screen declarations (D8). */
+export type ToolsGuidedAction = Pick<
+  ToolsAssistantAction,
+  'actionId' | 'label' | 'route' | 'kind' | 'tourId'
+>;
 
 /** Permission that grants the assistant (backend `@Auth('tools.assistant.ask')`). */
 const ASK_PERMISSION = 'tools.assistant.ask';
@@ -67,7 +78,7 @@ export class ToolsAssistantService {
   private readonly router = inject(Router);
   private readonly manualHelp = inject(ManualHelpService);
   private readonly tours = inject(TourRunnerService);
-  private readonly runner = inject(ToolsGuidedActionRunner);
+  private readonly runner = inject(GuidedActionRunner);
 
   private readonly _isStatusOn = signal(false);
   private readonly _isOpen = signal(false);
@@ -211,8 +222,13 @@ export class ToolsAssistantService {
   }
 
   /**
-   * Runs a validated action of the answer of `turnId`, showing its phases while it works.
-   * `withTour` is the user's choice: the guide control asks for the tour, the main one does not.
+   * Runs a validated action of the answer of `turnId`, showing its phases while it works, and
+   * reports the turn: the opened action once the screen was reached, the tour once the user
+   * finishes it. `withTour` is the user's choice: the guide control asks for the tour, the main
+   * one does not. The reports are the reporting channel (D14), not a business write.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-002 — it navigates and reports; the only mutations it sends are
+   *   the two turn reports, never a save of the screen it opens (case 11).
    */
   async runAction(turnId: string, action: ToolsGuidedAction, withTour: boolean): Promise<void> {
     this._steps.set([
@@ -220,7 +236,19 @@ export class ToolsAssistantService {
       ...(withTour && action.tourId ? [{ key: 'StartingTour', status: 'pending' } as const] : []),
     ]);
     try {
-      await this.runner.run(action, turnId, withTour);
+      const arrived = await this.runner.run(
+        { id: action.actionId, route: action.route, kind: action.kind, tourId: action.tourId },
+        {
+          withTour,
+          onTourCompleted: () =>
+            this.reportAction({
+              id: turnId,
+              openedActionId: action.actionId,
+              isTourCompleted: true,
+            }),
+        },
+      );
+      if (arrived) this.reportAction({ id: turnId, openedActionId: action.actionId });
     } finally {
       this._steps.set([]);
     }
@@ -229,6 +257,20 @@ export class ToolsAssistantService {
   /** A citation opens the help sheet on its chapter and section; the chat keeps its state meanwhile. */
   openCitation(citation: Pick<ToolsAssistantCitation, 'chapterId' | 'sectionId'>): void {
     this.manualHelp.openHelp(citation.chapterId, citation.sectionId);
+  }
+
+  private reportAction(payload: {
+    id: string;
+    openedActionId: string;
+    isTourCompleted?: boolean;
+  }): void {
+    // Fire and forget: the global error link reports a failure; this is only telemetry.
+    this.apollo
+      .mutate({
+        mutation: reportAssistantActionAssistantConversationMutation,
+        variables: { payload },
+      })
+      .subscribe({ error: () => undefined });
   }
 
   private rate(turnId: string, rating: ToolsAssistantRating): void {

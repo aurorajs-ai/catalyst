@@ -6,56 +6,65 @@ import {
   NavigationSkipped,
   Router,
 } from '@angular/router';
-import { ManualService, TourRunnerService } from '@aurora/modules/manual';
-import type { ToolsAssistantAction } from '@src/src/app/aurora.types';
-import { Apollo } from 'apollo-angular';
 import { filter } from 'rxjs';
-import { reportAssistantActionAssistantConversationMutation } from '../assistant-conversation/data-access';
+import { TourRunnerService } from './manual-tour-runner.service';
+import type { ManualIndexAction } from './manual.graphql';
+import { ManualService } from './manual.service';
 
-/** An action the backend already validated against the screen declarations (D8). */
-export type ToolsGuidedAction = Pick<
-  ToolsAssistantAction,
-  'actionId' | 'label' | 'route' | 'kind' | 'tourId'
->;
+/** A declared guided action, as the manual index carries it. */
+export type GuidedAction = Pick<ManualIndexAction, 'id' | 'route' | 'kind' | 'tourId'>;
+
+export interface GuidedActionRunOptions {
+  /** Start the tour the declaration names once the screen is open. */
+  withTour?: boolean;
+  /** Called when the user finishes the tour (not when they close it early). */
+  onTourCompleted?: () => void;
+}
 
 /** How long to wait for the list's create control before giving up on opening the form. */
 const CREATE_CONTROL_TIMEOUT_MS = 5000;
 
+const CREATE_CONTROL_SELECTOR = '[data-tour$=".main-action"]';
+
 /**
- * Runs a validated guided action of the assistant: navigates to its screen, opens the creation
- * form for `create`, and starts the tour the declaration names when the user chose the guide. It
- * never saves anything: the only
- * mutation it sends is the turn's report (D14), which is the reporting channel, not a business write.
+ * Runs a declared guided action for any part of the application that shows actions: navigates to
+ * its screen, opens the creation form for `create`, and starts the declared tour only when the
+ * caller asks. It sends no request: reporting what happened is the caller's concern.
  *
  * @rule BR-TOOLS-ASSISTANT-USAGE-002 — it only navigates, opens the creation form and starts the
  *   tour; it never submits or saves a form.
  */
 @Service()
-export class ToolsGuidedActionRunner {
+export class GuidedActionRunner {
   private readonly router = inject(Router);
   private readonly tours = inject(TourRunnerService);
   private readonly manual = inject(ManualService);
-  private readonly apollo = inject(Apollo);
 
   /**
-   * Resolves once the screen is open (and the form, for `create`); the tour, only when `withTour`,
-   * runs on its own.
+   * Resolves `true` once the screen is open (and the form, for `create`), `false` when the
+   * navigation was refused. The tour, only with `withTour`, runs on its own afterwards.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-002 — navigation and form opening only; nothing is saved.
    */
-  async run(action: ToolsGuidedAction, turnId: string, withTour: boolean): Promise<void> {
+  async run(action: GuidedAction, options: GuidedActionRunOptions = {}): Promise<boolean> {
     // `navigate` resolves `false` both for a refused navigation and for a same-URL one (ignored by
     // default), so being already on the screen is as good as having arrived.
-    if (!(await this.router.navigate([action.route])) && !this.isOnRoute(action.route)) return;
+    if (!(await this.router.navigate([action.route])) && !this.isOnRoute(action.route)) {
+      return false;
+    }
 
     if (action.kind === 'create') await this.openCreation();
 
-    this.report({ id: turnId, openedActionId: action.actionId });
-    if (withTour) this.startTour(action, turnId);
+    if (options.withTour) this.startTour(action, options.onTourCompleted);
+    return true;
   }
 
   /**
    * The generated list carries its create control as `data-tour="<bc>.<module>.main-action"`:
    * a link to `new` in view mode, a button that opens the dialog in dialog mode. Activating it is
    * what the user would do, so one path serves both modes.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-002 — it clicks the control that opens the form and stops there.
    */
   private async openCreation(): Promise<void> {
     const control = await waitForElement(CREATE_CONTROL_SELECTOR);
@@ -97,28 +106,14 @@ export class ToolsGuidedActionRunner {
     });
   }
 
-  private startTour(action: ToolsGuidedAction, turnId: string): void {
+  private startTour(action: GuidedAction, onTourCompleted?: () => void): void {
     const tour = action.tourId ? this.manual.tourById(action.tourId) : null;
     if (!tour) return;
     this.tours.replayWhenRendered(tour, (completed) => {
-      if (completed) {
-        this.report({ id: turnId, openedActionId: action.actionId, isTourCompleted: true });
-      }
+      if (completed) onTourCompleted?.();
     });
   }
-
-  private report(payload: { id: string; openedActionId: string; isTourCompleted?: boolean }): void {
-    // Fire and forget: the global error link reports a failure; this is only telemetry.
-    this.apollo
-      .mutate({
-        mutation: reportAssistantActionAssistantConversationMutation,
-        variables: { payload },
-      })
-      .subscribe({ error: () => undefined });
-  }
 }
-
-const CREATE_CONTROL_SELECTOR = '[data-tour$=".main-action"]';
 
 function waitForElement(selector: string): Promise<HTMLElement | null> {
   const found = document.querySelector<HTMLElement>(selector);

@@ -118,6 +118,26 @@ describe('cliter/packages manifests', () => {
         "import { ToolsHelpAssistantEntry } from './domains/admin/apps/tools/assistant/tools-help-assistant-entry';",
       );
     });
+
+    it('binds CommandPaletteAssistant to the tools adapter in the frontend port providers', () => {
+      const providers =
+        generateFrontendComposition(manifests)['src/app/aurora-port.providers.ts'];
+
+      expect(providers).to.contain(
+        '{ provide: CommandPaletteAssistant, useClass: ToolsCommandPaletteAssistant }',
+      );
+      // Same reason as HelpAssistantEntry: a barrel import would pull the assistant into the
+      // initial bundle.
+      // The token comes from its own file (a declared tsconfig alias), not the module barrel: the
+      // barrel also exports the palette components, which esbuild cannot tree-shake out of the
+      // eager providers.
+      expect(providers).to.contain(
+        "import { CommandPaletteAssistant } from '@aurora/modules/command-palette/command-palette-assistant';",
+      );
+      expect(providers).to.contain(
+        "import { ToolsCommandPaletteAssistant } from './domains/admin/apps/tools/assistant/tools-command-palette-assistant';",
+      );
+    });
   });
 
   it('make hub a package that requires identity and ships its own bounded context only', () => {
