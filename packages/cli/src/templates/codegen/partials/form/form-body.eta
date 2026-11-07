@@ -10,6 +10,13 @@
   // applies per CONTAINER — each `widget.group`, or the whole form/tab
   // when no groups are declared.
   //
+  // Tabbed shape: <div hlmTabs> wraps the tab list, the <form> (field panels
+  // and group-tab panels only) and, AFTER the form, one projection panel per
+  // relation tab (widget.tab on a grid-elements-manager /
+  // grid-select-multiple-elements property). Those panels sit outside the
+  // <form> so a button inside a projected list cannot submit it, and render
+  // only in edit mode (the sections need the parent id).
+  //
   // add-custom-field-layout (design D2-D5): a hasCustomFields module whose
   // group-tabs are enabled (it.filters.hasCustomFieldGroupTabs) draws its
   // static fields and its capture-form section INSIDE this partial's own
@@ -42,9 +49,13 @@
   const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
   const isDialog = it.schema.front?.detailMode === 'dialog';
   // SPEC-12: dialog mode ignores tabs (warning emitted in the detail shell).
-  const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
+  // Relation tabs (widget.tab on a grid-elements-manager / grid-select-multiple-elements
+  // property) exist only in the detail shell: form-embed has no shell to project
+  // the section from, so the embed call site never sees them.
+  const isEmbed = Boolean(it.formIdEmbed);
+  const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties, { embed: isEmbed });
   const useFormTabs = hasFormTabs && !isDialog;
-  const tabIds = useFormTabs ? it.filters.getTabsFromProperties(it.schema.aggregateProperties) : [];
+  const formTabs = useFormTabs ? it.filters.getFormTabs(it.schema.aggregateProperties, { embed: isEmbed }) : [];
 
   // add-custom-field-layout (design D2): the SAME predicate the form
   // component template and view-frame.eta consult, so all three agree on
@@ -96,17 +107,24 @@
   const hasGroups = groupedFields.size > 1 || !groupedFields.has(NO_GROUP);
 
   // ── Per-tab data for the tabbed flow ─────────────────────────────
-  const tabsData = tabIds.map(tabId => {
-    const tabFields = it.filters.getFormDetailFieldsPropertiesForTab(it.schema.aggregateProperties, tabId);
+  // A relation tab holds no fields: its panel is a projection slot, so it has
+  // no grouped fields and no error badge.
+  const tabsData = formTabs.map(tab => {
+    const tabFields = tab.kind === 'fields'
+      ? it.filters.getFormDetailFieldsPropertiesForTab(it.schema.aggregateProperties, tab.id)
+      : [];
     const tabGrouped = groupFieldsByGroup(tabFields);
     return {
-      id: tabId,
-      pascal: it.fmt.toPascalCase(tabId),
-      camel: it.fmt.toCamelCase(tabId),
+      id: tab.id,
+      isRelation: tab.kind === 'relations',
+      pascal: it.fmt.toPascalCase(tab.id),
+      camel: it.fmt.toCamelCase(tab.id),
       grouped: tabGrouped,
       hasGroups: tabGrouped.size > 1 || !tabGrouped.has(NO_GROUP),
     };
   });
+  const fieldTabsData = tabsData.filter(tab => !tab.isRelation);
+  const relationTabsData = tabsData.filter(tab => tab.isRelation);
 
   // ── Short aliases ────────────────────────────────────────────────
   const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
@@ -133,9 +151,10 @@ _%>
 <%_
   // Field partials emit from column 0; the caller passes their rendered output
   // through `it.fmt.indent(out, n)` to align with the surrounding wrapper.
-  // Indentation contract: the caller (form-component.ts.eta) opens <form> at
-  // column 6, so its direct children sit at column 8. The tabbed branch nests fields inside
-  // <hlm-tabs-list>/<hlm-tabs-content>/<section hlmCard>/.../<div class="grid">,
+  // Indentation contract: the caller (form-component.ts.eta) opens its first
+  // element (<form>, or <div hlmTabs> in the tabbed branch) at column 6, so
+  // its direct children sit at column 8. The tabbed branch nests fields inside
+  // <form>/<hlm-tabs-content>/<section hlmCard>/.../<div class="grid">,
   // landing them at column 18.
   const FIELD_INDENT_NO_TABS = 8;
   const FIELD_INDENT_TABBED = 18;
@@ -274,26 +293,34 @@ _%>
   }
 _%>
 <% if (useFormTabs) { -%>
-      <form
-        id="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: it.formIdEmbed }) %>"
-        novalidate
-        (submit)="$event.preventDefault(); submit()"
-      >
-        <div hlmTabs [tab]="activeTab()" (tabActivated)="activeTab.set($event)">
-          <hlm-tabs-list class="w-full">
+      <div hlmTabs [tab]="activeTab()" (tabActivated)="activeTab.set($event)">
+        <hlm-tabs-list class="w-full">
 <% for (const tab of tabsData) { -%>
+<% if (tab.isRelation) { -%>
+          @if (mode() === 'edit') {
             <button hlmTabsTrigger="<%= tab.id %>" type="button">
               {{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}
-              @if (<%= tab.camel %>HasErrors()) {
-                <span class="ml-1 text-destructive">!</span>
-              }
             </button>
+          }
+<% } else { -%>
+          <button hlmTabsTrigger="<%= tab.id %>" type="button">
+            {{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}
+            @if (<%= tab.camel %>HasErrors()) {
+              <span class="ml-1 text-destructive">!</span>
+            }
+          </button>
+<% } -%>
 <% } -%>
 <% if (hasGroupTabs) { -%>
-<%~ it.fmt.indent(groupTabTriggersBlock(), 12) %>
+<%~ it.fmt.indent(groupTabTriggersBlock(), 10) %>
 <% } -%>
-          </hlm-tabs-list>
-<% for (const [tabIndex, tab] of tabsData.entries()) { -%>
+        </hlm-tabs-list>
+        <form
+          id="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: it.formIdEmbed }) %>"
+          novalidate
+          (submit)="$event.preventDefault(); submit()"
+        >
+<% for (const [tabIndex, tab] of fieldTabsData.entries()) { -%>
           <div hlmTabsContent="<%= tab.id %>">
             <section hlmCard>
               <div hlmCardHeader>
@@ -329,8 +356,15 @@ _%>
 <% if (hasGroupTabs) { -%>
 <%~ it.fmt.indent(groupTabPanelsBlock(), 10) %>
 <% } -%>
-        </div>
-      </form>
+        </form>
+<% for (const tab of relationTabsData) { -%>
+        @if (mode() === 'edit') {
+          <div hlmTabsContent="<%= tab.id %>">
+            <ng-content select="[auFormTab=<%= tab.id %>]" />
+          </div>
+        }
+<% } -%>
+      </div>
 <% } else if (hasGroupTabs) { -%>
       <ng-template #staticFields>
         <div class="<%= FORM_GRID_CLASS %>">

@@ -100,7 +100,8 @@ selection.
 
 Two optional organizers:
 
-- **`tab`**: container for a set of fields. Only applies in **view mode**.
+- **`tab`**: container for a set of fields, or for relation sections (see "Relation sections in
+  tabs" below). Only applies in **view mode**.
 - **`group`**: section within a tab (or within the form if no tabs). Renders a section title +
   visual separator. Applies in **both modes**.
 
@@ -123,36 +124,36 @@ Has any field with `tab`?
 
 ### Generated HTML — tabs + groups (view mode)
 
-The outer `<form>` wraps the ENTIRE `hlm-tabs` block — a tab panel is `<section hlmCard>` with no
-width class (no `cardMaxWidth` in the tabbed frame), and its grid is the same `FORM_GRID_CLASS` as
-everywhere else:
+The `hlm-tabs` block is the outer element and the `<form>` wraps ONLY the field panels (relation
+panels sit after it, outside the form). A tab panel is `<section hlmCard>` with no width class (no
+`cardMaxWidth` in the tabbed frame), and its grid is the same `FORM_GRID_CLASS` as everywhere else:
 
 ```html
-<form
-  id="..."
-  novalidate
-  (submit)="..."
+<div
+  [tab]="activeTab()"
+  hlmTabs
+  (tabActivated)="activeTab.set($event)"
 >
-  <div
-    [tab]="activeTab()"
-    hlmTabs
-    (tabActivated)="activeTab.set($event)"
-  >
-    <hlm-tabs-list class="w-full">
-      <button
-        type="button"
-        hlmTabsTrigger="personal-data"
-      >
-        Personal Data
-      </button>
-      <button
-        type="button"
-        hlmTabsTrigger="password-change"
-      >
-        Password
-      </button>
-    </hlm-tabs-list>
+  <hlm-tabs-list class="w-full">
+    <button
+      type="button"
+      hlmTabsTrigger="personal-data"
+    >
+      Personal Data
+    </button>
+    <button
+      type="button"
+      hlmTabsTrigger="password-change"
+    >
+      Password
+    </button>
+  </hlm-tabs-list>
 
+  <form
+    id="..."
+    novalidate
+    (submit)="..."
+  >
     <div hlmTabsContent="personal-data">
       <section hlmCard>
         <div hlmCardHeader>
@@ -170,9 +171,30 @@ everywhere else:
     <div hlmTabsContent="password-change">
       <!-- same section/card/grid shape for password fields -->
     </div>
-  </div>
-</form>
+  </form>
+</div>
 ```
+
+### Relation sections in tabs
+
+A `grid-elements-manager` or `grid-select-multiple-elements` property with `widget.tab` renders its
+section card inside that tab. The form component declares a trigger and a panel for the relation
+tab (edit mode only) with a projection slot; the detail shell projects the card into it:
+
+```html
+  <!-- after </form>, still inside hlmTabs -->
+  @if (mode() === 'edit') {
+    <div hlmTabsContent="contacts">
+      <ng-content select="[auFormTab=contacts]" />
+    </div>
+  }
+```
+
+Audit rules: a relation tab holds ONLY relation sections (a tab that mixes fields and a relation
+makes the generator warn, and the relation stays below the form); a relation tab has no error
+badge; the form opens on the first tab that has fields; order and label follow the field-tab rules
+(`detailSort`, first appearance, `<bc>.<mod>.<TabPascal>`). A relation without `widget.tab` is a
+card below the form, unchanged.
 
 ### Generated HTML — groups only (dialog mode or view without tabs)
 
