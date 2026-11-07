@@ -100,9 +100,9 @@ import { MailboxReaderModule } from '@config/mailbox/index.js';
 // Extraction step 2 (T-276): the job and its producer, the services that rebuild its context from
 // persisted data and apply its answer, and the required-fields check of the identification pipeline.
 // Leaf imports: the folder barrel exports only its pure pieces.
+import { BusinessPartnerPortalExtractionDoubtReaderService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalExtractionStepTwoContextService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-current-values.service.js';
-import { BusinessPartnerPortalExtractionDoubtReaderService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.js';
 import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.js';

@@ -59,10 +59,10 @@ describe('BusinessPartnerPortalExtractionDoubtReaderService', () => {
   });
 
   it('counts a missing or null confidence as 0, like the classifier', async () => {
-    const result = await service.main(
-      'inv-1',
-      { header: { confidence: { invoiceDate: null, totalAmount: 0.99 } }, positions: [] } as never,
-    );
+    const result = await service.main('inv-1', {
+      header: { confidence: { invoiceDate: null, totalAmount: 0.99 } },
+      positions: [],
+    } as never);
 
     expect(result.fields).toEqual([
       { field: 'supplierInvoiceNumber', confidence: 0 },

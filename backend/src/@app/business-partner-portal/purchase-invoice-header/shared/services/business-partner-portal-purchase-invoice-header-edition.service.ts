@@ -136,6 +136,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
             id: payload.id,
             supplierLegalName: invoice.supplierLegalName,
             supplierTin: invoice.supplierTin,
+            supplierAddressLine1: invoice.supplierAddressLine1,
+            supplierAddressLine2: invoice.supplierAddressLine2,
+            supplierCity: invoice.supplierCity,
+            supplierPostalCode: invoice.supplierPostalCode,
+            supplierProvince: invoice.supplierProvince,
+            supplierCountryCode: invoice.supplierCountryCode,
             // The invoice's resulting position: a payload that sets one keeps it.
             fiscalPositionId:
               dataToUpdate.fiscalPositionId === undefined

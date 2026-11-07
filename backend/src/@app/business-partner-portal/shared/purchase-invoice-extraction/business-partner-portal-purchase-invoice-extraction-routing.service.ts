@@ -11,11 +11,11 @@ import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain
 import { Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from '../extraction-step-two/business-partner-portal-extraction-step-two-decision.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
-import { businessPartnerPortalSupplierIssuesOf } from '../purchase-invoice-identification/business-partner-portal-supplier-issues-of.function.js';
 import type {
   BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
   BusinessPartnerPortalPurchaseInvoiceIdentificationSupplierStatus,
 } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
+import { businessPartnerPortalSupplierIssuesOf } from '../purchase-invoice-identification/business-partner-portal-supplier-issues-of.function.js';
 
 // The supplier statuses that leave the invoice with a supplier: the verdict sets no supplier issue.
 const CONCLUDED_SUPPLIER_STATUSES: readonly BusinessPartnerPortalPurchaseInvoiceIdentificationSupplierStatus[] =

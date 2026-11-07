@@ -10,6 +10,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalGetPartnerAddressesService } from '@app/business-partner-portal/partner-address/application/get/business-partner-portal-get-partner-addresses.service.js';
 import { BusinessPartnerPortalFindPaymentMethodByIdService } from '@app/business-partner-portal/payment-method/index.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
@@ -64,6 +65,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   const updateByIdService = { main: vi.fn() };
   const findPaymentMethodService = { main: vi.fn() };
   const findPartnerService = { main: vi.fn() };
+  const getAddressesService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const headerCustomFieldService = { save: vi.fn() };
@@ -252,6 +254,8 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       tin: 'A22222222',
     });
 
+    getAddressesService.main.mockResolvedValue([]);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler,
@@ -259,6 +263,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
         BusinessPartnerPortalPurchaseInvoiceHeaderEditionService,
         BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+        { provide: BusinessPartnerPortalGetPartnerAddressesService, useValue: getAddressesService },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         {
           provide: BusinessPartnerPortalPurchaseInvoiceReviewContextService,
