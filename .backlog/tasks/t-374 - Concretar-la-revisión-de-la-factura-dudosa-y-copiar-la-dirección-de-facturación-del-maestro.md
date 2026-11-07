@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-07T08:03:00Z'
-updated_date: '2026-11-07T08:19:00Z'
+updated_date: '2026-11-07T21:34:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -46,22 +46,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una factura dudosa con el proveedor sin concluir pasa a IN_REVIEW con DOUBTFUL_DOCUMENT y además la incidencia de su proveedor (WITHOUT_SUPPLIER, SEVERAL_SUPPLIERS o SUPPLIER_TIN_MISMATCH), documentado en una regla nueva que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-060
-- [ ] #2 La revisión de una factura dudosa muestra qué campos causaron la duda y su confianza, documentado en una regla (nueva o existente)
-- [ ] #3 Al asignar un proveedor con una dirección BILLING activa (la principal si hay varias), la dirección entera se copia a la factura con el país como código ISO alfa-2 y queda en la traza SUPPLIER_DATA_COPIED; sin dirección BILLING activa se conserva la leída; documentado en una regla nueva que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-039
-- [ ] #4 El bloque «Datos detectados en el documento» sustituye a «Datos fiscales de la factura», va encima de «Detalles de la factura de compra», lee de extractedData y solo aparece sin proveedor asignado
-- [ ] #5 El texto de información de «Detalles de la factura de compra» describe los valores actuales de la factura, en el frontend y en el espejo del generador
-- [ ] #6 Las descripciones del YAML de las columnas de dirección del proveedor, legalEntityTin y fiscalPositionId coinciden con el código
-- [ ] #7 El espejo de packages/cli/src/templates se regenera con node scripts/packager/publish.mjs, sin ediciones a mano
-- [ ] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Una factura dudosa con el proveedor sin concluir pasa a IN_REVIEW con DOUBTFUL_DOCUMENT y además la incidencia de su proveedor (WITHOUT_SUPPLIER, SEVERAL_SUPPLIERS o SUPPLIER_TIN_MISMATCH), documentado en una regla nueva que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-060
+- [x] #2 La revisión de una factura dudosa muestra qué campos causaron la duda y su confianza, documentado en una regla (nueva o existente)
+- [x] #3 Al asignar un proveedor con una dirección BILLING activa (la principal si hay varias), la dirección entera se copia a la factura con el país como código ISO alfa-2 y queda en la traza SUPPLIER_DATA_COPIED; sin dirección BILLING activa se conserva la leída; documentado en una regla nueva que sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-039
+- [x] #4 El bloque «Datos detectados en el documento» sustituye a «Datos fiscales de la factura», va encima de «Detalles de la factura de compra», lee de extractedData y solo aparece sin proveedor asignado
+- [x] #5 El texto de información de «Detalles de la factura de compra» describe los valores actuales de la factura, en el frontend y en el espejo del generador
+- [x] #6 Las descripciones del YAML de las columnas de dirección del proveedor, legalEntityTin y fiscalPositionId coinciden con el código
+- [x] #7 El espejo de packages/cli/src/templates se regenera con node scripts/packager/publish.mjs, sin ediciones a mano
+- [x] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -151,4 +151,16 @@ Procesos (`processes.yaml`): `review-supplier-invoice` es la pantalla afectada, 
 - Plan confirmado por el propietario el 2026-11-07.
 
 Investigación del plan (sub-agente, 2026-11-07): declaró `paths-injected` pero admitió haber leído entero solo harness-rules-guard; sus afirmaciones clave se comprobaron a mano (listener RELEASED_ISSUES l.20/86, semilla del umbral de duda a null l.836, espejo de business-rules). Tratar el resto de su mapa como no verificado al implementar.
+
+2026-11-07 — Evidencia de los criterios (rama task/T-374):
+- #1: routing.service.ts:80-93 añade DOUBTFUL_DOCUMENT + businessPartnerPortalSupplierIssuesOf; regla nueva BR-BPP-PURCHASE-INVOICE-HEADER-062 (active) sustituye a -060 (derogated), con la consecuencia del listener de liberación (caso 2f).
+- #2: aviso DOUBTFUL_FIELD {field, confidence} en derive-purchase-invoice-review.function.ts:459 vía extraction-doubt-reader.service.ts; regla nueva -064 (extiende -018); frontend muestra un aviso informativo por campo.
+- #3: master-data-copy.service.ts copia la BILLING activa (principal; si no hay principal, la primera por rowId — decisión del propietario 2026-11-07), país ISO alfa-2, provincia nivel 2 → nivel 1, cada campo en SUPPLIER_DATA_COPIED; sin BILLING activa no toca la dirección; regla nueva -063 sustituye a -039 (derogated). e2e purchase-invoice-review 28/28.
+- #4: purchase-invoice-header-form.component.ts:202 bloque DetectedData encima de «Detalles», lee initial().extractedData.header y aparece mientras la factura GUARDADA no tiene proveedor (decisión del propietario en la revisión: initial(), no model()).
+- #5: ReviewHeaderDescription en es/en.json y en el espejo del generador.
+- #6: purchase-invoice-header.aurora.yaml (columnas de dirección, legalEntityTin, fiscalPositionId) + DTO/.graphql generados alineados.
+- #7: espejo regenerado con node scripts/packager/publish.mjs tras el último commit y tras integrar main; git status vacío; test:packager 509/509.
+- #8: procesos sin cambios (/processes:check, processes:validate OK); reglas actualizadas -062, -063, -064 (nuevas), -060, -039 (derogadas); citas en «Reglas relacionadas» de -024, -057, -059, -061; br:validate limpio.
+Verificación: backend business-partner-portal 153 ficheros / 2234 tests; frontend purchase-invoice-header 302 tests.
+Medición doc-14 — judgment-day: ronda 1 (dos jueces + /code-review high + comprobación de dominio): 8 hallazgos verificados, 1 grave (CRITICAL: -062 nació derogated) y 1 WARNING real de datos (lecturas de la copia fuera de la transacción en el motor de reglas, patrón T-164); 4 rechazados. Ronda 2 (un juez sobre la corrección): 9/9 resueltos, 1 WARNING real (test sin aserción de la transacción), corregido y probado con mutación.
 <!-- SECTION:NOTES:END -->
