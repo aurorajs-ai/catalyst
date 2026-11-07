@@ -8,7 +8,7 @@ aggregates:
   - automation/state-machine-transition
   - automation/state-machine-transition-role
   - automation/state-machine-history
-last_updated: 2026-11-06
+last_updated: 2026-11-07
 keywords:
   - máquina de estados
   - state machine
@@ -32,7 +32,8 @@ paths:
 
 > **Glosario**:
 >
-> - **máquina**: configuración del ciclo de vida de una entidad consumidora (`entityType` único); agrupa categorías, estados y transiciones.
+> - **máquina**: configuración del ciclo de vida de una entidad consumidora (`entityType` + `field` únicos); agrupa categorías, estados y transiciones. Una entidad puede tener varias, una por campo de estado.
+> - **`field`**: nombre de la columna de la entidad consumidora que guarda el estado de esa máquina (por ejemplo `stateId`); lo declara siempre el consumidor.
 > - **categoría**: código definido por el consumidor que agrupa estados; el cliente edita `label` y `sort`, no la crea ni la elimina.
 > - **estado mínimo**: estado declarado por el consumidor en el registro; no se puede eliminar y su `code` y categoría son inmutables.
 > - **transición**: arista (origen, destino, modo) usable de forma automática o manual; una arista con ambos modos son dos filas.
@@ -208,6 +209,7 @@ El puerto `IAutomationStateMachineTransitioner.transition` solo ejecuta una tran
 | 9 | manual y automática del mismo par | solo existe la de un modo | —                                 | Solo el modo con fila procede; el otro falla con su clave `...NotFound`                                 |
 | 10 | petición obsoleta (el estado guardado ya no es el origen) | no hay fila desde el estado guardado | —          | Rechazada como caso 1/2 sin lógica extra: el consumidor pasa su estado ALMACENADO como origen         |
 | 11 | vía API (GraphQL/REST) del consumidor | — | —                                       | Siempre modo manual con comprobación de roles, sea lo que sea que traiga el cuerpo; el modo automático solo lo pide código en proceso |
+| 12 | cualquiera | — | existe otra máquina del mismo `entityType` pero no para el `field` pedido | `automation.error.stateMachineNotRegistered` con params `entityType` y `field` (BR-AUTOMATION-STATE-MACHINE-009) |
 
 ### Diagrama de cascada
 
@@ -342,7 +344,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 | Campo     | Valor                                                                            |
 | --------- | -------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                         |
+| Estado    | `derogated`                                                                      |
 | Severidad | `blocking`                                                                       |
 | Origen    | `openspec/changes/archive/2026-09-29-add-configurable-state-machine/proposal.md`; antes `BR-TOOLS-STATE-MACHINE-005`, movida a `automation` por T-224 |
 | Efecto en | automation/state-machine-machine, -category, -state, -transition                      |
@@ -404,6 +406,10 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 **Diferencias proposal vs. código**: coincide. Matices que la propuesta no recoge: (a) la validación previa de la declaración con `Error` plano (no traducido, a propósito: es un fallo del código del consumidor visible al arrancar); (b) un estado mínimo añadido después se crea no inicial; (c) el registro escribe por servicios, no por handlers, así que no pasa por los guards de BR-001/002/006 y las mismas garantías las da el validador.
 
+### Derogación
+
+Derogada el 2026-11-07 (Backlog T-368). Reemplazada por **BR-AUTOMATION-STATE-MACHINE-010**. Razón: la máquina deja de buscarse solo por `entityType`; el registro la busca por `entityType` + `field` (BR-AUTOMATION-STATE-MACHINE-009), así que una entidad puede registrar varias. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
 ## BR-AUTOMATION-STATE-MACHINE-006 — Los extremos de una transición y la categoría de un estado pertenecen a su máquina, y el cliente no crea ni elimina máquinas ni categorías
 
 | Campo     | Valor                                                                            |
@@ -443,7 +449,7 @@ El estado origen y el destino de una transición, y la categoría de un estado, 
 - `backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.handler.ts:52` — comprueba solo los extremos nuevos contra la `machineId` persistida; rechazo en `:62`.
 - `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.ts:60` — la categoría debe ser de la máquina del estado; rechazo en `:61`.
 - `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.ts:70` — misma comprobación al cambiar de categoría; rechazo en `:71`.
-- `cliter/automation/state-machine-machine.aurora.yaml:34` y `:59-79` — `entityType` `createOnly`; create/delete excluidos.
+- `cliter/automation/state-machine-machine.aurora.yaml:30` y `:59-79` — `entityType` `createOnly`; create/delete excluidos.
 - `cliter/automation/state-machine-category.aurora.yaml:33`, `:50` y `:80-100` — `machineId` y `code` `createOnly`; create/delete excluidos.
 - `cliter/automation/state-machine-state.aurora.yaml:33` y `cliter/automation/state-machine-transition.aurora.yaml:33` — `machineId` `createOnly`.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:82` y `:101` — únicos escritores de máquina y categoría.
@@ -477,7 +483,7 @@ El estado origen y el destino de una transición, y la categoría de un estado, 
 
 | Campo     | Valor                                                                            |
 | --------- | -------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                         |
+| Estado    | `derogated`                                                                      |
 | Severidad | `blocking`                                                                       |
 | Origen    | `openspec/changes/archive/2026-09-29-add-configurable-state-machine/proposal.md`; antes `BR-TOOLS-STATE-MACHINE-007`, movida a `automation` por T-224 |
 | Trigger en | fixture/stateful-item (consumidor de referencia)                                |
@@ -526,6 +532,10 @@ Cada entidad consumidora guarda su estado actual en una columna `stateId` (relac
 **Severidad `blocking`**: si el `stateId` se pudiera escribir por la API genérica, se saltaría la validación de aristas, la autorización por rol y el historial.
 
 **Diferencias proposal vs. código**: coincide. Matices: el update handler del consumidor no tiene guard propio; el rechazo lo hace `readOnly` en el pipeline; y la regla no la impone `automation` sino la declaración del consumidor, de ahí que no exista test ni guard en `automation` que fuerce a un consumidor nuevo a hacerlo.
+
+### Derogación
+
+Derogada el 2026-11-07 (Backlog T-368). Reemplazada por **BR-AUTOMATION-STATE-MACHINE-011**. Razón: el consumidor ya no guarda el estado en un `stateId` fijo, sino en la columna que declara como `field` de su máquina, de modo que una misma entidad puede tener varias. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ## BR-AUTOMATION-STATE-MACHINE-008 — El nombre de un estado se guarda por idioma y se edita por idioma; la siembra solo inserta y el rechazo de una transición nombra los estados en el idioma de respaldo del sistema
 
@@ -594,3 +604,171 @@ El nombre de un estado se guarda por idioma en `nameI18n` y se edita por idioma,
 **Severidad `blocking`**: si la siembra pisara un nombre editado, o la migración no conservara el nombre de las filas existentes, el cliente perdería sus ediciones; y si el mensaje de rechazo no resolviera el nombre sin lanzar, una transición inexistente fallaría con un error distinto del esperado.
 
 **Diferencias título vs. código**: coincide. Matiz: los casos 6 a 8 no tienen prueba; los cubre la lectura del SQL de la migración.
+
+## BR-AUTOMATION-STATE-MACHINE-009 — Una máquina se identifica por `entityType` + `field`: una entidad puede tener varias, una por campo de estado, y una transición en una no cambia las otras
+
+| Campo     | Valor                                                                            |
+| --------- | -------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                         |
+| Severidad | `blocking`                                                                       |
+| Origen    | Backlog T-368                                                                    |
+| Efecto en | automation/state-machine-machine, automation/state-machine-history               |
+
+### Enunciado
+
+La máquina de estados de una entidad consumidora se identifica por el par `entityType` + `field`, con un índice único compuesto; `field` es la columna de la entidad que guarda el estado de esa máquina. El registro, el lector y el transicionador reciben `field` y resuelven la máquina por el par. Una entidad puede registrar varias máquinas en campos distintos; cada una tiene sus propias categorías, estados, aristas e historial, y una entrada o transición pedida para un campo escribe el historial de la máquina de ese campo y no toca las de los demás. `field` lo declara siempre el consumidor: el framework no le da valor por defecto ni lo infiere, y una declaración con `field` vacío falla antes de escribir. Ambos valores son `createOnly`.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Se registran dos declaraciones con el mismo `entityType` y `field` distinto | Dos máquinas independientes, cada una con su configuración |
+| 2 | Se registra de nuevo un par (`entityType`, `field`) que ya existe | Se reutiliza la máquina; no se crea otra |
+| 3 | `enter(entityType, field, ...)` | Estado inicial de la máquina de ese campo; la fila de historial lleva el id de esa máquina |
+| 4 | `transition(entityType, field, ...)` con la arista en la máquina de ese campo | El historial lo escribe esa máquina; la otra máquina de la entidad no recibe fila |
+| 5 | `transition` en un campo cuya máquina no tiene la arista, pero otra máquina de la entidad sí | Rechazada con la clave `...NotFound` de su modo; no toma prestada la arista de la hermana |
+| 6 | `entityType` con máquina, pero ninguna para el `field` pedido | `automation.error.stateMachineNotRegistered` con params `entityType` y `field` |
+| 7 | `findStateByCode(entityType, field, code)` | Solo estados de la máquina de ese par; si la máquina del campo no existe, `null` |
+| 8 | Declaración con `field` vacío o en blanco | `Error` plano `Invalid state machine declaration for "<entityType>": field is required...`; nada escrito |
+| 9 | Filas anteriores a esta regla | La migración `state-machine-machine-field` les asigna `field = 'stateId'` |
+
+### Implementa
+
+- `cliter/automation/state-machine-machine.aurora.yaml:30` — `entityType` con el índice único compuesto `entityType` + `field` (`indexName` explícito).
+- `backend/src/@app/automation/state-machine-machine/infrastructure/drizzle/automation-drizzle-state-machine-machine.schema.ts:21` — `uniqueIndex` sobre `entityType` y `field`.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:75` — busca la máquina por `entityType` + `field`; `:83` la crea con `field`.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-reader.adapter.ts:29` — resuelve la máquina por el par.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:201` — `resolveMachineId`: por el par; `stateMachineNotRegistered` con `entityType` y `field`.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.ts:16` — `field` obligatorio, sin valor por defecto.
+- `backend/src/database/migrations/drizzle/20261107212415_state-machine-machine-field/migration.sql` — añade `field` (las filas existentes reciben `stateId`) y cambia el índice único.
+
+### Tests
+
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:154` — `'resolves the machine by entity type AND field'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:432` — `'records the transition in the machine of the requested field and leaves the other untouched'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:451` — `'does not borrow the edge of the sibling machine when the field has none'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:471` — `'enters an item in the initial state of the machine of the requested field only'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.spec.ts:478` — `'rejects a field with no machine on that entity type'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-reader.adapter.spec.ts:57` — `'does not resolve a state through the machine of another field'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:220` — `'looks the machine up by entity type AND field'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:228` — `'creates a second machine for the same entity type on another field'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:44` — `it.each` `'rejects a blank field %j: the consumer always declares it'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts` — `'records a transition in the machine of its field and leaves the other machine untouched'` (lo lanza el usuario: BD compartida)
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-STATE-MACHINE-003** — la arista y la autorización se evalúan dentro de la máquina resuelta por este par.
+- **BR-AUTOMATION-STATE-MACHINE-010** — el registro busca por este par.
+- **BR-AUTOMATION-STATE-MACHINE-011** — el consumidor guarda el estado en la columna `field` que declara.
+- **BR-AUTOMATION-RULES-ENGINE-031** — `MOVE_TO_STATE` elige la máquina por el `field` del valor `field:code`.
+
+**Severidad `blocking`**: si la resolución ignorara `field`, una transición de una máquina podría escribir el historial de otra o aceptar aristas que no son suyas.
+
+## BR-AUTOMATION-STATE-MACHINE-010 — El registro asegura en cada arranque la máquina de su `entityType` + `field`, sus categorías y sus estados mínimos, y siembra la configuración inicial una sola vez
+
+| Campo     | Valor                                                                            |
+| --------- | -------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                         |
+| Severidad | `blocking`                                                                       |
+| Origen    | Backlog T-368                                                                    |
+| Efecto en | automation/state-machine-machine, -category, -state, -transition                 |
+
+### Enunciado
+
+`IAutomationStateMachineRegistrar.register` corre en una única transacción: en cada arranque crea la máquina (buscada por `entityType` + `field`), cada categoría y cada estado mínimo declarados si faltan (buscados por `code`) y nunca actualiza una fila existente, de modo que `label`, `nameI18n`, `color` y `sort` editados por el cliente sobreviven. Los estados y transiciones de `initialConfiguration` y la marca de inicial se escriben solo en el arranque que crea esa máquina, para no resucitar lo que el cliente borró; registrar una segunda máquina de la misma entidad en otro campo es un primer arranque de esa segunda máquina. Una declaración inconsistente, incluido un `field` vacío, falla con un `Error` plano antes de escribir nada.
+
+### Casos exhaustivos
+
+| # | Situación                                                                     | Resultado                                                                                     |
+| - | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1 | Primer arranque (no existe la máquina de `entityType` + `field`)              | En UNA transacción: máquina con su `field`, categorías, mínimos (uno inicial), configuración inicial y transiciones con sus roles |
+| 2 | Arranque posterior, todo lo declarado ya existe                               | No escribe nada                                                                               |
+| 3 | Arranque posterior, un estado de `initialConfiguration` borrado por el cliente | No se recrea                                                                                  |
+| 4 | Arranque posterior, el cliente renombró un estado mínimo                      | El nombre se conserva (no hay servicio de update en el registro)                              |
+| 5 | Arranque posterior, categoría añadida a la declaración                        | Se crea                                                                                       |
+| 6 | Arranque posterior, estado mínimo añadido a la declaración                    | Se crea como mínimo y NO inicial                                                              |
+| 7 | Declaración con código de categoría o de estado duplicado                     | `Error` plano `Invalid state machine declaration for "<entityType>": ...`; nada escrito       |
+| 8 | Declaración con estado de categoría desconocida, o transición con estado desconocido | Mismo `Error`; nada escrito                                                            |
+| 9 | Declaración con 0 o >1 inicial                                                | Mismo `Error`; nada escrito                                                                   |
+| 10 | Un fallo a mitad de escritura                                                | La transacción se revierte entera                                                             |
+| 11 | Existe la máquina de la entidad en el campo A y se registra otra en el campo B | Se crea la máquina de B con su configuración inicial; la de A no se toca                      |
+| 12 | Declaración con `field` vacío o en blanco                                     | Mismo `Error`; nada escrito                                                                   |
+
+### Implementa
+
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:64` — `register`: valida y abre la transacción única.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:75` — `isFirstBoot`: la máquina de `entityType` + `field` se crea solo si no existe (`:83` con su `field`).
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:149` — `if (!isFirstBoot || !declaration.initialConfiguration) return;`: la configuración inicial solo en el primer arranque de esa máquina.
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.ts:8` — validación pura previa a cualquier escritura.
+- `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts:27` — el consumidor de referencia declara su `field`.
+
+### Tests
+
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:108` — `'creates the machine, categories, minimum states and initial configuration in ONE transaction'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:220` — `'looks the machine up by entity type AND field'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:228` — `'creates a second machine for the same entity type on another field'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.spec.ts:293` — `'rejects an invalid declaration naming the machine and writes nothing'`
+- `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-declaration.validator.spec.ts:44` — `it.each` `'rejects a blank field %j: the consumer always declares it'`
+- `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.spec.ts:31` — `'registers the machine ONCE at bootstrap, through the registrar token'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-STATE-MACHINE-005** — derogada por esta regla.
+- **BR-AUTOMATION-STATE-MACHINE-009** — el par `entityType` + `field` que identifica la máquina.
+- **BR-AUTOMATION-STATE-MACHINE-001** — los estados mínimos que el registro asegura.
+- **BR-AUTOMATION-STATE-MACHINE-002** — el inicial solo se fija en el primer arranque de la máquina.
+- **BR-AUTOMATION-STATE-MACHINE-006** — el registro es el único que crea máquinas y categorías.
+- **BR-AUTOMATION-STATE-MACHINE-008** — la declaración lleva el nombre por idioma y la siembra solo inserta.
+
+**Severidad `blocking`**: sobrescribir la configuración editada por el cliente en cada arranque, o dejar la máquina a medio escribir, corrompe el ciclo de vida de todos los elementos del consumidor.
+
+## BR-AUTOMATION-STATE-MACHINE-011 — El estado actual lo guarda el consumidor en la columna que declara como `field` de su máquina, de solo lectura, y solo cambia a través del puerto
+
+| Campo     | Valor                                                                            |
+| --------- | -------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                         |
+| Severidad | `blocking`                                                                       |
+| Origen    | Backlog T-368                                                                    |
+| Trigger en | fixture/stateful-item (consumidor de referencia)                                |
+| Efecto en | fixture/stateful-item — la columna declarada como `field`                        |
+
+### Enunciado
+
+Cada entidad consumidora guarda el estado actual de cada una de sus máquinas en la columna que declara como `field` al registrarla y al llamar al puerto (en los consumidores actuales, `stateId`). Esa columna es una relación cross-BC a `automation/state-machine-state` declarada `readOnly: true` en su YAML: ninguna operación genérica de create o update puede escribirla y el intento se rechaza con 400. El valor lo fija solo el puerto: el handler de create lo obtiene de `enter(entityType, field, ...)` y la operación de transición de `transition(entityType, field, ...)`, siempre en la misma transacción que la fila de historial. El framework no infiere la columna: el consumidor pasa el mismo `field` en el registro, el lector, el transicionador y el enlace del motor de reglas. La regla se cumple en el consumidor, no en `automation`.
+
+### Casos exhaustivos
+
+| # | Operación sobre el consumidor                                    | Resultado                                                                                     |
+| - | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1 | Crear con la columna de estado en el cuerpo                      | 400; no se crea nada                                                                          |
+| 2 | Actualizar con la columna de estado en el cuerpo                 | 400; el estado guardado no cambia                                                             |
+| 3 | Crear sin la columna de estado                                   | El handler llama a `enter` con su `field` y persiste el estado inicial devuelto, en la misma transacción que el historial |
+| 4 | Operación de transición aceptada por el puerto                   | La columna pasa al estado destino y se escribe la fila de historial de la máquina de ese `field`, en una transacción |
+| 5 | Operación de transición rechazada por el puerto                  | El elemento no cambia y no hay historial (todo revertido)                                     |
+| 6 | Elemento inexistente en la transición                            | `NotFoundException`                                                                            |
+| 7 | Entidad con dos máquinas, transición en una                      | Solo cambia la columna de esa máquina; la otra y su historial no se tocan (BR-AUTOMATION-STATE-MACHINE-009) |
+
+### Implementa
+
+- `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts:23` — el consumidor de referencia declara `FIXTURE_STATEFUL_ITEM_STATE_FIELD = 'stateId'` y lo pasa en su registro (`:27`).
+- `backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.ts:59` — `enter` con el `field` y persistencia del estado devuelto dentro de una transacción.
+- `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.ts:66` — `transition` con el `field` y escritura de la columna por el servicio de update, sin `@ApplySchema` porque es `readOnly`.
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.ts:25` — el segundo consumidor declara su `field` (`stateId`).
+- `backend/src/@app/fixture/stateful-item/domain/fixture-stateful-item.field-schema.ts:31` — `readOnly: true` en el FieldSchema del consumidor.
+
+### Tests
+
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:366` — `'rejects a create carrying stateId with a 400'`
+- `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts:374` — `'rejects an update carrying stateId with a 400 and keeps the stored state'`
+- `backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.spec.ts:43` — `'enters the machine and persists the returned initial state as stateId, in one transaction'`
+- `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.spec.ts:62` — `'writes the new stateId, in the same transaction, only after the port accepts'`
+- `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.spec.ts:75` — `'leaves the item untouched when the port rejects'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-STATE-MACHINE-007** — derogada por esta regla.
+- **BR-AUTOMATION-STATE-MACHINE-003** — el puerto de transición es la única vía de cambio.
+- **BR-AUTOMATION-STATE-MACHINE-004** — la columna y el historial cambian en la misma transacción.
+- **BR-AUTOMATION-STATE-MACHINE-009** — `entityType` + `field` identifican la máquina que escribe esa columna.
+
+**Severidad `blocking`**: si la columna de estado se pudiera escribir por la API genérica, se saltaría la validación de aristas, la autorización por rol y el historial.
