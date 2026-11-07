@@ -210,6 +210,7 @@ describe('discrepancy rule end to end in the rules engine', () => {
     expect(transitioner.transition).toHaveBeenCalledTimes(1);
     expect(transitioner.transition).toHaveBeenCalledWith(
       ENTITY_TYPE,
+      'stateId',
       'invoice-1',
       STATE_PROCESSING,
       STATE_IN_REVIEW,

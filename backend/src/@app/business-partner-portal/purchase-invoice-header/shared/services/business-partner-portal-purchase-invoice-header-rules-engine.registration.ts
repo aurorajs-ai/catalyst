@@ -60,6 +60,7 @@ import {
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
 } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION = {
@@ -251,7 +252,11 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     options: RepositoryOptions,
     issue?: BusinessPartnerPortalPurchaseInvoiceHeaderIssueCode,
   ) {
-    const target = await this.stateReader.findStateByCode(ENTITY_TYPE, targetCode);
+    const target = await this.stateReader.findStateByCode(
+      ENTITY_TYPE,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+      targetCode,
+    );
 
     if (!target) {
       throw new Error(
@@ -263,6 +268,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
 
     await this.transitioner.transition(
       ENTITY_TYPE,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
       invoiceId,
       fromStateId,
       target.id,

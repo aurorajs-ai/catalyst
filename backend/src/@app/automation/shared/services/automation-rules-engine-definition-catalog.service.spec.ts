@@ -199,7 +199,9 @@ describe('AutomationRulesEngineDefinitionCatalogService', () => {
     });
 
     it('resolves the built-in MOVE_TO_STATE through the state options of the entity machine', async () => {
-      stateCodeOptionsService.main.mockResolvedValue([{ code: 'stateId:DONE', label: 'Estado: Done' }]);
+      stateCodeOptionsService.main.mockResolvedValue([
+        { code: 'stateId:DONE', label: 'Estado: Done' },
+      ]);
       registry.findEntity.mockReturnValue({
         entityType: 'Fixture',
         fields: [],

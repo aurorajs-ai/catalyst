@@ -68,7 +68,9 @@ export class AutomationRulesEngineMoveToStateService {
     const target = await this.reader.findStateByCode(entityType, field, code);
 
     if (!target) {
-      throw new Error(`State "${code}" does not exist for entity "${entityType}" on field "${field}"`);
+      throw new Error(
+        `State "${code}" does not exist for entity "${entityType}" on field "${field}"`,
+      );
     }
 
     if (target.id === runState[field]) {

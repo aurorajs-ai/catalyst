@@ -45,8 +45,9 @@ describe('FixtureCreateStatefulItemHandler', () => {
 
     expect(db.transaction).toHaveBeenCalledTimes(1);
 
-    const [entityType, itemId, account, options] = transitioner.enter.mock.calls[0];
+    const [entityType, field, itemId, account, options] = transitioner.enter.mock.calls[0];
     expect(entityType).toBe('FixtureStatefulItem');
+    expect(field).toBe('stateId');
     expect(itemId).toBe(ITEM_ID);
     expect(account).toBeNull();
     expect(options.transaction).toBe(tx);
@@ -71,6 +72,6 @@ describe('FixtureCreateStatefulItemHandler', () => {
 
     await handler.main({ id: ITEM_ID, code: 'A' }, { currentAccount: account } as never);
 
-    expect(transitioner.enter.mock.calls[0][2]).toBe(account);
+    expect(transitioner.enter.mock.calls[0][3]).toBe(account);
   });
 });

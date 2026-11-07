@@ -1345,7 +1345,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       expect(res.body.errors).toBeUndefined();
       expect(
         res.body.data!.automationGetOptionsRulesEngineEntity.map((option: Row) => option.code),
-      ).toEqual(expect.arrayContaining(['RECEIVED', 'READY']));
+      ).toEqual(expect.arrayContaining(['stateId:RECEIVED', 'stateId:READY']));
     });
 
     it('answers over REST with the same options', async () => {
@@ -1831,7 +1831,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       [
         'an unknown state code',
         'MOVE_TO_STATE',
-        { stateCode: 'NOT_A_STATE' },
+        { stateCode: 'stateId:NOT_A_STATE' },
         'ParameterUnknownOption',
       ],
     ])('rejects %s in an action cell', async (_name, type, parameters, key) => {
@@ -2502,7 +2502,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         actions: [
           { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
           { type: 'FAIL', sort: 2 },
-          { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 3 },
+          { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' }, sort: 3 },
         ],
       });
 
@@ -2690,7 +2690,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           actions: [
             { type: 'FAIL', sort: 2 },
             { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
-            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 2 },
+            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' }, sort: 2 },
           ],
         });
 
@@ -2709,7 +2709,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'a-moves',
           priority: 1,
           conditions: [{ field: 'STATE', operator: 'EQUALS', value: 'RECEIVED' }],
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
         await authorRule({
           name: 'b-sees-ready',
@@ -2737,7 +2737,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         await authorRule({
           name: 'a-moves-later',
           priority: 2,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
 
         const result = await evaluate(item);
@@ -2763,7 +2763,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'after-stop',
           priority: 20,
           conditions: matches,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
 
         const result = await evaluate(item);
@@ -2791,7 +2791,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'second-definition',
           priority: 20,
           conditions: [{ field: 'CODE', operator: 'EQUALS', value: item.code }],
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
 
         const result = await evaluate(item);
@@ -2832,7 +2832,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'inactive',
           priority: 2,
           isActive: false,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
 
         const result = await evaluate(item);
@@ -2932,7 +2932,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         await authorRule({
           name: 'in-consumer-transaction',
           priority: 1,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
         const sentinel = new Error('consumer rolls back');
         let result: AutomationRulesEngineEvaluationResult | undefined;
@@ -3041,7 +3041,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'dropped-field',
           priority: 1,
           conditions: [{ field: 'LEGACY', operator: 'EXISTS' }],
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
         await authorRule({ name: 'other', priority: 2 });
 
@@ -3165,7 +3165,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'two-moves',
           priority: 1,
           actions: [
-            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 1 },
+            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' }, sort: 1 },
             { type: 'MOVE_TO_STATE', parameters: { stateCode: 'SENT' }, sort: 2 },
           ],
         });

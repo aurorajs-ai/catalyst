@@ -111,7 +111,13 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
 
   describe('enter', () => {
     it('returns the initial state snapshot and writes a history row with an empty from state', async () => {
-      const snapshot = await adapter.enter(ENTITY_TYPE, FIELD, ITEM_ID, makeAccount([ROLE_R]), options);
+      const snapshot = await adapter.enter(
+        ENTITY_TYPE,
+        FIELD,
+        ITEM_ID,
+        makeAccount([ROLE_R]),
+        options,
+      );
 
       expect(snapshot).toEqual({
         id: INITIAL_ID,
@@ -187,7 +193,16 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
 
   describe('transition', () => {
     const run = (isAutomatic: boolean, account: AuthenticatedAccount | null) =>
-      adapter.transition(ENTITY_TYPE, FIELD, ITEM_ID, ERROR_ID, READY_ID, isAutomatic, account, options);
+      adapter.transition(
+        ENTITY_TYPE,
+        FIELD,
+        ITEM_ID,
+        ERROR_ID,
+        READY_ID,
+        isAutomatic,
+        account,
+        options,
+      );
 
     const transitionRow = (roleIds: string[], isAutomatic: boolean) => ({
       id: '66666666-6666-4666-8666-666666666666',
@@ -435,7 +450,16 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
 
     it('does not borrow the edge of the sibling machine when the field has none', async () => {
       const body = await bodyOf(
-        adapter.transition(ENTITY_TYPE, 'stateId', ITEM_ID, ERROR_ID, READY_ID, true, null, options),
+        adapter.transition(
+          ENTITY_TYPE,
+          'stateId',
+          ITEM_ID,
+          ERROR_ID,
+          READY_ID,
+          true,
+          null,
+          options,
+        ),
       );
 
       expect(body).toMatchObject({
@@ -452,9 +476,7 @@ describe('AutomationStateMachineTransitionerAdapter', () => {
     });
 
     it('rejects a field with no machine on that entity type', async () => {
-      const body = await bodyOf(
-        adapter.enter(ENTITY_TYPE, 'ghostId', ITEM_ID, null, options),
-      );
+      const body = await bodyOf(adapter.enter(ENTITY_TYPE, 'ghostId', ITEM_ID, null, options));
 
       expect(body).toMatchObject({
         translation: 'automation.error.stateMachineNotRegistered',

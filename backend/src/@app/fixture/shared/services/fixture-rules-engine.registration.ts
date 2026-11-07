@@ -29,6 +29,7 @@ import {
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import {
   FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
+  FIXTURE_STATEFUL_ITEM_STATE_FIELD,
   FIXTURE_STATEFUL_ITEM_STATE_OPTIONS,
 } from './fixture-state-machine.registration.js';
 
@@ -136,14 +137,17 @@ export class FixtureRulesEngineRegistration implements OnApplicationBootstrap {
           execute: () => Promise.reject(new Error('FAIL action always fails')),
         },
       ],
-      stateMachine: {
-        readStateId: (item) => item.stateId,
-        writeStateId: async (itemId, stateId, options) => {
-          await this.updateByIdService.main({ id: itemId, stateId }, undefined, {
-            repositoryOptions: options,
-          });
+      stateMachines: [
+        {
+          field: FIXTURE_STATEFUL_ITEM_STATE_FIELD,
+          readStateId: (item) => item.stateId,
+          writeStateId: async (itemId, stateId, options) => {
+            await this.updateByIdService.main({ id: itemId, stateId }, undefined, {
+              repositoryOptions: options,
+            });
+          },
         },
-      },
+      ],
     };
   }
 }

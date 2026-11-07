@@ -19,9 +19,12 @@ import {
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 
 export const FIXTURE_STATEFUL_ITEM_ENTITY_TYPE = 'FixtureStatefulItem';
+/** Column of the item that stores the state of its machine (declared, never inferred). */
+export const FIXTURE_STATEFUL_ITEM_STATE_FIELD = 'stateId';
 
 const declaration: AutomationStateMachineDeclaration = {
   entityType: FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
+  field: FIXTURE_STATEFUL_ITEM_STATE_FIELD,
   label: 'Stateful items',
   categories: [
     { code: 'ENTRY', label: 'Entry', sort: 1 },
