@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-07T13:05:47.678Z",
+  "generatedAt": "2026-11-07T21:28:07.726Z",
   "totalFiles": 45,
   "totalRules": 324,
-  "activeRules": 229,
-  "derogatedRules": 95,
+  "activeRules": 230,
+  "derogatedRules": 94,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -8999,7 +8999,7 @@
         "bloqueo",
         "hold"
       ],
-      "state": "derogated",
+      "state": "active",
       "severity": "blocking",
       "last_updated": "2026-11-07"
     },

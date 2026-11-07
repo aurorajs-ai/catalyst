@@ -1731,7 +1731,7 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - **BR-BPP-PURCHASE-INVOICE-HEADER-001** — número interno de la factura creada.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-012** — los avisos de la validación aritmética que la vía 3 deja a la revisión.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-062** — flujo que sigue a la confirmación de la transacción.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — la identificación que resuelve `businessPartnerId` y copia datos fiscales sin tocar esta dirección.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — la identificación que resuelve `businessPartnerId` y copia los datos fiscales del maestro; la dirección la sustituye BR-BPP-PURCHASE-INVOICE-HEADER-063, descrita a continuación.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-063** — la copia del maestro sustituye la dirección que esta regla escribe por la dirección de facturación activa del proveedor asignado, si la tiene.
 
 ---
