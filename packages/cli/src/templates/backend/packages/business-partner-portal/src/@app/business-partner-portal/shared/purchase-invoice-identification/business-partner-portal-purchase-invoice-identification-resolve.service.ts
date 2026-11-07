@@ -28,6 +28,7 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceLegalEntityCopyChanges,
   type BusinessPartnerPortalPurchaseInvoiceMasterDataCopyTrace,
   type BusinessPartnerPortalPurchaseInvoiceSupplierCopyChanges,
+  type BusinessPartnerPortalSupplierAddressValues,
 } from './business-partner-portal-purchase-invoice-master-data-copy.service.js';
 import {
   businessPartnerPortalChooseSupplierByName,
@@ -44,7 +45,8 @@ const isUnitInterval = (value: unknown): value is number =>
 type Supplier = BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome['supplier'];
 type LegalEntity = BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome['legalEntity'];
 
-interface InvoiceForSupplier {
+// The address columns are the previous values the supplier copy records: the invoice goes in as read.
+interface InvoiceForSupplier extends BusinessPartnerPortalSupplierAddressValues {
   id: string;
   businessPartnerId?: string | null;
   supplierTin?: string | null;
@@ -97,7 +99,7 @@ interface LegalEntityResolution {
  * roll back together.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-059
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-063
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-041
  */
 @Injectable()
