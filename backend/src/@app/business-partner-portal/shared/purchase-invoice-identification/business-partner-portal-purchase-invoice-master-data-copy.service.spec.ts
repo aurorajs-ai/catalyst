@@ -71,9 +71,34 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
     it('reads the partner with its tenant relation', async () => {
       await copy();
 
-      expect(findPartnerService.main).toHaveBeenCalledWith(PARTNER_ID, {
-        relations: { tenant: true },
+      expect(findPartnerService.main).toHaveBeenCalledWith(
+        PARTNER_ID,
+        { relations: { tenant: true } },
+        undefined,
+      );
+    });
+
+    it('reads the partner and the billing addresses with the handler meta of the caller', async () => {
+      const handlerMeta = { repositoryOptions: { transaction: { tag: 'caller-tx' } } };
+
+      await service.supplier({
+        invoice,
+        businessPartnerId: PARTNER_ID,
+        origin: 'IDENTIFICATION',
+        accountId: null,
+        handlerMeta: handlerMeta as never,
       });
+
+      expect(findPartnerService.main).toHaveBeenCalledWith(
+        PARTNER_ID,
+        { relations: { tenant: true } },
+        handlerMeta,
+      );
+      expect(getAddressesService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ order: [{ field: 'rowId', dir: 'asc' }] }),
+        undefined,
+        handlerMeta,
+      );
     });
 
     it('copies the tenant name, the master tin and the fiscal position', async () => {
@@ -115,19 +140,23 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
       it('reads the active BILLING addresses of the partner with the country and the two administrative areas', async () => {
         await copy();
 
-        expect(getAddressesService.main).toHaveBeenCalledWith({
-          where: {
-            businessPartnerId: { eq: PARTNER_ID },
-            type: { eq: 'BILLING' },
-            isActive: { eq: true },
+        expect(getAddressesService.main).toHaveBeenCalledWith(
+          {
+            where: {
+              businessPartnerId: { eq: PARTNER_ID },
+              type: { eq: 'BILLING' },
+              isActive: { eq: true },
+            },
+            relations: {
+              country: true,
+              administrativeAreaLevel1: true,
+              administrativeAreaLevel2: true,
+            },
+            order: [{ field: 'rowId', dir: 'asc' }],
           },
-          relations: {
-            country: true,
-            administrativeAreaLevel1: true,
-            administrativeAreaLevel2: true,
-          },
-          order: [{ field: 'rowId', dir: 'asc' }],
-        });
+          undefined,
+          undefined,
+        );
       });
 
       it('copies the six address columns, the country as ISO alpha-2 and the province as the level-2 name', async () => {
@@ -326,6 +355,25 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
     const entity = { id: LEGAL_ENTITY_ID, name: 'IAG7 Sur', legalName: null, tin: 'A58818501' };
     const copy = (origin = 'IDENTIFICATION' as const) =>
       service.legalEntity({ invoice, legalEntityId: LEGAL_ENTITY_ID, origin, accountId: null });
+
+    it('reads the legal entity with the handler meta of the caller', async () => {
+      findLegalEntityService.main.mockResolvedValue(entity);
+      const handlerMeta = { repositoryOptions: { transaction: { tag: 'caller-tx' } } };
+
+      await service.legalEntity({
+        invoice,
+        legalEntityId: LEGAL_ENTITY_ID,
+        origin: 'IDENTIFICATION',
+        accountId: null,
+        handlerMeta: handlerMeta as never,
+      });
+
+      expect(findLegalEntityService.main).toHaveBeenCalledWith(
+        LEGAL_ENTITY_ID,
+        undefined,
+        handlerMeta,
+      );
+    });
 
     it('prefers the legal name over the name', async () => {
       findLegalEntityService.main.mockResolvedValue({ ...entity, legalName: 'IAG7 Sur SA' });
