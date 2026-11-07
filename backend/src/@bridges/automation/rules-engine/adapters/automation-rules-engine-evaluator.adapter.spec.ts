@@ -397,13 +397,14 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
 
   describe('MOVE_TO_STATE', () => {
     const binding = {
+      field: 'stateId',
       readStateId: vi.fn((it: Item) => it.stateId),
       writeStateId: vi.fn(),
     };
 
     it('delegates to the engine service with the consumer binding, the action savepoint and ONE run state shared by every move', async () => {
       moveToStateService.main.mockResolvedValue({ toStateCode: 'READY' });
-      register(declaration({ stateMachine: binding }));
+      register(declaration({ stateMachines: [binding] }));
       getRulesService.main.mockResolvedValue([
         row.rule('r1', 1, 1, {
           actions: [
@@ -423,7 +424,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         entityType: 'Thing',
         item,
         parameters: { stateCode: 'READY' },
-        stateBinding: binding,
+        stateBindings: [binding],
       });
       expect(first.runState).toEqual({ stateId: 's-received' });
       expect(first.runState).toBe(second.runState);
@@ -434,6 +435,32 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         status: 'succeeded',
         output: { toStateCode: 'READY' },
       });
+    });
+
+    it('reads one run state per bound field and shares each across the moves of the run', async () => {
+      const reviewBinding = {
+        field: 'reviewStateId',
+        readStateId: vi.fn(() => 's-pending'),
+        writeStateId: vi.fn(),
+      };
+      moveToStateService.main.mockResolvedValue({});
+      register(declaration({ stateMachines: [binding, reviewBinding] }));
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 1, {
+          actions: [
+            row.action(1, 'MOVE_TO_STATE', 1, { stateCode: 'stateId:READY' }),
+            row.action(2, 'MOVE_TO_STATE', 2, { stateCode: 'reviewStateId:APPROVED' }),
+          ],
+        }),
+      ]);
+
+      await adapter.evaluate('Thing', item, {});
+
+      const [first, second] = moveToStateService.main.mock.calls.map((call) => call[0]);
+
+      expect(first.stateBindings).toEqual([binding, reviewBinding]);
+      expect(first.runState).toEqual({ stateId: 's-received', reviewStateId: 's-pending' });
+      expect(first.runState).toBe(second.runState);
     });
 
     it('reports a MOVE_TO_STATE row as an unregistered action type when the entity declares no state binding', async () => {

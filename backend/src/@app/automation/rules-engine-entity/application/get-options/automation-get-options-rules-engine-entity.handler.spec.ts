@@ -187,7 +187,7 @@ describe('AutomationGetOptionsRulesEngineEntityHandler', () => {
     it('answers MOVE_TO_STATE stateCode with the states of the entity machine', async () => {
       stateCodeOptionsService.main.mockResolvedValue([{ code: 'READY', label: 'Ready' }]);
       const bound = await bootHandlerWith(
-        declaration({ stateMachine: { readStateId: () => 's', writeStateId: async () => {} } }),
+        declaration({ stateMachines: [{ field: 'stateId', readStateId: () => 's', writeStateId: async () => {} }] }),
       );
 
       await expect(
@@ -198,7 +198,7 @@ describe('AutomationGetOptionsRulesEngineEntityHandler', () => {
           search: 'rea',
         }),
       ).resolves.toEqual([{ code: 'READY', label: 'Ready' }]);
-      expect(stateCodeOptionsService.main).toHaveBeenCalledWith('FixtureStatefulItem', {
+      expect(stateCodeOptionsService.main).toHaveBeenCalledWith('FixtureStatefulItem', ['stateId'], {
         search: 'rea',
         codes: undefined,
         limit: 50,

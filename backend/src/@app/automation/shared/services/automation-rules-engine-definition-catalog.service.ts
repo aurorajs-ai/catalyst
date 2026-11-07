@@ -162,11 +162,13 @@ export class AutomationRulesEngineDefinitionCatalogService {
     }
 
     if (target.actionTypeCode === AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE) {
-      if (!declaration?.stateMachine) {
+      if (!declaration?.stateMachines) {
         throw notRegistered();
       }
 
-      return (query) => this.stateCodeOptionsService.main(entityType, query);
+      const fields = declaration.stateMachines.map((binding) => binding.field);
+
+      return (query) => this.stateCodeOptionsService.main(entityType, fields, query);
     }
 
     const options = declaration?.actions
