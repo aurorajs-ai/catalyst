@@ -1,10 +1,10 @@
 ---
 id: T-370
 title: Paleta de comandos con acciones, navegación, manual y asistente
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-07T07:29:00Z'
+updated_date: '2026-11-07T08:14:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -90,6 +90,17 @@ Files to touch:
 - DoD: 34 comandos del CI en local en verde tras fusionar origin/main (builds, cli:test, test:*, core-back/core-front, specs acotados); hr:lint-barrels sin violaciones en el commit; espejo del packager sin drift. scaffold-build-check queda para el CI de la PR.
 
 2026-11-07 — PR abierta: https://github.com/avvale/aurora-catalyst/pull/657
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #657
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -100,6 +111,14 @@ created: 2026-11-06T20:59:00Z
 ---
 
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-370/, y con updated_date de hace 24.2h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-11-07T08:14:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
