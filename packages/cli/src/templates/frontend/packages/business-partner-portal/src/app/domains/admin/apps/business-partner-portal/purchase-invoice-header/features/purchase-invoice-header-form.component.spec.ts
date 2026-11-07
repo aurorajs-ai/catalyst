@@ -708,6 +708,29 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       ]);
       expect(el(fixture, 'fiscal-position-field')?.textContent).toContain('Operation type');
     });
+
+    it('keeps the detected data visible in edit mode while the reviewer picks a supplier, since none is stored yet', async () => {
+      const { fixture } = setup({ mode: 'edit', invoice: invoiceWithoutSupplier() });
+      await settle(fixture);
+      expect(el(fixture, 'detected-data')).not.toBeNull();
+
+      byTestId(fixture, 'supplier-select').triggerEventHandler('selected', 'bp-1');
+      await settle(fixture);
+
+      expect(el(fixture, 'detected-data')).not.toBeNull();
+    });
+
+    it('hides the detected data in edit mode when the stored invoice has a supplier', async () => {
+      const { fixture } = setup({
+        mode: 'edit',
+        invoice: invoice({
+          extractedData: UNASSIGNED_EXTRACTED_DATA,
+        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+      });
+      await settle(fixture);
+
+      expect(el(fixture, 'detected-data')).toBeNull();
+    });
   });
 
   describe('edit mode: legal entity and supplier selectors', () => {

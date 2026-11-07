@@ -4715,7 +4715,7 @@ rutina compartida ──decisión──► EXTENDING ──trabajo──► EXTR
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `derogated` |
+| Estado     | `active` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-374 (la factura dudosa sin proveedor lleva también la incidencia de su proveedor); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-060 |
 | Trigger en | business-partner-portal/supplier-document (la extracción crea la factura); business-partner-portal/purchase-invoice-header (fin de la extracción en `RECEIVED`) |
