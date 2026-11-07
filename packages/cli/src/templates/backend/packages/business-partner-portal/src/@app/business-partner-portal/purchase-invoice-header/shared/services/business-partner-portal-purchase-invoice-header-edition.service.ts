@@ -49,7 +49,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition {
  * must not differ here.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-057
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-063
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
@@ -136,6 +136,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
             id: payload.id,
             supplierLegalName: invoice.supplierLegalName,
             supplierTin: invoice.supplierTin,
+            supplierAddressLine1: invoice.supplierAddressLine1,
+            supplierAddressLine2: invoice.supplierAddressLine2,
+            supplierCity: invoice.supplierCity,
+            supplierPostalCode: invoice.supplierPostalCode,
+            supplierProvince: invoice.supplierProvince,
+            supplierCountryCode: invoice.supplierCountryCode,
             // The invoice's resulting position: a payload that sets one keeps it.
             fiscalPositionId:
               dataToUpdate.fiscalPositionId === undefined
@@ -145,6 +151,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
           businessPartnerId: supplierId,
           origin,
           accountId,
+          handlerMeta,
         })
       : null;
     const legalEntityCopy = legalEntityId
@@ -157,6 +164,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
           legalEntityId,
           origin,
           accountId,
+          handlerMeta,
         })
       : null;
 

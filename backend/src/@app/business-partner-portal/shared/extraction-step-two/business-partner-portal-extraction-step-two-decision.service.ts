@@ -1,10 +1,8 @@
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
-import { BusinessPartnerPortalSupplierDocumentClassificationEnum } from '@api/graphql.js';
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalGetExtractionFieldsService } from '@app/business-partner-portal/extraction-field/application/get/business-partner-portal-get-extraction-fields.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
-import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.js';
 import type { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IToolsKeyValueConfig,
@@ -13,9 +11,9 @@ import {
 import { Inject, Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalExtractionProfileService } from '../services/business-partner-portal-extraction-profile.service.js';
 import { businessPartnerPortalDecideExtractionStepTwo } from './business-partner-portal-decide-extraction-step-two.function.js';
+import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-partner-portal-extraction-doubt-reader.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoDecision } from './business-partner-portal-extraction-step-two-decision.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from './business-partner-portal-extraction-step-two-values.types.js';
-import { businessPartnerPortalFindDoubtCausingFields } from './business-partner-portal-find-doubt-causing-fields.function.js';
 
 export interface BusinessPartnerPortalExtractionStepTwoDecisionResult {
   decision: BusinessPartnerPortalExtractionStepTwoDecision;
@@ -47,7 +45,7 @@ export class BusinessPartnerPortalExtractionStepTwoDecisionService {
     private readonly findInvoiceService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     private readonly profileService: BusinessPartnerPortalExtractionProfileService,
     private readonly getExtractionFieldsService: BusinessPartnerPortalGetExtractionFieldsService,
-    private readonly getSupplierDocumentsService: BusinessPartnerPortalGetSupplierDocumentsService,
+    private readonly doubtReader: BusinessPartnerPortalExtractionDoubtReaderService,
     @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
   ) {}
 
@@ -87,26 +85,19 @@ export class BusinessPartnerPortalExtractionStepTwoDecisionService {
     snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
     handlerMeta?: HandlerMeta,
   ): Promise<string[]> {
-    const [document] = await this.getSupplierDocumentsService.main(
-      { where: { purchaseInvoiceHeaderId: { eq: invoiceId } }, limit: 1 },
-      undefined,
+    const { isDoubtful, threshold, fields } = await this.doubtReader.main(
+      invoiceId,
+      snapshot,
       handlerMeta,
     );
 
-    if (
-      document?.classification !== BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL
-    ) {
-      return [];
+    if (isDoubtful && threshold === null) {
+      throw new Error(
+        `Key-value "${BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD}" must be a number to decide a doubtful invoice.`,
+      );
     }
 
-    const key = BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD;
-    const doubtThreshold = await this.keyValueConfig.getKeyValue(key);
-
-    if (typeof doubtThreshold !== 'number' || !Number.isFinite(doubtThreshold)) {
-      throw new Error(`Key-value "${key}" must be a number to decide a doubtful invoice.`);
-    }
-
-    return businessPartnerPortalFindDoubtCausingFields(snapshot, doubtThreshold);
+    return fields.map(({ field }) => field);
   }
 }
 

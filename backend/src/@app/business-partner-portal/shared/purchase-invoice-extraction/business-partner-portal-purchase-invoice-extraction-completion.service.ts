@@ -53,7 +53,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * handled like a failing listener: traced, and the invoice goes to review. The values of the
  * POSITION definitions are not saved here: a line value is the extension's job (PRD F5).
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-060
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-062
  * @rule BR-BPP-SUPPLIER-DOCUMENT-024
  */
 @Injectable()

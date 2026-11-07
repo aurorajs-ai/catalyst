@@ -1819,7 +1819,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   /** Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[] } in Aurora field names (each position carries its taxes). Each of those rows (the header, every position, every position tax and every tax breakdown) also carries a sibling `confidence` object with one key per value of the row: the OCR confidence (0 to 1) of a value copied from the OCR, or null when the OCR gave none or the value was computed, deduced or set without reading it. `extraFields` lists the extra fields the OCR returned, each as { name (the custom field key), value as read, confidence as given by the provider }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. A value the second extraction step replaces is updated here with a null confidence, since a model answer is not an OCR confidence, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline. */
   extractedData?: Maybe<Scalars['JSON']['output']>;
   fiscalPosition?: Maybe<FiscalPosition>;
-  /** Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts. */
+  /** Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. When a supplier is assigned and the invoice has none, it takes the purchases fiscal position of the supplier master (when the master has one); a fiscal position already on the invoice is never replaced by the copy. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts. */
   fiscalPositionId?: Maybe<Scalars['ID']['output']>;
   /** True when the amounts of the tax breakdown rows are stored as entered (manual mode) instead of being derived from the taxable base and the percentage (automatic mode). The review screen switches it per invoice; the extraction pipeline sets it to true because the breakdown amounts it stores are the ones printed on the paper invoice. Defaults to false for any invoice created outside the extraction. */
   hasManualTaxAmounts: Scalars['GraphQLBoolean']['output'];
@@ -1838,7 +1838,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   legalEntityId?: Maybe<Scalars['ID']['output']>;
   /** Legal name of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's legal name (or its name when it has no legal name). Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured. */
   legalEntityLegalName?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id. Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured. */
+  /** Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id, unless the master has none (the printed value is then kept). Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured. */
   legalEntityTin?: Maybe<Scalars['GraphQLString']['output']>;
   /** Fallback plan for non-standard invoice fields that have no dedicated column. No code reads or writes it while custom fields are the active path (see T-165 and T-166). NULL by default. */
   meta?: Maybe<Scalars['JSON']['output']>;
@@ -1872,13 +1872,13 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   stepTwoDiscrepancies: Scalars['JSON']['output'];
   /** Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received. */
   subtotal: Scalars['GraphQLFloat']['output'];
-  /** First address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** First address line of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, the whole address is overwritten with that address of the master (the primary one if several, otherwise the first by creation order), so an empty master field empties this one. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierAddressLine1?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Second address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** Second address line of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the second line of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierAddressLine2?: Maybe<Scalars['GraphQLString']['output']>;
-  /** City of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** City of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the city of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierCity?: Maybe<Scalars['GraphQLString']['output']>;
-  /** ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** ISO 3166-1 alpha-2 country code of the supplier (e.g., ES, DE, MX). The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the alpha-2 code of the country of that address of the master (NULL if the address has no country), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierCountryCode?: Maybe<Scalars['GraphQLString']['output']>;
   /** Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file). */
   supplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
@@ -1886,9 +1886,9 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   supplierInvoiceNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Legal name of the supplier. The extraction stores it as printed on the invoice; when a supplier is assigned (identification or manual assignment) it is overwritten with the master's legal name (the name of the supplier's tenant). Copy frozen at that moment, not synchronized with the supplier master afterwards. businessPartnerId stays as the reference to the master record. NULL when not captured. */
   supplierLegalName?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Postal code of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** Postal code of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the postal code of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierPostalCode?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Province, state or region of the supplier as printed on the invoice, as free text. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** Province, state or region of the supplier, as free text. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the name of the level 2 administrative area of that address of the master, or the name of its level 1 area when it has no level 2 (NULL if it has neither), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierProvince?: Maybe<Scalars['GraphQLString']['output']>;
   /** Tax identification number of the supplier. The extraction stores it as printed on the invoice; when a supplier is assigned it is overwritten with the master's tax id, unless the master has none (the printed value is then kept). Copy frozen at that moment, not synchronized with the supplier master afterwards. businessPartnerId stays as the reference to the master record. NULL when not captured. */
   supplierTin?: Maybe<Scalars['GraphQLString']['output']>;
@@ -2156,11 +2156,14 @@ export type BusinessPartnerPortalPurchaseInvoicePositionTax = {
 /**
  * The findings the review derivation can emit. The first six keep the name of the trace event type
  * that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN and
- * LEGAL_ENTITY_TIN_MISMATCH are findings that exist only in the preview: some read breakdown rows are
- * explained by no derived row, and the customer tax id read differs from the one of the legal entity.
+ * LEGAL_ENTITY_TIN_MISMATCH and DOUBTFUL_FIELD are findings that exist only in the preview: some read
+ * breakdown rows are explained by no derived row, the customer tax id read differs from the one of the
+ * legal entity, and a key field of a doubtful document was read under the doubt threshold (its detail
+ * carries the field and its confidence).
  */
 export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = 'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+  DOUBTFUL_FIELD = 'DOUBTFUL_FIELD',
   LEGAL_ENTITY_TIN_MISMATCH = 'LEGAL_ENTITY_TIN_MISMATCH',
   SUPPLIER_TIN_MISMATCH = 'SUPPLIER_TIN_MISMATCH',
   TAX_AMBIGUOUS = 'TAX_AMBIGUOUS',
