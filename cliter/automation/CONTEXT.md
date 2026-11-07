@@ -8,7 +8,7 @@ Workflow capabilities offered to every other bounded context: a configurable sta
 
 | Module | Responsibility |
 |--------|----------------|
-| state-machine-machine | One row per consuming entity (`entityType`) and the scope that owns its categories, states, transitions and history. Rows come from the consumer's boot registration, never from the client (BR-AUTOMATION-STATE-MACHINE-006); the screen edits the `label`. |
+| state-machine-machine | One row per consuming entity and state field (`entityType` + `field`, unique together; BR-AUTOMATION-STATE-MACHINE-009) and the scope that owns its categories, states, transitions and history. An entity may have several, one per field. Rows come from the consumer's boot registration, never from the client (BR-AUTOMATION-STATE-MACHINE-006); the screen edits the `label`. |
 | state-machine-category | Consumer-owned category codes per machine (for example `ENTRY`, `ERROR`), scoped to one machine so two machines may each declare their own. Rows come from registration (BR-AUTOMATION-STATE-MACHINE-006); the screen edits `label` and `sort`. |
 | state-machine-state | A machine's states: `code` and `machineId` fixed at creation, `nameI18n` (the name per language of the panel; embedded jsonb with the derived `translatedLocales` and `nameI18nSearchText`), `color`, `sort` and category. `isInitial` marks the initial state (BR-AUTOMATION-STATE-MACHINE-002); `isMinimum` (`readOnly`, written only by registration) marks states the consumer's code depends on (BR-AUTOMATION-STATE-MACHINE-001). |
 | state-machine-transition | Allowed edges (from state, to state, `isAutomatic`) with the authorized roles as a many-to-many to `iam/role` through the pivot `state-machine-transition-role` (declared inside this module's YAML). Edge ownership: BR-AUTOMATION-STATE-MACHINE-006; execution and roles: BR-AUTOMATION-STATE-MACHINE-003. |
@@ -36,8 +36,13 @@ it: retry counting, scheduling, notices and concurrency on the consumer's row st
   `AUTOMATION_STATE_MACHINE_REGISTRAR` (`register`), `AUTOMATION_STATE_MACHINE_TRANSITIONER` (`enter`,
   `transition`) and `AUTOMATION_STATE_MACHINE_READER` (`findStateByCode`). A consumer never imports
   `automation` application code.
+- **Machine identity.** A machine is identified by `entityType` + `field`, where `field` is the
+  column of the consuming entity that stores that machine's state. The registrar, the reader and the
+  transitioner all receive `field`, and the consumer always declares it: there is no default. One
+  entity can register two machines on different fields, and a transition in one does not change the
+  other: BR-AUTOMATION-STATE-MACHINE-009.
 - **Registration.** `register` runs on every boot and seeds the initial configuration only on the
-  boot that creates the machine: BR-AUTOMATION-STATE-MACHINE-005 (idempotence, the malformed
+  boot that creates the machine: BR-AUTOMATION-STATE-MACHINE-010 (idempotence, the malformed
   declaration that fails boot) and BR-AUTOMATION-STATE-MACHINE-002 (the initial state).
 - **State names.** A state name is stored per language (`nameI18n`) and is editable per language on
   the state screen, for the states the client creates as well as the declared ones. The declaration
@@ -45,7 +50,8 @@ it: retry counting, scheduling, notices and concurrency on the consumer's row st
   edited is never overwritten, and the migration gave existing rows their languages. Readers resolve
   the name with the panel language; the transitioner error resolves it with the fallback language of
   the system, then the state `code`. Rule: BR-AUTOMATION-STATE-MACHINE-008, which extends
-  BR-AUTOMATION-STATE-MACHINE-003 and BR-AUTOMATION-STATE-MACHINE-005.
+  BR-AUTOMATION-STATE-MACHINE-003 and BR-AUTOMATION-STATE-MACHINE-005 (superseded by
+  BR-AUTOMATION-STATE-MACHINE-010).
 - **Guards** live in the generated handlers of each module, so the admin screens and the ports
   share them: BR-AUTOMATION-STATE-MACHINE-001 (minimum states), BR-AUTOMATION-STATE-MACHINE-002
   (initial state) and BR-AUTOMATION-STATE-MACHINE-006 (machine ownership).
@@ -53,8 +59,9 @@ it: retry counting, scheduling, notices and concurrency on the consumer's row st
   The consumer passes its STORED state as `from`, so a stale request is rejected when that edge does
   not exist. A non-initial state with no incoming transition is unreachable: there is no "reserved"
   flag.
-- **Consumer contract.** The consumer stores its state as a `stateId` relation to
-  `automation/state-machine-state` declared `readOnly: true` (BR-AUTOMATION-STATE-MACHINE-007), sets
+- **Consumer contract.** The consumer stores each machine's state in the column it declares as the
+  machine's `field` (`stateId` in the current consumers), a relation to
+  `automation/state-machine-state` declared `readOnly: true` (BR-AUTOMATION-STATE-MACHINE-011), sets
   it through `enter` on create and moves it only through `transition`, inside the same transaction as
   the history row (BR-AUTOMATION-STATE-MACHINE-004). Filtering a listing by category is a query DSL
   relation predicate, `where: { state: { category: { code: { in: [...] } } } }`; no category-specific
@@ -92,8 +99,8 @@ entity that opts in (BR-AUTOMATION-RULES-ENGINE-009). It persists no result and 
   `POST automation/rules-engine-entity/get-options` (REST) return the options of one field, or of one
   parameter of one action type, of an entity: at most 50 `{ code, label }` pairs, filtered by a search
   text or resolved from stored codes. The target is looked up in the entity's catalog, then in the
-  running registration, then by type. `MOVE_TO_STATE`'s `stateCode` offers the states of the entity's
-  machine.
+  running registration, then by type. `MOVE_TO_STATE`'s `stateCode` offers the states of every machine
+  bound to the entity, as `field:code` labelled `<machine label>: <state name>`.
 - **Decision tables.** Four modules hold a table: a definition (one entity, a name, an optional multiline description and a position; the description is documentation only and is not copied to the generated rules),
   its columns (condition or action), its rows and the cells where a row meets a column. What saving
   writes and how rows become rules, conditions and actions: BR-AUTOMATION-RULES-ENGINE-021,
@@ -128,10 +135,11 @@ entity that opts in (BR-AUTOMATION-RULES-ENGINE-009). It persists no result and 
   decides, passing its transaction when it has one (without one, the engine opens its own), and logs
   the returned result if it needs a trace. An action handler succeeds by returning (optionally an
   output object) and fails by throwing.
-- **`MOVE_TO_STATE`.** Opted in by declaring `stateMachine` (`readStateId`, `writeStateId`) in the
-  registration. The action declares one required `OPTIONS` parameter, `stateCode`, and the consumer
-  writes its own `stateId` in the same savepoint as the history row. Behavior:
-  BR-AUTOMATION-RULES-ENGINE-009.
+- **`MOVE_TO_STATE`.** Opted in by declaring `stateMachines` in the registration: one binding
+  (`field`, `readStateId`, `writeStateId`) per state field, so an entity with two machines binds both.
+  The action declares one required `OPTIONS` parameter, `stateCode`, whose value is `field:code`
+  (split on the first `:`); the field picks the machine and the consumer writes that column in the
+  same savepoint as the history row. Behavior: BR-AUTOMATION-RULES-ENGINE-031.
 - **Guards** run when a definition is saved, on its columns and cells, before any write:
   BR-AUTOMATION-RULES-ENGINE-023, BR-AUTOMATION-RULES-ENGINE-026 and
   BR-AUTOMATION-RULES-ENGINE-029. Rejections are translated errors.
