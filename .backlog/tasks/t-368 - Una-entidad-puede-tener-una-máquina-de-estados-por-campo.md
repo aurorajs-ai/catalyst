@@ -1,9 +1,10 @@
 ---
 id: T-368
 title: Una entidad puede tener una máquina de estados por campo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
+updated_date: '2026-11-07T13:11:00Z'
 labels:
   - tier:complex
   - lane:frontier
