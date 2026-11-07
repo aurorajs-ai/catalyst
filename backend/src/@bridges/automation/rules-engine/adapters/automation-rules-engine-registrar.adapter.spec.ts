@@ -243,7 +243,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
       await adapter.registerEntity(
         declaration({
           entityType: 'Bound',
-          stateMachine: { readStateId: () => 's', writeStateId: async () => {} },
+          stateMachines: [{ field: 'stateId', readStateId: () => 's', writeStateId: async () => {} }],
         }),
       );
 
@@ -256,7 +256,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
 
     it('ensures MOVE_TO_STATE with its required stateCode parameter', async () => {
       await adapter.registerEntity(
-        declaration({ stateMachine: { readStateId: () => 's', writeStateId: async () => {} } }),
+        declaration({ stateMachines: [{ field: 'stateId', readStateId: () => 's', writeStateId: async () => {} }] }),
       );
 
       const moveToState = createActionTypeService.main.mock.calls
@@ -481,7 +481,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
         ]);
 
         await adapter.registerEntity(
-          declaration({ stateMachine: { readStateId: () => 's', writeStateId: async () => {} } }),
+          declaration({ stateMachines: [{ field: 'stateId', readStateId: () => 's', writeStateId: async () => {} }] }),
         );
 
         expect(updateActionTypeService.main.mock.calls.map((c) => c[0])).toEqual([
@@ -496,7 +496,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
         ]);
 
         await adapter.registerEntity(
-          declaration({ stateMachine: { readStateId: () => 's', writeStateId: async () => {} } }),
+          declaration({ stateMachines: [{ field: 'stateId', readStateId: () => 's', writeStateId: async () => {} }] }),
         );
 
         expect(writeCount()).toBe(0);
