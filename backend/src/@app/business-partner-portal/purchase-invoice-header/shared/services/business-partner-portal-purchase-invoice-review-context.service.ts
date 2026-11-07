@@ -66,6 +66,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
  * the document is not doubtful or the threshold is not configured).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-064
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {

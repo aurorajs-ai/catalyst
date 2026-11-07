@@ -99,7 +99,7 @@ interface LegalEntityResolution {
  * roll back together.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-059
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-063
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-041
  */
 @Injectable()

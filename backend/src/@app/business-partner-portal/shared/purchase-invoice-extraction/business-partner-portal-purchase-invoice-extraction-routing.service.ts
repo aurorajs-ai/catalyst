@@ -40,7 +40,7 @@ const CONCLUDED_SUPPLIER_STATUSES: readonly BusinessPartnerPortalPurchaseInvoice
  * move is the manual transition of that user (its roles are checked).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-040
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-060
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-062
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
  * @rule BR-BPP-SUPPLIER-DOCUMENT-024

@@ -28,6 +28,7 @@ export interface BusinessPartnerPortalExtractionDoubt {
  * decides what a null threshold means.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-064
  * @rule BR-BPP-SUPPLIER-DOCUMENT-024
  */
 @Injectable()
