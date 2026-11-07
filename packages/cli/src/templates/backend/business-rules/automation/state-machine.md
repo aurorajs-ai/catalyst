@@ -197,7 +197,7 @@ El puerto `IAutomationStateMachineTransitioner.transition` solo ejecuta una tran
 ### Diagrama de cascada
 
 ```
-transition(entityType, itemId, from, to, isAutomatic, account)
+transition(entityType, field, itemId, from, to, isAutomatic, account)
   │
   ▼
 ¿existe máquina? ── no ──▶ stateMachineNotRegistered
@@ -253,11 +253,11 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 | Estado    | `active`                                                                              |
 | Severidad | `blocking`                                                                            |
 | Origen    | `openspec/changes/archive/2026-09-29-add-configurable-state-machine/proposal.md`; antes `BR-TOOLS-STATE-MACHINE-004`, movida a `automation` por T-224 |
-| Efecto en | automation/state-machine-history — filas nuevas; consumidor — su `stateId`                 |
+| Efecto en | automation/state-machine-history — filas nuevas; consumidor — su columna de estado         |
 
 ### Enunciado
 
-`enter` y `transition` escriben una fila en `state_machine_history` (máquina, elemento, estado origen —vacío en la entrada—, estado destino, cuenta, modo, instante `createdAt`) con las `RepositoryOptions` del consumidor, de modo que el historial y el cambio del `stateId` del consumidor confirman o revierten juntos. El historial es solo de inserción: su API solo expone lecturas (no hay create, update ni delete) y ningún código lo edita ni lo borra. Un estado que aparece en el historial no se puede eliminar (clave foránea).
+`enter` y `transition` escriben una fila en `state_machine_history` (máquina, elemento, estado origen —vacío en la entrada—, estado destino, cuenta, modo, instante `createdAt`) con las `RepositoryOptions` del consumidor, de modo que el historial y el cambio de la columna de estado del consumidor (el `field` declarado, BR-AUTOMATION-STATE-MACHINE-011) confirman o revierten juntos. El historial es solo de inserción: su API solo expone lecturas (no hay create, update ni delete) y ningún código lo edita ni lo borra. Un estado que aparece en el historial no se puede eliminar (clave foránea).
 
 ### Casos exhaustivos
 
@@ -268,7 +268,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 | 3 | Transición manual aceptada                              | estado origen | id de la cuenta    | `false`               | Fila con la cuenta                                      |
 | 4 | Transición automática aceptada                          | estado origen | `null`             | `true`                | Fila sin cuenta                                         |
 | 5 | Transición o entrada rechazada                          | —             | —                  | —                     | No se escribe fila (el rechazo ocurre antes)           |
-| 6 | Rechazo o fallo posterior dentro de la transacción del consumidor | —   | —                  | —                     | La fila se revierte junto con el cambio de `stateId`   |
+| 6 | Rechazo o fallo posterior dentro de la transacción del consumidor | —   | —                  | —                     | La fila se revierte junto con el cambio de la columna de estado |
 | 7 | Update/delete/create de historial por la API            | —             | —                  | —                     | No existen esas operaciones (excluidas en la YAML)     |
 | 8 | Eliminar un estado referenciado por el historial        | —             | —                  | —                     | Bloqueado por la FK                                    |
 
@@ -296,7 +296,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-STATE-MACHINE-003** — solo las transiciones aceptadas escriben historial.
-- **BR-AUTOMATION-STATE-MACHINE-007** — el `stateId` del consumidor cambia en la misma transacción que esta fila.
+- **BR-AUTOMATION-STATE-MACHINE-011** — la columna de estado del consumidor cambia en la misma transacción que esta fila.
 - **BR-AUTOMATION-STATE-MACHINE-002** — la entrada parte del estado inicial.
 
 **Severidad `blocking`**: el historial es el registro de auditoría del ciclo de vida; perder una fila, o dejarla sin el cambio de estado que la justifica, deja el sistema inconsistente.

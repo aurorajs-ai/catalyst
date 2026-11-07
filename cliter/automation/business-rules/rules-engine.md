@@ -303,7 +303,7 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-011), así que 
 | 2 | Condición con un operador no inscrito                                              | Condición `error` con `OPERATOR_NOT_REGISTERED` y el código; no se resuelve el hecho; la regla no se cumple            |
 | 3 | Campo y operador ambos no inscritos                                                | Se informa el campo (se comprueba primero)                                                                           |
 | 4 | Acción de un tipo de acción no inscrito                                            | Acción `failed` con `ACTION_TYPE_NOT_REGISTERED` y el código; las demás acciones de la regla se ejecutan              |
-| 5 | Acción `MOVE_TO_STATE` en una entidad cuya declaración no enlaza `stateMachine`    | Mismo caso que 4: se informa como tipo de acción no inscrito                                                         |
+| 5 | Acción `MOVE_TO_STATE` en una entidad cuya declaración no enlaza `stateMachines`   | Mismo caso que 4: se informa como tipo de acción no inscrito                                                         |
 | 6 | Resolutor de un campo inscrito que lanza                                           | Condición `error` con `FACT_RESOLUTION_FAILED` (no es un código no inscrito, pero sigue el mismo principio de error explícito) |
 | 7 | `evaluate` con un `entityType` que ninguna inscripción declaró                     | Lanza `Error` (`Rules engine entity "X" is not registered in this process`) sin abrir transacción ni cargar reglas  |
 | 8 | Código no inscrito que una acción de la misma regla no usa                         | No afecta: solo se informa la condición o la acción que lo referencia                                                |
@@ -315,7 +315,7 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-011), así que 
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:179` — acción con tipo no inscrito: `failed` con `ACTION_TYPE_NOT_REGISTERED` y `continue` con la siguiente.
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:151` — resolutor que lanza: `FACT_RESOLUTION_FAILED`.
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:47` — `entityType` no inscrito: lanza antes de cargar nada.
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:115` — `MOVE_TO_STATE` solo existe como acción si la entidad enlazó `stateMachine`; si no, devuelve `undefined`.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:121` — `MOVE_TO_STATE` solo existe como acción si la entidad enlazó `stateMachines`; si no, devuelve `undefined`.
 
 ### Tests
 
@@ -1818,7 +1818,7 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 
 | # | Situación | Resultado |
 | --- | --- | --- |
-| 1 | Primer arranque de una entidad | En UNA transacción se crean la entidad, sus campos (con `valueType` e `isLine`, `false` si no lo declaran) y sus tipos de acción (con sus `parameters`, `NULL` si no declaran), más `MOVE_TO_STATE` con sus parámetros si enlaza `stateMachine` |
+| 1 | Primer arranque de una entidad | En UNA transacción se crean la entidad, sus campos (con `valueType` e `isLine`, `false` si no lo declaran) y sus tipos de acción (con sus `parameters`, `NULL` si no declaran), más `MOVE_TO_STATE` con sus parámetros si enlaza `stateMachines` |
 | 2 | Arranque posterior, todo lo declarado existe y los metadatos coinciden | No escribe nada (un `isLine` no declarado frente a un `false` guardado coincide) |
 | 3 | El `valueType` declarado de un campo difiere del guardado (por ejemplo, un campo guardado como `TEXT` que ahora declara `BOOLEAN`) | Actualiza esa fila con solo `{ id, valueType }`; nada más |
 | 4 | El `isLine` declarado de un campo difiere del guardado (pasa a `true`, o un campo guardado como de línea deja de declararlo) | Actualiza esa fila con solo `{ id, isLine }`; nunca la etiqueta |
@@ -1836,7 +1836,7 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 | 16 | Las escrituras de metadatos de campos y tipos de acción, y las creaciones | Van en la misma transacción y con el mismo manejador; el registro de un operador no usa transacción (es una sola fila) |
 | 17 | Declaración con `entityType`, código de campo, de acción o de parámetro vacío o en blanco | `Error` plano `Invalid rules engine declaration for "<entityType>": ...`; nada escrito |
 | 18 | Declaración con código de campo, de acción o de parámetro (dentro de su acción) duplicado | Mismo `Error`; nada escrito |
-| 19 | Acción del consumidor con el código reservado `MOVE_TO_STATE` | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachine`) |
+| 19 | Acción del consumidor con el código reservado `MOVE_TO_STATE` | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachines`) |
 | 20 | Campo o parámetro con tipo ausente o desconocido, u opciones incoherentes con el tipo (solo `OPTIONS` y `REFERENCE` llevan resolutor de opciones; `BOOLEAN` no) | Mismo `Error`; nada escrito. `isLine` no tiene validación: un campo de línea puede ser de cualquier tipo y sigue exigiendo resolutor de opciones si es `OPTIONS` o `REFERENCE` |
 | 21 | Campo `BOOLEAN` sin resolutor de opciones, también de línea | Se acepta: `BOOLEAN` no lleva opciones |
 | 22 | Campo `BOOLEAN` con resolutor de opciones | Mismo `Error` nombrando la entidad y el campo; nada escrito |
@@ -1857,7 +1857,7 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:110` — busca la entidad por `entityType` y solo la crea si falta (`:117`); nunca la actualiza.
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:125` — lee los campos existentes de ESA entidad por `code`; crea los que faltan con `valueType` (incluido `BOOLEAN`) e `isLine` (`:134-142`, `isLine ?? false` en `:141`).
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:149` — diferencia de campo: solo `valueType` e `isLine` (`:151-152`), la etiqueta ausente a propósito; actualiza solo si hay diferencia (`:157`).
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:162` — lee los tipos de acción existentes; añade `MOVE_TO_STATE` si la declaración trae `stateMachine` (`:174`); crea los que faltan (`:185`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:162` — lee los tipos de acción existentes; añade `MOVE_TO_STATE` si la declaración trae `stateMachines` (`:174`); crea los que faltan (`:188`).
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:193` — diferencia de tipo de acción: solo `parameters`; actualiza solo si hay diferencia (`:198`).
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:204` — rellena el registro en memoria solo tras asegurar el catálogo.
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:208` — `registerOperator`: valida (`:209`), comprueba duplicado (`:210`), busca la fila (`:216`), la crea si falta con su `valueKind` y su `valueTypes` (`:225-229`), o actualiza solo lo que difiere de `{ valueKind, valueTypes }` (`:232-243`, la etiqueta ausente), y rellena el registro (`:246`).
@@ -1940,7 +1940,7 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 - **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de condiciones lee el `valueKind` que este registro guarda.
 - **BR-AUTOMATION-RULES-ENGINE-026** — el guardado de una definición lee los `valueTypes` que este registro guarda para rechazar un operador que no admite el tipo de su campo.
 - **BR-AUTOMATION-RULES-ENGINE-025** — los tipos de valor de campo (`BOOLEAN` incluido) y de parámetro que declara el código y contra los que el guardado juzga cada valor.
-- **BR-AUTOMATION-STATE-MACHINE-005** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
+- **BR-AUTOMATION-STATE-MACHINE-010** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
 - **BR-AUTOMATION-STATE-MACHINE-006** — mismo criterio: el cliente no crea ni elimina máquinas ni categorías.
 
 **Severidad `blocking`**: sobrescribir la etiqueta en cada arranque destruiría lo que edita el cliente; no reescribir los metadatos del código dejaría al cliente (y a la guarda de condiciones y al guardado de definiciones) ante un `valueKind`, unos `valueTypes`, un tipo de valor o unos parámetros que ya no existen; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
@@ -2354,7 +2354,7 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-025**; todo lo que esa regla fijaba sig
 | 16 | Parámetro `NUMBER` que no es un número finito (un texto como `"3"` no vale) | `automation.error.rulesEngineDefinitionParameterInvalid` |
 | 17 | Parámetro `EMAIL_LIST` que no es una lista no vacía de correos válidos y distintos | `automation.error.rulesEngineDefinitionParameterInvalid` |
 | 18 | Parámetro de acción de tipo `BOOLEAN`, o campo de tipo `MULTILINE_TEXT` | No existe: `BOOLEAN` es solo tipo de campo y `MULTILINE_TEXT` solo tipo de parámetro; el registro de BR-024 rechaza la declaración al arrancar y este guardado no tiene comprobación para ella |
-| 19 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de la máquina) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
+| 19 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de las máquinas que enlaza la entidad, con valores `field:code`) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
 | 20 | Parámetros de una celda de acción que no son un objeto | `automation.error.rulesEngineDefinitionParametersInvalid` |
 | 21 | Valor o `values` en una celda de acción, o parámetros en una celda de condición | `automation.error.rulesEngineDefinitionCellKindMismatch` |
 | 22 | Columna con campo, operador o tipo de acción inexistente o de otra entidad; referencias que no son de su tipo; tipo de columna cambiado respecto a lo guardado | `rulesEngineDefinitionColumnTargetUnknown` / `...ColumnKindMismatch` / `...ColumnKindChanged` |

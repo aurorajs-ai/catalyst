@@ -12,7 +12,7 @@
  * - `FORWARD` (`recipients`, an `EMAIL_LIST`), `HOLD` (`days`, a `NUMBER`) and `ASSOCIATE_PARTNER`
  *   (`partnerCode`, a `REFERENCE` searched in a constant list of fake partners) have no side effect
  *   and return their parameters as output; `FAIL` always throws, to prove failure isolation.
- * - `stateMachine` opts in to the built-in `MOVE_TO_STATE`; the fixture keeps owning its `stateId`.
+ * - `stateMachines` opts in to the built-in `MOVE_TO_STATE`, one binding per state column; the fixture keeps owning its `stateId`.
  */
 import type { FixtureStatefulItem } from '@api/graphql.js';
 import {
