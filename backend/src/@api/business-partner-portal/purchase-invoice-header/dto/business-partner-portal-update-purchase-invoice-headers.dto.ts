@@ -54,7 +54,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto {
   @ApiProperty({
     type: String,
     description:
-      'Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.',
+      'Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. When a supplier is assigned and the invoice has none, it takes the purchases fiscal position of the supplier master (when the master has one); a fiscal position already on the invoice is never replaced by the copy. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.',
     example: '4c621470-d105-5248-9c38-634589aa4ef3',
   })
   fiscalPositionId?: string;
@@ -76,42 +76,42 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto {
   @ApiProperty({
     type: String,
     description:
-      'First address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'First address line of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, the whole address is overwritten with that address of the master (the primary one if several, otherwise the first by creation order), so an empty master field empties this one. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierAddressLine1?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Second address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'Second address line of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the second line of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierAddressLine2?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'City of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'City of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the city of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierCity?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Postal code of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'Postal code of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the postal code of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierPostalCode?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Province, state or region of the supplier as printed on the invoice, as free text. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'Province, state or region of the supplier, as free text. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the name of the level 2 administrative area of that address of the master, or the name of its level 1 area when it has no level 2 (NULL if it has neither), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierProvince?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'ISO 3166-1 alpha-2 country code of the supplier (e.g., ES, DE, MX). The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the alpha-2 code of the country of that address of the master (NULL if the address has no country), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierCountryCode?: string;
 
@@ -125,7 +125,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto {
   @ApiProperty({
     type: String,
     description:
-      "Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id. Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured.",
+      "Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id, unless the master has none (the printed value is then kept). Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured.",
   })
   legalEntityTin?: string;
 

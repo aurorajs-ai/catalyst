@@ -13,6 +13,7 @@ import {
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome } from './business-partner-portal-purchase-invoice-identification.types.js';
+import { businessPartnerPortalSupplierIssuesOf } from './business-partner-portal-supplier-issues-of.function.js';
 
 const OWNED_ISSUES: readonly BusinessPartnerPortalPurchaseInvoiceHeaderIssueCode[] = [
   ISSUE.WITHOUT_SUPPLIER,
@@ -83,11 +84,10 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService {
       });
     }
 
-    const found = new Set<BusinessPartnerPortalPurchaseInvoiceHeaderIssueCode>();
+    const found = new Set<BusinessPartnerPortalPurchaseInvoiceHeaderIssueCode>(
+      businessPartnerPortalSupplierIssuesOf(supplier),
+    );
 
-    if (supplier.status === 'NOT_FOUND') found.add(ISSUE.WITHOUT_SUPPLIER);
-    if (supplier.status === 'SEVERAL') found.add(ISSUE.SEVERAL_SUPPLIERS);
-    if (supplier.tinMismatch) found.add(ISSUE.SUPPLIER_TIN_MISMATCH);
     if (legalEntity.status === 'WITHOUT_LEGAL_ENTITY') {
       found.add(ISSUE.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY);
     }
