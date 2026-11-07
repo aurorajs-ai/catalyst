@@ -5,7 +5,7 @@ import {
 import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalGetPartnerAddressesService } from '@app/business-partner-portal/partner-address/application/get/business-partner-portal-get-partner-addresses.service.js';
-import { uuid } from '@aurorajs.dev/core-back';
+import { HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin } from './business-partner-portal-purchase-invoice-identification.types.js';
 
@@ -23,6 +23,15 @@ export type BusinessPartnerPortalSupplierAddressColumn =
   | 'supplierPostalCode'
   | 'supplierProvince'
   | 'supplierCountryCode';
+
+const SUPPLIER_ADDRESS_COLUMNS: readonly BusinessPartnerPortalSupplierAddressColumn[] = [
+  'supplierAddressLine1',
+  'supplierAddressLine2',
+  'supplierCity',
+  'supplierPostalCode',
+  'supplierProvince',
+  'supplierCountryCode',
+];
 
 /** The value of each address column of the invoice; absent when the caller holds none. */
 export type BusinessPartnerPortalSupplierAddressValues = {
@@ -85,6 +94,7 @@ export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {
     businessPartnerId,
     origin,
     accountId,
+    handlerMeta,
   }: {
     invoice: {
       id: string;
@@ -95,12 +105,16 @@ export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {
     businessPartnerId: string;
     origin: BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin;
     accountId: string | null;
+    /** The caller's meta: a caller inside a transaction passes it so every read joins that transaction. */
+    handlerMeta?: HandlerMeta;
   }): Promise<
     BusinessPartnerPortalPurchaseInvoiceMasterDataCopy<BusinessPartnerPortalPurchaseInvoiceSupplierCopyChanges>
   > {
-    const partner = await this.findBusinessPartnerByIdService.main(businessPartnerId, {
-      relations: { tenant: true },
-    });
+    const partner = await this.findBusinessPartnerByIdService.main(
+      businessPartnerId,
+      { relations: { tenant: true } },
+      handlerMeta,
+    );
 
     const changes: BusinessPartnerPortalPurchaseInvoiceSupplierCopyChanges = {};
     const fields: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyFieldChange[] = [];
@@ -123,23 +137,12 @@ export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {
       write('fiscalPositionId', invoice.fiscalPositionId, partner.purchasesFiscalPositionId);
     }
 
-    const address = await this.findBillingAddress(businessPartnerId);
+    const address = await this.findBillingAddress(businessPartnerId, handlerMeta);
 
     if (address) {
-      write('supplierAddressLine1', invoice.supplierAddressLine1, address.addressLine1 ?? null);
-      write('supplierAddressLine2', invoice.supplierAddressLine2, address.addressLine2 ?? null);
-      write('supplierCity', invoice.supplierCity, address.city ?? null);
-      write('supplierPostalCode', invoice.supplierPostalCode, address.postalCode ?? null);
-      write(
-        'supplierProvince',
-        invoice.supplierProvince,
-        address.administrativeAreaLevel2?.name ?? address.administrativeAreaLevel1?.name ?? null,
-      );
-      write(
-        'supplierCountryCode',
-        invoice.supplierCountryCode,
-        address.country?.iso3166Alpha2 ?? null,
-      );
+      for (const column of SUPPLIER_ADDRESS_COLUMNS) {
+        write(column, invoice[column], address[column]);
+      }
     }
 
     return {
@@ -155,22 +158,41 @@ export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {
   }
 
   /** The primary active BILLING address; of several, the first by creation order if none is primary. */
-  private async findBillingAddress(businessPartnerId: string) {
-    const addresses = await this.getPartnerAddressesService.main({
-      where: {
-        businessPartnerId: { eq: businessPartnerId },
-        type: { eq: BusinessPartnerPortalPartnerAddressTypeEnum.BILLING },
-        isActive: { eq: true },
+  private async findBillingAddress(
+    businessPartnerId: string,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Required<BusinessPartnerPortalSupplierAddressValues> | undefined> {
+    const addresses = await this.getPartnerAddressesService.main(
+      {
+        where: {
+          businessPartnerId: { eq: businessPartnerId },
+          type: { eq: BusinessPartnerPortalPartnerAddressTypeEnum.BILLING },
+          isActive: { eq: true },
+        },
+        relations: {
+          country: true,
+          administrativeAreaLevel1: true,
+          administrativeAreaLevel2: true,
+        },
+        order: [{ field: 'rowId', dir: 'asc' }],
       },
-      relations: {
-        country: true,
-        administrativeAreaLevel1: true,
-        administrativeAreaLevel2: true,
-      },
-      order: [{ field: 'rowId', dir: 'asc' }],
-    });
+      undefined,
+      handlerMeta,
+    );
+    const address = addresses.find(({ isPrimary }) => isPrimary) ?? addresses[0];
 
-    return addresses.find(({ isPrimary }) => isPrimary) ?? addresses[0];
+    if (!address) return undefined;
+
+    // An empty master field becomes NULL; the province is the level-2 area, else the level-1 one.
+    return {
+      supplierAddressLine1: address.addressLine1 ?? null,
+      supplierAddressLine2: address.addressLine2 ?? null,
+      supplierCity: address.city ?? null,
+      supplierPostalCode: address.postalCode ?? null,
+      supplierProvince:
+        address.administrativeAreaLevel2?.name ?? address.administrativeAreaLevel1?.name ?? null,
+      supplierCountryCode: address.country?.iso3166Alpha2 ?? null,
+    };
   }
 
   async legalEntity({
@@ -178,6 +200,7 @@ export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {
     legalEntityId,
     origin,
     accountId,
+    handlerMeta,
   }: {
     invoice: {
       id: string;
@@ -187,10 +210,16 @@ export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {
     legalEntityId: string;
     origin: BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin;
     accountId: string | null;
+    /** The caller's meta: a caller inside a transaction passes it so the read joins that transaction. */
+    handlerMeta?: HandlerMeta;
   }): Promise<
     BusinessPartnerPortalPurchaseInvoiceMasterDataCopy<BusinessPartnerPortalPurchaseInvoiceLegalEntityCopyChanges>
   > {
-    const legalEntity = await this.findLegalEntityByIdService.main(legalEntityId);
+    const legalEntity = await this.findLegalEntityByIdService.main(
+      legalEntityId,
+      undefined,
+      handlerMeta,
+    );
 
     const changes: BusinessPartnerPortalPurchaseInvoiceLegalEntityCopyChanges = {};
     const fields: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyFieldChange[] = [];

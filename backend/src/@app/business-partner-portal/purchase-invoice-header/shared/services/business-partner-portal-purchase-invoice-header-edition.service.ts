@@ -151,6 +151,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
           businessPartnerId: supplierId,
           origin,
           accountId,
+          handlerMeta,
         })
       : null;
     const legalEntityCopy = legalEntityId
@@ -163,6 +164,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
           legalEntityId,
           origin,
           accountId,
+          handlerMeta,
         })
       : null;
 
