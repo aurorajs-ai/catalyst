@@ -184,7 +184,6 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
         @for (warning of doubtfulFields(); track warning.field) {
           <div
             data-testid="doubtful-field"
-            variant="destructive"
             hlmAlert
           >
             <p hlmAlertDescription>
@@ -198,7 +197,9 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           </div>
         }
 
-        @if (!model().businessPartnerId) {
+        <!-- Keyed on the STORED invoice: picking a supplier in the selector must not hide what the
+             reviewer is comparing it against. -->
+        @if (!initial()?.businessPartnerId) {
           <section
             class="gap-4"
             hlmCard

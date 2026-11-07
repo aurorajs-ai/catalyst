@@ -320,10 +320,12 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         (id, country_id, administrative_area_level_1_id, code, name, slug)
       VALUES (${ADDRESS_AREA_2_ID}, ${ADDRESS_COUNTRY_ID}, ${ADDRESS_AREA_1_ID}, ${`A2${RUN_KEY.slice(0, 6)}`},
         'E2E Province', ${`e2e-province-${RUN_KEY}`})`);
-    // The primary BILLING address is the only one the copy must take; the others are decoys.
+    // The primary BILLING address is the only one the copy must take; the others are decoys. The
+    // non-primary active one is inserted FIRST so it has the lower rowId: ignoring `isPrimary` would
+    // pick it and fail the test.
     for (const [id, partnerId, type, isPrimary, isActive, line1] of [
-      [PRIMARY_ADDRESS_ID, SUPPLIER_ID, 'BILLING', true, true, 'Primary Billing 1'],
       [OTHER_ADDRESS_IDS[0], SUPPLIER_ID, 'BILLING', false, true, 'Non-primary Billing 2'],
+      [PRIMARY_ADDRESS_ID, SUPPLIER_ID, 'BILLING', true, true, 'Primary Billing 1'],
       [OTHER_ADDRESS_IDS[1], SUPPLIER_ID, 'BILLING', true, false, 'Inactive Billing 3'],
       [OTHER_ADDRESS_IDS[2], SUPPLIER_ID, 'SHIPPING', true, true, 'Shipping 4'],
       [randomUUID(), SUPPLIER_WITHOUT_ADDRESS_ID, 'BILLING', true, false, 'Inactive Billing 5'],

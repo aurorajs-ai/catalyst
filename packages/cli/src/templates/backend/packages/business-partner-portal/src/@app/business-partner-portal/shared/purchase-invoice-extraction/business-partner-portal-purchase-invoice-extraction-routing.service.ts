@@ -73,8 +73,9 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService {
       'invoiceChanges' | 'issueChanges'
     >;
   }): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverResult | null> {
-    // Identifies so the step 2 decision reads the profile of the identified supplier. No supplier
-    // issue is set here (PROCESSING identifies again); only a doubtful invoice moves on the result.
+    // Identifies so the step 2 decision reads the profile of the identified supplier. Supplier issues
+    // are set here only for a doubtful invoice, which moves to review on the result; any other
+    // invoice gets them when PROCESSING identifies again.
     const outcome = await this.identificationService.main(invoiceId, origin, account);
 
     if (isDoubtful && !CONCLUDED_SUPPLIER_STATUSES.includes(outcome.supplier.status)) {
