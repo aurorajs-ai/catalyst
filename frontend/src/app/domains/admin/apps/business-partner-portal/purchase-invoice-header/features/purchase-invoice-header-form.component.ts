@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
+import { DecimalPipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -41,6 +42,7 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideInfo } from '@ng-icons/lucide';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -116,6 +118,24 @@ const NO_INVOICE = {
   totalAmount: 0,
 } as BusinessPartnerPortalPurchaseInvoiceHeader;
 
+/** The part of the `extractedData` snapshot the review shows: what the header read. */
+interface ExtractedDataSnapshot {
+  header?: Partial<
+    Record<
+      | 'supplierLegalName'
+      | 'supplierTin'
+      | 'supplierAddressLine1'
+      | 'supplierAddressLine2'
+      | 'supplierPostalCode'
+      | 'supplierCity'
+      | 'supplierProvince'
+      | 'supplierCountryCode'
+      | 'legalEntityTin',
+      string | null
+    >
+  >;
+}
+
 const isPresent = <T>(value: T | null | undefined): value is T => value != null;
 
 const hasText = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
@@ -134,6 +154,8 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
     RouterLink,
     TranslocoDirective,
     ValidationMessagePipe,
+    DecimalPipe,
+    HlmAlertImports,
     HlmCardImports,
     HlmFieldImports,
     HlmInputImports,
@@ -158,6 +180,76 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           [legalEntityTin]="view().legalEntityTin"
           [supplierTin]="view().supplierTin"
         />
+
+        @for (warning of doubtfulFields(); track warning.field) {
+          <div
+            data-testid="doubtful-field"
+            variant="destructive"
+            hlmAlert
+          >
+            <p hlmAlertDescription>
+              {{
+                t('business-partner-portal.purchase-invoice-header.DoubtfulField', {
+                  field: t('business-partner-portal.purchase-invoice-header.' + warning.fieldKey),
+                  confidence: warning.confidence | number: '1.2-2',
+                })
+              }}
+            </p>
+          </div>
+        }
+
+        @if (!model().businessPartnerId) {
+          <section
+            class="gap-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <div class="flex items-center gap-1">
+                <h3 hlmCardTitle>
+                  {{ t('business-partner-portal.purchase-invoice-header.DetectedData') }}
+                </h3>
+                <ng-template #detectedDataHelp>
+                  {{ t('business-partner-portal.purchase-invoice-header.DetectedDataDescription') }}
+                </ng-template>
+                <span
+                  data-testid="detected-data-help"
+                  tabindex="0"
+                  role="button"
+                  class="text-muted-foreground inline-flex cursor-help"
+                  [attr.aria-label]="
+                    t('business-partner-portal.purchase-invoice-header.DetectedDataDescription')
+                  "
+                  [hlmTooltip]="detectedDataHelp"
+                >
+                  <ng-icon
+                    name="lucideInfo"
+                    class="text-[length:--spacing(3.5)]"
+                  />
+                </span>
+              </div>
+            </div>
+            <div
+              data-testid="detected-data"
+              class="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
+              hlmCardContent
+            >
+              <dl class="flex flex-col gap-1 text-sm">
+                <dt class="font-medium">
+                  {{ t('business-partner-portal.purchase-invoice-header.Supplier') }}
+                </dt>
+                <dd>{{ detectedData().supplierLegalName }}</dd>
+                <dd class="text-muted-foreground">{{ detectedData().supplierTin }}</dd>
+                <dd class="text-muted-foreground">{{ detectedData().supplierAddress }}</dd>
+              </dl>
+              <dl class="flex flex-col gap-1 text-sm">
+                <dt class="font-medium">
+                  {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
+                </dt>
+                <dd class="text-muted-foreground">{{ detectedData().legalEntityTin }}</dd>
+              </dl>
+            </div>
+          </section>
+        }
 
         <!-- The cards keep 20px from the title text to the first text of the content: 16px of gap
              over a field, 6px over a table, whose header row adds 10px of its own. -->
@@ -433,58 +525,6 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
         </section>
 
         <section
-          class="gap-4"
-          hlmCard
-        >
-          <div hlmCardHeader>
-            <div class="flex items-center gap-1">
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopy') }}
-              </h3>
-              <ng-template #fiscalDataHelp>
-                {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopyDescription') }}
-              </ng-template>
-              <span
-                data-testid="fiscal-data-help"
-                tabindex="0"
-                role="button"
-                class="text-muted-foreground inline-flex cursor-help"
-                [attr.aria-label]="
-                  t('business-partner-portal.purchase-invoice-header.FiscalDataCopyDescription')
-                "
-                [hlmTooltip]="fiscalDataHelp"
-              >
-                <ng-icon
-                  name="lucideInfo"
-                  class="text-[length:--spacing(3.5)]"
-                />
-              </span>
-            </div>
-          </div>
-          <div
-            data-testid="fiscal-copy"
-            class="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
-            hlmCardContent
-          >
-            <dl class="flex flex-col gap-1 text-sm">
-              <dt class="font-medium">
-                {{ t('business-partner-portal.purchase-invoice-header.Supplier') }}
-              </dt>
-              <dd>{{ initial()?.supplierLegalName }}</dd>
-              <dd class="text-muted-foreground">{{ initial()?.supplierTin }}</dd>
-              <dd class="text-muted-foreground">{{ supplierAddress() }}</dd>
-            </dl>
-            <dl class="flex flex-col gap-1 text-sm">
-              <dt class="font-medium">
-                {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
-              </dt>
-              <dd>{{ initial()?.legalEntityLegalName }}</dd>
-              <dd class="text-muted-foreground">{{ initial()?.legalEntityTin }}</dd>
-            </dl>
-          </div>
-        </section>
-
-        <section
           class="gap-1.5"
           hlmCard
         >
@@ -706,20 +746,41 @@ export class PurchaseInvoiceHeaderFormComponent {
       supplier: this.selectedSupplier()?.label ?? '',
     };
   });
-  protected readonly supplierAddress = computed(() => {
-    const invoice = this.initial();
+  /** What the document read, from the extraction snapshot: never from the columns the review edits. */
+  protected readonly detectedData = computed(() => {
+    const header = (this.initial()?.extractedData as ExtractedDataSnapshot | null | undefined)
+      ?.header;
 
-    return [
-      invoice?.supplierAddressLine1,
-      invoice?.supplierAddressLine2,
-      invoice?.supplierPostalCode,
-      invoice?.supplierCity,
-      invoice?.supplierProvince,
-      invoice?.supplierCountryCode,
-    ]
-      .filter((part) => part)
-      .join(', ');
+    return {
+      supplierLegalName: header?.supplierLegalName ?? '',
+      supplierTin: header?.supplierTin ?? '',
+      supplierAddress: [
+        header?.supplierAddressLine1,
+        header?.supplierAddressLine2,
+        header?.supplierPostalCode,
+        header?.supplierCity,
+        header?.supplierProvince,
+        header?.supplierCountryCode,
+      ]
+        .filter((part) => part)
+        .join(', '),
+      legalEntityTin: header?.legalEntityTin ?? '',
+    };
   });
+  /** The key fields that made the document doubtful, from the live preview. */
+  protected readonly doubtfulFields = computed(() =>
+    this.view()
+      .warnings.invoice.filter(({ code }) => code === 'DOUBTFUL_FIELD')
+      .map(({ detail }) => {
+        const { field, confidence } = (detail ?? {}) as { field?: string; confidence?: number };
+
+        return {
+          field: field ?? '',
+          fieldKey: `${(field ?? '').charAt(0).toUpperCase()}${(field ?? '').slice(1)}`,
+          confidence: confidence ?? 0,
+        };
+      }),
+  );
 
   // suppliers: only the ones assigned to the legal entity, plus the current one wherever it is
   private readonly storedSupplier = computed<ReviewSelectOption | null>(() => {
