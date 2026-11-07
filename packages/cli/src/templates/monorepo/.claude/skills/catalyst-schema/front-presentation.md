@@ -244,7 +244,9 @@ Rules:
 - **Order.** Tabs appear in order of first appearance after the `detailSort` sort (the same single
   sort that orders fields). A relation tab is ordered by its relation's `detailSort`.
 - **Label.** The i18n key is `<bc>.<mod>.<TabPascal>` (tab `contacts` → `iam.<mod>.Contacts`),
-  for field tabs and relation tabs alike. Fill it in the module translations.
+  for field tabs and relation tabs alike. Each fields tab also renders the description key
+  `<bc>.<mod>.<TabPascal>Description` under its title (a relation-only tab renders none), so define
+  both in the module translations.
 - **Create mode.** Relation tabs (trigger and panel) render only when editing an existing record:
   a relation section needs the parent id. In create mode only the field tabs show.
 - **Opening tab.** The form opens on the first tab that has fields, even when a relation tab sorts

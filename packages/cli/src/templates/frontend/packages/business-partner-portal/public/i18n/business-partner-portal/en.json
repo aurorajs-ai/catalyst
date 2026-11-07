@@ -439,7 +439,8 @@
     "Identification": "Identification",
     "Address": "Address",
     "Configuration": "Configuration",
-    "Detail": "Legal entity details"
+    "Detail": "Legal entity details",
+    "DetailDescription": "Complete the legal entity information."
   },
   "legal-entity-contact": {
     "RowId": "Row ID",
