@@ -73,7 +73,7 @@ describe('FixtureRulesEngineRegistration', () => {
     ]);
     // MOVE_TO_STATE is the engine's: the fixture opts in with its state binding, never declares it.
     expect(declaration.actions.some((a) => a.code === 'MOVE_TO_STATE')).toBe(false);
-    expect(declaration.stateMachine).toBeDefined();
+    expect(declaration.stateMachines?.map((binding) => binding.field)).toEqual(['stateId']);
   });
 
   it('types the fields: CODE and CHANNEL are TEXT without options, STATE is OPTIONS with a resolver', async () => {
@@ -187,7 +187,7 @@ describe('FixtureRulesEngineRegistration', () => {
   it('binds MOVE_TO_STATE: reads stateId from the item and writes it through the update service with the given options', async () => {
     updateByIdService.main.mockResolvedValue(undefined);
     const declaration = await declared();
-    const binding = declaration.stateMachine!;
+    const binding = declaration.stateMachines![0];
 
     expect(binding.readStateId({ id: 'item-1', code: 'A-1', stateId: 'state-9' })).toBe('state-9');
 

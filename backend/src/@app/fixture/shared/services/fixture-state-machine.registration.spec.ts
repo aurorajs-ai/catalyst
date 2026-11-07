@@ -34,6 +34,7 @@ describe('FixtureStateMachineRegistration', () => {
     expect(registrar.register).toHaveBeenCalledTimes(1);
     expect(registrar.register.mock.calls[0][0]).toMatchObject({
       entityType: 'FixtureStatefulItem',
+      field: 'stateId',
     });
   });
 

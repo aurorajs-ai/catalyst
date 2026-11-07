@@ -46,6 +46,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
     expect(registrar.register).toHaveBeenCalledTimes(1);
     expect(registrar.register.mock.calls[0][0]).toMatchObject({
       entityType: 'BusinessPartnerPortalPurchaseInvoiceHeader',
+      field: 'stateId',
     });
     expect(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE).toBe(
       'BusinessPartnerPortalPurchaseInvoiceHeader',

@@ -3,7 +3,10 @@
  * @source cliter/fixture/stateful-item.aurora.yaml
  */
 import { FixtureCreateStatefulItemInput, FixtureStatefulItem } from '@api/graphql.js';
-import { FIXTURE_STATEFUL_ITEM_ENTITY_TYPE } from '@app/fixture/shared/index.js';
+import {
+  FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
+  FIXTURE_STATEFUL_ITEM_STATE_FIELD,
+} from '@app/fixture/shared/index.js';
 import { FixtureCreateStatefulItemService } from '@app/fixture/stateful-item/application/create/fixture-create-stateful-item.service.js';
 import { FixtureFindStatefulItemByIdService } from '@app/fixture/stateful-item/application/find/fixture-find-stateful-item-by-id.service.js';
 import { FixtureStatefulItemFieldSchema } from '@app/fixture/stateful-item/domain/index.js';
@@ -53,6 +56,7 @@ export class FixtureCreateStatefulItemHandler {
       };
       const initialState = await this.transitioner.enter(
         FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
+        FIXTURE_STATEFUL_ITEM_STATE_FIELD,
         payload.id,
         handlerMeta?.currentAccount ?? null,
         txHandlerMeta.repositoryOptions!,

@@ -69,7 +69,9 @@ describe('AutomationStateMachineReaderAdapter', () => {
   it('returns null when the state does not exist', async () => {
     findStateService.main.mockResolvedValue(null);
 
-    await expect(adapter.findStateByCode('FixtureStatefulItem', 'stateId', 'GHOST')).resolves.toBeNull();
+    await expect(
+      adapter.findStateByCode('FixtureStatefulItem', 'stateId', 'GHOST'),
+    ).resolves.toBeNull();
   });
 
   it('returns null, without looking for the state, when no machine is registered', async () => {
