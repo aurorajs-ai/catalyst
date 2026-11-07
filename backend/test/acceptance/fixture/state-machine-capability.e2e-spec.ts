@@ -239,6 +239,12 @@ describe('fixture — state machine capability end to end (e2e)', () => {
     await db.execute(
       sql`DELETE FROM automation_state_machine_history WHERE machine_id IN (${secondMachines})`,
     );
+    await db.execute(sql`DELETE FROM automation_state_machine_transition_role
+      WHERE state_machine_transition_id IN (
+        SELECT id FROM automation_state_machine_transition WHERE machine_id IN (${secondMachines}))`);
+    await db.execute(
+      sql`DELETE FROM automation_state_machine_transition WHERE machine_id IN (${secondMachines})`,
+    );
     await db.execute(
       sql`DELETE FROM automation_state_machine_state WHERE machine_id IN (${secondMachines})`,
     );

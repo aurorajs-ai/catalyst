@@ -9,7 +9,7 @@
  *   state through the run's options: the engine never refreshes the item, so a rule sees what an
  *   earlier action wrote only this way. There is no `STATE` field: the table runs only in
  *   `PROCESSING`.
- * - Actions: `DELETE`, `APPROVE`, `HOLD`, `REVIEW` and `FORWARD_PDF`. No `stateMachine` binding is
+ * - Actions: `DELETE`, `APPROVE`, `HOLD`, `REVIEW` and `FORWARD_PDF`. No `stateMachines` binding is
  *   declared, so the engine offers no free `MOVE_TO_STATE` that could skip the flow: each action
  *   moves the invoice itself through the edges out of `PROCESSING`. `APPROVE` moves to `APPROVED`
  *   and fails from any other state; `HOLD` sets `HELD` and moves to `BLOCKED`, its `days` parameter

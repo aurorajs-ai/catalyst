@@ -4,7 +4,7 @@ route: /automation/state-machine-machine
 
 # State machines
 
-A state machine defines the lifecycle of a kind of item: which states it can be in and which paths lead from one to another. There is one machine per kind of item. It is viewed and adjusted by whoever administers the workflows.
+A state machine defines the lifecycle of a kind of item: which states it can be in and which paths lead from one to another. A kind of item can have more than one machine, one for each state it tracks (for example its internal state and a state reported by another system). It is viewed and adjusted by whoever administers the workflows.
 
 Machines are not created or deleted on this screen: the application adds them when a module registers its kind of item. Here you only change their label.
 

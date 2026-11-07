@@ -4,7 +4,7 @@ route: /automation/state-machine-machine
 
 # Máquinas de estados
 
-Una máquina de estados define el ciclo de vida de un tipo de elemento: en qué estados puede estar y por qué caminos pasa de uno a otro. Hay una máquina por tipo de elemento. La consulta y la ajusta quien administra los flujos de trabajo.
+Una máquina de estados define el ciclo de vida de un tipo de elemento: en qué estados puede estar y por qué caminos pasa de uno a otro. Un tipo de elemento puede tener más de una máquina, una por cada estado que sigue (por ejemplo su estado interno y un estado informado por otro sistema). La consulta y la ajusta quien administra los flujos de trabajo.
 
 Las máquinas no se crean ni se eliminan desde esta pantalla: las da de alta la propia aplicación cuando un módulo registra su tipo de elemento. Aquí solo se cambia su etiqueta.
 
