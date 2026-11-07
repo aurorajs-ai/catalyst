@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-07T13:05:47.678Z`
+- Generado: `2026-11-07T21:28:07.726Z`
 - Reglas totales: **324**
-  - Activas: 229
-  - Derogadas: 95
+  - Activas: 230
+  - Derogadas: 94
   - Propuestas: 0
 - Archivos: 45
 
@@ -129,7 +129,7 @@
 | `BR-BPP-PURCHASE-INVOICE-HEADER-059` | Sustituye a -038: el resolver desempata por el nombre leído entre los proveedores que comparten el CIF, no asigna el proveedor del canal si el CIF leído no coincide y nunca sobrescribe un CIF leído de proveedor o de cliente que discrepa del maestro; repetido sobre los mismos datos da el mismo resultado y no escribe cabecera ni trazas de copia (con varios candidatos repite la traza del desempate) | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-060` | Sustituye a -044: el final de la extracción, en `RECEIVED`, pasa a `IN_REVIEW` con `EXTRACTION_FAILED`; si no, enruta: una factura dudosa sin proveedor concluido va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin pasar por el modelo, y el resto a `EXTENDING` o `EXTRACTED` | business-partner-portal | purchase-invoice-header, business-partner | `derogated` | `blocking` | 2026-11-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-061` | Sustituye a -046: el paso 2 se decide en cada retorno al flujo, corre en `EXTENDING` y termina en `EXTRACTED` guardando la lista de campos discrepantes, salvo una factura dudosa cuyos campos causantes no confirma el modelo, que termina en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`; si falla, pasa a `IN_REVIEW` con `EXTENDING_FAILED`, desde donde la transición manual `IN_REVIEW` -> `EXTENDING`, permitida solo con ese issue, repite el paso 2; ningún paso lee la traza | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
-| `BR-BPP-PURCHASE-INVOICE-HEADER-062` | Sustituye a -060: el final de la extracción, en `RECEIVED`, pasa a `IN_REVIEW` con `EXTRACTION_FAILED`; si no, enruta: una factura dudosa sin proveedor concluido va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` y la incidencia de su proveedor, sin pasar por el modelo, y el resto a `EXTENDING` o `EXTRACTED` | business-partner-portal | purchase-invoice-header, business-partner | `derogated` | `blocking` | 2026-11-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-062` | Sustituye a -060: el final de la extracción, en `RECEIVED`, pasa a `IN_REVIEW` con `EXTRACTION_FAILED`; si no, enruta: una factura dudosa sin proveedor concluido va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` y la incidencia de su proveedor, sin pasar por el modelo, y el resto a `EXTENDING` o `EXTRACTED` | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-063` | Sustituye a -039: al asignar proveedor o sociedad se vuelcan los datos fiscales del maestro, y del proveedor también la dirección de facturación activa (la principal; sin principal, la primera por `rowId`), entera y con el país como ISO alfa-2; un cambio posterior del maestro no toca la factura | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-064` | Extiende -018: la previsualización de la revisión de una factura dudosa avisa, por cada campo clave leído bajo el umbral de duda, del campo y su confianza (`DOUBTFUL_FIELD`) | business-partner-portal | purchase-invoice-header, business-partner | `active` | `informational` | 2026-11-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-11-07 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
