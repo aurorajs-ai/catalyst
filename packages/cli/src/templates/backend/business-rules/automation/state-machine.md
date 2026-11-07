@@ -239,7 +239,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 
 - **BR-TOOLS-CUSTOM-FIELD-004** — mismo criterio fail-closed: una transición manual sin roles no la ejecuta nadie, igual que un grupo sin `entity_types` no aflora en ninguna entidad.
 - **BR-AUTOMATION-STATE-MACHINE-004** — cada transición aceptada deja su fila de historial.
-- **BR-AUTOMATION-STATE-MACHINE-007** — el estado almacenado solo cambia a través de este puerto.
+- **BR-AUTOMATION-STATE-MACHINE-011** — el estado almacenado solo cambia a través de este puerto.
 - **BR-AUTOMATION-STATE-MACHINE-008** — extendida: el nombre de cada estado en el rechazo se resuelve en el idioma de respaldo del sistema, con el `code` o el id como último recurso.
 
 **Severidad `blocking`**: es la barrera de autorización del ciclo de vida; romperla permite saltar aristas no configuradas o ejecutar acciones manuales sin rol.
