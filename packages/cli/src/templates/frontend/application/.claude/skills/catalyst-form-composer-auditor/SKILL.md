@@ -185,8 +185,7 @@ Has any field with `tab`?
 **Relation sections in tabs**: a `grid-elements-manager` or `grid-select-multiple-elements` property
 with `widget.tab` renders its section card INSIDE that tab (the detail shell projects it into the
 form), beside the tabs of plain fields. Rules to audit against: a relation tab holds ONLY relation
-sections (mixing fields and a relation in one tab makes the generator warn and leave the relation
-below the form); relation tabs appear in edit mode only; the form opens on the first tab with
+sections (mixing fields and a relation in one tab fails generation); relation tabs appear in edit mode only; the form opens on the first tab with
 fields; the tab order and label follow the same `detailSort` / `<bc>.<mod>.<TabPascal>` rules as
 field tabs. A relation WITHOUT `widget.tab` stays a card below the form.
 

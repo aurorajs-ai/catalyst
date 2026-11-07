@@ -618,6 +618,11 @@ export function hasFormFieldDispatchBranch(property: Property): boolean {
   return FORM_SCALAR_DISPATCH_TYPES.has(property.type);
 }
 
+/** True for the two relation widgets that render as a section card, not a control. */
+export const isRelationSectionProperty = (p: Property): boolean =>
+  p.widget?.type === WidgetType.GRID_ELEMENTS_MANAGER ||
+  p.widget?.type === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS;
+
 /**
  * The SINGLE source of truth for "this property emits markup inside the
  * form" (harden-frontend-form-field-emission-parity). Combines the gate
@@ -638,10 +643,7 @@ export function isFormFieldRenderable(
 ): boolean {
   if (!isAllowProperty(moduleName, property)) return false;
   if (property.type === 'id' && !property.widget) return false;
-  if (property.widget?.type === WidgetType.GRID_ELEMENTS_MANAGER) return false;
-  if (property.widget?.type === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS) {
-    return false;
-  }
+  if (isRelationSectionProperty(property)) return false;
 
   return hasFormFieldDispatchBranch(property);
 }
@@ -671,11 +673,6 @@ export interface FormTab {
   kind: FormTabKind;
 }
 
-/** True for the two relation widgets that render as a section card, not a control. */
-export const isRelationSectionProperty = (p: Property): boolean =>
-  p.widget?.type === WidgetType.GRID_ELEMENTS_MANAGER ||
-  p.widget?.type === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS;
-
 const tabIdOf = (p: Property): string | undefined => {
   const tabId = p.widget?.tab;
   return typeof tabId === 'string' && tabId.length > 0 ? tabId : undefined;
@@ -686,7 +683,7 @@ const tabIdOf = (p: Property): string | undefined => {
  * first-appearance order across the visible form properties (after the
  * `detailSort` sort of {@link getFormDetailFieldsProperties}), each marked
  * `relations` when every property of the tab is a relation section and
- * `fields` otherwise. A tab that mixes both is a `fields` tab (see
+ * `fields` otherwise. A mix is rejected by the handler (see
  * {@link getMixedFormTabIds}). Empty when no property declares `widget.tab`.
  *
  * `embed: true` is the `form-embed` view: relation sections have no shell
@@ -743,9 +740,8 @@ export const getInitialFormTabId = (props: Property[]): string | undefined => {
 
 /**
  * The relation tab a relation section is projected into: its `widget.tab`
- * when that tab is a `relations` tab, undefined otherwise (no tab, or a tab
- * shared with fields — the section then stays below the form, as without a
- * tab).
+ * when that tab is a `relations` tab, undefined otherwise (no tab; a tab
+ * shared with fields never reaches generation, the handler rejects it).
  */
 export const getRelationTabId = (
   props: Property[],
@@ -759,7 +755,7 @@ export const getRelationTabId = (
     : undefined;
 };
 
-/** Tabs that hold both form fields and relation sections (unsupported mix). */
+/** Tabs that hold both form fields and relation sections; `validateMixedFormTabs` rejects them. */
 export const getMixedFormTabIds = (props: Property[]): string[] => {
   const visible = getFormDetailFieldsProperties(props);
   return getFormTabs(props)

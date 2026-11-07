@@ -251,9 +251,9 @@ Rules:
   a relation section needs the parent id. In create mode only the field tabs show.
 - **Opening tab.** The form opens on the first tab that has fields, even when a relation tab sorts
   before it.
-- **A relation tab holds only relations.** A tab that mixes fields and a relation is a fields tab:
-  the generator warns and the relation renders below the form instead of in the tab. Give each
-  relation its own tab id.
+- **A relation tab holds only relations.** A tab that mixes fields and a relation fails
+  generation (`[widget.tab ERROR]`, before any file is written). Give each relation section its own
+  tab id.
 - **Every form field needs a tab once any tab exists.** The tabbed form draws fields grouped per
   tab, so a field with no `widget.tab` (or one naming no declared tab) renders no control. Put
   `widget.tab` on every field of a tabbed module.
