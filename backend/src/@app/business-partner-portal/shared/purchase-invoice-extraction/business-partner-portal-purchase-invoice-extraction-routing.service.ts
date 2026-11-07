@@ -11,6 +11,7 @@ import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain
 import { Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from '../extraction-step-two/business-partner-portal-extraction-step-two-decision.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
+import { businessPartnerPortalSupplierIssuesOf } from '../purchase-invoice-identification/business-partner-portal-supplier-issues-of.function.js';
 import type {
   BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
   BusinessPartnerPortalPurchaseInvoiceIdentificationSupplierStatus,
@@ -29,8 +30,9 @@ const CONCLUDED_SUPPLIER_STATUSES: readonly BusinessPartnerPortalPurchaseInvoice
  *
  * A doubtful invoice (`isDoubtful`, set by the end of extraction) is decided on its supplier first: with
  * the supplier not concluded (`SEVERAL`, `NOT_FOUND`, `TIN_MISMATCH`) it goes to `IN_REVIEW` holding
- * `DOUBTFUL_DOCUMENT` and step 2 is not decided, so no model is called; with it concluded it goes the
- * usual way. The other callers (supplier release, reprocess) never pass it: their step 2 decision
+ * `DOUBTFUL_DOCUMENT` plus the issue of its supplier (`SEVERAL_SUPPLIERS`, `WITHOUT_SUPPLIER`,
+ * `SUPPLIER_TIN_MISMATCH`) and step 2 is not decided, so no model is called; with it concluded it
+ * goes the usual way. The other callers (supplier release, reprocess) never pass it: their step 2 decision
  * already asks the doubt-causing fields of a doubtful invoice.
  *
  * The move is conditional: it happens only if the row, locked in the transaction of the move, is
@@ -80,7 +82,11 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService {
         ...changes,
         issueChanges: {
           ...changes?.issueChanges,
-          add: [...(changes?.issueChanges?.add ?? []), ISSUE.DOUBTFUL_DOCUMENT],
+          add: [
+            ...(changes?.issueChanges?.add ?? []),
+            ISSUE.DOUBTFUL_DOCUMENT,
+            ...businessPartnerPortalSupplierIssuesOf(outcome.supplier),
+          ],
         },
         account: account ?? undefined,
       });
