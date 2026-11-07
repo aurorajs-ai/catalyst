@@ -5,7 +5,7 @@ import {
 } from './purchase-invoice-list-scenarios.js';
 
 const scenarios = buildListScenarios({
-  stateName: 'Received',
+  stateCode: 'RECEIVED',
   legalEntityName: 'LOAD Entity 1',
   total: 5000,
   searchTerm: 'acme',
@@ -45,7 +45,7 @@ describe('purchase invoice list scenarios', () => {
   it('filter by state: an equals filter nested under the state relation', () => {
     const { variables } = byName('filter by state');
 
-    expect(variables.query.where).toEqual({ state: { name: { eq: 'Received' } } });
+    expect(variables.query.where).toEqual({ state: { code: { eq: 'RECEIVED' } } });
     expect(variables.constraint?.where).toEqual(variables.query.where);
   });
 
@@ -73,12 +73,11 @@ describe('purchase invoice list scenarios', () => {
   it('free-text search: an or of iLike over every searchable column, relations nested', () => {
     const where = byName('free-text search').variables.query.where as { or: unknown[] };
 
-    expect(where.or).toHaveLength(24);
+    expect(where.or).toHaveLength(23);
     expect(where.or[0]).toEqual({ invoiceNumber: { iLike: '%acme%' } });
     expect(where.or).toContainEqual({
       businessPartner: { tenant: { name: { iLike: '%acme%' } } },
     });
-    expect(where.or).toContainEqual({ state: { name: { iLike: '%acme%' } } });
   });
 
   it('deep page: an offset on the last page of the table', () => {
@@ -90,7 +89,7 @@ describe('purchase invoice list scenarios', () => {
 
   it('deep page of a table smaller than a page starts at zero', () => {
     const small = buildListScenarios({
-      stateName: 's',
+      stateCode: 's',
       legalEntityName: 'l',
       total: 4,
       searchTerm: 'x',

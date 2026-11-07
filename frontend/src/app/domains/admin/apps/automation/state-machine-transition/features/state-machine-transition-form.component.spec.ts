@@ -7,7 +7,7 @@ import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SearchSelect } from '@aurora';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import {
   type AutomationStateMachineMachine,
   type AutomationStateMachineState,
@@ -21,9 +21,9 @@ const MACHINES = [
 ] as AutomationStateMachineMachine[];
 
 const STATES = [
-  { id: 'a-draft', machineId: 'machine-a', name: 'Draft' },
-  { id: 'a-approved', machineId: 'machine-a', name: 'Approved' },
-  { id: 'b-open', machineId: 'machine-b', name: 'Open' },
+  { id: 'a-draft', machineId: 'machine-a', nameI18n: { en: 'Draft', es: 'Borrador' } },
+  { id: 'a-approved', machineId: 'machine-a', nameI18n: { en: 'Approved', es: 'Aprobada' } },
+  { id: 'b-open', machineId: 'machine-b', nameI18n: { en: 'Open', es: 'Abierta' } },
 ] as AutomationStateMachineState[];
 
 describe('StateMachineTransitionFormComponent — states of the selected machine (T-313)', () => {
@@ -38,7 +38,7 @@ describe('StateMachineTransitionFormComponent — states of the selected machine
         StateMachineTransitionFormComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {}, es: {} },
-          translocoConfig: { defaultLang: 'en' },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
         }),
       ],
     });
@@ -95,6 +95,28 @@ describe('StateMachineTransitionFormComponent — states of the selected machine
     expect(optionValues('toStateId')).toEqual(['a-draft', 'a-approved']);
     expect(searchSelect('fromStateId').value()).toBe('a-draft');
     expect(searchSelect('toStateId').value()).toBe('a-approved');
+  });
+
+  it('labels each state with its name in the active language', async () => {
+    await render('edit', {
+      id: 'transition-1',
+      machineId: 'machine-a',
+      fromStateId: 'a-draft',
+      toStateId: 'a-approved',
+      isAutomatic: false,
+    } as AutomationStateMachineTransition);
+    const labels = () =>
+      searchSelect('fromStateId')
+        .options()
+        .map((option) => option.label);
+
+    expect(labels()).toEqual(['Draft', 'Approved']);
+
+    TestBed.inject(TranslocoService).setActiveLang('es');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(labels()).toEqual(['Borrador', 'Aprobada']);
   });
 
   it('new: with no machine selected, the state selectors offer nothing', async () => {

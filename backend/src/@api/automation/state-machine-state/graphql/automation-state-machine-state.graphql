@@ -25,9 +25,9 @@ type AutomationStateMachineState {
   """
   code: GraphQLString!
   """
-  Human-readable name of the state shown in the admin screens and to end users. Client-editable on every state, minimum states included: the registration never overwrites it once the row exists.
+  Human-readable, translatable name of the state, keyed by locale — e.g. { "en": "Draft", "es": "Borrador" }. Shown in the admin screens and to end users in the panel language. Client-editable on every state, minimum states included: the registration seeds it once per row and never overwrites it afterwards. Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. The generator derives the technical columns from this single declaration: name_i18n (the per-locale map), name_i18n_search_text (plain-text concatenation of every locale, for server-side iLike search across all of them — an internal column, deliberately not exposed over GraphQL) and translated_locales (the locale codes actually present, which lets the read path fall back to an available locale when the requested one is missing).
   """
-  name: GraphQLString!
+  nameI18n: JSON!
   """
   Hex color code used to paint the state badge (for example "#f97316"). NULL renders the default badge. Client-editable on every state; the color picker constrains the input and the server adds no format validation.
   """
@@ -56,6 +56,7 @@ type AutomationStateMachineState {
   Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
   """
   deletedAt: GraphQLISODateTime
+  translatedLocales: [GraphQLString!]
 }
 
 input AutomationCreateStateMachineStateInput {
@@ -63,7 +64,7 @@ input AutomationCreateStateMachineStateInput {
   machineId: ID!
   categoryId: ID!
   code: GraphQLString!
-  name: GraphQLString!
+  nameI18n: JSON!
   color: GraphQLString
   isInitial: GraphQLBoolean!
   sort: GraphQLInt
@@ -72,7 +73,7 @@ input AutomationCreateStateMachineStateInput {
 input AutomationUpdateStateMachineStateByIdInput {
   id: ID!
   categoryId: ID
-  name: GraphQLString
+  nameI18n: JSON
   color: GraphQLString
   isInitial: GraphQLBoolean
   sort: GraphQLInt
@@ -81,7 +82,7 @@ input AutomationUpdateStateMachineStateByIdInput {
 input AutomationUpdateStateMachineStatesInput {
   id: ID
   categoryId: ID
-  name: GraphQLString
+  nameI18n: JSON
   color: GraphQLString
   isInitial: GraphQLBoolean
   sort: GraphQLInt

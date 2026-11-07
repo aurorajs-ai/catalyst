@@ -88,18 +88,18 @@ describe('frontend codegen — i18n translations column (increment 1)', () => {
       });
     });
 
-    it('renders the translations column BEFORE the select column (between actions and select)', () => {
+    it('renders the translations column AFTER the select column (actions, select, translations)', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'label');
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         const actionsIdx = out.indexOf("id: 'actions'");
-        const translationsIdx = out.indexOf("id: 'translations'");
         const selectIdx = out.indexOf("id: 'select'");
+        const translationsIdx = out.indexOf("id: 'translations'");
 
         expect(actionsIdx).to.be.greaterThan(-1);
-        expect(translationsIdx).to.be.greaterThan(actionsIdx);
-        expect(selectIdx).to.be.greaterThan(translationsIdx);
+        expect(selectIdx).to.be.greaterThan(actionsIdx);
+        expect(translationsIdx).to.be.greaterThan(selectIdx);
       });
     });
   });

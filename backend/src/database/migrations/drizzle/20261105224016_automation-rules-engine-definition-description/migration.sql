@@ -1,0 +1,1 @@
+ALTER TABLE "automation_rules_engine_definition" ADD COLUMN "description" text;

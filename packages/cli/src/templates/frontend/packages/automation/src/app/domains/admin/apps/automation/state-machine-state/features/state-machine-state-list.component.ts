@@ -38,6 +38,7 @@ import { lastValueFrom } from 'rxjs';
 import { STATE_MACHINE_STATE_LIST_CONFIG } from '../data-access/state-machine-state.list-config';
 import { getStateMachineStateStandaloneColumns } from '../state-machine-state.columns';
 import { StateMachineStateListActionsCell } from './state-machine-state-list-actions-cell.component';
+import { StateMachineStateListTranslationsCell } from './state-machine-state-list-translations-cell.component';
 
 @Component({
   imports: [
@@ -60,7 +61,10 @@ import { StateMachineStateListActionsCell } from './state-machine-state-list-act
       *transloco="let t; scope: 'automation'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="automation.state-machine-state.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideCircleDot"
@@ -81,6 +85,7 @@ import { StateMachineStateListActionsCell } from './state-machine-state-list-act
           <a
             hlmBtn
             size="sm"
+            data-tour="automation.state-machine-state.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -93,6 +98,7 @@ import { StateMachineStateListActionsCell } from './state-machine-state-list-act
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            data-tour="automation.state-machine-state.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
@@ -112,6 +118,7 @@ import { StateMachineStateListActionsCell } from './state-machine-state-list-act
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('automation.state-machine-state.NoStateMachineStatesFound')"
+        data-tour="automation.state-machine-state.table"
       />
 
       <!-- Pagination -->
@@ -125,7 +132,7 @@ import { StateMachineStateListActionsCell } from './state-machine-state-list-act
               {{ t('Delete') }} {{ t('automation.state-machine-state.StateMachineState') }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: stateMachineStateToDelete()?.name }) }}
+              {{ t('DeleteConfirmation', { name: stateMachineStateToDelete()?.code }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
@@ -197,6 +204,15 @@ export default class StateMachineStateListComponent {
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(StateMachineStateListTranslationsCell),
     },
     ...this.baseColumns,
   ];

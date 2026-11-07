@@ -189,15 +189,6 @@ export default class CustomFieldGroupListComponent {
         }),
     },
     {
-      id: 'translations',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () => flexRenderComponent(CustomFieldGroupListTranslationsCell),
-    },
-    {
       id: 'select',
       sticky: 'left',
       size: 40,
@@ -205,6 +196,15 @@ export default class CustomFieldGroupListComponent {
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(CustomFieldGroupListTranslationsCell),
     },
     ...this.baseColumns,
   ];

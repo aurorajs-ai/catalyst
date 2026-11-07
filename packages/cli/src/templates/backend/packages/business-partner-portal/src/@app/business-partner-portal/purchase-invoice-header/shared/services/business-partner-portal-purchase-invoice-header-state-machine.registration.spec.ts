@@ -84,6 +84,24 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
     expect(new Set(states.map((s) => s.sort)).size).toBe(10);
   });
 
+  it('names every state in Spanish and English', async () => {
+    const declaration = await declared();
+    const names = Object.fromEntries(allStates(declaration).map((s) => [s.code, s.nameI18n]));
+
+    expect(names).toEqual({
+      RECEIVED: { es: 'Recibida', en: 'Received' },
+      EXTENDING: { es: 'Ampliando', en: 'Extending' },
+      EXTRACTED: { es: 'Extraída', en: 'Extracted' },
+      PROCESSING: { es: 'Procesando', en: 'Processing' },
+      IN_REVIEW: { es: 'En revisión', en: 'In review' },
+      BLOCKED: { es: 'Bloqueada', en: 'Blocked' },
+      APPROVED: { es: 'Aprobada', en: 'Approved' },
+      SENT: { es: 'Enviada', en: 'Sent' },
+      ARCHIVED: { es: 'Archivada', en: 'Archived' },
+      ERROR: { es: 'Error', en: 'Error' },
+    });
+  });
+
   it('puts every state in its category', async () => {
     const declaration = await declared();
     const categoryOf = Object.fromEntries(

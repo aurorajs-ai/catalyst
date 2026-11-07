@@ -18,6 +18,12 @@ export const AutomationStateMachineStateFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'machineId',
     type: 'id',
     nullable: false,
@@ -51,11 +57,9 @@ export const AutomationStateMachineStateFieldSchema: FieldSchema[] = [
     createOnly: true,
   },
   {
-    name: 'name',
-    type: 'varchar',
+    name: 'nameI18n',
+    type: 'jsonb',
     nullable: false,
-    maxLength: 128,
-    rules: { minLength: 1 },
   },
   {
     name: 'color',

@@ -9,7 +9,7 @@
       "path": "backend/src/@app/automation/state-machine-state/application/automation-state-machine-state.payload-types.ts"
     },
     {
-      "integrity": "sha1:37873c085bcf60c09b20ec6ac786e39a9d87a40c",
+      "integrity": "sha1:b5d313a933edd9c823ee85fbd5445fcb0190e1ab",
       "path": "backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "backend/src/@app/automation/state-machine-state/application/paginate/automation-paginate-state-machine-states.service.ts"
     },
     {
-      "integrity": "sha1:fe2d6be57f4a84bd4d541f4fa379026ee3dc62b9",
+      "integrity": "sha1:26669797fad771b38d13bd25edc3986a21ff1a90",
       "path": "backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.ts"
     },
     {
@@ -65,7 +65,7 @@
       "path": "backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.service.ts"
     },
     {
-      "integrity": "sha1:5752454ead792e32013956a31d38b43d8ab602e5",
+      "integrity": "sha1:b2947ef2f31cef6a1e2bea28d63c081475e391bf",
       "path": "backend/src/@app/automation/state-machine-state/domain/automation-state-machine-state.field-schema.ts"
     },
     {
@@ -81,7 +81,7 @@
       "path": "backend/src/@app/automation/state-machine-state/infrastructure/drizzle/automation-drizzle-state-machine-state.repository.ts"
     },
     {
-      "integrity": "sha1:e15f5b0028215e6b3e168f7f09acf0ce33696e55",
+      "integrity": "sha1:2b12f2eac58305dbad7c1f85bfe62dded48edc28",
       "path": "backend/src/@app/automation/state-machine-state/infrastructure/drizzle/automation-drizzle-state-machine-state.schema.ts"
     },
     {
@@ -91,10 +91,6 @@
     {
       "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
       "path": "backend/src/@api/automation/automation.module.ts"
-    },
-    {
-      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
-      "path": "backend/src/@api/automation/automation.seeder.ts"
     },
     {
       "integrity": "sha1:c94873df4a1b356cd2ad1d833f0947c9341e49b9",
@@ -125,19 +121,19 @@
       "path": "backend/src/@api/automation/state-machine-state/controllers/automation-update-state-machine-state-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:ffc6bb49ac917d1a2fc52babeb2070ae44eb17a5",
+      "integrity": "sha1:a33ef8e250101ad2a3afff1bd6778a468b4c72ae",
       "path": "backend/src/@api/automation/state-machine-state/dto/automation-state-machine-state.dto.ts"
     },
     {
-      "integrity": "sha1:3d76433bbbff236b760a8ec3be11122305ee8d80",
+      "integrity": "sha1:f440071b6af883e0b48f017a74f00a723cb628c7",
       "path": "backend/src/@api/automation/state-machine-state/dto/automation-create-state-machine-state.dto.ts"
     },
     {
-      "integrity": "sha1:9d0c39e7fb237081baa8cc92aad225f7f49463b7",
+      "integrity": "sha1:d31f636b10fa1df88804db191de61db98b1a277c",
       "path": "backend/src/@api/automation/state-machine-state/dto/automation-update-state-machine-state-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:71e9ceb4c05cc87396c8ee098c9165ecb493d57d",
+      "integrity": "sha1:a2955769956849eda41287d16f64c58cbaca2db2",
       "path": "backend/src/@api/automation/state-machine-state/dto/automation-update-state-machine-states.dto.ts"
     },
     {
@@ -145,7 +141,7 @@
       "path": "backend/src/@api/automation/state-machine-state/dto/index.ts"
     },
     {
-      "integrity": "sha1:caafbc332ec3680c95a5a4de09b69eec2ba5e224",
+      "integrity": "sha1:052a39c99303f28c3daeaccb0bff3575f34d13b5",
       "path": "backend/src/@api/automation/state-machine-state/graphql/automation-state-machine-state.graphql"
     },
     {

@@ -1,7 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { resolveI18nValue } from '@aurora/lib';
+import { TranslocoService } from '@jsverse/transloco';
 
 /**
- * Current state of an invoice: a dot in the color the state declares, then its name. The color is
+ * Current state of an invoice: a dot in the color the state declares, then its name in the active
+ * language (the badge resolves the per-locale map itself, so it follows a language switch). The color is
  * client data (a hex set on the state), so it is applied inline: no token or Tailwind class can
  * name an arbitrary value, and `StatusBadge` only paints a closed set of enum colors.
  */
@@ -22,6 +26,16 @@ import { Component, input } from '@angular/core';
   `,
 })
 export class PurchaseInvoiceHeaderStateBadge {
-  readonly name = input<string | null | undefined>(null);
+  readonly nameI18n = input<Record<string, string> | null | undefined>(null);
+  readonly translatedLocales = input<string[] | null | undefined>(null);
   readonly color = input<string | null | undefined>(null);
+
+  private readonly transloco = inject(TranslocoService);
+  private readonly activeLang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
+
+  protected readonly name = computed(() =>
+    resolveI18nValue(this.nameI18n(), this.activeLang(), this.translatedLocales()),
+  );
 }
