@@ -24,6 +24,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource {
     | 'readBreakdowns'
     | 'supplierTin'
     | 'customerTin'
+    | 'doubtFields'
   > & { invoice: Pick<BusinessPartnerPortalPurchaseInvoiceHeader, 'fiscalPositionId'> };
 }
 
@@ -71,5 +72,6 @@ export function businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
     catalog: context.catalog,
     supplierTin: context.supplierTin,
     customerTin: context.customerTin,
+    doubtFields: context.doubtFields,
   };
 }

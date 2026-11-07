@@ -155,6 +155,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     },
     supplierTin: { read: null, master: null },
     customerTin: { hasLegalEntity: true, read: null },
+    doubtFields: [],
     ...overrides,
   });
 
