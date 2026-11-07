@@ -104,22 +104,18 @@ describe('frontend codegen — relation sections in form tabs', () => {
     });
 
     it('renders every relation trigger and panel only in edit mode', () => {
+      const guard = String.raw`@if \(mode\(\) === 'edit'\) \{\s*`;
       for (const id of ['contacts', 'members']) {
-        const trigger = out.indexOf(`hlmTabsTrigger="${id}"`);
-        const panel = out.indexOf(`hlmTabsContent="${id}"`);
-        for (const at of [trigger, panel]) {
-          expect(at, `${id} trigger/panel must be present`).to.be.greaterThan(
-            -1,
-          );
-          const guard = out.lastIndexOf("@if (mode() === 'edit') {", at);
-          // The nearest enclosing guard must open AFTER the previous panel
-          // closed — i.e. it wraps this very element, not an earlier one.
-          expect(guard, `${id} needs an edit-mode guard`).to.be.greaterThan(
-            -1,
-          );
-          expect(out.slice(guard, at)).to.not.contain('</hlm-tabs-list>');
-          expect(out.slice(guard, at)).to.not.contain('</form>');
-        }
+        // The guard must be the immediate predecessor of its own element
+        // (whitespace aside), so another tab's guard cannot satisfy it.
+        expect(
+          out,
+          `${id} trigger needs its own edit-mode guard`,
+        ).to.match(new RegExp(`${guard}<button hlmTabsTrigger="${id}"`));
+        expect(
+          out,
+          `${id} panel needs its own edit-mode guard`,
+        ).to.match(new RegExp(`${guard}<div hlmTabsContent="${id}"`));
       }
     });
 
@@ -304,7 +300,7 @@ describe('frontend codegen — relation sections in form tabs', () => {
     });
 
     it('keeps the Save button bound to the form id', () => {
-      expect(out).to.match(/form="relation-tabs-form"|form="[\w-]+"/);
+      expect(out).to.contain('form="relation-tabs-form"');
     });
   });
 

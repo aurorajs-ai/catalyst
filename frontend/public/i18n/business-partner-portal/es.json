@@ -439,7 +439,8 @@
     "Identification": "Identificación",
     "Address": "Dirección",
     "Configuration": "Configuración",
-    "Detail": "Detalle de la sociedad"
+    "Detail": "Detalle de la sociedad",
+    "DetailDescription": "Completa la información de la sociedad."
   },
   "legal-entity-contact": {
     "RowId": "ID de fila",
