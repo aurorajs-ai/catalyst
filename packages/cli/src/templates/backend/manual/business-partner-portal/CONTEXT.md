@@ -204,15 +204,17 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
 - La direccion del proveedor leida por el OCR (`VendorAddress` de Azure) se escribe en
   `supplierAddressLine1/2`, `supplierCity`, `supplierPostalCode`, `supplierProvince` y
   `supplierCountryCode`, cada campo cortado a la longitud de su columna; `supplierCountryCode` se escribe
-  solo con exactamente dos letras (en mayusculas). La copia desde el maestro nunca toca estos campos
-  (BR-BPP-PURCHASE-INVOICE-HEADER-039).
+  solo con exactamente dos letras (en mayusculas). Al asignar un proveedor con una direccion `BILLING`
+  activa, la copia desde el maestro sustituye esta direccion entera por la suya (la principal; sin
+  principal, la primera por `rowId`), con el pais como ISO alfa-2; sin direccion `BILLING` activa se
+  conserva la leida (BR-BPP-PURCHASE-INVOICE-HEADER-063).
 
 ### Purchase Invoice Identification
 
 La identificacion asigna proveedor (`businessPartnerId`) y sociedad (`legalEntityId`) por los CIF de la
 factura y copia los datos fiscales de los maestros. Se compone de pasos que se llaman uno tras otro y
 deciden siempre desde los datos actuales, sin marcas de evaluaciones previas; ningun paso lee la traza de
-la factura para decidir. Reglas: BR-BPP-PURCHASE-INVOICE-HEADER-059 (resolver), -039 (copia desde el
+la factura para decidir. Reglas: BR-BPP-PURCHASE-INVOICE-HEADER-059 (resolver), -063 (copia desde el
 maestro), -040 (donde corre y liberacion por el alta de un proveedor), -041 (divergencia del canal PORTAL),
 -042 (duplicados), -043 (veredicto), -045 (validacion fiscal), -047 (campos obligatorios), -049 (tabla de
 negocio) y -053 (orden en `PROCESSING`).
@@ -251,7 +253,7 @@ comparan en memoria con la misma funcion.
 **Asignacion manual**: `update` por id y el guardado de la revision copian los datos del maestro solo si
 el id cambia a un valor no nulo (o si el guardado de la revision lo selecciona explicitamente en el
 selector, aunque sea el mismo); la copia gana sobre los valores `supplier*`/`legalEntity*` del mismo payload
-y se persiste en la misma transaccion que el resto de la actualizacion (BR-BPP-PURCHASE-INVOICE-HEADER-039
+y se persiste en la misma transaccion que el resto de la actualizacion (BR-BPP-PURCHASE-INVOICE-HEADER-063
 y -057). Cada copia escribe una traza `SUPPLIER_DATA_COPIED` o `LEGAL_ENTITY_DATA_COPIED` con origen
 (`IDENTIFICATION`, `MANUAL_ASSIGNMENT`, `RE_IDENTIFICATION`), id asignado y valor anterior y nuevo de cada
 campo.
@@ -414,7 +416,7 @@ Operaciones propias de la cabecera (`additionalApis`; el frontend no calcula nin
   (BR-BPP-PURCHASE-INVOICE-HEADER-018, -003 y -020) y las filas del desglose leidas que ninguna fila
   derivada explica («cuota leida sin asignar»: orientacion, no suman en ningun total).
 - `save`: BR-BPP-PURCHASE-INVOICE-HEADER-057 (una sola transaccion; solo guarda) y, para la copia del
-  maestro, BR-BPP-PURCHASE-INVOICE-HEADER-039.
+  maestro, BR-BPP-PURCHASE-INVOICE-HEADER-063.
 - `download-supplier-document` (permiso propio `...downloadSupplierDocument`): descarga del documento origen.
 
 Los modulos `purchase-invoice-position`, `purchase-invoice-position-tax` y
