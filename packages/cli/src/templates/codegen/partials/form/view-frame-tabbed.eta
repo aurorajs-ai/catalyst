@@ -16,6 +16,11 @@
   // new behavior, BOTH files must be updated. Refactoring the toolbar
   // into a shared mini-partial is parked as a follow-up to SPEC-12.
   //
+  // Relation sections placed in a form relation tab (widget.tab) arrive as
+  // `it.projectedSections`: markup the shell already rendered, which this
+  // partial nests inside the form element so the form
+  // projection slots (ng-content with an auFormTab selector) receive it.
+  //
   // Requires the parent shell to declare, by convention:
   //   - `mode: Signal<'new' | 'edit'>`
   //   - `shell: ReturnType<typeof useAggregateShell>` with `initial`, `loading`
@@ -174,4 +179,10 @@ _%>
 <% } -%>
         (save)="onSave($event)"
         (cancel)="onCancel()"
+<% if (it.projectedSections) { -%>
+      >
+<%~ it.projectedSections -%>
+      </au-<%= modKebab %>-form>
+<% } else { -%>
       />
+<% } -%>

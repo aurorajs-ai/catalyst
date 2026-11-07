@@ -1,0 +1,90 @@
+boundedContextName: iam
+moduleName: relation-tabs
+moduleNames: relation-tabs-list
+aggregateName: IamRelationTabs
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+# Relation sections placed in form tabs through widget.tab:
+#   - contacts (relation tab: grid-elements-manager)       detailSort 1
+#   - detail   (fields tab: name, code)                    detailSort 2-3
+#   - members  (relation tab: grid-select-multiple-elements) detailSort 4
+# The tab order is contacts, detail, members (detailSort, first appearance),
+# so the form must open on `detail` (the first tab WITH fields, index 1), and
+# `members` — declared first in the list — proves detailSort orders relation
+# tabs as well.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: members
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-select-multiple-elements
+      tab: members
+      detailSort: 4
+    relationship:
+      type: many-to-many
+      singularName: member
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: member-relation-tabs
+        moduleNames: members-relation-tabs
+        aggregateName: IamMemberRelationTabs
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: memberId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamPermission
+              modulePath: iam/permission
+              field: member
+              avoidConstraint: true
+          - name: relationTabsId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRelationTabs
+              modulePath: iam/relation-tabs
+              field: relationTabs
+              avoidConstraint: true
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+    widget:
+      tab: detail
+      detailSort: 2
+  - name: code
+    type: varchar
+    nullable: true
+    length: 20
+    widget:
+      tab: detail
+      detailSort: 3
+  - name: contacts
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      aggregateName: IamRelationTabContact
+      avoidConstraint: false
+      field: ''
+      modulePath: iam/relation-tab-contact
+    widget:
+      type: grid-elements-manager
+      tab: contacts
+      detailSort: 1

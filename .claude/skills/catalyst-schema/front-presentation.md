@@ -115,7 +115,7 @@ generator turns the token into a definite Tailwind width class (mechanics docume
 
 These three properties lay out the fields inside a form section. All three are optional. A module
 that declares none renders a flat, single-section form. (`widget.tab` is the container ABOVE
-groups; it is not covered here.)
+groups; see "Form tabs — `widget.tab`" below.)
 
 | Property     | Type    | Range      | Meaning                                                                                                                                      |
 | ------------ | ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -209,6 +209,55 @@ The generator emits a `console.warn` for exactly this case — read it.
 **Name a group after the concept it holds, not after one of its fields** — `contact`, not
 `email`. The module's own key names deserve the same care: a group called `title` renders its
 heading with the list page's title text.
+
+---
+
+## Form tabs — `widget.tab`
+
+`widget.tab` puts a property in a tab of the detail form's tab strip. The value is the tab id
+(`detail`, `contacts`). View mode only: with `front.detailMode: dialog` tabs are ignored (the
+generator warns). Two kinds of tab exist, decided by what the tab holds.
+
+**Field tabs.** Fields that share a `tab` render in the same panel, each panel its own card.
+
+**Relation tabs.** A `grid-elements-manager` or `grid-select-multiple-elements` relation with
+`widget.tab` renders its section card INSIDE that tab, beside the tabs of plain fields. Without
+`widget.tab` the relation stays a card below the form, as always.
+
+```yaml
+# ✅ CORRECT — a fields tab and two relation tabs
+- name: name
+  type: varchar
+  widget: { tab: detail, detailSort: 1 }
+- name: contacts
+  type: relationship
+  relationship: { type: one-to-many, aggregateName: IamContact, modulePath: iam/contact, field: '' }
+  widget: { type: grid-elements-manager, tab: contacts, detailSort: 2 }
+- name: members
+  type: relationship
+  relationship: { type: many-to-many, singularName: member, aggregateName: IamMember, modulePath: iam/member, pivot: { ... } }
+  widget: { type: grid-select-multiple-elements, tab: members, detailSort: 3 }
+```
+
+Rules:
+
+- **Order.** Tabs appear in order of first appearance after the `detailSort` sort (the same single
+  sort that orders fields). A relation tab is ordered by its relation's `detailSort`.
+- **Label.** The i18n key is `<bc>.<mod>.<TabPascal>` (tab `contacts` → `iam.<mod>.Contacts`),
+  for field tabs and relation tabs alike. Fill it in the module translations.
+- **Create mode.** Relation tabs (trigger and panel) render only when editing an existing record:
+  a relation section needs the parent id. In create mode only the field tabs show.
+- **Opening tab.** The form opens on the first tab that has fields, even when a relation tab sorts
+  before it.
+- **A relation tab holds only relations.** A tab that mixes fields and a relation is a fields tab:
+  the generator warns and the relation renders below the form instead of in the tab. Give each
+  relation its own tab id.
+- **Every form field needs a tab once any tab exists.** The tabbed form draws fields grouped per
+  tab, so a field with no `widget.tab` (or one naming no declared tab) renders no control. Put
+  `widget.tab` on every field of a tabbed module.
+- **Errors.** Only field tabs show the validation badge; a relation tab has no fields to validate.
+- **Embedded forms.** `form-embed` (the form inside a parent's embedded list dialog) ignores
+  relation tabs entirely: relation sections have no shell there.
 
 ---
 

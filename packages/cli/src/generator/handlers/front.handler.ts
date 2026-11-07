@@ -20,6 +20,7 @@ import {
   getAdditionalApiMutations,
   getAdditionalApiQueries,
   getManyToManyRelationshipProperties,
+  getMixedFormTabIds,
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
   hasFormTabsProperties,
@@ -190,6 +191,16 @@ export async function generateModuleFiles(
     if (hasFormTabsProperties(schema.aggregateProperties)) {
       console.warn(
         `[SPEC-12 warning] tabs declared on module ${schema.moduleName} with detailMode: dialog — tabs are ignored in dialog mode (space too limited). Render proceeds without tabs.`,
+      );
+    }
+  }
+
+  // A form tab holds fields OR relation sections. A mix is a fields tab and
+  // the relation section stays below the form, as if it had no widget.tab.
+  if (schema.front?.detailMode !== DETAIL_MODE.DIALOG) {
+    for (const tabId of getMixedFormTabIds(schema.aggregateProperties)) {
+      console.warn(
+        `[widget.tab warning] tab '${tabId}' on module ${schema.moduleName} mixes form fields and relation sections. A relation tab holds only relation sections: the relation sections of '${tabId}' render below the form instead of inside the tab.`,
       );
     }
   }
