@@ -8,6 +8,7 @@ import {
   index,
   pgTable,
   smallint,
+  text,
   timestamp,
   uniqueIndex,
   uuid,
@@ -23,6 +24,7 @@ export const automationRulesEngineDefinitionTable = pgTable(
       .notNull()
       .references(() => automationRulesEngineEntityTable.id),
     name: varchar('name', { length: 128 }).notNull(),
+    description: text('description'),
     sort: smallint('sort').notNull().default(0),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),

@@ -11,7 +11,11 @@ import {
   AutomationGetStateMachineStatesService,
 } from '@app/automation/state-machine-state/index.js';
 import { AutomationCreateStateMachineTransitionService } from '@app/automation/state-machine-transition/index.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import {
+  CoreGetLangsService,
+  CoreI18nEmbeddedService,
+  DRIZZLE_CONNECTION,
+} from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
 import type { AutomationStateMachineDeclaration } from '../ports/index.js';
 import { AutomationStateMachineRegistrarAdapter } from './automation-state-machine-registrar.adapter.js';
@@ -29,15 +33,17 @@ function declaration(): AutomationStateMachineDeclaration {
     minimumStates: [
       {
         code: 'RECEIVED',
-        name: 'Received',
+        nameI18n: { es: 'Recibido', en: 'Received' },
         categoryCode: 'ENTRY',
         isInitial: true,
         color: '#111111',
       },
-      { code: 'FAILED', name: 'Failed', categoryCode: 'ERROR' },
+      { code: 'FAILED', nameI18n: { es: 'Fallido', en: 'Failed' }, categoryCode: 'ERROR' },
     ],
     initialConfiguration: {
-      states: [{ code: 'ON_HOLD', name: 'On hold', categoryCode: 'ENTRY' }],
+      states: [
+        { code: 'ON_HOLD', nameI18n: { es: 'En espera', en: 'On hold' }, categoryCode: 'ENTRY' },
+      ],
       transitions: [
         { fromCode: 'FAILED', toCode: 'RECEIVED', isAutomatic: true },
         { fromCode: 'ON_HOLD', toCode: 'RECEIVED', isAutomatic: false, roleIds: [ROLE_ID] },
@@ -79,6 +85,8 @@ describe('AutomationStateMachineRegistrarAdapter', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         AutomationStateMachineRegistrarAdapter,
+        CoreI18nEmbeddedService,
+        { provide: CoreGetLangsService, useValue: { get: vi.fn() } },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: AutomationFindStateMachineMachineService, useValue: findMachineService },
         { provide: AutomationGetStateMachineCategoriesService, useValue: getCategoriesService },
@@ -165,6 +173,26 @@ describe('AutomationStateMachineRegistrarAdapter', () => {
       ]);
     });
 
+    it('seeds every state with its per-locale name and the derived search text and locales', async () => {
+      await adapter.register(declaration());
+
+      const states = createStateService.main.mock.calls.map((call) => call[0]);
+      const byCode = Object.fromEntries(states.map((s) => [s.code, s]));
+
+      expect(byCode.RECEIVED).toMatchObject({
+        nameI18n: { es: 'Recibido', en: 'Received' },
+        nameI18nSearchText: 'Recibido Received',
+        translatedLocales: ['es', 'en'],
+      });
+      expect(byCode.ON_HOLD).toMatchObject({
+        nameI18n: { es: 'En espera', en: 'On hold' },
+        nameI18nSearchText: 'En espera On hold',
+        translatedLocales: ['es', 'en'],
+      });
+      // The legacy single-language field is gone from the write.
+      for (const state of states) expect(state).not.toHaveProperty('name');
+    });
+
     it('writes parents before children (machine, categories, states, transitions)', async () => {
       await adapter.register(declaration());
 
@@ -214,9 +242,14 @@ describe('AutomationStateMachineRegistrarAdapter', () => {
       const changed = declaration();
       // The declaration now flags the NEW state as initial; the machine already has its initial.
       changed.minimumStates = [
-        { code: 'RECEIVED', name: 'Received', categoryCode: 'ENTRY' },
-        { code: 'FAILED', name: 'Failed', categoryCode: 'ERROR' },
-        { code: 'ARCHIVED', name: 'Archived', categoryCode: 'ENTRY', isInitial: true },
+        { code: 'RECEIVED', nameI18n: { es: 'Recibido', en: 'Received' }, categoryCode: 'ENTRY' },
+        { code: 'FAILED', nameI18n: { es: 'Fallido', en: 'Failed' }, categoryCode: 'ERROR' },
+        {
+          code: 'ARCHIVED',
+          nameI18n: { es: 'Archivado', en: 'Archived' },
+          categoryCode: 'ENTRY',
+          isInitial: true,
+        },
       ];
       delete changed.initialConfiguration;
 
@@ -237,7 +270,11 @@ describe('AutomationStateMachineRegistrarAdapter', () => {
     it('creates a category added to the declaration', async () => {
       const changed = declaration();
       changed.categories.push({ code: 'ARCHIVED', label: 'Archived' });
-      changed.minimumStates.push({ code: 'ARCHIVED', name: 'Archived', categoryCode: 'ARCHIVED' });
+      changed.minimumStates.push({
+        code: 'ARCHIVED',
+        nameI18n: { es: 'Archivado', en: 'Archived' },
+        categoryCode: 'ARCHIVED',
+      });
       delete changed.initialConfiguration;
 
       await adapter.register(changed);

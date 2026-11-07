@@ -102,6 +102,17 @@ export class AutomationSaveRulesEngineDefinitionDto {
   @ApiProperty({ type: String, description: 'Name of the definition, at most 128 characters.' })
   name: string;
 
+  /* #region AI customizations */
+  @ApiProperty({
+    type: String,
+    required: false,
+    nullable: true,
+    description:
+      'Optional multiline free text explaining what the definition is for. Changing it requires the structure permission.',
+  })
+  description?: string | null;
+  /* #endregion AI customizations */
+
   @ApiProperty({
     type: [AutomationSaveRulesEngineDefinitionColumnDto],
     description: 'The complete list of columns; array order is the stored order.',

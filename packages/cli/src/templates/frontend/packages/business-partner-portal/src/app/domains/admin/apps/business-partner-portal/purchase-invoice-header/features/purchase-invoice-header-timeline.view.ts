@@ -1,7 +1,12 @@
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 
+/**
+ * A state as the badge needs it: the per-locale name map is kept as stored and resolved at render
+ * time, so this projection stays pure and a language switch needs no rebuild.
+ */
 export interface TimelineState {
-  name: string;
+  nameI18n: Record<string, string>;
+  translatedLocales: string[];
   color: string | null;
 }
 
@@ -62,8 +67,18 @@ interface RuleActionDetail {
 type InvoiceSources = Pick<BusinessPartnerPortalPurchaseInvoiceHeader, 'stateHistories' | 'traces'>;
 
 const toState = (
-  state: { name?: string | null; color?: string | null } | null | undefined,
-): TimelineState | null => (state ? { name: state.name ?? '', color: state.color ?? null } : null);
+  state:
+    | { nameI18n?: unknown; translatedLocales?: string[] | null; color?: string | null }
+    | null
+    | undefined,
+): TimelineState | null =>
+  state
+    ? {
+        nameI18n: (state.nameI18n ?? {}) as Record<string, string>,
+        translatedLocales: state.translatedLocales ?? [],
+        color: state.color ?? null,
+      }
+    : null;
 
 const authorOf = (
   accountId: string | null | undefined,
@@ -105,7 +120,7 @@ export function buildPurchaseInvoiceTimeline(
         author: authorOf(history.accountId, history.account, history.isAutomatic),
         isAutomatic: history.isAutomatic,
         fromState: toState(history.fromState),
-        toState: toState(history.toState) ?? { name: '', color: null },
+        toState: toState(history.toState) ?? { nameI18n: {}, translatedLocales: [], color: null },
       },
     });
   }

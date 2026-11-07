@@ -15,6 +15,7 @@ import { AutomationUpdateStateMachineStateByIdService } from '@app/automation/st
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
 import {
   ApplySchema,
+  CoreI18nEmbeddedService,
   DRIZZLE_CONNECTION,
   EmitEvent,
   HandlerMeta,
@@ -29,6 +30,7 @@ export class AutomationCreateStateMachineStateHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: AutomationCreateStateMachineStateService,
     private readonly findByIdService: AutomationFindStateMachineStateByIdService,
+    private readonly i18nService: CoreI18nEmbeddedService,
     // #region customizations
     private readonly updateByIdService: AutomationUpdateStateMachineStateByIdService,
     private readonly getService: AutomationGetStateMachineStatesService,
@@ -44,6 +46,12 @@ export class AutomationCreateStateMachineStateHandler {
     payload: AutomationCreateStateMachineStateInput,
     handlerMeta?: HandlerMeta,
   ): Promise<AutomationStateMachineState> {
+    await this.i18nService.assertActiveLocales(payload.nameI18n, 'nameI18n');
+    const i18nRecompute = {
+      nameI18nSearchText: this.i18nService.computeSearchText(payload.nameI18n),
+      translatedLocales: [...new Set(this.i18nService.computeTranslatedLocales(payload.nameI18n))],
+    };
+
     // #region customizations
     // A state's category must belong to the state's own machine. A missing category is treated
     // the same way: the foreign key would reject it later, but without a translated message.
@@ -80,14 +88,14 @@ export class AutomationCreateStateMachineStateHandler {
           );
         }
 
-        await this.createService.main(payload, txHandlerMeta);
+        await this.createService.main({ ...payload, ...i18nRecompute }, txHandlerMeta);
       });
 
       return await this.findByIdService.main(payload.id, {}, handlerMeta);
     }
     // #endregion
 
-    await this.createService.main(payload, handlerMeta);
+    await this.createService.main({ ...payload, ...i18nRecompute }, handlerMeta);
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }

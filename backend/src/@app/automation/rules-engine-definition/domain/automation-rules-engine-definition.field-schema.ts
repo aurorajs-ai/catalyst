@@ -19,6 +19,12 @@ export const AutomationRulesEngineDefinitionFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'entityId',
     type: 'id',
     nullable: false,
@@ -37,6 +43,11 @@ export const AutomationRulesEngineDefinitionFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 128,
     rules: { minLength: 1 },
+  },
+  {
+    name: 'description',
+    type: 'text',
+    nullable: true,
   },
   {
     name: 'sort',

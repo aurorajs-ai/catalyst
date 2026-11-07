@@ -10,6 +10,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type AutomationStateMachineState } from '@src/src/app/aurora.types';
+import { environment } from 'environments/environment';
 
 @Component({
   selector: 'au-state-machine-state-form',
@@ -149,6 +150,14 @@ export class StateMachineStateFormComponent {
   // nothing different to report, which is every non-i18n or table-strategy
   // caller.
   readonly transportMode = input<'new' | 'edit'>();
+  // D3: true while editing a translation whose language is not the base one —
+  // disables every field in getNotI18nProperties (only the isI18n fields stay editable).
+  readonly disableNotI18nFields = input<boolean>(false);
+  // Embedded stores the full per-locale map on the row and the backend
+  // ignores Content-Language for embedded writes — this form edits ONE
+  // locale slice (defaulting to the base language) and the shell merges it
+  // back into the map client-side on submit.
+  readonly editLang = input<string>(environment.lang.base);
 
   // outputs
   readonly save = output<AutomationStateMachineState>();
@@ -166,12 +175,13 @@ export class StateMachineStateFormComponent {
     sort: number | null;
   }>(() => {
     const init = this.initial();
+    const nameMap = (init?.nameI18n ?? {}) as Record<string, string>;
     return {
       id: init?.id ?? null,
       machineId: init?.machineId ?? null,
       categoryId: init?.categoryId ?? null,
       code: init?.code ?? '',
-      name: init?.name ?? '',
+      name: nameMap[this.editLang()] ?? nameMap[environment.lang.base] ?? '',
       color: init?.color ?? '',
       isInitial: init?.isInitial ?? false,
       sort: init?.sort ?? null,
@@ -192,18 +202,31 @@ export class StateMachineStateFormComponent {
     required(path.name);
     maxLength(path.name, 128);
     maxLength(path.color, 8);
+    disabled(path.id, { when: () => this.disableNotI18nFields() });
+    disabled(path.machineId, { when: () => this.disableNotI18nFields() });
+    disabled(path.categoryId, { when: () => this.disableNotI18nFields() });
+    disabled(path.code, { when: () => this.disableNotI18nFields() });
+    disabled(path.color, { when: () => this.disableNotI18nFields() });
+    disabled(path.isInitial, { when: () => this.disableNotI18nFields() });
+    disabled(path.sort, { when: () => this.disableNotI18nFields() });
     disabled(path.machineId, { when: () => this.createOnlyEditTransport() });
     disabled(path.code, { when: () => this.createOnlyEditTransport() });
   });
 
   submit(): void {
     submit(this.signalForm, async () => {
-      const { machineId, code, ...createOnlyRest } = this.model();
-      this.save.emit(
-        ((this.transportMode() ?? this.mode()) === 'edit'
-          ? createOnlyRest
-          : this.model()) as unknown as AutomationStateMachineState,
-      );
+      const { name, ...rest } = this.model();
+      const nameI18n = { ...((this.initial()?.nameI18n ?? {}) as Record<string, string>) };
+      if (name.trim()) {
+        nameI18n[this.editLang()] = name;
+      } else {
+        delete nameI18n[this.editLang()];
+      }
+      const { machineId, code, ...createOnlyRest } = rest;
+      this.save.emit({
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
+        nameI18n,
+      } as unknown as AutomationStateMachineState);
     });
   }
 }

@@ -45,6 +45,13 @@ export class AutomationRulesEngineDefinitionDto {
   name: string;
 
   @ApiProperty({
+    type: String,
+    description:
+      'Optional multiline free text explaining what the definition is for. Part of the table structure: changing it requires the structure permission. It is not propagated to the generated rules.',
+  })
+  description?: string;
+
+  @ApiProperty({
     type: Number,
     description:
       'Position of the definition among the definitions of its entity, ascending. It is the first level of the evaluation order: every row of an earlier definition runs before any row of a later one. Renumbered by the save, the reorder and the delete operations, so gaps and ties never persist.',

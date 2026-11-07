@@ -106,6 +106,16 @@ export interface RulesEngineRowDrop {
         </div>
       </div>
 
+      <!-- #region AI customizations -->
+      @if (description(); as text) {
+        <p
+          data-testid="definition-description"
+          class="text-muted-foreground text-sm whitespace-pre-line"
+          [textContent]="text"
+        ></p>
+      }
+      <!-- #endregion AI customizations -->
+
       <div hlmTableContainer>
         <table hlmTable>
           <thead hlmTHead>
@@ -256,6 +266,10 @@ export class RulesEngineDefinitionTable {
   protected readonly groupDivider = 'border-l-2 border-border';
 
   protected readonly displayName = computed(() => this.definition().name.trim() || null);
+
+  /* #region AI customizations */
+  protected readonly description = computed(() => this.definition().description.trim() || null);
+  /* #endregion AI customizations */
 
   protected readonly view = computed(() => {
     const { rows } = this.definition();

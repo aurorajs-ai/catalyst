@@ -282,11 +282,11 @@ describe('fixture — state machine capability end to end (e2e)', () => {
           mutation ($payload: AutomationUpdateStateMachineStateByIdInput!) {
             automationUpdateStateMachineStateById(payload: $payload) {
               id
-              name
+              nameI18n
             }
           }
         `,
-        { payload: { id: stateIds.ARCHIVED, name: `Renamed ${RUN_KEY}` } },
+        { payload: { id: stateIds.ARCHIVED, nameI18n: { es: `Renamed ${RUN_KEY}` } } },
       );
       expect(rename.body.errors).toBeUndefined();
 
@@ -299,10 +299,10 @@ describe('fixture — state machine capability end to end (e2e)', () => {
         expect(
           (
             await rows(
-              sql`SELECT name FROM automation_state_machine_state WHERE id = ${stateIds.ARCHIVED}`,
+              sql`SELECT name_i18n FROM automation_state_machine_state WHERE id = ${stateIds.ARCHIVED}`,
             )
-          )[0].name,
-        ).toBe(`Renamed ${RUN_KEY}`);
+          )[0].name_i18n,
+        ).toEqual({ es: `Renamed ${RUN_KEY}` });
       } finally {
         await graphql(
           tokenR,
@@ -313,7 +313,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
               }
             }
           `,
-          { payload: { id: stateIds.ARCHIVED, name: 'Archived' } },
+          { payload: { id: stateIds.ARCHIVED, nameI18n: { es: 'Archivado', en: 'Archived' } } },
         );
       }
     });

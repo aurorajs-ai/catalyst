@@ -589,18 +589,21 @@ export interface AutomationCreateRulesEngineDefinitionInput {
     id: string;
     entityId: string;
     name: GraphQLString;
+    description?: Nullable<GraphQLString>;
     sort: GraphQLInt;
 }
 
 export interface AutomationUpdateRulesEngineDefinitionByIdInput {
     id: string;
     name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
 }
 
 export interface AutomationUpdateRulesEngineDefinitionsInput {
     id?: Nullable<string>;
     name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
 }
 
@@ -608,6 +611,7 @@ export interface AutomationSaveRulesEngineDefinitionInput {
     id: string;
     entityId: string;
     name: GraphQLString;
+    description?: Nullable<GraphQLString>;
     columns: AutomationSaveRulesEngineDefinitionColumnInput[];
     rows: AutomationSaveRulesEngineDefinitionRowInput[];
 }
@@ -796,7 +800,7 @@ export interface AutomationCreateStateMachineStateInput {
     machineId: string;
     categoryId: string;
     code: GraphQLString;
-    name: GraphQLString;
+    nameI18n: JSON;
     color?: Nullable<GraphQLString>;
     isInitial: GraphQLBoolean;
     sort?: Nullable<GraphQLInt>;
@@ -805,7 +809,7 @@ export interface AutomationCreateStateMachineStateInput {
 export interface AutomationUpdateStateMachineStateByIdInput {
     id: string;
     categoryId?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
+    nameI18n?: Nullable<JSON>;
     color?: Nullable<GraphQLString>;
     isInitial?: Nullable<GraphQLBoolean>;
     sort?: Nullable<GraphQLInt>;
@@ -814,7 +818,7 @@ export interface AutomationUpdateStateMachineStateByIdInput {
 export interface AutomationUpdateStateMachineStatesInput {
     id?: Nullable<string>;
     categoryId?: Nullable<string>;
-    name?: Nullable<GraphQLString>;
+    nameI18n?: Nullable<JSON>;
     color?: Nullable<GraphQLString>;
     isInitial?: Nullable<GraphQLBoolean>;
     sort?: Nullable<GraphQLInt>;
@@ -4924,6 +4928,7 @@ export interface AutomationRulesEngineDefinition {
     entityId: string;
     entity?: Nullable<AutomationRulesEngineEntity>;
     name: GraphQLString;
+    description?: Nullable<GraphQLString>;
     sort: GraphQLInt;
     columns?: Nullable<Nullable<AutomationRulesEngineDefinitionColumn>[]>;
     rows?: Nullable<Nullable<AutomationRulesEngineDefinitionRow>[]>;
@@ -5042,7 +5047,7 @@ export interface AutomationStateMachineState {
     categoryId: string;
     category?: Nullable<AutomationStateMachineCategory>;
     code: GraphQLString;
-    name: GraphQLString;
+    nameI18n: JSON;
     color?: Nullable<GraphQLString>;
     isInitial: GraphQLBoolean;
     isMinimum: GraphQLBoolean;
@@ -5050,6 +5055,7 @@ export interface AutomationStateMachineState {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    translatedLocales?: Nullable<GraphQLString[]>;
 }
 
 export interface AutomationStateMachineTransitionRole {
