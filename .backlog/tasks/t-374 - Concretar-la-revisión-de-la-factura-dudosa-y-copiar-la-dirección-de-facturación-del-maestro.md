@@ -3,10 +3,10 @@ id: T-374
 title: >-
   Concretar la revisión de la factura dudosa y copiar la dirección de
   facturación del maestro
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-07T08:03:00Z'
-updated_date: '2026-11-07T21:34:00Z'
+updated_date: '2026-11-07T21:52:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -163,4 +163,27 @@ Investigación del plan (sub-agente, 2026-11-07): declaró `paths-injected` pero
 - #8: procesos sin cambios (/processes:check, processes:validate OK); reglas actualizadas -062, -063, -064 (nuevas), -060, -039 (derogadas); citas en «Reglas relacionadas» de -024, -057, -059, -061; br:validate limpio.
 Verificación: backend business-partner-portal 153 ficheros / 2234 tests; frontend purchase-invoice-header 302 tests.
 Medición doc-14 — judgment-day: ronda 1 (dos jueces + /code-review high + comprobación de dominio): 8 hallazgos verificados, 1 grave (CRITICAL: -062 nació derogated) y 1 WARNING real de datos (lecturas de la copia fuera de la transacción en el motor de reglas, patrón T-164); 4 rechazados. Ronda 2 (un juez sobre la corrección): 9/9 resueltos, 1 WARNING real (test sin aserción de la transacción), corregido y probado con mutación.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; experimento doc-14 (vía directa con plan, Complex)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** 13h 30m (2026-11-07 08:19 → 2026-11-07 21:49; In Progress → Done, sin paso por Queued)
+- **Fuente:** PR #659
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-07T21:49:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
