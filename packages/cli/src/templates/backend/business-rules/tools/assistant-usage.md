@@ -128,8 +128,10 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops chosen actions that were never offered, and repeated ones'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'never offers an action the reader filtered out for the principal'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'gives a null tour to an action that declares none'`
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-guided-action-runner.service.spec.ts:'without the guide opens the screen and reports it, but starts no declared tour'`
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-guided-action-runner.service.spec.ts:'never calls a mutation other than the turn report'`
+- `frontend/src/@aurora/modules/manual/guided-action-runner.service.spec.ts:'starts no tour unless the caller asks for it'`
+- `frontend/src/@aurora/modules/manual/guided-action-runner.service.spec.ts:'sends no mutation and no query, whatever the action and options'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'reports the opened action on the turn only when the runner resolves true'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'sends no mutation other than the two reports when running an action'`
 
 ### Reglas relacionadas
 

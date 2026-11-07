@@ -61,6 +61,8 @@ export interface ManualIndexRecord {
   sectionIds: string[];
   /** Guided tour of the screen; `null` when the chapter has none. */
   tour: ManualTourRecord | null;
+  /** Guided actions of the chapter's route (`actions.yaml`); empty when it declares none. */
+  actions: ManualActionRecord[];
 }
 
 export interface ManualLanguage {

@@ -135,8 +135,9 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:107-109` — solo las acciones de las secciones leídas, por identificador, entran en el conjunto ofrecido (casos 1-3).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:129-131` — la elección del modelo se resuelve contra el conjunto ofrecido; lo desconocido y los repetidos se descartan (casos 4, 5).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:158-164` — el recorrido devuelto es el de la declaración, no el del modelo (caso 6).
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-guided-action-runner.service.ts:44-53` — `run`: navega, abre el alta si es `create`, informa del turno y arranca el recorrido solo con la guía (casos 7-11).
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-guided-action-runner.service.ts:60-67` — `openCreation`: activa el control de alta de la lista; no envía ni guarda (caso 8).
+- `frontend/src/@aurora/modules/manual/guided-action-runner.service.ts:49-59` — `run`: navega, abre el alta si es `create` y arranca el recorrido solo cuando el llamador lo pide; no envía ninguna petición (casos 7-10).
+- `frontend/src/@aurora/modules/manual/guided-action-runner.service.ts:69-75` — `openCreation`: activa el control de alta de la lista; no envía ni guarda (caso 8).
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.ts:233-254` — `runAction`: delega en el ejecutor del framework y envía los dos informes del turno, el de acción abierta y el de recorrido completado (caso 11).
 
 ### Tests
 
@@ -146,8 +147,10 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops chosen actions that were never offered, and repeated ones'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'never offers an action the reader filtered out for the principal'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'gives a null tour to an action that declares none'`
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-guided-action-runner.service.spec.ts:'without the guide opens the screen and reports it, but starts no declared tour'`
-- `frontend/src/app/domains/admin/apps/tools/assistant/tools-guided-action-runner.service.spec.ts:'never calls a mutation other than the turn report'`
+- `frontend/src/@aurora/modules/manual/guided-action-runner.service.spec.ts:'starts no tour unless the caller asks for it'`
+- `frontend/src/@aurora/modules/manual/guided-action-runner.service.spec.ts:'sends no mutation and no query, whatever the action and options'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'reports the opened action on the turn only when the runner resolves true'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'sends no mutation other than the two reports when running an action'`
 
 ### Reglas relacionadas
 

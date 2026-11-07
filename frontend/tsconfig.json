@@ -31,6 +31,13 @@
       "@aurora/types": ["./src/@aurora/types.ts"],
       "@aurora/validators": ["./src/@aurora/validators/index.ts"],
       "@aurora/modules/authentication": ["./src/@aurora/modules/authentication/index.ts"],
+      "@aurora/modules/command-palette": ["./src/@aurora/modules/command-palette/index.ts"],
+      "@aurora/modules/command-palette/command-palette-assistant": [
+        "./src/@aurora/modules/command-palette/command-palette-assistant.ts"
+      ],
+      "@aurora/modules/command-palette/command-palette-navigation": [
+        "./src/@aurora/modules/command-palette/command-palette-navigation.ts"
+      ],
       "@aurora/modules/dashboard": ["./src/@aurora/modules/dashboard/index.ts"],
       "@aurora/modules/graphql": ["./src/@aurora/modules/graphql/index.ts"],
       "@aurora/modules/health": ["./src/@aurora/modules/health/index.ts"],

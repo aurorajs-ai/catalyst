@@ -68,6 +68,12 @@ frontend:
       adapter:
         name: ToolsHelpAssistantEntry
         from: ./domains/admin/apps/tools/assistant/tools-help-assistant-entry
+    - token:
+        name: CommandPaletteAssistant
+        from: '@aurora/modules/command-palette/command-palette-assistant'
+      adapter:
+        name: ToolsCommandPaletteAssistant
+        from: ./domains/admin/apps/tools/assistant/tools-command-palette-assistant
   paths:
     - src/app/domains/admin/apps/tools
     - public/i18n/tools

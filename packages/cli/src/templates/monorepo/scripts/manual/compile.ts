@@ -103,6 +103,8 @@ export interface ManualIndexEntry {
   sectionIds: string[];
   /** Guided tour of the screen; null when the chapter has no tour file. */
   tour: ManualTour | null;
+  /** The guided actions of the chapter's route; empty for a general chapter or an undeclared screen. */
+  actions: ManualAction[];
 }
 
 export interface CompiledLanguage {
@@ -383,6 +385,7 @@ const compileChapter = async (
   }
   if (intro.length > 0) groups.unshift({ title: chapterTitle, slug: INTRO_SLUG, nodes: intro });
 
+  const actions = (source.actions ?? []).filter((action) => action.route === source.route);
   const sections: ManualSection[] = [];
   const linkTargets = new Map<string, string[]>();
   for (const group of groups) {
@@ -393,7 +396,7 @@ const compileChapter = async (
       chapterId: source.id,
       route: source.route,
       permission,
-      actions: (source.actions ?? []).filter((action) => action.route === source.route),
+      actions,
       links: [],
       title: group.title,
       html,
@@ -410,6 +413,7 @@ const compileChapter = async (
       permission,
       sectionIds: sections.map((section) => section.id),
       tour: source.tour ? { ...source.tour, title: chapterTitle } : null,
+      actions,
     },
     videoSlugs,
     processIds,

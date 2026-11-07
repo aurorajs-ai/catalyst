@@ -25,11 +25,13 @@ vi.mock('environments/environment', () => ({
 }));
 
 import { authenticationLocalGuard, authorizationCodeGuard } from '@aurora';
+import { CommandPaletteNavigation } from '@aurora/modules/command-palette';
 import { AUTH_STRATEGY } from '../environments/environment.type';
+import { SidebarCommandPaletteNavigation } from './domains/admin/layout/sidebar/sidebar-command-palette-navigation';
 
 // Import the REAL exported function from the production provider.
 // If this import fails, the function has not been extracted yet.
-import { authGuardForStrategy } from './aurora.provider';
+import { authGuardForStrategy, provideAurora } from './aurora.provider';
 
 describe('authGuardForStrategy — real production function', () => {
   it('returns authenticationLocalGuard for the "local" strategy', () => {
@@ -52,5 +54,19 @@ describe('authGuardForStrategy — real production function', () => {
   it('does NOT return authenticationLocalGuard for the "authorization-code" strategy', () => {
     const guard = authGuardForStrategy(AUTH_STRATEGY.AUTHORIZATION_CODE);
     expect(guard).not.toBe(authenticationLocalGuard);
+  });
+});
+
+describe('provideAurora — command palette navigation port', () => {
+  it('binds CommandPaletteNavigation to the sidebar adapter', () => {
+    const binding = provideAurora().find(
+      (provider) =>
+        typeof provider === 'object' &&
+        provider !== null &&
+        'provide' in provider &&
+        provider.provide === CommandPaletteNavigation,
+    );
+
+    expect(binding).toMatchObject({ useClass: SidebarCommandPaletteNavigation });
   });
 });
