@@ -36,6 +36,18 @@ export const getStateMachineMachineStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'field',
+      id: 'field',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('automation.state-machine-machine.Field') ?? 'Field',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'label',
       id: 'label',
       size: 300,

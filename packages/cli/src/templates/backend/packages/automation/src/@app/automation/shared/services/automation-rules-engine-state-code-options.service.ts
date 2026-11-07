@@ -13,15 +13,23 @@ import type {
   AutomationRulesEngineOptionsQuery,
 } from '@bridges/automation/rules-engine/index.js';
 import { Injectable } from '@nestjs/common';
+import {
+  splitAutomationRulesEngineStateCode,
+  STATE_CODE_SEPARATOR,
+} from '../functions/automation-rules-engine-state-code.function.js';
 
 /** Postgres `LIKE` reads `\`, `%` and `_` as pattern syntax; a person's search text is plain text. */
 const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
 
 /**
  * Options resolver of the built-in `MOVE_TO_STATE` parameter `stateCode`: the states of the state
- * machine of an entity type, as `{ code, label }` where the label is the state's name in the
- * fallback language of the system (the options are not tied to a request language). The engine
- * owns this resolver because it also owns the action; a consumer never declares it.
+ * machines bound to an entity type, one per `field`, as `{ code, label }`. The code is
+ * `<field>:<state code>` (the value the parameter stores) and the label is `<machine label>:
+ * <state name>`, the name in the fallback language of the system (the options are not tied to a
+ * request language). The engine owns this resolver because it also owns the action; a consumer
+ * never declares it.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-031
  */
 @Injectable()
 export class AutomationRulesEngineStateCodeOptionsService {
@@ -34,43 +42,68 @@ export class AutomationRulesEngineStateCodeOptionsService {
 
   async main(
     entityType: string,
+    fields: string[],
     query: AutomationRulesEngineOptionsQuery,
   ): Promise<AutomationRulesEngineOption[]> {
-    const machine = await this.findMachineService.main({
-      where: { entityType: { eq: entityType } },
-    } satisfies QueryStatement);
-
-    if (!machine) {
-      return [];
-    }
-
-    const clauses: Record<string, unknown>[] = [{ machineId: { eq: machine.id } }];
-
-    if (query.codes) {
-      clauses.push({ code: { in: query.codes } });
-    }
-
-    if (query.search) {
-      const pattern = `%${escapeLike(query.search)}%`;
-
-      clauses.push({
-        or: [{ code: { iLike: pattern } }, { nameI18nSearchText: { iLike: pattern } }],
-      });
-    }
-
-    const states = await this.getStatesService.main({
-      where: { and: clauses },
-      order: [{ field: 'sort', dir: 'asc' }],
-      limit: query.limit,
-    } as QueryStatement);
-
     const { iso6392 } = await this.getFallbackLangService.get<{ iso6392: string }>();
+    const options: AutomationRulesEngineOption[] = [];
 
-    return states.map((state) => ({
-      code: state.code,
-      label:
-        this.i18nService.resolveLabel(state.nameI18n, iso6392, state.translatedLocales) ||
-        state.code,
-    }));
+    for (const field of fields) {
+      const codes = query.codes && this.codesOfField(query.codes, field);
+
+      if (codes && codes.length === 0) {
+        continue;
+      }
+
+      const machine = await this.findMachineService.main({
+        where: { entityType: { eq: entityType }, field: { eq: field } },
+      } satisfies QueryStatement);
+
+      if (!machine) {
+        continue;
+      }
+
+      const clauses: Record<string, unknown>[] = [{ machineId: { eq: machine.id } }];
+
+      if (codes) {
+        clauses.push({ code: { in: codes } });
+      }
+
+      if (query.search) {
+        const pattern = `%${escapeLike(query.search)}%`;
+
+        clauses.push({
+          or: [{ code: { iLike: pattern } }, { nameI18nSearchText: { iLike: pattern } }],
+        });
+      }
+
+      const states = await this.getStatesService.main({
+        where: { and: clauses },
+        order: [{ field: 'sort', dir: 'asc' }],
+        limit: query.limit,
+      } as QueryStatement);
+
+      for (const state of states) {
+        const name =
+          this.i18nService.resolveLabel(state.nameI18n, iso6392, state.translatedLocales) ||
+          state.code;
+
+        options.push({
+          code: `${field}${STATE_CODE_SEPARATOR}${state.code}`,
+          label: `${machine.label}: ${name}`,
+        });
+      }
+    }
+
+    return options.slice(0, query.limit);
+  }
+
+  /** The state codes requested for `field`: a requested value is `field:code`, split on the first colon. */
+  private codesOfField(requested: string[], field: string): string[] {
+    return requested.flatMap((value) => {
+      const parsed = splitAutomationRulesEngineStateCode(value);
+
+      return parsed?.field === field ? [parsed.code] : [];
+    });
   }
 }
