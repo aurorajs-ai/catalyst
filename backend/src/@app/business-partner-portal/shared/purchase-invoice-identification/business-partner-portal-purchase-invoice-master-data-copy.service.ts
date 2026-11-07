@@ -70,7 +70,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceMasterDataCopy<TChanges> {
  * the master (the primary one when there are several) is copied ENTIRELY, so an empty master field
  * empties the invoice field; without an active BILLING address the address is left as it is.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-063
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService {

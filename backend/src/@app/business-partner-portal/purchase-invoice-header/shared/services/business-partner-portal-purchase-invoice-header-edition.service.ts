@@ -49,7 +49,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition {
  * must not differ here.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-057
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-039
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-063
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
