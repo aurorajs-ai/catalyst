@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
-updated_date: '2026-11-05T19:37:00Z'
+updated_date: '2026-11-07T08:05:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -16,6 +16,7 @@ labels:
 dependencies:
   - T-367
   - T-368
+  - T-374
 priority: medium
 type: feature
 ordinal: 241001
