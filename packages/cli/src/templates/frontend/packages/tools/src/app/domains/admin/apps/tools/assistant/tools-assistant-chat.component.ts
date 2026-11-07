@@ -34,8 +34,8 @@ import {
   type ToolsAssistantMessage,
   type ToolsAssistantRating,
   type ToolsAssistantStep,
+  type ToolsGuidedAction,
 } from './tools-assistant.service';
-import type { ToolsGuidedAction } from './tools-guided-action-runner.service';
 
 /** Questions offered by the empty state; they ask when chosen. Translation keys, not texts. */
 const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as const;

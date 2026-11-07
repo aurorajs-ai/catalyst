@@ -7,12 +7,10 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCommand } from '@ng-icons/lucide';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { environment } from 'environments/environment';
-import { navigationData } from '../../navigation-data';
-import { filterNavItems } from './nav-filter';
 import { NavMain } from './nav-main';
 import { NavSecondary } from './nav-secondary';
 import { NavUser } from './nav-user';
-import type { NavItem, NavSubItem } from './types';
+import { NavigationTreeService } from './navigation-tree.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -101,8 +99,6 @@ export class AppSidebar {
   private readonly landingResolver = inject(LandingResolverService);
   private readonly sidebarService = inject(HlmSidebarService);
 
-  readonly data = navigationData();
-
   // Build-time brand declared per installation in the environment.
   readonly brand = environment.appearance?.brand;
 
@@ -122,36 +118,11 @@ export class AppSidebar {
   readonly platformLabel = signal(this.transloco.translate('navigation.Platform'));
   readonly projectsLabel = signal(this.transloco.translate('navigation.Projects'));
 
-  // Raw translated nav items (without permission filtering) — updated on language change.
-  private readonly translatedNavMain = signal(this.translateItems(this.data.navMain));
-  private readonly translatedProjects = signal(this.translateItems(this.data.projects));
-  readonly navSecondary = signal(this.translateItems(this.data.navSecondary));
-
-  /**
-   * Permission-filtered nav items, derived reactively from the translated items and the
-   * current session permission state. Only recomputes when `permissions()`,
-   * `permissionsLoaded()`, or the translated items change (design D4, D5).
-   *
-   * - While `permissionsLoaded()` is false, permission-gated entries are hidden (neutral state).
-   * - Items WITHOUT a `permission` are always visible (backwards compatible).
-   */
-  readonly navMain = computed(() =>
-    filterNavItems(
-      this.translatedNavMain(),
-      this.currentAccount.permissions(),
-      this.currentAccount.permissionsLoaded(),
-    ),
-  );
-
-  // The "Proyectos" group is permission-filtered too: it now hosts real bounded-context
-  // entries (Lacrem) that may declare permissions, unlike the old demo placeholders.
-  readonly projects = computed(() =>
-    filterNavItems(
-      this.translatedProjects(),
-      this.currentAccount.permissions(),
-      this.currentAccount.permissionsLoaded(),
-    ),
-  );
+  // The translated, permission-filtered tree is shared with the command palette.
+  private readonly navigationTree = inject(NavigationTreeService);
+  readonly navMain = this.navigationTree.navMain;
+  readonly projects = this.navigationTree.projects;
+  readonly navSecondary = this.navigationTree.navSecondary;
 
   constructor() {
     // Applies the landing resolver's one-shot sidebar INTENT: `@aurora/modules/authentication`
@@ -185,19 +156,6 @@ export class AppSidebar {
       .subscribe(() => {
         this.platformLabel.set(this.transloco.translate('navigation.Platform'));
         this.projectsLabel.set(this.transloco.translate('navigation.Projects'));
-        this.translatedNavMain.set(this.translateItems(this.data.navMain));
-        this.translatedProjects.set(this.translateItems(this.data.projects));
-        this.navSecondary.set(this.translateItems(this.data.navSecondary));
       });
-  }
-
-  private translateItems(items: NavItem[]): NavItem[];
-  private translateItems(items: NavSubItem[]): NavSubItem[];
-  private translateItems(items: (NavItem | NavSubItem)[]): (NavItem | NavSubItem)[] {
-    return items.map((item) => ({
-      ...item,
-      title: this.transloco.translate(item.translation),
-      items: item.items ? this.translateItems(item.items) : undefined,
-    }));
   }
 }

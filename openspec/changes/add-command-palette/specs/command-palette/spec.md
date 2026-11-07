@@ -76,7 +76,9 @@ grouped results, and emptying the box SHALL show it again.
 
 The "Actions" and "Go to" groups SHALL match the typed text against the label of each entry ignoring
 letter case and diacritics, and SHALL keep an entry only when its label contains every word of the
-text. The order of the entries inside each group SHALL be the order of their declaration.
+text. For a "Go to" entry, the label is the titles of its groups followed by its own title, so a
+text that names a group lists the screens of that group. The order of the entries inside each group
+SHALL be the order of their declaration.
 
 #### Scenario: A text without accents finds an accented label
 
@@ -87,6 +89,12 @@ text. The order of the entries inside each group SHALL be the order of their dec
 
 - **WHEN** the user types "crear clave"
 - **THEN** "Actions" lists "Crear una clave-valor" and no action whose label lacks either word
+
+#### Scenario: Naming a group lists its screens
+
+- **WHEN** the user types "motor de re"
+- **THEN** "Go to" lists every screen of the "Motor de reglas" group, each one with its groups as
+  context
 
 ### Requirement: An action opens its screen and, for a creation, its form
 
@@ -139,6 +147,25 @@ screen" SHALL open the help panel on that chapter.
 
 - **WHEN** the user chooses the result "Crear una cuenta" in the palette
 - **THEN** the help panel shows the account chapter with the section "Crear una cuenta" in view
+
+### Requirement: The Manual group shows three results and leads to the manual
+
+The "Manual" group SHALL show its first three results. Under them, one line SHALL show "Show more"
+on the left, only when more results exist, and "Go to the manual" on the right. Both SHALL be
+reachable with the arrow keys like any other row. Choosing "Show more" SHALL show every result, keep
+the palette open and highlight the first result it reveals; a new text SHALL collapse the group
+again. Choosing "Go to the manual" SHALL close the palette and open the manual page.
+
+#### Scenario: More than three results
+
+- **WHEN** the manual search returns five results
+- **THEN** the group shows three of them, then "Show more" and "Go to the manual"
+
+#### Scenario: Show more reveals the rest
+
+- **WHEN** the user chooses "Show more"
+- **THEN** the group shows the five results, "Show more" disappears and the fourth result is
+  highlighted
 
 ### Requirement: The last row asks the assistant
 

@@ -11,6 +11,7 @@ import {
   ThemePaletteService,
   TokenStore,
 } from '@aurora';
+import { CommandPaletteTrigger } from '@aurora/modules/command-palette';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -40,6 +41,7 @@ type Theme = 'light' | 'dark' | 'system';
   selector: 'app-site-header',
   imports: [
     RouterLink,
+    CommandPaletteTrigger,
     TranslocoDirective,
     NgIcon,
     HlmSidebarImports,
@@ -127,6 +129,8 @@ type Theme = 'light' | 'dark' | 'system';
             </button>
           </ng-container>
         }
+
+        <au-command-palette-trigger />
 
         <!-- The only help action: the chapter of the current screen, or the search when none documents it -->
         @if (manual.index().length) {

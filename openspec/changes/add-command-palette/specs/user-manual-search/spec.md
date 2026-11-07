@@ -19,3 +19,27 @@ the assistant is private.
 
 - **WHEN** the user types a text in the command palette that matches no section and closes it
 - **THEN** no record of that text exists
+
+## ADDED Requirements
+
+### Requirement: The search ignores accents
+
+The search SHALL return the same results for a word typed with or without its accents, in every
+language of the manual and for every caller (help panel, `/manual` page, command palette and
+assistant). The stored section text SHALL keep its accents, so a result excerpt shows the original
+text.
+
+#### Scenario: An unaccented word finds the accented section
+
+- **WHEN** the user searches «configuracion» in Spanish
+- **THEN** the section titled «Valores de configuración» is among the results
+
+#### Scenario: Both spellings return the same results
+
+- **WHEN** the user searches «configuración» and then «configuracion»
+- **THEN** both searches return the same sections in the same order
+
+#### Scenario: The excerpt keeps the accents
+
+- **WHEN** the user searches «configuracion» and a result is returned
+- **THEN** its excerpt contains the original text «configuración»
