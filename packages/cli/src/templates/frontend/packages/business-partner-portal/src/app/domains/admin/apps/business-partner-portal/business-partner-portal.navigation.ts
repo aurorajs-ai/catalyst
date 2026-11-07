@@ -27,13 +27,6 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         permission: 'businessPartnerPortal.supplierDocument.access',
       },
       {
-        title: 'LegalEntityContacts',
-        translation: 'navigation.LegalEntityContacts',
-        url: '/business-partner-portal/legal-entity-contact',
-        icon: 'lucideContact',
-        permission: 'businessPartnerPortal.legalEntityContact.access',
-      },
-      {
         title: 'PartnerPaymentMethods',
         translation: 'navigation.PartnerPaymentMethods',
         url: '/business-partner-portal/partner-payment-method',

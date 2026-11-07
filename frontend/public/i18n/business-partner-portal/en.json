@@ -402,7 +402,7 @@
     "LegalEntityDetailsDescription": "Fill in the legal entity information.",
     "NoLegalEntitiesFound": "No legal entities found.",
     "ConfigurationIncomplete": "Configuration incomplete",
-    "BusinessPartners": "Business Partners",
+    "BusinessPartners": "Partners",
     "SendWithUnmatchedTaxes": "Send with unmatched taxes",
     "RowAmountTolerance": "Row amount tolerance",
     "TotalAmountTolerance": "Total amount tolerance",
@@ -426,7 +426,7 @@
     "ArchiveConnectionError.UPLOAD_FAILED": "the test file could not be stored in the archive.",
     "ArchiveConnectionError.UNKNOWN": "the archive returned an unrecognized error.",
     "Contacts": "Contacts",
-    "ExtractionFields": "Extraction fields",
+    "ExtractionFields": "Legal entity extraction fields",
     "MailboxId": "Mailbox",
     "Mailbox": "Mailbox",
     "ConfigurationIssue.EXTERNAL_ID_MISSING": "The SAP company code is missing.",
@@ -435,7 +435,11 @@
     "ConfigurationIssue.MAILBOX_NOT_CONFIGURED": "The linked mailbox has no inbound connection configured.",
     "MailboxConnectionError.MAILBOX_NOT_LINKED": "no reception mailbox is linked to this company.",
     "MailboxConnectionError.MAILBOX_NOT_CONFIGURED": "the linked mailbox has no inbound connection configured.",
-    "MailboxConnectionError.MAILBOX_CONNECTION_ERROR": "the linked mailbox is in connection error; fix it in the mailbox catalog."
+    "MailboxConnectionError.MAILBOX_CONNECTION_ERROR": "the linked mailbox is in connection error; fix it in the mailbox catalog.",
+    "Identification": "Identification",
+    "Address": "Address",
+    "Configuration": "Configuration",
+    "Detail": "Legal entity details"
   },
   "legal-entity-contact": {
     "RowId": "Row ID",
