@@ -108,6 +108,33 @@ const HEADER_REQUIRED_GROUP: CustomFieldCaptureGroup = {
   ],
 };
 
+/** An invoice with no supplier assigned yet, whose columns differ from what the document read. */
+const UNASSIGNED_EXTRACTED_DATA = {
+  header: {
+    supplierLegalName: 'READ NAME SL',
+    supplierTin: 'A78914223',
+    supplierAddressLine1: 'Calle Mayor 1',
+    supplierAddressLine2: 'Piso 2',
+    supplierPostalCode: '28001',
+    supplierCity: 'Madrid',
+    supplierProvince: 'Madrid',
+    supplierCountryCode: 'ES',
+    legalEntityTin: 'B-READ-1',
+  },
+};
+
+function invoiceWithoutSupplier(): BusinessPartnerPortalPurchaseInvoiceHeader {
+  return invoice({
+    businessPartnerId: null,
+    businessPartner: null,
+    supplierLegalName: 'COLUMN NAME',
+    supplierTin: 'COLUMN-TIN',
+    supplierAddressLine1: 'Column street',
+    legalEntityTin: 'COLUMN-LE-TIN',
+    extractedData: UNASSIGNED_EXTRACTED_DATA,
+  } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+}
+
 function invoice(
   overrides: Partial<BusinessPartnerPortalPurchaseInvoiceHeader> = {},
 ): BusinessPartnerPortalPurchaseInvoiceHeader {
@@ -306,19 +333,19 @@ afterEach(() => {
 describe('PurchaseInvoiceHeaderFormComponent', () => {
   describe('read-only mode', () => {
     it('explains the header, fiscal data, lines and breakdown cards with an info icon next to the title, not with a text under it', async () => {
-      const { fixture } = setup({ mode: 'view' });
+      const { fixture } = setup({ mode: 'view', invoice: invoiceWithoutSupplier() });
       await settle(fixture);
 
       const text = fixture.nativeElement.textContent as string;
-      expect(text).not.toContain('Check what was read');
-      expect(text).not.toContain('Copied from the supplier');
+      expect(text).not.toContain('Current values of the invoice');
+      expect(text).not.toContain('Values read from the document');
       expect(text).not.toContain('calculated from the lines');
       for (const [testId, label] of [
-        ['header-help', 'Check what was read from the document and correct it if needed.'],
         [
-          'fiscal-data-help',
-          'Copied from the supplier and the legal entity when they were assigned. They are not edited here.',
+          'header-help',
+          'Current values of the invoice: read from the document, completed by the model or corrected by hand.',
         ],
+        ['detected-data-help', 'Values read from the document.'],
         ['lines-help', 'Description, taxes and amount of each line, as printed on the document.'],
         [
           'breakdown-help',
@@ -364,15 +391,44 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(el(fixture, 'total')?.textContent).toContain('176,00');
     });
 
-    it('shows the supplier and legal-entity fiscal data from the invoice copy, as text', async () => {
-      const { fixture } = setup({ mode: 'view' });
+    it('shows the data detected in the document, from extractedData and not from the columns, while no supplier is assigned', async () => {
+      const { fixture } = setup({ mode: 'view', invoice: invoiceWithoutSupplier() });
       await settle(fixture);
 
-      const copy = el(fixture, 'fiscal-copy')!;
-      expect(copy.textContent).toContain('IONOS SE');
-      expect(copy.textContent).toContain('B-COPY-111');
-      expect(copy.textContent).toContain('Acme Sociedad Limitada');
-      expect(copy.textContent).toContain('B-ACME-1');
+      const block = el(fixture, 'detected-data')!;
+      expect(block.textContent).toContain('READ NAME SL');
+      expect(block.textContent).toContain('A78914223');
+      expect(block.textContent).toContain('Calle Mayor 1');
+      expect(block.textContent).toContain('28001');
+      expect(block.textContent).toContain('ES');
+      expect(block.textContent).toContain('B-READ-1');
+      expect(block.textContent).not.toContain('COLUMN NAME');
+      expect(block.textContent).not.toContain('COLUMN-TIN');
+      expect(block.textContent).not.toContain('COLUMN-LE-TIN');
+      expect(fixture.nativeElement.textContent).not.toContain('Fiscal data on the invoice');
+    });
+
+    it('does not show the detected data once a supplier is assigned', async () => {
+      const { fixture } = setup({
+        mode: 'view',
+        invoice: invoice({
+          extractedData: UNASSIGNED_EXTRACTED_DATA,
+        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+      });
+      await settle(fixture);
+
+      expect(el(fixture, 'detected-data')).toBeNull();
+    });
+
+    it('places the detected data above the purchase invoice details', async () => {
+      const { fixture } = setup({ mode: 'view', invoice: invoiceWithoutSupplier() });
+      await settle(fixture);
+
+      const block = el(fixture, 'detected-data')!;
+      const details = el(fixture, 'header-help')!;
+      expect(
+        block.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
 
     it('shows the header custom fields under the card title with no group title, indented like the lines', async () => {
@@ -516,6 +572,45 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(warning.textContent).not.toContain('OLD-READ');
     });
 
+    it('shows the fields that caused the doubt with their confidence from the preview', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBTFUL_FIELD',
+              rowKind: null,
+              rowId: null,
+              detail: { field: 'invoiceDate', confidence: 0.672 },
+            },
+            {
+              code: 'DOUBTFUL_FIELD',
+              rowKind: null,
+              rowId: null,
+              detail: { field: 'supplierInvoiceNumber', confidence: 0.437 },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const warnings = fixture.nativeElement.querySelectorAll('[data-testid="doubtful-field"]');
+      expect(warnings).toHaveLength(2);
+      expect(warnings[0].textContent).toContain('Invoice Date');
+      expect(warnings[0].textContent).toContain('0.67');
+      expect(warnings[1].textContent).toContain('Supplier Invoice Number');
+      expect(warnings[1].textContent).toContain('0.44');
+    });
+
+    it('shows no doubt warning when the preview carries none', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({ mode: 'view' });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'doubtful-field')).toBeNull();
+    });
+
     it('shows no verdict from the trace while the preview says there is none', async () => {
       const withOldTrace = invoice({
         traces: [
@@ -578,7 +673,7 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
     });
 
     it('never offers the supplier and legal-entity fiscal data for editing and never sends them', async () => {
-      const { fixture, saved } = setup();
+      const { fixture, saved } = setup({ invoice: invoiceWithoutSupplier() });
       await settle(fixture);
 
       const typed = (
@@ -586,9 +681,10 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       )
         .map((input) => input.value)
         .join('|');
-      expect(typed).not.toContain('IONOS SE');
-      expect(typed).not.toContain('B-COPY-111');
-      expect(el(fixture, 'fiscal-copy')?.querySelector('input')).toBeNull();
+      expect(typed).not.toContain('READ NAME SL');
+      expect(typed).not.toContain('A78914223');
+      expect(el(fixture, 'detected-data')).not.toBeNull();
+      expect(el(fixture, 'detected-data')?.querySelector('input')).toBeNull();
 
       await submit(fixture);
       expect(Object.keys(saved[0])).not.toContain('supplierTin');

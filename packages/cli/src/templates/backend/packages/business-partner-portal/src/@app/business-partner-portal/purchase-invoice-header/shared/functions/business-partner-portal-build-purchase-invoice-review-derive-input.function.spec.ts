@@ -49,6 +49,7 @@ const context = (
   ],
   supplierTin: { read: 'B-READ', master: 'B-MASTER' },
   customerTin: { hasLegalEntity: true, read: null, master: null },
+  doubtFields: [{ field: 'invoiceDate', confidence: 0.672 }],
   ...overrides,
 });
 
@@ -106,6 +107,7 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
       catalog: CATALOG,
       supplierTin: { read: 'B-READ', master: 'B-MASTER' },
       customerTin: { hasLegalEntity: true, read: null, master: null },
+      doubtFields: [{ field: 'invoiceDate', confidence: 0.672 }],
     });
   });
 

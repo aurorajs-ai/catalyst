@@ -500,8 +500,10 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown
 """
 The findings the review derivation can emit. The first six keep the name of the trace event type
 that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN and
-LEGAL_ENTITY_TIN_MISMATCH are findings that exist only in the preview: some read breakdown rows are
-explained by no derived row, and the customer tax id read differs from the one of the legal entity.
+LEGAL_ENTITY_TIN_MISMATCH and DOUBTFUL_FIELD are findings that exist only in the preview: some read
+breakdown rows are explained by no derived row, the customer tax id read differs from the one of the
+legal entity, and a key field of a doubtful document was read under the doubt threshold (its detail
+carries the field and its confidence).
 """
 enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   TAX_UNMATCHED
@@ -512,6 +514,7 @@ enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY
   UNASSIGNED_READ_TAX_BREAKDOWN
   LEGAL_ENTITY_TIN_MISMATCH
+  DOUBTFUL_FIELD
 }
 
 """
