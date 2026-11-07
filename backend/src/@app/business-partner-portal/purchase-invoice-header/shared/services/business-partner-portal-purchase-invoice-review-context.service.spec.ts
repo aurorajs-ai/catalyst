@@ -128,7 +128,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
 
   describe('the fields that caused the doubt', () => {
     const snapshot = {
-      header: { confidence: { supplierInvoiceNumber: 0.437, invoiceDate: 0.672, totalAmount: 0.99 } },
+      header: {
+        confidence: { supplierInvoiceNumber: 0.437, invoiceDate: 0.672, totalAmount: 0.99 },
+      },
       positions: [],
     };
 

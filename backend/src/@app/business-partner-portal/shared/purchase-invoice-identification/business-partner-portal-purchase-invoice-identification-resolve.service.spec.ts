@@ -2,6 +2,7 @@ import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/busine
 import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-partner-portal/business-partner/application/get/business-partner-portal-get-business-partners.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalGetLegalEntitiesService } from '@app/business-partner-portal/legal-entity/application/get/business-partner-portal-get-legal-entities.service.js';
+import { BusinessPartnerPortalGetPartnerAddressesService } from '@app/business-partner-portal/partner-address/application/get/business-partner-portal-get-partner-addresses.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -20,6 +21,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
   const findInvoiceService = { main: vi.fn() };
   const findDocumentService = { main: vi.fn() };
   const findPartnerService = { main: vi.fn() };
+  const getAddressesService = { main: vi.fn() };
   const getPartnersService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
   const getLegalEntitiesService = { main: vi.fn() };
@@ -120,11 +122,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
       return result;
     });
 
+    getAddressesService.main.mockResolvedValue([]);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
         // The real copy: the persisted values below are what it computes from the masters.
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+        { provide: BusinessPartnerPortalGetPartnerAddressesService, useValue: getAddressesService },
         {
           provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
           useValue: findInvoiceService,
@@ -173,6 +178,33 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
   });
 
   describe('supplier', () => {
+    it('assigns by tin, copies the billing address of the master and traces the address the invoice had', async () => {
+      invoiceWith({ supplierAddressLine1: 'Calle OCR 1', supplierCity: 'Ocrville' });
+      getPartnersService.main.mockResolvedValue([partners.S1]);
+      getAddressesService.main.mockResolvedValue([
+        {
+          isPrimary: true,
+          addressLine1: 'Calle Mayor 1',
+          city: 'Madrid',
+          country: { iso3166Alpha2: 'ES' },
+        },
+      ]);
+
+      await run();
+
+      expect(updates()[0]).toMatchObject({
+        supplierAddressLine1: 'Calle Mayor 1',
+        supplierCity: 'Madrid',
+        supplierCountryCode: 'ES',
+      });
+      expect(traces()[0].detail.fields).toEqual(
+        expect.arrayContaining([
+          { name: 'supplierAddressLine1', previous: 'Calle OCR 1', next: 'Calle Mayor 1' },
+          { name: 'supplierCity', previous: 'Ocrville', next: 'Madrid' },
+        ]),
+      );
+    });
+
     describe('PORTAL channel', () => {
       beforeEach(() => {
         findDocumentService.main.mockResolvedValue({

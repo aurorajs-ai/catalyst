@@ -11,9 +11,9 @@ describe('businessPartnerPortalSupplierIssuesOf', () => {
   });
 
   it('maps SEVERAL to SEVERAL_SUPPLIERS', () => {
-    expect(
-      businessPartnerPortalSupplierIssuesOf({ status: 'SEVERAL', tinMismatch: null }),
-    ).toEqual(['SEVERAL_SUPPLIERS']);
+    expect(businessPartnerPortalSupplierIssuesOf({ status: 'SEVERAL', tinMismatch: null })).toEqual(
+      ['SEVERAL_SUPPLIERS'],
+    );
   });
 
   it('maps a tin mismatch alone to SUPPLIER_TIN_MISMATCH, never to WITHOUT_SUPPLIER', () => {
