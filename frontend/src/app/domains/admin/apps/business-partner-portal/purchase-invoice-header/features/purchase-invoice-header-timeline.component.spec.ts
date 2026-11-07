@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { PurchaseInvoiceHeaderTimeline } from './purchase-invoice-header-timeline.component';
 import {
   type PurchaseInvoiceTimelineEntry,
@@ -28,7 +28,11 @@ function entryBy(author: TimelineAuthor | null): PurchaseInvoiceTimelineEntry {
     author,
     isAutomatic: false,
     fromState: null,
-    toState: { name: 'Approved', color: null },
+    toState: {
+      nameI18n: { en: 'Approved', es: 'Aprobada' },
+      translatedLocales: ['en', 'es'],
+      color: null,
+    },
   };
 }
 
@@ -40,6 +44,7 @@ describe('PurchaseInvoiceHeaderTimeline author', () => {
         TranslocoTestingModule.forRoot({
           langs: {
             en: {},
+            es: {},
             'business-partner-portal/en': translations['business-partner-portal'],
           },
           preloadLangs: true,
@@ -47,7 +52,7 @@ describe('PurchaseInvoiceHeaderTimeline author', () => {
           // keepCasing mirrors app.config.ts, so the scope key keeps its hyphens.
           translocoConfig: {
             defaultLang: 'en',
-            availableLangs: ['en'],
+            availableLangs: ['en', 'es'],
             scopes: { keepCasing: true },
           },
         }),
@@ -95,6 +100,27 @@ describe('PurchaseInvoiceHeaderTimeline author', () => {
     expect(row.textContent).not.toContain('LABEL-SYSTEM');
     expect(name).toBeNull();
     expect(username).toBeNull();
+  });
+
+  it('renders the state names in the active language', () => {
+    const fixture = TestBed.createComponent(PurchaseInvoiceHeaderTimeline);
+    fixture.componentRef.setInput('entries', [
+      {
+        ...entryBy(null),
+        fromState: {
+          nameI18n: { en: 'Received', es: 'Recibida' },
+          translatedLocales: [],
+          color: null,
+        },
+      },
+    ]);
+    TestBed.inject(TranslocoService).setActiveLang('es');
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain('Recibida');
+    expect(text).toContain('Aprobada');
+    expect(text).not.toContain('Approved');
   });
 
   it('renders the system label and no author parts when nobody acted', () => {

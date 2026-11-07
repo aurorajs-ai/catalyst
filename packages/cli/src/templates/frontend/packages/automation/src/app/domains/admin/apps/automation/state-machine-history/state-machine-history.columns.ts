@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/automation/state-machine-history.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationStateMachineHistory } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -39,8 +39,17 @@ export const getStateMachineHistoryStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.fromState?.name ?? '',
-      id: 'fromState.name',
+      // #region customizations
+      // Name in the active language; sorted by the state order because a per-locale jsonb
+      // has no text order, and neither searched nor filtered (the server cannot iLike it).
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.fromState?.nameI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.fromState?.translatedLocales,
+        ),
+      id: 'fromState.sort',
+      // #endregion
       size: 220,
       minSize: 140,
       relation: { association: 'fromState' },
@@ -48,14 +57,23 @@ export const getStateMachineHistoryStandaloneColumns = (properties?: {
         translator?.translate('automation.state-machine-history.StateMachineState') ??
         'StateMachineState',
       sortable: true,
-      searchable: true,
-      filterable: true,
+      searchable: false,
+      filterable: false,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.toState?.name ?? '',
-      id: 'toState.name',
+      // #region customizations
+      // Name in the active language; sorted by the state order because a per-locale jsonb
+      // has no text order, and neither searched nor filtered (the server cannot iLike it).
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.toState?.nameI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.toState?.translatedLocales,
+        ),
+      id: 'toState.sort',
+      // #endregion
       size: 220,
       minSize: 140,
       relation: { association: 'toState' },
@@ -63,8 +81,8 @@ export const getStateMachineHistoryStandaloneColumns = (properties?: {
         translator?.translate('automation.state-machine-history.StateMachineState') ??
         'StateMachineState',
       sortable: true,
-      searchable: true,
-      filterable: true,
+      searchable: false,
+      filterable: false,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

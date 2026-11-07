@@ -11,11 +11,18 @@ function validDeclaration(): AutomationStateMachineDeclaration {
       { code: 'ERROR', label: 'Error' },
     ],
     minimumStates: [
-      { code: 'RECEIVED', name: 'Received', categoryCode: 'ENTRY', isInitial: true },
-      { code: 'FAILED', name: 'Failed', categoryCode: 'ERROR' },
+      {
+        code: 'RECEIVED',
+        nameI18n: { es: 'Recibido', en: 'Received' },
+        categoryCode: 'ENTRY',
+        isInitial: true,
+      },
+      { code: 'FAILED', nameI18n: { es: 'Fallido', en: 'Failed' }, categoryCode: 'ERROR' },
     ],
     initialConfiguration: {
-      states: [{ code: 'ON_HOLD', name: 'On hold', categoryCode: 'ENTRY' }],
+      states: [
+        { code: 'ON_HOLD', nameI18n: { es: 'En espera', en: 'On hold' }, categoryCode: 'ENTRY' },
+      ],
       transitions: [{ fromCode: 'FAILED', toCode: 'RECEIVED', isAutomatic: false }],
     },
   };

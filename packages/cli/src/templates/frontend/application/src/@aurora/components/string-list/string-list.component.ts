@@ -203,17 +203,18 @@ interface RemovedEntry {
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
           data-testid="string-list-dialog"
-          class="sm:max-w-lg"
+          class="flex max-h-[90vh] flex-col sm:max-w-lg"
           [closeLabel]="texts().cancel"
         >
-          <hlm-dialog-header>
+          <hlm-dialog-header class="shrink-0">
             <h2 hlmDialogTitle>{{ label() }}</h2>
             <p hlmDialogDescription>
               {{ bulkEnabled() ? texts().descriptionBulk : texts().description }}
             </p>
           </hlm-dialog-header>
 
-          <div class="flex flex-col gap-3">
+          <!-- min-h-0 lets the textarea (field-sizing-content) and the list shrink and scroll inside the 90vh cap -->
+          <div class="flex min-h-0 flex-1 flex-col gap-3">
             @if (bulkMode() && bulkEnabled()) {
               <ng-container *ngTemplateOutlet="bulkTpl" />
             } @else {
@@ -225,7 +226,7 @@ interface RemovedEntry {
           @if (!viewOnly()) {
             <hlm-dialog-footer
               data-testid="string-list-footer"
-              class="items-center sm:justify-between"
+              class="shrink-0 items-center sm:justify-between"
             >
               <span
                 data-testid="string-list-footer-summary"

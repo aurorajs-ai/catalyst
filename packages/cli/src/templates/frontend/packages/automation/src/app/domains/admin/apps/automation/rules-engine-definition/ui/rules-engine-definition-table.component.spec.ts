@@ -47,6 +47,7 @@ const definition: DefinitionDraft = {
   id: 'd-1',
   entityId: 'e-1',
   name: 'Routing',
+  description: 'Routes by code\nand region',
   columns: [
     {
       id: 'c-code',
@@ -190,6 +191,23 @@ function press(element: HTMLElement, key: string): KeyboardEvent {
 
 describe('RulesEngineDefinitionTable', () => {
   afterEach(() => TestBed.resetTestingModule());
+
+  it('should show the description to a reader with no permission, keeping its line breaks', async () => {
+    const { fixture } = await setup({ canEditStructure: false, canEditRows: false });
+    const description = root(fixture).querySelector<HTMLElement>(
+      '[data-testid="definition-description"]',
+    )!;
+
+    expect(description.textContent).toBe('Routes by code\nand region');
+    // The stylesheet is not loaded under test: the class is what keeps the line breaks.
+    expect(description.classList.contains('whitespace-pre-line')).toBe(true);
+  });
+
+  it('should render no description block when the description is empty', async () => {
+    const { fixture } = await setup({ definition: { ...definition, description: '  ' } });
+
+    expect(root(fixture).querySelector('[data-testid="definition-description"]')).toBeNull();
+  });
 
   it('should show the name and one header per column with its label, plus the action badge', async () => {
     const { fixture } = await setup({ canEditRows: true });

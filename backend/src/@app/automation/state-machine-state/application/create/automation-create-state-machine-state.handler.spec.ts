@@ -1,5 +1,9 @@
 import { AutomationFindStateMachineCategoryByIdService } from '@app/automation/state-machine-category/index.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import {
+  CoreGetLangsService,
+  CoreI18nEmbeddedService,
+  DRIZZLE_CONNECTION,
+} from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -30,6 +34,12 @@ describe('AutomationCreateStateMachineStateHandler', () => {
   const getService = { main: vi.fn() };
   const categoryFindByIdService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() };
+  const langsService = {
+    get: vi.fn(async () => [
+      { iso6392: 'es', isActive: true },
+      { iso6392: 'en', isActive: true },
+    ]),
+  };
   const db = {
     transaction: vi.fn(async (callback: (t: unknown) => Promise<unknown>) => callback(tx)),
   };
@@ -41,8 +51,13 @@ describe('AutomationCreateStateMachineStateHandler', () => {
     machineId: MACHINE_ID,
     categoryId: CATEGORY_ID,
     code: 'ON_HOLD',
-    name: 'On hold',
+    nameI18n: { es: 'En espera', en: 'On hold' },
     isInitial: false,
+  };
+
+  const derivedNameColumns = {
+    nameI18nSearchText: 'En espera On hold',
+    translatedLocales: ['es', 'en'],
   };
 
   beforeEach(async () => {
@@ -64,6 +79,8 @@ describe('AutomationCreateStateMachineStateHandler', () => {
           useValue: categoryFindByIdService,
         },
         { provide: DRIZZLE_CONNECTION, useValue: db },
+        CoreI18nEmbeddedService,
+        { provide: CoreGetLangsService, useValue: langsService },
       ],
     }).compile();
 
@@ -90,6 +107,14 @@ describe('AutomationCreateStateMachineStateHandler', () => {
     expect(createService.main).not.toHaveBeenCalled();
   });
 
+  it('rejects a name with a locale that is not an active system language, and writes nothing', async () => {
+    await expect(
+      handler.main({ ...payload, nameI18n: { es: 'En espera', xx: 'Hold' } }, handlerMeta),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
   it('rejects a category that does not exist', async () => {
     categoryFindByIdService.main.mockResolvedValue(null);
 
@@ -101,7 +126,10 @@ describe('AutomationCreateStateMachineStateHandler', () => {
   it('creates a non-initial state directly, with no transaction and no initial switch', async () => {
     await handler.main(payload, handlerMeta);
 
-    expect(createService.main).toHaveBeenCalledWith(payload, handlerMeta);
+    expect(createService.main).toHaveBeenCalledWith(
+      { ...payload, ...derivedNameColumns },
+      handlerMeta,
+    );
     expect(db.transaction).not.toHaveBeenCalled();
     expect(getService.main).not.toHaveBeenCalled();
     expect(updateByIdService.main).not.toHaveBeenCalled();
@@ -125,7 +153,7 @@ describe('AutomationCreateStateMachineStateHandler', () => {
     expect(unflagMeta.repositoryOptions.transaction).toBe(tx);
 
     const [createPayload, createMeta] = createService.main.mock.calls[0];
-    expect(createPayload).toMatchObject({ id: STATE_ID, isInitial: true });
+    expect(createPayload).toMatchObject({ id: STATE_ID, isInitial: true, ...derivedNameColumns });
     expect(createMeta.repositoryOptions.transaction).toBe(tx);
 
     // Unflag first: a reject-only ordering would leave two initial states mid-write.

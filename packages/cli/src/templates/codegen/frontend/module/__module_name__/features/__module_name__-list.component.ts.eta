@@ -728,6 +728,15 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
           },
         }),
     },
+    {
+      id: 'select',
+      sticky: 'left',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelection),
+      cell: () => flexRenderComponent(RowSelection),
+    },
 <% if (it.isI18n) { -%>
     {
       id: 'translations',
@@ -739,15 +748,6 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
     },
 <% } -%>
-    {
-      id: 'select',
-      sticky: 'left',
-      size: 40,
-      enableHiding: false,
-      enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
-    },
     ...this.customFieldColumns(),
   ];
 <% } else { -%>
@@ -771,6 +771,15 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
           },
         }),
     },
+    {
+      id: 'select',
+      sticky: 'left',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelection),
+      cell: () => flexRenderComponent(RowSelection),
+    },
 <% if (it.isI18n) { -%>
     {
       id: 'translations',
@@ -782,15 +791,6 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
     },
 <% } -%>
-    {
-      id: 'select',
-      sticky: 'left',
-      size: 40,
-      enableHiding: false,
-      enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
-    },
     ...this.baseColumns,
   ];
 <% } -%>

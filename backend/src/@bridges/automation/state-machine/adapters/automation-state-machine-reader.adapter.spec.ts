@@ -29,7 +29,7 @@ describe('AutomationStateMachineReaderAdapter', () => {
     findStateService.main.mockResolvedValue({
       id: 'state-error',
       code: 'ERROR',
-      name: 'Error',
+      nameI18n: { es: 'Error', en: 'Error' },
       color: null,
       isInitial: false,
       category: { code: 'ERROR_CATEGORY' },
@@ -40,7 +40,7 @@ describe('AutomationStateMachineReaderAdapter', () => {
     expect(snapshot).toEqual({
       id: 'state-error',
       code: 'ERROR',
-      name: 'Error',
+      nameI18n: { es: 'Error', en: 'Error' },
       color: null,
       categoryCode: 'ERROR_CATEGORY',
       isInitial: false,

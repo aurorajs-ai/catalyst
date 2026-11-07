@@ -3,7 +3,7 @@
   "version": "2.0.1",
   "description": "Aurora npm core front package",
   "author": "José Carlos Rodríguez Palacín <carlos.rodriguez.palacin@gmail.com>",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "readmeFilename": "README.md",
   "scripts": {
     "build": "ng-packagr -p ng-package.json",

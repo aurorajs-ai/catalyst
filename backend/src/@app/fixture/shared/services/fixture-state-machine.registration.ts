@@ -32,15 +32,31 @@ const declaration: AutomationStateMachineDeclaration = {
     { code: 'WAITING', label: 'Waiting', sort: 6 },
   ],
   minimumStates: [
-    { code: 'RECEIVED', name: 'Received', categoryCode: 'ENTRY', isInitial: true, sort: 1 },
-    { code: 'READY', name: 'Ready', categoryCode: 'READY', sort: 2 },
-    { code: 'SENT', name: 'Sent', categoryCode: 'SENT', sort: 3 },
-    { code: 'ERROR', name: 'Error', categoryCode: 'ERROR', sort: 4 },
-    { code: 'ARCHIVED', name: 'Archived', categoryCode: 'ARCHIVED', sort: 5 },
+    {
+      code: 'RECEIVED',
+      nameI18n: { es: 'Recibido', en: 'Received' },
+      categoryCode: 'ENTRY',
+      isInitial: true,
+      sort: 1,
+    },
+    { code: 'READY', nameI18n: { es: 'Listo', en: 'Ready' }, categoryCode: 'READY', sort: 2 },
+    { code: 'SENT', nameI18n: { es: 'Enviado', en: 'Sent' }, categoryCode: 'SENT', sort: 3 },
+    { code: 'ERROR', nameI18n: { es: 'Error', en: 'Error' }, categoryCode: 'ERROR', sort: 4 },
+    {
+      code: 'ARCHIVED',
+      nameI18n: { es: 'Archivado', en: 'Archived' },
+      categoryCode: 'ARCHIVED',
+      sort: 5,
+    },
   ],
   initialConfiguration: {
     states: [
-      { code: 'PENDING_APPROVAL', name: 'Pending approval', categoryCode: 'WAITING', sort: 6 },
+      {
+        code: 'PENDING_APPROVAL',
+        nameI18n: { es: 'Pendiente de aprobación', en: 'Pending approval' },
+        categoryCode: 'WAITING',
+        sort: 6,
+      },
     ],
     transitions: [
       { fromCode: 'RECEIVED', toCode: 'READY', isAutomatic: true },
@@ -55,15 +71,16 @@ const declaration: AutomationStateMachineDeclaration = {
 
 /**
  * The states the machine is seeded with (minimum and configured), as `{ code, label }`. The rules
- * engine registration offers them as the options of the `STATE` field; a state an administrator
- * adds later is not listed, which is enough for a fixture.
+ * engine registration offers them as the options of the `STATE` field, labelled in English (the
+ * options are static, not per language); a state an administrator adds later is not listed, which
+ * is enough for a fixture.
  */
 export const FIXTURE_STATEFUL_ITEM_STATE_OPTIONS = [
   ...declaration.minimumStates,
   ...(declaration.initialConfiguration?.states ?? []),
 ]
   .sort((a, b) => a.sort - b.sort)
-  .map(({ code, name }) => ({ code, label: name }));
+  .map(({ code, nameI18n }) => ({ code, label: nameI18n.en }));
 
 @Injectable()
 export class FixtureStateMachineRegistration implements OnApplicationBootstrap {

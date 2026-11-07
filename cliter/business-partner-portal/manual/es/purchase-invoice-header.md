@@ -47,7 +47,7 @@ Las categorías iniciales son **Entry**, **Review**, **Waiting**, **Ready to sen
 1. Pulsa **Filtros**.
 2. Pulsa **Añadir filtro**, elige **Categoría del estado** y escribe `Review`.
 
-La lista queda reducida a las facturas que esperan a una persona. Para ver las que fallaron, cambia el valor a `Error`: los filtros activos se combinan y deben cumplirse todos, así que dos filtros sobre la misma columna no suman resultados. Si prefieres acotar por un estado concreto, usa la columna **Estado**.
+La lista queda reducida a las facturas que esperan a una persona. Para ver las que fallaron, cambia el valor a `Error`: los filtros activos se combinan y deben cumplirse todos, así que dos filtros sobre la misma columna no suman resultados.
 
 ## Abrir la pantalla de revisión
 

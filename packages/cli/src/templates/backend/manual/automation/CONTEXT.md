@@ -10,7 +10,7 @@ Workflow capabilities offered to every other bounded context: a configurable sta
 |--------|----------------|
 | state-machine-machine | One row per consuming entity (`entityType`) and the scope that owns its categories, states, transitions and history. Rows come from the consumer's boot registration, never from the client (BR-AUTOMATION-STATE-MACHINE-006); the screen edits the `label`. |
 | state-machine-category | Consumer-owned category codes per machine (for example `ENTRY`, `ERROR`), scoped to one machine so two machines may each declare their own. Rows come from registration (BR-AUTOMATION-STATE-MACHINE-006); the screen edits `label` and `sort`. |
-| state-machine-state | A machine's states: `code` and `machineId` fixed at creation, `name`, `color`, `sort` and category. `isInitial` marks the initial state (BR-AUTOMATION-STATE-MACHINE-002); `isMinimum` (`readOnly`, written only by registration) marks states the consumer's code depends on (BR-AUTOMATION-STATE-MACHINE-001). |
+| state-machine-state | A machine's states: `code` and `machineId` fixed at creation, `nameI18n` (the name per language of the panel; embedded jsonb with the derived `translatedLocales` and `nameI18nSearchText`), `color`, `sort` and category. `isInitial` marks the initial state (BR-AUTOMATION-STATE-MACHINE-002); `isMinimum` (`readOnly`, written only by registration) marks states the consumer's code depends on (BR-AUTOMATION-STATE-MACHINE-001). |
 | state-machine-transition | Allowed edges (from state, to state, `isAutomatic`) with the authorized roles as a many-to-many to `iam/role` through the pivot `state-machine-transition-role` (declared inside this module's YAML). Edge ownership: BR-AUTOMATION-STATE-MACHINE-006; execution and roles: BR-AUTOMATION-STATE-MACHINE-003. |
 | state-machine-history | Append-only row per entry and per transition: machine, item, from state (null on entry), to state, account (null when automatic), mode and instant. Only read operations are exposed (BR-AUTOMATION-STATE-MACHINE-004). |
 | rules-engine-entity | One row per consuming entity (`entityType`): the scope that owns its fields, action types and rules. Rows come from the consumer's boot registration, not from the client (BR-AUTOMATION-RULES-ENGINE-024); the screen edits the `label`. |
@@ -39,6 +39,13 @@ it: retry counting, scheduling, notices and concurrency on the consumer's row st
 - **Registration.** `register` runs on every boot and seeds the initial configuration only on the
   boot that creates the machine: BR-AUTOMATION-STATE-MACHINE-005 (idempotence, the malformed
   declaration that fails boot) and BR-AUTOMATION-STATE-MACHINE-002 (the initial state).
+- **State names.** A state name is stored per language (`nameI18n`) and is editable per language on
+  the state screen, for the states the client creates as well as the declared ones. The declaration
+  carries each declared name in every product language; seeding is insert-only, so a name the client
+  edited is never overwritten, and the migration gave existing rows their languages. Readers resolve
+  the name with the panel language; the transitioner error resolves it with the fallback language of
+  the system, then the state `code`. Rule: BR-AUTOMATION-STATE-MACHINE-008, which extends
+  BR-AUTOMATION-STATE-MACHINE-003 and BR-AUTOMATION-STATE-MACHINE-005.
 - **Guards** live in the generated handlers of each module, so the admin screens and the ports
   share them: BR-AUTOMATION-STATE-MACHINE-001 (minimum states), BR-AUTOMATION-STATE-MACHINE-002
   (initial state) and BR-AUTOMATION-STATE-MACHINE-006 (machine ownership).
@@ -87,7 +94,7 @@ entity that opts in (BR-AUTOMATION-RULES-ENGINE-009). It persists no result and 
   text or resolved from stored codes. The target is looked up in the entity's catalog, then in the
   running registration, then by type. `MOVE_TO_STATE`'s `stateCode` offers the states of the entity's
   machine.
-- **Decision tables.** Four modules hold a table: a definition (one entity, a name and a position),
+- **Decision tables.** Four modules hold a table: a definition (one entity, a name, an optional multiline description and a position; the description is documentation only and is not copied to the generated rules),
   its columns (condition or action), its rows and the cells where a row meets a column. What saving
   writes and how rows become rules, conditions and actions: BR-AUTOMATION-RULES-ENGINE-021,
   BR-AUTOMATION-RULES-ENGINE-013 and BR-AUTOMATION-RULES-ENGINE-028. Three operations write them, each

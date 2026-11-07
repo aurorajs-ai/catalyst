@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { DateCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -41,8 +41,18 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.state?.name ?? '',
-      id: 'state.name',
+      // #region customizations
+      // Name resolved in the active language; the column sorts by the state order (`sort`)
+      // because a per-locale jsonb has no text order and the server cannot iLike it, so it is
+      // declared non-searchable and non-filterable instead of filtering on the sort field.
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.state?.nameI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.state?.translatedLocales,
+        ),
+      id: 'state.sort',
+      // #endregion
       size: 180,
       relation: { association: 'state' },
       label: () =>
@@ -50,15 +60,16 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
           'business-partner-portal.purchase-invoice-header.StateMachineState',
         ) ?? 'StateMachineState',
       sortable: true,
-      searchable: true,
-      filterable: true,
+      searchable: false,
+      filterable: false,
       exportable: true,
       // #region customizations
       // The state's own color, set in the machine configuration; exports keep the plain name.
       cell: (info) =>
         flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
           inputs: {
-            name: info.row.original.state?.name,
+            nameI18n: info.row.original.state?.nameI18n,
+            translatedLocales: info.row.original.state?.translatedLocales,
             color: info.row.original.state?.color,
           },
         }),
