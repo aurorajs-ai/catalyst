@@ -46,6 +46,28 @@ import { type AutomationStateMachineMachine } from '@src/src/app/aurora.types';
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
+            {{ t('automation.state-machine-machine.Field') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="field"
+            aria-required="true"
+            [formField]="signalForm.field"
+            hlmInput
+          />
+          @for (error of signalForm.field().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
             {{ t('automation.state-machine-machine.Label') }}
             <span
               aria-hidden="true"
@@ -95,12 +117,14 @@ export class StateMachineMachineFormComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     entityType: string;
+    field: string;
     label: string;
   }>(() => {
     const init = this.initial();
     return {
       id: init?.id ?? null,
       entityType: init?.entityType ?? '',
+      field: init?.field ?? '',
       label: init?.label ?? '',
     };
   });
@@ -116,14 +140,17 @@ export class StateMachineMachineFormComponent {
   readonly signalForm = form(this.model, (path) => {
     required(path.entityType);
     maxLength(path.entityType, 128);
+    required(path.field);
+    maxLength(path.field, 128);
     required(path.label);
     maxLength(path.label, 128);
     disabled(path.entityType, { when: () => this.createOnlyEditTransport() });
+    disabled(path.field, { when: () => this.createOnlyEditTransport() });
   });
 
   submit(): void {
     submit(this.signalForm, async () => {
-      const { entityType, ...createOnlyRest } = this.model();
+      const { entityType, field, ...createOnlyRest } = this.model();
       this.save.emit(
         ((this.transportMode() ?? this.mode()) === 'edit'
           ? createOnlyRest

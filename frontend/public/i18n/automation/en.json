@@ -7,7 +7,8 @@
     "StateMachineMachine": "StateMachineMachine",
     "StateMachineMachineDetails": "StateMachineMachine details",
     "StateMachineMachineDetailsDescription": "Fill in the state machine machine information.",
-    "NoStateMachineMachinesFound": "No state machine machines found."
+    "NoStateMachineMachinesFound": "No state machine machines found.",
+    "Field": "Field"
   },
   "state-machine-category": {
     "RowId": "RowId",
