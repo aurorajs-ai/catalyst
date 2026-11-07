@@ -98,9 +98,14 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
 
     await moduleRef.get(BusinessPartnerPortalExtractionStepTwoProducerService).enqueue('inv-1');
 
-    expect(stateReader.findStateByCode).toHaveBeenCalledWith(expect.any(String), 'IN_REVIEW');
+    expect(stateReader.findStateByCode).toHaveBeenCalledWith(
+      expect.any(String),
+      'stateId',
+      'IN_REVIEW',
+    );
     expect(transitioner.transition).toHaveBeenCalledWith(
       expect.any(String),
+      'stateId',
       'inv-1',
       'st-extending',
       'st-in-review',
@@ -130,9 +135,14 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
 
     await moduleRef.get(BusinessPartnerPortalPurchaseInvoiceSendProducerService).enqueue('inv-1');
 
-    expect(stateReader.findStateByCode).toHaveBeenCalledWith(expect.any(String), 'ERROR');
+    expect(stateReader.findStateByCode).toHaveBeenCalledWith(
+      expect.any(String),
+      'stateId',
+      'ERROR',
+    );
     expect(transitioner.transition).toHaveBeenCalledWith(
       expect.any(String),
+      'stateId',
       'inv-1',
       'st-ready',
       'st-error',

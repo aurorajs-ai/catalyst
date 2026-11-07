@@ -207,7 +207,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
     );
     definitionReader.listActiveDefinitions.mockResolvedValue([]);
     transitioner.enter.mockImplementation(
-      async (_type: string, _id: string, _account: unknown, options: { transaction?: FakeTx }) => {
+      async (
+        _type: string,
+        _field: string,
+        _id: string,
+        _account: unknown,
+        options: { transaction?: FakeTx },
+      ) => {
         if (!options.transaction) throw new Error('enter wrote outside the transaction');
         options.transaction.staged.push('enter');
         return { id: RECEIVED_STATE_ID, code: 'RECEIVED' };
@@ -291,8 +297,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
   it('enters the invoice into the state machine as the system, so it is born in the initial state', async () => {
     const invoiceId = await run();
 
-    const [entityType, itemId, account] = transitioner.enter.mock.calls[0];
+    const [entityType, field, itemId, account] = transitioner.enter.mock.calls[0];
     expect(entityType).toBe(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE);
+    expect(field).toBe('stateId');
     expect(itemId).toBe(invoiceId);
     expect(account).toBeNull();
     const header = calls.find((call) => call.name === 'header')!.payload;

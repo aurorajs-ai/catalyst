@@ -7,7 +7,8 @@
     "StateMachineMachine": "Máquina de estados",
     "StateMachineMachineDetails": "Detalles de la máquina de estados",
     "StateMachineMachineDetailsDescription": "Completa la información de la máquina de estados.",
-    "NoStateMachineMachinesFound": "No se encontraron máquinas de estados."
+    "NoStateMachineMachinesFound": "No se encontraron máquinas de estados.",
+    "Field": "Field"
   },
   "state-machine-category": {
     "RowId": "ID de fila",

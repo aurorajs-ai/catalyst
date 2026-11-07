@@ -155,7 +155,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineR
     });
 
     it('binds no state machine, so MOVE_TO_STATE is not offered', async () => {
-      expect((await declared()).stateMachine).toBeUndefined();
+      expect((await declared()).stateMachines).toBeUndefined();
     });
 
     it('declares exactly ASSOCIATE_TO_SUPPLIER', async () => {
