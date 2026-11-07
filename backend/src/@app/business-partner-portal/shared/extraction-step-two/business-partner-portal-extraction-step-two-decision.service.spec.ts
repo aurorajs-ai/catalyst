@@ -9,6 +9,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/
 import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.js';
 import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports/index.js';
 import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalExtractionProfileService } from '../services/business-partner-portal-extraction-profile.service.js';
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from './business-partner-portal-extraction-step-two-decision.service.js';
 
@@ -44,6 +45,7 @@ describe('BusinessPartnerPortalExtractionStepTwoDecisionService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalExtractionStepTwoDecisionService,
+        BusinessPartnerPortalExtractionDoubtReaderService,
         {
           provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
           useValue: findInvoiceService,

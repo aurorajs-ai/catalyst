@@ -102,6 +102,7 @@ import { MailboxReaderModule } from '@config/mailbox/index.js';
 // Leaf imports: the folder barrel exports only its pure pieces.
 import { BusinessPartnerPortalExtractionStepTwoContextService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-current-values.service.js';
+import { BusinessPartnerPortalExtractionDoubtReaderService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.js';
 import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.js';
@@ -277,6 +278,7 @@ import {
     // Extraction step 2: enqueued by the state-entered service on entering EXTENDING and run by the
     // worker, which ends in EXTRACTED. The required-fields check is one of the checks of PROCESSING.
     BusinessPartnerPortalExtractionStepTwoProducerService,
+    BusinessPartnerPortalExtractionDoubtReaderService,
     BusinessPartnerPortalExtractionStepTwoDecisionService,
     BusinessPartnerPortalExtractionStepTwoCurrentValuesService,
     BusinessPartnerPortalExtractionStepTwoContextService,
