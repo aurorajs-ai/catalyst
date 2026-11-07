@@ -25,6 +25,7 @@ export const automationStateMachineMachineFields: TypedDocumentNode<
   fragment AutomationStateMachineMachineFields on AutomationStateMachineMachine {
     rowId
     entityType
+    field
     label
     createdAt
     updatedAt

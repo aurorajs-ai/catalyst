@@ -783,6 +783,7 @@ export interface AutomationCreateStateMachineMachineInput {
     id: string;
     entityType: GraphQLString;
     label: GraphQLString;
+    field: GraphQLString;
 }
 
 export interface AutomationUpdateStateMachineMachineByIdInput {
@@ -5037,6 +5038,7 @@ export interface AutomationStateMachineMachine {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    field: GraphQLString;
 }
 
 export interface AutomationStateMachineState {
