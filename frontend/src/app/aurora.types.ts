@@ -4902,8 +4902,23 @@ export type ManualChapter = {
   title: Scalars['String']['output'];
 };
 
+export type ManualIndexAction = {
+  __typename?: 'ManualIndexAction';
+  id: Scalars['ID']['output'];
+  /** `open` (the screen) or `create` (the screen and its creation form). */
+  kind: Scalars['String']['output'];
+  /** Already translated to the language of the index. */
+  label: Scalars['String']['output'];
+  /** Route of the screen the action opens. */
+  route: Scalars['String']['output'];
+  /** Id of the guided tour the action may start; null when it declares none. */
+  tourId?: Maybe<Scalars['String']['output']>;
+};
+
 export type ManualIndexChapter = {
   __typename?: 'ManualIndexChapter';
+  /** Guided actions declared for the screen; empty when it declares none. */
+  actions: Array<ManualIndexAction>;
   id: Scalars['ID']['output'];
   /** Route of the screen the chapter documents; null for a general chapter. */
   route?: Maybe<Scalars['String']['output']>;
@@ -12910,6 +12925,14 @@ export type ManualIndexQuery = {
     id: string;
     title: string;
     route?: string | null;
+    actions: Array<{
+      __typename?: 'ManualIndexAction';
+      id: string;
+      route: string;
+      kind: string;
+      label: string;
+      tourId?: string | null;
+    }>;
     tour?: {
       __typename?: 'ManualTour';
       id: string;

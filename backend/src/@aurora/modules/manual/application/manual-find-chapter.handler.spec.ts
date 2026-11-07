@@ -26,6 +26,7 @@ describe('ManualFindChapterHandler', () => {
         permission: null,
         sectionIds: ['welcome#a'],
         tour: null,
+        actions: [],
       },
       {
         id: 'accounts',
@@ -34,6 +35,7 @@ describe('ManualFindChapterHandler', () => {
         permission: 'iam.account.get',
         sectionIds: ['accounts#b', 'accounts#a'],
         tour: null,
+        actions: [],
       },
     ],
     sections: [

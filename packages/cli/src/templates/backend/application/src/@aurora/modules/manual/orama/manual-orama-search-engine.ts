@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { create, insertMultiple, search } from '@orama/orama';
+import { create, insertMultiple, search, type Tokenizer } from '@orama/orama';
+import { tokenizer as oramaTokenizer } from '@orama/orama/components';
 import { stemmer as englishStemmer } from '@orama/stemmers/english';
 import { stemmer as spanishStemmer } from '@orama/stemmers/spanish';
 import {
@@ -20,14 +21,65 @@ const ENGLISH_FUNCTION_WORDS =
     ' ',
   );
 
-/** Manual language code -> Orama tokenizer language, stemmer and stop words. A new manual language adds a row. */
+/**
+ * Manual language code -> Orama tokenizer language, stemmer, stop words and the unaccented endings
+ * whose accent the stemmer needs. A new manual language adds a row.
+ *
+ * `accentedEndings` maps the unaccented form of the derivational suffixes of the Spanish stemmer written with an accent
+ * (read from its source). The verbal ones («ía», «ió», «aré»...) are left out on purpose: their
+ * unaccented forms («ia», «io», «are») end ordinary nouns, which would be mangled into verb forms.
+ */
 const LANGUAGES = {
-  es: { language: 'spanish', stemmer: spanishStemmer, stopWords: SPANISH_FUNCTION_WORDS },
-  en: { language: 'english', stemmer: englishStemmer, stopWords: ENGLISH_FUNCTION_WORDS },
+  es: {
+    language: 'spanish',
+    stemmer: spanishStemmer,
+    stopWords: SPANISH_FUNCTION_WORDS,
+    accentedEndings: {
+      acion: 'ación',
+      ucion: 'ución',
+      logia: 'logía',
+      logias: 'logías',
+    } as Record<string, string>,
+  },
+  en: {
+    language: 'english',
+    stemmer: englishStemmer,
+    stopWords: ENGLISH_FUNCTION_WORDS,
+    accentedEndings: {} as Record<string, string>,
+  },
 } as const;
 
+const withoutDiacritics = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
+    .normalize('NFC');
+
+/**
+ * Indexing and querying share ONE pipeline per word, so «configuración» and «configuracion» yield
+ * the same token by construction, and the stored documents keep their accents:
+ * strip diacritics -> restore the accent of the stemmer's accented suffixes («acion» -> «ación») ->
+ * stem -> strip diacritics from the stem. The restore step is what keeps inflection working: the
+ * stemmer knows «ación» but not «acion», so without it «configuracion» would never reach the stem
+ * of «configuraciones» or «configurar».
+ */
+function createAccentInsensitiveTokenizer(lang: keyof typeof LANGUAGES): Tokenizer {
+  const { language, stemmer, stopWords, accentedEndings } = LANGUAGES[lang];
+  const restoreAccent = (word: string): string => {
+    const plainEnding = Object.keys(accentedEndings).find((ending) => word.endsWith(ending));
+    return plainEnding ? word.slice(0, -plainEnding.length) + accentedEndings[plainEnding] : word;
+  };
+
+  return oramaTokenizer.createTokenizer({
+    language,
+    stemmer: (word: string) => withoutDiacritics(stemmer(restoreAccent(withoutDiacritics(word)))),
+    // The stop-word check runs on the raw token: both spellings of an accented stop word are listed.
+    stopWords: [...stopWords, ...stopWords.map(withoutDiacritics)],
+  });
+}
+
 const createDatabase = (lang: keyof typeof LANGUAGES) =>
-  create({ schema: SCHEMA, components: { tokenizer: LANGUAGES[lang] } });
+  create({ schema: SCHEMA, components: { tokenizer: createAccentInsensitiveTokenizer(lang) } });
 
 type Database = ReturnType<typeof createDatabase>;
 

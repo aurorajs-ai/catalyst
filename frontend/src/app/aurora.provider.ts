@@ -22,6 +22,7 @@ import {
   provideAuthenticatedInitializer,
   provideAuthentication,
 } from '@aurora/modules/authentication';
+import { CommandPaletteNavigation } from '@aurora/modules/command-palette/command-palette-navigation';
 import { provideApollo } from '@aurora/modules/graphql';
 import { LangService } from '@aurora/modules/lang';
 import { ManualService } from '@aurora/modules/manual';
@@ -31,6 +32,7 @@ import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.ty
 import { auroraPortProviders } from './aurora-port.providers';
 import { auroraWidgetProviders } from './aurora-widget.providers';
 import { CustomFieldCatalogToolsAdapter } from './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter';
+import { SidebarCommandPaletteNavigation } from './domains/admin/layout/sidebar/sidebar-command-palette-navigation';
 
 /**
  * Returns the correct authentication guard for the given deploy-time strategy.
@@ -54,6 +56,8 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
   ...provideApollo(),
   { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
+  // The command palette lists the screens of the sidebar tree, which `@aurora` cannot import (HR-PORTS-001).
+  { provide: CommandPaletteNavigation, useClass: SidebarCommandPaletteNavigation },
   // The framework ports bound to an adapter (`CurrentAccountService`) live in `aurora-port.providers.ts`.
   ...auroraPortProviders,
   // complete-custom-fields-capability (D7): the scaffold this application was generated from

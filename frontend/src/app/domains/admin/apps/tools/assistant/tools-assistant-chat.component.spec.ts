@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { CurrentAccountService } from '@aurora/modules/authentication';
-import { ManualHelpService, TourRunnerService } from '@aurora/modules/manual';
+import { GuidedActionRunner, ManualHelpService, TourRunnerService } from '@aurora/modules/manual';
 import { provideTransloco, TranslocoService, type TranslocoLoader } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { NEVER, of, type Observable } from 'rxjs';
@@ -13,11 +13,7 @@ import {
   getAssistantStatusAssistantUsageQuery,
 } from '../assistant-usage/data-access';
 import { ToolsAssistantChat } from './tools-assistant-chat.component';
-import { ToolsAssistantService } from './tools-assistant.service';
-import {
-  ToolsGuidedActionRunner,
-  type ToolsGuidedAction,
-} from './tools-guided-action-runner.service';
+import { ToolsAssistantService, type ToolsGuidedAction } from './tools-assistant.service';
 
 class EmptyLoader implements TranslocoLoader {
   getTranslation() {
@@ -67,7 +63,10 @@ function setup(
         })
       : of({ data: { toolsRateAssistantAnswerAssistantConversation: true } }),
   );
-  const run = vi.fn(() => Promise.resolve());
+  const run = vi.fn(
+    (_action: unknown, _options?: { withTour?: boolean; onTourCompleted?: () => void }) =>
+      Promise.resolve(true),
+  );
   const openHelp = vi.fn();
 
   TestBed.configureTestingModule({
@@ -82,7 +81,7 @@ function setup(
         },
       },
       { provide: ManualHelpService, useValue: { openHelp } },
-      { provide: ToolsGuidedActionRunner, useValue: { run } },
+      { provide: GuidedActionRunner, useValue: { run } },
       { provide: TourRunnerService, useValue: { isTourRunning } },
       provideTransloco({
         config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
@@ -329,7 +328,9 @@ describe('ToolsAssistantChat', () => {
 
       $$('assistant-action')[0].click();
 
-      expect(run).toHaveBeenCalledExactlyOnceWith(ACTION, 'turn-1', false);
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(run.mock.calls[0][0]).toMatchObject({ id: ACTION.actionId, route: ACTION.route });
+      expect(run.mock.calls[0][1]?.withTour).toBe(false);
     });
 
     it('offers no guide control for an action that declares no tour', async () => {
@@ -349,7 +350,12 @@ describe('ToolsAssistantChat', () => {
 
       $$('assistant-action-guide')[0].click();
 
-      expect(run).toHaveBeenCalledExactlyOnceWith(guided, 'turn-1', true);
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(run.mock.calls[0][0]).toMatchObject({
+        id: guided.actionId,
+        tourId: 'iam.account.list',
+      });
+      expect(run.mock.calls[0][1]?.withTour).toBe(true);
     });
 
     it('marks every action control with a decorative icon that citations lack', async () => {
