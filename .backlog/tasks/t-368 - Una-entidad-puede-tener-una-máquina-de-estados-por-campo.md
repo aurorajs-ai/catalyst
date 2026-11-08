@@ -1,9 +1,10 @@
 ---
 id: T-368
 title: Una entidad puede tener una máquina de estados por campo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
+updated_date: '2026-11-07T21:18:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -60,3 +61,56 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Experimento: vía directa con plan (doc-14).
+
+## 1. Consulta de catálogos
+
+- Reglas de negocio (automation): BR-AUTOMATION-STATE-MACHINE-003 (caso 8: «no hay máquina registrada para `entityType`»), -005 (registro «buscados por `entityType` / `code`»), -006 (`entityType` createOnly), -007 (el consumidor guarda el estado en un `stateId`), BR-AUTOMATION-RULES-ENGINE-009 (`MOVE_TO_STATE` resuelve `stateCode` con el lector). Glosario de state-machine.md:35 y CONTEXT.md:11 dicen «`entityType` único / una fila por entidad».
+- Ninguna regla enuncia como tal «una máquina por entidad»: no hay contradicción que bloquee; sí hay enunciados que quedan cortos (ver declaraciones).
+- Reglas del harness (byPath): HR-CODEGEN-001, HR-BARRELS-002, HR-BRIDGES-001..004, HR-PERSISTENCE-001, HR-FLOWS-001, HR-ACL-001, HR-MODULES-001 (blocking); HR-BARRELS-001/003/004/005, HR-MODES-001, HR-ARTIFACTS-001 (informativas). Ningún VIOLATE previsto.
+
+## 2. Declaraciones
+
+- Procesos afectados: None previsto (shape-lifecycle y author-decision-table no cambian de pasos). Se confirma con /processes:check al cerrar.
+- Reglas de negocio (se escriben en este PR con business-rules-guard, sin promote; nunca se edita el enunciado de una activa):
+  - Nueva: una máquina se identifica por `entityType + field`; una entidad puede tener varias máquinas en campos distintos y una transición en una no cambia la otra.
+  - Deroga y sustituye: BR-AUTOMATION-STATE-MACHINE-005 (registro busca por `entityType + field` / `code`), -007 (el consumidor guarda el estado en la columna `field` que declara, no en un `stateId` fijo), -003 solo si su caso 8 cambia de texto (máquina no registrada para `entityType + field`).
+  - Deroga y sustituye: BR-AUTOMATION-RULES-ENGINE-009 (`stateCode` = `field:code`; la acción mueve la máquina de ese campo).
+  - Mantiene: 001, 002, 004, 006, 008.
+- Reglas del harness: COMPLY en todas. HR-CODEGEN-001: los generados se regeneran con `catalyst generate` y los `.origin` se concilian. HR-BRIDGES-*: los puertos siguen en `@bridges/automation/`.
+
+## 3. Diseño
+
+Decisiones tomadas con el usuario (2026-11-07):
+
+- Clave de la máquina: `entityType + field` (varchar, createOnly, NOT NULL), índice único compuesto con `indexName` explícito; desaparece el índice único de `entityType`.
+- Registrador, lector y transicionador reciben `field` y resuelven la máquina por `entityType + field`. Sin valor por defecto: el consumidor lo declara siempre (regla de oro 1).
+- Motor de reglas, opción A (elegida frente a B «dos parámetros con selector dependiente» y C «el guardado parte el valor»):
+  - El binding pasa de `stateMachine?: {...}` a `stateMachines?: { field, readStateId, writeStateId }[]`; campos repetidos se rechazan en el registro.
+  - `MOVE_TO_STATE` mantiene un solo parámetro `stateCode`, con valor `field:code` (se divide por el primer `:`).
+  - El servicio de opciones devuelve los estados de todas las máquinas de los campos del binding, con etiqueta `<label de la máquina>: <nombre del estado>`.
+  - La acción busca el binding del campo, mueve esa máquina y escribe ese campo; el estado de la ejecución se lleva por campo.
+  - Motivo: B exige una capacidad nueva del contrato del motor (opciones dependientes) para todas las acciones y sin consumidor; A es reversible con una migración mecánica del JSON.
+- Migraciones:
+  - Drizzle (generada desde el schema regenerado): añadir `field`; el `migration.sql` añade la columna con `DEFAULT 'stateId'` y después `DROP DEFAULT`, para que el estado final case con el snapshot; cambio de índice único.
+  - Migración de datos aparte (`pnpm db:generate --name <x> --custom`): los parámetros guardados de `MOVE_TO_STATE` (acciones de regla y celdas de definición) pasan de `CODE` a `stateId:CODE`.
+- Frontend: solo lo que regenera el CLI (columna y campo `field` en el admin de máquinas, `aurora.types.ts`). El panel de reglas no cambia.
+- Consumidores: fixture y purchase-invoice-header pasan `field: 'stateId'` en registro, lector, transicionador y binding.
+- Estrategia de test: Vitest unitario en adaptadores (lector, registrador, transicionador, validador), servicios de `MOVE_TO_STATE` y de opciones, y specs de los consumidores. Criterio #3 con un test de adaptadores de dos máquinas en la misma entidad, y en el e2e `state-machine-capability` (lo lanza el usuario: BD compartida).
+- Runner: `pnpm --filter aurora-back test src/@bridges/automation/ src/@app/automation/` (+ rutas de fixture y business-partner-portal tocadas).
+
+## 4. Pasos (TDD: test en rojo antes de cada implementación)
+
+1. YAML `state-machine-machine.aurora.yaml`: propiedad `field` + índice compuesto; actualizar descripciones. `catalyst generate` back y front; conciliar `.origin`.
+2. Migración drizzle de la columna e índice; migración custom de los parámetros de `MOVE_TO_STATE`.
+3. Puertos y DTO de declaración con `field`; adaptadores registrador, lector y transicionador por `entityType + field` (tests rojos primero, incluido el de dos máquinas).
+4. Binding `stateMachines[]` del motor de reglas, servicio de opciones y `MOVE_TO_STATE` con `field:code` (tests rojos primero).
+5. Consumidores fixture y purchase-invoice-header (y sus specs).
+6. Reglas de negocio, CONTEXT.md y skill catalyst-automation; regenerar REGISTRY.md.
+7. Prettier, barrels lint, tests acotados, `node scripts/packager/publish.mjs` y `pnpm test:packager`.
+8. Puerta Complex: judgment-day (dos jueces) con veredicto doble de conformidad, `/processes:check`, `/business-rules:check`, comprobación de requisitos de dominio en contexto nuevo.
+<!-- SECTION:PLAN:END -->

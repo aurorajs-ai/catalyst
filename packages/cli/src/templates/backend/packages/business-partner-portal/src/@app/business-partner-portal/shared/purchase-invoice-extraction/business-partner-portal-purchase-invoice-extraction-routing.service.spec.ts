@@ -159,23 +159,29 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService', () => {
         origin: 'IDENTIFICATION',
         isDoubtful: true,
       });
-    const identifiedAs = (status: string) =>
+    const MISMATCH = { readTin: 'A78914223', supplierTin: 'B83910570' };
+    const identifiedAs = (status: string, tinMismatch: typeof MISMATCH | null = null) =>
       identificationService.main.mockImplementation(async () => {
         sequence.push('identify');
-        return { supplier: { status, tinMismatch: null } };
+        return { supplier: { status, tinMismatch } };
       });
 
-    it.each(['SEVERAL', 'NOT_FOUND', 'TIN_MISMATCH'])(
-      'goes to IN_REVIEW holding DOUBTFUL_DOCUMENT, without deciding step 2, when the supplier is %s',
-      async (status) => {
-        identifiedAs(status);
+    it.each([
+      ['SEVERAL', null, ['SEVERAL_SUPPLIERS']],
+      ['NOT_FOUND', null, ['WITHOUT_SUPPLIER']],
+      ['TIN_MISMATCH', MISMATCH, ['SUPPLIER_TIN_MISMATCH']],
+      ['SEVERAL', MISMATCH, ['SEVERAL_SUPPLIERS', 'SUPPLIER_TIN_MISMATCH']],
+    ])(
+      'goes to IN_REVIEW holding DOUBTFUL_DOCUMENT and the supplier issue, without deciding step 2, when the supplier is %s',
+      async (status, tinMismatch, supplierIssues) => {
+        identifiedAs(status, tinMismatch);
 
         await route();
 
         expect(sequence).toEqual(['identify', 'move']);
         expect(stepTwoDecisionService.main).not.toHaveBeenCalled();
         expect(stateMover.moveToIfIn).toHaveBeenCalledWith(INVOICE_ID, 'RECEIVED', 'IN_REVIEW', {
-          issueChanges: { add: ['DOUBTFUL_DOCUMENT'] },
+          issueChanges: { add: ['DOUBTFUL_DOCUMENT', ...supplierIssues] },
           account: undefined,
         });
       },
@@ -208,7 +214,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService', () => {
 
       expect(stateMover.moveToIfIn.mock.calls[0][3].issueChanges).toEqual({
         remove: ['WITHOUT_SUPPLIER'],
-        add: ['DOUBTFUL_DOCUMENT'],
+        add: ['DOUBTFUL_DOCUMENT', 'WITHOUT_SUPPLIER'],
       });
     });
 

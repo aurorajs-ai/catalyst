@@ -5,5 +5,6 @@ export * from './business-partner-portal-purchase-invoice-identification-verdict
 export * from './business-partner-portal-purchase-invoice-identification.service.js';
 export * from './business-partner-portal-purchase-invoice-identification.types.js';
 export * from './business-partner-portal-purchase-invoice-master-data-copy.service.js';
+export * from './business-partner-portal-supplier-issues-of.function.js';
 export * from './business-partner-portal-supplier-name-match.function.js';
 export * from './business-partner-portal-tin-keys.function.js';

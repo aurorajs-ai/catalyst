@@ -5,6 +5,7 @@
 import { BusinessPartnerPortalPaymentMethodDirectionEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalGetPartnerAddressesService } from '@app/business-partner-portal/partner-address/application/get/business-partner-portal-get-partner-addresses.service.js';
 import { BusinessPartnerPortalFindPaymentMethodByIdService } from '@app/business-partner-portal/payment-method/index.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
@@ -28,6 +29,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
   const findPaymentMethodByIdService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
   const findPartnerService = { main: vi.fn() };
+  const getAddressesService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const customFieldValueService = { save: vi.fn() };
@@ -72,6 +74,8 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       sequence.push('save');
     });
 
+    getAddressesService.main.mockResolvedValue([]);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
@@ -80,6 +84,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
         BusinessPartnerPortalPurchaseInvoiceHeaderEditionService,
         // The real copy: the values asserted below are what it computes from the masters.
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+        { provide: BusinessPartnerPortalGetPartnerAddressesService, useValue: getAddressesService },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         {
           provide: BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService,
