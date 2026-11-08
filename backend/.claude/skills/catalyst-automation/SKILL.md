@@ -13,7 +13,8 @@ description: >
   `automation.rulesEngineDefinition.update`, `AUTOMATION_STATE_MACHINE_REGISTRAR`,
   `AUTOMATION_STATE_MACHINE_TRANSITIONER`, `AUTOMATION_STATE_MACHINE_READER`,
   `AUTOMATION_RULES_ENGINE_REGISTRAR`, `AUTOMATION_RULES_ENGINE_EVALUATOR`, `MOVE_TO_STATE`,
-  `registerEntity`, `registerOperator`, a `stateId` `readOnly` relation to
+  `registerEntity`, `registerOperator`, `stateMachines`, the machine key
+  `entityType` + `field`, a `readOnly` state relation (`stateId`) to
   `automation/state-machine-state`, and paths under `@app/automation/`, `@bridges/automation/` or
   `cliter/automation/`. Does NOT cover the domain description (`cliter/automation/CONTEXT.md`), the
   business rules (`cliter/automation/business-rules/`), the generic cross-BC port mechanics
@@ -22,7 +23,7 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.2'
+  version: '1.3'
 ---
 
 ## When to Use
@@ -41,7 +42,7 @@ adapter mechanics: this skill only adds what is specific to `automation`.
 | ---------------------------------------------------------------- | ----------------- | -------------------------------------------- | --------------------------------------------- |
 | A lifecycle for your aggregate, with history and role-gated moves | **state-machine** | Declaration of entity, categories, minimum states | `register` at boot, `enter` on create, `transition` per change |
 | Client-configurable rules over your aggregate                     | **rules-engine**  | Fields (resolvers), actions (handlers), custom operators | `registerEntity` at boot, `evaluate` when your process decides |
-| Rules that also move the item between states                      | both              | A `stateMachine` binding in the rules registration | Nothing extra: `MOVE_TO_STATE` uses the machine's ports |
+| Rules that also move the item between states                      | both              | A `stateMachines` binding per state field in the rules registration | Nothing extra: `MOVE_TO_STATE` uses the machine's ports |
 
 Both engines are ensured and consumed the same way: the **catalog lives in tables** the client edits,
 the **implementation lives in your code**, and a **code** (a field code, an action code, a state code)
@@ -76,25 +77,37 @@ carry the data and the admin screens; you consume it through three ports in
 | One append-only history row per entry and per transition | Deciding whether a transition SHOULD happen: the consumer's process, or the rules engine's `MOVE_TO_STATE` |
 | Guards: same-machine rows, minimum states, one initial state | Concurrency control on the consumer's row: two concurrent transitions both read the same stored state and the later update wins; ordering is the consumer's job |
 
+### Machine identity: `entityType` + `field`
+
+A machine is identified by the pair `entityType` + `field` (unique together). `field` is the name of
+the column of YOUR entity that stores that machine's state (`stateId` in the fixture and the
+portal). You always declare it, in the registration and in every port call: the framework infers no
+default, so a call without it does not compile. One entity can register several machines on
+different fields (say `stateId` and `reviewStateId`), each with its own states, edges and history,
+and a transition in one never touches the other or its column (BR-AUTOMATION-STATE-MACHINE-009).
+Registering a pair that exists reuses that machine silently.
+
 ### The consumer contract
 
-1. **YAML.** Declare `stateId` (`type: id`, `nullable: false`, `readOnly: true`) with a many-to-one
+1. **YAML.** Declare the state column (`stateId` in the current consumers; use the same name as the
+   machine's `field`; `type: id`, `nullable: false`, `readOnly: true`) with a many-to-one
    relationship to `AutomationStateMachineState` (`modulePath: automation/state-machine-state`,
    `field: state`, `avoidConstraint: true`). `readOnly` removes the key from every generated input and
    makes `@ApplySchema` reject it, so no generic create or update can move the state.
 2. **Register at boot.** A provider implementing `OnApplicationBootstrap`, listed in the consumer
    module's `providers`, injects `AUTOMATION_STATE_MACHINE_REGISTRAR` and calls
-   `register(declaration)` with `entityType`, `label`, `categories`, `minimumStates` and an optional
+   `register(declaration)` with `entityType`, `field`, `label`, `categories`, `minimumStates` and an optional
    `initialConfiguration` (other states, transitions, `roleIds`). Entity, categories and minimum
    states are ensured on every boot and never updated; the initial configuration is seeded once, when
    the machine did not exist. Exactly one state across minimum and configured states is `isInitial`;
-   a malformed declaration fails boot and writes nothing.
+   a malformed declaration (a blank `field` included) fails boot and writes nothing.
 3. **Enter on create.** The create handler opens a transaction, calls
-   `AUTOMATION_STATE_MACHINE_TRANSITIONER.enter(entityType, itemId, account, options)`, and persists
-   the returned state id as `stateId` (through the create SERVICE, which accepts `readOnly` fields).
+   `AUTOMATION_STATE_MACHINE_TRANSITIONER.enter(entityType, field, itemId, account, options)`, and
+   persists the returned state id in the `field` column (through the create SERVICE, which accepts
+   `readOnly` fields).
 4. **Transition per change.** A YAML `additionalApis` operation (one handler shared by its resolver
-   and controller) reads the item's STORED `stateId`, calls `transition(entityType, itemId,
-   fromStateId, toStateId, isAutomatic, account, options)` and writes the new `stateId` only after
+   and controller) reads the item's STORED state, calls `transition(entityType, field, itemId,
+   fromStateId, toStateId, isAutomatic, account, options)` and writes the new state only after
    the port accepts. Pass the transaction in `options.transaction` (`handlerMeta.repositoryOptions`)
    so the history row and the state change commit or roll back together. Forward the current
    account with `@CurrentAccount()` for manual transitions. `isAutomatic` skips the role check, so
@@ -105,8 +118,9 @@ carry the data and the admin screens; you consume it through three ports in
 5. **Filter by category** with the query DSL, no dedicated code:
    `where: { state: { category: { code: { in: [...] } } } }`.
 
-`AUTOMATION_STATE_MACHINE_READER.findStateByCode(entityType, code)` resolves a state (id, code, name,
-color, `categoryCode`, `isInitial`) or `null`.
+`AUTOMATION_STATE_MACHINE_READER.findStateByCode(entityType, field, code)` resolves a state (id,
+code, name, color, `categoryCode`, `isInitial`) of the machine of that `entityType` + `field`, or
+`null`.
 
 ### Semantics to know
 
@@ -153,7 +167,7 @@ A provider implementing `OnApplicationBootstrap` calls `registerEntity(declarati
 
 ```ts
 await this.registrar.registerEntity<MyItem>({
-  entityType: 'MyAggregate',       // same string as the item's state machine entityType, if it has one
+  entityType: 'MyAggregate',       // same string as the item's state machines' entityType, if it has any
   label: 'My aggregates',
   fields: [
     { code: 'CODE', label: 'Code', valueType: 'TEXT', resolve: (item) => item.code },
@@ -180,10 +194,13 @@ await this.registrar.registerEntity<MyItem>({
       execute: (context) => this.associate(context),
     },
   ],
-  stateMachine: {                  // optional: enables the built-in MOVE_TO_STATE
-    readStateId: (item) => item.stateId,
-    writeStateId: (itemId, stateId, options) => this.writeStateId(itemId, stateId, options),
-  },
+  stateMachines: [                 // optional: enables the built-in MOVE_TO_STATE, one binding per state field
+    {
+      field: 'stateId',            // same string as the machine's `field`; never inferred, unique in the list
+      readStateId: (item) => item.stateId,
+      writeStateId: (itemId, stateId, options) => this.writeStateId(itemId, stateId, options),
+    },
+  ],
 });
 ```
 
@@ -208,16 +225,18 @@ await this.registrar.registerEntity<MyItem>({
 - `resolve(item, options)` may be sync or async and returns the fact. `item` is only required to
   carry `id` (`AutomationRulesEngineItem`); the engine never mutates it.
 - `execute(context)` succeeds by returning (optionally an output object) and fails by throwing.
-- `stateMachine` opts in to `MOVE_TO_STATE`. The consumer keeps owning its `stateId`: `writeStateId`
-  persists it through the consumer's own service with the options it is given.
+- `stateMachines` opts in to `MOVE_TO_STATE`: one binding per state field, `field` unique across the
+  list and the list never empty (omit it to opt out); both are rejected at boot. The consumer keeps
+  owning its state columns: `writeStateId` persists the one of its `field` through the consumer's own
+  service with the options it is given.
 - **A BC may register several entities for the same aggregate**, each with its own `entityType` and
-  its own rules table; only one of them carries `stateMachine`, and it is the one whose `entityType`
-  is the state machine's (the `entityType` comment in the example above applies to that one). The
+  its own rules table; only one of them carries `stateMachines`, and it is the one whose `entityType`
+  is the state machines' (the `entityType` comment in the example above applies to that one). The
   others use their own distinct string, so two consumers never share a state-machine `entityType`,
   and declare only the actions that belong to their table. The consumer orders the tables by calling
   `evaluate` for each in turn: the engine does not know they are related, and rule priority is per
   entity. Example: the portal's purchase invoice registers a supplier-identification entity (no
-  `stateMachine`, only `ASSOCIATE_TO_SUPPLIER`) evaluated first and a business entity (state machine
+  `stateMachines`, only `ASSOCIATE_TO_SUPPLIER`) evaluated first and a business entity (state machine
   and the other actions) evaluated after it
   (`backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/`, the two
   `*rules-engine.registration.ts` files).
@@ -235,7 +254,7 @@ await this.registrar.registerEntity<MyItem>({
   options type without a resolver (or any other type with one), a duplicated parameter code within an
   action, or a consumer action using the reserved `MOVE_TO_STATE`, fails boot naming the entity and
   the entry. The built-in `MOVE_TO_STATE` declares its own required `OPTIONS` parameter `stateCode`,
-  whose options are the states of the entity's machine; you declare nothing for it.
+  whose options are the states of every machine bound by `stateMachines`; you declare nothing for it.
 
 ### Catalog in tables
 
@@ -413,11 +432,16 @@ const result = await this.evaluator.evaluate(entityType, item, options);
 
 ### `MOVE_TO_STATE`
 
-Opted in by `stateMachine` in the registration. The action reads `stateCode` from its `parameters`,
-moves the item as an automatic transition (no account) from the state the run currently holds, and
-calls `writeStateId` in the same savepoint as the history row. An item already in the target state
+Opted in by `stateMachines` in the registration. The action reads `stateCode` from its `parameters`,
+whose value is `field:code`, split on the FIRST `:` (a state code may hold one). The `field` picks the
+binding and so the machine of `entityType` + `field`; a value with no `:`, an empty side or a field
+that no binding declares fails the action. The options of the parameter list the states of every bound
+machine, code `field:code`, label `<machine label>: <state name>`. The action moves the item as an
+automatic transition (no account) from the state the run currently holds FOR THAT FIELD (the run keeps
+one state per field), and calls that binding's `writeStateId` in the same savepoint as the history row. An item already in the target state
 succeeds with no history row (`output.isUnchanged`); an unknown state or a rejected transition fails the
-action. Two moves in one evaluation each start from the state the previous one left. The machine
+action. Two moves of the same field in one evaluation each start from the state the previous one left; moves of
+different fields do not interfere. The machine
 must have the needed automatic edge, so declare it in the state machine's configuration.
 
 ---
@@ -441,8 +465,8 @@ must have the needed automatic edge, so declare it in the state machine's config
   process.** The second registration throws `... is already registered`. A spec that boots
   `AppModule` already holds the fixture's registrations; give a test-only entity its own
   `entityType` (the rules-engine e2e uses `E2eRulesEngineProbe`). The state-machine registrar does
-  not throw: registering an existing `entityType` reuses that machine silently, so two consumers
-  must never share an `entityType`.
+  not throw: registering an existing `entityType` + `field` reuses that machine silently, so two
+  consumers must never share the pair.
 
 ---
 
@@ -452,7 +476,7 @@ must have the needed automatic edge, so declare it in the state machine's config
 | ----- | ---- |
 | YAML (`stateId` relation, `channel`) | `cliter/fixture/stateful-item.aurora.yaml` |
 | State machine registration | `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts` |
-| Rules engine registration (`TEXT` fields `CODE`, `CHANNEL`, `OPTIONS` field `STATE`; actions `FORWARD`, `HOLD`, `ASSOCIATE_PARTNER`, `FAIL`; `stateMachine` binding) | `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` |
+| Rules engine registration (`TEXT` fields `CODE`, `CHANNEL`, `OPTIONS` field `STATE`; actions `FORWARD`, `HOLD`, `ASSOCIATE_PARTNER`, `FAIL`; `stateMachines` binding on `stateId`) | `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` |
 | Wiring in the consumer module | `backend/src/@api/fixture/fixture.module.ts` |
 | `enter` on create / `transition` per change | `backend/src/@app/fixture/stateful-item/application/{create,transition}/` handlers |
 | End to end (rules authored through the save API) | `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`, `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts` |

@@ -12,7 +12,7 @@ aggregates:
   - automation/rules-engine-mailbox
   - automation/rules-engine-destination-code
   - automation/rules-engine-destination-code-mailbox
-last_updated: 2026-11-05
+last_updated: 2026-11-07
 keywords:
   - motor de reglas
   - rules engine
@@ -272,7 +272,7 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-011), así que 
 | 2 | Condición con un operador no inscrito                                              | Condición `error` con `OPERATOR_NOT_REGISTERED` y el código; no se resuelve el hecho; la regla no se cumple            |
 | 3 | Campo y operador ambos no inscritos                                                | Se informa el campo (se comprueba primero)                                                                           |
 | 4 | Acción de un tipo de acción no inscrito                                            | Acción `failed` con `ACTION_TYPE_NOT_REGISTERED` y el código; las demás acciones de la regla se ejecutan              |
-| 5 | Acción `MOVE_TO_STATE` en una entidad cuya declaración no enlaza `stateMachine`    | Mismo caso que 4: se informa como tipo de acción no inscrito                                                         |
+| 5 | Acción `MOVE_TO_STATE` en una entidad cuya declaración no enlaza `stateMachines`   | Mismo caso que 4: se informa como tipo de acción no inscrito                                                         |
 | 6 | Resolutor de un campo inscrito que lanza                                           | Condición `error` con `FACT_RESOLUTION_FAILED` (no es un código no inscrito, pero sigue el mismo principio de error explícito) |
 | 7 | `evaluate` con un `entityType` que ninguna inscripción declaró                     | Lanza `Error` (`Rules engine entity "X" is not registered in this process`) sin abrir transacción ni cargar reglas  |
 | 8 | Código no inscrito que una acción de la misma regla no usa                         | No afecta: solo se informa la condición o la acción que lo referencia                                                |
@@ -462,7 +462,7 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
 | Trigger en | automation/rules-engine-action (tipo `MOVE_TO_STATE`)                 |
@@ -514,6 +514,10 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 - **BR-AUTOMATION-RULES-ENGINE-011** — `MOVE_TO_STATE` es un código reservado que solo se asegura en el catálogo si la entidad opta.
 
 **Severidad `blocking`**: el movimiento automático salta la autorización por roles (BR-AUTOMATION-STATE-MACHINE-003); si dejara de pasar por la máquina o dejara de ser idempotente en el destino, se escribirían estados o historial inválidos o duplicados.
+
+### Derogación
+
+Derogada el 2026-11-07 (Backlog T-368). Reemplazada por **BR-AUTOMATION-RULES-ENGINE-031**. Razón: una entidad puede tener varias máquinas de estado, una por campo; `MOVE_TO_STATE` ya no usa un `stateCode` suelto sobre una única máquina `stateMachine` sino `field:code` sobre los enlaces `stateMachines`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ## BR-AUTOMATION-RULES-ENGINE-010 — Un código de destino se resuelve a sus buzones, y una acción puede resolverlo por un código fijo o por el valor de un campo del elemento; un código inexistente se resuelve a nada.
 
@@ -1581,7 +1585,7 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 
 | # | Situación | Resultado |
 | --- | --- | --- |
-| 1 | Primer arranque de una entidad | En UNA transacción se crean la entidad, sus campos (con `valueType` e `isLine`, `false` si no lo declaran) y sus tipos de acción (con sus `parameters`, `NULL` si no declaran), más `MOVE_TO_STATE` con sus parámetros si enlaza `stateMachine` |
+| 1 | Primer arranque de una entidad | En UNA transacción se crean la entidad, sus campos (con `valueType` e `isLine`, `false` si no lo declaran) y sus tipos de acción (con sus `parameters`, `NULL` si no declaran), más `MOVE_TO_STATE` con sus parámetros si enlaza `stateMachines` |
 | 2 | Arranque posterior, todo lo declarado existe y los metadatos coinciden | No escribe nada (un `isLine` no declarado frente a un `false` guardado coincide) |
 | 3 | El `valueType` declarado de un campo difiere del guardado (por ejemplo, un campo guardado como `TEXT` que ahora declara `BOOLEAN`) | Actualiza esa fila con solo `{ id, valueType }`; nada más |
 | 4 | El `isLine` declarado de un campo difiere del guardado (pasa a `true`, o un campo guardado como de línea deja de declararlo) | Actualiza esa fila con solo `{ id, isLine }`; nunca la etiqueta |
@@ -1599,7 +1603,7 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 | 16 | Las escrituras de metadatos de campos y tipos de acción, y las creaciones | Van en la misma transacción y con el mismo manejador; el registro de un operador no usa transacción (es una sola fila) |
 | 17 | Declaración con `entityType`, código de campo, de acción o de parámetro vacío o en blanco | `Error` plano `Invalid rules engine declaration for "<entityType>": ...`; nada escrito |
 | 18 | Declaración con código de campo, de acción o de parámetro (dentro de su acción) duplicado | Mismo `Error`; nada escrito |
-| 19 | Acción del consumidor con el código reservado `MOVE_TO_STATE` | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachine`) |
+| 19 | Acción del consumidor con el código reservado `MOVE_TO_STATE` | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachines`) |
 | 20 | Campo o parámetro con tipo ausente o desconocido, u opciones incoherentes con el tipo (solo `OPTIONS` y `REFERENCE` llevan resolutor de opciones; `BOOLEAN` no) | Mismo `Error`; nada escrito. `isLine` no tiene validación: un campo de línea puede ser de cualquier tipo y sigue exigiendo resolutor de opciones si es `OPTIONS` o `REFERENCE` |
 | 21 | Campo `BOOLEAN` sin resolutor de opciones, también de línea | Se acepta: `BOOLEAN` no lleva opciones |
 | 22 | Campo `BOOLEAN` con resolutor de opciones | Mismo `Error` nombrando la entidad y el campo; nada escrito |
@@ -1682,7 +1686,7 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 - **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de condiciones lee el `valueKind` que este registro guarda.
 - **BR-AUTOMATION-RULES-ENGINE-026** — el guardado de una definición lee los `valueTypes` que este registro guarda para rechazar un operador que no admite el tipo de su campo.
 - **BR-AUTOMATION-RULES-ENGINE-025** — los tipos de valor de campo (`BOOLEAN` incluido) y de parámetro que declara el código y contra los que el guardado juzga cada valor.
-- **BR-AUTOMATION-STATE-MACHINE-005** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
+- **BR-AUTOMATION-STATE-MACHINE-010** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
 - **BR-AUTOMATION-STATE-MACHINE-006** — mismo criterio: el cliente no crea ni elimina máquinas ni categorías.
 
 **Severidad `blocking`**: sobrescribir la etiqueta en cada arranque destruiría lo que edita el cliente; no reescribir los metadatos del código dejaría al cliente (y a la guarda de condiciones y al guardado de definiciones) ante un `valueKind`, unos `valueTypes`, un tipo de valor o unos parámetros que ya no existen; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
@@ -2043,7 +2047,7 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-025**; todo lo que esa regla fijaba sig
 | 16 | Parámetro `NUMBER` que no es un número finito (un texto como `"3"` no vale) | `automation.error.rulesEngineDefinitionParameterInvalid` |
 | 17 | Parámetro `EMAIL_LIST` que no es una lista no vacía de correos válidos y distintos | `automation.error.rulesEngineDefinitionParameterInvalid` |
 | 18 | Parámetro de acción de tipo `BOOLEAN`, o campo de tipo `MULTILINE_TEXT` | No existe: `BOOLEAN` es solo tipo de campo y `MULTILINE_TEXT` solo tipo de parámetro; el registro de BR-024 rechaza la declaración al arrancar y este guardado no tiene comprobación para ella |
-| 19 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de la máquina) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
+| 19 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de las máquinas que enlaza la entidad, con valores `field:code`) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
 | 20 | Parámetros de una celda de acción que no son un objeto | `automation.error.rulesEngineDefinitionParametersInvalid` |
 | 21 | Valor o `values` en una celda de acción, o parámetros en una celda de condición | `automation.error.rulesEngineDefinitionCellKindMismatch` |
 | 22 | Columna con campo, operador o tipo de acción inexistente o de otra entidad; referencias que no son de su tipo; tipo de columna cambiado respecto a lo guardado | `rulesEngineDefinitionColumnTargetUnknown` / `...ColumnKindMismatch` / `...ColumnKindChanged` |
@@ -2177,3 +2181,67 @@ La definición lleva `description`, un texto libre opcional de varias líneas. E
 **Severidad `blocking`**: sin el permiso de estructura sobre la descripción, quien solo rellena valores podría reescribir la documentación de una tabla que otro diseñó; y si el guardado no la escribiera en la transacción, la tabla podría quedar con una descripción que no corresponde a su estructura.
 
 **Diferencias título vs. código**: coincide. Matiz: el caso 13 sale del plan de escritura, que no pasa la descripción a los campos de la regla (`ruleFields`); ningún test lo afirma con esa formulación, lo cubre `'updates only the description when it changes, with no update to any rule field'`. Los casos 5 y 6 de BR-016 siguen valiendo para el resto de la estructura.
+
+## BR-AUTOMATION-RULES-ENGINE-031 — La acción pasar a estado guarda `stateCode` como `field:code`, mueve la máquina de ese campo con una transición automática y no hace nada si el elemento ya está en el destino
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | Backlog T-368 |
+| Trigger en | automation/rules-engine-action (tipo `MOVE_TO_STATE`) |
+| Efecto en | automation/state-machine-history — una fila automática por movimiento; consumidor — la columna del `field` movido |
+
+### Enunciado
+
+`MOVE_TO_STATE` es la única acción propia del motor y solo existe para las entidades cuya declaración enlaza `stateMachines`: una lista de enlaces `{ field, readStateId, writeStateId }`, uno por campo de estado, sin campos repetidos. Tiene un único parámetro `stateCode` cuyo valor es `field:code`, partido por el PRIMER `:`: el `field` elige el enlace y por tanto la máquina (`entityType` + `field`, BR-AUTOMATION-STATE-MACHINE-009) y el `code` el estado destino. Las opciones del parámetro son los estados de todas las máquinas de los campos enlazados, con código `field:code` y etiqueta `<etiqueta de la máquina>: <nombre del estado>` en el idioma de respaldo del sistema. La acción resuelve el estado con el lector, mueve el elemento con el transicionador como transición automática (sin cuenta) desde el estado que la ejecución tiene para ese campo y pide al consumidor que escriba esa columna en el mismo savepoint que la fila de historial; si el elemento ya está en el destino, tiene éxito sin llamar a la máquina ni al consumidor. El estado de la ejecución se lleva por campo: dos movimientos del mismo campo parten cada uno del estado que dejó el anterior y los de campos distintos no se mezclan. El motor no infiere el campo: un valor sin `field:code` válido hace fallar la acción.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Elemento en `RECEIVED`, `stateCode = stateId:READY`, existe la arista automática | `succeeded` con `{ fromStateId, toStateId, toStateCode }`; la columna `stateId` pasa a `READY`; una fila de historial automática de la máquina de `stateId` |
+| 2 | La máquina del campo no tiene arista automática desde el estado al destino | `failed` con el rechazo de la máquina (BR-AUTOMATION-STATE-MACHINE-003); el elemento sigue donde estaba; sin historial |
+| 3 | El elemento ya está en el estado destino de ese campo | `succeeded` con `{ isUnchanged: true }`; no se llama a la máquina ni al consumidor |
+| 4 | `stateCode` ausente, `null`, vacío o no cadena | La acción falla (`MOVE_TO_STATE requires the parameter "stateCode"...`) sin consultar la máquina |
+| 5 | `stateCode` sin `:`, con el campo vacío o con el código vacío (`READY`, `:READY`, `stateId:`) | La acción falla (`MOVE_TO_STATE expects "stateCode" as "field:code"...`) sin consultar la máquina |
+| 6 | `field` que no es de ningún enlace de la entidad | La acción falla (`Entity "..." has no state machine bound to field "..."`) sin consultar la máquina |
+| 7 | `field:code` con un código que la máquina de ese campo no tiene | La acción falla (`State "X" does not exist for entity "..." on field "..."`) sin transicionar ni escribir |
+| 8 | El código contiene `:` (`stateId:A:B`) | Se parte por el primer `:`; el código es `A:B` |
+| 9 | La máquina acepta pero el consumidor falla al escribir su columna | La acción falla, el savepoint deshace la fila de historial y el estado de la ejecución de ese campo no avanza |
+| 10 | Dos movimientos del mismo campo en una evaluación | El segundo parte del estado que dejó el primero |
+| 11 | Un movimiento en `stateId` y otro en `reviewStateId` | Cada uno parte del estado de su campo; solo se escribe la columna de cada uno |
+| 12 | Entidad que no enlaza `stateMachines` | `MOVE_TO_STATE` no está disponible: una fila de ese tipo se informa como tipo de acción no inscrito (BR-005) |
+| 13 | Movimiento aceptado | Siempre automático: `isAutomatic = true`, `account = null`; los roles de la arista no se consultan |
+| 14 | Declaración con `stateMachines` vacío, un `field` vacío o repetido, o una acción propia `MOVE_TO_STATE` | Rechazada al arrancar, nombrando la entidad |
+| 15 | Consulta de opciones de `stateCode` | Estados de todos los campos enlazados como `field:code` con etiqueta `<máquina>: <estado>`; los códigos pedidos se resuelven cada uno en la máquina de su campo; un código de un campo no enlazado o sin `:` no devuelve nada |
+| 16 | Parámetros guardados antes de esta regla con el código solo (`READY`) | La migración `move-to-state-state-code-with-field` los reescribe a `stateId:READY` en acciones de regla y en celdas de definición |
+
+### Tests
+
+- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:74` — `'resolves the code, transitions automatically with no account from the current state, then writes the state'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:100` — `'fails on an unknown state code without transitioning, writing or moving the run state'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:129` — `'succeeds with isUnchanged and calls neither the machine nor the consumer when already in the target state'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:153` — `'moves the machine of the field named in the value and writes only that field'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:174` — `'keeps the run state of each field apart'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:186` — `'splits the value on the first colon only'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:194` — `it.each` `'fails without calling the machine when the value %j is not field:code'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:204` — `'fails when the field is not bound to the entity, without calling the machine'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-state-code-options.service.spec.ts:110` — `'merges the states of every bound machine, each under its own field'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-state-code-options.service.spec.ts:197` — `'resolves exactly the requested field:code values, each in the machine of its field'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:440` — `'reads one run state per bound field and shares each across the moves of the run'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:55` — `'rejects two state bindings on the same field naming the entity and the field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-state-code.function.spec.ts:7` — `'splits on the FIRST colon only, so the code keeps the rest'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts` — `'moves the item as an automatic transition and writes one history row'` (con `stateCode = stateId:READY`; lo lanza el usuario: BD compartida)
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-009** — derogada por esta regla: `stateCode` era un código suelto y la entidad enlazaba una sola máquina.
+- **BR-AUTOMATION-STATE-MACHINE-009** — `entityType` + `field` identifican la máquina que mueve la acción.
+- **BR-AUTOMATION-STATE-MACHINE-003** — la arista automática debe existir; el modo automático ignora los roles y no registra cuenta.
+- **BR-AUTOMATION-STATE-MACHINE-004** — el movimiento deja una fila de historial en la misma transacción (aquí, el savepoint de la acción).
+- **BR-AUTOMATION-STATE-MACHINE-011** — la columna del consumidor solo cambia a través del puerto; el motor la escribe por el enlace del consumidor.
+- **BR-AUTOMATION-RULES-ENGINE-004** — un fallo del movimiento deshace su savepoint y no detiene las demás acciones.
+- **BR-AUTOMATION-RULES-ENGINE-011** — `MOVE_TO_STATE` es un código reservado que solo se asegura en el catálogo si la entidad opta.
+
+**Severidad `blocking`**: el movimiento automático salta la autorización por roles (BR-AUTOMATION-STATE-MACHINE-003); si moviera la máquina de otro campo, dejara de pasar por la máquina o dejara de ser idempotente en el destino, se escribirían estados o historial inválidos o duplicados.

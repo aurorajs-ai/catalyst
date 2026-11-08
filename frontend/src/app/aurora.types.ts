@@ -136,6 +136,7 @@ export type AutomationCreateStateMachineHistoryInput = {
 
 export type AutomationCreateStateMachineMachineInput = {
   entityType: Scalars['GraphQLString']['input'];
+  field: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
   label: Scalars['GraphQLString']['input'];
 };
@@ -628,8 +629,10 @@ export type AutomationStateMachineMachine = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Aggregate name of the consuming entity this machine drives (for example "FixtureStatefulItem"). Unique: a consuming entity has exactly one machine, and the registrar and the transition port resolve the machine by this value. Written only by the consumer's registration and fixed at creation (createOnly). */
+  /** Aggregate name of the consuming entity this machine drives (for example "FixtureStatefulItem"). Together with field it is unique: an entity has at most one machine per state field, and the registrar, the reader and the transition port resolve the machine by the pair. Written only by the consumer's registration and fixed at creation (createOnly). */
   entityType: Scalars['GraphQLString']['output'];
+  /** Name of the consuming entity's column that stores the state of this machine (for example "stateId"). The consumer always declares it: the framework infers no default. Together with entityType it identifies the machine, so one entity can hold several machines, one per field, and a transition in one never changes another. Written only by the consumer's registration and fixed at creation (createOnly). */
+  field: Scalars['GraphQLString']['output'];
   /** Unique identifier for the state machine. UUID v4 format, generated automatically on creation. Referenced by categories, states, transitions and history rows. */
   id: Scalars['ID']['output'];
   /** Human-readable name of the machine shown in the admin screens. Seeded by the consumer's registration and freely editable afterwards: once the row exists the registration never overwrites it. */
@@ -13967,6 +13970,7 @@ export type AutomationStateMachineMachineFieldsFragment = {
   __typename?: 'AutomationStateMachineMachine';
   rowId: number;
   entityType: string;
+  field: string;
   label: string;
   createdAt?: string | null;
   updatedAt?: string | null;
@@ -13994,6 +13998,7 @@ export type AutomationGetStateMachineMachinesQuery = {
     id: string;
     rowId: number;
     entityType: string;
+    field: string;
     label: string;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -14012,6 +14017,7 @@ export type AutomationFindStateMachineMachineByIdQuery = {
     id: string;
     rowId: number;
     entityType: string;
+    field: string;
     label: string;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -14030,6 +14036,7 @@ export type AutomationFindStateMachineMachineQuery = {
     id: string;
     rowId: number;
     entityType: string;
+    field: string;
     label: string;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -14047,6 +14054,7 @@ export type AutomationUpdateStateMachineMachineByIdMutation = {
     __typename?: 'AutomationStateMachineMachine';
     rowId: number;
     entityType: string;
+    field: string;
     label: string;
     createdAt?: string | null;
     updatedAt?: string | null;

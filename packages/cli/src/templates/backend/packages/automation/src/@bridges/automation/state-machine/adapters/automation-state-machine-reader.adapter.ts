@@ -19,12 +19,14 @@ export class AutomationStateMachineReaderAdapter implements IAutomationStateMach
     private readonly findStateService: AutomationFindStateMachineStateService,
   ) {}
 
+  /** @rule BR-AUTOMATION-STATE-MACHINE-009 */
   async findStateByCode(
     entityType: string,
+    field: string,
     code: string,
   ): Promise<AutomationStateMachineStateSnapshot | null> {
     const machine = await this.findMachineService.main({
-      where: { entityType: { eq: entityType } },
+      where: { entityType: { eq: entityType }, field: { eq: field } },
     } satisfies QueryStatement);
 
     if (!machine) return null;

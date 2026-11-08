@@ -12,7 +12,9 @@ deploy, and the machine validates every transition and records its history.
 
 The `automation` state machine SHALL contain no hard-coded category, state or transition. Every
 category code SHALL come from the consuming bounded context's registration, scoped to one machine
-(one machine per `entityType`). Two machines MAY declare the same category code independently.
+(one machine per `entityType` + `field`, where `field` is the consumer column that stores the state of
+that machine; BR-AUTOMATION-STATE-MACHINE-009). Two machines MAY declare the same category code
+independently.
 
 #### Scenario: Categories come only from the consumer
 
@@ -143,7 +145,7 @@ activating it. The machine SHALL NOT carry a dedicated "reserved" flag.
 ### Requirement: Consumer registration at boot
 
 A consumer SHALL register its machine at boot through a port in `@bridges/automation` (per
-HR-BRIDGES-002) with its `entityType`, label, categories, minimum states and an initial
+HR-BRIDGES-002) with its `entityType`, its `field`, label, categories, minimum states and an initial
 configuration (other states and transitions with their roles). On every boot the registration
 SHALL ensure the machine, each declared category and each declared minimum state exist, found by
 code and created when missing, and SHALL NOT overwrite any field of an existing row. The initial
@@ -248,13 +250,13 @@ expose no create, update or delete for it.
 
 ### Requirement: Reading a state by code
 
-The machine SHALL offer a read port that resolves a state of a given `entityType` by its code,
+The machine SHALL offer a read port that resolves a state of a given `entityType` + `field` by its code,
 returning its id, code, name, color, category code and initial flag, or nothing when it does not
 exist.
 
 #### Scenario: Resolve a state id by code
 
-- **WHEN** a consumer asks for state `ERROR` of `FixtureStatefulItem`
+- **WHEN** a consumer asks for state `ERROR` of `FixtureStatefulItem` on field `stateId`
 - **THEN** it receives that state's id and category code
 ### Requirement: The state machine is owned by the automation bounded context
 

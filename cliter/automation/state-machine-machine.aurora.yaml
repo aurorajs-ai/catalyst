@@ -12,7 +12,7 @@ front:
   solidIcon: lucideWorkflow
   displayField: "{label}"
 description: |
-  Module for the state machines of the `automation` BC's configurable state-machine capability. One row per consuming entity (entityType), created only by the consumer's boot registration through IAutomationStateMachineRegistrar. It is the scope that owns the categories, states, transitions and history of that entity's lifecycle. Clients neither create nor delete machines; they can only edit the label.
+  Module for the state machines of the `automation` BC's configurable state-machine capability. One row per consuming entity and state field (entityType + field), created only by the consumer's boot registration through IAutomationStateMachineRegistrar. It is the scope that owns the categories, states, transitions and history of that lifecycle. One entity can have several machines, one per field. Clients neither create nor delete machines; they can only edit the label.
 aggregateProperties:
   - name: id
     type: id
@@ -33,8 +33,19 @@ aggregateProperties:
     nullable: false
     createOnly: true
     index: unique
+    indexName: automation_state_machine_machine_entity_type_field
+    indexFields:
+      - entityType
+      - field
     description: |
-      Aggregate name of the consuming entity this machine drives (for example "FixtureStatefulItem"). Unique: a consuming entity has exactly one machine, and the registrar and the transition port resolve the machine by this value. Written only by the consumer's registration and fixed at creation (createOnly).
+      Aggregate name of the consuming entity this machine drives (for example "FixtureStatefulItem"). Together with field it is unique: an entity has at most one machine per state field, and the registrar, the reader and the transition port resolve the machine by the pair. Written only by the consumer's registration and fixed at creation (createOnly).
+  - name: field
+    type: varchar
+    maxLength: 128
+    nullable: false
+    createOnly: true
+    description: |
+      Name of the consuming entity's column that stores the state of this machine (for example "stateId"). The consumer always declares it: the framework infers no default. Together with entityType it identifies the machine, so one entity can hold several machines, one per field, and a transition in one never changes another. Written only by the consumer's registration and fixed at creation (createOnly).
   - name: label
     type: varchar
     maxLength: 128

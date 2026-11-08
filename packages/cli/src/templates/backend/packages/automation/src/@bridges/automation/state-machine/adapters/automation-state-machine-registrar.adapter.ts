@@ -57,7 +57,8 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
   ) {}
 
   /**
-   * @rule BR-AUTOMATION-STATE-MACHINE-005
+   * @rule BR-AUTOMATION-STATE-MACHINE-009
+   * @rule BR-AUTOMATION-STATE-MACHINE-010
    * @rule BR-AUTOMATION-STATE-MACHINE-008
    */
   async register(declaration: AutomationStateMachineDeclaration): Promise<void> {
@@ -68,10 +69,10 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
         timezone: process.env.TZ,
         repositoryOptions: { auditing: null, transaction: tx },
       };
-      const { entityType } = declaration;
+      const { entityType, field } = declaration;
 
       const existingMachine = await this.findMachineService.main(
-        { where: { entityType: { eq: entityType } } },
+        { where: { entityType: { eq: entityType }, field: { eq: field } } },
         {},
         handlerMeta,
       );
@@ -80,7 +81,7 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
 
       if (isFirstBoot) {
         await this.createMachineService.main(
-          { id: machineId, entityType, label: declaration.label },
+          { id: machineId, entityType, field, label: declaration.label },
           handlerMeta,
         );
       }

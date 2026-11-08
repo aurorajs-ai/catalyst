@@ -19,10 +19,19 @@
  * would: the API input carries no `isAutomatic`, so an API caller always runs a manual,
  * role-checked transition.
  */
-import { FixtureStateMachineRegistration } from '@app/fixture/shared/index.js';
+import {
+  FIXTURE_STATEFUL_ITEM_STATE_FIELD,
+  FixtureStateMachineRegistration,
+} from '@app/fixture/shared/index.js';
 import { FixtureTransitionStatefulItemHandler } from '@app/fixture/stateful-item/index.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import {
+  AUTOMATION_STATE_MACHINE_REGISTRAR,
+  AUTOMATION_STATE_MACHINE_TRANSITIONER,
+  type IAutomationStateMachineRegistrar,
+  type IAutomationStateMachineTransitioner,
+} from '@bridges/automation/state-machine/index.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
@@ -41,6 +50,8 @@ import {
 
 const ENTITY_TYPE = 'FixtureStatefulItem';
 const RUN_KEY = randomUUID().slice(0, 8);
+/** Second machine of the same entity type, registered by the two-machines scenario only. */
+const SECOND_FIELD = 'reviewStateId';
 
 const ROLE_R_ID = randomUUID(); // authorized on the manual ERROR -> READY edge
 const ROLE_S_ID = randomUUID(); // authorized on nothing
@@ -54,6 +65,7 @@ const ITEM_IDS = {
   noRole: randomUUID(),
   sent: randomUUID(),
   unreachable: randomUUID(),
+  twoMachines: randomUUID(),
 };
 
 const STATE_PERMISSIONS = [
@@ -197,7 +209,8 @@ describe('fixture — state machine capability end to end (e2e)', () => {
     tokenS = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_S_ID })).token;
 
     const machine = await rows(
-      sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
+      sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}
+        AND field = ${FIXTURE_STATEFUL_ITEM_STATE_FIELD}`,
     );
     machineId = machine[0].id as string;
     for (const state of await rows(
@@ -221,6 +234,26 @@ describe('fixture — state machine capability end to end (e2e)', () => {
     );
     await db.execute(sql`DELETE FROM automation_state_machine_history WHERE item_id IN (${list})`);
     await db.execute(sql`DELETE FROM fixture_stateful_item WHERE id IN (${list})`);
+    const secondMachines = sql`SELECT id FROM automation_state_machine_machine
+      WHERE entity_type = ${ENTITY_TYPE} AND field = ${SECOND_FIELD}`;
+    await db.execute(
+      sql`DELETE FROM automation_state_machine_history WHERE machine_id IN (${secondMachines})`,
+    );
+    await db.execute(sql`DELETE FROM automation_state_machine_transition_role
+      WHERE state_machine_transition_id IN (
+        SELECT id FROM automation_state_machine_transition WHERE machine_id IN (${secondMachines}))`);
+    await db.execute(
+      sql`DELETE FROM automation_state_machine_transition WHERE machine_id IN (${secondMachines})`,
+    );
+    await db.execute(
+      sql`DELETE FROM automation_state_machine_state WHERE machine_id IN (${secondMachines})`,
+    );
+    await db.execute(
+      sql`DELETE FROM automation_state_machine_category WHERE machine_id IN (${secondMachines})`,
+    );
+    await db.execute(
+      sql`DELETE FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE} AND field = ${SECOND_FIELD}`,
+    );
     if (assignedPivot) {
       await db.execute(sql`DELETE FROM automation_state_machine_transition_role
         WHERE state_machine_transition_id = ${manualErrorToReadyId} AND role_id = ${ROLE_R_ID}`);
@@ -537,6 +570,98 @@ describe('fixture — state machine capability end to end (e2e)', () => {
           sql`SELECT 1 FROM automation_state_machine_state WHERE id = ${stateIds.PENDING_APPROVAL}`,
         ),
       ).toHaveLength(1);
+    });
+  });
+
+  describe('two machines on the same entity type, one per field', () => {
+    it('records a transition in the machine of its field and leaves the other machine untouched', async () => {
+      const registrar = moduleRef.get<IAutomationStateMachineRegistrar>(
+        AUTOMATION_STATE_MACHINE_REGISTRAR,
+        { strict: false },
+      );
+      const transitioner = moduleRef.get<IAutomationStateMachineTransitioner>(
+        AUTOMATION_STATE_MACHINE_TRANSITIONER,
+        { strict: false },
+      );
+
+      await registrar.register({
+        entityType: ENTITY_TYPE,
+        field: SECOND_FIELD,
+        label: 'Review',
+        categories: [{ code: 'REVIEW', label: 'Review' }],
+        minimumStates: [
+          {
+            code: 'PENDING',
+            nameI18n: { es: 'Pendiente', en: 'Pending' },
+            categoryCode: 'REVIEW',
+            isInitial: true,
+          },
+        ],
+        initialConfiguration: {
+          states: [
+            {
+              code: 'APPROVED',
+              nameI18n: { es: 'Aprobado', en: 'Approved' },
+              categoryCode: 'REVIEW',
+            },
+          ],
+          transitions: [{ fromCode: 'PENDING', toCode: 'APPROVED', isAutomatic: true }],
+        },
+      });
+
+      const machines = await rows(
+        sql`SELECT id, field FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
+      );
+      expect(machines.map((machine) => machine.field).sort()).toEqual(
+        [FIXTURE_STATEFUL_ITEM_STATE_FIELD, SECOND_FIELD].sort(),
+      );
+      const secondMachineId = machines.find((machine) => machine.field === SECOND_FIELD)!
+        .id as string;
+
+      await createItem(tokenR, ITEM_IDS.twoMachines, `two-machines-${RUN_KEY}`);
+      const mainHistoryOf = async () =>
+        rows(
+          sql`SELECT id FROM automation_state_machine_history
+              WHERE item_id = ${ITEM_IDS.twoMachines} AND machine_id = ${machineId}`,
+        );
+      const mainHistoryBefore = await mainHistoryOf();
+      const storedStateBefore = await itemState(ITEM_IDS.twoMachines);
+
+      const entered = await transitioner.enter(
+        ENTITY_TYPE,
+        SECOND_FIELD,
+        ITEM_IDS.twoMachines,
+        null,
+        {
+          auditing: null,
+        },
+      );
+      const approved = (
+        await rows(
+          sql`SELECT id FROM automation_state_machine_state
+              WHERE machine_id = ${secondMachineId} AND code = 'APPROVED'`,
+        )
+      )[0].id as string;
+      await transitioner.transition(
+        ENTITY_TYPE,
+        SECOND_FIELD,
+        ITEM_IDS.twoMachines,
+        entered.id,
+        approved,
+        true,
+        null,
+        { auditing: null },
+      );
+
+      const secondHistory = await rows(
+        sql`SELECT to_state_id FROM automation_state_machine_history
+            WHERE item_id = ${ITEM_IDS.twoMachines} AND machine_id = ${secondMachineId}
+            ORDER BY row_id`,
+      );
+      expect(secondHistory.map((row) => row.to_state_id)).toEqual([entered.id, approved]);
+      // The machine of `stateId` gained no history row and the item's own state column did not move.
+      expect(await mainHistoryOf()).toHaveLength(mainHistoryBefore.length);
+      expect(await itemState(ITEM_IDS.twoMachines)).toBe(storedStateBefore);
     });
   });
 });

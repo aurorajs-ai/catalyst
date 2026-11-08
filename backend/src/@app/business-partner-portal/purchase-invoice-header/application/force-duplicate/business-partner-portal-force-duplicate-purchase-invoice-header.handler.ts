@@ -12,6 +12,7 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
@@ -76,7 +77,11 @@ export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {
       });
     }
 
-    const extracted = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.EXTRACTED);
+    const extracted = await this.stateReader.findStateByCode(
+      ENTITY_TYPE,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+      STATE.EXTRACTED,
+    );
 
     if (!extracted) {
       throw new Error(

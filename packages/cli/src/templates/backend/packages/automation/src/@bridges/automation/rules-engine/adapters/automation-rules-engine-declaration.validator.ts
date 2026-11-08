@@ -36,6 +36,32 @@ const TYPES_WITH_OPTIONS: readonly string[] = ['OPTIONS', 'REFERENCE'];
 
 const isBlank = (code: string): boolean => code.trim() === '';
 
+/** The state bindings opt in to MOVE_TO_STATE: at least one, each on its own state column. */
+function assertValidStateBindings(
+  stateMachines: AutomationRulesEngineEntityDeclaration['stateMachines'],
+  fail: (reason: string) => never,
+): void {
+  if (!stateMachines) return;
+
+  if (stateMachines.length === 0) {
+    fail('"stateMachines" is empty: omit it to opt out of MOVE_TO_STATE');
+  }
+
+  const boundFields = new Set<string>();
+
+  for (const binding of stateMachines) {
+    if (isBlank(binding.field)) {
+      fail('a "stateMachines" binding has an empty field');
+    }
+
+    if (boundFields.has(binding.field)) {
+      fail(`"stateMachines" field "${binding.field}" is declared more than once`);
+    }
+
+    boundFields.add(binding.field);
+  }
+}
+
 /**
  * Validates a consumer's entity declaration before the registrar writes anything. Pure: throws a
  * plain `Error` naming the entity and the offending entry. The error is born in the consumer's own
@@ -90,6 +116,8 @@ export function assertValidAutomationRulesEngineEntityDeclaration(
     fieldCodes.add(field.code);
   }
 
+  assertValidStateBindings(declaration.stateMachines, fail);
+
   const actionCodes = new Set<string>();
 
   for (const action of declaration.actions) {
@@ -99,7 +127,7 @@ export function assertValidAutomationRulesEngineEntityDeclaration(
 
     if (action.code === AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE) {
       fail(
-        `action code "${action.code}" is reserved for the engine; declare "stateMachine" to opt in to it`,
+        `action code "${action.code}" is reserved for the engine; declare "stateMachines" to opt in to it`,
       );
     }
 

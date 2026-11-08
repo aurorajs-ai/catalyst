@@ -21,6 +21,9 @@ import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE =
   'BusinessPartnerPortalPurchaseInvoiceHeader';
 
+/** Column of the invoice that stores the state of its machine (declared, never inferred). */
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD = 'stateId';
+
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY = {
   ENTRY: 'ENTRY',
   REVIEW: 'REVIEW',
@@ -55,6 +58,7 @@ const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
 const declaration: AutomationStateMachineDeclaration = {
   entityType: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+  field: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
   label: 'Purchase invoices',
   categories: [
     { code: CATEGORY.ENTRY, label: 'Entry', sort: 1 },

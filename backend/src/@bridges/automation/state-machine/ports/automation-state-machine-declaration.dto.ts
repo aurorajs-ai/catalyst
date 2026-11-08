@@ -37,6 +37,12 @@ export interface AutomationStateMachineTransitionDeclaration {
 export interface AutomationStateMachineDeclaration {
   /** Aggregate name of the consuming entity (for example `FixtureStatefulItem`). */
   entityType: string;
+  /**
+   * Column of the consuming entity that stores this machine's state (for example `stateId`). Never
+   * inferred: the consumer always declares it. `entityType` + `field` identify the machine, so one
+   * entity can register several, one per field.
+   */
+  field: string;
   label: string;
   categories: AutomationStateMachineCategoryDeclaration[];
   /** States the consumer's code depends on: never deletable, category immutable. */

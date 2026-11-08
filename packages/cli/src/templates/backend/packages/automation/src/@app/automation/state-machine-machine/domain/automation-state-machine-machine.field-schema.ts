@@ -24,6 +24,14 @@ export const AutomationStateMachineMachineFieldSchema: FieldSchema[] = [
     createOnly: true,
   },
   {
+    name: 'field',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 128,
+    rules: { minLength: 1 },
+    createOnly: true,
+  },
+  {
     name: 'label',
     type: 'varchar',
     nullable: false,
