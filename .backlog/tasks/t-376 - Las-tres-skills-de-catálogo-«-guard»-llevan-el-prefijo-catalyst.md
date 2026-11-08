@@ -4,7 +4,7 @@ title: Las tres skills de catálogo «-guard» llevan el prefijo catalyst-
 status: In Progress
 assignee: []
 created_date: '2026-11-08T17:42:00Z'
-updated_date: '2026-11-08T18:41:00Z'
+updated_date: '2026-11-08T21:01:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -67,4 +67,15 @@ Evidencia (commit 76f87eb1e en task/T-376):
 - Prettier: los ficheros tocados (.claude/, docs/, openspec/, scripts/) quedan fuera de los workspaces con Prettier; barrels sin cambio.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/664
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca .claude/ y el espejo del packager, que el despachador rechaza en los dos carriles
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #664
 <!-- SECTION:NOTES:END -->
