@@ -4,6 +4,7 @@ title: El asistente recuerda la conversación y convive con los formularios en d
 status: To Do
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
+updated_date: '2026-11-08T18:23:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -11,7 +12,8 @@ labels:
   - mode:supervised
   - bc:tools
 milestone: m-30
-dependencies: []
+dependencies:
+  - T-379
 priority: medium
 type: feature
 ordinal: 250001

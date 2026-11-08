@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-08T10:12:00Z'
+updated_date: '2026-11-08T18:23:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -52,7 +52,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 tools expone un catálogo de destinos de archivo con proveedor (SFTP, AZURE_BLOB, AWS_S3, GOOGLE_CLOUD_STORAGE), un secreto JSON cifrado validado por el descriptor del proveedor y un estado; ninguna lectura devuelve el secreto
+- [ ] #1 tools expone un catálogo de destinos de archivo con proveedor (solo SFTP; cada proveedor nuevo entra en el enum en el mismo cambio que su adaptador), un secreto JSON cifrado validado por el descriptor del proveedor y un estado; ninguna lectura devuelve el secreto
 - [ ] #2 El port técnico es solo de escritura (write y testConnection): ruta relativa, completo o ausente, onConflict explícito, contenido como stream y errores CONFIGURATION, TRANSPORT o CONFLICT; testConnection nunca borra
 - [ ] #3 El adaptador SFTP implementa el port con escritura a nombre temporal y rename, y exige hostKeyFingerprint; solo se implementa SFTP
 - [ ] #4 La legal entity declara archiveFileDestinationId: FK real, nullable, onDelete restrict, sin índice único; NULL significa que no archiva
@@ -91,3 +91,15 @@ Pregunta abierta: credenciales ambientales como un credential.type más, o siemp
 
 Referencia: S3 conditional writes (If-None-Match: *) https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-08T18:23:00Z
+
+---
+
+2026-11-08 decisión del propietario en opsx explore. El enum de proveedores lleva solo SFTP. Razón. Un proveedor sin adaptador permite dar de alta un destino que nunca escribe y el fallo aparece tarde, al archivar. Cada proveedor entra en el enum en el mismo cambio que su adaptador. Las plantillas de AZURE_BLOB, AWS_S3 y GOOGLE_CLOUD_STORAGE quedan en el design.md. Criterio 1 editado.
+
+---
+<!-- COMMENTS:END -->
