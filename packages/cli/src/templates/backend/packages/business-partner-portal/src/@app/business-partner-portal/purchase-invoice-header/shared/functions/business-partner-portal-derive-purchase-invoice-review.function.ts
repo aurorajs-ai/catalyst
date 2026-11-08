@@ -80,6 +80,8 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
    * id of the legal entity master; null when absent.
    */
   customerTin: { hasLegalEntity: boolean; read: string | null; master: string | null };
+  /** The key fields of a doubtful document read under the doubt threshold; empty for any other. */
+  doubtFields: { field: string; confidence: number }[];
 }
 
 export interface BusinessPartnerPortalDerivedPositionTax {
@@ -236,6 +238,7 @@ function findUnassignedReadBreakdowns(
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-064
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
   input: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput,
@@ -450,6 +453,15 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
       rowKind: null,
       rowId: null,
       detail: { readTin: customerReadTin, legalEntityTin },
+    });
+  }
+
+  for (const { field, confidence } of input.doubtFields) {
+    warnings.push({
+      code: WarningCode.DOUBTFUL_FIELD,
+      rowKind: null,
+      rowId: null,
+      detail: { field, confidence },
     });
   }
 

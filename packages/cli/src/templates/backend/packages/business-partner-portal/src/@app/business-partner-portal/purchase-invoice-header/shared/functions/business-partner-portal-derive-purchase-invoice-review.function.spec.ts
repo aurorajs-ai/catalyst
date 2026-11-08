@@ -39,6 +39,7 @@ const baseInput = (
   catalog: [VAT_21, VAT_10, IRPF_15, PASS_THROUGH],
   supplierTin: { read: null, master: null },
   customerTin: { hasLegalEntity: true, read: null, master: null },
+  doubtFields: [],
   ...overrides,
 });
 
@@ -743,6 +744,40 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       expect(result.unassignedReadTaxBreakdowns).toEqual([
         { label: null, percentage: 21, base: null, amount: 1 },
       ]);
+    });
+  });
+
+  describe('doubtful fields', () => {
+    it('raises one DOUBTFUL_FIELD warning per field, with its confidence and no row', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          doubtFields: [
+            { field: 'supplierInvoiceNumber', confidence: 0.437 },
+            { field: 'invoiceDate', confidence: 0.672 },
+          ],
+        }),
+      );
+
+      expect(result.warnings).toEqual([
+        {
+          code: EventType.DOUBTFUL_FIELD,
+          rowKind: null,
+          rowId: null,
+          detail: { field: 'supplierInvoiceNumber', confidence: 0.437 },
+        },
+        {
+          code: EventType.DOUBTFUL_FIELD,
+          rowKind: null,
+          rowId: null,
+          detail: { field: 'invoiceDate', confidence: 0.672 },
+        },
+      ]);
+    });
+
+    it('raises none when no field is doubtful', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(baseInput());
+
+      expect(codes(result)).not.toContain(EventType.DOUBTFUL_FIELD);
     });
   });
 });

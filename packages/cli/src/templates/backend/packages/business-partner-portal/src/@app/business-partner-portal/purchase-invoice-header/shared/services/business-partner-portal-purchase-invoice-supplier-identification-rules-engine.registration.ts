@@ -115,6 +115,7 @@ export class BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngi
               businessPartnerId,
               origin: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.RULES_ENGINE,
               accountId: null,
+              handlerMeta: meta,
             });
 
             await this.updateInvoiceService.main(

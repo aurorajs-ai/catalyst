@@ -234,6 +234,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineR
           origin: 'RULES_ENGINE',
           accountId: null,
           invoice: expect.objectContaining({ id: INVOICE_ID, supplierTin: 'FR12345678901' }),
+          handlerMeta: { repositoryOptions: options },
         }),
       );
       expect(updateInvoiceService.main).toHaveBeenCalledWith(
