@@ -445,6 +445,7 @@
   "legal-entity-contact": {
     "RowId": "Row ID",
     "LegalEntityId": "Legal Entity",
+    "LegalEntity": "Legal Entity",
     "Name": "Name",
     "Email": "Email",
     "NotificationTypes": "Notification Types",
