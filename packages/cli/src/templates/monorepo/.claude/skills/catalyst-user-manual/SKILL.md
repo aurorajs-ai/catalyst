@@ -306,6 +306,9 @@ compiled with the manual. A screen without declaration offers nothing; nothing i
 - `route` must exist in the navigation tree. `kind` is `open` or `create`.
 - `tourId` must be the id of a tour (`tours/<chapter>.yaml`) compiled in EVERY language of the
   bounded context; the tour comes from the declaration, never from the model.
+- A `create` action on a list that opens its form in a dialog (the `main-action` control is
+  `(click)="onNew()"`, not `routerLink="new"`) takes no `tourId`: the URL does not change, so the
+  tour starts at once over the list behind the dialog (the dialog frame has no `header` target).
 - `label` has one text per language in which the bounded context has a manual; a missing language
   fails the compile. Write it as the button reads: a short verb phrase in the screen's words.
 - Each action reaches the sections of the chapter whose `route` equals the action's `route`.
