@@ -4,7 +4,7 @@ route: /business-partner-portal/legal-entity
 
 # Legal Entities
 
-A legal entity is a company of the group that receives supplier invoices. This screen holds its tax identity, its address, the mailbox through which invoices arrive, the rounding tolerances of its checks and the company's own extraction profile. The people who administer the portal use it.
+A legal entity is a company of the group that receives supplier invoices. This screen holds its tax identity, its address, the mailbox through which invoices arrive, the rounding tolerances of its checks the company's own extraction profile, its partners and the contacts that receive its notices. The people who administer the portal use it.
 
 ## View the legal entities
 
@@ -14,19 +14,35 @@ Besides the company data, the list shows the linked **Mailbox** and the **Config
 
 ## Create and edit a legal entity
 
-To open the form and save it, see [Forms](/manual/general.03-formularios). These are the fields of this screen; those marked with an asterisk are required.
+To open the form and save it, see [Forms](/manual/general.03-formularios).
+
+The form of an existing company has four tabs, in this order: **Legal entity details**, **Contacts**, **Partners** and **Legal entity extraction fields**. When you create a company only **Legal entity details** appears; the other three open when you edit a company that already exists.
+
+**Legal entity details** groups the fields in three sections. Those marked with an asterisk are required.
+
+### Identification
 
 | Field | What to type |
 | --- | --- |
 | **Code** * | The company's own code. Up to 64 characters. It cannot be repeated. |
 | **SAP Company Code** | The company code in the ERP. Up to 64 characters. Without it, the company does not receive invoices by e-mail. |
-| **Name** * | Short name. Up to 128 characters. |
-| **Legal Name** | Full legal name. Up to 255 characters. |
 | **Tax ID (TIN)** * | Tax identification. Up to 64 characters. |
+| **Name** * | Short name. Up to 128 characters. |
 | **Registration Number** | Commercial registry number. Up to 64 characters. |
+| **Legal Name** | Full legal name. Up to 255 characters. |
+
+### Address
+
+| Field | What to type |
+| --- | --- |
 | **Address Line 1**, **Address Line 2**, **City**, **Postal Code** | Legal address. |
 | **Country** * | Chosen from the list. |
 | **State / Province**, **County / District**, **Municipality** | Administrative divisions, optional. |
+
+### Configuration
+
+| Field | What to type |
+| --- | --- |
 | **Mailbox** | The mailbox that receives invoices. See [Link a reception mailbox](/manual/business-partner-portal.legal-entity#business-partner-portal.legal-entity.link-a-reception-mailbox). |
 | **Send with unmatched taxes** | Switch. By default an invoice whose tax line does not match the tax catalog goes to manual review. Turn it on if the target ERP works out the tax indicator itself and does not need that match: the invoices of this company are then sent anyway. |
 | **Row amount tolerance** * | Rounding difference, in the invoice currency, accepted when each tax row is checked (tax amount = base times rate). Initial value: `0.02`. |
@@ -35,7 +51,7 @@ To open the form and save it, see [Forms](/manual/general.03-formularios). These
 
 If your installation defines custom fields for legal entities, they appear in the same form, sometimes in separate tabs. See [Custom field definitions](/manual/tools.custom-field-definition).
 
-When you save, the company appears in the list. The **Business Partners** and **Legal entity extraction fields** blocks only appear when you edit a company that already exists.
+When you save, the company appears in the list.
 
 ## Link a reception mailbox
 
@@ -56,7 +72,7 @@ When something is missing, the **Configuration incomplete** alert appears while 
 | The linked mailbox has a connection error: its provider rejected the credentials or its last test failed. | Fix the mailbox in the mailbox catalog and test it again. |
 | The linked mailbox has no inbound connection configured. | Configure the mailbox inbound connection in the mailbox catalog. |
 
-When the mail provider rejects the mailbox credentials, the platform stops reading it and sends an e-mail to the [company contacts](/manual/business-partner-portal.legal-entity-contact) subscribed to the **Incomplete Legal Entity Configuration** notice.
+When the mail provider rejects the mailbox credentials, the platform stops reading it and sends an e-mail to the [company contacts](/manual/business-partner-portal.legal-entity#business-partner-portal.legal-entity.manage-the-company-contacts) subscribed to the **Incomplete Legal Entity Configuration** notice.
 
 The alert does not appear on a new company, and it disappears when you save the changes that fix the problem or when the mailbox is fixed.
 
@@ -81,9 +97,52 @@ The **Test archive connection** button only appears while editing a company, and
 
 If the test works, the company's invoices that stayed unarchived while the connection was failing are archived again.
 
+## Manage the company contacts
+
+A contact is a person who receives, by e-mail, the notices about the company's invoice processing. Each contact belongs to a single company. Contacts are managed from the **Contacts** tab of the company: there is no separate screen in the menu.
+
+The tab shows the company's contacts with their **Name**, **Email**, **Language**, **Notification Types** and whether each is **Active**. To search, filter and choose columns, see [Lists](/manual/general.02-listados). When there are no results, the message "No legal entity contacts found." appears.
+
+### Create or edit a contact
+
+To open a contact's form and save it, see [Forms](/manual/general.03-formularios). The form opens in a window; the contact stays in the company you are editing, and its company cannot be changed from the form. Fields marked with an asterisk are required.
+
+1. In the **Contacts** tab, press **New Legal Entity Contact**, or open an existing one from its row menu with **Edit**.
+2. Type the **Name** *. Up to 128 characters.
+3. Type the **Email** *: the address where notices arrive. Up to 128 characters.
+4. Choose the **Language** in which the contact receives notices. If you choose none, the platform default language is used.
+5. Choose the **Notification Types** to subscribe to. You can choose several; the list shows the first one and how many more there are. With no type, the contact receives no notices.
+6. Turn **Active** on or off.
+7. Press **Save**.
+
+The contact appears in the tab.
+
+## Choose the notice types
+
+Each notice type is sent at a specific moment of the company's invoice processing. The labels appear as the screen shows them.
+
+| Notice type | When it is sent |
+| --- | --- |
+| Duplicate Invoice | An invoice goes to review because it is a duplicate. |
+| Blocked Without Supplier | An invoice goes to review because no supplier could be assigned. |
+| Invoice In Review | An invoice goes to review for a reason that has no notice of its own. |
+| Sap Send Error | Sending an invoice to the ERP fails. |
+| Hold Released | An invoice hold is released. |
+| Incomplete Legal Entity Configuration | The platform cannot read the company mailbox because its mail provider rejected the credentials, or cannot archive the company invoices because of an archive connection problem. It is not repeated for every invoice. See [Test the mailbox connection](/manual/business-partner-portal.legal-entity#business-partner-portal.legal-entity.test-the-mailbox-connection). |
+| Supplier Tin Mismatch | An invoice goes to review because the supplier tax ID read from it does not match the one of the assigned supplier. |
+
+When one of these happens, the platform sends an e-mail to each **Active** contact of that company subscribed to that notice type, one per contact and in its **Language**. An inactive contact receives nothing but is kept. If an e-mail cannot be delivered, the invoice processing carries on without it.
+
+## Deactivate a contact
+
+1. In the **Contacts** tab, open the contact and turn **Active** off.
+2. Press **Save**.
+
+The contact stops receiving notices and stays in the tab so you can reactivate it. To delete a contact, see [Lists](/manual/general.02-listados).
+
 ## Set the company extraction profile
 
-The **Legal entity extraction fields** block is the company level of the extraction profile: for each dictionary field, the company can decide whether it is required, add a context and set its admitted values. A company row replaces the global row of the same field as a whole. To understand which level wins, see [Extraction template](/manual/business-partner-portal.extraction-template-field).
+The **Legal entity extraction fields** tab is the company level of the extraction profile: for each dictionary field, the company can decide whether it is required, add a context and set its admitted values. A company row replaces the global row of the same field as a whole. To understand which level wins, see [Extraction template](/manual/business-partner-portal.extraction-template-field).
 
 The table shows **Extraction field**, **Required**, **Context** and **Admitted values**. To search, filter and choose columns, see [Lists](/manual/general.02-listados).
 
@@ -99,7 +158,7 @@ The row appears in the table. To change it, open it from its row menu with **Edi
 
 ## Link partners to the company
 
-The **Business Partners** block shows the partners linked to the company. **Link** lets you choose the ones to add, and **Unlink** or **Unlink selected** removes them. See [Partners](/manual/business-partner-portal.business-partner).
+The **Partners** tab shows the partners linked to the company. **Link** lets you choose the ones to add, and **Unlink** or **Unlink selected** removes them. See [Partners](/manual/business-partner-portal.business-partner).
 
 ## Prepare a company to receive invoices
 
@@ -110,6 +169,6 @@ This walk-through leaves a company ready to receive invoices by e-mail and to no
 1. [Create the company](/manual/business-partner-portal.legal-entity#business-partner-portal.legal-entity.create-and-edit-a-legal-entity) with its tax identity and its **SAP company code**.
 2. [Link a mailbox](/manual/business-partner-portal.legal-entity#business-partner-portal.legal-entity.link-a-reception-mailbox). The mailbox is configured beforehand in [Mailboxes](/manual/tools.mailbox).
 3. [Check that the configuration is complete](/manual/business-partner-portal.legal-entity#business-partner-portal.legal-entity.understand-whether-the-configuration-is-complete) and [test the mailbox connection](/manual/business-partner-portal.legal-entity#business-partner-portal.legal-entity.test-the-mailbox-connection).
-4. Choose which notices each contact of the company receives: [choose the notice types](/manual/business-partner-portal.legal-entity-contact#business-partner-portal.legal-entity-contact.choose-the-notice-types) (optional step).
+4. Add the contacts in the **Contacts** tab of the company and [choose which notices each one receives](/manual/business-partner-portal.legal-entity#business-partner-portal.legal-entity.choose-the-notice-types) (optional step).
 
 From then on, documents that reach the mailbox become invoices; the walk-through continues in [Purchase invoices](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.review-an-invoice-received-from-a-supplier).

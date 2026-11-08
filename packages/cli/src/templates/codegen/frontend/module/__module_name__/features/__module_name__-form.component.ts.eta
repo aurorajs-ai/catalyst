@@ -33,7 +33,12 @@
   const isDialog = it.schema.front?.detailMode === 'dialog';
   const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
   const useFormTabs = hasFormTabs && !isDialog;
-  const tabIds = useFormTabs ? it.filters.getTabsFromProperties(it.schema.aggregateProperties) : [];
+  // Relation tabs own no controls: they get no HasErrors computed (tabMeta
+  // below is field tabs only) and the form never opens on one.
+  const tabIds = useFormTabs
+    ? it.filters.getFormTabs(it.schema.aggregateProperties).filter(t => t.kind === 'fields').map(t => t.id)
+    : [];
+  const initialTabId = useFormTabs ? it.filters.getInitialFormTabId(it.schema.aggregateProperties) : 'main';
 
   // add-custom-field-layout (design D2): the SAME predicate form-body.eta
   // and view-frame.eta consult (it.filters.hasCustomFieldGroupTabs), never
@@ -780,7 +785,7 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% if (hasAnyTabs) { -%>
 
-  readonly activeTab = signal<string>('<%= useFormTabs ? tabMeta[0].id : "main" %>');
+  readonly activeTab = signal<string>('<%= initialTabId %>');
 
 <% } -%>
 <% if (hasGroupTabs) { -%>

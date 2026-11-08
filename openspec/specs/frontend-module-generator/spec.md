@@ -445,6 +445,63 @@ declarations.
 - **WHEN** the generator emits a detail component for a module with at least one `widget.tab`
 - **THEN** the detail template includes `view-frame-tabbed.eta` instead of `view-frame.eta`
 
+### Requirement: Relation sections MAY be placed in form tabs through `widget.tab`
+
+A `grid-elements-manager` or `grid-select-multiple-elements` property that declares `widget.tab`
+SHALL render its section card INSIDE that tab of the detail form's tab strip. The tab list SHALL
+come from ONE domain function, `getFormTabs` (`property-filters.ts`), which marks each tab `fields`
+or `relations` (a tab whose every visible property is a relation section is a `relations` tab; a tab
+that mixes both fails generation, see the scenario "Mixed tab fails generation"). Order and label rules are those of field tabs: first appearance
+after the `detailSort` sort, label key `<bc>.<mod>.<TabPascal>`.
+
+The form component SHALL render, for each relation tab, a trigger and a panel only when `mode()` is
+`'edit'`; the panel SHALL hold `<ng-content select="[auFormTab=<tabId>]" />`. The `hlmTabs` element
+SHALL be the outer element, and the `<form>` SHALL wrap ONLY the field panels and the custom-field
+group panels: relation panels SHALL sit after the `<form>`, still inside `hlmTabs`. The shell Save
+button keeps its `form="<mod>-form"` association. A relation tab SHALL NOT emit a `<tab>HasErrors`
+computed, an error badge, or a `findFirstTabWithErrors` entry. The form's initial `activeTab` SHALL
+be the first tab that has fields, and the custom-field capture form (section groups) SHALL be placed
+in that tab.
+
+The detail shell SHALL project each relation card of a relation tab into `<au-<mod>-form>` inside an
+element carrying `auFormTab="<tabId>"`, reusing the same card markup it emits below the form. A
+relation WITHOUT `widget.tab` SHALL render exactly as without
+the feature: a card below the form. `form-embed` SHALL ignore relation tabs entirely. The generator
+SHALL fail generation, before any file is written, when a tab mixes fields and relation sections.
+
+#### Scenario: Relation tab renders a projection slot outside the form, in edit mode only
+
+- **WHEN** the form component is rendered for a module with a `grid-elements-manager` property whose `widget.tab` is `contacts` and a field tab `detail`
+- **THEN** the `detail` panel is inside the `<form>`
+- **AND** the `contacts` trigger and panel are each wrapped in `@if (mode() === 'edit')`, the panel sits after `</form>` and contains `<ng-content select="[auFormTab=contacts]" />`
+- **AND** no `contactsHasErrors` computed exists
+
+#### Scenario: Form opens on the first tab with fields
+
+- **WHEN** the tab order after `detailSort` is `contacts` (relation tab), `detail` (fields tab)
+- **THEN** `activeTab` is initialised to `'detail'`
+
+#### Scenario: Detail shell projects the relation card into its tab
+
+- **WHEN** the detail shell is rendered for a module with a `grid-select-multiple-elements` property whose `widget.tab` is `members`
+- **THEN** the card appears between `<au-<mod>-form ...>` and `</au-<mod>-form>` inside an element with `auFormTab="members"`
+- **AND** no card for it is rendered below the form
+
+#### Scenario: Relation without widget.tab is unchanged
+
+- **WHEN** a relation section declares no `widget.tab`, or declares a tab that also holds fields
+- **THEN** its card renders below the form with the same markup as before this requirement, and the form tag stays self-closing when nothing is projected
+
+#### Scenario: Mixed tab fails generation
+
+- **WHEN** a tab holds both fields and a relation section (and `detailMode` is not `dialog`)
+- **THEN** generation throws a `[widget.tab ERROR]` naming `<bc>/<module>`, the tab id and the relation properties, and tells the developer to give each relation section its own tab id
+
+#### Scenario: form-embed ignores relation tabs
+
+- **WHEN** `form-embed` is rendered for a module with a relation tab
+- **THEN** no trigger, panel, `auFormTab` slot or `<tab>HasErrors` is emitted for it
+
 ### Requirement: `*-detail.component.ts` becomes a thin shell (view mode only)
 
 In `detailMode: 'view'`, the detail component SHALL delegate field rendering

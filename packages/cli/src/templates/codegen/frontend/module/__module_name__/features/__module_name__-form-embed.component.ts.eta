@@ -54,9 +54,11 @@
   // warning (in front.handler.ts) and renders fields without tabs — keep this
   // gate symmetric with form-body.eta's `useFormTabs`.
   const isDialog = it.schema.front?.detailMode === 'dialog';
-  const hasFormTabs = it.filters.hasFormTabsProperties(embedAggregateProperties);
+  // Relation tabs are detail-shell only: the embed has no shell to project a
+  // section from, so only field tabs exist here.
+  const hasFormTabs = it.filters.hasFormTabsProperties(embedAggregateProperties, { embed: true });
   const useFormTabs = hasFormTabs && !isDialog;
-  const tabIds = useFormTabs ? it.filters.getTabsFromProperties(embedAggregateProperties) : [];
+  const tabIds = useFormTabs ? it.filters.getFormTabs(embedAggregateProperties, { embed: true }).map(t => t.id) : [];
 
   // Per-tab metadata used to emit signals, computeds, and findFirstTabWithErrors.
   // getEmittedFormFieldsForTab consults the SAME predicate form-body.eta

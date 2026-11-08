@@ -58,6 +58,7 @@ import {
   getQuery as businessPartnerLegalEntityGetQuery,
   insertMutation as businessPartnerLegalEntityInsertMutation,
 } from '../../business-partner-legal-entity/data-access';
+import { LegalEntityContactListComponent } from '../../legal-entity-contact/features';
 import { LegalEntityExtractionFieldListComponent } from '../../legal-entity-extraction-field/features';
 import {
   mutateTestArchiveConnectionLegalEntity,
@@ -93,6 +94,7 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
     HlmAlertImports,
     /* #endregion customizations */
     LegalEntityFormComponent,
+    LegalEntityContactListComponent,
     LegalEntityExtractionFieldListComponent,
     GridSelectMultipleElements,
   ],
@@ -220,7 +222,7 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
         }
         <!-- #endregion customizations -->
 
-        <!-- The form owns its card (and the tabs of the custom-field groups) -->
+        <!-- Tabbed -->
         <au-legal-entity-form
           #form
           [initial]="shell.initial()"
@@ -235,62 +237,79 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
           (mailboxLoadMore)="mailbox.onLoadMore()"
           (save)="onSave($event)"
           (cancel)="onCancel()"
-        />
-
-        @if (mode() === 'edit') {
-          <section
-            class="mt-4"
-            hlmCard
-          >
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>{{ t('business-partner-portal.legal-entity.BusinessPartners') }}</h3>
-            </div>
-            <div hlmCardContent>
-              <au-grid-select-multiple-elements
-                [linkedData]="businessPartnerPivot.linked.data()"
-                [linkedColumns]="businessPartnerLinkedColumns"
-                [candidatesData]="businessPartnerPivot.candidates.data()"
-                [candidatesColumns]="businessPartnerCandidatesColumns"
-                [linkedIds]="businessPartnerPivot.membership.linkedIds()"
-                [loading]="{
-                  linked: businessPartnerPivot.linked.loading(),
-                  candidates: businessPartnerPivot.candidates.loading(),
-                }"
-                [dialogTitle]="t('business-partner-portal.legal-entity.BusinessPartners')"
-                [linkButtonLabel]="t('Link')"
-                [bulkUnlinkButtonLabel]="t('UnlinkSelected')"
-                [rowUnlinkActionLabel]="t('Unlink')"
-                [searchPlaceholder]="t('SearchPlaceholder')"
-                [emptyLinkedMessage]="t('NoLinkedItems')"
-                [emptyCandidatesMessage]="t('NoCandidates')"
-                (linkedStateChange)="businessPartnerPivot.setLinkedState($event)"
-                (candidatesStateChange)="businessPartnerPivot.setCandidatesState($event)"
-                (linkRequested)="businessPartnerPivot.link($event)"
-                (unlinkRequested)="businessPartnerPivot.unlink($event)"
-              />
-            </div>
-          </section>
-        }
-
-        @if (mode() === 'edit') {
-          <section
-            class="mt-4"
-            hlmCard
-          >
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.legal-entity-extraction-field.Title') }}
-              </h3>
-            </div>
-            <div hlmCardContent>
-              <au-legal-entity-extraction-field-list
-                [parentFilter]="{ field: 'legalEntityId', value: parentId() ?? '' }"
-                mode="embed"
-                surface="card"
-              />
-            </div>
-          </section>
-        }
+        >
+          <div auFormTab="businessPartners">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>
+                    {{ t('business-partner-portal.legal-entity.BusinessPartners') }}
+                  </h3>
+                </div>
+                <div hlmCardContent>
+                  <au-grid-select-multiple-elements
+                    [linkedData]="businessPartnerPivot.linked.data()"
+                    [linkedColumns]="businessPartnerLinkedColumns"
+                    [candidatesData]="businessPartnerPivot.candidates.data()"
+                    [candidatesColumns]="businessPartnerCandidatesColumns"
+                    [linkedIds]="businessPartnerPivot.membership.linkedIds()"
+                    [loading]="{
+                      linked: businessPartnerPivot.linked.loading(),
+                      candidates: businessPartnerPivot.candidates.loading(),
+                    }"
+                    [dialogTitle]="t('business-partner-portal.legal-entity.BusinessPartners')"
+                    [linkButtonLabel]="t('Link')"
+                    [bulkUnlinkButtonLabel]="t('UnlinkSelected')"
+                    [rowUnlinkActionLabel]="t('Unlink')"
+                    [searchPlaceholder]="t('SearchPlaceholder')"
+                    [emptyLinkedMessage]="t('NoLinkedItems')"
+                    [emptyCandidatesMessage]="t('NoCandidates')"
+                    (linkedStateChange)="businessPartnerPivot.setLinkedState($event)"
+                    (candidatesStateChange)="businessPartnerPivot.setCandidatesState($event)"
+                    (linkRequested)="businessPartnerPivot.link($event)"
+                    (unlinkRequested)="businessPartnerPivot.unlink($event)"
+                  />
+                </div>
+              </section>
+            }
+          </div>
+          <div auFormTab="contacts">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>
+                    {{ t('business-partner-portal.legal-entity-contact.Title') }}
+                  </h3>
+                </div>
+                <div hlmCardContent>
+                  <au-legal-entity-contact-list
+                    [parentFilter]="{ field: 'legalEntityId', value: parentId() ?? '' }"
+                    mode="embed"
+                    surface="card"
+                  />
+                </div>
+              </section>
+            }
+          </div>
+          <div auFormTab="extractionFields">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>
+                    {{ t('business-partner-portal.legal-entity-extraction-field.Title') }}
+                  </h3>
+                </div>
+                <div hlmCardContent>
+                  <au-legal-entity-extraction-field-list
+                    [parentFilter]="{ field: 'legalEntityId', value: parentId() ?? '' }"
+                    mode="embed"
+                    surface="card"
+                  />
+                </div>
+              </section>
+            }
+          </div>
+        </au-legal-entity-form>
       </div>
     </ng-container>
   `,

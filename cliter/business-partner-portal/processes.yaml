@@ -29,7 +29,6 @@ processes:
     goal: Una sociedad queda lista para recibir facturas por correo y avisar a sus contactos.
     steps:
       - { screen: business-partner-portal.legal-entity }
-      - { screen: business-partner-portal.legal-entity-contact, optional: true }
     rules:
       - BR-BPP-LEGAL-ENTITY-004
       - BR-TOOLS-MAILBOX-002

@@ -7,6 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
+  buildSortOrder,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -22,6 +23,7 @@ import {
   TableSearch,
   useAggregateShell,
   useBreadcrumbs,
+  useGraphqlGet,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -40,6 +42,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { LANG_LIST_CONFIG } from '../../../common/lang';
 import { LEGAL_ENTITY_CONTACT_DETAIL_CONFIG } from '../data-access/legal-entity-contact.detail-config';
 import { LEGAL_ENTITY_CONTACT_LIST_CONFIG } from '../data-access/legal-entity-contact.list-config';
 import {
@@ -170,6 +173,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
               [parentValue]="parentFilter()?.value ?? ''"
+              [langOptions]="langOptions()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -295,6 +299,14 @@ export default class LegalEntityContactListComponent implements OnInit {
   readonly dialogInitial = signal<BusinessPartnerPortalLegalEntityContact | null>(null);
   readonly langOptions = signal<CommonLang[]>(this.dataResolved?.langOptions ?? []);
 
+  // #region AI customizations — embed option fetch
+  // An embedded list has no route resolver, so it loads the language catalog itself.
+  private readonly langFetch = useGraphqlGet<CommonLang>(
+    LANG_LIST_CONFIG.queryGet,
+    LANG_LIST_CONFIG.getKey,
+  );
+  // #endregion AI customizations
+
   // columns
   // Mode is read at construction time — Aurora does not switch modes dynamically.
   private readonly baseColumns =
@@ -368,6 +380,11 @@ export default class LegalEntityContactListComponent implements OnInit {
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+      // #region AI customizations — embed option fetch
+      this.langFetch
+        .get({ query: { order: buildSortOrder([]) } })
+        .subscribe((rows) => this.langOptions.set(rows));
+      // #endregion AI customizations
     }
   }
 
