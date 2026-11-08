@@ -31,13 +31,13 @@
 
 - **Cómo escribir una regla** (convención de IDs, frontmatter, mezcla de idiomas, estado y
   severidad, plantilla canónica) →
-  [`.claude/skills/business-rules-guard/references/format.md`](../../.claude/skills/business-rules-guard/references/format.md).
+  [`.claude/skills/catalyst-business-rules-guard/references/format.md`](../../.claude/skills/catalyst-business-rules-guard/references/format.md).
 - **Cómo crear, derogar o modificar una regla** →
-  [`.claude/skills/business-rules-guard/references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md).
+  [`.claude/skills/catalyst-business-rules-guard/references/workflow.md`](../../.claude/skills/catalyst-business-rules-guard/references/workflow.md).
 - **Cómo interpretar un audit** →
-  [`.claude/skills/business-rules-guard/references/audit.md`](../../.claude/skills/business-rules-guard/references/audit.md).
+  [`.claude/skills/catalyst-business-rules-guard/references/audit.md`](../../.claude/skills/catalyst-business-rules-guard/references/audit.md).
 - **Anti-patrones y las tres rutas de entrada** →
-  [`.claude/skills/business-rules-guard/SKILL.md`](../../.claude/skills/business-rules-guard/SKILL.md).
+  [`.claude/skills/catalyst-business-rules-guard/SKILL.md`](../../.claude/skills/catalyst-business-rules-guard/SKILL.md).
 - **Cómo funciona el sistema por dentro** (scripts, hooks, CI) → [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 - **Cómo portarlo a otro repo** → [`MIGRATION.md`](./MIGRATION.md).
 - **Catálogo paralelo de reglas arquitectónicas** →

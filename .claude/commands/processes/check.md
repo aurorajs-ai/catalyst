@@ -5,7 +5,7 @@ category: Processes
 tags: [processes, validation, ad-hoc]
 ---
 
-Skill: `.claude/skills/processes-guard/SKILL.md` — read it before running this command.
+Skill: `.claude/skills/catalyst-processes-guard/SKILL.md` — read it before running this command.
 
 Focused check of the process catalog (`cliter/<bc>/processes.yaml`) against a change. Three modes, same
 input shape as `/business-rules:check`:

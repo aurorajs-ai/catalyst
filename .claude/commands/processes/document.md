@@ -5,7 +5,7 @@ category: Processes
 tags: [processes, catalog, bootstrap, context]
 ---
 
-Skill: `.claude/skills/processes-guard/SKILL.md` — read it before running this command.
+Skill: `.claude/skills/catalyst-processes-guard/SKILL.md` — read it before running this command.
 
 Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, migrate its
 `CONTEXT.md` and add the manual markers. One run per BC, one pull request per BC.

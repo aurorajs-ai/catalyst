@@ -5,7 +5,7 @@ category: Business Rules
 tags: [business-rules, audit, drift, semantic]
 ---
 
-Skill: `.claude/skills/business-rules-guard/SKILL.md` — read it before running this command.
+Skill: `.claude/skills/catalyst-business-rules-guard/SKILL.md` — read it before running this command.
 
 Audit the business-rules catalog. Two parts run back-to-back in the same session:
 
