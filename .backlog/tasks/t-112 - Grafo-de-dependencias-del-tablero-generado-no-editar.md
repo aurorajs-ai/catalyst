@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-08T10:16:00Z'
+updated_date: '2026-11-08T10:26:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -38,7 +38,7 @@ LISTAS — sin dependencias abiertas
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-369 [To Do] - SAP informa el estado contable de una factura enviada: contabilizada, pagada o anulada
   T-371 [In Progress] - El asistente rellena el formulario de una acción guiada con los datos de la pregunta
-  T-372 [To Do] - Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo de facturas
+  T-372 [In Progress] - Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo de facturas
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
