@@ -90,6 +90,7 @@ import { ProductionOrderHeaderListActionsCell } from './production-order-header-
           <a
             hlmBtn
             size="sm"
+            data-tour="production-planning.production-order-header.main-action"
             routerLink="new"
           >
             <ng-icon

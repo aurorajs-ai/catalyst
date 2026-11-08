@@ -92,6 +92,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           <button
             hlmBtn
             size="sm"
+            data-tour="iam.permission.main-action"
             (click)="onNew()"
           >
             <ng-icon

@@ -88,6 +88,7 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
           <a
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.business-partner.main-action"
             routerLink="new"
           >
             <ng-icon

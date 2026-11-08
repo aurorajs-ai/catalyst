@@ -86,6 +86,7 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
           <button
             hlmBtn
             size="sm"
+            data-tour="iam.tag.main-action"
             (click)="onNew()"
           >
             <ng-icon

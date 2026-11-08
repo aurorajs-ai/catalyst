@@ -85,6 +85,7 @@ import {
           <a
             hlmBtn
             size="sm"
+            data-tour="iam.role.main-action"
             routerLink="new"
           >
             <ng-icon

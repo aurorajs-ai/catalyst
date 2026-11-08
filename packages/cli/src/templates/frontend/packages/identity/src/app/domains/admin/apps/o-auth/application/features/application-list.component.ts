@@ -86,6 +86,7 @@ import { ApplicationListActionsCell } from './application-list-actions-cell.comp
           <button
             hlmBtn
             size="sm"
+            data-tour="o-auth.application.main-action"
             (click)="onNew()"
           >
             <ng-icon

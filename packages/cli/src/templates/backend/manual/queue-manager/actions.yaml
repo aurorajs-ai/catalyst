@@ -1,0 +1,4 @@
+- id: open-queue-manager
+  route: /queue-manager
+  kind: open
+  label: { es: Abrir el gestor de colas, en: Open the queue manager }
