@@ -40,12 +40,13 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
 
   async enter(
     entityType: string,
+    field: string,
     itemId: string,
     account: AuthenticatedAccount | null,
     options: RepositoryOptions,
   ): Promise<AutomationStateMachineStateSnapshot> {
     const handlerMeta = this.toHandlerMeta(options);
-    const machineId = await this.resolveMachineId(entityType, handlerMeta);
+    const machineId = await this.resolveMachineId(entityType, field, handlerMeta);
 
     const initialState = await this.findStateService.main(
       {
@@ -83,6 +84,7 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
 
   async transition(
     entityType: string,
+    field: string,
     itemId: string,
     fromStateId: string,
     toStateId: string,
@@ -91,7 +93,7 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
     options: RepositoryOptions,
   ): Promise<AutomationStateMachineStateSnapshot> {
     const handlerMeta = this.toHandlerMeta(options);
-    const machineId = await this.resolveMachineId(entityType, handlerMeta);
+    const machineId = await this.resolveMachineId(entityType, field, handlerMeta);
 
     const transition = await this.findTransitionService.main(
       {
@@ -192,9 +194,19 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
     );
   }
 
-  private async resolveMachineId(entityType: string, handlerMeta: HandlerMeta): Promise<string> {
+  /**
+   * @rule BR-AUTOMATION-STATE-MACHINE-003
+   * @rule BR-AUTOMATION-STATE-MACHINE-009
+   */
+  private async resolveMachineId(
+    entityType: string,
+    field: string,
+    handlerMeta: HandlerMeta,
+  ): Promise<string> {
     const machine = await this.findMachineService.main(
-      { where: { entityType: { eq: entityType } } } satisfies QueryStatement,
+      {
+        where: { entityType: { eq: entityType }, field: { eq: field } },
+      } satisfies QueryStatement,
       {},
       handlerMeta,
     );
@@ -202,8 +214,8 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
     if (!machine) {
       throw automationStateMachineBadRequest(
         'stateMachineNotRegistered',
-        `No state machine is registered for "${entityType}"`,
-        { entityType },
+        `No state machine is registered for "${entityType}" on field "${field}"`,
+        { entityType, field },
       );
     }
 

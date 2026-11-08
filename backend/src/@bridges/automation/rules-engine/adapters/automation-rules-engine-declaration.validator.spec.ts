@@ -34,10 +34,55 @@ describe('assertValidAutomationRulesEngineEntityDeclaration', () => {
 
     const bound = {
       ...validDeclaration(),
-      stateMachine: { readStateId: () => 's', writeStateId: async () => {} },
+      stateMachines: [{ field: 'stateId', readStateId: () => 's', writeStateId: async () => {} }],
     };
 
     expect(() => assertValidAutomationRulesEngineEntityDeclaration(bound)).not.toThrow();
+  });
+
+  it('accepts two state bindings on different fields', () => {
+    const bound = {
+      ...validDeclaration(),
+      stateMachines: [
+        { field: 'stateId', readStateId: () => 's', writeStateId: async () => {} },
+        { field: 'reviewStateId', readStateId: () => 's', writeStateId: async () => {} },
+      ],
+    };
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(bound)).not.toThrow();
+  });
+
+  it('rejects two state bindings on the same field naming the entity and the field', () => {
+    const duplicated = {
+      ...validDeclaration(),
+      stateMachines: [
+        { field: 'stateId', readStateId: () => 's', writeStateId: async () => {} },
+        { field: 'stateId', readStateId: () => 's', writeStateId: async () => {} },
+      ],
+    };
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(duplicated)).toThrow(
+      /FixtureStatefulItem.*stateMachines.*"stateId".*more than once/,
+    );
+  });
+
+  it.each(['', '  '])('rejects a state binding with the blank field %j', (field) => {
+    const blank = {
+      ...validDeclaration(),
+      stateMachines: [{ field, readStateId: () => 's', writeStateId: async () => {} }],
+    };
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(blank)).toThrow(
+      /FixtureStatefulItem.*stateMachines.*field/,
+    );
+  });
+
+  it('rejects an empty stateMachines list: omit it to opt out', () => {
+    const empty = { ...validDeclaration(), stateMachines: [] };
+
+    expect(() => assertValidAutomationRulesEngineEntityDeclaration(empty)).toThrow(
+      /FixtureStatefulItem.*stateMachines.*omit/,
+    );
   });
 
   it('accepts a line field, with or without options, and a field without isLine', () => {

@@ -5,6 +5,7 @@ import { assertValidAutomationStateMachineDeclaration } from './automation-state
 function validDeclaration(): AutomationStateMachineDeclaration {
   return {
     entityType: 'FixtureStatefulItem',
+    field: 'stateId',
     label: 'Stateful items',
     categories: [
       { code: 'ENTRY', label: 'Entry' },
@@ -38,6 +39,15 @@ describe('assertValidAutomationStateMachineDeclaration', () => {
     delete declaration.initialConfiguration;
 
     expect(() => assertValidAutomationStateMachineDeclaration(declaration)).not.toThrow();
+  });
+
+  it.each(['', '   '])('rejects a blank field %j: the consumer always declares it', (field) => {
+    const declaration = validDeclaration();
+    declaration.field = field;
+
+    expect(() => assertValidAutomationStateMachineDeclaration(declaration)).toThrow(
+      /FixtureStatefulItem.*field/,
+    );
   });
 
   it('rejects two initial states naming the machine', () => {

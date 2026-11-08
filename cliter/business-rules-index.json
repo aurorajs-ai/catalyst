@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-07T21:28:07.726Z",
+  "generatedAt": "2026-11-08T08:24:50.127Z",
   "totalFiles": 45,
-  "totalRules": 324,
-  "activeRules": 230,
-  "derogatedRules": 94,
+  "totalRules": 328,
+  "activeRules": 231,
+  "derogatedRules": 97,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -49,7 +49,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-002": {
       "id": "BR-AUTOMATION-RULES-ENGINE-002",
@@ -94,7 +94,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-003": {
       "id": "BR-AUTOMATION-RULES-ENGINE-003",
@@ -139,7 +139,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-004": {
       "id": "BR-AUTOMATION-RULES-ENGINE-004",
@@ -184,7 +184,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-005": {
       "id": "BR-AUTOMATION-RULES-ENGINE-005",
@@ -229,7 +229,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-006": {
       "id": "BR-AUTOMATION-RULES-ENGINE-006",
@@ -274,7 +274,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-007": {
       "id": "BR-AUTOMATION-RULES-ENGINE-007",
@@ -319,7 +319,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-008": {
       "id": "BR-AUTOMATION-RULES-ENGINE-008",
@@ -364,7 +364,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-009": {
       "id": "BR-AUTOMATION-RULES-ENGINE-009",
@@ -407,9 +407,9 @@
         "buzón",
         "mailbox"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-010": {
       "id": "BR-AUTOMATION-RULES-ENGINE-010",
@@ -454,7 +454,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-011": {
       "id": "BR-AUTOMATION-RULES-ENGINE-011",
@@ -499,7 +499,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-012": {
       "id": "BR-AUTOMATION-RULES-ENGINE-012",
@@ -544,7 +544,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-013": {
       "id": "BR-AUTOMATION-RULES-ENGINE-013",
@@ -589,7 +589,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-014": {
       "id": "BR-AUTOMATION-RULES-ENGINE-014",
@@ -634,7 +634,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-015": {
       "id": "BR-AUTOMATION-RULES-ENGINE-015",
@@ -679,7 +679,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-016": {
       "id": "BR-AUTOMATION-RULES-ENGINE-016",
@@ -724,7 +724,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-017": {
       "id": "BR-AUTOMATION-RULES-ENGINE-017",
@@ -769,7 +769,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-018": {
       "id": "BR-AUTOMATION-RULES-ENGINE-018",
@@ -814,7 +814,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-019": {
       "id": "BR-AUTOMATION-RULES-ENGINE-019",
@@ -859,7 +859,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-020": {
       "id": "BR-AUTOMATION-RULES-ENGINE-020",
@@ -904,7 +904,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-021": {
       "id": "BR-AUTOMATION-RULES-ENGINE-021",
@@ -949,7 +949,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-022": {
       "id": "BR-AUTOMATION-RULES-ENGINE-022",
@@ -994,7 +994,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-023": {
       "id": "BR-AUTOMATION-RULES-ENGINE-023",
@@ -1039,7 +1039,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-024": {
       "id": "BR-AUTOMATION-RULES-ENGINE-024",
@@ -1084,7 +1084,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-025": {
       "id": "BR-AUTOMATION-RULES-ENGINE-025",
@@ -1129,7 +1129,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-026": {
       "id": "BR-AUTOMATION-RULES-ENGINE-026",
@@ -1174,7 +1174,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-027": {
       "id": "BR-AUTOMATION-RULES-ENGINE-027",
@@ -1219,7 +1219,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-028": {
       "id": "BR-AUTOMATION-RULES-ENGINE-028",
@@ -1264,7 +1264,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-029": {
       "id": "BR-AUTOMATION-RULES-ENGINE-029",
@@ -1309,7 +1309,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-RULES-ENGINE-030": {
       "id": "BR-AUTOMATION-RULES-ENGINE-030",
@@ -1354,7 +1354,52 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-05"
+      "last_updated": "2026-11-07"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-031": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-031",
+      "title": "La acción pasar a estado guarda `stateCode` como `field:code`, mueve la máquina de ese campo con una transición automática y no hace nada si el elemento ya está en el destino",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-STATE-MACHINE-001": {
       "id": "BR-AUTOMATION-STATE-MACHINE-001",
@@ -1392,7 +1437,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-06"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-STATE-MACHINE-002": {
       "id": "BR-AUTOMATION-STATE-MACHINE-002",
@@ -1430,7 +1475,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-06"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-STATE-MACHINE-003": {
       "id": "BR-AUTOMATION-STATE-MACHINE-003",
@@ -1468,7 +1513,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-06"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-STATE-MACHINE-004": {
       "id": "BR-AUTOMATION-STATE-MACHINE-004",
@@ -1506,7 +1551,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-06"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-STATE-MACHINE-005": {
       "id": "BR-AUTOMATION-STATE-MACHINE-005",
@@ -1542,9 +1587,9 @@
         "registro del consumidor",
         "consumer registration"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-06"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-STATE-MACHINE-006": {
       "id": "BR-AUTOMATION-STATE-MACHINE-006",
@@ -1582,7 +1627,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-06"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-STATE-MACHINE-007": {
       "id": "BR-AUTOMATION-STATE-MACHINE-007",
@@ -1618,9 +1663,9 @@
         "registro del consumidor",
         "consumer registration"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-06"
+      "last_updated": "2026-11-07"
     },
     "BR-AUTOMATION-STATE-MACHINE-008": {
       "id": "BR-AUTOMATION-STATE-MACHINE-008",
@@ -1658,7 +1703,121 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-06"
+      "last_updated": "2026-11-07"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-009": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-009",
+      "title": "Una máquina se identifica por `entityType` + `field`: una entidad puede tener varias, una por campo de estado, y una transición en una no cambia las otras",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-07"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-010": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-010",
+      "title": "El registro asegura en cada arranque la máquina de su `entityType` + `field`, sus categorías y sus estados mínimos, y siembra la configuración inicial una sola vez",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-07"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-011": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-011",
+      "title": "El estado actual lo guarda el consumidor en la columna que declara como `field` de su máquina, de solo lectura, y solo cambia a través del puerto",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-07"
     },
     "BR-BPP-001": {
       "id": "BR-BPP-001",
@@ -22883,6 +23042,7 @@
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
       "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031",
       "BR-AUTOMATION-STATE-MACHINE-001",
       "BR-AUTOMATION-STATE-MACHINE-002",
       "BR-AUTOMATION-STATE-MACHINE-003",
@@ -22890,7 +23050,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "business-partner-portal": [
       "BR-BPP-001",
@@ -23303,7 +23466,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-field": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23335,7 +23499,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-operator": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23367,7 +23532,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-action-type": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23399,7 +23565,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-rule": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23431,7 +23598,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-condition": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23463,7 +23631,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-action": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23495,7 +23664,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-mailbox": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23527,7 +23697,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-destination-code": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23559,7 +23730,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/rules-engine-destination-code-mailbox": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -23591,7 +23763,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "automation/state-machine-machine": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -23601,7 +23774,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "automation/state-machine-category": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -23611,7 +23787,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "automation/state-machine-state": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -23621,7 +23800,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "automation/state-machine-transition": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -23631,7 +23813,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "automation/state-machine-transition-role": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -23641,7 +23826,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "automation/state-machine-history": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -23651,7 +23839,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "business-partner-portal/business-partner": [
       "BR-BPP-001",
@@ -24363,7 +24554,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "rules engine": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24395,7 +24587,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "regla": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24427,7 +24620,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "rule": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24459,7 +24653,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "condición": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24491,7 +24686,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "condition": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24523,7 +24719,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "acción": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24555,7 +24752,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "action": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24587,7 +24785,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "prioridad": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24619,7 +24818,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "priority": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24651,7 +24851,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "código de destino": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24683,7 +24884,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "destination code": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24715,7 +24917,8 @@
       "BR-AUTOMATION-RULES-ENGINE-027",
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
-      "BR-AUTOMATION-RULES-ENGINE-030"
+      "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031"
     ],
     "buzón": [
       "BR-AUTOMATION-RULES-ENGINE-001",
@@ -24748,6 +24951,7 @@
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
       "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
       "BR-TOOLS-MAILBOX-003",
@@ -24785,6 +24989,7 @@
       "BR-AUTOMATION-RULES-ENGINE-028",
       "BR-AUTOMATION-RULES-ENGINE-029",
       "BR-AUTOMATION-RULES-ENGINE-030",
+      "BR-AUTOMATION-RULES-ENGINE-031",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
       "BR-TOOLS-MAILBOX-003",
@@ -24799,7 +25004,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "state machine": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24809,7 +25017,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "estado inicial": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24819,7 +25030,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "initial state": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24829,7 +25043,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "estado mínimo": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24839,7 +25056,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "minimum state": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24849,7 +25069,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "transición": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24859,7 +25082,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "transition": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24869,7 +25095,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "historial de estados": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24879,7 +25108,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "state history": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24889,7 +25121,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "registro del consumidor": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24899,7 +25134,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "consumer registration": [
       "BR-AUTOMATION-STATE-MACHINE-001",
@@ -24909,7 +25147,10 @@
       "BR-AUTOMATION-STATE-MACHINE-005",
       "BR-AUTOMATION-STATE-MACHINE-006",
       "BR-AUTOMATION-STATE-MACHINE-007",
-      "BR-AUTOMATION-STATE-MACHINE-008"
+      "BR-AUTOMATION-STATE-MACHINE-008",
+      "BR-AUTOMATION-STATE-MACHINE-009",
+      "BR-AUTOMATION-STATE-MACHINE-010",
+      "BR-AUTOMATION-STATE-MACHINE-011"
     ],
     "business partner": [
       "BR-BPP-001",
@@ -37862,7 +38103,8 @@
         "BR-AUTOMATION-RULES-ENGINE-027",
         "BR-AUTOMATION-RULES-ENGINE-028",
         "BR-AUTOMATION-RULES-ENGINE-029",
-        "BR-AUTOMATION-RULES-ENGINE-030"
+        "BR-AUTOMATION-RULES-ENGINE-030",
+        "BR-AUTOMATION-RULES-ENGINE-031"
       ]
     },
     {
@@ -37897,7 +38139,8 @@
         "BR-AUTOMATION-RULES-ENGINE-027",
         "BR-AUTOMATION-RULES-ENGINE-028",
         "BR-AUTOMATION-RULES-ENGINE-029",
-        "BR-AUTOMATION-RULES-ENGINE-030"
+        "BR-AUTOMATION-RULES-ENGINE-030",
+        "BR-AUTOMATION-RULES-ENGINE-031"
       ]
     },
     {
@@ -37932,7 +38175,8 @@
         "BR-AUTOMATION-RULES-ENGINE-027",
         "BR-AUTOMATION-RULES-ENGINE-028",
         "BR-AUTOMATION-RULES-ENGINE-029",
-        "BR-AUTOMATION-RULES-ENGINE-030"
+        "BR-AUTOMATION-RULES-ENGINE-030",
+        "BR-AUTOMATION-RULES-ENGINE-031"
       ]
     },
     {
@@ -37967,7 +38211,8 @@
         "BR-AUTOMATION-RULES-ENGINE-027",
         "BR-AUTOMATION-RULES-ENGINE-028",
         "BR-AUTOMATION-RULES-ENGINE-029",
-        "BR-AUTOMATION-RULES-ENGINE-030"
+        "BR-AUTOMATION-RULES-ENGINE-030",
+        "BR-AUTOMATION-RULES-ENGINE-031"
       ]
     },
     {
@@ -37980,7 +38225,10 @@
         "BR-AUTOMATION-STATE-MACHINE-005",
         "BR-AUTOMATION-STATE-MACHINE-006",
         "BR-AUTOMATION-STATE-MACHINE-007",
-        "BR-AUTOMATION-STATE-MACHINE-008"
+        "BR-AUTOMATION-STATE-MACHINE-008",
+        "BR-AUTOMATION-STATE-MACHINE-009",
+        "BR-AUTOMATION-STATE-MACHINE-010",
+        "BR-AUTOMATION-STATE-MACHINE-011"
       ]
     },
     {
@@ -37993,7 +38241,10 @@
         "BR-AUTOMATION-STATE-MACHINE-005",
         "BR-AUTOMATION-STATE-MACHINE-006",
         "BR-AUTOMATION-STATE-MACHINE-007",
-        "BR-AUTOMATION-STATE-MACHINE-008"
+        "BR-AUTOMATION-STATE-MACHINE-008",
+        "BR-AUTOMATION-STATE-MACHINE-009",
+        "BR-AUTOMATION-STATE-MACHINE-010",
+        "BR-AUTOMATION-STATE-MACHINE-011"
       ]
     },
     {
@@ -38006,7 +38257,10 @@
         "BR-AUTOMATION-STATE-MACHINE-005",
         "BR-AUTOMATION-STATE-MACHINE-006",
         "BR-AUTOMATION-STATE-MACHINE-007",
-        "BR-AUTOMATION-STATE-MACHINE-008"
+        "BR-AUTOMATION-STATE-MACHINE-008",
+        "BR-AUTOMATION-STATE-MACHINE-009",
+        "BR-AUTOMATION-STATE-MACHINE-010",
+        "BR-AUTOMATION-STATE-MACHINE-011"
       ]
     },
     {

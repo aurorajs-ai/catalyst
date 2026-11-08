@@ -783,6 +783,7 @@ export interface AutomationUpdateStateMachineHistoriesInput {
 export interface AutomationCreateStateMachineMachineInput {
     id: string;
     entityType: GraphQLString;
+    field: GraphQLString;
     label: GraphQLString;
 }
 
@@ -5034,6 +5035,7 @@ export interface AutomationStateMachineMachine {
     id: string;
     rowId: GraphQLInt;
     entityType: GraphQLString;
+    field: GraphQLString;
     label: GraphQLString;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;

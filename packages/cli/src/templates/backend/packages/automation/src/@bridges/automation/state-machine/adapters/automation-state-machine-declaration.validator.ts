@@ -8,10 +8,12 @@ import type { AutomationStateMachineDeclaration } from '../ports/index.js';
 export function assertValidAutomationStateMachineDeclaration(
   declaration: AutomationStateMachineDeclaration,
 ): void {
-  const { entityType } = declaration;
+  const { entityType, field } = declaration;
   const fail = (reason: string): never => {
     throw new Error(`Invalid state machine declaration for "${entityType}": ${reason}`);
   };
+
+  if (!field || field.trim() === '') fail('field is required: the consumer always declares it');
 
   const categoryCodes = new Set<string>();
 

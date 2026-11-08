@@ -95,8 +95,13 @@ export interface AutomationRulesEngineActionDeclaration<TItem> {
   ): Promise<Record<string, unknown> | void>;
 }
 
-/** Opts an entity in to the built-in `MOVE_TO_STATE`; the consumer keeps owning its `stateId`. */
+/**
+ * Opts an entity in to the built-in `MOVE_TO_STATE` for ONE state field; the consumer keeps owning
+ * that column. `field` is the same string the machine was registered with (`entityType` + `field`
+ * identify it) and the consumer always declares it: nothing is inferred.
+ */
 export interface AutomationRulesEngineStateBindingDeclaration<TItem> {
+  field: string;
   readStateId(item: TItem): string;
   writeStateId(itemId: string, stateId: string, options: RepositoryOptions): Promise<void>;
 }
@@ -104,12 +109,16 @@ export interface AutomationRulesEngineStateBindingDeclaration<TItem> {
 export interface AutomationRulesEngineEntityDeclaration<
   TItem extends AutomationRulesEngineItem = AutomationRulesEngineItem,
 > {
-  /** The same string as the item's state machine `entityType`, when it has one. */
+  /** The same string as the item's state machines `entityType`, when it has any. */
   entityType: string;
   label: string;
   fields: AutomationRulesEngineFieldDeclaration<TItem>[];
   actions: AutomationRulesEngineActionDeclaration<TItem>[];
-  stateMachine?: AutomationRulesEngineStateBindingDeclaration<TItem>;
+  /**
+   * One binding per state field the entity opted in with; `field` is unique across the list and the
+   * list is never empty (omit it to opt out).
+   */
+  stateMachines?: AutomationRulesEngineStateBindingDeclaration<TItem>[];
 }
 
 /** How many operands an operator takes: none, one `value` or a list of `values`. */

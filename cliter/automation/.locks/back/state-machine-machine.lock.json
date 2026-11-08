@@ -53,7 +53,7 @@
       "path": "backend/src/@app/automation/state-machine-machine/application/update/automation-update-state-machine-machine-by-id.service.ts"
     },
     {
-      "integrity": "sha1:31775202c77e2057fd3e34f3f54d4239568f3d33",
+      "integrity": "sha1:11dcc717dc89ad3ee85e192ea5abde99e333c2c7",
       "path": "backend/src/@app/automation/state-machine-machine/domain/automation-state-machine-machine.field-schema.ts"
     },
     {
@@ -69,7 +69,7 @@
       "path": "backend/src/@app/automation/state-machine-machine/infrastructure/drizzle/automation-drizzle-state-machine-machine.repository.ts"
     },
     {
-      "integrity": "sha1:2c458c29f6131fb814e58c4d2ab1f458ad586786",
+      "integrity": "sha1:ba1e1f292437640683e13aaedde68bbec485d643",
       "path": "backend/src/@app/automation/state-machine-machine/infrastructure/drizzle/automation-drizzle-state-machine-machine.schema.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/automation/index.ts"
     },
     {
-      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "integrity": "sha1:66937839f2f447b0b07fb53ccac57a22e3704356",
       "path": "backend/src/@api/automation/automation.module.ts"
     },
     {
@@ -101,7 +101,7 @@
       "path": "backend/src/@api/automation/state-machine-machine/controllers/automation-update-state-machine-machine-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:e7262961ce096ba1fd9231694c65a182c18c8d65",
+      "integrity": "sha1:726b439de6c3cdcd91a665ad0d27cf800024a5c3",
       "path": "backend/src/@api/automation/state-machine-machine/dto/automation-state-machine-machine.dto.ts"
     },
     {
@@ -117,7 +117,7 @@
       "path": "backend/src/@api/automation/state-machine-machine/dto/index.ts"
     },
     {
-      "integrity": "sha1:2e615fa4efea50c6414410e1d9b2cb380873e1a5",
+      "integrity": "sha1:5163ae8513fe897b07bfa5cf9a8a776720fee0c5",
       "path": "backend/src/@api/automation/state-machine-machine/graphql/automation-state-machine-machine.graphql"
     },
     {

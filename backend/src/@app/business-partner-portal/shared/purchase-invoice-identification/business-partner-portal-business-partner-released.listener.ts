@@ -3,6 +3,7 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import {
   AUTOMATION_STATE_MACHINE_READER,
@@ -54,6 +55,7 @@ export class BusinessPartnerPortalBusinessPartnerReleasedListener {
 
     const inReview = await this.stateReader.findStateByCode(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
       STATE.IN_REVIEW,
     );
 

@@ -21,7 +21,8 @@ const state = (id: string, code: string) => ({
 describe('AutomationRulesEngineMoveToStateService', () => {
   const reader = { findStateByCode: vi.fn() };
   const transitioner = { transition: vi.fn(), enter: vi.fn() };
-  const stateBinding = { readStateId: vi.fn(), writeStateId: vi.fn() };
+  const stateBinding = { field: 'stateId', readStateId: vi.fn(), writeStateId: vi.fn() };
+  const reviewBinding = { field: 'reviewStateId', readStateId: vi.fn(), writeStateId: vi.fn() };
   const calls: string[] = [];
   let service: AutomationRulesEngineMoveToStateService;
 
@@ -30,30 +31,34 @@ describe('AutomationRulesEngineMoveToStateService', () => {
     SENT: state('s-sent', 'SENT'),
   };
 
-  const move = (stateCode: unknown, runState: { stateId: string }) =>
+  const move = (stateCode: unknown, runState: Record<string, string>) =>
     service.main({
       entityType: 'Thing',
       item,
       parameters: { stateCode },
       options,
-      stateBinding,
+      stateBindings: [stateBinding, reviewBinding],
       runState,
     });
 
   beforeEach(async () => {
     vi.clearAllMocks();
     calls.length = 0;
-    reader.findStateByCode.mockImplementation(async (_entityType: string, code: string) => {
-      calls.push(`find:${code}`);
-      return states[code] ?? null;
-    });
+    reader.findStateByCode.mockImplementation(
+      async (_entityType: string, field: string, code: string) => {
+        calls.push(`find:${field}:${code}`);
+        return states[code] ?? null;
+      },
+    );
     transitioner.transition.mockImplementation(async (...args: unknown[]) => {
       calls.push('transition');
-      return states[Object.values(states).find((s) => s.id === args[3])!.code];
+      return states[Object.values(states).find((s) => s.id === args[4])!.code];
     });
-    stateBinding.writeStateId.mockImplementation(async () => {
-      calls.push('write');
-    });
+    for (const binding of [stateBinding, reviewBinding]) {
+      binding.writeStateId.mockImplementation(async () => {
+        calls.push(`write:${binding.field}`);
+      });
+    }
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -69,11 +74,12 @@ describe('AutomationRulesEngineMoveToStateService', () => {
   it('resolves the code, transitions automatically with no account from the current state, then writes the state', async () => {
     const runState = { stateId: 's-received' };
 
-    const output = await move('READY', runState);
+    const output = await move('stateId:READY', runState);
 
-    expect(reader.findStateByCode).toHaveBeenCalledWith('Thing', 'READY');
+    expect(reader.findStateByCode).toHaveBeenCalledWith('Thing', 'stateId', 'READY');
     expect(transitioner.transition).toHaveBeenCalledWith(
       'Thing',
+      'stateId',
       'item-1',
       's-received',
       's-ready',
@@ -82,7 +88,7 @@ describe('AutomationRulesEngineMoveToStateService', () => {
       options,
     );
     expect(stateBinding.writeStateId).toHaveBeenCalledWith('item-1', 's-ready', options);
-    expect(calls).toEqual(['find:READY', 'transition', 'write']);
+    expect(calls).toEqual(['find:stateId:READY', 'transition', 'write:stateId']);
     expect(output).toEqual({
       fromStateId: 's-received',
       toStateId: 's-ready',
@@ -94,7 +100,7 @@ describe('AutomationRulesEngineMoveToStateService', () => {
   it('fails on an unknown state code without transitioning, writing or moving the run state', async () => {
     const runState = { stateId: 's-received' };
 
-    await expect(move('NOPE', runState)).rejects.toThrow(/NOPE/);
+    await expect(move('stateId:NOPE', runState)).rejects.toThrow(/NOPE/);
 
     expect(transitioner.transition).not.toHaveBeenCalled();
     expect(stateBinding.writeStateId).not.toHaveBeenCalled();
@@ -105,7 +111,7 @@ describe('AutomationRulesEngineMoveToStateService', () => {
     transitioner.transition.mockRejectedValue(new Error('no automatic edge'));
     const runState = { stateId: 's-received' };
 
-    await expect(move('SENT', runState)).rejects.toThrow('no automatic edge');
+    await expect(move('stateId:SENT', runState)).rejects.toThrow('no automatic edge');
 
     expect(stateBinding.writeStateId).not.toHaveBeenCalled();
     expect(runState.stateId).toBe('s-received');
@@ -115,7 +121,7 @@ describe('AutomationRulesEngineMoveToStateService', () => {
     stateBinding.writeStateId.mockRejectedValue(new Error('write failed'));
     const runState = { stateId: 's-received' };
 
-    await expect(move('READY', runState)).rejects.toThrow('write failed');
+    await expect(move('stateId:READY', runState)).rejects.toThrow('write failed');
 
     expect(runState.stateId).toBe('s-received');
   });
@@ -123,7 +129,7 @@ describe('AutomationRulesEngineMoveToStateService', () => {
   it('succeeds with isUnchanged and calls neither the machine nor the consumer when already in the target state', async () => {
     const runState = { stateId: 's-ready' };
 
-    const output = await move('READY', runState);
+    const output = await move('stateId:READY', runState);
 
     expect(output).toEqual({ isUnchanged: true });
     expect(transitioner.transition).not.toHaveBeenCalled();
@@ -134,14 +140,72 @@ describe('AutomationRulesEngineMoveToStateService', () => {
   it('starts a second move from the state the first one left', async () => {
     const runState = { stateId: 's-received' };
 
-    await move('READY', runState);
-    await move('SENT', runState);
+    await move('stateId:READY', runState);
+    await move('stateId:SENT', runState);
 
-    expect(transitioner.transition.mock.calls.map((call) => [call[2], call[3]])).toEqual([
+    expect(transitioner.transition.mock.calls.map((call) => [call[3], call[4]])).toEqual([
       ['s-received', 's-ready'],
       ['s-ready', 's-sent'],
     ]);
     expect(runState.stateId).toBe('s-sent');
+  });
+
+  it('moves the machine of the field named in the value and writes only that field', async () => {
+    const runState = { stateId: 's-received', reviewStateId: 's-pending' };
+
+    await move('reviewStateId:SENT', runState);
+
+    expect(reader.findStateByCode).toHaveBeenCalledWith('Thing', 'reviewStateId', 'SENT');
+    expect(transitioner.transition).toHaveBeenCalledWith(
+      'Thing',
+      'reviewStateId',
+      'item-1',
+      's-pending',
+      's-sent',
+      true,
+      null,
+      options,
+    );
+    expect(reviewBinding.writeStateId).toHaveBeenCalledWith('item-1', 's-sent', options);
+    expect(stateBinding.writeStateId).not.toHaveBeenCalled();
+    expect(runState).toEqual({ stateId: 's-received', reviewStateId: 's-sent' });
+  });
+
+  it('keeps the run state of each field apart', async () => {
+    const runState = { stateId: 's-received', reviewStateId: 's-pending' };
+
+    await move('stateId:READY', runState);
+    await move('reviewStateId:SENT', runState);
+
+    expect(transitioner.transition.mock.calls.map((call) => [call[1], call[3], call[4]])).toEqual([
+      ['stateId', 's-received', 's-ready'],
+      ['reviewStateId', 's-pending', 's-sent'],
+    ]);
+  });
+
+  it('splits the value on the first colon only', async () => {
+    states['A:B'] = state('s-ab', 'A:B');
+
+    await move('stateId:A:B', { stateId: 's-received', reviewStateId: 's-pending' });
+
+    expect(reader.findStateByCode).toHaveBeenCalledWith('Thing', 'stateId', 'A:B');
+  });
+
+  it.each(['READY', ':READY', 'stateId:'])(
+    'fails without calling the machine when the value %j is not field:code',
+    async (stateCode) => {
+      await expect(move(stateCode, { stateId: 's-received' })).rejects.toThrow(/field:code/);
+
+      expect(reader.findStateByCode).not.toHaveBeenCalled();
+      expect(transitioner.transition).not.toHaveBeenCalled();
+    },
+  );
+
+  it('fails when the field is not bound to the entity, without calling the machine', async () => {
+    await expect(move('ghostId:READY', { stateId: 's-received' })).rejects.toThrow(/ghostId/);
+
+    expect(reader.findStateByCode).not.toHaveBeenCalled();
+    expect(transitioner.transition).not.toHaveBeenCalled();
   });
 
   it.each([undefined, null, '', 5, {}])(

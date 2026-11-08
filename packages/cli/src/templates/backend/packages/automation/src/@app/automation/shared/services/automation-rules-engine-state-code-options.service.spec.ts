@@ -11,8 +11,9 @@ import { AutomationRulesEngineStateCodeOptionsService } from './automation-rules
 type Clause = Record<string, any>;
 
 const machines = [
-  { id: 'm-fixture', entityType: 'FixtureStatefulItem' },
-  { id: 'm-other', entityType: 'Other' },
+  { id: 'm-fixture', entityType: 'FixtureStatefulItem', field: 'stateId', label: 'Estado' },
+  { id: 'm-review', entityType: 'FixtureStatefulItem', field: 'reviewStateId', label: 'Revisión' },
+  { id: 'm-other', entityType: 'Other', field: 'stateId', label: 'Otro' },
 ];
 
 const state = (
@@ -37,6 +38,8 @@ const states = [
   state('s2', 'm-fixture', 'READY', 'Listo para enviar', 'Ready to send', 2),
   state('s3', 'm-fixture', 'SENT', 'Enviado', 'Sent', 3),
   state('s4', 'm-other', 'RECEIVED', 'Recibido allí', 'Received elsewhere', 1),
+  state('s5', 'm-review', 'PENDING', 'Pendiente', 'Pending', 1),
+  state('s6', 'm-review', 'APPROVED', 'Aprobado', 'Approved', 2),
 ];
 
 /** Evaluates only the clauses the service is allowed to send: `eq`, `in`, `iLike`, `and`, `or`. */
@@ -94,53 +97,84 @@ describe('AutomationRulesEngineStateCodeOptionsService', () => {
     service = moduleRef.get(AutomationRulesEngineStateCodeOptionsService);
   });
 
-  it('lists the states of the entity machine as code and name, and only those', async () => {
-    const options = await service.main('FixtureStatefulItem', { limit: 50 });
+  it('lists the states of the bound machine as field:code with the machine label and the name, and only those', async () => {
+    const options = await service.main('FixtureStatefulItem', ['stateId'], { limit: 50 });
 
     expect(options).toEqual([
-      { code: 'RECEIVED', label: 'Recibido' },
-      { code: 'READY', label: 'Listo para enviar' },
-      { code: 'SENT', label: 'Enviado' },
+      { code: 'stateId:RECEIVED', label: 'Estado: Recibido' },
+      { code: 'stateId:READY', label: 'Estado: Listo para enviar' },
+      { code: 'stateId:SENT', label: 'Estado: Enviado' },
+    ]);
+  });
+
+  it('merges the states of every bound machine, each under its own field', async () => {
+    const options = await service.main('FixtureStatefulItem', ['stateId', 'reviewStateId'], {
+      limit: 50,
+    });
+
+    expect(options.map((option) => option.code)).toEqual([
+      'stateId:RECEIVED',
+      'stateId:READY',
+      'stateId:SENT',
+      'reviewStateId:PENDING',
+      'reviewStateId:APPROVED',
+    ]);
+    expect(options.at(-1)).toEqual({
+      code: 'reviewStateId:APPROVED',
+      label: 'Revisión: Aprobado',
+    });
+  });
+
+  it('does not list a machine of the entity whose field is not bound', async () => {
+    const options = await service.main('FixtureStatefulItem', ['reviewStateId'], { limit: 50 });
+
+    expect(options.map((option) => option.code)).toEqual([
+      'reviewStateId:PENDING',
+      'reviewStateId:APPROVED',
     ]);
   });
 
   it('labels each option in the fallback language of the system', async () => {
     fallbackLangService.get.mockResolvedValue({ iso6392: 'en' });
 
-    const options = await service.main('FixtureStatefulItem', { limit: 50 });
+    const options = await service.main('FixtureStatefulItem', ['stateId'], { limit: 50 });
 
-    expect(options.map((option) => option.label)).toEqual(['Received', 'Ready to send', 'Sent']);
+    expect(options.map((option) => option.label)).toEqual([
+      'Estado: Received',
+      'Estado: Ready to send',
+      'Estado: Sent',
+    ]);
   });
 
-  it('never returns the states of another machine', async () => {
-    const options = await service.main('Other', { limit: 50 });
+  it('never returns the states of another entity', async () => {
+    const options = await service.main('Other', ['stateId'], { limit: 50 });
 
-    expect(options).toEqual([{ code: 'RECEIVED', label: 'Recibido allí' }]);
+    expect(options).toEqual([{ code: 'stateId:RECEIVED', label: 'Otro: Recibido allí' }]);
   });
 
-  it('returns nothing when the entity has no machine', async () => {
-    await expect(service.main('Nobody', { limit: 50 })).resolves.toEqual([]);
+  it('returns nothing when no bound field has a machine', async () => {
+    await expect(service.main('Nobody', ['stateId'], { limit: 50 })).resolves.toEqual([]);
     expect(getStatesService.main).not.toHaveBeenCalled();
   });
 
   it('filters by search text over the code and the name in every language, case-insensitively', async () => {
-    await expect(service.main('FixtureStatefulItem', { search: 'SE', limit: 50 })).resolves.toEqual(
-      [
-        { code: 'READY', label: 'Listo para enviar' },
-        { code: 'SENT', label: 'Enviado' },
-      ],
-    );
+    await expect(
+      service.main('FixtureStatefulItem', ['stateId'], { search: 'SE', limit: 50 }),
+    ).resolves.toEqual([
+      { code: 'stateId:READY', label: 'Estado: Listo para enviar' },
+      { code: 'stateId:SENT', label: 'Estado: Enviado' },
+    ]);
     // 'enviar' only exists in the Spanish name, 'ready' only in the English one.
     await expect(
-      service.main('FixtureStatefulItem', { search: 'enviar', limit: 50 }),
-    ).resolves.toEqual([{ code: 'READY', label: 'Listo para enviar' }]);
+      service.main('FixtureStatefulItem', ['stateId'], { search: 'enviar', limit: 50 }),
+    ).resolves.toEqual([{ code: 'stateId:READY', label: 'Estado: Listo para enviar' }]);
     await expect(
-      service.main('FixtureStatefulItem', { search: 'ready', limit: 50 }),
-    ).resolves.toEqual([{ code: 'READY', label: 'Listo para enviar' }]);
+      service.main('FixtureStatefulItem', ['stateId'], { search: 'ready', limit: 50 }),
+    ).resolves.toEqual([{ code: 'stateId:READY', label: 'Estado: Listo para enviar' }]);
   });
 
   it('searches the derived search-text column, never the name map', async () => {
-    await service.main('FixtureStatefulItem', { search: 'x', limit: 50 });
+    await service.main('FixtureStatefulItem', ['stateId'], { search: 'x', limit: 50 });
 
     const { where } = getStatesService.main.mock.calls[0][0];
     const [searchClause] = where.and.filter((clause: Clause) => clause.or);
@@ -152,25 +186,48 @@ describe('AutomationRulesEngineStateCodeOptionsService', () => {
   });
 
   it('treats the wildcard characters of the search text as plain text', async () => {
-    await expect(service.main('FixtureStatefulItem', { search: '%', limit: 50 })).resolves.toEqual(
-      [],
-    );
     await expect(
-      service.main('FixtureStatefulItem', { search: 'R_ADY', limit: 50 }),
+      service.main('FixtureStatefulItem', ['stateId'], { search: '%', limit: 50 }),
+    ).resolves.toEqual([]);
+    await expect(
+      service.main('FixtureStatefulItem', ['stateId'], { search: 'R_ADY', limit: 50 }),
     ).resolves.toEqual([]);
   });
 
-  it('resolves exactly the requested codes, in the machine of the entity', async () => {
+  it('resolves exactly the requested field:code values, each in the machine of its field', async () => {
     await expect(
-      service.main('FixtureStatefulItem', { codes: ['SENT', 'RECEIVED', 'UNKNOWN'], limit: 50 }),
+      service.main('FixtureStatefulItem', ['stateId', 'reviewStateId'], {
+        codes: ['reviewStateId:APPROVED', 'stateId:SENT', 'stateId:RECEIVED', 'stateId:UNKNOWN'],
+        limit: 50,
+      }),
     ).resolves.toEqual([
-      { code: 'RECEIVED', label: 'Recibido' },
-      { code: 'SENT', label: 'Enviado' },
+      { code: 'stateId:RECEIVED', label: 'Estado: Recibido' },
+      { code: 'stateId:SENT', label: 'Estado: Enviado' },
+      { code: 'reviewStateId:APPROVED', label: 'Revisión: Aprobado' },
     ]);
   });
 
-  it('passes the limit to the query and orders by the position of the state', async () => {
-    const options = await service.main('FixtureStatefulItem', { limit: 2 });
+  it('splits a requested code on the FIRST colon, so a state code may hold one', async () => {
+    await service.main('FixtureStatefulItem', ['stateId'], { codes: ['stateId:A:B'], limit: 50 });
+
+    const { where } = getStatesService.main.mock.calls[0][0];
+
+    expect(where.and).toContainEqual({ code: { in: ['A:B'] } });
+  });
+
+  it('ignores a requested code of a field that is not bound or that has no colon', async () => {
+    await expect(
+      service.main('FixtureStatefulItem', ['stateId'], {
+        codes: ['reviewStateId:APPROVED', 'SENT'],
+        limit: 50,
+      }),
+    ).resolves.toEqual([]);
+  });
+
+  it('passes the limit to the query, orders by the position of the state and caps the merged list', async () => {
+    const options = await service.main('FixtureStatefulItem', ['stateId', 'reviewStateId'], {
+      limit: 2,
+    });
 
     expect(options).toHaveLength(2);
     expect(getStatesService.main.mock.calls[0][0]).toMatchObject({
@@ -180,7 +237,7 @@ describe('AutomationRulesEngineStateCodeOptionsService', () => {
   });
 
   it('returns only code and label of each state', async () => {
-    const [option] = await service.main('FixtureStatefulItem', { limit: 1 });
+    const [option] = await service.main('FixtureStatefulItem', ['stateId'], { limit: 1 });
 
     expect(Object.keys(option).sort()).toEqual(['code', 'label']);
   });

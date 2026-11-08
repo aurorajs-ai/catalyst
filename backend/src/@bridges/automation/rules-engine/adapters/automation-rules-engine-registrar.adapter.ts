@@ -171,7 +171,7 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
         parameters: toStoredParameters(parameters),
       }));
 
-      if (declaration.stateMachine) {
+      if (declaration.stateMachines) {
         actionTypes.push({
           code: AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
           label: 'Move to state',

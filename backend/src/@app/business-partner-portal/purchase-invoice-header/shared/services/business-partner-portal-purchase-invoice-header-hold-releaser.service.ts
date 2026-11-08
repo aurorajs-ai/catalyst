@@ -12,6 +12,7 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
 } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from './business-partner-portal-purchase-invoice-header-state-mover.service.js';
 
@@ -68,7 +69,11 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService {
       );
     }
 
-    const blocked = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.BLOCKED);
+    const blocked = await this.stateReader.findStateByCode(
+      ENTITY_TYPE,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+      STATE.BLOCKED,
+    );
 
     if (invoice.stateId !== blocked?.id) {
       if (isAutomatic) return { isReleased: false, invoice };
@@ -82,7 +87,11 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService {
       });
     }
 
-    const approved = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.APPROVED);
+    const approved = await this.stateReader.findStateByCode(
+      ENTITY_TYPE,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+      STATE.APPROVED,
+    );
 
     if (!approved) {
       throw new Error(

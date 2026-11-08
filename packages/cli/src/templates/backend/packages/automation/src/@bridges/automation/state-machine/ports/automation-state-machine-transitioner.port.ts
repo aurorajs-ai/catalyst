@@ -1,6 +1,9 @@
 /**
  * Open-host supplier-territory port that moves a consumer's item through its state machine.
  *
+ * The machine is the one of `entityType` + `field`: a transition in one machine of an entity never
+ * touches another machine of the same entity.
+ *
  * Every write runs inside the consumer's transaction: `options.transaction` is threaded into the
  * history row, so the history and the consumer's own `stateId` change commit or roll back together.
  * The consumer passes its STORED state as `fromStateId`, which is how a stale request (a queued
@@ -13,10 +16,11 @@ import type { AutomationStateMachineStateSnapshot } from './automation-state-mac
 export interface IAutomationStateMachineTransitioner {
   /**
    * Enters a new item at the machine's initial state and writes a history row with no from state.
-   * Rejects when no machine is registered for `entityType`.
+   * Rejects when no machine is registered for `entityType` + `field`.
    */
   enter(
     entityType: string,
+    field: string,
     itemId: string,
     account: AuthenticatedAccount | null,
     options: RepositoryOptions,
@@ -30,6 +34,7 @@ export interface IAutomationStateMachineTransitioner {
    */
   transition(
     entityType: string,
+    field: string,
     itemId: string,
     fromStateId: string,
     toStateId: string,

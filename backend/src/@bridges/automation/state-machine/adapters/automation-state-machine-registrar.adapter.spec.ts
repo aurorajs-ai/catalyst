@@ -25,6 +25,7 @@ const ROLE_ID = '99999999-9999-4999-8999-999999999999';
 function declaration(): AutomationStateMachineDeclaration {
   return {
     entityType: 'FixtureStatefulItem',
+    field: 'stateId',
     label: 'Stateful items',
     categories: [
       { code: 'ENTRY', label: 'Entry', sort: 1 },
@@ -131,7 +132,11 @@ describe('AutomationStateMachineRegistrarAdapter', () => {
       await adapter.register(declaration());
 
       const machine = createMachineService.main.mock.calls[0][0];
-      expect(machine).toMatchObject({ entityType: 'FixtureStatefulItem', label: 'Stateful items' });
+      expect(machine).toMatchObject({
+        entityType: 'FixtureStatefulItem',
+        field: 'stateId',
+        label: 'Stateful items',
+      });
 
       const categories = createCategoryService.main.mock.calls.map((call) => call[0]);
       expect(categories).toEqual([
@@ -208,6 +213,32 @@ describe('AutomationStateMachineRegistrarAdapter', () => {
       expect(Math.max(...order(createStateService))).toBeLessThan(
         Math.min(...order(createTransitionService)),
       );
+    });
+  });
+
+  describe('machine identity (entityType + field)', () => {
+    it('looks the machine up by entity type AND field', async () => {
+      await adapter.register(declaration());
+
+      expect(findMachineService.main.mock.calls[0][0]).toEqual({
+        where: { entityType: { eq: 'FixtureStatefulItem' }, field: { eq: 'stateId' } },
+      });
+    });
+
+    it('creates a second machine for the same entity type on another field', async () => {
+      // The machine of `stateId` exists; the lookup for `reviewStateId` finds nothing.
+      findMachineService.main.mockImplementation(
+        async (query: { where: { field: { eq: string } } }) =>
+          query.where.field.eq === 'stateId' ? { id: 'existing', field: 'stateId' } : null,
+      );
+
+      await adapter.register({ ...declaration(), field: 'reviewStateId' });
+
+      expect(createMachineService.main).toHaveBeenCalledTimes(1);
+      expect(createMachineService.main.mock.calls[0][0]).toMatchObject({
+        entityType: 'FixtureStatefulItem',
+        field: 'reviewStateId',
+      });
     });
   });
 

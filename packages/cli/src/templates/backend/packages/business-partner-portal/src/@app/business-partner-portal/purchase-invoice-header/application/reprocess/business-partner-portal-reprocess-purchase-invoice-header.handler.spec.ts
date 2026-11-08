@@ -36,10 +36,12 @@ describe('BusinessPartnerPortalReprocessPurchaseInvoiceHeaderHandler', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    stateReader.findStateByCode.mockImplementation(async (_type: string, code: string) => ({
-      id: STATES[code],
-      code,
-    }));
+    stateReader.findStateByCode.mockImplementation(
+      async (_type: string, _field: string, code: string) => ({
+        id: STATES[code],
+        code,
+      }),
+    );
     transitionHandler.main.mockResolvedValue(moved);
     routingService.main.mockResolvedValue({ invoice: moved, state: { code: 'EXTRACTED' } });
 

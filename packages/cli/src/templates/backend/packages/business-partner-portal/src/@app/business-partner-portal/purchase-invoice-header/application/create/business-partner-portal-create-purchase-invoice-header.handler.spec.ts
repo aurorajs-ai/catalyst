@@ -142,8 +142,9 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
 
       await handler.main(payload as any, { ...handlerMeta, currentAccount } as any);
 
-      const [entityType, itemId, account, options] = transitioner.enter.mock.calls[0];
+      const [entityType, field, itemId, account, options] = transitioner.enter.mock.calls[0];
       expect(entityType).toBe('BusinessPartnerPortalPurchaseInvoiceHeader');
+      expect(field).toBe('stateId');
       expect(itemId).toBe(payload.id);
       expect(account).toBe(currentAccount);
       expect(options.transaction).toBe(tx);

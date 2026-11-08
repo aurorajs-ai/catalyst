@@ -100,10 +100,14 @@ export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEn
       })),
     }));
 
-    const { stateMachine } = entity;
-    // One state id per run, advanced by each successful move, so a second move starts where the
-    // first one left (design D9).
-    const runState = stateMachine ? { stateId: stateMachine.readStateId(item) } : undefined;
+    const { stateMachines } = entity;
+    // One state id per bound field and run, advanced by each successful move of that field, so a
+    // second move starts where the first one left (design D9).
+    const runState = stateMachines
+      ? Object.fromEntries(
+          stateMachines.map((binding) => [binding.field, binding.readStateId(item)]),
+        )
+      : undefined;
 
     return automationRulesEngineRun({
       entityType: entity.entityType,
@@ -114,7 +118,7 @@ export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEn
       findOperator: (code) => this.registry.findOperator(code),
       findAction: (code) => {
         if (code === AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE) {
-          return stateMachine && runState
+          return stateMachines && runState
             ? {
                 execute: (context) =>
                   this.moveToStateService.main({
@@ -122,7 +126,7 @@ export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEn
                     item,
                     parameters: context.parameters,
                     options: context.options,
-                    stateBinding: stateMachine,
+                    stateBindings: stateMachines,
                     runState,
                   }),
               }
