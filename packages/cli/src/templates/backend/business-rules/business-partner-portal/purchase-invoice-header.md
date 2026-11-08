@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-04
+last_updated: 2026-11-07
 keywords:
   - purchase invoice
   - factura de compra
@@ -3382,7 +3382,7 @@ Derogada el 2026-11-04 a partir de Backlog T-362. Reemplazada por **BR-BPP-PURCH
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | openspec/changes/archive/2026-10-24-split-invoice-state-and-issues/specs/business-partner-portal-purchase-invoice-identification/spec.md |
 | Trigger en | business-partner-portal/purchase-invoice-header (asignación por el resolver, por la tabla de identificación de proveedor o por un usuario en la actualización por id y en el guardado de la revisión) |
@@ -3427,6 +3427,11 @@ Al asignar un proveedor o una sociedad a la factura se copian a la cabecera los 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolver decide cuándo asigna y, por tanto, cuándo copia.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-057** — el guardado de la revisión copia al asignar pero no reidentifica.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — derogada; esta regla la sustituye.
+
+### Derogación
+
+Derogada el 2026-11-07 por **BR-BPP-PURCHASE-INVOICE-HEADER-063** (Backlog T-374).
+Razón: la dirección ya no se deja como se leyó: se copia la dirección de facturación activa del maestro; el Enunciado original («La dirección nunca se copia») ya no describe ese caso. La regla se conserva para las citas históricas.
 
 ---
 
@@ -4405,7 +4410,7 @@ Guardar una factura solo guarda: escribe cabecera, líneas, impuestos de línea,
 | 1 | `REVIEW` o `ERROR` | Guardar | Escribe todo en una transacción; tras confirmar solo relee |
 | 2 | `ENTRY`, `WAITING`, `READY_TO_SEND`, `SENT` o `ARCHIVED` | Guardar o actualizar | 409 con la clave de traducción y el número; no escribe nada |
 | 3 | Categoría no cargada | Guardar | Se rechaza: un bloqueo nunca se abre por omisión |
-| 4 | `REVIEW` | Guardar asignando un proveedor | Copia el maestro (BR-BPP-PURCHASE-INVOICE-HEADER-039); no mueve ni cambia issues |
+| 4 | `REVIEW` | Guardar asignando un proveedor | Copia el maestro (BR-BPP-PURCHASE-INVOICE-HEADER-063); no mueve ni cambia issues |
 | 5 | `REVIEW` | Falla una escritura hija o se rechaza un valor personalizado | Se revierte todo el guardado |
 | 6 | Pantalla | Factura en `REVIEW` o `ERROR` | Editable; en otra categoría o sin factura, bloqueada |
 
@@ -4426,7 +4431,7 @@ Guardar una factura solo guarda: escribe cabecera, líneas, impuestos de línea,
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la revisión deriva los importes en el servidor.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-039** — copia del maestro al asignar en la revisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-063** — copia del maestro al asignar en la revisión.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar devuelve la factura al flujo tras guardar.
 
 ---
@@ -4539,7 +4544,7 @@ El primer paso de la identificación (el «resolver») asigna `businessPartnerId
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-003** — comparación de CIF por claves normalizadas que usa el resolver.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-039** — copia del maestro al asignar.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-063** — copia del maestro al asignar.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-041** — rama del canal PORTAL cuando el CIF leído lo contradice.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-043** — el veredicto convierte el resultado en issues.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-040** — puntos en los que corre la identificación.
@@ -4550,7 +4555,7 @@ El primer paso de la identificación (el «resolver») asigna `businessPartnerId
 
 | Campo      | Valor |
 | ---------- | ----- |
-| Estado     | `active` |
+| Estado     | `derogated` |
 | Severidad  | `blocking` |
 | Origen     | Backlog T-364 (pasar por el modelo la factura dudosa con proveedor concluido); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-044 |
 | Trigger en | business-partner-portal/supplier-document (la extracción crea la factura); business-partner-portal/purchase-invoice-header (fin de la extracción en `RECEIVED`) |
@@ -4597,6 +4602,11 @@ Al terminar la extracción, con la factura en `RECEIVED`, se guardan los valores
 - **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que marca la factura dudosa.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-052** — quién quita `DOUBTFUL_DOCUMENT` y `EXTRACTION_FAILED`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-044** — derogada; esta regla la sustituye.
+
+### Derogación
+
+Derogada el 2026-11-07 por **BR-BPP-PURCHASE-INVOICE-HEADER-062** (Backlog T-374).
+Razón: una factura dudosa con el proveedor sin concluir ya no va a `IN_REVIEW` solo con `DOUBTFUL_DOCUMENT`: lleva además la incidencia de su proveedor; el Enunciado y el caso 2b originales («sin los issues de proveedor») ya no describen ese caso. La regla se conserva para las citas históricas.
 
 ---
 
@@ -4695,8 +4705,187 @@ rutina compartida ──decisión──► EXTENDING ──trabajo──► EXTR
 - **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la rutina compartida que decide el paso 2.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-048** — la tabla de negocio lee `stepTwoDiscrepancies`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar repite el paso 2 con `EXTENDING_FAILED`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-060** — el final de la extracción que enruta la factura dudosa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-062** — el final de la extracción que enruta la factura dudosa.
 - **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que marca la factura dudosa.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-046** — derogada; esta regla la sustituye.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-062 — Sustituye a -060: el final de la extracción, en `RECEIVED`, pasa a `IN_REVIEW` con `EXTRACTION_FAILED`; si no, enruta: una factura dudosa sin proveedor concluido va a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` y la incidencia de su proveedor, sin pasar por el modelo, y el resto a `EXTENDING` o `EXTRACTED`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-374 (la factura dudosa sin proveedor lleva también la incidencia de su proveedor); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-060 |
+| Trigger en | business-partner-portal/supplier-document (la extracción crea la factura); business-partner-portal/purchase-invoice-header (fin de la extracción en `RECEIVED`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`, valores personalizados de cabecera); business-partner-portal/purchase-invoice-trace (`EXTRACTION_HANDLER_ERROR`) |
+
+### Enunciado
+
+Al terminar la extracción, con la factura en `RECEIVED`, se guardan los valores extraídos de las definiciones activas de cabecera, se emite el evento «factura extraída» y se espera a todos sus oyentes. Si falló un oyente o el guardado de valores, la factura pasa de `RECEIVED` a `IN_REVIEW` con `EXTRACTION_FAILED` (más `DOUBTFUL_DOCUMENT` si el documento era dudoso), en un solo movimiento y sin identificar. Si no, la rutina compartida identifica al proveedor (CIF leído, CIF del texto y desempate por nombre) y decide. Una factura no dudosa sigue como antes: decide el paso 2 y pasa a `EXTENDING` o `EXTRACTED`. Una factura dudosa (su documento se clasificó `DOUBTFUL`, BR-BPP-SUPPLIER-DOCUMENT-024) se decide primero por su proveedor: con el proveedor sin concluir (`SEVERAL`, `NOT_FOUND` o `TIN_MISMATCH`) pasa a `IN_REVIEW` con `DOUBTFUL_DOCUMENT` y la incidencia de su proveedor (`SEVERAL_SUPPLIERS`, `WITHOUT_SUPPLIER` o `SUPPLIER_TIN_MISMATCH`, la misma correspondencia que aplica el veredicto), sin decidir el paso 2 y sin llamar al modelo; con el proveedor concluido (`ASSIGNED_BY_CHANNEL`, `ASSIGNED_BY_TIN`, `ASSIGNED_BY_RULE` o `KEPT`) sigue el camino normal, y el paso 2 pide siempre los campos que causaron la duda (BR-BPP-PURCHASE-INVOICE-HEADER-061). La decisión del paso 2 no se escribe en la traza.
+
+### Casos exhaustivos
+
+| # | Documento | Oyentes y guardado de valores | Resultado |
+| - | --------- | ----------------------------- | --------- |
+| 1 | No dudoso | Todos bien | Rutina compartida desde `RECEIVED` con origen `IDENTIFICATION`: `EXTENDING` si hace falta el paso 2, `EXTRACTED` si no; sin traza |
+| 2 | Dudoso, proveedor concluido (`ASSIGNED_BY_CHANNEL`, `ASSIGNED_BY_TIN`, `ASSIGNED_BY_RULE`, `KEPT`) | Todos bien | Rutina compartida desde `RECEIVED`: `EXTENDING` (el paso 2 pide los campos causantes de la duda); si la decisión no pide ningún campo, `EXTRACTED`; sin `DOUBTFUL_DOCUMENT` en este punto |
+| 2b | Dudoso, proveedor `SEVERAL` | Todos bien | `RECEIVED` → `IN_REVIEW` con `DOUBTFUL_DOCUMENT` y `SEVERAL_SUPPLIERS`, tras los oyentes y tras identificar; sin decidir el paso 2 ni llamar al modelo |
+| 2c | Dudoso, proveedor `NOT_FOUND` | Todos bien | Igual, con `DOUBTFUL_DOCUMENT` y `WITHOUT_SUPPLIER` |
+| 2d | Dudoso, proveedor `TIN_MISMATCH` (el CIF leído no coincide con el del proveedor del canal ni con ninguno) | Todos bien | Igual, con `DOUBTFUL_DOCUMENT` y `SUPPLIER_TIN_MISMATCH`, sin `WITHOUT_SUPPLIER` |
+| 2e | Dudoso, `SEVERAL` con CIF discrepante | Todos bien | Igual, con `DOUBTFUL_DOCUMENT`, `SEVERAL_SUPPLIERS` y `SUPPLIER_TIN_MISMATCH` |
+| 2f | Dudoso sin proveedor (2b a 2e); después se da de alta el proveedor con ese CIF | La factura está en `IN_REVIEW` con `WITHOUT_SUPPLIER` o `SUPPLIER_TIN_MISMATCH` y sin `SEVERAL_SUPPLIERS` | El oyente de alta de proveedor (BR-BPP-PURCHASE-INVOICE-HEADER-040) la libera: identifica, decide el paso 2, que pide los campos causantes de la duda (BR-BPP-PURCHASE-INVOICE-HEADER-061), y pasa a `EXTENDING` o `EXTRACTED` quitando los issues de proveedor y conservando `DOUBTFUL_DOCUMENT`; en `PROCESSING` ningún control posee `DOUBTFUL_DOCUMENT` y la factura vuelve a `IN_REVIEW` con él, para que una persona lo cierre (BR-BPP-PURCHASE-INVOICE-HEADER-052) |
+| 3 | No dudoso | Falla un oyente | Traza `EXTRACTION_HANDLER_ERROR` por oyente fallido, sin cuenta; `IN_REVIEW` con `EXTRACTION_FAILED` |
+| 4 | Dudoso | Falla un oyente | Un solo movimiento a `IN_REVIEW` con los dos issues, sin identificar |
+| 5 | Cualquiera | El almacén rechaza un valor, o no se pueden leer las definiciones | Traza con el paso; sigue con los oyentes y va a `IN_REVIEW` con `EXTRACTION_FAILED` (más `DOUBTFUL_DOCUMENT` si era dudoso), sin identificar |
+| 6 | Cualquiera | Un oyente lento | Se espera a todos antes de mover |
+| 7 | Cualquiera | El movimiento falla | Falla visiblemente: la factura no se queda en silencio en `RECEIVED` |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'custom field values of the header' > 'saves before the listeners run and before the routing (identification, step 2 decision and move)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'custom field values of the header' > 'when the store rejects a value' > 'does not make the flow throw, still runs the listeners and sends the invoice to review without identification'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'order (the flow waits for every handler)' > 'routes a clean invoice from RECEIVED and writes no trace'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'order (the flow waits for every handler)' > 'never writes the EXTRACTION_STEP_TWO_REQUESTED trace: the decision travels nowhere'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'routing' > 'hands the invoice to the shared routine with the RECEIVED state and the IDENTIFICATION origin: it identifies, decides step 2 and moves there'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'routing' > 'routes a doubtful document too, telling the routine it is doubtful: the supplier decides where it goes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'routing' > 'does not route when a listener failed'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'doubtful document' > 'is routed after the handlers, not moved to review by this service'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'a failing handler' > 'leaves the invoice in review holding EXTRACTION_FAILED instead of losing it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'a failing handler' > 'moves a doubtful invoice with a failing handler to review once, holding both issues'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.spec.ts:'fails visibly when the mover cannot move the invoice, instead of leaving the invoice silently in RECEIVED'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.spec.ts:'doubtful document' > 'goes to IN_REVIEW holding DOUBTFUL_DOCUMENT and the supplier issue, without deciding step 2, when the supplier is %s'` (`SEVERAL`, `NOT_FOUND`, `TIN_MISMATCH` y `SEVERAL` con CIF discrepante)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-supplier-issues-of.function.spec.ts:'maps NOT_FOUND to WITHOUT_SUPPLIER'` (también `SEVERAL`, el CIF discrepante solo o junto a `SEVERAL_SUPPLIERS`, y ningún issue para un proveedor concluido)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-routing.service.spec.ts:'doubtful document' > 'goes the usual way (EXTENDING when step 2 is needed) when the supplier is ASSIGNED_BY_CHANNEL'` (también `ASSIGNED_BY_TIN`, `ASSIGNED_BY_RULE` y `KEPT`)
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-013** — crea la factura y confirma la transacción que precede a este flujo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-040** — la rutina compartida.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-061** — el paso 2 que puede seguir y que pide siempre los campos causantes de la duda.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-040** — el oyente de alta de proveedor, que ahora también libera la factura dudosa sin proveedor.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-043** — el veredicto, con la misma correspondencia de issues de proveedor.
+- **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que marca la factura dudosa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-052** — quién quita `DOUBTFUL_DOCUMENT` y `EXTRACTION_FAILED`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-060** — derogada; esta regla la sustituye.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-063 — Sustituye a -039: al asignar proveedor o sociedad se vuelcan los datos fiscales del maestro, y del proveedor también la dirección de facturación activa (la principal; sin principal, la primera por `rowId`), entera y con el país como ISO alfa-2; un cambio posterior del maestro no toca la factura
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-374 (copiar la dirección de facturación del maestro a la factura); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-039. Decisión del dueño de 2026-11-07: «solo copiar si existe una dirección de facturación activa; si hay varias, la principal si está marcada, si no la primera de la lista» |
+| Trigger en | business-partner-portal/purchase-invoice-header (asignación por el resolver, por la tabla de identificación de proveedor o por un usuario en la actualización por id y en el guardado de la revisión) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (nombre, CIF y dirección de proveedor, CIF de cliente, posición fiscal); business-partner-portal/purchase-invoice-trace (línea de copia con valor anterior y nuevo) |
+
+### Enunciado
+
+Al asignar un proveedor o una sociedad a la factura se copian a la cabecera los datos vigentes del maestro, con una línea de traza `SUPPLIER_DATA_COPIED` o `LEGAL_ENTITY_DATA_COPIED` que guarda el origen y el valor anterior y nuevo de cada campo escrito; un cambio posterior del maestro no toca la factura, porque un proveedor o una sociedad que se conservan no se vuelven a copiar. Del proveedor se copian el nombre de su tenant, su CIF si lo tiene, su posición fiscal de compras solo si la factura no tiene ya una y su dirección de facturación; de la sociedad, su razón social (o su nombre si no la tiene) y su CIF si lo tiene.
+
+La dirección es la dirección `BILLING` activa del proveedor. Si hay una sola, esa; si hay varias, la marcada como principal (`isPrimary`) y, si ninguna lo está, la primera por `rowId` ascendente. Se copia entera: línea 1, línea 2, ciudad, código postal, provincia y país, y un campo vacío del maestro vacía el campo de la factura. El país se copia como código ISO 3166-1 alfa-2; la provincia es el nombre de la división administrativa de nivel 2 y, si la dirección no la tiene, el de nivel 1. Cada campo de dirección escrito queda en la traza con el valor que tenía la factura. Si el proveedor no tiene ninguna dirección `BILLING` activa, la dirección de la factura se conserva como se leyó.
+
+### Casos exhaustivos
+
+| # | Disparo | Situación | Resultado |
+| - | ------- | --------- | --------- |
+| 1 | Resolver | Asigna proveedor (canal o CIF único) | Copia nombre del tenant, CIF, posición fiscal (si la factura no tiene) y dirección de facturación; traza con origen `IDENTIFICATION` o `RE_IDENTIFICATION` |
+| 2 | Resolver | Conserva el proveedor o la sociedad (`KEPT`) | No copia: la factura no cambia aunque el maestro haya cambiado |
+| 3 | Resolver | Asigna sociedad por CIF único | Copia razón social (o nombre) y CIF |
+| 4 | Resolver | Sociedad sin coincidencia única | No copia nada |
+| 5 | Tabla de identificación | `ASSOCIATE_TO_SUPPLIER` asocia un proveedor | Copia con origen `RULES_ENGINE` |
+| 6 | Usuario (actualización por id o guardado de la revisión) | Cambia el proveedor o la sociedad a un id no nulo, o vuelve a seleccionar el mismo | Copia con origen `MANUAL_ASSIGNMENT` y la cuenta del usuario; lo copiado gana a lo que traiga el mismo payload |
+| 7 | Usuario | Deja el selector sin tocar, o vacía el proveedor | No copia nada |
+| 8 | Cualquiera | El maestro no tiene CIF | El CIF de la factura no se toca |
+| 9 | Cualquiera | El maestro cambió desde la asignación anterior y se vuelve a asignar | Copia los valores ACTUALES del maestro |
+| 10 | Cualquiera | El proveedor no tiene posición fiscal de compras, o la factura ya tiene una | No escribe posición fiscal |
+| 11 | Cualquiera | El proveedor tiene una sola dirección `BILLING` activa | Copia esa dirección entera |
+| 12 | Cualquiera | Varias `BILLING` activas, una marcada como principal | Copia la principal |
+| 13 | Cualquiera | Varias `BILLING` activas, ninguna principal | Copia la primera por `rowId` ascendente |
+| 14 | Cualquiera | Ninguna `BILLING` activa (solo hay inactivas u otros tipos) | La dirección de la factura se conserva como se leyó; la traza no lleva campos de dirección |
+| 15 | Cualquiera | La dirección del maestro tiene un campo vacío | El campo de la factura queda vacío y la traza guarda el valor anterior y un `next` nulo |
+| 16 | Cualquiera | La dirección no tiene división de nivel 2 | La provincia es el nombre de la división de nivel 1; sin ninguna, queda vacía |
+| 17 | Cualquiera | La dirección tiene país | El país se copia como código ISO alfa-2, no como nombre ni como código alfa-3 |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'copies the tenant name, the master tin and the fiscal position'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'keeps the invoice CIF out of the result when the master tin is NULL'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'does not preselect the fiscal position when the invoice already has one'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'builds a trace line with origin, id and previous/new value of every written field'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'reads the active BILLING addresses of the partner with the country and the two administrative areas'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'copies the six address columns, the country as ISO alpha-2 and the province as the level-2 name'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'falls back to the level-1 name for the province when the address has no level 2'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'copies the address ENTIRELY: an empty master field empties the invoice field'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'takes the primary one when the partner has several active BILLING addresses'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'takes the first one by creation order when several are active and none is primary'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'leaves the address untouched when the partner has no active BILLING address'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'records every written address field in the trace with the previous value of the invoice'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'supplier' > 'billing address' > 'records the previous value and a null next when the master field is empty'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'copies the CURRENT master values when the supplier is assigned again after the master changed'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'legal entity' > 'prefers the legal name over the name'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.spec.ts:'legal entity' > 'leaves the invoice customer CIF out of the result when the master tin is NULL'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'freeze after the assignment' > 'does not rewrite the invoice when the master changes later: a kept supplier is never copied again'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'prepare' > 'repeats the copy, with its MANUAL_ASSIGNMENT trace, when the same supplier is selected again'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'prepare' > 'does not copy a selection that cleared the supplier (a null id is not an assignment)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.spec.ts:'assignment of a supplier or a legal entity' > 'lets the copied values win over the supplier values of the same payload'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'save' > 'supplier master-data copy' > 'copies once on a change, not on an untouched selector, and again on a re-selection of the same supplier'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'save' > 'supplier master-data copy' > 'copies the primary active BILLING address entirely and traces the address the invoice had'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'save' > 'supplier master-data copy' > 'keeps the address the invoice had when the supplier has no active BILLING address'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolver decide cuándo asigna y, por tanto, cuándo copia.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-057** — el guardado de la revisión copia al asignar pero no reidentifica.
+- **BR-BPP-SUPPLIER-DOCUMENT-024** — la dirección de la factura la escribe la extracción; esta regla la sustituye por la del maestro al asignar proveedor, si el maestro tiene una dirección de facturación activa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-039** — derogada; esta regla la sustituye.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-064 — Extiende -018: la previsualización de la revisión de una factura dudosa avisa, por cada campo clave leído bajo el umbral de duda, del campo y su confianza (`DOUBTFUL_FIELD`)
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `informational` |
+| Origen     | Backlog T-374 (el revisor de una factura dudosa no sabe por dónde empezar); extiende BR-BPP-PURCHASE-INVOICE-HEADER-018 |
+| Trigger en | business-partner-portal/purchase-invoice-header (operaciones de previsualización de la revisión) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (avisos de la previsualización; no escribe nada) |
+
+### Enunciado
+
+La previsualización de la revisión (la misma derivación de BR-BPP-PURCHASE-INVOICE-HEADER-018) devuelve un aviso `DOUBTFUL_FIELD` por cada campo clave que causó la duda del documento, con `detail { field, confidence }` y sin fila asociada. Solo lo emite cuando el documento enlazado a la factura está clasificado `DOUBTFUL` (BR-BPP-SUPPLIER-DOCUMENT-024); una factura cuyo documento no es dudoso, o que no tiene documento enlazado, no lleva ninguno. Los campos clave son el número de factura del proveedor, la fecha de factura y el importe total, y el campo causante es el que tiene una confianza almacenada menor que el umbral de duda (`documentExtraction.doubtThreshold`, valor clave), contando una confianza ausente o nula como 0, igual que el clasificador. Si el umbral no está configurado o no es un número finito, no hay aviso y la previsualización no falla (el paso 2 de BR-BPP-PURCHASE-INVOICE-HEADER-061, en cambio, falla). El aviso es informativo: no impide guardar, no mueve la factura y no cambia sus issues. El frontend lo muestra por cada campo, con su nombre y su confianza.
+
+### Casos exhaustivos
+
+| # | Documento enlazado | Umbral de duda | Confianzas de los campos clave | Resultado |
+| - | ------------------ | -------------- | ------------------------------ | --------- |
+| 1 | `DOUBTFUL` | Configurado | Uno o varios bajo el umbral | Un `DOUBTFUL_FIELD` por campo, con su `field` y su `confidence` |
+| 2 | `DOUBTFUL` | Configurado | Ausente o nula en un campo clave | Aviso para ese campo con confianza 0 |
+| 3 | `DOUBTFUL` | Configurado | Todos en el umbral o por encima | Sin aviso |
+| 4 | `DOUBTFUL` | No configurado o no numérico | Cualquiera | Sin aviso; la previsualización responde igual |
+| 5 | Cualquier otra clasificación o sin documento | Cualquiera | Cualquiera | Sin aviso |
+| 6 | `DOUBTFUL` | Configurado | La factura no tiene instantánea `extractedData` | Sin aviso |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'doubtful fields' > 'raises one DOUBTFUL_FIELD warning per field, with its confidence and no row'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'doubtful fields' > 'raises none when no field is doubtful'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'the fields that caused the doubt' > 'hands the stored confidences of the invoice to the doubt reader and exposes its fields'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'the fields that caused the doubt' > 'has no doubtful field for an invoice that is not doubtful'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'the fields that caused the doubt' > 'has no doubtful field, and does not fail, when the doubt threshold is not configured'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'the fields that caused the doubt' > 'reads no doubt from an invoice without confidences, whatever its classification'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.spec.ts:'reads the 1:1 supplier document of the invoice and reports the key fields under the threshold with their confidence'`
+- `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt-reader.service.spec.ts:'counts a missing or null confidence as 0, like the classifier'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.spec.ts:'read-only mode' > 'shows the fields that caused the doubt with their confidence from the preview'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión que esta regla extiende con el aviso; sigue vigente.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-061** — el paso 2 que lee el mismo umbral y los mismos campos causantes.
+- **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que es el predicado del aviso.
 
 ---

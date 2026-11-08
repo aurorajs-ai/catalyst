@@ -15,6 +15,7 @@ import type {
   BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
   BusinessPartnerPortalPurchaseInvoiceIdentificationSupplierStatus,
 } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
+import { businessPartnerPortalSupplierIssuesOf } from '../purchase-invoice-identification/business-partner-portal-supplier-issues-of.function.js';
 
 // The supplier statuses that leave the invoice with a supplier: the verdict sets no supplier issue.
 const CONCLUDED_SUPPLIER_STATUSES: readonly BusinessPartnerPortalPurchaseInvoiceIdentificationSupplierStatus[] =
@@ -29,8 +30,9 @@ const CONCLUDED_SUPPLIER_STATUSES: readonly BusinessPartnerPortalPurchaseInvoice
  *
  * A doubtful invoice (`isDoubtful`, set by the end of extraction) is decided on its supplier first: with
  * the supplier not concluded (`SEVERAL`, `NOT_FOUND`, `TIN_MISMATCH`) it goes to `IN_REVIEW` holding
- * `DOUBTFUL_DOCUMENT` and step 2 is not decided, so no model is called; with it concluded it goes the
- * usual way. The other callers (supplier release, reprocess) never pass it: their step 2 decision
+ * `DOUBTFUL_DOCUMENT` plus the issue of its supplier (`SEVERAL_SUPPLIERS`, `WITHOUT_SUPPLIER`,
+ * `SUPPLIER_TIN_MISMATCH`) and step 2 is not decided, so no model is called; with it concluded it
+ * goes the usual way. The other callers (supplier release, reprocess) never pass it: their step 2 decision
  * already asks the doubt-causing fields of a doubtful invoice.
  *
  * The move is conditional: it happens only if the row, locked in the transaction of the move, is
@@ -38,7 +40,7 @@ const CONCLUDED_SUPPLIER_STATUSES: readonly BusinessPartnerPortalPurchaseInvoice
  * move is the manual transition of that user (its roles are checked).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-040
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-060
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-062
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-061
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
  * @rule BR-BPP-SUPPLIER-DOCUMENT-024
@@ -71,8 +73,9 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService {
       'invoiceChanges' | 'issueChanges'
     >;
   }): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverResult | null> {
-    // Identifies so the step 2 decision reads the profile of the identified supplier. No supplier
-    // issue is set here (PROCESSING identifies again); only a doubtful invoice moves on the result.
+    // Identifies so the step 2 decision reads the profile of the identified supplier. Supplier issues
+    // are set here only for a doubtful invoice, which moves to review on the result; any other
+    // invoice gets them when PROCESSING identifies again.
     const outcome = await this.identificationService.main(invoiceId, origin, account);
 
     if (isDoubtful && !CONCLUDED_SUPPLIER_STATUSES.includes(outcome.supplier.status)) {
@@ -80,7 +83,11 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService {
         ...changes,
         issueChanges: {
           ...changes?.issueChanges,
-          add: [...(changes?.issueChanges?.add ?? []), ISSUE.DOUBTFUL_DOCUMENT],
+          add: [
+            ...(changes?.issueChanges?.add ?? []),
+            ISSUE.DOUBTFUL_DOCUMENT,
+            ...businessPartnerPortalSupplierIssuesOf(outcome.supplier),
+          ],
         },
         account: account ?? undefined,
       });
