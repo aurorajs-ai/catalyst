@@ -110,7 +110,7 @@ The Business Rules and Harness Rules blocks SHALL remain byte-identical to their
 
 ### Requirement: Indexed skill roster excludes non-discriminating triggers
 
-The seven orphaned root skills SHALL declare trigger vocabularies: `business-rules-guard`, `catalyst-delegation`, `catalyst-langs`, `catalyst-query-dsl`, `catalyst-report-creator`, `catalyst-skill-creator` and `judgment-day`. The `typescript` skill MUST be excluded, because its real trigger is "any TypeScript file" and a keyword vocabulary for it would fire on nearly every prompt or on none.
+The seven orphaned root skills SHALL declare trigger vocabularies: `catalyst-business-rules-guard`, `catalyst-delegation`, `catalyst-langs`, `catalyst-query-dsl`, `catalyst-report-creator`, `catalyst-skill-creator` and `judgment-day`. The `typescript` skill MUST be excluded, because its real trigger is "any TypeScript file" and a keyword vocabulary for it would fire on nearly every prompt or on none.
 
 #### Scenario: The seven skills are indexed
 
@@ -129,7 +129,7 @@ A slash command whose governing skill declares that command as a trigger SHALL r
 #### Scenario: The business-rules commands name their skill
 
 - **WHEN** any of `.claude/commands/business-rules/{audit,check,document,promote}.md` is read
-- **THEN** it references `.claude/skills/business-rules-guard/SKILL.md`
+- **THEN** it references `.claude/skills/catalyst-business-rules-guard/SKILL.md`
 
 ### Requirement: Scope routing tables list every skill of their scope
 

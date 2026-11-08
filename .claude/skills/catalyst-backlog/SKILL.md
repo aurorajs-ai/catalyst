@@ -272,7 +272,7 @@ criterion «Procesos y reglas de negocio de `<bc>` revisados: procesos con `/pro
 con `/business-rules:check` — sin cambios | actualizados <ids>» (`--ac`, one per `bc:` label: `bc:iam`
 and `bc:tools` carry two). It is ticked with its outcome before the pull request opens, on every path;
 the dispatched close refuses the PR while it is unticked (`evaluateAcceptanceGate`). The process half
-is owned by the `processes-guard` skill.
+is owned by the `catalyst-processes-guard` skill.
 
 A **Complex task queued on `lane:local` is a dispatcher guard failure** (`Blocked`, not a silent
 downgrade) — never label a Complex task `lane:local` to "make it fit."
@@ -509,7 +509,7 @@ A request larger than one change becomes a PRD, not a single task:
    Triage, feature/bug, direct/SDD, lane, mode (section 2.3's floor and signals), files, AC, DoD,
    allowed new artifacts.
    If the PRD names business processes of a bounded context, add them to `cliter/<bc>/processes.yaml`
-   as `planned` (via the `processes-guard` skill). The piece that ships one turns it `active` in its
+   as `planned` (via the `catalyst-processes-guard` skill). The piece that ships one turns it `active` in its
    own PR.
 3. Create every piece as a `To Do` task linked to that milestone by ID (`-m m-4`) — **including
    Minor pieces**, not just Medium/Complex ones. A PRD is the clearest case of gate 2 in section

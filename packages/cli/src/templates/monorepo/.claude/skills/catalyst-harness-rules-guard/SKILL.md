@@ -1,5 +1,5 @@
 ---
-name: harness-rules-guard
+name: catalyst-harness-rules-guard
 description:
   'Guards and guides the harness rules catalog — the project''s
   architectural/framework constraints. Triggers when an HR rule is cited or
@@ -34,7 +34,7 @@ Invoke this skill when:
 
 ## Framing — HR are CONSTRAINTS, not post-implementation memory
 
-This is the single most important difference from `business-rules-guard`. **Do
+This is the single most important difference from `catalyst-business-rules-guard`. **Do
 not** carry over the BR mental model.
 
 | Aspect      | Business Rules (BR)                                  | Harness Rules (HR)                                          |

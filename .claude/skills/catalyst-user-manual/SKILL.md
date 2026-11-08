@@ -10,7 +10,7 @@ description: >
   usuario", "user manual", "help chapter", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
   Does NOT cover the manual reader, search or assistant code (see the change
   `add-in-app-user-manual`), nor developer documentation or business rules
-  (`business-rules-guard`).
+  (`catalyst-business-rules-guard`).
 license: MIT
 metadata:
   author: aurora
