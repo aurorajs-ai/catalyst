@@ -4,7 +4,7 @@ title: Una entidad puede tener una máquina de estados por campo
 status: In Progress
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
-updated_date: '2026-11-07T21:18:00Z'
+updated_date: '2026-11-08T08:09:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -46,19 +46,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una máquina se identifica por entityType + field, con índice único compuesto, y una migración asigna field = stateId a las máquinas que ya existen
-- [ ] #2 El registrador, el lector y el transicionador reciben el campo y resuelven la máquina por entityType + field
-- [ ] #3 Una misma entidad puede registrar dos máquinas en campos distintos, y una transición en una no cambia la otra
-- [ ] #4 Los consumidores actuales (fixture y purchase-invoice-header) siguen funcionando con su máquina en stateId
-- [ ] #5 La skill catalyst-automation documenta la clave entityType + field
-- [ ] #6 Procesos y reglas de negocio de automation revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Una máquina se identifica por entityType + field, con índice único compuesto, y una migración asigna field = stateId a las máquinas que ya existen
+- [x] #2 El registrador, el lector y el transicionador reciben el campo y resuelven la máquina por entityType + field
+- [x] #3 Una misma entidad puede registrar dos máquinas en campos distintos, y una transición en una no cambia la otra
+- [x] #4 Los consumidores actuales (fixture y purchase-invoice-header) siguen funcionando con su máquina en stateId
+- [x] #5 La skill catalyst-automation documenta la clave entityType + field
+- [x] #6 Procesos y reglas de negocio de automation revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -114,3 +114,28 @@ Decisiones tomadas con el usuario (2026-11-07):
 7. Prettier, barrels lint, tests acotados, `node scripts/packager/publish.mjs` y `pnpm test:packager`.
 8. Puerta Complex: judgment-day (dos jueces) con veredicto doble de conformidad, `/processes:check`, `/business-rules:check`, comprobación de requisitos de dominio en contexto nuevo.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios de aceptación
+
+1. Clave `entityType + field`: `cliter/automation/state-machine-machine.aurora.yaml:30-48` (índice único compuesto `automation_state_machine_machine_entity_type_field`), schema drizzle `:21`. Migración `20261107212415_state-machine-machine-field` (columna con `DEFAULT 'stateId'`, `DROP DEFAULT`, cambio de índice). Regla BR-AUTOMATION-STATE-MACHINE-009 (caso 9).
+2. Puertos con `field`: lector `automation-state-machine-reader.adapter.ts:23-30`, registrador `...registrar.adapter.ts:74-86`, transicionador `...transitioner.adapter.ts:41-49, 85-96, 201-212`. Reglas BR-AUTOMATION-STATE-MACHINE-009 y -010.
+3. Dos máquinas en una entidad: unitarios en `automation-state-machine-transitioner.adapter.spec.ts:399-486` (describe «two machines on the same entity type, one per field»), registrador y lector; e2e «records a transition in the machine of its field and leaves the other machine untouched» en `test/acceptance/fixture/state-machine-capability.e2e-spec.ts`. Reglas BR-AUTOMATION-STATE-MACHINE-009 (casos 1, 4, 5) y -011 (caso 7).
+4. Consumidores en `stateId`: fixture (`FIXTURE_STATEFUL_ITEM_STATE_FIELD`) y portal (`BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD`); specs del portal y de fixture en verde; e2e `state-machine-capability` y `rules-engine-capability` 141/141 desde el worktree (2026-11-08). Regla BR-AUTOMATION-STATE-MACHINE-011.
+5. Skill: `backend/.claude/skills/catalyst-automation/SKILL.md` sección «Machine identity: `entityType` + `field`» (v1.3); REGISTRY.md regenerado.
+6. Procesos (`/processes:check`): automation, fixture y business-partner-portal sin cambios. Reglas (`/business-rules:check`): automation actualizados — nuevas BR-AUTOMATION-STATE-MACHINE-009, -010, -011 y BR-AUTOMATION-RULES-ENGINE-031; derogadas STATE-MACHINE-005, -007 y RULES-ENGINE-009; reformuladas sin cambio de significado STATE-MACHINE-003, -004 y RULES-ENGINE-005, -024, -029. business-partner-portal y fixture sin cambios.
+
+## Motor de reglas (opción A, decidida con el usuario el 2026-11-07)
+
+Binding `stateMachines: { field, readStateId, writeStateId }[]`; `MOVE_TO_STATE` con un solo parámetro `stateCode` = `field:code`; opciones de todas las máquinas enlazadas. Migración de datos `20261107212445_move-to-state-state-code-with-field`.
+
+## Verificación
+
+- Tests unitarios backend completos: 634 ficheros, 7604 tests en verde. `test:packager` 509/509. `br:validate` 0 errores, 0 avisos.
+- judgment-day ronda 1 (dos jueces): 3 hallazgos graves verificados (limpieza del e2e con FK, texto desfasado en reglas activas, bloque de validación extraíble) + sugerencias de comentarios y manual; corregidos.
+- judgment-day ronda 2 (un juez): 4/4 resueltos; 0 hallazgos graves de código; 3 detalles de documentación corregidos (columna Campo en manual y es.json, citas de líneas, sucesora de STATE-MACHINE-007). JUDGMENT: APPROVED.
+- Comprobación de requisitos de dominio (doc-14): todos documentados en reglas; las contradicciones que encontró entran en la ronda 1.
+- e2e: el primer lanzamiento desde el worktree falló en 5 casos de `MOVE_TO_STATE` (el e2e enviaba `stateCode` sin campo); corregido en `20fefa3d4`; segundo lanzamiento 141/141.
+<!-- SECTION:NOTES:END -->
