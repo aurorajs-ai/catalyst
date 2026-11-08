@@ -79,7 +79,7 @@
     "stateMachineInitialStateMissing": "La máquina de estados \"{{entityType}}\" no tiene estado inicial.",
     "stateMachineMinimumCategoryImmutable": "La categoría del estado mínimo \"{{code}}\" no se puede cambiar.",
     "stateMachineMinimumNotDeletable": "El estado mínimo \"{{code}}\" no se puede eliminar.",
-    "stateMachineNotRegistered": "No hay ninguna máquina de estados registrada para \"{{entityType}}\".",
+    "stateMachineNotRegistered": "No hay ninguna máquina de estados registrada para \"{{entityType}}\" en el campo \"{{field}}\".",
     "stateMachineTransitionForbidden": "Ninguno de tus roles está autorizado para ejecutar esta transición.",
     "stateMachineAutomaticTransitionNotFound": "No existe ninguna transición automática del estado \"{{fromStateName}}\" al estado \"{{toStateName}}\" para \"{{entityType}}\".",
     "stateMachineManualTransitionNotFound": "No existe ninguna transición manual del estado \"{{fromStateName}}\" al estado \"{{toStateName}}\" para \"{{entityType}}\".",
