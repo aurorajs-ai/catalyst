@@ -1,0 +1,68 @@
+---
+id: T-379
+title: >-
+  El catálogo de acciones guiadas es una pieza del BC que la CLI genera desde el
+  YAML del módulo
+status: To Do
+assignee: []
+created_date: '2026-11-08T18:10:00Z'
+labels:
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:framework
+milestone: m-30
+dependencies: []
+priority: medium
+type: feature
+ordinal: 251001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: actions.yaml vive dentro del manual (cliter/<bc>/manual/actions.yaml), pero lo consumen la paleta de comandos, el asistente y ahora el relleno de formularios; no está definido como pieza de arquitectura, se escribe a mano y no puede declarar qué campos se rellenan. Además, ningún YAML de módulo declara si su formulario colabora con el asistente.
+
+Evidencia (exploración de T-371, 2026-11-08): ACTION_FIELDS = id, route, kind, tourId, label (scripts/manual/compile.ts:518); solo existe cliter/tools/manual/actions.yaml; el diseño archivado add-help-center-assistant/design.md:288 reservó la clave prefill para un change posterior.
+
+Decisiones ya tomadas con el usuario:
+- Tres piezas con un papel cada una: <módulo>.aurora.yaml (modelo de datos y pantallas generadas), processes.yaml (procesos de negocio: objetivo, pantallas en orden, reglas) y actions.yaml (operaciones que un usuario lanza en una pantalla). Un proceso se compone de acciones; el enlace en los datos (paso -> id de acción) NO se construye ahora.
+- actions.yaml pasa a cliter/<bc>/actions.yaml y se define en CLAUDE.md junto a processes.yaml.
+- La CLI genera la base determinista desde el YAML, solo acciones create (open duplica la navegación; update necesita resolver un registro; delete nunca es una acción guiada). La IA o el desarrollador la pulen después; regenerar no pisa lo pulido (decisión de diseño pendiente del change).
+- Procesos NO se generan: el YAML no tiene objetivo ni orden.
+- Clave prefill: lista de campos por acción; la base generada pone los enum y booleanos del módulo.
+- YAML: hasAssistant: true en el módulo (junto a hasTenant/hasAuditing/hasCustomFields) y hasAssistant: false en una propiedad para excluirla. password y encrypted quedan siempre excluidos.
+Cada artefacto arquitectónico pasa por los cinco pasos del gate en la propuesta.
+Change OpenSpec: promote-guided-action-catalog (bloque 2 de 3; ver notas de T-371).
+
+Test command: pnpm cli:test
+
+Files to touch:
+- openspec/changes/promote-guided-action-catalog/
+- CLAUDE.md
+- cliter/tools/actions.yaml
+- cliter/tools/manual/actions.yaml
+- scripts/manual/
+- packages/cli/src/
+- packages/cli/src/templates/
+- .claude/skills/catalyst-user-manual/
+- .claude/skills/catalyst-schema/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 actions.yaml vive en cliter/<bc>/actions.yaml y CLAUDE.md define aurora.yaml, processes.yaml y actions.yaml con un papel cada uno
+- [ ] #2 La CLI genera la base de acciones create desde el YAML del módulo y regenerar no pisa lo que se pulí a mano
+- [ ] #3 El catálogo acepta la clave prefill y la base generada la rellena con los campos enum y booleanos del módulo
+- [ ] #4 El esquema del YAML acepta hasAssistant en el módulo y en la propiedad; password y encrypted nunca son rellenables
+- [ ] #5 Procesos y reglas de negocio revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
