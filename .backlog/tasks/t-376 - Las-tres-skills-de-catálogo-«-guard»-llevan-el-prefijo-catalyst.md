@@ -1,9 +1,10 @@
 ---
 id: T-376
 title: Las tres skills de catálogo «-guard» llevan el prefijo catalyst-
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-08T17:42:00Z'
+updated_date: '2026-11-08T18:31:00Z'
 labels:
   - tier:minor
   - lane:local
