@@ -79,7 +79,7 @@
     "stateMachineInitialStateMissing": "The state machine \"{{entityType}}\" has no initial state.",
     "stateMachineMinimumCategoryImmutable": "The category of the minimum state \"{{code}}\" cannot be changed.",
     "stateMachineMinimumNotDeletable": "The minimum state \"{{code}}\" cannot be deleted.",
-    "stateMachineNotRegistered": "No state machine is registered for \"{{entityType}}\".",
+    "stateMachineNotRegistered": "No state machine is registered for \"{{entityType}}\" on field \"{{field}}\".",
     "stateMachineTransitionForbidden": "None of your roles is authorized to run this transition.",
     "stateMachineAutomaticTransitionNotFound": "No automatic transition from state \"{{fromStateName}}\" to state \"{{toStateName}}\" exists for \"{{entityType}}\".",
     "stateMachineManualTransitionNotFound": "No manual transition from state \"{{fromStateName}}\" to state \"{{toStateName}}\" exists for \"{{entityType}}\".",

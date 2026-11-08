@@ -14,8 +14,8 @@ import type {
 } from '@bridges/automation/rules-engine/index.js';
 import { Injectable } from '@nestjs/common';
 import {
+  joinAutomationRulesEngineStateCode,
   splitAutomationRulesEngineStateCode,
-  STATE_CODE_SEPARATOR,
 } from '../functions/automation-rules-engine-state-code.function.js';
 
 /** Postgres `LIKE` reads `\`, `%` and `_` as pattern syntax; a person's search text is plain text. */
@@ -89,7 +89,7 @@ export class AutomationRulesEngineStateCodeOptionsService {
           state.code;
 
         options.push({
-          code: `${field}${STATE_CODE_SEPARATOR}${state.code}`,
+          code: joinAutomationRulesEngineStateCode(field, state.code),
           label: `${machine.label}: ${name}`,
         });
       }

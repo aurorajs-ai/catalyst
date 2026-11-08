@@ -87,7 +87,7 @@ Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada a
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-STATE-MACHINE-002** — el estado inicial tampoco se elimina; un estado mínimo puede ser además el inicial.
-- **BR-AUTOMATION-STATE-MACHINE-005** — el registro asegura los estados mínimos en cada arranque y nunca sobrescribe `nameI18n` ni `color`.
+- **BR-AUTOMATION-STATE-MACHINE-010** — el registro asegura los estados mínimos en cada arranque y nunca sobrescribe `nameI18n` ni `color`.
 - **BR-AUTOMATION-STATE-MACHINE-006** — la categoría de un estado no mínimo debe ser de su misma máquina.
 
 **Severidad `blocking`**: el código del consumidor depende de estos estados por `code` (`IAutomationStateMachineReader.findStateByCode`); borrarlos o moverlos de categoría rompe el filtrado por categoría y las transiciones del consumidor.
@@ -156,7 +156,7 @@ transacción única
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-STATE-MACHINE-001** — los estados mínimos tampoco se eliminan.
-- **BR-AUTOMATION-STATE-MACHINE-005** — el registro fija el inicial solo en el primer arranque.
+- **BR-AUTOMATION-STATE-MACHINE-010** — el registro fija el inicial solo en el primer arranque.
 - **BR-AUTOMATION-STATE-MACHINE-004** — `enter` deja la fila de historial en el estado inicial.
 
 **Severidad `blocking`**: sin inicial único, un elemento nuevo no tiene dónde entrar (`enter` falla) o entra en un estado ambiguo.
@@ -415,7 +415,7 @@ El estado origen y el destino de una transición, y la categoría de un estado, 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-STATE-MACHINE-001** — la categoría de un estado mínimo ni siquiera puede cambiar dentro de su máquina.
-- **BR-AUTOMATION-STATE-MACHINE-005** — el registro es el único que crea máquinas y categorías.
+- **BR-AUTOMATION-STATE-MACHINE-010** — el registro es el único que crea máquinas y categorías.
 - **BR-AUTOMATION-STATE-MACHINE-003** — la búsqueda de la transición filtra por máquina.
 
 **Severidad `blocking`**: una arista o categoría cruzada entre máquinas produce transiciones que el puerto resuelve mal y estados clasificados bajo una categoría ajena, sin que ninguna FK lo impida.
@@ -523,7 +523,7 @@ El nombre de un estado se guarda por idioma en `nameI18n` y se edita por idioma,
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-STATE-MACHINE-003** — extiende: el rechazo de una transición inexistente nombra cada estado con su nombre en el idioma de respaldo del sistema, su `code` o su id.
-- **BR-AUTOMATION-STATE-MACHINE-005** — extiende: la siembra del nombre por idioma es insert-only, y las filas existentes recibieron sus idiomas de la migración.
+- **BR-AUTOMATION-STATE-MACHINE-010** — extiende: la siembra del nombre por idioma es insert-only, y las filas existentes recibieron sus idiomas de la migración.
 - **BR-AUTOMATION-STATE-MACHINE-001** — relacionada: el nombre de un estado mínimo sigue siendo editable, ahora en cada idioma.
 
 **Severidad `blocking`**: si la siembra pisara un nombre editado, o la migración no conservara el nombre de las filas existentes, el cliente perdería sus ediciones; y si el mensaje de rechazo no resolviera el nombre sin lanzar, una transición inexistente fallaría con un error distinto del esperado.
