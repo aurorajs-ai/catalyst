@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-08T18:32:00Z'
+updated_date: '2026-11-08T21:21:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -29,9 +29,9 @@ Problema: el archivo externo de facturas depende de una configuración SFTP en c
 
 Evidencia: backend/src/@app/iag7/sftp/shared/types/iag7-sftp-custom-field.constants.ts (grupo de custom fields en BusinessPartnerPortalLegalEntity); iag7-sftp.client.ts:60 escribe directo, sin temporal + rename. Precedente: tools/mailbox (proveedor + secreto JSON cifrado + descriptor) y mailboxId en legal-entity.aurora.yaml.
 
-Hecho cuando: tools ofrece un catálogo de destinos de archivo solo de escritura con adaptador SFTP, la legal entity lo referencia con archiveFileDestinationId e IAG7 archiva a través de él sin custom fields SFTP. Change OpenSpec: por crear en /opsx:propose.
+Hecho cuando: tools ofrece un catálogo de almacenamiento de ficheros (file-storage) solo de escritura con adaptador SFTP, la legal entity lo referencia con archiveFileStorageId e IAG7 archiva a través de él sin custom fields SFTP. Change OpenSpec: por crear en /opsx:propose.
 
-Artefactos nuevos permitidos: el catálogo tools/file-destination, su port técnico de escritura y sus descriptores de proveedor. Nombre y lugar exactos se cierran en /opsx:explore con el propietario, por la puerta de artefactos arquitectónicos.
+Artefactos nuevos permitidos: el catálogo tools/file-storage (nombre cerrado con el propietario el 2026-11-08), su port técnico TOOLS_FILE_STORAGE_WRITER de escritura y sus descriptores de proveedor. Nombre y lugar exactos se cierran en /opsx:explore con el propietario, por la puerta de artefactos arquitectónicos.
 
 Test command: pnpm --filter aurora-back test src/@app/tools/
 
@@ -52,11 +52,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 tools expone un catálogo de destinos de archivo con proveedor (solo SFTP; cada proveedor nuevo entra en el enum en el mismo cambio que su adaptador), un secreto JSON cifrado validado por el descriptor del proveedor y un estado; ninguna lectura devuelve el secreto
+- [ ] #1 tools expone un catálogo de almacenamiento de ficheros (tools/file-storage) con proveedor (solo SFTP; cada proveedor nuevo entra en el enum en el mismo cambio que su adaptador), un secreto JSON cifrado validado por el descriptor del proveedor y un estado; ninguna lectura devuelve el secreto
 - [ ] #2 El port técnico es solo de escritura (write y testConnection): ruta relativa, completo o ausente, onConflict explícito, contenido como stream y errores CONFIGURATION, TRANSPORT o CONFLICT; testConnection nunca borra
 - [ ] #3 El adaptador SFTP implementa el port con escritura a nombre temporal y rename, y exige hostKeyFingerprint; solo se implementa SFTP
-- [ ] #4 La legal entity declara archiveFileDestinationId: FK real, nullable, onDelete restrict, sin índice único; con NULL el archivo falla como configuración incompleta (BR-BPP-PURCHASE-INVOICE-HEADER-058 caso 5)
-- [ ] #5 IAG7 archiva a través del destino enlazado; su configuración SFTP en custom fields se migra a un destino y el grupo de custom fields se retira
+- [ ] #4 La legal entity declara archiveFileStorageId: FK real, nullable, onDelete restrict, sin índice único; con NULL el archivo falla como configuración incompleta (BR-BPP-PURCHASE-INVOICE-HEADER-058 caso 5)
+- [ ] #5 IAG7 archiva a través del almacenamiento de ficheros enlazado; su configuración SFTP en custom fields se migra a un almacenamiento de ficheros y el grupo de custom fields se retira
 - [ ] #6 La decisión sobre credenciales ambientales (rol IAM, managed identity) queda resuelta en el design.md
 - [ ] #7 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
@@ -108,6 +108,14 @@ created: 2026-11-08T18:32:00Z
 ---
 
 2026-11-08 decisión del propietario en opsx propose. Con archiveFileDestinationId a NULL el archivo no se omite. El adaptador de IAG7 falla como configuración incompleta y se mantienen ARCHIVE_FAILED y el aviso INCOMPLETE_LEGAL_ENTITY_CONFIGURATION, caso 5 de BR-BPP-PURCHASE-INVOICE-HEADER-058. Razón. El port de negocio es intercambiable y el portal no debe suponer que todo adaptador usa destinos de ficheros, y un archivo omitido en silencio es un fallo que nadie ve. Criterio 4 editado.
+
+---
+
+created: 2026-11-08T21:21:00Z
+
+---
+
+2026-11-08 decisión del propietario en opsx apply. El módulo se llama tools/file-storage, agregado ToolsFileStorage, port TOOLS_FILE_STORAGE_WRITER, FK archiveFileStorageId, change add-tools-file-storage. Sustituye a file-destination. Se descartó block storage porque en Google y Azure nombra los discos de máquina virtual, no los ficheros. Descripción y criterios 1, 4 y 5 actualizados.
 
 ---
 <!-- COMMENTS:END -->
