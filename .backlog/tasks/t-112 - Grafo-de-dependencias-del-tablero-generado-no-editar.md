@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-08T17:56:00Z'
+updated_date: '2026-11-08T18:06:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -40,6 +40,7 @@ LISTAS — sin dependencias abiertas
   T-371 [In Progress] - El asistente rellena el formulario de una acción guiada con los datos de la pregunta
   T-372 [In Progress] - Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo de facturas
   T-376 [To Do] - Las tres skills de catálogo «-guard» llevan el prefijo catalyst-
+  T-377 [To Do] - Las listas generadas en modo diálogo llevan el atributo main-action de la plantilla actual
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
