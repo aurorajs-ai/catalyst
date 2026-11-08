@@ -1,10 +1,10 @@
 ---
 id: T-373
 title: Declarar las acciones guiadas de los bounded contexts con manual
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-06T22:49:00Z'
-updated_date: '2026-11-08T09:50:00Z'
+updated_date: '2026-11-08T10:09:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -81,3 +81,15 @@ Evidencia de criterios (PR #662):
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #662
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-08T10:09:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
