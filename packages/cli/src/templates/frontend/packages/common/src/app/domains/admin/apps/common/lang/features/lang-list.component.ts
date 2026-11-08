@@ -80,6 +80,7 @@ import { LangListActionsCell } from './lang-list-actions-cell.component';
           <a
             hlmBtn
             size="sm"
+            data-tour="common.lang.main-action"
             routerLink="new"
           >
             <ng-icon

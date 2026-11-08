@@ -85,6 +85,7 @@ import { AdministrativeAreaLevel2ListActionsCell } from './administrative-area-l
           <a
             hlmBtn
             size="sm"
+            data-tour="common.administrative-area-level-2.main-action"
             routerLink="new"
           >
             <ng-icon

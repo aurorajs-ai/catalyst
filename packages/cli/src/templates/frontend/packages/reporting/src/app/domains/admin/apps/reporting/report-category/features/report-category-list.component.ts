@@ -86,6 +86,7 @@ import { ReportCategoryListActionsCell } from './report-category-list-actions-ce
           <button
             hlmBtn
             size="sm"
+            data-tour="reporting.report-category.main-action"
             (click)="onNew()"
           >
             <ng-icon

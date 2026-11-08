@@ -92,6 +92,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
           <button
             hlmBtn
             size="sm"
+            data-tour="iam.tenant.main-action"
             (click)="onNew()"
           >
             <ng-icon

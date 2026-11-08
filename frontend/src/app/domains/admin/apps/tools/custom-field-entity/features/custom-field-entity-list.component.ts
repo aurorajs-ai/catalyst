@@ -80,6 +80,7 @@ import { CustomFieldEntityListActionsCell } from './custom-field-entity-list-act
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.custom-field-entity.main-action"
             routerLink="new"
           >
             <ng-icon

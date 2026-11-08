@@ -93,6 +93,7 @@ import { RoomListActionsCell } from './room-list-actions-cell.component';
           <button
             hlmBtn
             size="sm"
+            data-tour="production-planning.room.main-action"
             (click)="onNew()"
           >
             <ng-icon

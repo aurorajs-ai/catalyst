@@ -86,6 +86,7 @@ import { ScopeListActionsCell } from './scope-list-actions-cell.component';
           <button
             hlmBtn
             size="sm"
+            data-tour="o-auth.scope.main-action"
             (click)="onNew()"
           >
             <ng-icon
