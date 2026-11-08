@@ -4,7 +4,7 @@
 > **cómo se relacionan entre sí**. Para el mapa de orientación del catálogo (qué
 > es, dónde vive cada pieza, tabla de comandos), ver el
 > [`README.md`](./README.md); para el procedimiento de añadir, derogar o
-> modificar reglas, [`.claude/skills/business-rules-guard/references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md).
+> modificar reglas, [`.claude/skills/catalyst-business-rules-guard/references/workflow.md`](../../.claude/skills/catalyst-business-rules-guard/references/workflow.md).
 > Para migración a otros repos, ver [`MIGRATION.md`](./MIGRATION.md).
 
 ---
@@ -74,7 +74,7 @@ hermanas del mismo agregado.
 
 **Contenido**: frontmatter file-level (BC, agregados, paths, keywords) +
 body con secciones `## BR-<ID> — <título>`. Detalle exhaustivo del formato
-en [`.claude/skills/business-rules-guard/references/format.md`](../../.claude/skills/business-rules-guard/references/format.md).
+en [`.claude/skills/catalyst-business-rules-guard/references/format.md`](../../.claude/skills/catalyst-business-rules-guard/references/format.md).
 
 ---
 
@@ -273,10 +273,10 @@ scripts pnpm son la ejecución real.
 
 ---
 
-### 8. Skill `business-rules-guard` (`.claude/skills/business-rules-guard/`)
+### 8. Skill `catalyst-business-rules-guard` (`.claude/skills/catalyst-business-rules-guard/`)
 
 ```
-.claude/skills/business-rules-guard/
+.claude/skills/catalyst-business-rules-guard/
 ├── SKILL.md                ← entry point, frontmatter con auto_invoke
 └── references/
     ├── format.md           ← formato exhaustivo
@@ -304,7 +304,7 @@ explícitamente.
 #### `SessionStart` — `generate-skills-index.ts`
 
 > Pre-existente en el proyecto. No es del sistema de business rules pero
-> sí lo afecta: cuando creamos la skill `business-rules-guard` y los
+> sí lo afecta: cuando creamos la skill `catalyst-business-rules-guard` y los
 > slash commands, este hook actualiza el índice del CLAUDE.md raíz para
 > que Claude los vea.
 
@@ -504,7 +504,7 @@ de defensa contra que Claude se invente convenciones distintas o
 
 > Esta sección describe **escenarios E2E** del sistema. Los escenarios A y B coinciden con
 > los **Workflows A y B** documentados en
-> [`.claude/skills/business-rules-guard/references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md) (acciones sobre el catálogo); el
+> [`.claude/skills/catalyst-business-rules-guard/references/workflow.md`](../../.claude/skills/catalyst-business-rules-guard/references/workflow.md) (acciones sobre el catálogo); el
 > escenario D es una manifestación del Workflow C. Los escenarios C y E son casos de uso
 > operativos (consulta, audit) que no se asocian a un workflow de modificación del catálogo.
 
@@ -682,7 +682,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 │   │       ├── audit.md                                 ← /business-rules:audit
 │   │       └── check.md                                 ← /business-rules:check
 │   └── skills/
-│       └── business-rules-guard/
+│       └── catalyst-business-rules-guard/
 │           ├── SKILL.md                                 ← entry + 10 anti-patterns
 │           └── references/
 │               ├── format.md                            ← formato exhaustivo
@@ -727,7 +727,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 **Día a día**:
 
 - Cualquier cambio que toque dominio sigue el Workflow A (vía OpenSpec; ver
-  `.claude/skills/business-rules-guard/references/workflow.md` o el escenario A
+  `.claude/skills/catalyst-business-rules-guard/references/workflow.md` o el escenario A
   más arriba).
 - La pre-commit hook mantiene el índice sincronizado y valida estructura.
 - El CI estructural valida cada PR.

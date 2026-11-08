@@ -84,14 +84,14 @@ Desde el repo origen (este), ejecutar:
 TARGET=/path/to/target/repo
 
 # Crear estructura de directorios
-mkdir -p "$TARGET"/{scripts/business-rules,.claude/{hooks,commands/business-rules,skills/business-rules-guard/references},.github/workflows,docs/business-rules}
+mkdir -p "$TARGET"/{scripts/business-rules,.claude/{hooks,commands/business-rules,skills/catalyst-business-rules-guard/references},.github/workflows,docs/business-rules}
 
 # Copiar archivos
 cp scripts/business-rules/*.ts "$TARGET"/scripts/business-rules/
 cp .claude/hooks/inject-prompt-context.ts "$TARGET"/.claude/hooks/
 cp .claude/commands/business-rules/*.md "$TARGET"/.claude/commands/business-rules/
-cp .claude/skills/business-rules-guard/SKILL.md "$TARGET"/.claude/skills/business-rules-guard/
-cp .claude/skills/business-rules-guard/references/*.md "$TARGET"/.claude/skills/business-rules-guard/references/
+cp .claude/skills/catalyst-business-rules-guard/SKILL.md "$TARGET"/.claude/skills/catalyst-business-rules-guard/
+cp .claude/skills/catalyst-business-rules-guard/references/*.md "$TARGET"/.claude/skills/catalyst-business-rules-guard/references/
 cp .github/workflows/business-rules-check.yml "$TARGET"/.github/workflows/
 cp docs/business-rules/{README,ARCHITECTURE,MIGRATION}.md "$TARGET"/docs/business-rules/
 cp docs/business-rules/_schema.json "$TARGET"/docs/business-rules/
@@ -235,7 +235,7 @@ del repo origen.
 Añadir fila a la tabla "Skills (Auto-invoke based on context)":
 
 ```
-| Business rules catalog: add/derogate rules, modify domain code with active rules, /business-rules:* | `.claude/skills/business-rules-guard/SKILL.md` |
+| Business rules catalog: add/derogate rules, modify domain code with active rules, /business-rules:* | `.claude/skills/catalyst-business-rules-guard/SKILL.md` |
 ```
 
 El bloque entre `<!-- SKILLS-INDEX-START -->` y `<!-- SKILLS-INDEX-END -->`
@@ -329,7 +329,7 @@ cliter/business-rules-index.json                      (nuevo, generado)
 scripts/business-rules/                               (nuevo dir, 10 archivos)
 .claude/hooks/inject-prompt-context.ts                 (nuevo)
 .claude/commands/business-rules/                      (nuevo dir, 4 archivos)
-.claude/skills/business-rules-guard/                  (nuevo dir, 4 archivos)
+.claude/skills/catalyst-business-rules-guard/                  (nuevo dir, 4 archivos)
 .github/workflows/business-rules-check.yml            (nuevo)
 openspec/changes/add-business-rules-system/           (nuevo dir, OpenSpec change)
 package.json                                          (modificado: +scripts, +devDeps)
@@ -347,7 +347,7 @@ CLAUDE.md                                             (modificado: +sección, +f
 git add docs/business-rules/ scripts/business-rules/ \
         .claude/hooks/inject-prompt-context.ts \
         .claude/commands/business-rules/ \
-        .claude/skills/business-rules-guard/ \
+        .claude/skills/catalyst-business-rules-guard/ \
         .github/workflows/business-rules-check.yml \
         package.json pnpm-lock.yaml \
         .husky/pre-commit .claude/settings.json \

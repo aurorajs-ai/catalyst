@@ -145,6 +145,6 @@ The size bucket from section A informs how to scope step 2:
 - The structural script is read-only. Step 2 is also read-only; Claude must NEVER modify the catalog from inside this command — any catalog change is a deliberate follow-up (derogate + create new, or a path/typo fix), run separately with `pnpm hr:generate && pnpm hr:validate`.
 - The semantic verdicts are **best-effort guidance**, not enforcement. Treat the report as input for human review, not as ground truth.
 - A semantic change to a rule's `### Enunciado` or `### Casos exhaustivos` is **derogate + create new with a new id**, never an in-place edit (HR convention; see `references/format.md`).
-- `/harness-rules:document` and `/harness-rules:promote` do NOT exist by design — HR are not bootstrapped from an aggregate's code, nor crystallized per-change. Do not look for them. See `.claude/skills/harness-rules-guard/references/enforcement.md`.
+- `/harness-rules:document` and `/harness-rules:promote` do NOT exist by design — HR are not bootstrapped from an aggregate's code, nor crystallized per-change. Do not look for them. See `.claude/skills/catalyst-harness-rules-guard/references/enforcement.md`.
 - Don't suppress findings without explicit reasoning; they are signals about catalog health.
 - The semantic sweep uses the tokens of the active Claude Code subscription. There is no API key, no SDK call, no remote routine — the analysis happens in this session.

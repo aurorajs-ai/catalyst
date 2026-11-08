@@ -40,7 +40,7 @@ Load this skill when you are about to:
 
 - [`catalyst-schema`](../catalyst-schema/SKILL.md) — for the YAML side of any change. If a feature is expressible in YAML, that is where it must live.
 - [`conventional-commits`](../../skills/conventional-commits/SKILL.md) — when committing the result of a regen.
-- [`business-rules-guard`](../business-rules-guard/SKILL.md) — if the regenerated module has registered business rules.
+- [`catalyst-business-rules-guard`](../catalyst-business-rules-guard/SKILL.md) — if the regenerated module has registered business rules.
 
 ## Detailed References
 

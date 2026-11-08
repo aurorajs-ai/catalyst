@@ -100,7 +100,7 @@ from the other home; it is never copied.
 
 ### Requirement: Rule format documentation has exactly one home
 
-The format of a rule file — frontmatter fields, the canonical section template, the identifier convention, state and severity enums, cross-pointer conventions and cascade sections — SHALL be documented in exactly one file per catalog: `.claude/skills/business-rules-guard/references/format.md` for Business Rules and `.claude/skills/harness-rules-guard/references/format.md` for Harness Rules.
+The format of a rule file — frontmatter fields, the canonical section template, the identifier convention, state and severity enums, cross-pointer conventions and cascade sections — SHALL be documented in exactly one file per catalog: `.claude/skills/catalyst-business-rules-guard/references/format.md` for Business Rules and `.claude/skills/catalyst-harness-rules-guard/references/format.md` for Harness Rules.
 
 Any other document that needs to talk about rule format SHALL link to that file instead of restating
 it. In particular, `docs/<x>-rules/README.md` contains no format content and no procedure content:
