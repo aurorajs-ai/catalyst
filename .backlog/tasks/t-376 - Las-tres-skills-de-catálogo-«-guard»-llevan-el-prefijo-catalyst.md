@@ -1,10 +1,10 @@
 ---
 id: T-376
 title: Las tres skills de catálogo «-guard» llevan el prefijo catalyst-
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-08T17:42:00Z'
-updated_date: '2026-11-08T21:01:00Z'
+updated_date: '2026-11-08T21:09:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -79,3 +79,15 @@ PR: https://github.com/avvale/aurora-catalyst/pull/664
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #664
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-08T21:09:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
