@@ -6,13 +6,14 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-11-08T09:35:00Z'
-updated_date: '2026-11-08T09:36:00Z'
+updated_date: '2026-11-08T09:37:00Z'
 labels:
   - tier:complex
   - lane:frontier
   - path:direct
   - mode:supervised
   - bc:business-partner-portal
+milestone: m-30
 dependencies: []
 references:
   - https://github.com/avvale/aurora-catalyst/pull/661
