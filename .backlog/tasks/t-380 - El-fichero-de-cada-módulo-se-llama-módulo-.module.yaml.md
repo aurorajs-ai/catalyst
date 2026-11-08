@@ -4,13 +4,15 @@ title: El fichero de cada módulo se llama <módulo>.module.yaml
 status: To Do
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
+updated_date: '2026-11-08T18:23:00Z'
 labels:
   - tier:complex
   - lane:frontier
   - path:sdd
   - mode:supervised
   - bc:framework
-dependencies: []
+dependencies:
+  - T-376
 priority: low
 type: chore
 ordinal: 252001
