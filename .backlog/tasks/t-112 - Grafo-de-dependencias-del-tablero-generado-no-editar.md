@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-07T21:56:00Z'
+updated_date: '2026-11-08T08:35:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,7 +39,7 @@ LISTAS — sin dependencias abiertas
   T-368 [In Progress] - Una entidad puede tener una máquina de estados por campo
   T-371 [To Do] - El asistente rellena el formulario de una acción guiada con los datos de la pregunta
   T-372 [To Do] - Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo de facturas
-  T-373 [To Do] - Declarar las acciones guiadas de los bounded contexts con manual
+  T-373 [In Progress] - Declarar las acciones guiadas de los bounded contexts con manual
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-369 [To Do] - SAP informa el estado contable de una factura enviada: contabilizada, pagada o anulada  espera a: T-368
