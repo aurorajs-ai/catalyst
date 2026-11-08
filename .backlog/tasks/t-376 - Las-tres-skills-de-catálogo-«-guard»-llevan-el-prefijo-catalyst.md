@@ -4,7 +4,7 @@ title: Las tres skills de catálogo «-guard» llevan el prefijo catalyst-
 status: In Progress
 assignee: []
 created_date: '2026-11-08T17:42:00Z'
-updated_date: '2026-11-08T18:31:00Z'
+updated_date: '2026-11-08T18:41:00Z'
 labels:
   - tier:minor
   - lane:local
@@ -43,15 +43,28 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Las tres skills se llaman con el prefijo catalyst- en el repo y en las plantillas de la CLI
-- [ ] #2 Ninguna referencia fuera de changes archivados usa los nombres antiguos
-- [ ] #3 REGISTRY.md regenerado con catalyst-update-skill-registry
+- [x] #1 Las tres skills se llaman con el prefijo catalyst- en el repo y en las plantillas de la CLI
+- [x] #2 Ninguna referencia fuera de changes archivados usa los nombres antiguos
+- [x] #3 REGISTRY.md regenerado con catalyst-update-skill-registry
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (commit 76f87eb1e en task/T-376):
+- AC1: git mv de las tres carpetas en .claude/skills/; publish.mjs reproduce catalyst-*-guard en packages/cli/src/templates/monorepo/.claude/skills/.
+- AC2: el comando de la tarea solo devuelve tareas Done (T-186, T-350, T-353..T-374) y la propia T-376: registro histórico, igual que los changes archivados. Fuera de .backlog/tasks: 0 líneas.
+- AC3: REGISTRY.md regenerado con catalyst-update-skill-registry: 44 entradas = 44 SKILL.md (20+12+11+1), filas de Aurora Domain en orden alfabético. Pie de CLAUDE.md y skills-triggers-index.json regenerados con generate-skills-index.ts.
+- Pruebas: los 11 scripts de tooling-tests.yml en verde (test:backlog 1565, test:hooks 222, test:skills-index 21...), br:validate y processes:validate OK, test:packager 509/0, cli:test 5070 passing.
+- Prettier: los ficheros tocados (.claude/, docs/, openspec/, scripts/) quedan fuera de los workspaces con Prettier; barrels sin cambio.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/664
+<!-- SECTION:NOTES:END -->
