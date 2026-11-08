@@ -96,6 +96,7 @@ import { LegalEntityListActionsCell } from './legal-entity-list-actions-cell.com
           <a
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.legal-entity.main-action"
             routerLink="new"
           >
             <ng-icon

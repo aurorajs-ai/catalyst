@@ -1,0 +1,9 @@
+- id: open-launchpad
+  route: /hub/launchpad
+  kind: open
+  label: { es: Abrir el launchpad, en: Open the launchpad }
+
+- id: open-apps
+  route: /hub/app
+  kind: open
+  label: { es: Abrir las aplicaciones, en: Open the applications }

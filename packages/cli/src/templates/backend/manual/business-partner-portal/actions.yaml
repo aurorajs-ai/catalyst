@@ -1,0 +1,27 @@
+- id: create-business-partner
+  route: /business-partner-portal/business-partner
+  kind: create
+  tourId: general.form
+  label: { es: Crear un partner, en: Create a business partner }
+
+- id: create-legal-entity
+  route: /business-partner-portal/legal-entity
+  kind: create
+  tourId: general.form
+  label: { es: Crear una sociedad, en: Create a legal entity }
+
+- id: create-payment-method
+  route: /business-partner-portal/payment-method
+  kind: create
+  tourId: general.form
+  label: { es: Crear una forma de pago, en: Create a payment method }
+
+- id: open-purchase-invoices
+  route: /business-partner-portal/purchase-invoice-header
+  kind: open
+  label: { es: Abrir las facturas de compra, en: Open the purchase invoices }
+
+- id: open-supplier-documents
+  route: /business-partner-portal/supplier-document
+  kind: open
+  label: { es: Abrir los documentos de proveedor, en: Open the supplier documents }

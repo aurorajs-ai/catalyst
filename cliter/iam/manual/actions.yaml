@@ -1,0 +1,35 @@
+- id: create-account
+  route: /iam/account
+  kind: create
+  tourId: general.form
+  label: { es: Crear una cuenta, en: Create an account }
+
+- id: create-bounded-context
+  route: /iam/bounded-context
+  kind: create
+  tourId: general.form
+  label: { es: Crear un bounded context, en: Create a bounded context }
+
+- id: create-permission
+  route: /iam/permission
+  kind: create
+  tourId: general.form
+  label: { es: Crear un permiso, en: Create a permission }
+
+- id: create-role
+  route: /iam/role
+  kind: create
+  tourId: general.form
+  label: { es: Crear un rol, en: Create a role }
+
+- id: create-tag
+  route: /iam/tag
+  kind: create
+  tourId: general.form
+  label: { es: Crear una etiqueta, en: Create a tag }
+
+- id: create-tenant
+  route: /iam/tenant
+  kind: create
+  tourId: general.form
+  label: { es: Crear un tenant, en: Create a tenant }

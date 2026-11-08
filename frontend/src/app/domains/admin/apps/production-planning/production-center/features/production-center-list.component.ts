@@ -89,6 +89,7 @@ import { ProductionCenterListActionsCell } from './production-center-list-action
           <button
             hlmBtn
             size="sm"
+            data-tour="production-planning.production-center.main-action"
             (click)="onNew()"
           >
             <ng-icon

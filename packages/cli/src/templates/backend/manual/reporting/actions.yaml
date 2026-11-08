@@ -1,0 +1,10 @@
+- id: create-report-category
+  route: /reporting/report-category
+  kind: create
+  tourId: general.form
+  label: { es: Crear una categoría de reporte, en: Create a report category }
+
+- id: open-reports
+  route: /reporting
+  kind: open
+  label: { es: Abrir los reportes, en: Open the reports }

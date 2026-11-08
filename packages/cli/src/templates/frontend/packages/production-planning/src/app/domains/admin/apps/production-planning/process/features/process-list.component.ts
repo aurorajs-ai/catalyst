@@ -89,6 +89,7 @@ import { ProcessListActionsCell } from './process-list-actions-cell.component';
           <button
             hlmBtn
             size="sm"
+            data-tour="production-planning.process.main-action"
             (click)="onNew()"
           >
             <ng-icon

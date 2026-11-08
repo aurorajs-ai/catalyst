@@ -1,0 +1,17 @@
+- id: create-oauth-application
+  route: /o-auth/application
+  kind: create
+  tourId: general.form
+  label: { es: Crear una aplicación, en: Create an application }
+
+- id: create-oauth-client
+  route: /o-auth/client
+  kind: create
+  tourId: general.form
+  label: { es: Crear un cliente, en: Create a client }
+
+- id: create-oauth-scope
+  route: /o-auth/scope
+  kind: create
+  tourId: general.form
+  label: { es: Crear un scope, en: Create a scope }

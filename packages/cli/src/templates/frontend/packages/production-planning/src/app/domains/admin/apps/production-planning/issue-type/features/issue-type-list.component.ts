@@ -89,6 +89,7 @@ import { IssueTypeListActionsCell } from './issue-type-list-actions-cell.compone
           <button
             hlmBtn
             size="sm"
+            data-tour="production-planning.issue-type.main-action"
             (click)="onNew()"
           >
             <ng-icon
