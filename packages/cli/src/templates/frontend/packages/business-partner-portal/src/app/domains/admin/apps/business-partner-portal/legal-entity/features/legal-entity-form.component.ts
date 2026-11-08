@@ -2,7 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { applyEach, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
@@ -51,522 +50,555 @@ import {
     ToOptionsPipe,
     HlmTabsImports,
     HlmCardImports,
-    NgTemplateOutlet,
     CustomFieldCaptureForm,
   ],
   providers: [provideTranslocoScope('business-partner-portal')],
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
-      <ng-template #staticFields>
-        <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.Code') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="code"
-              aria-required="true"
-              [formField]="signalForm.code"
-              hlmInput
-            />
-            @for (error of signalForm.code().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.ExternalId') }}
-            </label>
-            <input
-              id="externalId"
-              [formField]="signalForm.externalId"
-              hlmInput
-            />
-            @for (error of signalForm.externalId().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.Name') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="name"
-              aria-required="true"
-              [formField]="signalForm.name"
-              hlmInput
-            />
-            @for (error of signalForm.name().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.LegalName') }}
-            </label>
-            <input
-              id="legalName"
-              [formField]="signalForm.legalName"
-              hlmInput
-            />
-            @for (error of signalForm.legalName().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.Tin') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="tin"
-              aria-required="true"
-              [formField]="signalForm.tin"
-              hlmInput
-            />
-            @for (error of signalForm.tin().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.RegistrationNumber') }}
-            </label>
-            <input
-              id="registrationNumber"
-              [formField]="signalForm.registrationNumber"
-              hlmInput
-            />
-            @for (error of signalForm.registrationNumber().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.AddressLine1') }}
-            </label>
-            <input
-              id="addressLine1"
-              [formField]="signalForm.addressLine1"
-              hlmInput
-            />
-            @for (error of signalForm.addressLine1().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.AddressLine2') }}
-            </label>
-            <input
-              id="addressLine2"
-              [formField]="signalForm.addressLine2"
-              hlmInput
-            />
-            @for (error of signalForm.addressLine2().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.City') }}
-            </label>
-            <input
-              id="city"
-              [formField]="signalForm.city"
-              hlmInput
-            />
-            @for (error of signalForm.city().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.PostalCode') }}
-            </label>
-            <input
-              id="postalCode"
-              [formField]="signalForm.postalCode"
-              hlmInput
-            />
-            @for (error of signalForm.postalCode().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.CountryId') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <hlm-select
-              [formField]="signalForm.countryId"
-              [itemToString]="countryItemToString"
-            >
-              <hlm-select-trigger
-                aria-required="true"
-                class="w-full"
-                buttonId="countryId"
-              >
-                <hlm-select-value placeholder="{{ t('Select') }}" />
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (option of countryOptions(); track option.id) {
-                  <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select>
-            @for (error of signalForm.countryId().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel1Id') }}
-            </label>
-            <hlm-select
-              [formField]="signalForm.administrativeAreaLevel1Id"
-              [itemToString]="administrativeAreaLevel1ItemToString"
-            >
-              <hlm-select-trigger
-                class="w-full"
-                buttonId="administrativeAreaLevel1Id"
-              >
-                <hlm-select-value placeholder="{{ t('Select') }}" />
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (option of administrativeAreaLevel1Options(); track option.id) {
-                  <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select>
-            @for (error of signalForm.administrativeAreaLevel1Id().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel2Id') }}
-            </label>
-            <hlm-select
-              [formField]="signalForm.administrativeAreaLevel2Id"
-              [itemToString]="administrativeAreaLevel2ItemToString"
-            >
-              <hlm-select-trigger
-                class="w-full"
-                buttonId="administrativeAreaLevel2Id"
-              >
-                <hlm-select-value placeholder="{{ t('Select') }}" />
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (option of administrativeAreaLevel2Options(); track option.id) {
-                  <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select>
-            @for (error of signalForm.administrativeAreaLevel2Id().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel3Id') }}
-            </label>
-            <hlm-select
-              [formField]="signalForm.administrativeAreaLevel3Id"
-              [itemToString]="administrativeAreaLevel3ItemToString"
-            >
-              <hlm-select-trigger
-                class="w-full"
-                buttonId="administrativeAreaLevel3Id"
-              >
-                <hlm-select-value placeholder="{{ t('Select') }}" />
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (option of administrativeAreaLevel3Options(); track option.id) {
-                  <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select>
-            @for (error of signalForm.administrativeAreaLevel3Id().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.MailboxId') }}
-            </label>
-            <au-async-search-select
-              [inputId]="'mailboxId'"
-              [formField]="signalForm.mailboxId"
-              [options]="mailboxOptions() | toOptions: '{name} - {address}'"
-              [loading]="mailboxLoading()"
-              [placeholder]="t('Select')"
-              [emptyMessage]="t('NoResults')"
-              (searchChange)="mailboxSearch.emit($event)"
-              (loadMore)="mailboxLoadMore.emit()"
-            />
-            @for (error of signalForm.mailboxId().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 pt-9 md:col-span-3">
-            <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
-                 reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
-                 it via closest(label). A static 'for' would WIN over that binding and could
-                 then disagree with the id the switch really renders. -->
-            <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
-                 when a checkable control inside it is on. Spartan means that as a card
-                 affordance; a switch row does not want it. Neutralized here instead of in
-                 the vendored directive, so a Spartan update cannot silently bring it back. -->
-            <label
-              class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
-              hlmFieldLabel
-            >
-              <hlm-switch
-                class="mr-2"
-                [formField]="signalForm.sendWithUnmatchedTaxes"
-                inputId="sendWithUnmatchedTaxes"
-              />
-              {{ t('business-partner-portal.legal-entity.SendWithUnmatchedTaxes') }}
-            </label>
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.RowAmountTolerance') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="rowAmountTolerance"
-              aria-required="true"
-              type="number"
-              [formField]="signalForm.rowAmountTolerance"
-              step="0.01"
-              hlmInput
-            />
-            @for (error of signalForm.rowAmountTolerance().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.legal-entity.TotalAmountTolerance') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="totalAmountTolerance"
-              aria-required="true"
-              type="number"
-              [formField]="signalForm.totalAmountTolerance"
-              step="0.01"
-              hlmInput
-            />
-            @for (error of signalForm.totalAmountTolerance().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 pt-9 md:col-span-4">
-            <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
-                 reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
-                 it via closest(label). A static 'for' would WIN over that binding and could
-                 then disagree with the id the switch really renders. -->
-            <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
-                 when a checkable control inside it is on. Spartan means that as a card
-                 affordance; a switch row does not want it. Neutralized here instead of in
-                 the vendored directive, so a Spartan update cannot silently bring it back. -->
-            <label
-              class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
-              hlmFieldLabel
-            >
-              <hlm-switch
-                class="mr-2"
-                [formField]="signalForm.isActive"
-                inputId="isActive"
-              />
-              {{ t('business-partner-portal.legal-entity.IsActive') }}
-            </label>
-          </hlm-field>
-        </div>
-      </ng-template>
-      <form
-        id="legal-entity-form"
-        novalidate
-        (submit)="$event.preventDefault(); submit()"
+      <div
+        [tab]="activeTab()"
+        hlmTabs
+        (tabActivated)="activeTab.set($event)"
       >
-        @if (customFieldTabGroups().length > 0) {
-          <div
-            [tab]="activeTab()"
-            hlmTabs
-            (tabActivated)="activeTab.set($event)"
+        <hlm-tabs-list class="w-full">
+          <button
+            type="button"
+            hlmTabsTrigger="detail"
           >
-            <hlm-tabs-list class="w-full">
-              <button
-                type="button"
-                hlmTabsTrigger="main"
-              >
-                {{ t('business-partner-portal.legal-entity.LegalEntity') }}
-                @if (mainHasErrors()) {
-                  <span class="text-destructive ml-1">!</span>
-                }
-              </button>
-              @for (group of customFieldTabGroups(); track group.groupId) {
-                <button
-                  type="button"
-                  [hlmTabsTrigger]="group.groupId"
-                >
-                  @if (group.icon) {
-                    <img
-                      alt=""
-                      class="mr-1 inline-block size-4 align-text-bottom"
-                      [src]="group.icon"
-                    />
-                  }
-                  {{ group.label }}
-                  @if (customFieldGroupTabIdsWithErrors().has(group.groupId)) {
-                    <span class="text-destructive ml-1">!</span>
-                  }
-                </button>
+            {{ t('business-partner-portal.legal-entity.Detail') }}
+            @if (detailHasErrors()) {
+              <span class="text-destructive ml-1">!</span>
+            }
+          </button>
+          @if (mode() === 'edit') {
+            <button
+              type="button"
+              hlmTabsTrigger="contacts"
+            >
+              {{ t('business-partner-portal.legal-entity.Contacts') }}
+            </button>
+          }
+          @if (mode() === 'edit') {
+            <button
+              type="button"
+              hlmTabsTrigger="businessPartners"
+            >
+              {{ t('business-partner-portal.legal-entity.BusinessPartners') }}
+            </button>
+          }
+          @if (mode() === 'edit') {
+            <button
+              type="button"
+              hlmTabsTrigger="extractionFields"
+            >
+              {{ t('business-partner-portal.legal-entity.ExtractionFields') }}
+            </button>
+          }
+          @for (group of customFieldTabGroups(); track group.groupId) {
+            <button
+              type="button"
+              [hlmTabsTrigger]="group.groupId"
+            >
+              @if (group.icon) {
+                <img
+                  alt=""
+                  class="mr-1 inline-block size-4 align-text-bottom"
+                  [src]="group.icon"
+                />
               }
-            </hlm-tabs-list>
-            <div hlmTabsContent="main">
+              {{ group.label }}
+              @if (customFieldGroupTabIdsWithErrors().has(group.groupId)) {
+                <span class="text-destructive ml-1">!</span>
+              }
+            </button>
+          }
+        </hlm-tabs-list>
+        <form
+          id="legal-entity-form"
+          novalidate
+          (submit)="$event.preventDefault(); submit()"
+        >
+          <div hlmTabsContent="detail">
+            <section hlmCard>
+              <div hlmCardHeader>
+                <h3 hlmCardTitle>{{ t('business-partner-portal.legal-entity.Detail') }}</h3>
+                <p hlmCardDescription>
+                  {{ t('business-partner-portal.legal-entity.DetailDescription') }}
+                </p>
+              </div>
+              <div hlmCardContent>
+                <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+                  <h4 class="col-span-full text-sm font-semibold">
+                    {{ t('business-partner-portal.legal-entity.Identification') }}
+                  </h4>
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.Code') }}
+                      <span
+                        aria-hidden="true"
+                        class="text-muted-foreground/70 align-top text-xs"
+                      >
+                        *
+                      </span>
+                    </label>
+                    <input
+                      id="code"
+                      aria-required="true"
+                      [formField]="signalForm.code"
+                      hlmInput
+                    />
+                    @for (error of signalForm.code().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.ExternalId') }}
+                    </label>
+                    <input
+                      id="externalId"
+                      [formField]="signalForm.externalId"
+                      hlmInput
+                    />
+                    @for (error of signalForm.externalId().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.Tin') }}
+                      <span
+                        aria-hidden="true"
+                        class="text-muted-foreground/70 align-top text-xs"
+                      >
+                        *
+                      </span>
+                    </label>
+                    <input
+                      id="tin"
+                      aria-required="true"
+                      [formField]="signalForm.tin"
+                      hlmInput
+                    />
+                    @for (error of signalForm.tin().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-6">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.Name') }}
+                      <span
+                        aria-hidden="true"
+                        class="text-muted-foreground/70 align-top text-xs"
+                      >
+                        *
+                      </span>
+                    </label>
+                    <input
+                      id="name"
+                      aria-required="true"
+                      [formField]="signalForm.name"
+                      hlmInput
+                    />
+                    @for (error of signalForm.name().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-6">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.RegistrationNumber') }}
+                    </label>
+                    <input
+                      id="registrationNumber"
+                      [formField]="signalForm.registrationNumber"
+                      hlmInput
+                    />
+                    @for (error of signalForm.registrationNumber().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-12">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.LegalName') }}
+                    </label>
+                    <input
+                      id="legalName"
+                      [formField]="signalForm.legalName"
+                      hlmInput
+                    />
+                    @for (error of signalForm.legalName().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field-separator class="col-span-full" />
+                  <h4 class="col-span-full text-sm font-semibold">
+                    {{ t('business-partner-portal.legal-entity.Address') }}
+                  </h4>
+                  <hlm-field class="col-span-12 md:col-span-6">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.AddressLine1') }}
+                    </label>
+                    <input
+                      id="addressLine1"
+                      [formField]="signalForm.addressLine1"
+                      hlmInput
+                    />
+                    @for (error of signalForm.addressLine1().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-6">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.AddressLine2') }}
+                    </label>
+                    <input
+                      id="addressLine2"
+                      [formField]="signalForm.addressLine2"
+                      hlmInput
+                    />
+                    @for (error of signalForm.addressLine2().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.CountryId') }}
+                      <span
+                        aria-hidden="true"
+                        class="text-muted-foreground/70 align-top text-xs"
+                      >
+                        *
+                      </span>
+                    </label>
+                    <hlm-select
+                      [formField]="signalForm.countryId"
+                      [itemToString]="countryItemToString"
+                    >
+                      <hlm-select-trigger
+                        aria-required="true"
+                        class="w-full"
+                        buttonId="countryId"
+                      >
+                        <hlm-select-value placeholder="{{ t('Select') }}" />
+                      </hlm-select-trigger>
+                      <hlm-select-content *hlmSelectPortal>
+                        @for (option of countryOptions(); track option.id) {
+                          <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+                        }
+                      </hlm-select-content>
+                    </hlm-select>
+                    @for (error of signalForm.countryId().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel1Id') }}
+                    </label>
+                    <hlm-select
+                      [formField]="signalForm.administrativeAreaLevel1Id"
+                      [itemToString]="administrativeAreaLevel1ItemToString"
+                    >
+                      <hlm-select-trigger
+                        class="w-full"
+                        buttonId="administrativeAreaLevel1Id"
+                      >
+                        <hlm-select-value placeholder="{{ t('Select') }}" />
+                      </hlm-select-trigger>
+                      <hlm-select-content *hlmSelectPortal>
+                        @for (option of administrativeAreaLevel1Options(); track option.id) {
+                          <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+                        }
+                      </hlm-select-content>
+                    </hlm-select>
+                    @for (
+                      error of signalForm.administrativeAreaLevel1Id().errors();
+                      track error.kind
+                    ) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel2Id') }}
+                    </label>
+                    <hlm-select
+                      [formField]="signalForm.administrativeAreaLevel2Id"
+                      [itemToString]="administrativeAreaLevel2ItemToString"
+                    >
+                      <hlm-select-trigger
+                        class="w-full"
+                        buttonId="administrativeAreaLevel2Id"
+                      >
+                        <hlm-select-value placeholder="{{ t('Select') }}" />
+                      </hlm-select-trigger>
+                      <hlm-select-content *hlmSelectPortal>
+                        @for (option of administrativeAreaLevel2Options(); track option.id) {
+                          <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+                        }
+                      </hlm-select-content>
+                    </hlm-select>
+                    @for (
+                      error of signalForm.administrativeAreaLevel2Id().errors();
+                      track error.kind
+                    ) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel3Id') }}
+                    </label>
+                    <hlm-select
+                      [formField]="signalForm.administrativeAreaLevel3Id"
+                      [itemToString]="administrativeAreaLevel3ItemToString"
+                    >
+                      <hlm-select-trigger
+                        class="w-full"
+                        buttonId="administrativeAreaLevel3Id"
+                      >
+                        <hlm-select-value placeholder="{{ t('Select') }}" />
+                      </hlm-select-trigger>
+                      <hlm-select-content *hlmSelectPortal>
+                        @for (option of administrativeAreaLevel3Options(); track option.id) {
+                          <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+                        }
+                      </hlm-select-content>
+                    </hlm-select>
+                    @for (
+                      error of signalForm.administrativeAreaLevel3Id().errors();
+                      track error.kind
+                    ) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.City') }}
+                    </label>
+                    <input
+                      id="city"
+                      [formField]="signalForm.city"
+                      hlmInput
+                    />
+                    @for (error of signalForm.city().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.PostalCode') }}
+                    </label>
+                    <input
+                      id="postalCode"
+                      [formField]="signalForm.postalCode"
+                      hlmInput
+                    />
+                    @for (error of signalForm.postalCode().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field-separator class="col-span-full" />
+                  <h4 class="col-span-full text-sm font-semibold">
+                    {{ t('business-partner-portal.legal-entity.Configuration') }}
+                  </h4>
+                  <hlm-field class="col-span-12 md:col-span-6">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.MailboxId') }}
+                    </label>
+                    <au-async-search-select
+                      [inputId]="'mailboxId'"
+                      [formField]="signalForm.mailboxId"
+                      [options]="mailboxOptions() | toOptions: '{name} - {address}'"
+                      [loading]="mailboxLoading()"
+                      [placeholder]="t('Select')"
+                      [emptyMessage]="t('NoResults')"
+                      (searchChange)="mailboxSearch.emit($event)"
+                      (loadMore)="mailboxLoadMore.emit()"
+                    />
+                    @for (error of signalForm.mailboxId().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+
+                  <hlm-field class="col-span-12 pt-9 md:col-span-6">
+                    <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+                         reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+                         it via closest(label). A static 'for' would WIN over that binding and could
+                         then disagree with the id the switch really renders. -->
+                    <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+                         when a checkable control inside it is on. Spartan means that as a card
+                         affordance; a switch row does not want it. Neutralized here instead of in
+                         the vendored directive, so a Spartan update cannot silently bring it back. -->
+                    <label
+                      class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+                      hlmFieldLabel
+                    >
+                      <hlm-switch
+                        class="mr-2"
+                        [formField]="signalForm.sendWithUnmatchedTaxes"
+                        inputId="sendWithUnmatchedTaxes"
+                      />
+                      {{ t('business-partner-portal.legal-entity.SendWithUnmatchedTaxes') }}
+                    </label>
+                  </hlm-field>
+
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.RowAmountTolerance') }}
+                      <span
+                        aria-hidden="true"
+                        class="text-muted-foreground/70 align-top text-xs"
+                      >
+                        *
+                      </span>
+                    </label>
+                    <input
+                      id="rowAmountTolerance"
+                      aria-required="true"
+                      type="number"
+                      [formField]="signalForm.rowAmountTolerance"
+                      step="0.01"
+                      hlmInput
+                    />
+                    @for (error of signalForm.rowAmountTolerance().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 md:col-span-4">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.TotalAmountTolerance') }}
+                      <span
+                        aria-hidden="true"
+                        class="text-muted-foreground/70 align-top text-xs"
+                      >
+                        *
+                      </span>
+                    </label>
+                    <input
+                      id="totalAmountTolerance"
+                      aria-required="true"
+                      type="number"
+                      [formField]="signalForm.totalAmountTolerance"
+                      step="0.01"
+                      hlmInput
+                    />
+                    @for (error of signalForm.totalAmountTolerance().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
+                  <hlm-field class="col-span-12 pt-9 md:col-span-4">
+                    <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+                         reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+                         it via closest(label). A static 'for' would WIN over that binding and could
+                         then disagree with the id the switch really renders. -->
+                    <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+                         when a checkable control inside it is on. Spartan means that as a card
+                         affordance; a switch row does not want it. Neutralized here instead of in
+                         the vendored directive, so a Spartan update cannot silently bring it back. -->
+                    <label
+                      class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+                      hlmFieldLabel
+                    >
+                      <hlm-switch
+                        class="mr-2"
+                        [formField]="signalForm.isActive"
+                        inputId="isActive"
+                      />
+                      {{ t('business-partner-portal.legal-entity.IsActive') }}
+                    </label>
+                  </hlm-field>
+                </div>
+                <au-custom-field-capture-form
+                  [fields]="signalForm.customFieldValues"
+                  [groups]="customFieldSectionGroups()"
+                />
+              </div>
+            </section>
+          </div>
+          @for (group of customFieldTabGroups(); track group.groupId) {
+            <div [hlmTabsContent]="group.groupId">
               <section hlmCard>
                 <div hlmCardHeader>
-                  <h3 hlmCardTitle>
-                    {{ t('business-partner-portal.legal-entity.LegalEntityDetails') }}
+                  <h3
+                    class="flex items-center gap-2"
+                    hlmCardTitle
+                  >
+                    @if (group.icon) {
+                      <img
+                        alt=""
+                        class="size-4"
+                        [src]="group.icon"
+                      />
+                    }
+                    {{ group.label }}
                   </h3>
-                  <p hlmCardDescription>
-                    {{ t('business-partner-portal.legal-entity.LegalEntityDetailsDescription') }}
-                  </p>
                 </div>
                 <div hlmCardContent>
-                  <ng-container *ngTemplateOutlet="staticFields" />
                   <au-custom-field-capture-form
                     [fields]="signalForm.customFieldValues"
-                    [groups]="customFieldSectionGroups()"
+                    [groups]="[group]"
+                    [showGroupHeader]="false"
                   />
                 </div>
               </section>
             </div>
-            @for (group of customFieldTabGroups(); track group.groupId) {
-              <div [hlmTabsContent]="group.groupId">
-                <section hlmCard>
-                  <div hlmCardHeader>
-                    <h3
-                      class="flex items-center gap-2"
-                      hlmCardTitle
-                    >
-                      @if (group.icon) {
-                        <img
-                          alt=""
-                          class="size-4"
-                          [src]="group.icon"
-                        />
-                      }
-                      {{ group.label }}
-                    </h3>
-                  </div>
-                  <div hlmCardContent>
-                    <au-custom-field-capture-form
-                      [fields]="signalForm.customFieldValues"
-                      [groups]="[group]"
-                      [showGroupHeader]="false"
-                    />
-                  </div>
-                </section>
-              </div>
-            }
+          }
+        </form>
+        @if (mode() === 'edit') {
+          <div hlmTabsContent="contacts">
+            <ng-content select="[auFormTab=contacts]" />
           </div>
-        } @else {
-          <section hlmCard>
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.legal-entity.LegalEntityDetails') }}
-              </h3>
-              <p hlmCardDescription>
-                {{ t('business-partner-portal.legal-entity.LegalEntityDetailsDescription') }}
-              </p>
-            </div>
-            <div hlmCardContent>
-              <ng-container *ngTemplateOutlet="staticFields" />
-              <au-custom-field-capture-form
-                [fields]="signalForm.customFieldValues"
-                [groups]="customFieldSectionGroups()"
-              />
-            </div>
-          </section>
         }
-      </form>
+        @if (mode() === 'edit') {
+          <div hlmTabsContent="businessPartners">
+            <ng-content select="[auFormTab=businessPartners]" />
+          </div>
+        }
+        @if (mode() === 'edit') {
+          <div hlmTabsContent="extractionFields">
+            <ng-content select="[auFormTab=extractionFields]" />
+          </div>
+        }
+      </div>
     </ng-container>
   `,
 })
@@ -752,7 +784,7 @@ export class LegalEntityFormComponent {
     );
   });
 
-  readonly activeTab = signal<string>('main');
+  readonly activeTab = signal<string>('detail');
 
   /* Custom-field groups split into "section" groups (rendered under the
      static fields — inside this form's first tab panel when it declares its
@@ -770,24 +802,22 @@ export class LegalEntityFormComponent {
     );
     return new Set(withErrors.map((group) => group.groupId));
   });
-  /* design D3: with no YAML tabs, every emitted field belongs to the
-     synthetic "main" tab. */
-  protected readonly mainHasErrors = computed<boolean>(() => {
+  protected readonly detailHasErrors = computed<boolean>(() => {
     const states = [
       this.signalForm.code(),
       this.signalForm.externalId(),
-      this.signalForm.name(),
-      this.signalForm.legalName(),
       this.signalForm.tin(),
+      this.signalForm.name(),
       this.signalForm.registrationNumber(),
+      this.signalForm.legalName(),
       this.signalForm.addressLine1(),
       this.signalForm.addressLine2(),
-      this.signalForm.city(),
-      this.signalForm.postalCode(),
       this.signalForm.countryId(),
       this.signalForm.administrativeAreaLevel1Id(),
       this.signalForm.administrativeAreaLevel2Id(),
       this.signalForm.administrativeAreaLevel3Id(),
+      this.signalForm.city(),
+      this.signalForm.postalCode(),
       this.signalForm.mailboxId(),
       this.signalForm.sendWithUnmatchedTaxes(),
       this.signalForm.rowAmountTolerance(),
@@ -819,7 +849,7 @@ export class LegalEntityFormComponent {
   }
 
   private findFirstTabWithErrors(): string | null {
-    const tabs: Array<[string, () => boolean]> = [['main', () => this.mainHasErrors()]];
+    const tabs: Array<[string, () => boolean]> = [['detail', () => this.detailHasErrors()]];
     for (const group of this.customFieldTabGroups()) {
       tabs.push([group.groupId, () => this.customFieldGroupTabIdsWithErrors().has(group.groupId)]);
     }

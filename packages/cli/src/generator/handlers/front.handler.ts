@@ -19,7 +19,9 @@ import { getStandardOperationNames } from '../domain/operation-names.js';
 import {
   getAdditionalApiMutations,
   getAdditionalApiQueries,
+  getFormDetailFieldsProperties,
   getManyToManyRelationshipProperties,
+  getMixedFormTabIds,
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
   hasFormTabsProperties,
@@ -30,6 +32,7 @@ import {
   isFormComponentEmitted,
   isListComponentEmitted,
   isOperationExcluded,
+  isRelationSectionProperty,
 } from '../domain/property-filters.js';
 import { loadSchema } from '../domain/schema-loader.js';
 import { WidgetType } from '../domain/widget-type.js';
@@ -72,6 +75,9 @@ export async function generateFrontModule(
   // 0a. string-list widgets edit a string[]: any other declared type fails
   // before a file is written, same hoisting rationale as above.
   validateStringListWidgets(schema);
+
+  // 0a'. a form tab holds fields OR relation sections: a mix fails before any file is written.
+  validateMixedFormTabs(schema);
 
   // 0b. static-graphql-documents: opCreate/opInsert operation-name collision
   // fail-fast — same hoisting rationale as above.
@@ -567,6 +573,32 @@ export function validateGridElementsManagerTargets(
       );
     }
   }
+}
+
+/**
+ * A form tab holds form fields OR relation sections, never both: the relation
+ * sections project into the tab outside the `<form>`, so the YAML must say
+ * which tab each one lives in. A mix is a generation error (fail fast, before
+ * any file is written) naming the tab, the relation properties and the remedy.
+ * Dialog mode ignores tabs, so it is exempt.
+ */
+export function validateMixedFormTabs(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (schema.front?.detailMode === DETAIL_MODE.DIALOG) return;
+
+  const props = schema.aggregateProperties ?? [];
+  const [tabId] = getMixedFormTabIds(props);
+  if (tabId === undefined) return;
+
+  const relations = getFormDetailFieldsProperties(props)
+    .filter((p) => p.widget?.tab === tabId && isRelationSectionProperty(p))
+    .map((p) => p.name)
+    .join(', ');
+
+  throw new Error(
+    `[widget.tab ERROR] ${schema.boundedContextName}/${schema.moduleName}: tab '${tabId}' mixes form fields and relation sections (${relations}). A relation tab holds only relation sections: give each relation section its own tab id.`,
+  );
 }
 
 /**

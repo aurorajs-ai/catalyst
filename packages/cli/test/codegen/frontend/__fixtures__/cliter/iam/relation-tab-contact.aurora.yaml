@@ -1,0 +1,31 @@
+boundedContextName: iam
+moduleName: relation-tab-contact
+moduleNames: relation-tab-contacts
+aggregateName: IamRelationTabContact
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  embedSupport: true
+  detailMode: dialog
+# Child of iam/relation-tabs: the grid-elements-manager relation there resolves
+# its FK through the many-to-one back-reference below.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: relationTabsId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamRelationTabs
+      avoidConstraint: false
+      field: relationTabs
+      modulePath: iam/relation-tabs

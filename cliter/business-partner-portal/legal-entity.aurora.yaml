@@ -40,6 +40,11 @@ aggregateProperties:
     indexName: bpp_legal_entity_code
     description: |
       Internal, human-facing business key of the legal entity within the portal (e.g., "ES-MAD-01"). Chosen by the portal, not by SAP — it does not represent the SAP company code (see externalId for that). Used as the readable identifier in listings and manual document assignment.
+    widget:
+      tab: detail
+      group: identification
+      detailSort: 1
+      span: 4
   - name: externalId
     type: varchar
     maxLength: 64
@@ -48,6 +53,11 @@ aggregateProperties:
     indexName: bpp_legal_entity_external_id
     description: |
       Company code of this legal entity in SAP (e.g., "1000"), the same externalId pattern used across this bounded context (see business-partner.externalId). Used to address the company when its invoices are sent to SAP. NULL indicates the legal entity is not yet mapped to a SAP company code.
+    widget:
+      tab: detail
+      group: identification
+      detailSort: 2
+      span: 4
   - name: name
     type: varchar
     maxLength: 128
@@ -58,6 +68,11 @@ aggregateProperties:
       Trade or short name of the legal entity used in listings, selectors, and document headers.
       May differ from the registered legal name (e.g., "Acme Iberia" vs "Acme Iberia S.L.U.").
       Indexed to support search by name.
+    widget:
+      tab: detail
+      group: identification
+      detailSort: 4
+      span: 6
   - name: legalName
     type: varchar
     maxLength: 255
@@ -66,6 +81,11 @@ aggregateProperties:
       Full registered name of the company as it appears in the commercial registry and on legal
       documents (e.g., "Acme Iberia Sociedad Limitada Unipersonal"). Used for invoice printing and
       legal compliance. NULL indicates the trade name is also the legal name.
+    widget:
+      tab: detail
+      group: identification
+      detailSort: 6
+      span: 12
   - name: tin
     type: varchar
     maxLength: 64
@@ -77,6 +97,11 @@ aggregateProperties:
       in US). Required because the legal entity is the fiscal party on every invoice it issues or
       receives. Format varies by country; must be validated against country-specific formats where
       applicable.
+    widget:
+      tab: detail
+      group: identification
+      detailSort: 3
+      span: 4
   - name: registrationNumber
     type: varchar
     maxLength: 64
@@ -85,6 +110,11 @@ aggregateProperties:
       Commercial registry identification of the company (e.g., registro mercantil entry in Spain,
       company number in UK). Used on legal documents and for due diligence. NULL indicates the
       registration reference is not recorded.
+    widget:
+      tab: detail
+      group: identification
+      detailSort: 5
+      span: 6
   - name: addressLine1
     type: varchar
     maxLength: 255
@@ -94,6 +124,11 @@ aggregateProperties:
       fiscal address of the entity. Kept as an embedded field instead of a relationship because a
       full address model (partner-address) is deferred to phase 2; the country and administrative
       area still resolve through their own relationships below.
+    widget:
+      tab: detail
+      group: address
+      detailSort: 7
+      span: 6
   - name: addressLine2
     type: varchar
     maxLength: 255
@@ -101,6 +136,11 @@ aggregateProperties:
     description: |
       Second line of the registered legal address (floor, suite, building). Complements addressLine1
       on printed documents. NULL when a single line is sufficient.
+    widget:
+      tab: detail
+      group: address
+      detailSort: 8
+      span: 6
   - name: city
     type: varchar
     maxLength: 128
@@ -108,6 +148,11 @@ aggregateProperties:
     description: |
       City or locality of the registered legal address. Used for document printing and fiscal
       reporting.
+    widget:
+      tab: detail
+      group: address
+      detailSort: 13
+      span: 4
   - name: postalCode
     type: varchar
     maxLength: 64
@@ -116,7 +161,10 @@ aggregateProperties:
       Postal code of the registered legal address. Format varies by country. Used for document
       printing and fiscal reporting.
     widget:
-      span: 6
+      tab: detail
+      group: address
+      detailSort: 14
+      span: 4
   - name: countryId
     type: id
     nullable: false
@@ -133,7 +181,10 @@ aggregateProperties:
       Foreign key reference to the country of the legal entity's registered legal address, from the common bounded context. Required field used for fiscal reporting and invoice printing. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts.
     widget:
       type: select
-      span: 6
+      tab: detail
+      group: address
+      detailSort: 9
+      span: 4
   - name: administrativeAreaLevel1Id
     type: id
     nullable: true
@@ -150,6 +201,9 @@ aggregateProperties:
       Foreign key reference to the first-level administrative division (state, province, region) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-1 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
     widget:
       type: select
+      tab: detail
+      group: address
+      detailSort: 10
       span: 4
   - name: administrativeAreaLevel2Id
     type: id
@@ -167,6 +221,9 @@ aggregateProperties:
       Foreign key reference to the second-level administrative division (county, district, comarca) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-2 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
     widget:
       type: select
+      tab: detail
+      group: address
+      detailSort: 11
       span: 4
   - name: administrativeAreaLevel3Id
     type: id
@@ -184,6 +241,9 @@ aggregateProperties:
       Foreign key reference to the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-3 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
     widget:
       type: select
+      tab: detail
+      group: address
+      detailSort: 12
       span: 4
   - name: mailboxId
     type: id
@@ -202,12 +262,21 @@ aggregateProperties:
       Reference to the mailbox of the platform catalog (tools/mailbox) where this legal entity receives supplier invoices. The automatic invoice ingestion reads that mailbox through its inbound direction; the legal entity stores no provider, address or credentials of its own. One mailbox serves at most one legal entity (unique index): the ingestion files every mail of the Inbox under the legal entity that reads it, so a shared mailbox would file the invoices of one legal entity under another. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it. Real foreign key that restricts deletion: a mailbox in use cannot be deleted. Only mailboxes with an inbound provider are offered by the form.
     widget:
       type: async-search-select
+      tab: detail
+      group: configuration
+      detailSort: 15
+      span: 6
   - name: sendWithUnmatchedTaxes
     type: boolean
     nullable: false
     defaultValue: false
     description: |
       By default, an invoice whose tax line (read by the extraction) does not match the fiscal tax catalog goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. The rule that reads this flag is implemented in task T-148; this field only carries the configuration.
+    widget:
+      tab: detail
+      group: configuration
+      detailSort: 16
+      span: 6
   - name: rowAmountTolerance
     type: decimal
     decimals:
@@ -217,6 +286,11 @@ aggregateProperties:
     defaultValue: 0.02
     description: |
       Absolute amount, in the invoice currency, accepted as a rounding difference when checking each tax row of an invoice (tax amount = base × rate). Configurable per legal entity because different source ERPs round tax lines differently.
+    widget:
+      tab: detail
+      group: configuration
+      detailSort: 17
+      span: 4
   - name: totalAmountTolerance
     type: decimal
     decimals:
@@ -226,6 +300,11 @@ aggregateProperties:
     defaultValue: 0.1
     description: |
       Absolute amount, in the invoice currency, accepted as a rounding difference when checking the document-level sums. Larger than rowAmountTolerance because rounding error accumulates across the invoice's lines.
+    widget:
+      tab: detail
+      group: configuration
+      detailSort: 18
+      span: 4
   - name: isActive
     type: boolean
     nullable: false
@@ -234,11 +313,14 @@ aggregateProperties:
       Indicates whether the legal entity is operational. Inactive entities are preserved for
       historical documents but cannot be assigned to new invoices or configurations. Used to retire
       companies after mergers or closures without losing document history.
+    widget:
+      tab: detail
+      group: configuration
+      detailSort: 19
+      span: 4
   - name: businessPartners
     type: relationship
     nullable: true
-    widget:
-      type: grid-select-multiple-elements
     relationship:
       type: many-to-many
       singularName: businessPartner
@@ -283,6 +365,10 @@ aggregateProperties:
           - upsert
     description: |
       Inverse many-to-many relationship exposing which suppliers (business partners) are assigned to this legal entity. Populated by the same SAP provider sync (F11) that owns the assignment from the business-partner side, and edited here so the company's configuration screen (F13) can show and correct its own supplier assignment. NULL or empty indicates no supplier assigned to this company yet.
+    widget:
+      type: grid-select-multiple-elements
+      tab: businessPartners
+      detailSort: 21
   - name: meta
     type: jsonb
     nullable: true
@@ -293,8 +379,6 @@ aggregateProperties:
   - name: contacts
     type: relationship
     nullable: true
-    widget:
-      type: grid-elements-manager
     relationship:
       type: one-to-many
       singularName: contact
@@ -307,11 +391,13 @@ aggregateProperties:
       One-to-many relationship with the legal entity's contacts (PRD F13). Each contact is a
       recipient of invoice-processing notices for this legal entity, subscribed to a subset of the
       closed notice-type catalog. NULL or empty indicates no contacts registered yet.
+    widget:
+      type: grid-elements-manager
+      tab: contacts
+      detailSort: 20
   - name: extractionFields
     type: relationship
     nullable: true
-    widget:
-      type: grid-elements-manager
     relationship:
       type: one-to-many
       singularName: extractionField
@@ -322,6 +408,10 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       One-to-many relationship with the legal entity's extraction profile rows, the legal-entity level of the extraction profile. Each row configures one dictionary field (required flag, context, admitted values) for the invoices addressed to this legal entity and replaces the global row of that field whole. NULL or empty indicates the legal entity adds nothing to the global profile.
+    widget:
+      type: grid-elements-manager
+      tab: extractionFields
+      detailSort: 22
   - name: createdAt
     type: dateTime
     nullable: true
