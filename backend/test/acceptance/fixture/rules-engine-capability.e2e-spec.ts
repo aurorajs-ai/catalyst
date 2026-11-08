@@ -3092,7 +3092,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         authorRule({
           name,
           priority: 1,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: `stateId:${stateCode}` } }],
         });
 
       it('moves the item as an automatic transition and writes one history row', async () => {
@@ -3150,7 +3150,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         await move('READY', 'move-NOT_A_STATE');
         // The save rejects an unknown state code, so the code is withdrawn from the stored action
         // afterwards: the way a state removed from the machine would leave a saved rule behind.
-        await db.execute(sql`UPDATE automation_rules_engine_action SET parameters = '{"stateCode":"NOT_A_STATE"}'::jsonb
+        await db.execute(sql`UPDATE automation_rules_engine_action SET parameters = '{"stateCode":"stateId:NOT_A_STATE"}'::jsonb
           WHERE rule_id IN (SELECT id FROM automation_rules_engine_rule WHERE name = ${ruleName('move-NOT_A_STATE')})`);
 
         const rule = ruleOf(await evaluate(item), 'move-NOT_A_STATE');
@@ -3166,7 +3166,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           priority: 1,
           actions: [
             { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' }, sort: 1 },
-            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'SENT' }, sort: 2 },
+            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:SENT' }, sort: 2 },
           ],
         });
 
