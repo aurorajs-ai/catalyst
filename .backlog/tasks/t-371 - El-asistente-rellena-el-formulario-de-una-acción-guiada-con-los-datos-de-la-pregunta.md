@@ -3,10 +3,10 @@ id: T-371
 title: >-
   El asistente rellena el formulario de una acción guiada con los datos de la
   pregunta
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-05T20:23:00Z'
+updated_date: '2026-11-08T08:35:00Z'
 labels:
   - tier:complex
   - lane:frontier
