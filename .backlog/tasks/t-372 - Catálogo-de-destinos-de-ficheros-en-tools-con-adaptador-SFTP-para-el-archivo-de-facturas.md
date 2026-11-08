@@ -3,10 +3,10 @@ id: T-372
 title: >-
   Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo
   de facturas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-05T20:23:00Z'
+updated_date: '2026-11-08T10:12:00Z'
 labels:
   - tier:complex
   - lane:frontier
