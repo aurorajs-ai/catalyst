@@ -1,10 +1,10 @@
 ---
 id: T-368
 title: Una entidad puede tener una máquina de estados por campo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
-updated_date: '2026-11-08T08:18:00Z'
+updated_date: '2026-11-08T08:39:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -140,4 +140,27 @@ Binding `stateMachines: { field, readStateId, writeStateId }[]`; `MOVE_TO_STATE`
 - e2e: el primer lanzamiento desde el worktree falló en 5 casos de `MOVE_TO_STATE` (el e2e enviaba `stateCode` sin campo); corregido en `20fefa3d4`; segundo lanzamiento 141/141.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/660. Métricas doc-14: judgment-day ronda 1 = 3 hallazgos graves verificados; ronda 2 = 0 graves (3 detalles de documentación).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #660
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-08T08:39:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
