@@ -23,17 +23,17 @@
 | `pnpm hr:validate`     | Valida formato y consistencia del catálogo (exit `0` / `1` / `2`).    |
 | `pnpm hr:check`        | Validación dirigida (topic, regla, branch, PR, working tree).        |
 | `pnpm hr:lint-barrels` | Lint de barrels relacionado con las reglas de arquitectura.           |
-| `/harness-rules:audit` | Único slash command de HR: salud/drift estructural + tensiones semánticas. Deliberadamente no hay `document` ni `promote` — ver [`.claude/skills/harness-rules-guard/references/enforcement.md`](../../.claude/skills/harness-rules-guard/references/enforcement.md). |
+| `/harness-rules:audit` | Único slash command de HR: salud/drift estructural + tensiones semánticas. Deliberadamente no hay `document` ni `promote` — ver [`.claude/skills/catalyst-harness-rules-guard/references/enforcement.md`](../../.claude/skills/catalyst-harness-rules-guard/references/enforcement.md). |
 
 ## Dónde seguir leyendo
 
 - **Formato exacto de una regla** (frontmatter, `detect`, scope, mezcla de idiomas, estado y
   severidad, plantilla canónica, cómo crear/derogar/modificar) →
-  [`.claude/skills/harness-rules-guard/references/format.md`](../../.claude/skills/harness-rules-guard/references/format.md).
+  [`.claude/skills/catalyst-harness-rules-guard/references/format.md`](../../.claude/skills/catalyst-harness-rules-guard/references/format.md).
 - **Las tres capas de activación** (prompt-time, propose-time, write-time) y el split
   advisory vs content-blocked →
-  [`.claude/skills/harness-rules-guard/references/enforcement.md`](../../.claude/skills/harness-rules-guard/references/enforcement.md).
+  [`.claude/skills/catalyst-harness-rules-guard/references/enforcement.md`](../../.claude/skills/catalyst-harness-rules-guard/references/enforcement.md).
 - **Las tres rutas de entrada, COMPLY/VIOLATE/DEROGATE, anti-patrones** →
-  [`.claude/skills/harness-rules-guard/SKILL.md`](../../.claude/skills/harness-rules-guard/SKILL.md).
+  [`.claude/skills/catalyst-harness-rules-guard/SKILL.md`](../../.claude/skills/catalyst-harness-rules-guard/SKILL.md).
 - **Catálogo paralelo de reglas de negocio** →
   [`docs/business-rules/README.md`](../business-rules/README.md).

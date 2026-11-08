@@ -240,7 +240,7 @@ falsos positivos en sub-barrels):
 **2026-09-11**: en revisión se detectó que la excepción por `import()` dinámico de rutas lazy
 (T-45, caso 10) se había registrado editando EN SITIO el `### Enunciado`, la matriz de
 `### Casos exhaustivos` y el `### Anchor patterns` de esta regla, en vez de derogar y crear una
-regla nueva — violación de la convención 7 de `harness-rules-guard` ("cambios semánticos = derogar
+regla nueva — violación de la convención 7 de `catalyst-harness-rules-guard` ("cambios semánticos = derogar
 + crear con id nuevo", anti-patrón 3). Se deroga esta regla y se sustituye por **HR-BARRELS-004**,
 que incorpora la excepción como caso nuevo y la declara explícitamente en su propio `### Enunciado`
 para que no contradiga su propia matriz de casos.
@@ -253,7 +253,7 @@ para que no contradiga su propia matriz de casos.
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Estado    | `derogated` |
 | Severidad | `informational`                                                                                                                                                                                                              |
-| Origen    | Sustituye a **HR-BARRELS-003** (`derogated` 2026-09-11): defecto de proceso detectado en revisión — la excepción por `import()` dinámico de rutas lazy (T-45) se había registrado editando EN SITIO el `### Enunciado` y la matriz de `### Casos exhaustivos` de HR-BARRELS-003 en vez de derogar y crear una regla nueva (convención 7 de `harness-rules-guard`). El resto del enunciado y de la matriz de casos de HR-BARRELS-003 se conserva sin cambios; esta regla añade el caso 10 (excepción por FORMA para `import()` dinámico) y lo declara explícitamente en el `### Enunciado`, para que el enunciado no contradiga su propia matriz de casos. Sustituida por **HR-BARRELS-005** (T-235, ver `### Derogación`). |
+| Origen    | Sustituye a **HR-BARRELS-003** (`derogated` 2026-09-11): defecto de proceso detectado en revisión — la excepción por `import()` dinámico de rutas lazy (T-45) se había registrado editando EN SITIO el `### Enunciado` y la matriz de `### Casos exhaustivos` de HR-BARRELS-003 en vez de derogar y crear una regla nueva (convención 7 de `catalyst-harness-rules-guard`). El resto del enunciado y de la matriz de casos de HR-BARRELS-003 se conserva sin cambios; esta regla añade el caso 10 (excepción por FORMA para `import()` dinámico) y lo declara explícitamente en el `### Enunciado`, para que el enunciado no contradiga su propia matriz de casos. Sustituida por **HR-BARRELS-005** (T-235, ver `### Derogación`). |
 
 ### Enunciado
 

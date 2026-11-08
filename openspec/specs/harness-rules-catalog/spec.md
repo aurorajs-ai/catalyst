@@ -200,16 +200,16 @@ This change MUST land six seed rules in the catalog, each in its own topic file 
 
 ### Requirement: Harness-rules-guard skill
 
-The project SHALL provide a `harness-rules-guard` skill at `.claude/skills/harness-rules-guard/` (SKILL.md + references) that guides an agent to consult active Harness Rules with CONSTRAINT framing (not the post-implementation "memory" framing of business-rules-guard), references `cliter/harness-rules-index.json` by `byPath`/`byKeyword`, documents the `HR-<TOPIC>-<NNN>` identifier convention, and explains the COMPLY/VIOLATE semantics.
+The project SHALL provide a `catalyst-harness-rules-guard` skill at `.claude/skills/catalyst-harness-rules-guard/` (SKILL.md + references) that guides an agent to consult active Harness Rules with CONSTRAINT framing (not the post-implementation "memory" framing of catalyst-business-rules-guard), references `cliter/harness-rules-index.json` by `byPath`/`byKeyword`, documents the `HR-<TOPIC>-<NNN>` identifier convention, and explains the COMPLY/VIOLATE semantics.
 
 #### Scenario: Skill auto-invokes on harness-topic work
 
 - **WHEN** an agent is about to modify code under a path covered by an active HR rule, or the user references an HR identifier (e.g. `HR-BRIDGES-001`)
-- **THEN** the `harness-rules-guard` skill's triggers cover that situation and its SKILL.md points to the index lookup and the relevant reference file
+- **THEN** the `catalyst-harness-rules-guard` skill's triggers cover that situation and its SKILL.md points to the index lookup and the relevant reference file
 
 #### Scenario: Skill frames rules as constraints, not post-hoc memory
 
-- **WHEN** a reader opens `.claude/skills/harness-rules-guard/SKILL.md`
+- **WHEN** a reader opens `.claude/skills/catalyst-harness-rules-guard/SKILL.md`
 - **THEN** it describes HR as enforce-able architectural/framework constraints to honor (COMPLY) or deliberately change (DEROGATE via an architectural decision), and does NOT describe an HR `/promote` post-archive crystallization lifecycle (that is BR-specific)
 
 ### Requirement: Prompt-time harness-rule injection
