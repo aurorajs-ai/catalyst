@@ -25,3 +25,14 @@
   route: /business-partner-portal/supplier-document
   kind: open
   label: { es: Abrir los documentos de proveedor, en: Open the supplier documents }
+
+- id: create-partner-payment-method
+  route: /business-partner-portal/partner-payment-method
+  kind: create
+  tourId: general.form
+  label: { es: Asignar una forma de pago a un partner, en: Assign a payment method to a partner }
+
+- id: create-extraction-template-field
+  route: /business-partner-portal/extraction-template-field
+  kind: create
+  label: { es: Añadir un campo a la plantilla, en: Add a field to the template }

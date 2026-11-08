@@ -13,7 +13,6 @@
 - id: create-permission
   route: /iam/permission
   kind: create
-  tourId: general.form
   label: { es: Crear un permiso, en: Create a permission }
 
 - id: create-role
@@ -25,11 +24,9 @@
 - id: create-tag
   route: /iam/tag
   kind: create
-  tourId: general.form
   label: { es: Crear una etiqueta, en: Create a tag }
 
 - id: create-tenant
   route: /iam/tenant
   kind: create
-  tourId: general.form
   label: { es: Crear un tenant, en: Create a tenant }

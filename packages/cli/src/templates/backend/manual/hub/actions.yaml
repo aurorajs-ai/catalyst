@@ -3,7 +3,7 @@
   kind: open
   label: { es: Abrir el launchpad, en: Open the launchpad }
 
-- id: open-apps
+- id: create-app
   route: /hub/app
-  kind: open
-  label: { es: Abrir las aplicaciones, en: Open the applications }
+  kind: create
+  label: { es: Registrar una aplicación, en: Register an application }

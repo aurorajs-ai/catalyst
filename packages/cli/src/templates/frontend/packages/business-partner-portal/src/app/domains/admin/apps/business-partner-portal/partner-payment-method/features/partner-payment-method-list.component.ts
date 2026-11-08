@@ -88,6 +88,7 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
           <a
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.partner-payment-method.main-action"
             routerLink="new"
           >
             <ng-icon

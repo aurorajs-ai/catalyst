@@ -4,12 +4,6 @@
   tourId: general.form
   label: { es: Crear una definición de campo personalizado, en: Create a custom field definition }
 
-- id: create-custom-field-entity
-  route: /tools/custom-field-entity
-  kind: create
-  tourId: general.form
-  label: { es: Crear una entidad de campos, en: Create a field entity }
-
 - id: create-custom-field-group
   route: /tools/custom-field-group
   kind: create

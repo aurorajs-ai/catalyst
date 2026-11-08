@@ -93,6 +93,7 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
           <button
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.extraction-template-field.main-action"
             (click)="onNew()"
           >
             <ng-icon

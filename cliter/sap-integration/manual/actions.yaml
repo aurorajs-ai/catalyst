@@ -7,3 +7,9 @@
   route: /sap-integration/sap-sync-error
   kind: open
   label: { es: Abrir los errores de SAP, en: Open the SAP errors }
+
+- id: create-sap-pull-source
+  route: /sap-integration/sap-pull-source
+  kind: create
+  tourId: general.form
+  label: { es: Activar la extracción de un objeto de negocio, en: Turn on the extraction of a business object }
