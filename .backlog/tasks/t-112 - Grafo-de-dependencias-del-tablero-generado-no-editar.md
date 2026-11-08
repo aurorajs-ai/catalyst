@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-08T18:26:00Z'
+updated_date: '2026-11-08T18:36:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,11 +39,11 @@ LISTAS — sin dependencias abiertas
   T-369 [To Do] - SAP informa el estado contable de una factura enviada: contabilizada, pagada o anulada
   T-372 [In Progress] - Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo de facturas
   T-376 [To Do] - Las tres skills de catálogo «-guard» llevan el prefijo catalyst-
-  T-377 [To Do] - Las listas generadas en modo diálogo llevan el atributo main-action de la plantilla actual
-  T-378 [To Do] - El asistente recuerda la conversación y convive con los formularios en diálogo
-  T-379 [To Do] - El catálogo de acciones guiadas es una pieza del BC que la CLI genera desde el YAML del módulo
-  T-380 [To Do] - El fichero de cada módulo se llama <módulo>.module.yaml
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
+  T-380 [To Do] - El fichero de cada módulo se llama <módulo>.module.yaml  espera a: T-376
+  T-379 [To Do] - El catálogo de acciones guiadas es una pieza del BC que la CLI genera desde el YAML del módulo  espera a: T-380
+  T-378 [To Do] - El asistente recuerda la conversación y convive con los formularios en diálogo  espera a: T-379
   T-371 [To Do] - El asistente lee el formulario abierto, explica sus campos y rellena los selectores de opciones fijas  espera a: T-378, T-379
+  T-377 [To Do] - Las listas generadas en modo diálogo llevan el atributo main-action de la plantilla actual  espera a: T-378
 <!-- SECTION:DESCRIPTION:END -->
