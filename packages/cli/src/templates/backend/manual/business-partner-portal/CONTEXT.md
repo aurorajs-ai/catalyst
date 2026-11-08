@@ -27,7 +27,7 @@ maestro de proveedores por proyeccion (ver *SAP Supplier Projection*).
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. La direccion de facturacion del partner es la direccion de tipo `BILLING`. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. `externalId` guarda el id de la direccion en SAP (NULL cuando se crea a mano). Se crean y editan desde el detalle de `business-partner` (relacion `addresses`, grid embebido como `partner-contact`). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner. Vincula partner con payment-method y almacena credenciales: titular, banco y los cuatro datos bancarios `accountNumber`, `routingNumber`, `iban` y `swiftCode`, que son `type: encrypted` (se guardan cifrados, ninguna lectura de la API los devuelve, no se pueden filtrar ni ordenar y el formulario los trata como solo escritura; ver BR-BPP-PARTNER-PAYMENT-METHOD-001). Soporte multi-moneda. Pantalla propia (no va embebida en el detalle del partner); ningun otro modulo lee estos registros. |
-| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve el adaptador de envio al confirmar el envio (NULL hasta el envio; ver *Purchase Invoice Sending*). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `issues` (varchar[], `readOnly`) guarda los motivos por los que esta en ese estado y `stepTwoDiscrepancies` (jsonb, `readOnly`) los campos que el paso 2 leyo distintos del paso 1. `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo. `hasManualTaxAmounts` indica si las cuotas del desglose son manuales o automaticas (la extraccion lo pone a `true`, `business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:119`). `extractedData` (jsonb, `readOnly`) es la instantanea estructurada de lo que extrajo el pipeline, `{ header, positions[], taxBreakdowns[], extraFields[] }` (BR-BPP-PURCHASE-INVOICE-HEADER-017, -023 y -030); el OCR en bruto sigue en `supplier-document.ocrData`. La pantalla de revision se describe en *Purchase Invoice Review*. |
+| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad (`supplier*`, `legalEntityLegalName`, `legalEntityTin`): nacen tal como los leyo la extraccion y, al asignar proveedor o sociedad, el maestro los sustituye, incluida la direccion del proveedor (BR-BPP-PURCHASE-INVOICE-HEADER-063). `externalId` guarda el identificador de acuse que devuelve el adaptador de envio al confirmar el envio (NULL hasta el envio; ver *Purchase Invoice Sending*). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `issues` (varchar[], `readOnly`) guarda los motivos por los que esta en ese estado y `stepTwoDiscrepancies` (jsonb, `readOnly`) los campos que el paso 2 leyo distintos del paso 1. `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo. `hasManualTaxAmounts` indica si las cuotas del desglose son manuales o automaticas (la extraccion lo pone a `true`, `business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:119`). `extractedData` (jsonb, `readOnly`) es la instantanea estructurada de lo que extrajo el pipeline, `{ header, positions[], taxBreakdowns[], extraFields[] }` (BR-BPP-PURCHASE-INVOICE-HEADER-017, -023 y -030); el OCR en bruto sigue en `supplier-document.ocrData`. La pantalla de revision se describe en *Purchase Invoice Review*. |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable, sus impuestos como registros hijos (`taxes`, `purchase-invoice-position-tax`) y `meta` (jsonb), almacen de reserva para atributos no estandar de cada cliente que el core nunca lee ni escribe. Sin endpoints de escritura (el YAML excluye `create`/`update`/`delete` de REST, GraphQL y UI): las escribe el guardado de la revision y la extraccion, por servicios. |
 | `purchase-invoice-position-tax` | BusinessPartnerPortalPurchaseInvoicePositionTax | Impuestos de una linea de factura de compra, tal como constan en la factura en papel (IVA, retencion, suplido...): texto (`label`), porcentaje (`percentage`) e importe (`amount`) impresos. `taxId` es una FK nullable, sin restriccion (`avoidConstraint`), a `fiscal/tax`: NULL cuando el impuesto leido no coincide con el catalogo (todavia) y un revisor puede asignarlo despues sin tocar los datos leidos. Un suplido es un impuesto cuya entrada del catalogo tiene categoria `PASS_THROUGH`; la linea no tiene bandera propia. Sin endpoints de escritura, igual que la posicion. |
 | `purchase-invoice-tax-breakdown` | BusinessPartnerPortalPurchaseInvoiceTaxBreakdown | Desglose de impuestos de la factura: una fila por impuesto con base y cuota (`taxId` nullable, sin restriccion, a `fiscal/tax`). Sin endpoints de escritura, igual que la posicion. |
@@ -204,15 +204,17 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
 - La direccion del proveedor leida por el OCR (`VendorAddress` de Azure) se escribe en
   `supplierAddressLine1/2`, `supplierCity`, `supplierPostalCode`, `supplierProvince` y
   `supplierCountryCode`, cada campo cortado a la longitud de su columna; `supplierCountryCode` se escribe
-  solo con exactamente dos letras (en mayusculas). La copia desde el maestro nunca toca estos campos
-  (BR-BPP-PURCHASE-INVOICE-HEADER-039).
+  solo con exactamente dos letras (en mayusculas). Al asignar un proveedor con una direccion `BILLING`
+  activa, la copia desde el maestro sustituye esta direccion entera por la suya (la principal; sin
+  principal, la primera por `rowId`), con el pais como ISO alfa-2; sin direccion `BILLING` activa se
+  conserva la leida (BR-BPP-PURCHASE-INVOICE-HEADER-063).
 
 ### Purchase Invoice Identification
 
 La identificacion asigna proveedor (`businessPartnerId`) y sociedad (`legalEntityId`) por los CIF de la
 factura y copia los datos fiscales de los maestros. Se compone de pasos que se llaman uno tras otro y
 deciden siempre desde los datos actuales, sin marcas de evaluaciones previas; ningun paso lee la traza de
-la factura para decidir. Reglas: BR-BPP-PURCHASE-INVOICE-HEADER-059 (resolver), -039 (copia desde el
+la factura para decidir. Reglas: BR-BPP-PURCHASE-INVOICE-HEADER-059 (resolver), -063 (copia desde el
 maestro), -040 (donde corre y liberacion por el alta de un proveedor), -041 (divergencia del canal PORTAL),
 -042 (duplicados), -043 (veredicto), -045 (validacion fiscal), -047 (campos obligatorios), -049 (tabla de
 negocio) y -053 (orden en `PROCESSING`).
@@ -251,7 +253,7 @@ comparan en memoria con la misma funcion.
 **Asignacion manual**: `update` por id y el guardado de la revision copian los datos del maestro solo si
 el id cambia a un valor no nulo (o si el guardado de la revision lo selecciona explicitamente en el
 selector, aunque sea el mismo); la copia gana sobre los valores `supplier*`/`legalEntity*` del mismo payload
-y se persiste en la misma transaccion que el resto de la actualizacion (BR-BPP-PURCHASE-INVOICE-HEADER-039
+y se persiste en la misma transaccion que el resto de la actualizacion (BR-BPP-PURCHASE-INVOICE-HEADER-063
 y -057). Cada copia escribe una traza `SUPPLIER_DATA_COPIED` o `LEGAL_ENTITY_DATA_COPIED` con origen
 (`IDENTIFICATION`, `MANUAL_ASSIGNMENT`, `RE_IDENTIFICATION`), id asignado y valor anterior y nuevo de cada
 campo.
@@ -408,13 +410,20 @@ corre, todos los botones de accion estan deshabilitados; al terminar bien se vue
 **Reprocesar** pide confirmacion antes de ejecutarse; el resto de acciones corren de inmediato
 (`purchase-invoice-header-detail.component.ts:491`).
 
+El bloque «Datos detectados en el documento» sustituye a la antigua seccion de datos fiscales: va encima
+de «Detalles», lee `extractedData.header` (no las columnas `supplier*`) y se muestra mientras la factura
+guardada no tiene proveedor; sigue visible mientras el revisor elige uno en el selector y desaparece al
+guardarlo.
+
 Operaciones propias de la cabecera (`additionalApis`; el frontend no calcula ningun importe):
 
 - `preview` (solo lectura): devuelve la derivacion completa de importes, avisos y veredictos de CIF
   (BR-BPP-PURCHASE-INVOICE-HEADER-018, -003 y -020) y las filas del desglose leidas que ninguna fila
   derivada explica («cuota leida sin asignar»: orientacion, no suman en ningun total).
+  Tambien avisa, por cada campo clave leido bajo el umbral de duda, del campo y su confianza
+  (`DOUBTFUL_FIELD`, BR-BPP-PURCHASE-INVOICE-HEADER-064): es informativo, no bloquea nada.
 - `save`: BR-BPP-PURCHASE-INVOICE-HEADER-057 (una sola transaccion; solo guarda) y, para la copia del
-  maestro, BR-BPP-PURCHASE-INVOICE-HEADER-039.
+  maestro, BR-BPP-PURCHASE-INVOICE-HEADER-063.
 - `download-supplier-document` (permiso propio `...downloadSupplierDocument`): descarga del documento origen.
 
 Los modulos `purchase-invoice-position`, `purchase-invoice-position-tax` y
