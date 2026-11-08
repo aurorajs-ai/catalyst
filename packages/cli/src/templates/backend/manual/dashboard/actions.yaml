@@ -1,0 +1,4 @@
+- id: open-dashboard
+  route: /dashboard
+  kind: open
+  label: { es: Abrir el dashboard, en: Open the dashboard }

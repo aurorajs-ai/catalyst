@@ -89,6 +89,7 @@ import { ProductListActionsCell } from './product-list-actions-cell.component';
           <button
             hlmBtn
             size="sm"
+            data-tour="production-planning.product.main-action"
             (click)="onNew()"
           >
             <ng-icon

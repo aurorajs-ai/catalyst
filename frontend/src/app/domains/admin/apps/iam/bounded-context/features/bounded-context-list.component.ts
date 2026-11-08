@@ -80,6 +80,7 @@ import { BoundedContextListActionsCell } from './bounded-context-list-actions-ce
           <a
             hlmBtn
             size="sm"
+            data-tour="iam.bounded-context.main-action"
             routerLink="new"
           >
             <ng-icon

@@ -88,6 +88,7 @@ import { StateMachineTransitionListActionsCell } from './state-machine-transitio
           <a
             hlmBtn
             size="sm"
+            data-tour="automation.state-machine-transition.main-action"
             routerLink="new"
           >
             <ng-icon

@@ -1,5 +1,23 @@
+- id: create-custom-field-definition
+  route: /tools/custom-field-definition
+  kind: create
+  tourId: general.form
+  label: { es: Crear una definición de campo personalizado, en: Create a custom field definition }
+
+- id: create-custom-field-group
+  route: /tools/custom-field-group
+  kind: create
+  tourId: general.form
+  label: { es: Crear un grupo de campos personalizados, en: Create a custom field group }
+
 - id: create-key-value
   route: /tools/key-value
   kind: create
   tourId: general.form
   label: { es: Crear una clave-valor, en: Create a key-value }
+
+- id: create-mailbox
+  route: /tools/mailbox
+  kind: create
+  tourId: general.form
+  label: { es: Crear un buzón, en: Create a mailbox }

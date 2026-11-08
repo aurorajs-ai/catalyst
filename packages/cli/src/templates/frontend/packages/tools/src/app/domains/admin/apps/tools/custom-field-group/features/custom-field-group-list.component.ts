@@ -81,6 +81,7 @@ import { CustomFieldGroupListTranslationsCell } from './custom-field-group-list-
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.custom-field-group.main-action"
             routerLink="new"
           >
             <ng-icon

@@ -89,6 +89,7 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
           <button
             hlmBtn
             size="sm"
+            data-tour="o-auth.client.main-action"
             (click)="onNew()"
           >
             <ng-icon

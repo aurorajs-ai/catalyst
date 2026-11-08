@@ -81,6 +81,7 @@ import { CountryListTranslationsCell } from './country-list-translations-cell.co
           <a
             hlmBtn
             size="sm"
+            data-tour="common.country.main-action"
             routerLink="new"
           >
             <ng-icon

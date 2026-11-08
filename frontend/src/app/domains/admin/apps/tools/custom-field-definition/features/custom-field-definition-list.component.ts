@@ -85,6 +85,7 @@ import { CustomFieldDefinitionListTranslationsCell } from './custom-field-defini
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.custom-field-definition.main-action"
             routerLink="new"
           >
             <ng-icon

@@ -83,6 +83,7 @@ import { SapPullSourceListActionsCell } from './sap-pull-source-list-actions-cel
           <a
             hlmBtn
             size="sm"
+            data-tour="sap-integration.sap-pull-source.main-action"
             routerLink="new"
           >
             <ng-icon

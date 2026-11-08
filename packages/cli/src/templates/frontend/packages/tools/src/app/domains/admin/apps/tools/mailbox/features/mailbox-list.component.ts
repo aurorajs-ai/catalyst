@@ -86,6 +86,7 @@ import { useMailboxConnectionTests } from './use-mailbox-connection-tests';
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.mailbox.main-action"
             routerLink="new"
           >
             <ng-icon

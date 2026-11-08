@@ -80,6 +80,7 @@ import { TaxGroupListActionsCell } from './tax-group-list-actions-cell.component
           <a
             hlmBtn
             size="sm"
+            data-tour="fiscal.tax-group.main-action"
             routerLink="new"
           >
             <ng-icon

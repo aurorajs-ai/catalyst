@@ -86,6 +86,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
           <button
             hlmBtn
             size="sm"
+            data-tour="hub.app.main-action"
             (click)="onNew()"
           >
             <ng-icon

@@ -1,0 +1,46 @@
+- id: create-equipment
+  route: /production-planning/equipment
+  kind: create
+  tourId: general.form
+  label: { es: Crear un equipo, en: Create an equipment item }
+
+- id: create-issue-type
+  route: /production-planning/issue-type
+  kind: create
+  label: { es: Crear un tipo de incidencia, en: Create an issue type }
+
+- id: create-process
+  route: /production-planning/process
+  kind: create
+  label: { es: Crear un proceso, en: Create a process }
+
+- id: create-product
+  route: /production-planning/product
+  kind: create
+  label: { es: Crear un producto, en: Create a product }
+
+- id: create-production-center
+  route: /production-planning/production-center
+  kind: create
+  label: { es: Crear un centro de producción, en: Create a production center }
+
+- id: create-campaign
+  route: /production-planning/production-order-header
+  kind: create
+  tourId: general.form
+  label: { es: Crear una campaña, en: Create a campaign }
+
+- id: create-room
+  route: /production-planning/room
+  kind: create
+  label: { es: Crear una sala, en: Create a room }
+
+- id: open-planner
+  route: /production-planning/planner
+  kind: open
+  label: { es: Abrir el planificador, en: Open the planner }
+
+- id: open-production-dashboard
+  route: /production-planning/production-dashboard
+  kind: open
+  label: { es: Abrir el panel de producción, en: Open the production dashboard }

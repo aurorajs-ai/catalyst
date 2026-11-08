@@ -89,6 +89,7 @@ import { EquipmentListActionsCell } from './equipment-list-actions-cell.componen
           <a
             hlmBtn
             size="sm"
+            data-tour="production-planning.equipment.main-action"
             routerLink="new"
           >
             <ng-icon

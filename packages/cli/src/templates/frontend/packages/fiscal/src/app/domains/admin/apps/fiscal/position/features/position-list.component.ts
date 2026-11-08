@@ -80,6 +80,7 @@ import { PositionListActionsCell } from './position-list-actions-cell.component'
           <a
             hlmBtn
             size="sm"
+            data-tour="fiscal.position.main-action"
             routerLink="new"
           >
             <ng-icon
