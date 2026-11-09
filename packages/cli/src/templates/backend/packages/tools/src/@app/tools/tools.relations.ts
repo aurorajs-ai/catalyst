@@ -11,6 +11,7 @@ import { toolsCustomFieldDefinitionTable } from '@app/tools/custom-field-definit
 import { toolsCustomFieldEntityTable } from '@app/tools/custom-field-entity/index.js';
 import { toolsCustomFieldGroupTable } from '@app/tools/custom-field-group/index.js';
 import { toolsCustomFieldOptionTable } from '@app/tools/custom-field-option/index.js';
+import { toolsFileStorageTable } from '@app/tools/file-storage/index.js';
 import { toolsKeyValueTable } from '@app/tools/key-value/index.js';
 import { toolsMailboxTable } from '@app/tools/mailbox/index.js';
 import { toolsMigrationTable } from '@app/tools/migration/index.js';
@@ -28,6 +29,7 @@ export const toolsSchema = {
   toolsAssistantUsagePolicy: toolsAssistantUsagePolicyTable,
   toolsAssistantUsage: toolsAssistantUsageTable,
   toolsAssistantConversation: toolsAssistantConversationTable,
+  toolsFileStorage: toolsFileStorageTable,
 };
 
 export const toolsRelations = defineRelations(toolsSchema, (r) => ({
@@ -52,4 +54,5 @@ export const toolsRelations = defineRelations(toolsSchema, (r) => ({
   toolsAssistantUsagePolicy: {},
   toolsAssistantUsage: {},
   toolsAssistantConversation: {},
+  toolsFileStorage: {},
 }));

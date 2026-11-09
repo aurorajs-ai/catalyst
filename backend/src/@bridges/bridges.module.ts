@@ -76,6 +76,7 @@ import {
   toolsCustomFieldEntityRegistrarBridge,
   toolsCustomFieldSeederBridge,
   toolsCustomFieldValueStoreBridge,
+  toolsFileStorageWriterBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
   toolsMailboxInboundBridge,
@@ -89,6 +90,7 @@ import {
   TOOLS_CUSTOM_FIELD_SEEDER,
   TOOLS_CUSTOM_FIELD_VALUE_STORE,
 } from '@bridges/tools/custom-field/index.js';
+import { TOOLS_FILE_STORAGE_WRITER } from '@bridges/tools/file-storage/index.js';
 import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value/index.js';
 import { TOOLS_MAILBOX_INBOUND, TOOLS_MAILBOX_SENDER } from '@bridges/tools/mailbox/index.js';
 import { Global, Module } from '@nestjs/common';
@@ -132,6 +134,7 @@ import { projectBridges } from '../project.composition.js';
     toolsCustomFieldValueStoreBridge,
     toolsMailboxInboundBridge,
     toolsMailboxSenderBridge,
+    toolsFileStorageWriterBridge,
     accountLoaderBridge,
     credentialVerifierBridge,
     iamClientReaderBridge,
@@ -172,6 +175,7 @@ import { projectBridges } from '../project.composition.js';
     TOOLS_CUSTOM_FIELD_VALUE_STORE,
     TOOLS_MAILBOX_INBOUND,
     TOOLS_MAILBOX_SENDER,
+    TOOLS_FILE_STORAGE_WRITER,
     ACCOUNT_LOADER,
     CREDENTIAL_VERIFIER,
     IAM_CLIENT_READER,

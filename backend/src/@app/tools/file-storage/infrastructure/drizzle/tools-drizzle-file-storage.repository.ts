@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/file-storage.aurora.yaml
+ */
+import {
+  ToolsCreateFileStorageInput,
+  ToolsFileStorage,
+  ToolsUpdateFileStorageByIdInput,
+  ToolsUpdateFileStoragesInput,
+} from '@api/graphql.js';
+import { toolsFileStorageTable } from '@app/tools/file-storage/infrastructure/drizzle/tools-drizzle-file-storage.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsDrizzleFileStorageRepository extends DrizzleCatalystRepository<
+  typeof toolsFileStorageTable.$inferSelect,
+  ToolsFileStorage,
+  ToolsCreateFileStorageInput,
+  ToolsUpdateFileStorageByIdInput,
+  ToolsUpdateFileStoragesInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = toolsFileStorageTable;
+    this.queryKey = 'toolsFileStorage';
+    this.aggregateName = 'ToolsFileStorage';
+  }
+}

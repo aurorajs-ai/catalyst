@@ -18,6 +18,7 @@ import {
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
+  type ToolsFileStorage,
   type ToolsMailbox,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map } from 'rxjs';
@@ -25,6 +26,7 @@ import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/adminis
 import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2';
 import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3';
 import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { FILE_STORAGE_LIST_CONFIG } from '../../../tools/file-storage';
 import { MAILBOX_LIST_CONFIG } from '../../../tools/mailbox';
 import { LEGAL_ENTITY_MAILBOX_OPTIONS_WHERE } from '../legal-entity-configuration';
 import { getLegalEntityStandaloneColumns } from '../legal-entity.columns';
@@ -85,6 +87,7 @@ export const legalEntityNewResolver: ResolveFn<{
   administrativeAreaLevel2Options: CommonAdministrativeAreaLevel2[];
   administrativeAreaLevel3Options: CommonAdministrativeAreaLevel3[];
   mailboxOptions: ToolsMailbox[];
+  archiveFileStorageOptions: ToolsFileStorage[];
 }> = () => {
   const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
     query: { order: buildSortOrder([]) },
@@ -116,12 +119,18 @@ export const legalEntityNewResolver: ResolveFn<{
       },
     },
   ).pipe(map((d) => d.rows));
+  const archiveFileStorageOptions$ = queryPaginate<ToolsFileStorage>(
+    FILE_STORAGE_LIST_CONFIG.queryPagination,
+    FILE_STORAGE_LIST_CONFIG.paginationKey,
+    { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
+  ).pipe(map((d) => d.rows));
   return forkJoin({
     countryOptions: countryOptions$,
     administrativeAreaLevel1Options: administrativeAreaLevel1Options$,
     administrativeAreaLevel2Options: administrativeAreaLevel2Options$,
     administrativeAreaLevel3Options: administrativeAreaLevel3Options$,
     mailboxOptions: mailboxOptions$,
+    archiveFileStorageOptions: archiveFileStorageOptions$,
   });
 };
 
@@ -133,13 +142,14 @@ export const legalEntityDetailResolver: ResolveFn<
     administrativeAreaLevel2Options: CommonAdministrativeAreaLevel2[];
     administrativeAreaLevel3Options: CommonAdministrativeAreaLevel3[];
     mailboxOptions: ToolsMailbox[];
+    archiveFileStorageOptions: ToolsFileStorage[];
   } | null
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey } = LEGAL_ENTITY_DETAIL_CONFIG;
   const item$ = queryFindById(queryObject, objectKey, id, {
-    constraint: { relations: { customFieldValues: true, mailbox: true } },
+    constraint: { relations: { customFieldValues: true, mailbox: true, archiveFileStorage: true } },
   }).pipe(map((item) => (item ?? null) as BusinessPartnerPortalLegalEntity | null));
   const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
     query: { order: buildSortOrder([]) },
@@ -171,6 +181,11 @@ export const legalEntityDetailResolver: ResolveFn<
       },
     },
   ).pipe(map((d) => d.rows));
+  const archiveFileStorageOptions$ = queryPaginate<ToolsFileStorage>(
+    FILE_STORAGE_LIST_CONFIG.queryPagination,
+    FILE_STORAGE_LIST_CONFIG.paginationKey,
+    { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
+  ).pipe(map((d) => d.rows));
   return forkJoin({
     item: item$,
     countryOptions: countryOptions$,
@@ -178,5 +193,6 @@ export const legalEntityDetailResolver: ResolveFn<
     administrativeAreaLevel2Options: administrativeAreaLevel2Options$,
     administrativeAreaLevel3Options: administrativeAreaLevel3Options$,
     mailboxOptions: mailboxOptions$,
+    archiveFileStorageOptions: archiveFileStorageOptions$,
   });
 };

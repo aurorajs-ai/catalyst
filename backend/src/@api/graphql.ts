@@ -384,6 +384,16 @@ export enum ToolsCustomFieldDefinitionTypeEnum {
     ENCRYPTED = "ENCRYPTED"
 }
 
+export enum ToolsFileStorageProviderEnum {
+    SFTP = "SFTP"
+}
+
+export enum ToolsFileStorageStatusEnum {
+    CONFIGURED = "CONFIGURED",
+    CONNECTION_ERROR = "CONNECTION_ERROR",
+    VERIFIED = "VERIFIED"
+}
+
 export enum ToolsKeyValueTypeEnum {
     ARRAY = "ARRAY",
     BOOLEAN = "BOOLEAN",
@@ -1053,6 +1063,7 @@ export interface BusinessPartnerPortalCreateLegalEntityInput {
     administrativeAreaLevel2Id?: Nullable<string>;
     administrativeAreaLevel3Id?: Nullable<string>;
     mailboxId?: Nullable<string>;
+    archiveFileStorageId?: Nullable<string>;
     sendWithUnmatchedTaxes: GraphQLBoolean;
     rowAmountTolerance: GraphQLFloat;
     totalAmountTolerance: GraphQLFloat;
@@ -1079,6 +1090,7 @@ export interface BusinessPartnerPortalUpdateLegalEntityByIdInput {
     administrativeAreaLevel2Id?: Nullable<string>;
     administrativeAreaLevel3Id?: Nullable<string>;
     mailboxId?: Nullable<string>;
+    archiveFileStorageId?: Nullable<string>;
     sendWithUnmatchedTaxes?: Nullable<GraphQLBoolean>;
     rowAmountTolerance?: Nullable<GraphQLFloat>;
     totalAmountTolerance?: Nullable<GraphQLFloat>;
@@ -1105,6 +1117,7 @@ export interface BusinessPartnerPortalUpdateLegalEntitiesInput {
     administrativeAreaLevel2Id?: Nullable<string>;
     administrativeAreaLevel3Id?: Nullable<string>;
     mailboxId?: Nullable<string>;
+    archiveFileStorageId?: Nullable<string>;
     sendWithUnmatchedTaxes?: Nullable<GraphQLBoolean>;
     rowAmountTolerance?: Nullable<GraphQLFloat>;
     totalAmountTolerance?: Nullable<GraphQLFloat>;
@@ -3907,6 +3920,31 @@ export interface ToolsUpdateCustomFieldOptionsInput {
     labelI18n?: Nullable<JSON>;
 }
 
+export interface ToolsTestConnectionFileStorageInput {
+    id: string;
+}
+
+export interface ToolsCreateFileStorageInput {
+    id: string;
+    name: GraphQLString;
+    provider: ToolsFileStorageProviderEnum;
+    secret: GraphQLString;
+}
+
+export interface ToolsUpdateFileStorageByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    provider?: Nullable<ToolsFileStorageProviderEnum>;
+    secret?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateFileStoragesInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    provider?: Nullable<ToolsFileStorageProviderEnum>;
+    secret?: Nullable<GraphQLString>;
+}
+
 export interface ToolsCreateKeyValueInput {
     id: string;
     key: GraphQLString;
@@ -4455,6 +4493,11 @@ export interface IQuery {
     toolsFindCustomFieldOptionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
     toolsGetCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption>[] | Promise<Nullable<ToolsCustomFieldOption>[]>;
     toolsPaginateCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindFileStorage(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsFileStorage> | Promise<Nullable<ToolsFileStorage>>;
+    toolsFindFileStorageById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsFileStorage> | Promise<Nullable<ToolsFileStorage>>;
+    toolsGetFileStorages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsFileStorage>[] | Promise<Nullable<ToolsFileStorage>[]>;
+    toolsPaginateFileStorages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsGetSecretTemplateFileStorage(provider: GraphQLString): ToolsFileStorageSecretTemplate | Promise<ToolsFileStorageSecretTemplate>;
     toolsFindKeyValue(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsFindKeyValueById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsGetKeyValues(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
@@ -4817,6 +4860,11 @@ export interface IMutation {
     toolsUpdateCustomFieldOptionById(payload: ToolsUpdateCustomFieldOptionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
     toolsDeleteCustomFieldOptionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
     toolsDeleteCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption>[] | Promise<Nullable<ToolsCustomFieldOption>[]>;
+    toolsCreateFileStorage(payload: ToolsCreateFileStorageInput): Nullable<ToolsFileStorage> | Promise<Nullable<ToolsFileStorage>>;
+    toolsUpdateFileStorageById(payload: ToolsUpdateFileStorageByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsFileStorage> | Promise<Nullable<ToolsFileStorage>>;
+    toolsDeleteFileStorageById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsFileStorage> | Promise<Nullable<ToolsFileStorage>>;
+    toolsDeleteFileStorages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsFileStorage>[] | Promise<Nullable<ToolsFileStorage>[]>;
+    toolsTestConnectionFileStorage(payload: ToolsTestConnectionFileStorageInput, constraint?: Nullable<QueryStatementInput>): ToolsFileStorageConnectionTestResult | Promise<ToolsFileStorageConnectionTestResult>;
     toolsCreateKeyValue(payload: ToolsCreateKeyValueInput): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsCreateKeyValues(payload: Nullable<ToolsCreateKeyValueInput>[]): boolean | Promise<boolean>;
     toolsUpdateKeyValueById(payload: ToolsUpdateKeyValueByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
@@ -5212,6 +5260,8 @@ export interface BusinessPartnerPortalLegalEntity {
     administrativeAreaLevel3?: Nullable<CommonAdministrativeAreaLevel3>;
     mailboxId?: Nullable<string>;
     mailbox?: Nullable<ToolsMailbox>;
+    archiveFileStorageId?: Nullable<string>;
+    archiveFileStorage?: Nullable<ToolsFileStorage>;
     sendWithUnmatchedTaxes: GraphQLBoolean;
     rowAmountTolerance: GraphQLFloat;
     totalAmountTolerance: GraphQLFloat;
@@ -6878,6 +6928,27 @@ export interface ToolsCustomFieldOption {
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
     translatedLocales?: Nullable<GraphQLString[]>;
+}
+
+export interface ToolsFileStorageConnectionTestResult {
+    success: GraphQLBoolean;
+    errorCode?: Nullable<GraphQLString>;
+}
+
+export interface ToolsFileStorageSecretTemplate {
+    template: GraphQLString;
+}
+
+export interface ToolsFileStorage {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    provider: ToolsFileStorageProviderEnum;
+    secret?: Nullable<GraphQLString>;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface ToolsKeyValue {

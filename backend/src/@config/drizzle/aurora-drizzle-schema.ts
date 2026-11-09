@@ -201,6 +201,10 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       from: r.businessPartnerPortalLegalEntity.mailboxId,
       to: r.toolsMailbox.id,
     }),
+    archiveFileStorage: r.one.toolsFileStorage({
+      from: r.businessPartnerPortalLegalEntity.archiveFileStorageId,
+      to: r.toolsFileStorage.id,
+    }),
   },
   businessPartnerPortalLegalEntityContact: {
     lang: r.one.commonLang({

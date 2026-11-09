@@ -1,0 +1,31 @@
+# Hand-authored — NOT @aurora-catalyst-generated.
+#
+# Input and results of the two `additionalApis` of tools/file-storage. The CLI scaffolds them with a
+# bare `Boolean!` and the update input; a connectivity test needs to say WHY it failed (a refused
+# credential is the ANSWER of the test, not an exception), and the template query needs its own
+# argument (hand-refined, catalyst-handler-composer additional-apis-workflow Phases 1 and 3).
+
+input ToolsTestConnectionFileStorageInput {
+  """
+  Identifier of the file storage to test.
+  """
+  id: ID!
+}
+
+type ToolsFileStorageConnectionTestResult {
+  """
+  True when the probe file was written through the same path a real write uses.
+  """
+  success: GraphQLBoolean!
+  """
+  Why the test failed. One of the file storage port error codes (INVALID_SECRET, INVALID_CREDENTIALS, HOST_KEY_MISMATCH, CONNECTION_FAILED, WRITE_FAILED). NULL on success. Never carries secret, host key or provider text.
+  """
+  errorCode: GraphQLString
+}
+
+type ToolsFileStorageSecretTemplate {
+  """
+  JSON template of the provider's secret: every field its parser requires, with placeholders that do not pass the parser, so an unedited template is never stored.
+  """
+  template: GraphQLString!
+}

@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/file-storage.aurora.yaml
+ */
+export { default as FileStorageDetailComponent } from './file-storage-detail.component';
+export * from './file-storage-form.component';
+export * from './file-storage-list-actions-cell.component';
+export { default as FileStorageListComponent } from './file-storage-list.component';

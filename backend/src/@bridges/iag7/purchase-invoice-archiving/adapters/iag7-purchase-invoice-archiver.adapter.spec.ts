@@ -1,70 +1,26 @@
-import { generateKeyPairSync } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { Readable } from 'node:stream';
 
-import {
-  IAG7_SFTP_CLIENT_ERROR_KIND,
-  Iag7SftpClient,
-  Iag7SftpClientError,
-} from '@app/iag7/sftp/index.js';
-import { Crypt } from '@aurorajs.dev/core-back';
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/index.js';
 import {
   BusinessPartnerPortalPurchaseInvoiceArchiveError,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_ERROR_CODE as CODE,
   type BusinessPartnerPortalPurchaseInvoiceArchivePayload,
 } from '@bridges/business-partner-portal/purchase-invoice-archiving/index.js';
-import { TOOLS_CUSTOM_FIELD_VALUE_STORE } from '@bridges/tools/custom-field/index.js';
+import {
+  FILE_STORAGE_ERROR_CODE,
+  FileStorageError,
+  TOOLS_FILE_STORAGE_WRITER,
+  type FileStorageErrorCode,
+} from '@bridges/tools/file-storage/index.js';
 import { Test } from '@nestjs/testing';
 import { Iag7PurchaseInvoiceArchiverAdapter } from './iag7-purchase-invoice-archiver.adapter.js';
 
+const FILE_STORAGE_ID = 'fs-1';
+
 describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
-  let tmpKeysDir: string;
-  let previousPublicKeyPath: string | undefined;
-  let previousPrivateKeyPath: string | undefined;
-
-  beforeAll(() => {
-    previousPublicKeyPath = process.env.OAUTH_PUBLIC_KEY_PATH;
-    previousPrivateKeyPath = process.env.OAUTH_PRIVATE_KEY_PATH;
-
-    tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-iag7-archiver-keys-'));
-    const { publicKey, privateKey } = generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: 'spki', format: 'pem' },
-      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    });
-    writeFileSync(join(tmpKeysDir, 'oauth-public.key'), publicKey);
-    writeFileSync(join(tmpKeysDir, 'oauth-private.key'), privateKey);
-
-    process.env.OAUTH_PUBLIC_KEY_PATH = join(tmpKeysDir, 'oauth-public.key');
-    process.env.OAUTH_PRIVATE_KEY_PATH = join(tmpKeysDir, 'oauth-private.key');
-  });
-
-  afterAll(() => {
-    if (previousPublicKeyPath === undefined) delete process.env.OAUTH_PUBLIC_KEY_PATH;
-    else process.env.OAUTH_PUBLIC_KEY_PATH = previousPublicKeyPath;
-
-    if (previousPrivateKeyPath === undefined) delete process.env.OAUTH_PRIVATE_KEY_PATH;
-    else process.env.OAUTH_PRIVATE_KEY_PATH = previousPrivateKeyPath;
-
-    rmSync(tmpKeysDir, { recursive: true, force: true });
-  });
-
-  const client = { upload: vi.fn(), testConnection: vi.fn() };
-  const valueStore = { readByKey: vi.fn() };
+  const findLegalEntity = { main: vi.fn() };
+  const writer = { write: vi.fn(), testConnection: vi.fn() };
   let adapter: Iag7PurchaseInvoiceArchiverAdapter;
-
-  const PASSWORD = 'sftp-secret-plaintext';
-  const FINGERPRINT = 'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s';
-  const storedValues = (overrides: Record<string, unknown> = {}) => ({
-    sftpHost: 'sftp.iag7.example',
-    sftpPort: 2222,
-    sftpBasePath: '/archive',
-    sftpUser: 'archiver',
-    sftpPassword: Crypt.encryptWithAuroraPublicKey(PASSWORD),
-    sftpHostKeyFingerprint: FINGERPRINT,
-    ...overrides,
-  });
 
   const payload = (
     overrides: Partial<BusinessPartnerPortalPurchaseInvoiceArchivePayload> = {},
@@ -91,17 +47,25 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
     return thrown as BusinessPartnerPortalPurchaseInvoiceArchiveError;
   };
 
+  const readAll = async (stream: Readable): Promise<Buffer> => {
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk as Buffer));
+    return Buffer.concat(chunks);
+  };
+
   beforeEach(async () => {
     vi.clearAllMocks();
-    valueStore.readByKey.mockResolvedValue(storedValues());
-    client.upload.mockResolvedValue(undefined);
-    client.testConnection.mockResolvedValue(undefined);
+    findLegalEntity.main.mockResolvedValue({ id: 'le-1', archiveFileStorageId: FILE_STORAGE_ID });
+    writer.write.mockImplementation((_id: string, request: { path: string }) =>
+      Promise.resolve({ path: request.path }),
+    );
+    writer.testConnection.mockResolvedValue({ success: true });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         Iag7PurchaseInvoiceArchiverAdapter,
-        { provide: Iag7SftpClient, useValue: client },
-        { provide: TOOLS_CUSTOM_FIELD_VALUE_STORE, useValue: valueStore },
+        { provide: BusinessPartnerPortalFindLegalEntityByIdService, useValue: findLegalEntity },
+        { provide: TOOLS_FILE_STORAGE_WRITER, useValue: writer },
       ],
     }).compile();
 
@@ -113,171 +77,176 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
   });
 
   describe('archive', () => {
-    it('reads the SFTP settings of the legal entity from its custom fields', async () => {
+    it('reads the file storage id of the legal entity of the invoice', async () => {
       await adapter.archive(payload());
 
-      expect(valueStore.readByKey).toHaveBeenCalledWith('BusinessPartnerPortalLegalEntity', 'le-1');
+      expect(findLegalEntity.main).toHaveBeenCalledWith('le-1');
     });
 
-    it('uploads the bytes to base/year/month/supplier/legal entity/payment method/file with the decrypted settings', async () => {
-      const content = Buffer.from('%PDF-1.7');
+    it('writes to that file storage, with overwrite, at the relative path the IAG7 rules produce', async () => {
+      await adapter.archive(payload());
 
-      const acknowledgement = await adapter.archive(
-        payload({ file: { ...payload().file, content } }),
-      );
+      expect(writer.write).toHaveBeenCalledTimes(1);
+      const [id, request] = writer.write.mock.calls[0] as [
+        string,
+        { path: string; onConflict: string },
+      ];
+      expect(id).toBe(FILE_STORAGE_ID);
+      expect(request.path).toBe('2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf');
+      expect(request.onConflict).toBe('overwrite');
+    });
 
-      expect(client.upload).toHaveBeenCalledTimes(1);
-      expect(client.upload).toHaveBeenCalledWith(
-        {
-          host: 'sftp.iag7.example',
-          port: 2222,
-          basePath: '/archive',
-          username: 'archiver',
-          password: PASSWORD,
-          hostKeyFingerprint: FINGERPRINT,
+    it('streams the bytes of the document', async () => {
+      let received: Buffer | undefined;
+      writer.write.mockImplementation(
+        async (_id: string, request: { content: Readable; path: string }) => {
+          received = await readAll(request.content);
+          return { path: request.path };
         },
-        '/archive/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
-        content,
       );
-      expect(acknowledgement).toEqual({
-        remotePath: '/archive/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+
+      await adapter.archive(
+        payload({ file: { ...payload().file, content: Buffer.from('BYTES') } }),
+      );
+
+      expect(received?.toString()).toBe('BYTES');
+    });
+
+    it('acknowledges the provider reference when there is one, otherwise the path', async () => {
+      writer.write.mockResolvedValueOnce({
+        path: '2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+        providerRef: '/base/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+      });
+
+      await expect(adapter.archive(payload())).resolves.toEqual({
+        remotePath: '/base/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+      });
+      await expect(adapter.archive(payload())).resolves.toEqual({
+        remotePath: '2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
       });
     });
 
-    it('leaves the payment method level out when the invoice has none', async () => {
-      const { remotePath } = await adapter.archive(payload({ paymentMethodCode: null }));
+    it('leaves the payment method level out when the invoice has none, and names the file after the id alone without a number', async () => {
+      await adapter.archive(payload({ paymentMethodCode: null, supplierInvoiceNumber: null }));
 
-      expect(remotePath).toBe('/archive/2026/10/S-100/1000/F-1_inv-1.pdf');
-    });
-
-    it('names the file after the invoice id alone when the supplier invoice number is missing', async () => {
-      const { remotePath } = await adapter.archive(payload({ supplierInvoiceNumber: null }));
-
-      expect(remotePath).toBe('/archive/2026/10/S-100/1000/TRANSFER/inv-1.pdf');
+      expect((writer.write.mock.calls[0] as [string, { path: string }])[1].path).toBe(
+        '2026/10/S-100/1000/inv-1.pdf',
+      );
     });
 
     it('cannot be tricked into another folder by the codes of the data', async () => {
-      const { remotePath } = await adapter.archive(
+      await adapter.archive(
         payload({ supplierExternalId: '../../etc', legalEntityExternalId: '..\\..\\x' }),
       );
 
-      expect(remotePath.split('/')).not.toContain('..');
-      expect(remotePath.startsWith('/archive/2026/10/')).toBe(true);
-      expect(remotePath.split('/').length).toBe(8);
+      const { path } = (writer.write.mock.calls[0] as [string, { path: string }])[1];
+      expect(path.split('/')).not.toContain('..');
+      expect(path.startsWith('/')).toBe(false);
+      expect(path.split('/').length).toBe(6);
     });
 
-    describe('a legal entity that cannot be archived to', () => {
-      it.each(['sftpHost', 'sftpUser', 'sftpPassword', 'sftpHostKeyFingerprint'])(
-        'fails with CONFIGURATION_INCOMPLETE, before connecting, when %s is missing',
-        async (key) => {
-          valueStore.readByKey.mockResolvedValue(storedValues({ [key]: undefined }));
+    describe('a legal entity without a file storage', () => {
+      it.each([
+        ['a null archiveFileStorageId', { id: 'le-1', archiveFileStorageId: null }],
+        ['an undefined archiveFileStorageId', { id: 'le-1' }],
+        ['no legal entity at all', null],
+      ])(
+        'fails with CONFIGURATION_INCOMPLETE and never calls the tools port for %s',
+        async (_label, legalEntity) => {
+          findLegalEntity.main.mockResolvedValue(legalEntity);
 
           const failure = await portFailureOf(() => adapter.archive(payload()));
 
           expect(failure.code).toBe(CODE.CONFIGURATION_INCOMPLETE);
           expect(failure.isConfigurationError).toBe(true);
-          expect(client.upload).not.toHaveBeenCalled();
+          expect(writer.write).not.toHaveBeenCalled();
+        },
+      );
+    });
+
+    describe('a failure of the write', () => {
+      it.each([
+        [FILE_STORAGE_ERROR_CODE.INVALID_SECRET, CODE.CONFIGURATION_INCOMPLETE, true],
+        [FILE_STORAGE_ERROR_CODE.INVALID_CREDENTIALS, CODE.INVALID_CREDENTIALS, true],
+        [FILE_STORAGE_ERROR_CODE.HOST_KEY_MISMATCH, CODE.HOST_KEY_MISMATCH, true],
+        [FILE_STORAGE_ERROR_CODE.CONNECTION_FAILED, CODE.CONNECTION_FAILED, false],
+        [FILE_STORAGE_ERROR_CODE.WRITE_FAILED, CODE.UPLOAD_FAILED, false],
+      ] as [FileStorageErrorCode, string, boolean][])(
+        '%s becomes %s (configuration error: %s)',
+        async (toolsCode, code, isConfigurationError) => {
+          writer.write.mockRejectedValue(new FileStorageError(toolsCode, 'writer failure'));
+
+          const failure = await portFailureOf(() => adapter.archive(payload()));
+
+          expect(failure.code).toBe(code);
+          expect(failure.isConfigurationError).toBe(isConfigurationError);
         },
       );
 
-      it('fails with CONFIGURATION_INCOMPLETE when the legal entity has no values at all', async () => {
-        valueStore.readByKey.mockResolvedValue({});
-
-        const failure = await portFailureOf(() => adapter.archive(payload()));
-
-        expect(failure.code).toBe(CODE.CONFIGURATION_INCOMPLETE);
-      });
-
-      it('fails with INVALID_CREDENTIALS, before connecting, when the password cannot be decrypted', async () => {
-        valueStore.readByKey.mockResolvedValue(storedValues({ sftpPassword: 'not-a-ciphertext' }));
-
-        const failure = await portFailureOf(() => adapter.archive(payload()));
-
-        expect(failure.code).toBe(CODE.INVALID_CREDENTIALS);
-        expect(failure.isConfigurationError).toBe(true);
-        expect(client.upload).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('a failure of the SFTP client', () => {
-      it.each([
-        [IAG7_SFTP_CLIENT_ERROR_KIND.INVALID_CREDENTIALS, CODE.INVALID_CREDENTIALS, true],
-        [IAG7_SFTP_CLIENT_ERROR_KIND.HOST_KEY_MISMATCH, CODE.HOST_KEY_MISMATCH, true],
-        [IAG7_SFTP_CLIENT_ERROR_KIND.CONNECTION_FAILED, CODE.CONNECTION_FAILED, false],
-        [IAG7_SFTP_CLIENT_ERROR_KIND.UPLOAD_FAILED, CODE.UPLOAD_FAILED, false],
-      ])('%s becomes %s (configuration error: %s)', async (kind, code, isConfigurationError) => {
-        client.upload.mockRejectedValue(new Iag7SftpClientError('client failure', kind));
-
-        const failure = await portFailureOf(() => adapter.archive(payload()));
-
-        expect(failure.code).toBe(code);
-        expect(failure.isConfigurationError).toBe(isConfigurationError);
-        expect(failure.message).toBe('client failure');
-      });
-
-      it('lets an unexpected error through as it is: a bug is not a port failure', async () => {
-        const failure = new TypeError('boom');
-        client.upload.mockRejectedValue(failure);
+      it('rethrows TARGET_EXISTS as it is: with overwrite it is a bug, not an archive failure', async () => {
+        const failure = new FileStorageError(FILE_STORAGE_ERROR_CODE.TARGET_EXISTS, 'exists');
+        writer.write.mockRejectedValue(failure);
 
         await expect(adapter.archive(payload())).rejects.toBe(failure);
       });
-    });
 
-    it('never puts the decrypted password in a failure', async () => {
-      client.upload.mockRejectedValue(
-        new Iag7SftpClientError('The SFTP server did not accept the file', 'UPLOAD_FAILED'),
-      );
+      it('lets an unexpected error through as it is', async () => {
+        const failure = new TypeError('boom');
+        writer.write.mockRejectedValue(failure);
 
-      const failure = await portFailureOf(() => adapter.archive(payload()));
+        await expect(adapter.archive(payload())).rejects.toBe(failure);
+      });
 
-      expect(`${failure.message} ${JSON.stringify(failure)}`).not.toContain(PASSWORD);
+      it('never carries more text than the writer error message', async () => {
+        writer.write.mockRejectedValue(
+          new FileStorageError(
+            FILE_STORAGE_ERROR_CODE.WRITE_FAILED,
+            'The server did not store the file',
+          ),
+        );
+
+        const failure = await portFailureOf(() => adapter.archive(payload()));
+
+        expect(failure.message).toBe('The server did not store the file');
+      });
     });
   });
 
   describe('testConnection', () => {
-    it('tests the connection with the settings of the legal entity and answers success', async () => {
+    it('delegates to the tools port with the file storage of the legal entity and answers success', async () => {
       await expect(adapter.testConnection('le-1')).resolves.toEqual({ success: true });
 
-      expect(valueStore.readByKey).toHaveBeenCalledWith('BusinessPartnerPortalLegalEntity', 'le-1');
-      expect(client.testConnection).toHaveBeenCalledWith({
-        host: 'sftp.iag7.example',
-        port: 2222,
-        basePath: '/archive',
-        username: 'archiver',
-        password: PASSWORD,
-        hostKeyFingerprint: FINGERPRINT,
-      });
-    });
-
-    it('answers CONFIGURATION_INCOMPLETE without connecting when the configuration is incomplete', async () => {
-      valueStore.readByKey.mockResolvedValue(storedValues({ sftpHost: undefined }));
-
-      await expect(adapter.testConnection('le-1')).resolves.toEqual({
-        success: false,
-        errorCode: 'CONFIGURATION_INCOMPLETE',
-      });
-      expect(client.testConnection).not.toHaveBeenCalled();
-    });
-
-    it('answers INVALID_CREDENTIALS without connecting when the password cannot be decrypted', async () => {
-      valueStore.readByKey.mockResolvedValue(storedValues({ sftpPassword: 'not-a-ciphertext' }));
-
-      await expect(adapter.testConnection('le-1')).resolves.toEqual({
-        success: false,
-        errorCode: 'INVALID_CREDENTIALS',
-      });
-      expect(client.testConnection).not.toHaveBeenCalled();
+      expect(findLegalEntity.main).toHaveBeenCalledWith('le-1');
+      expect(writer.testConnection).toHaveBeenCalledWith(FILE_STORAGE_ID);
     });
 
     it.each([
-      [IAG7_SFTP_CLIENT_ERROR_KIND.INVALID_CREDENTIALS, 'INVALID_CREDENTIALS'],
-      [IAG7_SFTP_CLIENT_ERROR_KIND.HOST_KEY_MISMATCH, 'HOST_KEY_MISMATCH'],
-      [IAG7_SFTP_CLIENT_ERROR_KIND.CONNECTION_FAILED, 'CONNECTION_FAILED'],
-      [IAG7_SFTP_CLIENT_ERROR_KIND.UPLOAD_FAILED, 'UPLOAD_FAILED'],
+      ['a null archiveFileStorageId', { id: 'le-1', archiveFileStorageId: null }],
+      ['no legal entity', null],
     ])(
-      'answers a %s failure of the client as the result %s, never as an exception',
-      async (kind, errorCode) => {
-        client.testConnection.mockRejectedValue(new Iag7SftpClientError('client failure', kind));
+      'answers CONFIGURATION_INCOMPLETE without calling the tools port for %s',
+      async (_label, legalEntity) => {
+        findLegalEntity.main.mockResolvedValue(legalEntity);
+
+        await expect(adapter.testConnection('le-1')).resolves.toEqual({
+          success: false,
+          errorCode: 'CONFIGURATION_INCOMPLETE',
+        });
+        expect(writer.testConnection).not.toHaveBeenCalled();
+        expect(writer.write).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      [FILE_STORAGE_ERROR_CODE.INVALID_SECRET, 'CONFIGURATION_INCOMPLETE'],
+      [FILE_STORAGE_ERROR_CODE.INVALID_CREDENTIALS, 'INVALID_CREDENTIALS'],
+      [FILE_STORAGE_ERROR_CODE.HOST_KEY_MISMATCH, 'HOST_KEY_MISMATCH'],
+      [FILE_STORAGE_ERROR_CODE.CONNECTION_FAILED, 'CONNECTION_FAILED'],
+      [FILE_STORAGE_ERROR_CODE.WRITE_FAILED, 'UPLOAD_FAILED'],
+    ] as [FileStorageErrorCode, string][])(
+      'answers the writer code %s as the archive code %s, never as an exception',
+      async (toolsCode, errorCode) => {
+        writer.testConnection.mockResolvedValue({ success: false, errorCode: toolsCode });
 
         await expect(adapter.testConnection('le-1')).resolves.toEqual({
           success: false,
@@ -286,9 +255,18 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
       },
     );
 
+    it('refuses to translate TARGET_EXISTS: a probe over overwrite cannot conflict', async () => {
+      writer.testConnection.mockResolvedValue({
+        success: false,
+        errorCode: FILE_STORAGE_ERROR_CODE.TARGET_EXISTS,
+      });
+
+      await expect(adapter.testConnection('le-1')).rejects.toThrow(/unexpected code/);
+    });
+
     it('lets an unexpected error through as it is', async () => {
       const failure = new TypeError('boom');
-      client.testConnection.mockRejectedValue(failure);
+      writer.testConnection.mockRejectedValue(failure);
 
       await expect(adapter.testConnection('le-1')).rejects.toBe(failure);
     });

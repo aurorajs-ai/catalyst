@@ -27,6 +27,11 @@ import {
   customFieldOptionNewResolver,
 } from './custom-field-option/data-access';
 import {
+  fileStorageDetailResolver,
+  fileStorageListResolver,
+  fileStorageNewResolver,
+} from './file-storage/data-access';
+import {
   keyValueDetailResolver,
   keyValueListResolver,
   keyValueNewResolver,
@@ -233,5 +238,22 @@ export const toolsRoutes: Routes = [
     loadComponent: () =>
       import('./assistant-conversation/features/assistant-conversation-list.component'),
     resolve: { pagination: assistantConversationListResolver },
+  },
+  {
+    path: 'file-storage',
+    loadComponent: () => import('./file-storage/features/file-storage-list.component'),
+    resolve: { pagination: fileStorageListResolver },
+  },
+  {
+    path: 'file-storage/new',
+    loadComponent: () => import('./file-storage/features/file-storage-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: fileStorageNewResolver },
+  },
+  {
+    path: 'file-storage/edit/:id',
+    loadComponent: () => import('./file-storage/features/file-storage-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: fileStorageDetailResolver },
   },
 ];

@@ -1,23 +1,27 @@
 ---
 name: catalyst-tools
 description: >
-  Platform tooling provided by the `tools` bounded context — six reusable capabilities you should
+  Platform tooling provided by the `tools` bounded context — seven reusable capabilities you should
   reach for instead of reinventing them: key-value (runtime application-wide config / feature flags /
   encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs),
   migrations (DDL/DML schema evolution with activation + rollback), custom-fields (runtime-defined
   fields captured on ANY consuming aggregate via `hasCustomFields: true`, with a generated write path,
-  required-field enforcement and filtering), and mailbox (a catalog of e-mail addresses the platform
-  reads and/or sends from, with an encrypted secret per direction, consumed by id through two ports), and assistant (the usage policies, the monthly token ledger and
+  required-field enforcement and filtering), mailbox (a catalog of e-mail addresses the platform
+  reads and/or sends from, with an encrypted secret per direction, consumed by id through two ports),
+  file-storage (a catalog of external storages the platform WRITES files to, SFTP today, with one
+  encrypted secret per row, consumed by id through one write-only port), and assistant (the usage policies, the monthly token ledger and
   the quota check of the help-center assistant, plus the manual section reader it consumes).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
   THE DATABASE SCHEMA / run a one-shot data migration, let an ENTITY CAPTURE RUNTIME-DEFINED FIELDS
   without a schema change, READ OR SEND E-MAIL THROUGH A CONFIGURED MAILBOX (Microsoft 365, Google
-  Workspace, IMAP, SMTP) instead of storing a connection on your own aggregate — EVEN IF the user does
+  Workspace, IMAP, SMTP) instead of storing a connection on your own aggregate, WRITE A FILE TO AN EXTERNAL STORAGE (SFTP) configured by an administrator — EVEN IF the user does
   not name the `tools` BC. Also fires when you see `TOOLS_MAILBOX_INBOUND`, `TOOLS_MAILBOX_SENDER`,
   `IToolsMailboxInbound`, `IToolsMailboxSender`, `ToolsMailbox`, `mailboxId`, `MailboxCatalogProviders`,
-  `tools.error.mailbox*`, `tools/mailbox/*` endpoints,
+  `tools.error.mailbox*`, `tools/mailbox/*` endpoints, `TOOLS_FILE_STORAGE_WRITER`, `IToolsFileStorageWriter`,
+  `ToolsFileStorage`, `FileStorageCatalogProviders`, `FileStorageError`, `fileStorageId`,
+  `tools.error.fileStorage*`, `tools/file-storage/*` endpoints,
   `tools.assistant.access`, `tools.assistant.ask`, `tools.assistant.*` key-values,
   `ToolsAssistantQuotaService`, `ManualSectionReader`, `ToolsAssistantUsagePolicy`,
   `ToolsAssistantUsage`, the assistant monthly token quota or cap,
@@ -39,13 +43,14 @@ metadata:
 ## When to Use
 
 Reach for this skill at **design time**, before hand-rolling infrastructure. The `tools` BC already
-provides six capabilities. Ask yourself, while shaping any feature:
+provides seven capabilities. Ask yourself, while shaping any feature:
 
 - "Does this need a value that changes without a redeploy?" → **key-value**
 - "Does this need DB-side logic (a function, trigger, heavy calc in SQL)?" → **procedures**
 - "Does this change the schema, or backfill/transform existing data?" → **migrations**
 - "Does an entity need operator-defined fields with no YAML change per field?" → **custom-fields**
 - "Does a BC need to read or send e-mail through an address an administrator configures?" → **mailbox**
+- "Does a BC need to write a file to an external storage (SFTP) an administrator configures?" → **file-storage**
 - "Does a feature call an LLM on behalf of an account and need a per-role monthly token limit and a global cap?" → **assistant**
 
 The decisive difference is **how each is consumed**, and it changes how you design:
@@ -57,10 +62,11 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Add/alter a column, create a table, one-shot data migration             | **migrations**      | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
 | Runtime-defined fields on YOUR aggregate, no schema change per field      | **custom-fields**   | **Declarative (YAML) + generated code** | Set `hasCustomFields: true` on your module's YAML and regenerate         |
 | Read or send e-mail through an administrator-configured address           | **mailbox**         | **Runtime (you call it)**      | Store a `mailboxId`; inject `TOOLS_MAILBOX_INBOUND` or `TOOLS_MAILBOX_SENDER`      |
+| Write a file to an administrator-configured external storage (SFTP)       | **file-storage**    | **Runtime (you call it)**      | Store a `fileStorageId`; inject `TOOLS_FILE_STORAGE_WRITER`, call `write`           |
 | Bound the tokens an account may spend on the manual assistant             | **assistant**       | **Generated modules + in-BC service** | Per-role policy rows; call `ToolsAssistantQuotaService.check` before the provider |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
-the set of ports it publishes (key-value, custom-fields, mailbox; see
+the set of ports it publishes (key-value, custom-fields, mailbox, file-storage; see
 [Critical: cross-BC access](#critical-cross-bc-access)).
 
 > A configurable lifecycle (state machine) or client-edited rules (rules engine) belong to the `automation` BC: see `backend/.claude/skills/catalyst-automation/SKILL.md`.
@@ -625,7 +631,7 @@ carries provider text.
 A consumer declares `mailboxId` as `relationship: many-to-one` to `ToolsMailbox` with
 `avoidConstraint: false` and `onDelete: restrict` (the business-partner-portal legal entity is the
 reference). The generated Drizzle schema imports `toolsMailboxTable`, which is exception E4 of
-HR-BRIDGES-003 (`cliter/harness-rules/bridges.md`): only for a YAML-declared real FK to a supplier
+HR-BRIDGES-004 (`cliter/harness-rules/bridges.md`): only for a YAML-declared real FK to a supplier
 always installed with the consumer. Deleting an in-use mailbox makes Postgres raise `23503`;
 `toolsMailboxTranslateDeleteError` turns it into `409` `tools.error.mailboxInUse` (unlink first).
 `tools` never names the consumers.
@@ -643,6 +649,99 @@ always installed with the consumer. Deleting an in-use mailbox makes Postgres ra
 
 ---
 
+## file-storage — catalog of external storages the platform writes files to
+
+**What it is.** One `ToolsFileStorage` row (`cliter/tools/file-storage.aurora.yaml`, table
+`tools_file_storage`) is ONE remote place the platform writes files to, with a provider (`SFTP` is the
+only one), an encrypted secret and a status. A consumer stores only the row's `id` and never a
+connection of its own. "File storage" here is a remote endpoint the platform logs into, not a mounted
+network share.
+
+**When to choose it.** A BC must archive or deliver a file to an external server, and an
+administrator, not a developer, decides which server and which credentials.
+
+**What does NOT belong.** The catalog is write-only: no listing, reading, downloading, folder
+operations or deleting of written files. To read or show a file to a user, use `storage-account` and
+its signed URL (`backend/.claude/skills/catalyst-storage-account/SKILL.md`); an SFTP server cannot
+give a browser a URL. Retries belong to the caller's job: the adapter never retries (a stream can be
+read once).
+
+### Providers and statuses
+
+`FILE_STORAGE_PROVIDER` (`@aurora/modules/file-storage`) lists only providers with an implemented
+adapter. `status` is server-maintained (`readOnly`):
+
+- `CONFIGURED` — a valid secret was saved, never tested.
+- `VERIFIED` — the last connection test succeeded.
+- `CONNECTION_ERROR` — the last connection test failed. A failed write does not change the status.
+
+### Secret and template
+
+- One JSON document in `secret` (`encrypted`: masked on every read, decrypted only server-side,
+  never handed to another BC). Validated on save by the provider descriptor's own `parse`, the one
+  `write` runs, so format and validator cannot drift. The error names the failing field only.
+- Each provider exports a `FileStorageDescriptor { template, parse, write, testConnection }`.
+  `template` lists every field with placeholders that do NOT pass `parse`, so an unedited template is
+  never stored. `FileStorageCatalogProviders` (abstract class, DI token; bound in
+  `@config/file-storage`) looks descriptors up; `tools` injects it and imports no adapter.
+- `SFTP` secret: `{ host, port, timeoutSeconds, basePath, hostKeyFingerprint, credential: { type: 'PASSWORD', username, password } }`; `timeoutSeconds` (optional, default 20, 1-3600) is an inactivity window for the handshake and every request, not a total duration.
+  The host key (`SHA256:...`) is verified before authentication. Credentials are always explicit in
+  the secret: no ambient identity and nothing read from the environment files.
+- An empty secret on update is ignored (the stored one stays). Changing the provider requires a new
+  secret in the same request. The template comes from `toolsGetSecretTemplateFileStorage` /
+  `GET tools/file-storage/get-secret-template`.
+
+### Port: `TOOLS_FILE_STORAGE_WRITER` (`IToolsFileStorageWriter`)
+
+Lives in `@bridges/tools/file-storage/` (barrel `@bridges/tools/file-storage/index.js`), registered
+globally through `BridgesModule`, per
+`backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`. Inject the token, never
+`ToolsFileStorage*Service`. The secret never leaves `tools`.
+
+```ts
+write(fileStorageId: string, request: { path: string; content: Readable; onConflict: 'fail' | 'overwrite' }): Promise<{ path: string; providerRef?: string }>;
+testConnection(fileStorageId: string): Promise<{ success: boolean; errorCode?: FileStorageErrorCode }>;
+```
+
+- `path` is relative to the storage root and already validated by the caller. `onConflict` is explicit
+  on every request, no default. A write is complete-or-absent at the target name.
+- Expected failures reject with `FileStorageError` (re-exported by the barrel), whose `code` is one of
+  `INVALID_SECRET`, `INVALID_CREDENTIALS`, `HOST_KEY_MISMATCH`, `CONNECTION_FAILED`, `WRITE_FAILED`,
+  `TARGET_EXISTS` and whose `kind` (`CONFIGURATION` / `TRANSPORT` / `CONFLICT`) follows from the code.
+  Messages never carry secret values, host keys or library text. An unknown id rejects with
+  `tools.error.fileStorageNotFound` (404).
+- `testConnection` writes a probe, records `VERIFIED` / `CONNECTION_ERROR` and answers; a refused
+  credential is the ANSWER (`success: false`), not an exception. The probe is never deleted.
+
+### API
+
+- GraphQL: the generated CRUD operations of `ToolsFileStorage` (`toolsCreateFileStorage`,
+  `toolsUpdateFileStorageById`, `toolsDeleteFileStorageById`, `toolsFindFileStorageById`,
+  `toolsPaginateFileStorages`, ...), plus the secret-template query and the connection-test mutation.
+- REST: `POST tools/file-storage/test-connection`, `GET tools/file-storage/get-secret-template`, plus
+  the CRUD routes.
+- Permissions `tools.fileStorage.get | create | update | delete`. Assigning them to roles is manual
+  (seeds ship `roleIds: []`); a role that edits a consumer linking a file storage needs `get`.
+
+### Referencing a file storage: a real foreign key
+
+A consumer declares `<name>FileStorageId` as `relationship: many-to-one` to `ToolsFileStorage` with
+`avoidConstraint: false` and `onDelete: restrict` (the business-partner-portal legal entity's
+`archiveFileStorageId` is the reference). The generated Drizzle schema imports
+`toolsFileStorageTable`, which is exception E4 of HR-BRIDGES-004 (`cliter/harness-rules/bridges.md`):
+only for a YAML-declared real FK to a supplier always installed with the consumer. Deleting an in-use
+file storage makes Postgres raise `23503`; `toolsFileStorageTranslateDeleteError` turns it into `409`
+`tools.error.fileStorageInUse` (unlink first). `tools` never names the consumers.
+
+### Gotchas
+
+- The generated `update` (bulk, without id), `createBatch` and `upsert` are excluded: only `updateById`.
+- A client payload can never set `status` (`readOnly`).
+- Rotating the platform RSA pair makes stored secrets unrecoverable; saving a new secret fixes it.
+- `ssh2-sftp-client` is a direct backend dependency because the SFTP adapter imports it.
+
+---
+
 ## assistant — usage policies, token ledger and quota
 
 Present state: the policies, the ledger, the quota check and the manual section reader. The assistant
@@ -654,7 +753,7 @@ operation itself, conversations and guided actions are not implemented yet; the 
 - `ToolsAssistantUsagePolicy` (`cliter/tools/assistant-usage-policy.aurora.yaml`): one row per role,
   `roleId` (unique, real FK to `iam_role`, `onDelete: cascade`, so deleting the role deletes its
   policy) and `monthlyTokenLimit` (integer; 0 blocks from the first token). Admin CRUD under
-  `tools.assistantUsagePolicy.*`. The FK is allowed by HR-BRIDGES-003 E4 only because the standalone
+  `tools.assistantUsagePolicy.*`. The FK is allowed by HR-BRIDGES-004 E4 only because the standalone
   `Tools` package requires Identity (D11).
 - `ToolsAssistantUsage` (`cliter/tools/assistant-usage.aurora.yaml`): the ledger, one row per
   `(accountId, period)` with `period` as `YYYY-MM` in UTC, `inputTokens`, `outputTokens`. `accountId`
@@ -731,6 +830,7 @@ mistake puts the chat in the initial bundle (it pushed it past the 2 MB budget e
 | Write/read another BC's custom-field values from code    | **custom-fields** | n/a                                         | Inject `TOOLS_CUSTOM_FIELD_VALUE_STORE`, call `saveByKey`/`readByKey` |
 | Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.aurora.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
 | Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
+| Write a file to an administrator-configured external storage | **file-storage** | `<bc>/<module>.aurora.yaml` (`fileStorageId` FK) | Inject `TOOLS_FILE_STORAGE_WRITER`, `write` |
 | Bound per-account / global monthly tokens of the assistant | **assistant** | `cliter/tools/assistant-usage-policy.aurora.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
@@ -747,6 +847,9 @@ POST /tools/migration/down-script     # rollback one migration
 POST /tools/mailbox/test-inbound-connection   # { id } -> { success, errorCode }
 POST /tools/mailbox/test-outbound-connection  # { id, recipient } -> { success, errorCode }
 GET  /tools/mailbox/get-secret-template       # direction=INBOUND|OUTBOUND, provider
+# File storage catalog (auth: tools.fileStorage.update for the test, tools.fileStorage.get for the template)
+POST /tools/file-storage/test-connection      # { id } -> { success, errorCode }
+GET  /tools/file-storage/get-secret-template  # provider
 ```
 
 ## Resources
@@ -766,3 +869,6 @@ GET  /tools/mailbox/get-secret-template       # direction=INBOUND|OUTBOUND, prov
 - **Mailbox**: ports in `backend/src/@bridges/tools/mailbox/ports/`; reader port and provider
   descriptors in `backend/src/@aurora/modules/mailbox/`; composition point
   `backend/src/@config/mailbox/` (see `catalyst-provider-composition`).
+- **File storage**: port in `backend/src/@bridges/tools/file-storage/ports/`; provider-neutral types,
+  `FileStorageError` and the SFTP descriptor in `backend/src/@aurora/modules/file-storage/`;
+  composition point `backend/src/@config/file-storage/` (see `catalyst-provider-composition`).

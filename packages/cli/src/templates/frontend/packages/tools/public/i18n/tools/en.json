@@ -311,5 +311,32 @@
     "Reason.UNCLEAR": "Unclear",
     "InputPlaceholder": "Ask a question",
     "Send": "Send question"
+  },
+  "file-storage": {
+    "RowId": "RowId",
+    "Name": "Name",
+    "Provider": "Provider",
+    "Secret": "Secret (JSON)",
+    "Status": "Status",
+    "Provider.SFTP": "SFTP",
+    "Status.CONFIGURED": "Configured",
+    "Status.CONNECTION_ERROR": "Connection error",
+    "Status.VERIFIED": "Verified",
+    "Title": "File storages",
+    "Subtitle": "Remote places the platform writes files to, with the state of each connection.",
+    "FileStorage": "File storage",
+    "FileStorageDetails": "File storage details",
+    "FileStorageDetailsDescription": "Fill in the file storage information.",
+    "NoFileStoragesFound": "No file storages found.",
+    "SecretEditPlaceholder": "The stored secret is never shown. Leave empty to keep it, or paste a new one.",
+    "ReloadTemplate": "Reload template",
+    "TestConnection": "Test connection",
+    "TestSuccess": "A test file was written successfully.",
+    "TestFailed": "The test failed: {{ reason }}",
+    "ConnectionError.INVALID_SECRET": "the stored secret is not valid",
+    "ConnectionError.INVALID_CREDENTIALS": "the credentials were rejected",
+    "ConnectionError.HOST_KEY_MISMATCH": "the server key does not match the saved fingerprint",
+    "ConnectionError.CONNECTION_FAILED": "the server could not be reached",
+    "ConnectionError.WRITE_FAILED": "the test file could not be written"
   }
 }
