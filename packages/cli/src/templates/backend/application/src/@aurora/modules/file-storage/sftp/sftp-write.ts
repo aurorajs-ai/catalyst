@@ -60,7 +60,10 @@ async function targetExists(
  * The check mirrors ssh2's own (`ext_openssh_rename`), so a change of ssh2 breaks it in one place.
  */
 function supportsPosixRename(sftp: SftpClient): boolean {
-  const wrapper = sftp.sftp as unknown as { _extensions?: Record<string, string> } | undefined;
+  // The typings of ssh2-sftp-client do not declare the wrapper it keeps in `sftp`.
+  const { sftp: wrapper } = sftp as unknown as {
+    sftp?: { _extensions?: Record<string, string> };
+  };
 
   return wrapper?._extensions?.['posix-rename@openssh.com'] === '1';
 }
