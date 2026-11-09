@@ -5,7 +5,7 @@ category: Business Rules
 tags: [business-rules, catalog, retroactive, bootstrap]
 ---
 
-Skill: `.claude/skills/business-rules-guard/SKILL.md` — read it before running this command.
+Skill: `.claude/skills/catalyst-business-rules-guard/SKILL.md` — read it before running this command.
 
 Retroactively document business rules implicit in code for a given aggregate.
 
@@ -56,7 +56,7 @@ Use this when:
    - **policy** — business policy (limits, ratios, exceptions).
 
 4. **Draft each rule** following the canonical template in
-   `.claude/skills/business-rules-guard/references/format.md`:
+   `.claude/skills/catalyst-business-rules-guard/references/format.md`:
    - ID: `BR-<BC-CORTO>-<AGG-CORTO>-<NNN>` (next sequential per aggregate; never reuse a derogated identifier).
    - Title in Spanish, short and specific.
    - Metadata table (Tipo, Estado, Severidad, Origen). New retro-documented rules: `Estado: active`, `Origen: retro-documentada desde código existente`.

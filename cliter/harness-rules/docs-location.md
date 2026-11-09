@@ -24,8 +24,8 @@ detect:
 > - **README de orientación**: `docs/business-rules/README.md` y `docs/harness-rules/README.md`,
 >   un mapa de ~40 líneas (qué es el sistema, tabla de archivos, tabla de comandos, pointers). No es
 >   el hogar del formato de regla.
-> - **`references/format.md`**: el archivo de la skill guard (`business-rules-guard` o
->   `harness-rules-guard`) donde vive el formato exacto de una regla — frontmatter, plantilla
+> - **`references/format.md`**: el archivo de la skill guard (`catalyst-business-rules-guard` o
+>   `catalyst-harness-rules-guard`) donde vive el formato exacto de una regla — frontmatter, plantilla
 >   canónica, mezcla de idiomas, estado y severidad.
 
 ---

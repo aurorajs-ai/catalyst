@@ -125,7 +125,7 @@ paths:
 
 <!--
   Documenta aquí las reglas siguiendo la plantilla de
-  \`.claude/skills/business-rules-guard/references/format.md\`:
+  \`.claude/skills/catalyst-business-rules-guard/references/format.md\`:
   - validation
   - cascade (con diagrama)
   - derived

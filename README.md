@@ -61,10 +61,10 @@ pnpm front:test     # tests frontend
 - **Catálogos de reglas.** Dos catálogos paralelos, complementarios al código:
   - [Business Rules](./docs/business-rules/README.md) — mapa de orientación; invariantes de
     **negocio** (validaciones, cascadas, políticas de dominio). Formato y procedimiento en
-    [`business-rules-guard`](./.claude/skills/business-rules-guard/references/format.md).
+    [`catalyst-business-rules-guard`](./.claude/skills/catalyst-business-rules-guard/references/format.md).
   - [Harness Rules](./docs/harness-rules/README.md) — mapa de orientación; restricciones de
     **arquitectura/framework** (dónde viven las cosas, qué patrones se siguen). Formato y
-    procedimiento en [`harness-rules-guard`](./.claude/skills/harness-rules-guard/references/format.md).
+    procedimiento en [`catalyst-harness-rules-guard`](./.claude/skills/catalyst-harness-rules-guard/references/format.md).
 - **SDD (Spec-Driven Development).** Los cambios sustanciales se planifican con los comandos `opsx`
   (`explore → propose → apply → archive`); los artefactos viven en `openspec/`.
 

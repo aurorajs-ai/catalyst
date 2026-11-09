@@ -37,7 +37,7 @@ documento.
 
 - Cada criterio de **dominio** (un «si / no puede / solo cuando») nombra dónde queda documentado: un
   id de regla (nueva o existente) o una sección de CONTEXT.md.
-- Las reglas nuevas se escriben en el mismo PR con `business-rules-guard` (sin `promote`).
+- Las reglas nuevas se escriben en el mismo PR con `catalyst-business-rules-guard` (sin `promote`).
 - Si la tarea toca permisos, anota dónde quedaron documentados (hueco estructural conocido: ninguna
   regla de agregado los enuncia).
 
