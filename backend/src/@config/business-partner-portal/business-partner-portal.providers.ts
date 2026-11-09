@@ -25,11 +25,11 @@ import { Provider } from '@nestjs/common';
 //   fails the boot naming the missing `IAG7_BTP_*` variables. The product file never imports `iag7`.
 // - Purchase invoice archiving: the product binds the empty adapter, which declares the archive
 //   disabled (no job is enqueued, the invoice stays in the sent state, the legal entity screen offers
-//   no connection test). An installation that archives to the SFTP of each legal entity removes that
-//   entry and spreads `iag7SftpPurchaseInvoiceArchiverBindings` (from
+//   no connection test). An installation that archives to the file storage of each legal entity
+//   removes that entry and spreads `iag7PurchaseInvoiceArchiverBindings` (from
 //   `@bridges/iag7/purchase-invoice-archiving/adapters/index.js`) into this array: it binds
-//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the SFTP adapter and seeds the SFTP custom
-//   field group of the legal entity. The product file never imports `iag7`.
+//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the IAG7 adapter, which writes through
+//   the `tools` file storage the legal entity links. The product file never imports `iag7`.
 // - Purchase invoice custom fields: an IAG7 installation spreads `iag7PurchaseInvoiceCustomFieldBindings`
 //   (from `@bridges/iag7/purchase-invoice-custom-fields/adapters/index.js`) into this array to get the
 //   agency code (header) and locator (line) definitions seeded at boot. The product file never imports

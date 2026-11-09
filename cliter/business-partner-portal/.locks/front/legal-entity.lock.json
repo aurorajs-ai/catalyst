@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:bcf701ae42393175c04fd5ac9e7d326d06dbd4e3",
+      "integrity": "sha1:acfb7644a1f1b919253e61ddd0ee464892c52a8a",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/legal-entity.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.detail-config.ts"
     },
     {
-      "integrity": "sha1:87f948d01d3a58cde52cbe3d9fbac6d308334d07",
+      "integrity": "sha1:1f9844b3f4a2c7c796662ad20b17c924dbc71494",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.graphql.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.list-config.ts"
     },
     {
-      "integrity": "sha1:055fb94a2d71f9f4d8f49b6992522156445ad32f",
+      "integrity": "sha1:127de8247e421f35bdfa80e544b6434db15c06fa",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.resolvers.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e8a049186f3d79481e2e4a66f67fe0e7b8fde026",
+      "integrity": "sha1:deb38f22cd63f7e680d6cf67c20d59fd48d14ad7",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-detail.component.ts"
     },
     {
-      "integrity": "sha1:4b16e4edd8c06592052282170856094047f0e8e7",
+      "integrity": "sha1:346be115ba9e291fa604eabff30c783939a89a1a",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-form.component.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:899d6740f9ed872dba04a384cb772e478234036f",
+      "integrity": "sha1:09541238c50077b04bedcba463dffddef85c1415",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-list.component.ts"
     },
     {

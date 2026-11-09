@@ -109,6 +109,7 @@ import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-d
 import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain/index.js';
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain/index.js';
+import { ToolsFileStorageFieldSchema } from '@app/tools/file-storage/domain/index.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import { ToolsMailboxFieldSchema } from '@app/tools/mailbox/domain/index.js';
 import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain/index.js';
@@ -133,6 +134,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ToolsCustomFieldEntity: ToolsCustomFieldEntityFieldSchema,
   ToolsCustomFieldGroup: ToolsCustomFieldGroupFieldSchema,
   ToolsCustomFieldOption: ToolsCustomFieldOptionFieldSchema,
+  ToolsFileStorage: ToolsFileStorageFieldSchema,
   ToolsKeyValue: ToolsKeyValueFieldSchema,
   ToolsMailbox: ToolsMailboxFieldSchema,
   ToolsMigration: ToolsMigrationFieldSchema,

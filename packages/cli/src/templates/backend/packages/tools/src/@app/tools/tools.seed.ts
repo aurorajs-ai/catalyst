@@ -474,6 +474,45 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.assistantConversation */
+
+  /* #region tools.fileStorage */
+  {
+    id: '3a70d5ad-0dea-5582-874c-d836a05fa18c',
+    name: 'tools.fileStorage.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'd66ba2c9-7b5d-5406-941b-fcd06a4b107e',
+    name: 'tools.fileStorage.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '655b0221-49d6-5619-b968-89e69e471117',
+    name: 'tools.fileStorage.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '2c98640f-dd29-5031-92ad-3a582d6fbf39',
+    name: 'tools.fileStorage.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '6fc16c5e-3fee-5df1-9b93-11f31959e20a',
+    name: 'tools.fileStorage.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '73c20bde-75f6-580f-87ce-aa2b3f33c7f8',
+    name: 'tools.fileStorage.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.fileStorage */
 ];
 
 // #region AI customizations — tools.assistant key-values, seeded through TOOLS_KEY_VALUE_SEEDER

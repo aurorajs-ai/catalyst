@@ -266,6 +266,25 @@ aggregateProperties:
       group: configuration
       detailSort: 15
       span: 6
+  - name: archiveFileStorageId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsFileStorage
+      modulePath: tools/file-storage
+      key: id
+      field: archiveFileStorage
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Reference to the file storage of the platform catalog (tools/file-storage) where this legal entity's purchase invoices are archived. The legal entity stores no host, path or credentials of its own. Several legal entities may share one file storage (no unique index). NULL means the legal entity does not archive yet; the archive process then fails the invoice as an incomplete legal entity configuration. Real foreign key that restricts deletion: a file storage in use cannot be deleted.
+    widget:
+      type: async-search-select
+      tab: detail
+      group: configuration
+      detailSort: 20
+      span: 6
   - name: sendWithUnmatchedTaxes
     type: boolean
     nullable: false

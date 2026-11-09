@@ -61,7 +61,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.ts"
     },
     {
-      "integrity": "sha1:3cc047d7c9456c2315e3cb5c414d424626c468a6",
+      "integrity": "sha1:511b16f523ec4590ee33e00d19f45b2f4d28c6ef",
       "path": "backend/src/@app/business-partner-portal/legal-entity/domain/business-partner-portal-legal-entity.field-schema.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.repository.ts"
     },
     {
-      "integrity": "sha1:ea0672654574727638569b5f7efd45a9d838b62b",
+      "integrity": "sha1:d9804ba10b6af2942629904be8c17e91f70b2bb2",
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.schema.ts"
     },
     {
@@ -121,19 +121,19 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-update-legal-entity-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:fc36a8df5a722228ca3a16e504c5454833fda95a",
+      "integrity": "sha1:e4c20f23b77254fe909d4cbcfced49fdae8c46f0",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:02aa0fdeba1e68218427e6c1424c0e31f6364582",
+      "integrity": "sha1:ce48ef5f4aa05b459257a131753bc4a0cabc2f84",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-create-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:6cce9e0a8c2caec1536896b212c609c8429adc7e",
+      "integrity": "sha1:5504baf8e0c59c0bfd4eb15aff15f9d811074632",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entity-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:ff27f393b90bd1d5acd71cad40757c1e14259652",
+      "integrity": "sha1:ae270368e1ebe1e254ea243cb2ad9a0f8af75fdd",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entities.dto.ts"
     },
     {
@@ -141,7 +141,7 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/index.ts"
     },
     {
-      "integrity": "sha1:12d4dca792813e3020ea18bea3e94e7b50e85008",
+      "integrity": "sha1:3414c746f09d7f49538c06b192c9c0ed4719c825",
       "path": "backend/src/@api/business-partner-portal/legal-entity/graphql/business-partner-portal-legal-entity.graphql"
     },
     {

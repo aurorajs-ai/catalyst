@@ -1,14 +1,8 @@
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/index.js';
 import {
-  IAG7_SFTP_CONFIG_STATUS,
-  IAG7_SFTP_CUSTOM_FIELD_ENTITY_TYPE,
-  Iag7SftpClient,
-  Iag7SftpClientError,
   iag7BuildArchiveFilename,
   iag7BuildArchiveRemotePath,
-  iag7ResolveSftpConfig,
-  type Iag7SftpClientErrorKind,
-  type Iag7SftpConfig,
-} from '@app/iag7/sftp/index.js';
+} from '@app/iag7/purchase-invoice/index.js';
 import {
   BusinessPartnerPortalPurchaseInvoiceArchiveError,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_ERROR_CODE as CODE,
@@ -19,52 +13,58 @@ import {
   type IBusinessPartnerPortalPurchaseInvoiceArchiver,
 } from '@bridges/business-partner-portal/purchase-invoice-archiving/index.js';
 import {
-  IToolsCustomFieldValueStore,
-  TOOLS_CUSTOM_FIELD_VALUE_STORE,
-} from '@bridges/tools/custom-field/index.js';
+  FILE_STORAGE_CONFLICT_STRATEGY,
+  FILE_STORAGE_ERROR_CODE,
+  FileStorageError,
+  TOOLS_FILE_STORAGE_WRITER,
+  type FileStorageErrorCode,
+  type IToolsFileStorageWriter,
+} from '@bridges/tools/file-storage/index.js';
 import { Inject, Injectable } from '@nestjs/common';
+import { Readable } from 'node:stream';
 
-const CODE_OF_CLIENT_ERROR: Record<
-  Iag7SftpClientErrorKind,
-  BusinessPartnerPortalPurchaseInvoiceArchiveErrorCode
+// TARGET_EXISTS has no entry: the archiver writes with `overwrite`, so it can only be a bug.
+const CODE_OF_WRITER_ERROR: Partial<
+  Record<FileStorageErrorCode, BusinessPartnerPortalPurchaseInvoiceArchiveErrorCode>
 > = {
-  INVALID_CREDENTIALS: CODE.INVALID_CREDENTIALS,
-  HOST_KEY_MISMATCH: CODE.HOST_KEY_MISMATCH,
-  CONNECTION_FAILED: CODE.CONNECTION_FAILED,
-  UPLOAD_FAILED: CODE.UPLOAD_FAILED,
+  [FILE_STORAGE_ERROR_CODE.INVALID_SECRET]: CODE.CONFIGURATION_INCOMPLETE,
+  [FILE_STORAGE_ERROR_CODE.INVALID_CREDENTIALS]: CODE.INVALID_CREDENTIALS,
+  [FILE_STORAGE_ERROR_CODE.HOST_KEY_MISMATCH]: CODE.HOST_KEY_MISMATCH,
+  [FILE_STORAGE_ERROR_CODE.CONNECTION_FAILED]: CODE.CONNECTION_FAILED,
+  [FILE_STORAGE_ERROR_CODE.WRITE_FAILED]: CODE.UPLOAD_FAILED,
 };
 
 /**
  * The `iag7` adapter of the portal's "archive purchase invoice" port: it archives the invoice file
- * in the SFTP of its legal entity. The anti-corruption layer owns every SFTP convention, so the
- * portal stays archive-agnostic:
+ * in the file storage linked to its legal entity (`archiveFileStorageId`), through the tools write
+ * port. The anti-corruption layer owns the IAG7 conventions, so the portal stays archive-agnostic:
  *
- * - the SFTP settings are custom fields of the legal entity (group `iag7SftpArchive`), read by key
- *   through `TOOLS_CUSTOM_FIELD_VALUE_STORE`; the password is decrypted right before the connection;
- * - the file goes to `base/YYYY/MM/supplier/legalEntity[/paymentMethod]/<number>_<invoiceId>.<ext>`,
- *   built from the SAP codes of the payload, with every value sanitized as one level;
- * - the failures of the SFTP client become the failures of the port: incomplete settings and a
- *   password this server cannot decrypt (or the server refuses) are configuration errors, a
- *   connection or upload failure can be retried.
+ * - the file goes to `YYYY/MM/supplier/legalEntity[/paymentMethod]/<number>_<invoiceId>.<ext>`
+ *   relative to the file storage root, built from the SAP codes of the payload, with every value
+ *   sanitized as one level;
+ * - a legal entity without a file storage fails as an incomplete configuration, before any call;
+ * - the failure codes of the tools port become the archive codes of the portal.
  *
- * It never deletes anything: the same path is overwritten, which makes a retry harmless.
+ * It writes with `overwrite`, so a retry after a confirmed write replaces the same file and nothing
+ * is ever deleted. The adapter reads the legal entity through its find service, an internal service of
+ * the base portal (HR-BRIDGES-004, E3: the dependency points from this optional side to the base).
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-058
  */
 @Injectable()
 export class Iag7PurchaseInvoiceArchiverAdapter implements IBusinessPartnerPortalPurchaseInvoiceArchiver {
   readonly isEnabled = true;
 
   constructor(
-    private readonly client: Iag7SftpClient,
-    @Inject(TOOLS_CUSTOM_FIELD_VALUE_STORE)
-    private readonly customFieldValues: IToolsCustomFieldValueStore,
+    private readonly findLegalEntityById: BusinessPartnerPortalFindLegalEntityByIdService,
+    @Inject(TOOLS_FILE_STORAGE_WRITER) private readonly fileStorageWriter: IToolsFileStorageWriter,
   ) {}
 
   async archive(
     payload: BusinessPartnerPortalPurchaseInvoiceArchivePayload,
   ): Promise<BusinessPartnerPortalPurchaseInvoiceArchiveAcknowledgement> {
-    const config = await this.resolveConfig(payload.legalEntityId);
-    const remotePath = iag7BuildArchiveRemotePath({
-      basePath: config.basePath,
+    const fileStorageId = await this.resolveFileStorageId(payload.legalEntityId);
+    const path = iag7BuildArchiveRemotePath({
       invoiceDate: payload.invoiceDate,
       supplierExternalId: payload.supplierExternalId,
       legalEntityExternalId: payload.legalEntityExternalId,
@@ -77,59 +77,67 @@ export class Iag7PurchaseInvoiceArchiverAdapter implements IBusinessPartnerPorta
     });
 
     try {
-      await this.client.upload(config, remotePath, payload.file.content);
+      const written = await this.fileStorageWriter.write(fileStorageId, {
+        path,
+        content: Readable.from(payload.file.content),
+        onConflict: FILE_STORAGE_CONFLICT_STRATEGY.OVERWRITE,
+      });
+
+      return { remotePath: written.providerRef ?? written.path };
     } catch (error) {
       throw this.toPortError(error);
     }
-
-    return { remotePath };
   }
 
   async testConnection(
     legalEntityId: string,
   ): Promise<BusinessPartnerPortalPurchaseInvoiceArchiveConnectionTestResult> {
+    let fileStorageId: string;
     try {
-      await this.client.testConnection(await this.resolveConfig(legalEntityId));
+      fileStorageId = await this.resolveFileStorageId(legalEntityId);
     } catch (error) {
-      // An incomplete configuration, a refused login or an unreachable server is the ANSWER of the
-      // test. Anything else is a bug and surfaces as one.
-      const failure = this.toPortError(error);
-
-      return { success: false, errorCode: failure.code };
+      // No file storage is the ANSWER of the test: nothing is contacted and no status changes.
+      return { success: false, errorCode: this.toPortError(error).code };
     }
 
-    return { success: true };
+    const result = await this.fileStorageWriter.testConnection(fileStorageId);
+
+    if (result.success) return { success: true };
+
+    return { success: false, errorCode: this.codeOf(result.errorCode) };
   }
 
-  private async resolveConfig(legalEntityId: string): Promise<Iag7SftpConfig> {
-    const resolved = iag7ResolveSftpConfig(
-      await this.customFieldValues.readByKey(IAG7_SFTP_CUSTOM_FIELD_ENTITY_TYPE, legalEntityId),
+  private async resolveFileStorageId(legalEntityId: string): Promise<string> {
+    const legalEntity = await this.findLegalEntityById.main(legalEntityId);
+
+    if (legalEntity?.archiveFileStorageId) return legalEntity.archiveFileStorageId;
+
+    throw new BusinessPartnerPortalPurchaseInvoiceArchiveError(
+      'The legal entity has no archive file storage configured',
+      { code: CODE.CONFIGURATION_INCOMPLETE },
     );
-
-    if (resolved.status === IAG7_SFTP_CONFIG_STATUS.READY) return resolved.config;
-
-    // Credentials this server cannot decrypt are credentials that cannot work.
-    throw resolved.status === IAG7_SFTP_CONFIG_STATUS.INCOMPLETE
-      ? new BusinessPartnerPortalPurchaseInvoiceArchiveError(
-          'The SFTP archive configuration of the legal entity is incomplete',
-          { code: CODE.CONFIGURATION_INCOMPLETE },
-        )
-      : new BusinessPartnerPortalPurchaseInvoiceArchiveError(
-          'The SFTP password of the legal entity cannot be decrypted',
-          { code: CODE.INVALID_CREDENTIALS },
-        );
   }
 
-  /** The failures of the port stay as they are, the client's are translated, anything else is a bug. */
+  /** The failures of the port stay as they are, the writer's are translated, anything else is a bug. */
   private toPortError(error: unknown): BusinessPartnerPortalPurchaseInvoiceArchiveError {
     if (error instanceof BusinessPartnerPortalPurchaseInvoiceArchiveError) return error;
 
-    if (error instanceof Iag7SftpClientError) {
+    if (error instanceof FileStorageError && CODE_OF_WRITER_ERROR[error.code]) {
       return new BusinessPartnerPortalPurchaseInvoiceArchiveError(error.message, {
-        code: CODE_OF_CLIENT_ERROR[error.kind],
+        code: CODE_OF_WRITER_ERROR[error.code]!,
       });
     }
 
     throw error;
+  }
+
+  private codeOf(
+    writerCode: FileStorageErrorCode | undefined,
+  ): BusinessPartnerPortalPurchaseInvoiceArchiveErrorCode {
+    const code = writerCode && CODE_OF_WRITER_ERROR[writerCode];
+
+    if (code) return code;
+
+    throw new Error(`The file storage connection test answered an unexpected code: ${writerCode}`);
   }
 }

@@ -9,6 +9,7 @@ import { CommonAdministrativeAreaLevel1Dto } from '@api/common/administrative-ar
 import { CommonAdministrativeAreaLevel2Dto } from '@api/common/administrative-area-level-2/index.js';
 import { CommonAdministrativeAreaLevel3Dto } from '@api/common/administrative-area-level-3/index.js';
 import { CommonCountryDto } from '@api/common/country/index.js';
+import { ToolsFileStorageDto } from '@api/tools/file-storage/index.js';
 import { ToolsMailboxDto } from '@api/tools/mailbox/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
@@ -167,6 +168,20 @@ export class BusinessPartnerPortalLegalEntityDto {
     description: 'ToolsMailbox [input here api field description]',
   })
   mailbox?: WrapperType<ToolsMailboxDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Reference to the file storage of the platform catalog (tools/file-storage) where this legal entity's purchase invoices are archived. The legal entity stores no host, path or credentials of its own. Several legal entities may share one file storage (no unique index). NULL means the legal entity does not archive yet; the archive process then fails the invoice as an incomplete legal entity configuration. Real foreign key that restricts deletion: a file storage in use cannot be deleted.",
+    example: '14ed344f-6534-51a0-9f92-6595b55789d8',
+  })
+  archiveFileStorageId?: string;
+
+  @ApiProperty({
+    type: () => ToolsFileStorageDto,
+    description: 'ToolsFileStorage [input here api field description]',
+  })
+  archiveFileStorage?: WrapperType<ToolsFileStorageDto>;
 
   @ApiProperty({
     type: Boolean,

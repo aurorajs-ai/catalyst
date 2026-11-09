@@ -9,6 +9,7 @@ import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administr
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
 import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
+import { ToolsFileStorageFieldSchema } from '@app/tools/file-storage/domain/index.js';
 import { ToolsMailboxFieldSchema } from '@app/tools/mailbox/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
@@ -151,6 +152,18 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     type: 'relation',
     cardinality: 'one',
     target: () => ToolsMailboxFieldSchema,
+  },
+  {
+    name: 'archiveFileStorageId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'archiveFileStorage',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ToolsFileStorageFieldSchema,
   },
   {
     name: 'sendWithUnmatchedTaxes',

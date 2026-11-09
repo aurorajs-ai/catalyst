@@ -4,6 +4,7 @@
  *
  * Composed from the installed package manifests on every render; it has no developer counterpart.
  */
+export * from './tools-file-storage-writer.bridge.js';
 export * from './tools-key-value-config.bridge.js';
 export * from './tools-key-value-seeder.bridge.js';
 export * from './tools-custom-field-definition-reader.bridge.js';
