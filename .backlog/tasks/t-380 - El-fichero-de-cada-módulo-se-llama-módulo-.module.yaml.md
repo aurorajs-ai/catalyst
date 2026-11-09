@@ -1,10 +1,10 @@
 ---
 id: T-380
 title: El fichero de cada módulo se llama <módulo>.module.yaml
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-08T18:23:00Z'
+updated_date: '2026-11-09T23:45:00Z'
 labels:
   - tier:complex
   - lane:frontier

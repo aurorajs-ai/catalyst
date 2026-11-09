@@ -3,10 +3,10 @@ id: T-382
 title: >-
   Probar la conexión con el secreto sin guardar en almacenamiento y buzones de
   correo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-09T21:55:00Z'
-updated_date: '2026-11-09T23:27:00Z'
+updated_date: '2026-11-09T23:44:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -71,4 +71,27 @@ Evidencia de los criterios de aceptación (rama task/T-382):
 Gates: spec conformity 25/25 escenarios; judgment-day dos jueces APPROVED tras corregir el 500 por proveedor desconocido; tests backend 627 + e2e 26, frontend 291.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/668
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #668
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-09T23:44:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
