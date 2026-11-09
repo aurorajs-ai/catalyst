@@ -3,10 +3,10 @@ id: T-372
 title: >-
   Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo
   de facturas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-09T09:37:00Z'
+updated_date: '2026-11-09T10:19:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -143,6 +143,14 @@ AC5: iag7-purchase-invoice-archiver.adapter.ts escribe por TOOLS_FILE_STORAGE_WR
 AC6: design.md D1: credenciales ambientales rechazadas, con el punto de entrada AMBIENT documentado.
 AC7 a AC9: /business-rules:check y /processes:check (tarea 12.4): sin cambios en procesos; BR-BPP-PURCHASE-INVOICE-HEADER-058 se mantiene; tres reglas nuevas BR-TOOLS-FILE-STORAGE se crean con /business-rules:promote tras el archivo (tarea 13.2). br:validate: 0 errores, 0 avisos.
 DoD: tests backend afectados 3651 pasan, e2e 21, cli:test 5070; Prettier y hr:lint-barrels sin violaciones; build 0 errores.
+
+---
+
+created: 2026-11-09T10:19:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
