@@ -1,10 +1,10 @@
 ---
 id: T-381
 title: El adaptador SFTP sobrescribe en servidores sin posix-rename
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-09T11:45:00Z'
-updated_date: '2026-11-09T12:03:00Z'
+updated_date: '2026-11-09T12:39:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -55,4 +55,27 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia: tests sftp 122/122 (sftp-write.spec.ts, grupo 'when the server does not advertise posix-rename' e 'inactivity timeout > overwrite on a server without posix-rename'); prueba real contra FTP IAG7 con el descriptor de T-381: {success:true}. judgment-day: ronda 1 sin graves, test del requisito 6 añadido; re-juicio con un hueco (rename a destino ausente) cubierto con test y prueba de mutación. Procesos y reglas de tools: sin cambios. Pendiente: actualizar openspec/specs/tools-file-storage-catalog/spec.md (escenario 'A server without posix-rename') cuando la rama task/T-372 llegue a main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #666
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-09T12:39:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
