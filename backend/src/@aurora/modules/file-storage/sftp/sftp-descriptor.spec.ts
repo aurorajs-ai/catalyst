@@ -13,6 +13,7 @@ const sftp = vi.hoisted(() => ({
   posixRename: vi.fn(),
   delete: vi.fn(),
   end: vi.fn(),
+  sftp: { _extensions: {} as Record<string, string> },
 }));
 
 vi.mock('ssh2-sftp-client', () => ({
@@ -85,6 +86,7 @@ describe('sftpDescriptor', () => {
     sftp.posixRename.mockResolvedValue(undefined);
     sftp.delete.mockResolvedValue(undefined);
     sftp.end.mockResolvedValue(undefined);
+    sftp.sftp._extensions = { 'posix-rename@openssh.com': '1' };
   });
 
   describe('write', () => {
@@ -143,10 +145,16 @@ describe('sftpDescriptor', () => {
       expect(sftp.posixRename.mock.calls[0]![1]).toMatch(/^\.aurora-file-storage-probe-/);
     });
 
-    it('fails as WRITE_FAILED, instead of throwing, on a server without posix-rename', async () => {
-      sftp.posixRename.mockRejectedValue(
-        new Error('Server does not support this extended request'),
-      );
+    it('succeeds with a plain rename on a server without posix-rename', async () => {
+      sftp.sftp._extensions = {};
+
+      await expect(sftpDescriptor.testConnection(secretOf())).resolves.toEqual({ success: true });
+      expect(sftp.rename).toHaveBeenCalledTimes(1);
+      expect(sftp.posixRename).not.toHaveBeenCalled();
+    });
+
+    it('fails as WRITE_FAILED, instead of throwing, when the server rejects the rename', async () => {
+      sftp.posixRename.mockRejectedValue(new Error('rename: Failure'));
 
       await expect(sftpDescriptor.testConnection(secretOf())).resolves.toEqual({
         success: false,
