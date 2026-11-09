@@ -19,6 +19,8 @@ import { toolsFileStorageNotFound } from '../functions/index.js';
  * it, so a failed write cannot flip a verified file storage.
  *
  * The secret is decrypted here and handed only to the descriptor.
+ *
+ * @rule BR-TOOLS-FILE-STORAGE-002
  */
 @Injectable()
 export class ToolsFileStorageConnectionTestService {
