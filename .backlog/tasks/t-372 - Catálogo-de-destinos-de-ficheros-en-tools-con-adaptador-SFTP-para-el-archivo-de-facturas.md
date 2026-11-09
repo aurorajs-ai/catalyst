@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-08T21:21:00Z'
+updated_date: '2026-11-09T09:37:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -52,23 +52,23 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 tools expone un catálogo de almacenamiento de ficheros (tools/file-storage) con proveedor (solo SFTP; cada proveedor nuevo entra en el enum en el mismo cambio que su adaptador), un secreto JSON cifrado validado por el descriptor del proveedor y un estado; ninguna lectura devuelve el secreto
-- [ ] #2 El port técnico es solo de escritura (write y testConnection): ruta relativa, completo o ausente, onConflict explícito, contenido como stream y errores CONFIGURATION, TRANSPORT o CONFLICT; testConnection nunca borra
-- [ ] #3 El adaptador SFTP implementa el port con escritura a nombre temporal y rename, y exige hostKeyFingerprint; solo se implementa SFTP
-- [ ] #4 La legal entity declara archiveFileStorageId: FK real, nullable, onDelete restrict, sin índice único; con NULL el archivo falla como configuración incompleta (BR-BPP-PURCHASE-INVOICE-HEADER-058 caso 5)
-- [ ] #5 ACME archiva a través del almacenamiento de ficheros enlazado; su configuración SFTP en custom fields se migra a un almacenamiento de ficheros y el grupo de custom fields se retira
-- [ ] #6 La decisión sobre credenciales ambientales (rol IAM, managed identity) queda resuelta en el design.md
-- [ ] #7 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #9 Procesos y reglas de negocio de acme revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 tools expone un catálogo de almacenamiento de ficheros (tools/file-storage) con proveedor (solo SFTP; cada proveedor nuevo entra en el enum en el mismo cambio que su adaptador), un secreto JSON cifrado validado por el descriptor del proveedor y un estado; ninguna lectura devuelve el secreto
+- [x] #2 El port técnico es solo de escritura (write y testConnection): ruta relativa, completo o ausente, onConflict explícito, contenido como stream y errores CONFIGURATION, TRANSPORT o CONFLICT; testConnection nunca borra
+- [x] #3 El adaptador SFTP implementa el port con escritura a nombre temporal y rename, y exige hostKeyFingerprint; solo se implementa SFTP
+- [x] #4 La legal entity declara archiveFileStorageId: FK real, nullable, onDelete restrict, sin índice único; con NULL el archivo falla como configuración incompleta (BR-BPP-PURCHASE-INVOICE-HEADER-058 caso 5)
+- [x] #5 ACME archiva a través del almacenamiento de ficheros enlazado; su configuración SFTP en custom fields se migra a un almacenamiento de ficheros y el grupo de custom fields se retira
+- [x] #6 La decisión sobre credenciales ambientales (rol IAM, managed identity) queda resuelta en el design.md
+- [x] #7 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #9 Procesos y reglas de negocio de acme revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -90,6 +90,17 @@ Acuerdos de la exploración previa (2026-11-05), entrada para /opsx:explore:
 Pregunta abierta: credenciales ambientales como un credential.type más, o siempre explícitas. Riesgo: un administrador podría apuntar a cualquier bucket que alcance la identidad del servidor.
 
 Referencia: S3 conditional writes (If-None-Match: *) https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html
+
+## Registro de ejecución
+
+- **Modo:** supervisada — Complex con decisiones del propietario en sesión (nombre del módulo, proveedores, credenciales, timeout)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #665
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -116,6 +127,22 @@ created: 2026-11-08T21:21:00Z
 ---
 
 2026-11-08 decisión del propietario en opsx apply. El módulo se llama tools/file-storage, agregado ToolsFileStorage, port TOOLS_FILE_STORAGE_WRITER, FK archiveFileStorageId, change add-tools-file-storage. Sustituye a file-destination. Se descartó block storage porque en Google y Azure nombra los discos de máquina virtual, no los ficheros. Descripción y criterios 1, 4 y 5 actualizados.
+
+---
+
+created: 2026-11-09T09:37:00Z
+
+---
+
+Evidencia de cierre (PR #665).
+AC1: cliter/tools/file-storage.aurora.yaml (enum solo SFTP, secret encrypted, status readOnly); tools-file-storage-resolve-secret.function.ts; e2e test/acceptance/tools/file-storage-catalog.e2e-spec.ts (lectura sin secreto; where y order sobre el secreto rechazados).
+AC2: backend/src/@bridges/tools/file-storage/ports (write y testConnection); ToolsFileStorageWriterService valida la ruta relativa antes de conectar; FileStorageError con kind CONFIGURATION, TRANSPORT o CONFLICT; la sonda de testConnection no se borra (design D5).
+AC3: backend/src/@aurora/modules/file-storage/sftp/sftp-write.ts (temporal + rename o posixRename), sftp-secret.ts (hostKeyFingerprint obligatorio), sftp-connection.ts (hostVerifier antes de la autenticación). Añadido por decisión del propietario: timeout de inactividad timeoutSeconds, 20 por defecto.
+AC4: migración 20261108212533_add-tools-file-storage (FK ON DELETE RESTRICT, nullable, sin índice único); el adaptador de ACME devuelve CONFIGURATION_INCOMPLETE con el enlace a NULL (spec del adaptador; cita BR-BPP-PURCHASE-INVOICE-HEADER-058).
+AC5: acme-purchase-invoice-archiver.adapter.ts escribe por TOOLS_FILE_STORAGE_WRITER; @app/acme/sftp/ y su seeder borrados; migración manual descrita en el PR.
+AC6: design.md D1: credenciales ambientales rechazadas, con el punto de entrada AMBIENT documentado.
+AC7 a AC9: /business-rules:check y /processes:check (tarea 12.4): sin cambios en procesos; BR-BPP-PURCHASE-INVOICE-HEADER-058 se mantiene; tres reglas nuevas BR-TOOLS-FILE-STORAGE se crean con /business-rules:promote tras el archivo (tarea 13.2). br:validate: 0 errores, 0 avisos.
+DoD: tests backend afectados 3651 pasan, e2e 21, cli:test 5070; Prettier y hr:lint-barrels sin violaciones; build 0 errores.
 
 ---
 <!-- COMMENTS:END -->
