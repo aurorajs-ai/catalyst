@@ -14,6 +14,8 @@ const sftp = vi.hoisted(() => ({
   posixRename: vi.fn(),
   delete: vi.fn(),
   end: vi.fn(),
+  // The ssh2 wrapper; `_extensions` is what the server advertised in its SFTP handshake.
+  sftp: { _extensions: {} as Record<string, string> },
 }));
 
 vi.mock('ssh2-sftp-client', () => ({
@@ -63,6 +65,7 @@ describe('writeToSftp', () => {
     sftp.posixRename.mockImplementation(record('posixRename'));
     sftp.delete.mockImplementation(record('delete'));
     sftp.end.mockResolvedValue(undefined);
+    sftp.sftp._extensions = { 'posix-rename@openssh.com': '1' };
   });
 
   it('creates the parent folders under the base, uploads to a temporary name, then renames', async () => {
@@ -162,16 +165,102 @@ describe('writeToSftp', () => {
       expect(result.providerRef).toBe(TARGET);
     });
 
-    it('reports WRITE_FAILED, never a conflict, when the server lacks posix-rename', async () => {
-      sftp.posixRename.mockRejectedValue(
-        new Error('Server does not support this extended request'),
-      );
+    it('reports WRITE_FAILED, never a conflict, when posixRename itself fails', async () => {
+      sftp.posixRename.mockRejectedValue(new Error('rename: Failure'));
 
       const failure = await failureOf(() => writeToSftp(secret, request('overwrite')));
 
       expect(failure.code).toBe('WRITE_FAILED');
       expect(failure.kind).toBe('TRANSPORT');
       expect(sftp.delete.mock.calls).toEqual([[sftp.put.mock.calls[0]![1]]]);
+    });
+
+    describe('when the server does not advertise posix-rename', () => {
+      const BACKUP = /^\/archive\/2026\/11\/\.invoice\.pdf\.[0-9a-f]+\.aurora-bak$/;
+
+      beforeEach(() => {
+        sftp.sftp._extensions = {};
+      });
+
+      it('renames the temporary file straight to a target that does not exist', async () => {
+        const result = await writeToSftp(secret, request('overwrite'));
+
+        expect(sftp.exists).toHaveBeenCalledWith(TARGET);
+        expect(sftp.rename).toHaveBeenCalledTimes(1);
+        expect(sftp.rename).toHaveBeenCalledWith(sftp.put.mock.calls[0]![1], TARGET);
+        expect(sftp.posixRename).not.toHaveBeenCalled();
+        expect(sftp.delete).not.toHaveBeenCalled();
+        expect(result).toEqual({ path: '2026/11/invoice.pdf', providerRef: TARGET });
+      });
+
+      it('moves an existing target aside, swaps the new file in, then deletes the backup', async () => {
+        sftp.exists.mockResolvedValue('-');
+
+        const result = await writeToSftp(secret, request('overwrite'));
+
+        const temporary = sftp.put.mock.calls[0]![1];
+        const backup = sftp.rename.mock.calls[0]![1] as string;
+        expect(backup).toMatch(BACKUP);
+        expect(sftp.rename.mock.calls).toEqual([
+          [TARGET, backup],
+          [temporary, TARGET],
+        ]);
+        expect(sftp.delete.mock.calls).toEqual([[backup]]);
+        expect(sftp.posixRename).not.toHaveBeenCalled();
+        expect(calls).toEqual(['mkdir', 'put', 'rename', 'rename', 'delete']);
+        expect(result.providerRef).toBe(TARGET);
+      });
+
+      it('restores the previous file and deletes the temporary one when the swap fails', async () => {
+        sftp.exists.mockResolvedValue('-');
+        sftp.rename
+          .mockImplementationOnce(async () => undefined)
+          .mockRejectedValueOnce(new Error('rename: Failure'));
+
+        const failure = await failureOf(() => writeToSftp(secret, request('overwrite')));
+
+        const temporary = sftp.put.mock.calls[0]![1];
+        const backup = sftp.rename.mock.calls[0]![1] as string;
+        expect(failure.code).toBe('WRITE_FAILED');
+        expect(failure.kind).toBe('TRANSPORT');
+        expect(sftp.rename.mock.calls).toEqual([
+          [TARGET, backup],
+          [temporary, TARGET],
+          [backup, TARGET],
+        ]);
+        expect(sftp.delete.mock.calls).toEqual([[temporary]]);
+      });
+
+      it('still deletes the temporary file when moving the target aside fails', async () => {
+        sftp.exists.mockResolvedValue('-');
+        sftp.rename.mockRejectedValueOnce(new Error('rename: Permission denied'));
+
+        const failure = await failureOf(() => writeToSftp(secret, request('overwrite')));
+
+        expect(failure.code).toBe('WRITE_FAILED');
+        expect(sftp.rename).toHaveBeenCalledTimes(1);
+        expect(sftp.delete.mock.calls).toEqual([[sftp.put.mock.calls[0]![1]]]);
+      });
+
+      it('succeeds when the leftover backup cannot be deleted', async () => {
+        sftp.exists.mockResolvedValue('-');
+        sftp.delete.mockRejectedValue(new Error('delete: Permission denied'));
+
+        const result = await writeToSftp(secret, request('overwrite'));
+
+        expect(result.providerRef).toBe(TARGET);
+        expect(sftp.rename).toHaveBeenCalledTimes(2);
+      });
+
+      it('reports WRITE_FAILED and deletes the temporary file when the target check fails', async () => {
+        sftp.exists.mockRejectedValue(new Error('exists: connection lost'));
+
+        const failure = await failureOf(() => writeToSftp(secret, request('overwrite')));
+
+        expect(failure.code).toBe('WRITE_FAILED');
+        expect(sftp.rename).not.toHaveBeenCalled();
+        expect(sftp.delete.mock.calls).toEqual([[sftp.put.mock.calls[0]![1]]]);
+      });
     });
   });
 
@@ -417,5 +506,87 @@ describe('writeToSftp', () => {
         expect(sftp.end).toHaveBeenCalled();
       },
     );
+
+    describe('overwrite on a server without posix-rename', () => {
+      const nthRename = (n: number) => (): Promise<void> => {
+        const stalls = sftp.rename.mock.calls.length === n;
+        return stalls ? never() : Promise.resolve();
+      };
+
+      beforeEach(() => {
+        sftp.sftp._extensions = {};
+        sftp.exists.mockResolvedValue('-');
+        // Anything run after the expiry would show here: the cleanup must not reach a dead client.
+        sftp.delete.mockImplementation(never);
+      });
+
+      it('fails a stalled target check and sends nothing after the expiry', async () => {
+        sftp.exists.mockImplementation(never);
+
+        const outcome = settle(writeToSftp(shortSecret, request('overwrite')));
+        await vi.advanceTimersByTimeAsync(5_000);
+        const failure = await outcome;
+
+        expect(failure.code).toBe('WRITE_FAILED');
+        expect(failure.kind).toBe('TRANSPORT');
+        expect(sftp.end).toHaveBeenCalled();
+        expect(sftp.rename).not.toHaveBeenCalled();
+        expect(sftp.delete).not.toHaveBeenCalled();
+      });
+
+      it('fails a stalled rename to a missing target and sends nothing after the expiry', async () => {
+        sftp.exists.mockResolvedValue(false);
+        sftp.rename.mockImplementation(never);
+
+        const outcome = settle(writeToSftp(shortSecret, request('overwrite')));
+        await vi.advanceTimersByTimeAsync(5_000);
+        const failure = await outcome;
+
+        expect(failure.code).toBe('WRITE_FAILED');
+        expect(failure.kind).toBe('TRANSPORT');
+        expect(sftp.end).toHaveBeenCalled();
+        expect(sftp.rename).toHaveBeenCalledTimes(1);
+        expect(sftp.delete).not.toHaveBeenCalled();
+      });
+
+      it('fails a stalled move of the target aside and sends nothing after the expiry', async () => {
+        sftp.rename.mockImplementation(never);
+
+        const outcome = settle(writeToSftp(shortSecret, request('overwrite')));
+        await vi.advanceTimersByTimeAsync(5_000);
+        const failure = await outcome;
+
+        expect(failure.code).toBe('WRITE_FAILED');
+        expect(failure.kind).toBe('TRANSPORT');
+        expect(sftp.end).toHaveBeenCalled();
+        expect(sftp.rename).toHaveBeenCalledTimes(1);
+        expect(sftp.delete).not.toHaveBeenCalled();
+      });
+
+      it('fails a stalled swap without restoring the backup or cleaning up on the dead client', async () => {
+        sftp.rename.mockImplementation(nthRename(2));
+
+        const outcome = settle(writeToSftp(shortSecret, request('overwrite')));
+        await vi.advanceTimersByTimeAsync(5_000);
+        const failure = await outcome;
+
+        expect(failure.code).toBe('WRITE_FAILED');
+        expect(failure.kind).toBe('TRANSPORT');
+        expect(sftp.end).toHaveBeenCalled();
+        expect(sftp.rename).toHaveBeenCalledTimes(2);
+        expect(sftp.delete).not.toHaveBeenCalled();
+      });
+
+      it('still succeeds when only the backup delete stalls, after ending the client', async () => {
+        const outcome = settle(writeToSftp(shortSecret, request('overwrite')));
+        await vi.advanceTimersByTimeAsync(5_000);
+
+        // The new file is already in place: the stall costs a leftover backup, not the write.
+        expect(await outcome).toBeUndefined();
+        expect(sftp.rename).toHaveBeenCalledTimes(2);
+        expect(sftp.delete).toHaveBeenCalledTimes(1);
+        expect(sftp.end).toHaveBeenCalled();
+      });
+    });
   });
 });
