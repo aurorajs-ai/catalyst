@@ -284,4 +284,118 @@ describe('MailboxFormComponent — secret template and status (TDD 8.1)', () => 
     );
     expect(badge?.matches('input, select, textarea, button')).toBe(false);
   });
+
+  // -- edited secret and unsaved-test input per direction (D7) ----------------
+
+  /** Types into a secret textarea like a user does, so the field becomes dirty. */
+  function typeSecret(direction: 'inbound' | 'outbound', text: string): void {
+    const textarea = (fixture.nativeElement as HTMLElement).querySelector<HTMLTextAreaElement>(
+      `textarea#${direction}Secret`,
+    )!;
+    textarea.value = text;
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  }
+
+  const configured = () =>
+    makeMailbox({
+      inboundProvider: 'IMAP' as ToolsMailbox['inboundProvider'],
+      outboundProvider: 'SMTP' as ToolsMailbox['outboundProvider'],
+    });
+
+  it('both secretEdited computeds are false on load', () => {
+    create('edit', configured());
+
+    expect(component.inboundSecretEdited()).toBe(false);
+    expect(component.outboundSecretEdited()).toBe(false);
+  });
+
+  it('typing in one direction edits ONLY that direction', () => {
+    create('edit', configured());
+
+    typeSecret('inbound', '{"host":"h"}');
+
+    expect(component.inboundSecretEdited()).toBe(true);
+    expect(component.outboundSecretEdited()).toBe(false);
+  });
+
+  it('loading a template marks that direction as edited', async () => {
+    create('new');
+
+    await component.onProviderChange('outbound', 'SMTP');
+
+    expect(component.outboundSecretEdited()).toBe(true);
+    expect(component.inboundSecretEdited()).toBe(false);
+  });
+
+  it('emptying the field (or leaving only whitespace) is not an edit', () => {
+    create('edit', configured());
+    typeSecret('outbound', '{"host":"h"}');
+
+    typeSecret('outbound', '');
+    expect(component.outboundSecretEdited()).toBe(false);
+
+    typeSecret('outbound', '  ');
+    expect(component.outboundSecretEdited()).toBe(false);
+  });
+
+  it('a reseed with a new record resets both edited states', () => {
+    create('edit', configured());
+    typeSecret('inbound', '{"host":"h"}');
+    typeSecret('outbound', '{"host":"s"}');
+
+    fixture.componentRef.setInput('initial', { ...configured(), name: 'Reloaded' });
+    fixture.detectChanges();
+
+    expect(component.inboundSecretEdited()).toBe(false);
+    expect(component.outboundSecretEdited()).toBe(false);
+  });
+
+  it('unsaved test inputs carry the direction provider, its secret and the form address', () => {
+    create('edit', configured());
+    component.signalForm.address().value.set('typed@example.com');
+    typeSecret('inbound', '{"host":"imap"}');
+    typeSecret('outbound', '{"host":"smtp"}');
+
+    expect(component.unsavedInboundTestInput()).toEqual({
+      provider: 'IMAP',
+      secret: '{"host":"imap"}',
+      address: 'typed@example.com',
+    });
+    expect(component.unsavedOutboundTestInput()).toEqual({
+      provider: 'SMTP',
+      secret: '{"host":"smtp"}',
+      address: 'typed@example.com',
+    });
+  });
+
+  it('an unsaved test input is null while its direction has no provider', () => {
+    create('new');
+    typeSecret('inbound', '{"host":"imap"}');
+
+    expect(component.unsavedInboundTestInput()).toBeNull();
+    expect(component.unsavedOutboundTestInput()).toBeNull();
+  });
+
+  it('shows the statuses of the refreshed record without touching the typed edits', () => {
+    create('edit', {
+      ...configured(),
+      inboundStatus: 'CONFIGURED' as ToolsMailbox['inboundStatus'],
+    });
+    component.signalForm.name().value.set('Edited name');
+    typeSecret('inbound', '{"host":"typed"}');
+
+    fixture.componentRef.setInput('refreshed', {
+      ...configured(),
+      inboundStatus: 'VERIFIED' as ToolsMailbox['inboundStatus'],
+    });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="inbound-status"]')?.getAttribute('data-status')).toBe(
+      'VERIFIED',
+    );
+    expect(component.signalForm.name().value()).toBe('Edited name');
+    expect(component.inboundSecretEdited()).toBe(true);
+  });
 });

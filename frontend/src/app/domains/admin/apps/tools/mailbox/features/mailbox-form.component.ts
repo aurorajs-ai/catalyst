@@ -23,7 +23,14 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { type ToolsMailbox, ToolsMailboxDirectionEnum } from '@src/src/app/aurora.types';
+import {
+  type ToolsMailbox,
+  ToolsMailboxDirectionEnum,
+  type ToolsMailboxInboundProviderEnum,
+  type ToolsMailboxOutboundProviderEnum,
+  type ToolsTestUnsavedInboundConnectionMailboxInput,
+  type ToolsTestUnsavedOutboundConnectionMailboxInput,
+} from '@src/src/app/aurora.types';
 import { lastValueFrom } from 'rxjs';
 import { queryGetSecretTemplateMailbox } from '../data-access/mailbox-actions.fetcher';
 import { mailboxStatusBadgeVariant } from '../mailbox.status';
@@ -295,6 +302,11 @@ export class MailboxFormComponent {
   // nothing different to report, which is every non-i18n or table-strategy
   // caller.
   readonly transportMode = input<'new' | 'edit'>();
+  // #region customizations
+  // Latest server read of the record, used ONLY for the status badges. It is not the seed of the
+  // model: a status refresh after a connection test must not discard what the user is typing.
+  readonly refreshed = input<ToolsMailbox | null>(null);
+  // #endregion customizations
 
   private readonly injector = inject(Injector);
 
@@ -339,11 +351,57 @@ export class MailboxFormComponent {
 
   // #region customizations
   // Read-only: the statuses are maintained by the server and never travel in the payload.
-  protected readonly inboundStatus = computed(() => this.initial()?.inboundStatus ?? null);
-  protected readonly outboundStatus = computed(() => this.initial()?.outboundStatus ?? null);
+  protected readonly inboundStatus = computed(
+    () => (this.refreshed() ?? this.initial())?.inboundStatus ?? null,
+  );
+  protected readonly outboundStatus = computed(
+    () => (this.refreshed() ?? this.initial())?.outboundStatus ?? null,
+  );
   protected readonly statusVariant = mailboxStatusBadgeVariant;
 
   protected readonly loadingTemplate = signal({ inbound: false, outbound: false });
+
+  /**
+   * A direction secret is "edited" when the field holds something the user typed or loaded and it
+   * is not empty. An emptied field means "keep the stored secret" in edit mode, so `dirty` alone is
+   * not enough; a reseed of the model resets both.
+   */
+  readonly inboundSecretEdited = computed(() => {
+    const secret = this.signalForm.inboundSecret();
+    return secret.dirty() && secret.value().trim() !== '';
+  });
+  readonly outboundSecretEdited = computed(() => {
+    const secret = this.signalForm.outboundSecret();
+    return secret.dirty() && secret.value().trim() !== '';
+  });
+
+  /** The data of the stateless inbound test, from the CURRENT form; null without a provider. */
+  unsavedInboundTestInput(): ToolsTestUnsavedInboundConnectionMailboxInput | null {
+    const { inboundProvider, inboundSecret, address } = this.model();
+    if (!inboundProvider) return null;
+    return {
+      provider: inboundProvider as ToolsMailboxInboundProviderEnum,
+      secret: inboundSecret,
+      address,
+    };
+  }
+
+  /**
+   * The data of the stateless outbound test, from the CURRENT form; null without a provider. The
+   * recipient is asked by the dialog and added by the caller.
+   */
+  unsavedOutboundTestInput(): Omit<
+    ToolsTestUnsavedOutboundConnectionMailboxInput,
+    'recipient'
+  > | null {
+    const { outboundProvider, outboundSecret, address } = this.model();
+    if (!outboundProvider) return null;
+    return {
+      provider: outboundProvider as ToolsMailboxOutboundProviderEnum,
+      secret: outboundSecret,
+      address,
+    };
+  }
 
   // Provider each direction has already been resolved to, so a change event that repeats the
   // loaded value (the select re-emits it on programmatic writes) does not overwrite the secret.
