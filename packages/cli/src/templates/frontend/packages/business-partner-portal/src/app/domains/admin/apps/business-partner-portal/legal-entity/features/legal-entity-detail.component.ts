@@ -45,9 +45,14 @@ import {
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
+  type ToolsFileStorage,
   type ToolsMailbox,
 } from '@src/src/app/aurora.types';
 import { lastValueFrom, of } from 'rxjs';
+import {
+  FILE_STORAGE_LIST_CONFIG,
+  getFileStorageStandaloneColumns,
+} from '../../../tools/file-storage';
 import { getMailboxStandaloneColumns, MAILBOX_LIST_CONFIG } from '../../../tools/mailbox';
 import {
   BUSINESS_PARTNER_LIST_CONFIG,
@@ -233,8 +238,12 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
           [administrativeAreaLevel3Options]="administrativeAreaLevel3Options()"
           [mailboxOptions]="mailbox.options()"
           [mailboxLoading]="mailbox.loading()"
+          [archiveFileStorageOptions]="archiveFileStorage.options()"
+          [archiveFileStorageLoading]="archiveFileStorage.loading()"
           (mailboxSearch)="mailbox.onSearch($event)"
           (mailboxLoadMore)="mailbox.onLoadMore()"
+          (archiveFileStorageSearch)="archiveFileStorage.onSearch($event)"
+          (archiveFileStorageLoadMore)="archiveFileStorage.onLoadMore()"
           (save)="onSave($event)"
           (cancel)="onCancel()"
         >
@@ -460,6 +469,28 @@ export default class LegalEntityDetailComponent {
     })(),
   });
 
+  protected readonly archiveFileStorage = useAsyncSearchList<ToolsFileStorage>({
+    listConfig: FILE_STORAGE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getFileStorageStandaloneColumns({ translator: this.transloco }),
+    ),
+    /* The resolver seeds only the first page of options: prepend the linked record so the select can show it. */
+    initial: (() => {
+      const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
+        | {
+            item?: BusinessPartnerPortalLegalEntity | null;
+            archiveFileStorageOptions?: ToolsFileStorage[];
+          }
+        | null
+        | undefined;
+      const options = data?.archiveFileStorageOptions ?? [];
+      const linked = data?.item?.archiveFileStorage;
+      return linked && !options.some((option) => option.id === linked.id)
+        ? [linked, ...options]
+        : options;
+    })(),
+  });
+
   /* #region customizations */
   // The record carries its mailbox (the detail read requests the relation), so the banner follows
   // whatever the shell last loaded.
@@ -487,6 +518,7 @@ export default class LegalEntityDetailComponent {
           administrativeAreaLevel2Options?: CommonAdministrativeAreaLevel2[];
           administrativeAreaLevel3Options?: CommonAdministrativeAreaLevel3[];
           mailboxOptions?: ToolsMailbox[];
+          archiveFileStorageOptions?: ToolsFileStorage[];
         }
       | null
       | undefined;

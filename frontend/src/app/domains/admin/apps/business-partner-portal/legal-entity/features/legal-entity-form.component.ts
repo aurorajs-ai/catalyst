@@ -33,6 +33,7 @@ import {
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
+  type ToolsFileStorage,
   type ToolsMailbox,
 } from '@src/src/app/aurora.types';
 
@@ -546,6 +547,27 @@ import {
                       {{ t('business-partner-portal.legal-entity.IsActive') }}
                     </label>
                   </hlm-field>
+
+                  <hlm-field class="col-span-12 md:col-span-12">
+                    <label hlmFieldLabel>
+                      {{ t('business-partner-portal.legal-entity.ArchiveFileStorageId') }}
+                    </label>
+                    <au-async-search-select
+                      [inputId]="'archiveFileStorageId'"
+                      [formField]="signalForm.archiveFileStorageId"
+                      [options]="archiveFileStorageOptions() | toOptions: '{name}'"
+                      [loading]="archiveFileStorageLoading()"
+                      [placeholder]="t('Select')"
+                      [emptyMessage]="t('NoResults')"
+                      (searchChange)="archiveFileStorageSearch.emit($event)"
+                      (loadMore)="archiveFileStorageLoadMore.emit()"
+                    />
+                    @for (error of signalForm.archiveFileStorageId().errors(); track error.kind) {
+                      <hlm-field-error [validator]="error.kind">
+                        {{ error | validationMessage }}
+                      </hlm-field-error>
+                    }
+                  </hlm-field>
                 </div>
                 <au-custom-field-capture-form
                   [fields]="signalForm.customFieldValues"
@@ -624,12 +646,16 @@ export class LegalEntityFormComponent {
   readonly cancel = output<void>();
   readonly mailboxSearch = output<string>();
   readonly mailboxLoadMore = output<void>();
+  readonly archiveFileStorageSearch = output<string>();
+  readonly archiveFileStorageLoadMore = output<void>();
   readonly countryOptions = input<CommonCountry[]>([]);
   readonly administrativeAreaLevel1Options = input<CommonAdministrativeAreaLevel1[]>([]);
   readonly administrativeAreaLevel2Options = input<CommonAdministrativeAreaLevel2[]>([]);
   readonly administrativeAreaLevel3Options = input<CommonAdministrativeAreaLevel3[]>([]);
   readonly mailboxOptions = input<ToolsMailbox[]>([]);
   readonly mailboxLoading = input<boolean>(false);
+  readonly archiveFileStorageOptions = input<ToolsFileStorage[]>([]);
+  readonly archiveFileStorageLoading = input<boolean>(false);
 
   protected readonly countryItemToString = itemLabelOf(this.countryOptions);
   protected readonly administrativeAreaLevel1ItemToString = itemLabelOf(
@@ -710,6 +736,7 @@ export class LegalEntityFormComponent {
       administrativeAreaLevel2Id: string | null;
       administrativeAreaLevel3Id: string | null;
       mailboxId: string | null;
+      archiveFileStorageId: string | null;
       sendWithUnmatchedTaxes: boolean;
       rowAmountTolerance: number | null;
       totalAmountTolerance: number | null;
@@ -749,6 +776,7 @@ export class LegalEntityFormComponent {
         administrativeAreaLevel2Id: init?.administrativeAreaLevel2Id ?? null,
         administrativeAreaLevel3Id: init?.administrativeAreaLevel3Id ?? null,
         mailboxId: init?.mailboxId ?? null,
+        archiveFileStorageId: init?.archiveFileStorageId ?? null,
         sendWithUnmatchedTaxes: init?.sendWithUnmatchedTaxes ?? false,
         rowAmountTolerance: init?.rowAmountTolerance ?? 0.02,
         totalAmountTolerance: init?.totalAmountTolerance ?? 0.1,
@@ -823,6 +851,7 @@ export class LegalEntityFormComponent {
       this.signalForm.rowAmountTolerance(),
       this.signalForm.totalAmountTolerance(),
       this.signalForm.isActive(),
+      this.signalForm.archiveFileStorageId(),
     ];
     return (
       states.some((s) => s.invalid() && s.touched()) ||

@@ -116,6 +116,14 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       outboundProvider
       outboundStatus
     }
+    archiveFileStorageId
+    archiveFileStorage {
+      id
+      rowId
+      name
+      provider
+      status
+    }
     sendWithUnmatchedTaxes
     rowAmountTolerance
     totalAmountTolerance

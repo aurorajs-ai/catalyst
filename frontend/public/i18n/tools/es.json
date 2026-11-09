@@ -311,5 +311,32 @@
     "Reason.UNCLEAR": "Poco clara",
     "InputPlaceholder": "Haz una pregunta",
     "Send": "Enviar pregunta"
+  },
+  "file-storage": {
+    "RowId": "ID de fila",
+    "Name": "Nombre",
+    "Provider": "Proveedor",
+    "Secret": "Secreto (JSON)",
+    "Status": "Estado",
+    "Provider.SFTP": "SFTP",
+    "Status.CONFIGURED": "Configurado",
+    "Status.CONNECTION_ERROR": "Error de conexión",
+    "Status.VERIFIED": "Verificado",
+    "Title": "Almacenamientos de ficheros",
+    "Subtitle": "Destinos remotos en los que la plataforma escribe ficheros, con el estado de cada conexión.",
+    "FileStorage": "Almacenamiento de ficheros",
+    "FileStorageDetails": "Detalle del almacenamiento de ficheros",
+    "FileStorageDetailsDescription": "Completa la información del almacenamiento de ficheros.",
+    "NoFileStoragesFound": "No se encontraron almacenamientos de ficheros.",
+    "SecretEditPlaceholder": "El secreto guardado nunca se muestra. Déjalo vacío para conservarlo o pega uno nuevo.",
+    "ReloadTemplate": "Recargar plantilla",
+    "TestConnection": "Probar conexión",
+    "TestSuccess": "Se escribió correctamente un fichero de prueba.",
+    "TestFailed": "La prueba ha fallado: {{ reason }}",
+    "ConnectionError.INVALID_SECRET": "el secreto guardado no es válido",
+    "ConnectionError.INVALID_CREDENTIALS": "se rechazaron las credenciales",
+    "ConnectionError.HOST_KEY_MISMATCH": "la clave del servidor no coincide con la huella guardada",
+    "ConnectionError.CONNECTION_FAILED": "no se pudo alcanzar el servidor",
+    "ConnectionError.WRITE_FAILED": "no se pudo escribir el fichero de prueba"
   }
 }

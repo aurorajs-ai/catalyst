@@ -1,0 +1,209 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:ccea1f2a2a88299277bbd0da497231af846d9af8",
+      "path": "backend/src/@app/tools/file-storage/application/tools-file-storage.payload-types.ts"
+    },
+    {
+      "integrity": "sha1:3905fc78bd0259cb8a42f5131ae5ca66efcbb37d",
+      "path": "backend/src/@app/tools/file-storage/application/create/tools-create-file-storage.handler.ts"
+    },
+    {
+      "integrity": "sha1:fab73dbd676433613538ed35919a1ef6385c71b0",
+      "path": "backend/src/@app/tools/file-storage/application/create/tools-create-file-storage.service.ts"
+    },
+    {
+      "integrity": "sha1:6cb0d3ff4554ae829db2132cf213626e2eb8eb0e",
+      "path": "backend/src/@app/tools/file-storage/application/delete/tools-delete-file-storage-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:54ffe8ec2b7a3989bb3f1c6a555523c26b10a2f7",
+      "path": "backend/src/@app/tools/file-storage/application/delete/tools-delete-file-storage-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:7af6700fb065d246e43efc419f8ba3f3f41173d1",
+      "path": "backend/src/@app/tools/file-storage/application/delete/tools-delete-file-storages.handler.ts"
+    },
+    {
+      "integrity": "sha1:53bbf235c615ccba09e7f0b224335acc2a3ff677",
+      "path": "backend/src/@app/tools/file-storage/application/delete/tools-delete-file-storages.service.ts"
+    },
+    {
+      "integrity": "sha1:1fe02fe11d8d5a26029da693d69ff0e095b5cbcc",
+      "path": "backend/src/@app/tools/file-storage/application/find/tools-find-file-storage-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:561d9f2935f1d06f66ef21b4e9f0007e40152b31",
+      "path": "backend/src/@app/tools/file-storage/application/find/tools-find-file-storage-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:2ef4a51bd55721b915dc6584d1ef5ef4e1b0fc3a",
+      "path": "backend/src/@app/tools/file-storage/application/find/tools-find-file-storage.handler.ts"
+    },
+    {
+      "integrity": "sha1:63362521be74f2623788d951e2a85b675122e609",
+      "path": "backend/src/@app/tools/file-storage/application/find/tools-find-file-storage.service.ts"
+    },
+    {
+      "integrity": "sha1:b4880279a40e8ba78dae5b41233562a03cd48255",
+      "path": "backend/src/@app/tools/file-storage/application/get/tools-get-file-storages.handler.ts"
+    },
+    {
+      "integrity": "sha1:d120786a86386771f19b504184878f4c6a42305a",
+      "path": "backend/src/@app/tools/file-storage/application/get/tools-get-file-storages.service.ts"
+    },
+    {
+      "integrity": "sha1:068aa9422d628725c6725385ec3a4cb8de154a20",
+      "path": "backend/src/@app/tools/file-storage/application/paginate/tools-paginate-file-storages.handler.ts"
+    },
+    {
+      "integrity": "sha1:728fa774e9a2e34462395e8f2140dcd6e805c342",
+      "path": "backend/src/@app/tools/file-storage/application/paginate/tools-paginate-file-storages.service.ts"
+    },
+    {
+      "integrity": "sha1:0350fd91b8e8be02e30f70d9be2dfd93873d5d60",
+      "path": "backend/src/@app/tools/file-storage/application/update/tools-update-file-storage-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:6f523c49432bb785c752ea1c43ad94678442d469",
+      "path": "backend/src/@app/tools/file-storage/application/update/tools-update-file-storage-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:e4e882d2dc74bb265c594079b5111ac0f7055832",
+      "path": "backend/src/@app/tools/file-storage/domain/tools-file-storage.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:437a17ceb2974df016124f9cbc74d04a66db23b7",
+      "path": "backend/src/@app/tools/file-storage/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:9879fd09a448a23a3d2188343072d0abea2579b4",
+      "path": "backend/src/@app/tools/file-storage/index.ts"
+    },
+    {
+      "integrity": "sha1:a8421d6d321ea37fe9197b3a208785c9b5847ecd",
+      "path": "backend/src/@app/tools/file-storage/infrastructure/drizzle/tools-drizzle-file-storage.repository.ts"
+    },
+    {
+      "integrity": "sha1:9f08dbc9a1286caa54e87b3bc123ca3a7115a349",
+      "path": "backend/src/@app/tools/file-storage/infrastructure/drizzle/tools-drizzle-file-storage.schema.ts"
+    },
+    {
+      "integrity": "sha1:a46de0b55748b871e3ed0d27ed4f52d09f83f9d4",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-create-file-storage.controller.ts"
+    },
+    {
+      "integrity": "sha1:bdf459d979f22708f80b308bc306dc07f19d083e",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-delete-file-storage-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:f104f71f8e8bfd7268e7bf06a6d806b3bd0072a2",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-delete-file-storages.controller.ts"
+    },
+    {
+      "integrity": "sha1:3b7f809f9328a972567f291a4956d933b26eccbf",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-find-file-storage-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d1f23a2e12c541152e54331ab469062670f8d7a2",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-find-file-storage.controller.ts"
+    },
+    {
+      "integrity": "sha1:af1694c9efea5ab3390060c721f4c6f9d763d60d",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-get-file-storages.controller.ts"
+    },
+    {
+      "integrity": "sha1:fb6c7f9c5e052e13365d80656e7628e79f276af7",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-paginate-file-storages.controller.ts"
+    },
+    {
+      "integrity": "sha1:c85e7a04e16f738ca4afd34f695e4e53a37e2954",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-update-file-storage-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:21f12b8dd8cea6d616b35f36189d70e199763694",
+      "path": "backend/src/@api/tools/file-storage/dto/tools-file-storage.dto.ts"
+    },
+    {
+      "integrity": "sha1:8f35b61dfec12532fef0e77be305d4faa877a996",
+      "path": "backend/src/@api/tools/file-storage/dto/tools-create-file-storage.dto.ts"
+    },
+    {
+      "integrity": "sha1:4e6510f209e179e6d41cdc222baf1750ccd9470f",
+      "path": "backend/src/@api/tools/file-storage/dto/tools-update-file-storage-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:107e3236a47b37cfa75ba8cd6ecd73d2d7b552ce",
+      "path": "backend/src/@api/tools/file-storage/dto/tools-update-file-storages.dto.ts"
+    },
+    {
+      "integrity": "sha1:51d1865a963deeb5984ae04e080d12a84a2afcc5",
+      "path": "backend/src/@api/tools/file-storage/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:3f3f4678ae0434391b3975708b1f55d4c0882bf6",
+      "path": "backend/src/@api/tools/file-storage/graphql/tools-file-storage.graphql"
+    },
+    {
+      "integrity": "sha1:7c80c2f1f8c998b16d3383796f6a5246791f16a1",
+      "path": "backend/src/@api/tools/file-storage/index.ts"
+    },
+    {
+      "integrity": "sha1:459d635c94b26fea1934e1e0c84a3e7b031fe5e4",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-create-file-storage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4c32b8d0a246c73cc34fb1a2d2de9984f5ee934a",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-delete-file-storage-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3ebe833ab74dd52a8adb28174273c0e8f92c2b92",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-delete-file-storages.resolver.ts"
+    },
+    {
+      "integrity": "sha1:13d975e534847da2881b6f681eb445d8e654437e",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-find-file-storage-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1947afab707ae25b47dfdcc98c46a35c9d0c26ec",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-find-file-storage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3e4eb8d53720eece1b71453c93603e1657a550dc",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-get-file-storages.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ca4ca6b8e97f6a6347a3c312718d60169a5500ff",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-paginate-file-storages.resolver.ts"
+    },
+    {
+      "integrity": "sha1:210f45b25444e93b97b2658d423626d5b00812dd",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-update-file-storage-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a1244b6c7b1461636b1402246110214e2d0925e3",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-test-connection-file-storage.controller.ts"
+    },
+    {
+      "integrity": "sha1:a0263d09986132827f25587ef04acda37c2e7d7b",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-test-connection-file-storage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:832f50e4e874bed7a6d9b46c7b3617f8c2239879",
+      "path": "backend/src/@app/tools/file-storage/application/test-connection/tools-test-connection-file-storage.handler.ts"
+    },
+    {
+      "integrity": "sha1:469d183742a2380abf8cc3c1e388d95e81633856",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-get-secret-template-file-storage.controller.ts"
+    },
+    {
+      "integrity": "sha1:9a6314488b6d99544f45b3829eaefa3939a7291d",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-get-secret-template-file-storage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:db9a89e2b8db19af42bb63d4458a1dd28db1cb45",
+      "path": "backend/src/@app/tools/file-storage/application/get-secret-template/tools-get-secret-template-file-storage.handler.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

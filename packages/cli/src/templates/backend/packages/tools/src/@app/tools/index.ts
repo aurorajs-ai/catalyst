@@ -34,6 +34,11 @@ import {
   ToolsDrizzleCustomFieldOptionRepository,
 } from './custom-field-option/index.js';
 import {
+  ToolsDrizzleFileStorageRepository,
+  ToolsFileStorageHandlers,
+  ToolsFileStorageServices,
+} from './file-storage/index.js';
+import {
   ToolsDrizzleKeyValueRepository,
   ToolsKeyValueHandlers,
   ToolsKeyValueServices,
@@ -70,6 +75,7 @@ export const ToolsHandlers = [
   ...ToolsAssistantUsagePolicyHandlers,
   ...ToolsAssistantUsageHandlers,
   ...ToolsAssistantConversationHandlers,
+  ...ToolsFileStorageHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -83,6 +89,7 @@ export const ToolsServices = [
   ...ToolsAssistantUsagePolicyServices,
   ...ToolsAssistantUsageServices,
   ...ToolsAssistantConversationServices,
+  ...ToolsFileStorageServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -96,4 +103,5 @@ export const ToolsRepositories = [
   ToolsDrizzleAssistantUsagePolicyRepository,
   ToolsDrizzleAssistantUsageRepository,
   ToolsDrizzleAssistantConversationRepository,
+  ToolsDrizzleFileStorageRepository,
 ];

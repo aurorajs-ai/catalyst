@@ -44,6 +44,7 @@ backend:
       administrativeAreaLevel3: { one: commonAdministrativeAreaLevel3, from: administrativeAreaLevel3Id, to: id }
       country: { one: commonCountry, from: countryId, to: id }
       mailbox: { one: toolsMailbox, from: mailboxId, to: id }
+      archiveFileStorage: { one: toolsFileStorage, from: archiveFileStorageId, to: id }
     businessPartnerPortalLegalEntityContact:
       lang: { one: commonLang, from: langId, to: id }
     businessPartnerPortalPartnerAddress:

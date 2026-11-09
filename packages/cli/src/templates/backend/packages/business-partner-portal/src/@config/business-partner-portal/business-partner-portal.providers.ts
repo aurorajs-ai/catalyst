@@ -25,11 +25,11 @@ import { Provider } from '@nestjs/common';
 //   fails the boot naming the missing `ACME_BTP_*` variables. The product file never imports `acme`.
 // - Purchase invoice archiving: the product binds the empty adapter, which declares the archive
 //   disabled (no job is enqueued, the invoice stays in the sent state, the legal entity screen offers
-//   no connection test). An installation that archives to the SFTP of each legal entity removes that
-//   entry and spreads `acmeSftpPurchaseInvoiceArchiverBindings` (from
+//   no connection test). An installation that archives to the file storage of each legal entity
+//   removes that entry and spreads `acmePurchaseInvoiceArchiverBindings` (from
 //   `@bridges/acme/purchase-invoice-archiving/adapters/index.js`) into this array: it binds
-//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the SFTP adapter and seeds the SFTP custom
-//   field group of the legal entity. The product file never imports `acme`.
+//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the ACME adapter, which writes through
+//   the `tools` file storage the legal entity links. The product file never imports `acme`.
 // - Purchase invoice custom fields: an ACME installation spreads `acmePurchaseInvoiceCustomFieldBindings`
 //   (from `@bridges/acme/purchase-invoice-custom-fields/adapters/index.js`) into this array to get the
 //   agency code (header) and locator (line) definitions seeded at boot. The product file never imports

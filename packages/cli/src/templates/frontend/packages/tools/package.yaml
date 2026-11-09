@@ -12,6 +12,7 @@ backend:
       - custom-field-entity
       - custom-field-group
       - custom-field-option
+      - file-storage
       - key-value
       - mailbox
       - migration
@@ -38,6 +39,8 @@ backend:
         token: { name: TOOLS_MAILBOX_INBOUND, from: '@bridges/tools/mailbox/index.js' }
       - name: tools-mailbox-sender
         token: { name: TOOLS_MAILBOX_SENDER, from: '@bridges/tools/mailbox/index.js' }
+      - name: tools-file-storage-writer
+        token: { name: TOOLS_FILE_STORAGE_WRITER, from: '@bridges/tools/file-storage/index.js' }
   paths:
     - src/@api/tools
     - src/@app/tools
@@ -51,6 +54,7 @@ backend:
     - src/@bridges/providers/tools-custom-field-value-store.bridge.ts
     - src/@bridges/providers/tools-mailbox-inbound.bridge.ts
     - src/@bridges/providers/tools-mailbox-sender.bridge.ts
+    - src/@bridges/providers/tools-file-storage-writer.bridge.ts
     - test/acceptance/tools
 frontend:
   routes: [tools]

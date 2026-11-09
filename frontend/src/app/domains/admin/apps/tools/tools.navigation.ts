@@ -107,6 +107,13 @@ export const toolsNavigation: NavItem[] = [
           },
         ],
       },
+      {
+        title: 'FileStorages',
+        translation: 'navigation.FileStorages',
+        url: '/tools/file-storage',
+        icon: 'lucideFolderOutput',
+        permission: 'tools.fileStorage.access',
+      },
     ],
   },
 ];

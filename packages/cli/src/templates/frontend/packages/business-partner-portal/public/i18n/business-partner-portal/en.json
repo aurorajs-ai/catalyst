@@ -420,10 +420,10 @@
     "TestArchiveConnectionSuccess": "The archive connection works.",
     "TestArchiveConnectionFailed": "The archive connection failed: {{reason}}",
     "ArchiveConnectionError.ARCHIVING_DISABLED": "archiving is not enabled in this installation.",
-    "ArchiveConnectionError.CONFIGURATION_INCOMPLETE": "the SFTP host, a valid port, the user, the password or the host key fingerprint are not saved yet.",
-    "ArchiveConnectionError.INVALID_CREDENTIALS": "the SFTP server rejected the credentials.",
-    "ArchiveConnectionError.HOST_KEY_MISMATCH": "the key presented by the SFTP server does not match the saved fingerprint; paste the SHA256: fingerprint of the key the server presents (for example its ed25519 key: ssh-keyscan <host> | ssh-keygen -lf -).",
-    "ArchiveConnectionError.CONNECTION_FAILED": "the SFTP server could not be reached.",
+    "ArchiveConnectionError.CONFIGURATION_INCOMPLETE": "no file storage is linked, or its stored secret is not valid.",
+    "ArchiveConnectionError.INVALID_CREDENTIALS": "the file storage server rejected the credentials.",
+    "ArchiveConnectionError.HOST_KEY_MISMATCH": "the key presented by the file storage server does not match the saved fingerprint; update the secret of the file storage with the SHA256: fingerprint of the key the server presents (for example its ed25519 key: ssh-keyscan <host> | ssh-keygen -lf -).",
+    "ArchiveConnectionError.CONNECTION_FAILED": "the file storage server could not be reached.",
     "ArchiveConnectionError.UPLOAD_FAILED": "the test file could not be stored in the archive.",
     "ArchiveConnectionError.UNKNOWN": "the archive returned an unrecognized error.",
     "Contacts": "Contacts",
@@ -441,7 +441,9 @@
     "Address": "Address",
     "Configuration": "Configuration",
     "Detail": "Legal entity details",
-    "DetailDescription": "Complete the legal entity information."
+    "DetailDescription": "Complete the legal entity information.",
+    "ArchiveFileStorageId": "Archive file storage",
+    "FileStorage": "Archive file storage"
   },
   "legal-entity-contact": {
     "RowId": "Row ID",

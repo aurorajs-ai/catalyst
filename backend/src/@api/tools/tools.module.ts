@@ -8,6 +8,10 @@ import {
   ToolsCustomFieldValueValidatorService,
 } from '@app/tools/custom-field-definition/shared/services/index.js';
 import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
+import {
+  ToolsFileStorageConnectionTestService,
+  ToolsFileStorageWriterService,
+} from '@app/tools/file-storage/shared/services/index.js';
 import { ToolsHandlers, ToolsRepositories, ToolsServices } from '@app/tools/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ToolsMailboxSenderService } from '@app/tools/mailbox/shared/services/index.js';
@@ -28,6 +32,7 @@ import {
   ToolsCustomFieldSeederAdapter,
   ToolsCustomFieldValueStoreAdapter,
 } from '@bridges/tools/custom-field/adapters/index.js';
+import { ToolsFileStorageWriterAdapter } from '@bridges/tools/file-storage/adapters/index.js';
 import {
   ToolsKeyValueConfigAdapter,
   ToolsKeyValueSeederAdapter,
@@ -36,6 +41,7 @@ import {
   ToolsMailboxInboundAdapter,
   ToolsMailboxSenderAdapter,
 } from '@bridges/tools/mailbox/adapters/index.js';
+import { FileStorageCatalogProvidersModule } from '@config/file-storage/index.js';
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
 // #region AI customizations — assistant model provider and manual reader
 import { ManualModule } from '@aurora/modules/manual/index.js';
@@ -71,6 +77,10 @@ import {
   ToolsCustomFieldOptionApiControllers,
   ToolsCustomFieldOptionApiResolvers,
 } from './custom-field-option/index.js';
+import {
+  ToolsFileStorageApiControllers,
+  ToolsFileStorageApiResolvers,
+} from './file-storage/index.js';
 import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value/index.js';
 import { ToolsMailboxApiControllers, ToolsMailboxApiResolvers } from './mailbox/index.js';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration/index.js';
@@ -87,6 +97,7 @@ import { ToolsSeeder } from './tools.seeder.js';
   imports: [
     SharedModule,
     MailboxReaderModule,
+    FileStorageCatalogProvidersModule,
     MailboxCatalogProvidersModule,
     ScheduleModule,
     ManualModule,
@@ -103,6 +114,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsAssistantUsagePolicyApiControllers,
     ...ToolsAssistantUsageApiControllers,
     ...ToolsAssistantConversationApiControllers,
+    ...ToolsFileStorageApiControllers,
   ],
   providers: [
     {
@@ -163,6 +175,10 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsMailboxSenderService,
     ToolsMailboxInboundAdapter,
     ToolsMailboxSenderAdapter,
+    // File storage catalog (zero-leak): same shape as the mailbox sender above.
+    ToolsFileStorageConnectionTestService,
+    ToolsFileStorageWriterService,
+    ToolsFileStorageWriterAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
@@ -173,6 +189,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsAssistantUsagePolicyApiResolvers,
     ...ToolsAssistantUsageApiResolvers,
     ...ToolsAssistantConversationApiResolvers,
+    ...ToolsFileStorageApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,
@@ -183,6 +200,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsCustomFieldSeederAdapter,
     ToolsMailboxInboundAdapter,
     ToolsMailboxSenderAdapter,
+    ToolsFileStorageWriterAdapter,
   ],
 })
 export class ToolsModule {}
