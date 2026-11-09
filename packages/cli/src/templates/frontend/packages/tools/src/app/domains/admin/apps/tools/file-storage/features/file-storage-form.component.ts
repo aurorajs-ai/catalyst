@@ -23,7 +23,11 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { type ToolsFileStorage } from '@src/src/app/aurora.types';
+import {
+  type ToolsFileStorage,
+  type ToolsFileStorageProviderEnum,
+  type ToolsTestUnsavedConnectionFileStorageInput,
+} from '@src/src/app/aurora.types';
 import { lastValueFrom } from 'rxjs';
 import { queryGetSecretTemplateFileStorage } from '../data-access/file-storage-actions.fetcher';
 import { fileStorageStatusBadgeVariant } from '../file-storage.status';
@@ -108,8 +112,8 @@ import { fileStorageStatusBadgeVariant } from '../file-storage.status';
           @if (status(); as status) {
             <div>
               <hlm-badge
-                class="px-3"
                 data-testid="status"
+                class="px-3"
                 [attr.data-status]="status"
                 [variant]="statusVariant(status)"
               >
@@ -186,6 +190,11 @@ export class FileStorageFormComponent {
   // nothing different to report, which is every non-i18n or table-strategy
   // caller.
   readonly transportMode = input<'new' | 'edit'>();
+  // #region customizations
+  // Latest server read of the record, used ONLY for the status badge. It is not the seed of the
+  // model: a status refresh after a connection test must not discard what the user is typing.
+  readonly refreshed = input<ToolsFileStorage | null>(null);
+  // #endregion customizations
 
   private readonly injector = inject(Injector);
 
@@ -220,10 +229,27 @@ export class FileStorageFormComponent {
 
   // #region customizations
   // Read-only: the status is maintained by the server and never travels in the payload.
-  protected readonly status = computed(() => this.initial()?.status ?? null);
+  protected readonly status = computed(() => (this.refreshed() ?? this.initial())?.status ?? null);
   protected readonly statusVariant = fileStorageStatusBadgeVariant;
 
   protected readonly loadingTemplate = signal(false);
+
+  /**
+   * The secret field holds something the user typed or loaded and that is not empty. An emptied
+   * field means "keep the stored secret" in edit mode, so `dirty` alone is not enough; a reseed of
+   * the model resets both.
+   */
+  readonly secretEdited = computed(() => {
+    const secret = this.signalForm.secret();
+    return secret.dirty() && secret.value().trim() !== '';
+  });
+
+  /** The data of the stateless test, from the CURRENT form; null while no provider is selected. */
+  unsavedTestInput(): ToolsTestUnsavedConnectionFileStorageInput | null {
+    const { provider, secret } = this.model();
+    if (!provider) return null;
+    return { provider: provider as ToolsFileStorageProviderEnum, secret };
+  }
 
   // Provider already resolved to, so a change event that repeats the loaded value (the select
   // re-emits it on programmatic writes) does not overwrite the secret.

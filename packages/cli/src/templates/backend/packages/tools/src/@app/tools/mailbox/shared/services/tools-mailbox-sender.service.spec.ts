@@ -309,6 +309,100 @@ describe('ToolsMailboxSenderService', () => {
     },
   );
 
+  // The stateless unsaved test: a one-shot transporter under a unique name, never the per-mailbox
+  // cache, and no repository read.
+  describe('sendUnsaved', () => {
+    const CONNECTION = {
+      address: 'invoices@acme.example',
+      provider: 'SMTP' as const,
+      secret: SECRET,
+    };
+    const unsavedNames = () => mailer.addTransporter.mock.calls.map(([name]) => name as string);
+
+    it('fails visibly when the platform mailer is absent, before building any transport', async () => {
+      const sender = await build(false);
+
+      await expect(sender.sendUnsaved(CONNECTION, MAIL)).rejects.toBeInstanceOf(
+        ToolsMailboxMailerDisabledException,
+      );
+
+      expect(createTransport).not.toHaveBeenCalled();
+      expect(findByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('builds the transport from the given connection and sends from the given address', async () => {
+      const sender = await build();
+
+      await sender.sendUnsaved(CONNECTION, { ...MAIL, from: 'ceo@acme.example' } as never);
+
+      expect(providers.outboundDescriptor).toHaveBeenCalledWith('SMTP');
+      expect(createTransport).toHaveBeenCalledWith(CONNECTION);
+      expect(mailer.sendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          transporterName: unsavedNames()[0],
+          from: 'invoices@acme.example',
+          to: 'ops@example.com',
+        }),
+      );
+      expect(findByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('registers the transporter under a unique name and removes that same name afterwards', async () => {
+      const sender = await build();
+
+      await sender.sendUnsaved(CONNECTION, MAIL);
+      await sender.sendUnsaved(CONNECTION, MAIL);
+
+      const [first, second] = unsavedNames();
+      expect(first).toMatch(/^tools-mailbox-unsaved-/);
+      expect(second).not.toBe(first);
+      expect(mailer.removeTransporter.mock.calls.map(([name]) => name)).toEqual([first, second]);
+    });
+
+    it('removes the transporter also when the send fails', async () => {
+      mailer.sendMail.mockRejectedValue(new Error('boom'));
+      const sender = await build();
+
+      await sender.sendUnsaved(CONNECTION, MAIL).catch(() => undefined);
+
+      expect(mailer.removeTransporter).toHaveBeenCalledWith(unsavedNames()[0]);
+    });
+
+    it('never touches the transporter or the fingerprint of a stored mailbox', async () => {
+      const sender = await build();
+      await sender.send(MAILBOX_ID, MAIL);
+
+      await sender.sendUnsaved(CONNECTION, MAIL);
+      await sender.send(MAILBOX_ID, MAIL);
+
+      expect(mailer.removeTransporter).not.toHaveBeenCalledWith(TRANSPORTER);
+      expect(mailer.removeTransporter).toHaveBeenCalledTimes(1);
+      // The stored transport was built once and reused: the unsaved send did not invalidate it.
+      expect(unsavedNames().filter((name) => name === TRANSPORTER)).toHaveLength(1);
+      expect(createTransport).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['EAUTH', MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS],
+      ['ECONNECTION', MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE],
+    ])(
+      'turns a nodemailer %s failure into a port error that carries no provider text',
+      async (code, expected) => {
+        mailer.sendMail.mockRejectedValue(
+          Object.assign(new Error('535 5.7.8 TOP-SECRET-PASSWORD rejected'), { code }),
+        );
+        const sender = await build();
+
+        const failure = await sender.sendUnsaved(CONNECTION, MAIL).catch((error: unknown) => error);
+
+        expect(failure).toBeInstanceOf(MailboxReaderError);
+        expect((failure as MailboxReaderError).code).toBe(expected);
+        expect((failure as MailboxReaderError).message).not.toContain('TOP-SECRET-PASSWORD');
+        expect((failure as MailboxReaderError).cause).toBeUndefined();
+      },
+    );
+  });
+
   // The platform mailer installs its template compile plugin on every transporter: a mail without
   // `html` is compiled as a template and fails. The real MailerService proves the send goes through.
   describe('with the real platform mailer', () => {
