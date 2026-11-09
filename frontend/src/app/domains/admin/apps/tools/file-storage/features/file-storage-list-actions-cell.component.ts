@@ -29,7 +29,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
           <span class="sr-only">{{ t('OpenMenu') }}</span>
         </button>
         <ng-template #menu>
-          <hlm-dropdown-menu class="w-40">
+          <hlm-dropdown-menu class="min-w-40">
             <button
               hlmDropdownMenuItem
               (click)="onEdit()"

@@ -53,7 +53,7 @@
       "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-form.component.ts"
     },
     {
-      "integrity": "sha1:947b48d2f1cccf416b6e8611f1c5d2627f0998fd",
+      "integrity": "sha1:1162f8426e6d656e69efa46a56ca5ccb73ec24c4",
       "path": "src/app/domains/admin/apps/iam/baseline-view/features/baseline-view-list-actions-cell.component.ts"
     },
     {
