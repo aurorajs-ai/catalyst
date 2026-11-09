@@ -72,7 +72,7 @@ import { fileStorageStatusBadgeVariant } from '../file-storage.status';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('tools.file-storage.Provider') }}
             <span
@@ -106,13 +106,16 @@ import { fileStorageStatusBadgeVariant } from '../file-storage.status';
             </hlm-select-content>
           </hlm-select>
           @if (status(); as status) {
-            <hlm-badge
-              data-testid="status"
-              [attr.data-status]="status"
-              [variant]="statusVariant(status)"
-            >
-              {{ t('tools.file-storage.Status.' + status) }}
-            </hlm-badge>
+            <div>
+              <hlm-badge
+                class="px-3"
+                data-testid="status"
+                [attr.data-status]="status"
+                [variant]="statusVariant(status)"
+              >
+                {{ t('tools.file-storage.Status.' + status) }}
+              </hlm-badge>
+            </div>
           }
           @for (error of signalForm.provider().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
