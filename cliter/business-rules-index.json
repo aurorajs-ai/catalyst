@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-08T08:24:50.127Z",
-  "totalFiles": 45,
-  "totalRules": 328,
-  "activeRules": 231,
+  "generatedAt": "2026-11-09T11:20:07.630Z",
+  "totalFiles": 46,
+  "totalRules": 331,
+  "activeRules": 234,
   "derogatedRules": 97,
   "proposedRules": 0,
   "byId": {
@@ -22671,6 +22671,123 @@
       "severity": "blocking",
       "last_updated": "2026-11-01"
     },
+    "BR-TOOLS-FILE-STORAGE-001": {
+      "id": "BR-TOOLS-FILE-STORAGE-001",
+      "title": "El secreto de un almacenamiento de ficheros se valida con el parser del adaptador de su proveedor, se guarda cifrado y ninguna lectura lo devuelve",
+      "filePath": "cliter/tools/business-rules/file-storage.md",
+      "bounded_contexts": [
+        "tools",
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "tools/file-storage"
+      ],
+      "paths": [
+        "cliter/tools/file-storage.aurora.yaml",
+        "backend/src/@app/tools/file-storage/**",
+        "backend/src/@api/tools/file-storage/**",
+        "backend/src/@bridges/tools/file-storage/**",
+        "backend/src/@aurora/modules/file-storage/**",
+        "frontend/src/app/domains/admin/apps/tools/file-storage/**"
+      ],
+      "keywords": [
+        "almacenamiento de ficheros",
+        "file storage",
+        "catálogo de almacenamientos",
+        "file storage catalog",
+        "secreto cifrado",
+        "encrypted secret",
+        "SFTP",
+        "CONFIGURED",
+        "VERIFIED",
+        "CONNECTION_ERROR",
+        "prueba de conexión",
+        "connection test",
+        "archivo de facturas",
+        "invoice archive"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-09"
+    },
+    "BR-TOOLS-FILE-STORAGE-002": {
+      "id": "BR-TOOLS-FILE-STORAGE-002",
+      "title": "El estado del almacenamiento de ficheros lo mantiene el servidor: un secreto nuevo lo deja en CONFIGURED y una prueba de conexión en VERIFIED o CONNECTION_ERROR; una escritura fallida no lo cambia",
+      "filePath": "cliter/tools/business-rules/file-storage.md",
+      "bounded_contexts": [
+        "tools",
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "tools/file-storage"
+      ],
+      "paths": [
+        "cliter/tools/file-storage.aurora.yaml",
+        "backend/src/@app/tools/file-storage/**",
+        "backend/src/@api/tools/file-storage/**",
+        "backend/src/@bridges/tools/file-storage/**",
+        "backend/src/@aurora/modules/file-storage/**",
+        "frontend/src/app/domains/admin/apps/tools/file-storage/**"
+      ],
+      "keywords": [
+        "almacenamiento de ficheros",
+        "file storage",
+        "catálogo de almacenamientos",
+        "file storage catalog",
+        "secreto cifrado",
+        "encrypted secret",
+        "SFTP",
+        "CONFIGURED",
+        "VERIFIED",
+        "CONNECTION_ERROR",
+        "prueba de conexión",
+        "connection test",
+        "archivo de facturas",
+        "invoice archive"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-09"
+    },
+    "BR-TOOLS-FILE-STORAGE-003": {
+      "id": "BR-TOOLS-FILE-STORAGE-003",
+      "title": "Un almacenamiento de ficheros que otro contexto referencia no se puede borrar",
+      "filePath": "cliter/tools/business-rules/file-storage.md",
+      "bounded_contexts": [
+        "tools",
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "tools/file-storage"
+      ],
+      "paths": [
+        "cliter/tools/file-storage.aurora.yaml",
+        "backend/src/@app/tools/file-storage/**",
+        "backend/src/@api/tools/file-storage/**",
+        "backend/src/@bridges/tools/file-storage/**",
+        "backend/src/@aurora/modules/file-storage/**",
+        "frontend/src/app/domains/admin/apps/tools/file-storage/**"
+      ],
+      "keywords": [
+        "almacenamiento de ficheros",
+        "file storage",
+        "catálogo de almacenamientos",
+        "file storage catalog",
+        "secreto cifrado",
+        "encrypted secret",
+        "SFTP",
+        "CONFIGURED",
+        "VERIFIED",
+        "CONNECTION_ERROR",
+        "prueba de conexión",
+        "connection test",
+        "archivo de facturas",
+        "invoice archive"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-09"
+    },
     "BR-TOOLS-KEY-VALUE-001": {
       "id": "BR-TOOLS-KEY-VALUE-001",
       "title": "Un valor SECRET se guarda cifrado, las lecturas de la API lo devuelven enmascarado y solo el puerto de configuración lo descifra; leída por el puerto, una clave inactiva se comporta como inexistente",
@@ -23161,6 +23278,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-022",
       "BR-BPP-SUPPLIER-DOCUMENT-023",
       "BR-BPP-SUPPLIER-DOCUMENT-024",
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
       "BR-TOOLS-MAILBOX-003",
@@ -23425,6 +23545,9 @@
       "BR-TOOLS-CUSTOM-FIELD-010",
       "BR-TOOLS-CUSTOM-FIELD-011",
       "BR-TOOLS-CUSTOM-FIELD-012",
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003",
       "BR-TOOLS-KEY-VALUE-001",
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
@@ -24505,6 +24628,11 @@
       "BR-TOOLS-CUSTOM-FIELD-010",
       "BR-TOOLS-CUSTOM-FIELD-011",
       "BR-TOOLS-CUSTOM-FIELD-012"
+    ],
+    "tools/file-storage": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
     ],
     "tools/key-value": [
       "BR-TOOLS-KEY-VALUE-001"
@@ -37837,6 +37965,101 @@
       "BR-TOOLS-CUSTOM-FIELD-011",
       "BR-TOOLS-CUSTOM-FIELD-012"
     ],
+    "almacenamiento de ficheros": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
+    "file storage": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
+    "catálogo de almacenamientos": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
+    "file storage catalog": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
+    "secreto cifrado": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004",
+      "BR-TOOLS-MAILBOX-005"
+    ],
+    "encrypted secret": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004",
+      "BR-TOOLS-MAILBOX-005"
+    ],
+    "sftp": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
+    "configured": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004",
+      "BR-TOOLS-MAILBOX-005"
+    ],
+    "verified": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004",
+      "BR-TOOLS-MAILBOX-005"
+    ],
+    "connection_error": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003",
+      "BR-TOOLS-MAILBOX-001",
+      "BR-TOOLS-MAILBOX-002",
+      "BR-TOOLS-MAILBOX-003",
+      "BR-TOOLS-MAILBOX-004",
+      "BR-TOOLS-MAILBOX-005"
+    ],
+    "prueba de conexión": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
+    "connection test": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
+    "archivo de facturas": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
+    "invoice archive": [
+      "BR-TOOLS-FILE-STORAGE-001",
+      "BR-TOOLS-FILE-STORAGE-002",
+      "BR-TOOLS-FILE-STORAGE-003"
+    ],
     "clave-valor": [
       "BR-TOOLS-KEY-VALUE-001"
     ],
@@ -37891,20 +38114,6 @@
       "BR-TOOLS-MAILBOX-004",
       "BR-TOOLS-MAILBOX-005"
     ],
-    "secreto cifrado": [
-      "BR-TOOLS-MAILBOX-001",
-      "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003",
-      "BR-TOOLS-MAILBOX-004",
-      "BR-TOOLS-MAILBOX-005"
-    ],
-    "encrypted secret": [
-      "BR-TOOLS-MAILBOX-001",
-      "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003",
-      "BR-TOOLS-MAILBOX-004",
-      "BR-TOOLS-MAILBOX-005"
-    ],
     "estado por dirección": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
@@ -37913,27 +38122,6 @@
       "BR-TOOLS-MAILBOX-005"
     ],
     "direction status": [
-      "BR-TOOLS-MAILBOX-001",
-      "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003",
-      "BR-TOOLS-MAILBOX-004",
-      "BR-TOOLS-MAILBOX-005"
-    ],
-    "configured": [
-      "BR-TOOLS-MAILBOX-001",
-      "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003",
-      "BR-TOOLS-MAILBOX-004",
-      "BR-TOOLS-MAILBOX-005"
-    ],
-    "verified": [
-      "BR-TOOLS-MAILBOX-001",
-      "BR-TOOLS-MAILBOX-002",
-      "BR-TOOLS-MAILBOX-003",
-      "BR-TOOLS-MAILBOX-004",
-      "BR-TOOLS-MAILBOX-005"
-    ],
-    "connection_error": [
       "BR-TOOLS-MAILBOX-001",
       "BR-TOOLS-MAILBOX-002",
       "BR-TOOLS-MAILBOX-003",
@@ -44020,6 +44208,54 @@
         "BR-TOOLS-CUSTOM-FIELD-010",
         "BR-TOOLS-CUSTOM-FIELD-011",
         "BR-TOOLS-CUSTOM-FIELD-012"
+      ]
+    },
+    {
+      "pattern": "cliter/tools/file-storage.aurora.yaml",
+      "ruleIds": [
+        "BR-TOOLS-FILE-STORAGE-001",
+        "BR-TOOLS-FILE-STORAGE-002",
+        "BR-TOOLS-FILE-STORAGE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/file-storage/**",
+      "ruleIds": [
+        "BR-TOOLS-FILE-STORAGE-001",
+        "BR-TOOLS-FILE-STORAGE-002",
+        "BR-TOOLS-FILE-STORAGE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/tools/file-storage/**",
+      "ruleIds": [
+        "BR-TOOLS-FILE-STORAGE-001",
+        "BR-TOOLS-FILE-STORAGE-002",
+        "BR-TOOLS-FILE-STORAGE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/tools/file-storage/**",
+      "ruleIds": [
+        "BR-TOOLS-FILE-STORAGE-001",
+        "BR-TOOLS-FILE-STORAGE-002",
+        "BR-TOOLS-FILE-STORAGE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/file-storage/**",
+      "ruleIds": [
+        "BR-TOOLS-FILE-STORAGE-001",
+        "BR-TOOLS-FILE-STORAGE-002",
+        "BR-TOOLS-FILE-STORAGE-003"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/tools/file-storage/**",
+      "ruleIds": [
+        "BR-TOOLS-FILE-STORAGE-001",
+        "BR-TOOLS-FILE-STORAGE-002",
+        "BR-TOOLS-FILE-STORAGE-003"
       ]
     },
     {

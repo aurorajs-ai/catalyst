@@ -29,6 +29,8 @@ const FILE_STORAGE_IN_USE_CODES: readonly unknown[] = ['23503', '23001'];
  * A file storage another bounded context still references cannot be deleted. `tools` does not know
  * its consumers, so the error says the file storage is in use and never names who uses it; any
  * other failure is returned unchanged.
+ *
+ * @rule BR-TOOLS-FILE-STORAGE-003
  */
 export function toolsFileStorageTranslateDeleteError(error: unknown): unknown {
   const cause =
