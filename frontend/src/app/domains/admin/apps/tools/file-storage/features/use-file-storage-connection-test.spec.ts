@@ -115,4 +115,53 @@ describe('useFileStorageConnectionTest', () => {
 
     expect(connection.testing()).toBe(false);
   });
+
+  // -- unsaved variant ----------------------------------------------------------
+
+  const unsavedAnswer = (success: boolean, errorCode: string | null) =>
+    of({ data: { toolsTestUnsavedConnectionFileStorage: { success, errorCode } } });
+  const unsavedInput = { provider: 'SFTP', secret: '{"host":"h"}' } as never;
+
+  it('testUnsaved sends the provider and secret to the stateless mutation and toasts success', async () => {
+    apollo.mutate.mockReturnValue(unsavedAnswer(true, null));
+    const connection = setup();
+
+    await connection.testUnsaved(unsavedInput);
+
+    const call = apollo.mutate.mock.calls[0][0];
+    expect(call.variables).toEqual({ payload: unsavedInput });
+    expect(call.mutation.definitions[0].selectionSet.selections[0].name.value).toBe(
+      'toolsTestUnsavedConnectionFileStorage',
+    );
+    expect(toast.success).toHaveBeenCalledWith('Connection OK');
+  });
+
+  it('testUnsaved toasts the TRANSLATED errorCode of a refused credential', async () => {
+    apollo.mutate.mockReturnValue(unsavedAnswer(false, 'INVALID_CREDENTIALS'));
+    const connection = setup();
+
+    await connection.testUnsaved(unsavedInput);
+
+    expect(toast.error).toHaveBeenCalledWith('Test failed: Credentials refused');
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('testUnsaved never reloads the record: no status changed', async () => {
+    apollo.mutate.mockReturnValue(unsavedAnswer(true, null));
+    const connection = setup();
+
+    await connection.testUnsaved(unsavedInput);
+
+    expect(onTested).not.toHaveBeenCalled();
+  });
+
+  it('testUnsaved releases the testing flag after a transport error', async () => {
+    apollo.mutate.mockReturnValue(throwError(() => new Error('network')));
+    const connection = setup();
+
+    await connection.testUnsaved(unsavedInput);
+
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(connection.testing()).toBe(false);
+  });
 });

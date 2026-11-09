@@ -77,7 +77,7 @@
       "path": "backend/src/@app/tools/file-storage/domain/index.ts"
     },
     {
-      "integrity": "sha1:9879fd09a448a23a3d2188343072d0abea2579b4",
+      "integrity": "sha1:032b954d9b0b99d660f5f5d894e7c192b4b4de86",
       "path": "backend/src/@app/tools/file-storage/index.ts"
     },
     {
@@ -121,19 +121,19 @@
       "path": "backend/src/@api/tools/file-storage/controllers/tools-update-file-storage-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:21f12b8dd8cea6d616b35f36189d70e199763694",
+      "integrity": "sha1:b4c938e97c9bf8aaff803cbd00102dc42c8ec2c7",
       "path": "backend/src/@api/tools/file-storage/dto/tools-file-storage.dto.ts"
     },
     {
-      "integrity": "sha1:8f35b61dfec12532fef0e77be305d4faa877a996",
+      "integrity": "sha1:12e80f3d31e6508c94a4fdaeb4619a931bd2c48c",
       "path": "backend/src/@api/tools/file-storage/dto/tools-create-file-storage.dto.ts"
     },
     {
-      "integrity": "sha1:4e6510f209e179e6d41cdc222baf1750ccd9470f",
+      "integrity": "sha1:2c8c800801e3b293fc59a52d857d83367b286e38",
       "path": "backend/src/@api/tools/file-storage/dto/tools-update-file-storage-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:107e3236a47b37cfa75ba8cd6ecd73d2d7b552ce",
+      "integrity": "sha1:921e489e4dffb71c2b97ac421ef266e2599da752",
       "path": "backend/src/@api/tools/file-storage/dto/tools-update-file-storages.dto.ts"
     },
     {
@@ -141,11 +141,11 @@
       "path": "backend/src/@api/tools/file-storage/dto/index.ts"
     },
     {
-      "integrity": "sha1:3f3f4678ae0434391b3975708b1f55d4c0882bf6",
+      "integrity": "sha1:a9cd2c39ed1205a5cd1446a353f52c3d65bae47b",
       "path": "backend/src/@api/tools/file-storage/graphql/tools-file-storage.graphql"
     },
     {
-      "integrity": "sha1:7c80c2f1f8c998b16d3383796f6a5246791f16a1",
+      "integrity": "sha1:5556bc93051723206b5e4221615b4ef434c13de6",
       "path": "backend/src/@api/tools/file-storage/index.ts"
     },
     {
@@ -203,6 +203,18 @@
     {
       "integrity": "sha1:db9a89e2b8db19af42bb63d4458a1dd28db1cb45",
       "path": "backend/src/@app/tools/file-storage/application/get-secret-template/tools-get-secret-template-file-storage.handler.ts"
+    },
+    {
+      "integrity": "sha1:08533b6f21e61feb5f2c743fef891dfafef4e7ef",
+      "path": "backend/src/@api/tools/file-storage/controllers/tools-test-unsaved-connection-file-storage.controller.ts"
+    },
+    {
+      "integrity": "sha1:31fa9fdce5991ebc7ee60c8d48eb071299a7d412",
+      "path": "backend/src/@api/tools/file-storage/resolvers/tools-test-unsaved-connection-file-storage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:fee3e00b2079394299787a7c832ee4dcf1587dc4",
+      "path": "backend/src/@app/tools/file-storage/application/test-unsaved-connection/tools-test-unsaved-connection-file-storage.handler.ts"
     }
   ],
   "version": "0.2.0"

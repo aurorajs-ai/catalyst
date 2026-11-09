@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/file-storage.aurora.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -13,6 +13,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ToolsFileStorage } from '@src/src/app/aurora.types';
+import { firstValueFrom } from 'rxjs';
 import { FILE_STORAGE_DETAIL_CONFIG } from '../data-access/file-storage.detail-config';
 import { FILE_STORAGE_LIST_CONFIG } from '../data-access/file-storage.list-config';
 import { FileStorageFormComponent } from './file-storage-form.component';
@@ -52,24 +53,23 @@ import { useFileStorageConnectionTest } from './use-file-storage-connection-test
         <!-- Toolbar -->
         <div class="flex items-center justify-end gap-2">
           <!-- #region customizations -->
-          <!-- The test reads the PERSISTED secret, so unsaved changes would be ignored: save first. -->
-          @if (mode() === 'edit') {
-            <button
-              type="button"
-              [disabled]="form.signalForm().dirty() || connectionTest.testing()"
-              data-action="test-connection"
-              hlmBtn
-              variant="outline"
-              size="sm"
-              (click)="onTestConnection()"
-            >
-              <ng-icon
-                name="lucidePlugZap"
-                class="text-[1em]"
-              />
-              {{ t('tools.file-storage.TestConnection') }}
-            </button>
-          }
+          <!-- Tests the secret typed in the form when it was edited (and always in create mode);
+               otherwise the stored one, by id. Neither needs the form to be saved first. -->
+          <button
+            type="button"
+            [disabled]="testDisabled()"
+            data-action="test-connection"
+            hlmBtn
+            variant="outline"
+            size="sm"
+            (click)="onTestConnection()"
+          >
+            <ng-icon
+              name="lucidePlugZap"
+              class="text-[1em]"
+            />
+            {{ t('tools.file-storage.TestConnection') }}
+          </button>
           <!-- #endregion customizations -->
           <button
             hlmBtn
@@ -109,6 +109,7 @@ import { useFileStorageConnectionTest } from './use-file-storage-connection-test
             <au-file-storage-form
               #form
               [initial]="shell.initial()"
+              [refreshed]="shell.detail.item()"
               [mode]="mode()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
@@ -140,11 +141,29 @@ export default class FileStorageDetailComponent {
   ]);
 
   // #region customizations
-  // After the test the record is re-read, so the form shows the status the test moved. The button
-  // is disabled while the form is dirty, so no unsaved edit is overwritten.
+  private readonly formCmp = viewChild.required(FileStorageFormComponent);
+
+  // After an id-based test only the status the form SHOWS is refreshed: `findById` re-reads the
+  // record into `shell.detail.item` (bound to the form's `refreshed`) and leaves `shell.initial`,
+  // the seed of the form model, alone. `fetchForEdit` would reseed it and wipe unsaved edits.
   protected readonly connectionTest = useFileStorageConnectionTest({
-    onTested: (id) => this.shell.fetchForEdit(id).then(() => undefined),
+    onTested: async (id) => {
+      await firstValueFrom(this.shell.detail.findById(id));
+    },
   });
+
+  // The stateless test is the one used when the secret was edited, and always in create mode,
+  // where there is no stored secret. It needs a provider; the stored test already has one.
+  private readonly usesUnsavedTest = computed(
+    () => this.mode() === 'new' || this.formCmp().secretEdited(),
+  );
+
+  protected readonly testDisabled = computed(
+    () =>
+      this.connectionTest.testing() ||
+      (this.usesUnsavedTest() &&
+        (!this.formCmp().secretEdited() || !this.formCmp().unsavedTestInput())),
+  );
   // #endregion customizations
 
   constructor() {
@@ -169,6 +188,11 @@ export default class FileStorageDetailComponent {
 
   // #region customizations
   protected onTestConnection(): void {
+    if (this.usesUnsavedTest()) {
+      const input = this.formCmp().unsavedTestInput();
+      if (input) void this.connectionTest.testUnsaved(input);
+      return;
+    }
     const id = this.shell.initial()?.id;
     if (id) void this.connectionTest.test(id);
   }

@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.detail-config.ts"
     },
     {
-      "integrity": "sha1:cfed2e03320122c80f749a41444be1b0be3dcac7",
+      "integrity": "sha1:f7a79207e3e270168e4b442474d50b8b4a6d0c20",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.graphql.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-form.component.ts"
     },
     {
-      "integrity": "sha1:1bc9de1752227f51871d1a6d57adab6151a4e6ad",
+      "integrity": "sha1:930e9288cb976d2c132170a4f3f89a0326c0bf35",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-list-actions-cell.component.ts"
     },
     {

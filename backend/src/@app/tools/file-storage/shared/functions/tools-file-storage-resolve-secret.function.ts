@@ -1,11 +1,8 @@
-import {
-  FileStorageError,
-  type FileStorageCatalogProviders,
-  type FileStorageProvider,
-} from '@aurora/modules/file-storage/index.js';
+import { type FileStorageCatalogProviders } from '@aurora/modules/file-storage/index.js';
 import { Crypt } from '@aurorajs.dev/core-back';
 
 import { toolsFileStorageBadRequest as badRequest } from './tools-file-storage-errors.function.js';
+import { toolsFileStorageParseSecret } from './tools-file-storage-parse-secret.function.js';
 
 type Row = Record<string, string | null | undefined>;
 
@@ -57,18 +54,7 @@ export function toolsFileStorageResolveSecret<T extends object>(
   // `@ApplySchema` already encrypted the secret; the parser needs the plaintext.
   const plaintext = Crypt.decryptWithAuroraPrivateKey(newSecret);
 
-  try {
-    providers.descriptor(provider as FileStorageProvider).parse(plaintext ?? '');
-  } catch (error) {
-    if (error instanceof FileStorageError) {
-      throw badRequest(
-        'tools.error.fileStorageSecretInvalid',
-        `The secret is not valid: ${error.message}`,
-        { detail: error.message },
-      );
-    }
-    throw error;
-  }
+  toolsFileStorageParseSecret(providers, provider, plaintext ?? '');
 
   resolved.status = 'CONFIGURED';
 
