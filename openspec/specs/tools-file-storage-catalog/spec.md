@@ -216,10 +216,13 @@ SHALL abort the connection on a mismatch, reporting `CONFIGURATION` / `HOST_KEY_
 temporary name in the target folder and be renamed to the final name only when the content is complete. With
 `onConflict: 'fail'` the rename SHALL be a plain SFTP rename, which does not replace an existing target; when the target
 exists, before the upload or after a lost race, the write SHALL reject with `CONFLICT` / `TARGET_EXISTS`. With
-`onConflict: 'overwrite'` the rename SHALL use the `posix-rename@openssh.com` extension, which replaces the target
-atomically, so the previous file is never deleted and stays complete until it is replaced. On a failed write the adapter
-SHALL delete only its own temporary file. The connection test SHALL write its probe through the `overwrite` path, so a
-server without `posix-rename@openssh.com` fails the connection test. A relative path SHALL resolve under `basePath` and
+`onConflict: 'overwrite'` on a server that advertises the `posix-rename@openssh.com` extension, the rename SHALL use it,
+which replaces the target atomically, so the previous file is never deleted and stays complete until it is replaced. On a
+server that does not advertise it, an absent target SHALL be written with a plain rename; an existing target SHALL be
+renamed to a backup name in the same folder, the temporary file renamed to the target and the backup deleted; if the
+rename of the temporary file fails, the backup SHALL be renamed back to the target, so the previous content is never
+deleted; a failed delete of the backup SHALL NOT fail the write. On a failed write the adapter SHALL delete only its own
+temporary file. The connection test SHALL write its probe through the `overwrite` path. A relative path SHALL resolve under `basePath` and
 SHALL NOT escape it. `timeoutSeconds` SHALL be an inactivity window, not a total duration: it SHALL bound the handshake
 and every SFTP request, including the SFTP initialisation after authentication (failing as `CONNECTION_FAILED`), and for an upload it SHALL restart each time the server accepts more of the content. When the window
 expires the adapter SHALL end the connection and the write SHALL fail as `TRANSPORT` / `WRITE_FAILED`, so the caller can
@@ -273,7 +276,7 @@ An invalid `timeoutSeconds` SHALL be rejected as invalid naming the field and ne
 
 #### Scenario: Overwrite replaces atomically
 
-- **WHEN** a file is written with `onConflict: 'overwrite'` over an existing target
+- **WHEN** a file is written with `onConflict: 'overwrite'` over an existing target, on a server that advertises `posix-rename@openssh.com`
 - **THEN** the temporary file is renamed over the target with `posix-rename@openssh.com` and no delete of the target is issued
 
 #### Scenario: A lost race with fail
@@ -281,10 +284,20 @@ An invalid `timeoutSeconds` SHALL be rejected as invalid naming the field and ne
 - **WHEN** a write with `onConflict: 'fail'` finds no target before the upload, but another writer creates it before the rename
 - **THEN** the rename fails, the write rejects with `CONFLICT` / `TARGET_EXISTS`, the other writer's file is unchanged and the temporary file is deleted
 
-#### Scenario: A server without posix-rename
+#### Scenario: Overwrite on a server without posix-rename
 
-- **WHEN** the connection test runs against a server that does not advertise `posix-rename@openssh.com`
-- **THEN** the test fails with `TRANSPORT` / `WRITE_FAILED` and the status becomes `CONNECTION_ERROR`
+- **WHEN** a file is written with `onConflict: 'overwrite'` over an existing target, on a server that does not advertise `posix-rename@openssh.com`
+- **THEN** the target is renamed to a backup name, the temporary file is renamed to the target and the backup is deleted
+
+#### Scenario: A failed swap keeps the previous file
+
+- **WHEN** on a server without `posix-rename@openssh.com` the rename of the temporary file to the target fails after the target was moved to the backup name
+- **THEN** the backup is renamed back to the target, the temporary file is deleted and the write fails as `TRANSPORT` / `WRITE_FAILED`
+
+#### Scenario: The connection test on a server without posix-rename
+
+- **WHEN** the connection test runs against a server that does not advertise `posix-rename@openssh.com` and accepts a plain rename
+- **THEN** the probe is written with a plain rename and the test succeeds
 
 #### Scenario: A path that escapes the root
 
