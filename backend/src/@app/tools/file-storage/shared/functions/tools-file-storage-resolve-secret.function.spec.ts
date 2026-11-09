@@ -55,6 +55,8 @@ describe('toolsFileStorageResolveSecret', () => {
   const providers = { descriptor } as unknown as FileStorageCatalogProviders;
   const encrypted = (plain: string) => Crypt.encryptWithAuroraPublicKey(plain);
   const stored = { id: 'fs-1', provider: 'SFTP', secret: 'STORED-CIPHERTEXT', status: 'VERIFIED' };
+  // The catalog has a single real provider today, so "the other one" is a stored legacy value.
+  const otherStored = { ...stored, provider: 'OTHER' };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -121,19 +123,19 @@ describe('toolsFileStorageResolveSecret', () => {
 
   it('requires a new secret when the provider changes', () => {
     expect(() =>
-      toolsFileStorageResolveSecret(providers, stored, { id: 'fs-1', provider: 'OTHER' }),
+      toolsFileStorageResolveSecret(providers, otherStored, { id: 'fs-1', provider: 'SFTP' }),
     ).toThrow(BadRequestException);
     expect(parse).not.toHaveBeenCalled();
   });
 
   it('accepts a provider change that comes with a new secret, parsed by the NEW provider', () => {
-    toolsFileStorageResolveSecret(providers, stored, {
+    toolsFileStorageResolveSecret(providers, otherStored, {
       id: 'fs-1',
-      provider: 'OTHER',
+      provider: 'SFTP',
       secret: encrypted(VALID),
     });
 
-    expect(descriptor).toHaveBeenCalledWith('OTHER');
+    expect(descriptor).toHaveBeenCalledWith('SFTP');
   });
 
   it('requires a secret on create', () => {

@@ -19,6 +19,7 @@
     "mailboxProviderNotInDirection": "Provider \"{provider}\" is not valid for the {direction} direction",
     "mailboxNotFound": "No mailbox with id \"{id}\"",
     "mailboxDirectionNotConfigured": "The mailbox has no {direction} direction configured",
+    "mailboxInvalidAddress": "The address must be one valid e-mail address",
     "mailboxInvalidRecipient": "The recipient must be one valid e-mail address",
     "mailboxMailerDisabled": "The platform mailer is disabled, so no e-mail can be sent through a mailbox",
     "mailboxInUse": "The mailbox is in use and cannot be deleted. Unlink it first",

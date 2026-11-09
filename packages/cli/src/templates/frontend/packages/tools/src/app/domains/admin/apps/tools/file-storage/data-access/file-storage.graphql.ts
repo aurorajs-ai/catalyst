@@ -23,6 +23,8 @@ import {
   type ToolsPaginateFileStoragesQueryVariables,
   type ToolsTestConnectionFileStorageMutation,
   type ToolsTestConnectionFileStorageMutationVariables,
+  type ToolsTestUnsavedConnectionFileStorageMutation,
+  type ToolsTestUnsavedConnectionFileStorageMutationVariables,
   type ToolsUpdateFileStorageByIdMutation,
   type ToolsUpdateFileStorageByIdMutationVariables,
 } from '@src/src/app/aurora.types';
@@ -168,6 +170,21 @@ export const testConnectionFileStorageMutation: TypedDocumentNode<
     $constraint: QueryStatementInput
   ) {
     toolsTestConnectionFileStorage(payload: $payload, constraint: $constraint) {
+      success
+      errorCode
+    }
+  }
+`;
+// Stateless: tests the secret typed in the form (provider + secret), reads and writes no row.
+export const testUnsavedConnectionFileStorageMutation: TypedDocumentNode<
+  ToolsTestUnsavedConnectionFileStorageMutation,
+  ToolsTestUnsavedConnectionFileStorageMutationVariables
+> = gql`
+  mutation ToolsTestUnsavedConnectionFileStorage(
+    $payload: ToolsTestUnsavedConnectionFileStorageInput!
+    $constraint: QueryStatementInput
+  ) {
+    toolsTestUnsavedConnectionFileStorage(payload: $payload, constraint: $constraint) {
       success
       errorCode
     }

@@ -620,11 +620,22 @@ carries provider text.
   `toolsTestOutboundConnectionMailbox({ id, recipient })` (mutations). Both tests return
   `ToolsMailboxConnectionTestResult { success, errorCode }`: a refused credential is the ANSWER
   (`success: false`) and updates the status, not an exception.
+- GraphQL, unsaved tests (stateless, for a form that has not been saved):
+  `toolsTestUnsavedInboundConnectionMailbox({ payload: { provider, secret, address } })` and
+  `toolsTestUnsavedOutboundConnectionMailbox({ payload: { provider, secret, address, recipient } })`.
+  `secret` is the PLAINTEXT JSON. They return the same `ToolsMailboxConnectionTestResult`, read and
+  write NO record (no row, no status update), and parse the secret with the provider's own `parse`
+  BEFORE any connection is opened, so a malformed secret is rejected as a save would. The outbound
+  test sends through a one-shot transporter (`MailerService.addTransporter`, removed in `finally`;
+  `sendUnsaved` in `ToolsMailboxSenderService`), never the per-mailbox `tools-mailbox-<id>` one.
 - REST: `POST tools/mailbox/test-inbound-connection`, `POST tools/mailbox/test-outbound-connection`,
+  `POST tools/mailbox/test-unsaved-inbound-connection`,
+  `POST tools/mailbox/test-unsaved-outbound-connection`,
   `GET tools/mailbox/get-secret-template`, plus the CRUD routes (`tools/mailbox/create`, `/update`,
   `/delete/:id`, `/find/:id`, `tools/mailboxes/paginate`).
-- Permissions `tools.mailbox.get | create | update | delete`; the two tests need `update`. Assigning
-  them to roles is manual (seeds ship `roleIds: []`).
+- Permissions `tools.mailbox.get | create | update | delete`; the two id-based tests need `update`,
+  the two unsaved tests need `create` OR `update`. Assigning them to roles is manual (seeds ship
+  `roleIds: []`).
 
 ### Referencing a mailbox: a real foreign key
 
@@ -717,10 +728,15 @@ testConnection(fileStorageId: string): Promise<{ success: boolean; errorCode?: F
 
 - GraphQL: the generated CRUD operations of `ToolsFileStorage` (`toolsCreateFileStorage`,
   `toolsUpdateFileStorageById`, `toolsDeleteFileStorageById`, `toolsFindFileStorageById`,
-  `toolsPaginateFileStorages`, ...), plus the secret-template query and the connection-test mutation.
-- REST: `POST tools/file-storage/test-connection`, `GET tools/file-storage/get-secret-template`, plus
-  the CRUD routes.
-- Permissions `tools.fileStorage.get | create | update | delete`. Assigning them to roles is manual
+  `toolsPaginateFileStorages`, ...), plus the secret-template query and the connection-test mutation, and the stateless
+  `toolsTestUnsavedConnectionFileStorage({ payload: { provider, secret } })` for a form that has not
+  been saved: `secret` is the PLAINTEXT JSON, parsed with the provider's own `parse` BEFORE any
+  connection is opened; it returns the same result type, reads and writes NO record (no status
+  update) and never stores, logs or echoes the secret.
+- REST: `POST tools/file-storage/test-connection`, `POST tools/file-storage/test-unsaved-connection`,
+  `GET tools/file-storage/get-secret-template`, plus the CRUD routes.
+- Permissions `tools.fileStorage.get | create | update | delete`; the id-based test needs `update`,
+  the unsaved test needs `create` OR `update`. Assigning them to roles is manual
   (seeds ship `roleIds: []`); a role that edits a consumer linking a file storage needs `get`.
 
 ### Referencing a file storage: a real foreign key
@@ -843,12 +859,15 @@ POST /tools/procedure/check-script    # recompute live hash, flag drift
 POST /tools/procedure/down-script     # rollback one procedure
 POST /tools/migration/run-scripts     # apply all pending migrations in order (one TX)
 POST /tools/migration/down-script     # rollback one migration
-# Mailbox catalog (auth: tools.mailbox.update for the tests, tools.mailbox.get for the template)
+# Mailbox catalog (auth: tools.mailbox.update for the id tests, create OR update for the unsaved tests, get for the template)
 POST /tools/mailbox/test-inbound-connection   # { id } -> { success, errorCode }
 POST /tools/mailbox/test-outbound-connection  # { id, recipient } -> { success, errorCode }
+POST /tools/mailbox/test-unsaved-inbound-connection   # { provider, secret, address } -> { success, errorCode }, writes nothing
+POST /tools/mailbox/test-unsaved-outbound-connection  # { provider, secret, address, recipient } -> { success, errorCode }, writes nothing
 GET  /tools/mailbox/get-secret-template       # direction=INBOUND|OUTBOUND, provider
-# File storage catalog (auth: tools.fileStorage.update for the test, tools.fileStorage.get for the template)
+# File storage catalog (auth: tools.fileStorage.update for the id test, create OR update for the unsaved test, get for the template)
 POST /tools/file-storage/test-connection      # { id } -> { success, errorCode }
+POST /tools/file-storage/test-unsaved-connection  # { provider, secret } -> { success, errorCode }, writes nothing
 GET  /tools/file-storage/get-secret-template  # provider
 ```
 

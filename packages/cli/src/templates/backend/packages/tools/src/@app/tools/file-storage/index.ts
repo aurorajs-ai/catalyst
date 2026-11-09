@@ -34,6 +34,7 @@ import { ToolsGetSecretTemplateFileStorageHandler } from './application/get-secr
 import { ToolsGetFileStoragesHandler } from './application/get/tools-get-file-storages.handler.js';
 import { ToolsPaginateFileStoragesHandler } from './application/paginate/tools-paginate-file-storages.handler.js';
 import { ToolsTestConnectionFileStorageHandler } from './application/test-connection/tools-test-connection-file-storage.handler.js';
+import { ToolsTestUnsavedConnectionFileStorageHandler } from './application/test-unsaved-connection/tools-test-unsaved-connection-file-storage.handler.js';
 import { ToolsUpdateFileStorageByIdHandler } from './application/update/tools-update-file-storage-by-id.handler.js';
 
 // 5 - export services
@@ -59,6 +60,7 @@ export {
   ToolsGetSecretTemplateFileStorageHandler,
   ToolsPaginateFileStoragesHandler,
   ToolsTestConnectionFileStorageHandler,
+  ToolsTestUnsavedConnectionFileStorageHandler,
   ToolsUpdateFileStorageByIdHandler,
 };
 
@@ -72,6 +74,7 @@ export const ToolsFileStorageHandlers = [
   ToolsDeleteFileStorageByIdHandler,
   ToolsDeleteFileStoragesHandler,
   ToolsTestConnectionFileStorageHandler,
+  ToolsTestUnsavedConnectionFileStorageHandler,
   ToolsGetSecretTemplateFileStorageHandler,
 ];
 
