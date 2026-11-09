@@ -4,7 +4,7 @@ title: El adaptador SFTP sobrescribe en servidores sin posix-rename
 status: In Progress
 assignee: []
 created_date: '2026-11-09T11:45:00Z'
-updated_date: '2026-11-09T11:45:00Z'
+updated_date: '2026-11-09T12:03:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -35,12 +35,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Con un servidor sin posix-rename y sin fichero en el destino, OVERWRITE escribe con rename normal
-- [ ] #2 Con un servidor sin posix-rename y fichero en el destino, OVERWRITE aparta el destino a una reserva, renombra el temporal y borra la reserva
-- [ ] #3 Si el renombrado del temporal falla tras apartar el destino, la reserva vuelve al nombre final y el temporal se borra
-- [ ] #4 Con un servidor con posix-rename el camino atómico actual no cambia
-- [ ] #5 La prueba de conexión contra el SFTP de IAG7 da éxito
-- [ ] #6 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Con un servidor sin posix-rename y sin fichero en el destino, OVERWRITE escribe con rename normal
+- [x] #2 Con un servidor sin posix-rename y fichero en el destino, OVERWRITE aparta el destino a una reserva, renombra el temporal y borra la reserva
+- [x] #3 Si el renombrado del temporal falla tras apartar el destino, la reserva vuelve al nombre final y el temporal se borra
+- [x] #4 Con un servidor con posix-rename el camino atómico actual no cambia
+- [x] #5 La prueba de conexión contra el SFTP de IAG7 da éxito
+- [x] #6 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -50,3 +50,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia: tests sftp 122/122 (sftp-write.spec.ts, grupo 'when the server does not advertise posix-rename' e 'inactivity timeout > overwrite on a server without posix-rename'); prueba real contra FTP IAG7 con el descriptor de T-381: {success:true}. judgment-day: ronda 1 sin graves, test del requisito 6 añadido; re-juicio con un hueco (rename a destino ausente) cubierto con test y prueba de mutación. Procesos y reglas de tools: sin cambios. Pendiente: actualizar openspec/specs/tools-file-storage-catalog/spec.md (escenario 'A server without posix-rename') cuando la rama task/T-372 llegue a main.
+<!-- SECTION:NOTES:END -->
