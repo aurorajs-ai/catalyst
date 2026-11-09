@@ -2,8 +2,15 @@ import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import { resolveEnumLabel } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import { lastValueFrom } from 'rxjs';
-import { mutateTestConnectionFileStorage } from '../data-access/file-storage-actions.fetcher';
+import {
+  type ToolsFileStorageConnectionTestResult,
+  type ToolsTestUnsavedConnectionFileStorageInput,
+} from '@src/src/app/aurora.types';
+import { lastValueFrom, type Observable } from 'rxjs';
+import {
+  mutateTestConnectionFileStorage,
+  mutateTestUnsavedConnectionFileStorage,
+} from '../data-access/file-storage-actions.fetcher';
 
 export interface UseFileStorageConnectionTestOptions {
   /** Runs after a test that got an answer, so the screen reloads the status the test changed. */
@@ -23,12 +30,17 @@ export function useFileStorageConnectionTest(options: UseFileStorageConnectionTe
   const transloco = inject(TranslocoService);
   const testing = signal(false);
 
-  async function test(id: string): Promise<void> {
+  /**
+   * Runs one call and toasts its answer. `afterAnswer` is the reload of the stored variant; the
+   * unsaved variant passes none, because it changes no status.
+   */
+  async function run(
+    call: () => Observable<ToolsFileStorageConnectionTestResult | null>,
+    afterAnswer?: () => void | Promise<void>,
+  ): Promise<void> {
     testing.set(true);
     try {
-      const result = await lastValueFrom(
-        runInInjectionContext(injector, () => mutateTestConnectionFileStorage(id)),
-      );
+      const result = await lastValueFrom(runInInjectionContext(injector, call));
       if (!result) return;
 
       if (result.success) {
@@ -44,7 +56,7 @@ export function useFileStorageConnectionTest(options: UseFileStorageConnectionTe
           }),
         );
       }
-      await options.onTested(id);
+      await afterAnswer?.();
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
@@ -52,5 +64,15 @@ export function useFileStorageConnectionTest(options: UseFileStorageConnectionTe
     }
   }
 
-  return { testing: testing.asReadonly(), test };
+  const test = (id: string) =>
+    run(
+      () => mutateTestConnectionFileStorage(id),
+      () => options.onTested(id),
+    );
+
+  /** Tests the secret typed in the form BEFORE it is saved; reads and writes no record. */
+  const testUnsaved = (input: ToolsTestUnsavedConnectionFileStorageInput) =>
+    run(() => mutateTestUnsavedConnectionFileStorage(input));
+
+  return { testing: testing.asReadonly(), test, testUnsaved };
 }

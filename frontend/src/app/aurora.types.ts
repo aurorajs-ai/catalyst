@@ -5357,6 +5357,9 @@ export type Mutation = {
   toolsTestConnectionFileStorage: ToolsFileStorageConnectionTestResult;
   toolsTestInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsTestOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
+  toolsTestUnsavedConnectionFileStorage: ToolsFileStorageConnectionTestResult;
+  toolsTestUnsavedInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
+  toolsTestUnsavedOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsUpScriptMigration: Scalars['Boolean']['output'];
   toolsUpScriptProcedure: Scalars['Boolean']['output'];
   toolsUpdateAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
@@ -7023,6 +7026,21 @@ export type MutationToolsTestInboundConnectionMailboxArgs = {
 export type MutationToolsTestOutboundConnectionMailboxArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsTestOutboundConnectionMailboxInput;
+};
+
+export type MutationToolsTestUnsavedConnectionFileStorageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestUnsavedConnectionFileStorageInput;
+};
+
+export type MutationToolsTestUnsavedInboundConnectionMailboxArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestUnsavedInboundConnectionMailboxInput;
+};
+
+export type MutationToolsTestUnsavedOutboundConnectionMailboxArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestUnsavedOutboundConnectionMailboxInput;
 };
 
 export type MutationToolsUpScriptMigrationArgs = {
@@ -12777,6 +12795,33 @@ export type ToolsTestOutboundConnectionMailboxInput = {
   id: Scalars['ID']['input'];
   /** The single e-mail address the test message is sent to. */
   recipient: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsTestUnsavedConnectionFileStorageInput = {
+  /** Provider whose adapter parses and tests the secret. */
+  provider: ToolsFileStorageProviderEnum;
+  /** PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed. */
+  secret: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsTestUnsavedInboundConnectionMailboxInput = {
+  /** The single e-mail address the inbound connection is tested for. */
+  address: Scalars['GraphQLString']['input'];
+  /** Inbound provider whose adapter parses and tests the secret. */
+  provider: ToolsMailboxInboundProviderEnum;
+  /** PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed. */
+  secret: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsTestUnsavedOutboundConnectionMailboxInput = {
+  /** The single e-mail address the test message is sent from. */
+  address: Scalars['GraphQLString']['input'];
+  /** Outbound provider whose adapter parses the secret and builds the one-shot transport. */
+  provider: ToolsMailboxOutboundProviderEnum;
+  /** The single e-mail address the test message is sent to. */
+  recipient: Scalars['GraphQLString']['input'];
+  /** PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed. */
+  secret: Scalars['GraphQLString']['input'];
 };
 
 export type ToolsUpdateAssistantConversationByIdInput = {
@@ -38612,6 +38657,20 @@ export type ToolsTestConnectionFileStorageMutation = {
   };
 };
 
+export type ToolsTestUnsavedConnectionFileStorageMutationVariables = Exact<{
+  payload: ToolsTestUnsavedConnectionFileStorageInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestUnsavedConnectionFileStorageMutation = {
+  __typename?: 'Mutation';
+  toolsTestUnsavedConnectionFileStorage: {
+    __typename?: 'ToolsFileStorageConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
 export type ToolsKeyValueFieldsFragment = {
   __typename?: 'ToolsKeyValue';
   rowId: number;
@@ -39005,6 +39064,34 @@ export type ToolsTestOutboundConnectionMailboxMutationVariables = Exact<{
 export type ToolsTestOutboundConnectionMailboxMutation = {
   __typename?: 'Mutation';
   toolsTestOutboundConnectionMailbox: {
+    __typename?: 'ToolsMailboxConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
+export type ToolsTestUnsavedInboundConnectionMailboxMutationVariables = Exact<{
+  payload: ToolsTestUnsavedInboundConnectionMailboxInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestUnsavedInboundConnectionMailboxMutation = {
+  __typename?: 'Mutation';
+  toolsTestUnsavedInboundConnectionMailbox: {
+    __typename?: 'ToolsMailboxConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
+export type ToolsTestUnsavedOutboundConnectionMailboxMutationVariables = Exact<{
+  payload: ToolsTestUnsavedOutboundConnectionMailboxInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestUnsavedOutboundConnectionMailboxMutation = {
+  __typename?: 'Mutation';
+  toolsTestUnsavedOutboundConnectionMailbox: {
     __typename?: 'ToolsMailboxConnectionTestResult';
     success: boolean;
     errorCode?: string | null;

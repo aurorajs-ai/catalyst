@@ -81,7 +81,7 @@
       "path": "backend/src/@app/tools/mailbox/domain/index.ts"
     },
     {
-      "integrity": "sha1:6b053e2b25a5a6ce2c5e5b5ab66a374b20cd3692",
+      "integrity": "sha1:3cd68bcf59e6dc69f56f53389497584622cc0285",
       "path": "backend/src/@app/tools/mailbox/index.ts"
     },
     {
@@ -153,11 +153,11 @@
       "path": "backend/src/@api/tools/mailbox/dto/index.ts"
     },
     {
-      "integrity": "sha1:88bcd7a88e6725e40aaf4a50c041cd628df10909",
+      "integrity": "sha1:67c8a466c071c9580fda5d2a5f6dcaa09bd47700",
       "path": "backend/src/@api/tools/mailbox/graphql/tools-mailbox.graphql"
     },
     {
-      "integrity": "sha1:c3c48dba3f702fa9d6fd34a5fcfe3777e69cf26c",
+      "integrity": "sha1:6323a3f538c010ad227e7abd4edfc04d9f708a0e",
       "path": "backend/src/@api/tools/mailbox/index.ts"
     },
     {
@@ -227,6 +227,30 @@
     {
       "integrity": "sha1:f1986dd7b25ad544dd528da09913484b40b45aca",
       "path": "backend/src/@app/tools/mailbox/application/get-secret-template/tools-get-secret-template-mailbox.handler.ts"
+    },
+    {
+      "integrity": "sha1:5bc98912238315f20860c688890ef3dda875beca",
+      "path": "backend/src/@api/tools/mailbox/controllers/tools-test-unsaved-inbound-connection-mailbox.controller.ts"
+    },
+    {
+      "integrity": "sha1:30146e9b327bdc043382b069a93d4c1910fb1b33",
+      "path": "backend/src/@api/tools/mailbox/resolvers/tools-test-unsaved-inbound-connection-mailbox.resolver.ts"
+    },
+    {
+      "integrity": "sha1:83dc077d2cb7d3c4a1fe4be1e94e98e07d1a781d",
+      "path": "backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.ts"
+    },
+    {
+      "integrity": "sha1:080ce6d10abb7f760b78c79b86f340d068990f76",
+      "path": "backend/src/@api/tools/mailbox/controllers/tools-test-unsaved-outbound-connection-mailbox.controller.ts"
+    },
+    {
+      "integrity": "sha1:8cc2cf5964f652e40192d95709b6445563d7e918",
+      "path": "backend/src/@api/tools/mailbox/resolvers/tools-test-unsaved-outbound-connection-mailbox.resolver.ts"
+    },
+    {
+      "integrity": "sha1:96cfe19b0edc953286ee8596874dae11430aa05f",
+      "path": "backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.ts"
     }
   ],
   "version": "0.2.0"

@@ -92,6 +92,9 @@ additionalApis:
   - path: tools/file-storage/test-connection
     resolverType: mutation
     httpMethod: post
+  - path: tools/file-storage/test-unsaved-connection
+    resolverType: mutation
+    httpMethod: post
   - path: tools/file-storage/get-secret-template
     resolverType: query
     httpMethod: get

@@ -2,11 +2,17 @@ import { inject, Injector, runInInjectionContext, signal } from '@angular/core';
 import { resolveEnumLabel } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import { type ToolsMailboxConnectionTestResult } from '@src/src/app/aurora.types';
+import {
+  type ToolsMailboxConnectionTestResult,
+  type ToolsTestUnsavedInboundConnectionMailboxInput,
+  type ToolsTestUnsavedOutboundConnectionMailboxInput,
+} from '@src/src/app/aurora.types';
 import { lastValueFrom, type Observable } from 'rxjs';
 import {
   mutateTestInboundConnectionMailbox,
   mutateTestOutboundConnectionMailbox,
+  mutateTestUnsavedInboundConnectionMailbox,
+  mutateTestUnsavedOutboundConnectionMailbox,
 } from '../data-access/mailbox-actions.fetcher';
 
 export interface UseMailboxConnectionTestsOptions {
@@ -30,7 +36,7 @@ export function useMailboxConnectionTests(options: UseMailboxConnectionTestsOpti
   async function run(
     call: () => Observable<ToolsMailboxConnectionTestResult | null>,
     successKey: string,
-    id: string,
+    afterAnswer?: () => void | Promise<void>,
   ): Promise<void> {
     testing.set(true);
     try {
@@ -46,7 +52,7 @@ export function useMailboxConnectionTests(options: UseMailboxConnectionTestsOpti
           }),
         );
       }
-      await options.onTested(id);
+      await afterAnswer?.();
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
@@ -57,12 +63,27 @@ export function useMailboxConnectionTests(options: UseMailboxConnectionTestsOpti
   return {
     testing: testing.asReadonly(),
     testInbound: (id: string) =>
-      run(() => mutateTestInboundConnectionMailbox(id), 'tools.mailbox.TestInboundSuccess', id),
+      run(
+        () => mutateTestInboundConnectionMailbox(id),
+        'tools.mailbox.TestInboundSuccess',
+        () => options.onTested(id),
+      ),
     testOutbound: (id: string, recipient: string) =>
       run(
         () => mutateTestOutboundConnectionMailbox(id, recipient),
         'tools.mailbox.TestOutboundSuccess',
-        id,
+        () => options.onTested(id),
+      ),
+    // The unsaved variants test what is typed in the form and change no status, so no reload.
+    testUnsavedInbound: (input: ToolsTestUnsavedInboundConnectionMailboxInput) =>
+      run(
+        () => mutateTestUnsavedInboundConnectionMailbox(input),
+        'tools.mailbox.TestInboundSuccess',
+      ),
+    testUnsavedOutbound: (input: ToolsTestUnsavedOutboundConnectionMailboxInput) =>
+      run(
+        () => mutateTestUnsavedOutboundConnectionMailbox(input),
+        'tools.mailbox.TestOutboundSuccess',
       ),
   };
 }

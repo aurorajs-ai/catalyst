@@ -7,6 +7,8 @@ export { ToolsCreateMailboxDto } from './dto/tools-create-mailbox.dto.js';
 export { ToolsMailboxDto } from './dto/tools-mailbox.dto.js';
 export { ToolsTestInboundConnectionMailboxDto } from './dto/tools-test-inbound-connection-mailbox.dto.js';
 export { ToolsTestOutboundConnectionMailboxDto } from './dto/tools-test-outbound-connection-mailbox.dto.js';
+export { ToolsTestUnsavedInboundConnectionMailboxDto } from './dto/tools-test-unsaved-inbound-connection-mailbox.dto.js';
+export { ToolsTestUnsavedOutboundConnectionMailboxDto } from './dto/tools-test-unsaved-outbound-connection-mailbox.dto.js';
 export { ToolsUpdateMailboxByIdDto } from './dto/tools-update-mailbox-by-id.dto.js';
 export { ToolsUpdateMailboxesDto } from './dto/tools-update-mailboxes.dto.js';
 
@@ -22,6 +24,8 @@ export {
   ToolsPaginateMailboxesController,
   ToolsTestInboundConnectionMailboxController,
   ToolsTestOutboundConnectionMailboxController,
+  ToolsTestUnsavedInboundConnectionMailboxController,
+  ToolsTestUnsavedOutboundConnectionMailboxController,
   ToolsUpdateMailboxByIdController,
 };
 
@@ -37,6 +41,8 @@ export {
   ToolsPaginateMailboxesResolver,
   ToolsTestInboundConnectionMailboxResolver,
   ToolsTestOutboundConnectionMailboxResolver,
+  ToolsTestUnsavedInboundConnectionMailboxResolver,
+  ToolsTestUnsavedOutboundConnectionMailboxResolver,
   ToolsUpdateMailboxByIdResolver,
 };
 
@@ -51,6 +57,8 @@ import { ToolsGetSecretTemplateMailboxController } from './controllers/tools-get
 import { ToolsPaginateMailboxesController } from './controllers/tools-paginate-mailboxes.controller.js';
 import { ToolsTestInboundConnectionMailboxController } from './controllers/tools-test-inbound-connection-mailbox.controller.js';
 import { ToolsTestOutboundConnectionMailboxController } from './controllers/tools-test-outbound-connection-mailbox.controller.js';
+import { ToolsTestUnsavedInboundConnectionMailboxController } from './controllers/tools-test-unsaved-inbound-connection-mailbox.controller.js';
+import { ToolsTestUnsavedOutboundConnectionMailboxController } from './controllers/tools-test-unsaved-outbound-connection-mailbox.controller.js';
 import { ToolsUpdateMailboxByIdController } from './controllers/tools-update-mailbox-by-id.controller.js';
 
 // 5 - import resolvers
@@ -64,6 +72,8 @@ import { ToolsGetSecretTemplateMailboxResolver } from './resolvers/tools-get-sec
 import { ToolsPaginateMailboxesResolver } from './resolvers/tools-paginate-mailboxes.resolver.js';
 import { ToolsTestInboundConnectionMailboxResolver } from './resolvers/tools-test-inbound-connection-mailbox.resolver.js';
 import { ToolsTestOutboundConnectionMailboxResolver } from './resolvers/tools-test-outbound-connection-mailbox.resolver.js';
+import { ToolsTestUnsavedInboundConnectionMailboxResolver } from './resolvers/tools-test-unsaved-inbound-connection-mailbox.resolver.js';
+import { ToolsTestUnsavedOutboundConnectionMailboxResolver } from './resolvers/tools-test-unsaved-outbound-connection-mailbox.resolver.js';
 import { ToolsUpdateMailboxByIdResolver } from './resolvers/tools-update-mailbox-by-id.resolver.js';
 
 export const ToolsMailboxApiControllers = [
@@ -77,6 +87,8 @@ export const ToolsMailboxApiControllers = [
   ToolsDeleteMailboxesController,
   ToolsTestInboundConnectionMailboxController,
   ToolsTestOutboundConnectionMailboxController,
+  ToolsTestUnsavedInboundConnectionMailboxController,
+  ToolsTestUnsavedOutboundConnectionMailboxController,
   ToolsGetSecretTemplateMailboxController,
 ];
 
@@ -91,5 +103,7 @@ export const ToolsMailboxApiResolvers = [
   ToolsDeleteMailboxesResolver,
   ToolsTestInboundConnectionMailboxResolver,
   ToolsTestOutboundConnectionMailboxResolver,
+  ToolsTestUnsavedInboundConnectionMailboxResolver,
+  ToolsTestUnsavedOutboundConnectionMailboxResolver,
   ToolsGetSecretTemplateMailboxResolver,
 ];

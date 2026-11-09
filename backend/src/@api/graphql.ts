@@ -3924,6 +3924,11 @@ export interface ToolsTestConnectionFileStorageInput {
     id: string;
 }
 
+export interface ToolsTestUnsavedConnectionFileStorageInput {
+    provider: ToolsFileStorageProviderEnum;
+    secret: GraphQLString;
+}
+
 export interface ToolsCreateFileStorageInput {
     id: string;
     name: GraphQLString;
@@ -3981,6 +3986,19 @@ export interface ToolsTestInboundConnectionMailboxInput {
 
 export interface ToolsTestOutboundConnectionMailboxInput {
     id: string;
+    recipient: GraphQLString;
+}
+
+export interface ToolsTestUnsavedInboundConnectionMailboxInput {
+    provider: ToolsMailboxInboundProviderEnum;
+    secret: GraphQLString;
+    address: GraphQLString;
+}
+
+export interface ToolsTestUnsavedOutboundConnectionMailboxInput {
+    provider: ToolsMailboxOutboundProviderEnum;
+    secret: GraphQLString;
+    address: GraphQLString;
     recipient: GraphQLString;
 }
 
@@ -4865,6 +4883,7 @@ export interface IMutation {
     toolsDeleteFileStorageById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsFileStorage> | Promise<Nullable<ToolsFileStorage>>;
     toolsDeleteFileStorages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsFileStorage>[] | Promise<Nullable<ToolsFileStorage>[]>;
     toolsTestConnectionFileStorage(payload: ToolsTestConnectionFileStorageInput, constraint?: Nullable<QueryStatementInput>): ToolsFileStorageConnectionTestResult | Promise<ToolsFileStorageConnectionTestResult>;
+    toolsTestUnsavedConnectionFileStorage(payload: ToolsTestUnsavedConnectionFileStorageInput, constraint?: Nullable<QueryStatementInput>): ToolsFileStorageConnectionTestResult | Promise<ToolsFileStorageConnectionTestResult>;
     toolsCreateKeyValue(payload: ToolsCreateKeyValueInput): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsCreateKeyValues(payload: Nullable<ToolsCreateKeyValueInput>[]): boolean | Promise<boolean>;
     toolsUpdateKeyValueById(payload: ToolsUpdateKeyValueByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
@@ -4876,6 +4895,8 @@ export interface IMutation {
     toolsDeleteMailboxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsMailbox>[] | Promise<Nullable<ToolsMailbox>[]>;
     toolsTestInboundConnectionMailbox(payload: ToolsTestInboundConnectionMailboxInput, constraint?: Nullable<QueryStatementInput>): ToolsMailboxConnectionTestResult | Promise<ToolsMailboxConnectionTestResult>;
     toolsTestOutboundConnectionMailbox(payload: ToolsTestOutboundConnectionMailboxInput, constraint?: Nullable<QueryStatementInput>): ToolsMailboxConnectionTestResult | Promise<ToolsMailboxConnectionTestResult>;
+    toolsTestUnsavedInboundConnectionMailbox(payload: ToolsTestUnsavedInboundConnectionMailboxInput, constraint?: Nullable<QueryStatementInput>): ToolsMailboxConnectionTestResult | Promise<ToolsMailboxConnectionTestResult>;
+    toolsTestUnsavedOutboundConnectionMailbox(payload: ToolsTestUnsavedOutboundConnectionMailboxInput, constraint?: Nullable<QueryStatementInput>): ToolsMailboxConnectionTestResult | Promise<ToolsMailboxConnectionTestResult>;
     toolsUpdateMigrationById(payload: ToolsUpdateMigrationByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsMigration> | Promise<Nullable<ToolsMigration>>;
     toolsUpdateMigrations(payload: ToolsUpdateMigrationsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsMigration>[] | Promise<Nullable<ToolsMigration>[]>;
     toolsDeleteMigrationById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsMigration> | Promise<Nullable<ToolsMigration>>;
