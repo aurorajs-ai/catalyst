@@ -19,6 +19,9 @@ type Row = Record<string, string | null | undefined>;
  *
  * The parser's message names the offending field and never a value; it is the only text of the
  * secret that reaches an error.
+ *
+ * @rule BR-TOOLS-FILE-STORAGE-001
+ * @rule BR-TOOLS-FILE-STORAGE-002
  */
 export function toolsFileStorageResolveSecret<T extends object>(
   providers: FileStorageCatalogProviders,

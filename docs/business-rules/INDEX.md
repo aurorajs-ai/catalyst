@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-08T08:24:50.127Z`
-- Reglas totales: **328**
-  - Activas: 231
+- Generado: `2026-11-09T11:20:07.630Z`
+- Reglas totales: **331**
+  - Activas: 234
   - Derogadas: 97
   - Propuestas: 0
-- Archivos: 45
+- Archivos: 46
 
 ## Catálogo
 
@@ -333,6 +333,9 @@
 | `BR-TOOLS-CUSTOM-FIELD-010` | Un grupo con `isTab` se pinta en su propia pestaña, después de las pestañas del YAML; los grupos que no son pestaña van en la primera pestaña bajo los campos estáticos; sin pestañas en el YAML la primera pestaña lleva el nombre singular del módulo; en un diálogo el grupo-pestaña se pinta como sección | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `informational` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-011` | Cada valor de campo personalizado se valida contra su definición al guardarse: una definición desconocida o no asociada a la entidad se rechaza, el valor debe ser del tipo de la definición, un NUMBER se redondea a su `scale` y las opciones de SELECT y MULTISELECT deben estar entre las activas de la definición | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-012` | `createBatch` y `upsert` rechazan cualquier elemento que traiga valores de campos personalizados | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-FILE-STORAGE-001` | El secreto de un almacenamiento de ficheros se valida con el parser del adaptador de su proveedor, se guarda cifrado y ninguna lectura lo devuelve | tools, business-partner-portal | file-storage | `active` | `blocking` | 2026-11-09 | [link](../../cliter/tools/business-rules/file-storage.md) |
+| `BR-TOOLS-FILE-STORAGE-002` | El estado del almacenamiento de ficheros lo mantiene el servidor: un secreto nuevo lo deja en CONFIGURED y una prueba de conexión en VERIFIED o CONNECTION_ERROR; una escritura fallida no lo cambia | tools, business-partner-portal | file-storage | `active` | `blocking` | 2026-11-09 | [link](../../cliter/tools/business-rules/file-storage.md) |
+| `BR-TOOLS-FILE-STORAGE-003` | Un almacenamiento de ficheros que otro contexto referencia no se puede borrar | tools, business-partner-portal | file-storage | `active` | `blocking` | 2026-11-09 | [link](../../cliter/tools/business-rules/file-storage.md) |
 | `BR-TOOLS-KEY-VALUE-001` | Un valor SECRET se guarda cifrado, las lecturas de la API lo devuelven enmascarado y solo el puerto de configuración lo descifra; leída por el puerto, una clave inactiva se comporta como inexistente | tools | key-value | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/key-value.md) |
 | `BR-TOOLS-MAILBOX-001` | Los secretos de cada dirección se validan con el parser del adaptador, se guardan cifrados y ninguna lectura los devuelve | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/mailbox.md) |
 | `BR-TOOLS-MAILBOX-002` | El estado de cada dirección lo mantiene el servidor: un secreto nuevo la deja en CONFIGURED, una prueba correcta en VERIFIED, una prueba fallida o credenciales rechazadas por la ingesta en CONNECTION_ERROR, y un cambio de dirección o de proveedor obliga a revalidar | tools, business-partner-portal | mailbox | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/mailbox.md) |
