@@ -35,6 +35,8 @@ import { ToolsGetMailboxesHandler } from './application/get/tools-get-mailboxes.
 import { ToolsPaginateMailboxesHandler } from './application/paginate/tools-paginate-mailboxes.handler.js';
 import { ToolsTestInboundConnectionMailboxHandler } from './application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.js';
 import { ToolsTestOutboundConnectionMailboxHandler } from './application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.js';
+import { ToolsTestUnsavedInboundConnectionMailboxHandler } from './application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.js';
+import { ToolsTestUnsavedOutboundConnectionMailboxHandler } from './application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.js';
 import { ToolsUpdateMailboxByIdHandler } from './application/update/tools-update-mailbox-by-id.handler.js';
 
 // 5 - export services
@@ -61,6 +63,8 @@ export {
   ToolsPaginateMailboxesHandler,
   ToolsTestInboundConnectionMailboxHandler,
   ToolsTestOutboundConnectionMailboxHandler,
+  ToolsTestUnsavedInboundConnectionMailboxHandler,
+  ToolsTestUnsavedOutboundConnectionMailboxHandler,
   ToolsUpdateMailboxByIdHandler,
 };
 
@@ -75,6 +79,8 @@ export const ToolsMailboxHandlers = [
   ToolsDeleteMailboxesHandler,
   ToolsTestInboundConnectionMailboxHandler,
   ToolsTestOutboundConnectionMailboxHandler,
+  ToolsTestUnsavedInboundConnectionMailboxHandler,
+  ToolsTestUnsavedOutboundConnectionMailboxHandler,
   ToolsGetSecretTemplateMailboxHandler,
 ];
 

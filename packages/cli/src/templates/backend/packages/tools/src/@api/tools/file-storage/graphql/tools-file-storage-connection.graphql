@@ -29,3 +29,14 @@ type ToolsFileStorageSecretTemplate {
   """
   template: GraphQLString!
 }
+
+input ToolsTestUnsavedConnectionFileStorageInput {
+  """
+  Provider whose adapter parses and tests the secret.
+  """
+  provider: ToolsFileStorageProviderEnum!
+  """
+  PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed.
+  """
+  secret: GraphQLString!
+}

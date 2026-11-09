@@ -143,4 +143,67 @@ describe('useMailboxConnectionTests (TDD 8.3)', () => {
 
     expect(tests.testing()).toBe(false);
   });
+
+  // -- unsaved variants ---------------------------------------------------------
+
+  const inboundInput = { provider: 'IMAP', secret: '{"host":"h"}', address: 'a@example.com' };
+  const outboundInput = { ...inboundInput, provider: 'SMTP', recipient: 'ops@example.com' };
+
+  it('testUnsavedInbound sends the form data to the stateless mutation and never reloads', async () => {
+    apollo.mutate.mockReturnValue(
+      of({
+        data: { toolsTestUnsavedInboundConnectionMailbox: { success: true, errorCode: null } },
+      }),
+    );
+    const tests = setup();
+
+    await tests.testUnsavedInbound(inboundInput as never);
+
+    const call = apollo.mutate.mock.calls[0][0];
+    expect(call.variables).toEqual({ payload: inboundInput });
+    expect(call.mutation.definitions[0].selectionSet.selections[0].name.value).toBe(
+      'toolsTestUnsavedInboundConnectionMailbox',
+    );
+    expect(toast.success).toHaveBeenCalledWith('Inbound OK');
+    expect(onTested).not.toHaveBeenCalled();
+  });
+
+  it('testUnsavedOutbound sends the form data AND the recipient and never reloads', async () => {
+    apollo.mutate.mockReturnValue(
+      of({
+        data: { toolsTestUnsavedOutboundConnectionMailbox: { success: true, errorCode: null } },
+      }),
+    );
+    const tests = setup();
+
+    await tests.testUnsavedOutbound(outboundInput as never);
+
+    const call = apollo.mutate.mock.calls[0][0];
+    expect(call.variables).toEqual({ payload: outboundInput });
+    expect(call.mutation.definitions[0].selectionSet.selections[0].name.value).toBe(
+      'toolsTestUnsavedOutboundConnectionMailbox',
+    );
+    expect(toast.success).toHaveBeenCalledWith('Outbound OK');
+    expect(onTested).not.toHaveBeenCalled();
+  });
+
+  it('an unsaved test toasts the TRANSLATED errorCode of a refused credential', async () => {
+    apollo.mutate.mockReturnValue(
+      of({
+        data: {
+          toolsTestUnsavedInboundConnectionMailbox: {
+            success: false,
+            errorCode: 'INVALID_CREDENTIALS',
+          },
+        },
+      }),
+    );
+    const tests = setup();
+
+    await tests.testUnsavedInbound(inboundInput as never);
+
+    expect(toast.error).toHaveBeenCalledWith('Test failed: Credentials refused');
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(onTested).not.toHaveBeenCalled();
+  });
 });

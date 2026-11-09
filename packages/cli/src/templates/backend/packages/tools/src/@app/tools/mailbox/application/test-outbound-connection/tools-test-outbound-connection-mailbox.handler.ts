@@ -11,7 +11,7 @@ import { ToolsTestOutboundConnectionMailboxDto } from '@api/tools/mailbox/index.
 import { ToolsUpdateMailboxByIdService } from '@app/tools/mailbox/application/update/tools-update-mailbox-by-id.service.js';
 import {
   ToolsMailboxMailerDisabledException,
-  toolsMailboxBadRequest,
+  toolsMailboxAssertSingleAddress,
 } from '@app/tools/mailbox/shared/functions/index.js';
 import { ToolsMailboxSenderService } from '@app/tools/mailbox/shared/services/index.js';
 import { MailboxReaderError } from '@aurora/modules/mailbox/index.js';
@@ -21,9 +21,6 @@ import { Injectable } from '@nestjs/common';
 // #region customizations
 // Result code when the platform mailer is off: not a port code, because no port is reached.
 const MAILER_DISABLED = 'MAILER_DISABLED';
-
-// One address and nothing else: no list separator, angle bracket, quote or whitespace.
-const SINGLE_ADDRESS_PATTERN = /^[^\s@,;<>"]+@[^\s@,;<>"]+$/;
 // #endregion
 
 @Injectable()
@@ -46,13 +43,7 @@ export class ToolsTestOutboundConnectionMailboxHandler {
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsMailboxConnectionTestResult> {
     // #region customizations
-    if (!SINGLE_ADDRESS_PATTERN.test(payload.recipient)) {
-      throw toolsMailboxBadRequest(
-        'tools.error.mailboxInvalidRecipient',
-        'The recipient must be one valid e-mail address',
-        {},
-      );
-    }
+    toolsMailboxAssertSingleAddress(payload.recipient, 'recipient');
 
     try {
       await this.senderService.send(payload.id, {

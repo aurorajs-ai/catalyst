@@ -113,4 +113,10 @@ type Mutation {
     payload: ToolsTestConnectionFileStorageInput!
     constraint: QueryStatementInput
   ): ToolsFileStorageConnectionTestResult!
+
+  # Payload and return refined by hand: the types live in tools-file-storage-connection.graphql.
+  toolsTestUnsavedConnectionFileStorage(
+    payload: ToolsTestUnsavedConnectionFileStorageInput!
+    constraint: QueryStatementInput
+  ): ToolsFileStorageConnectionTestResult!
 }

@@ -156,4 +156,15 @@ type Mutation {
     payload: ToolsTestOutboundConnectionMailboxInput!
     constraint: QueryStatementInput
   ): ToolsMailboxConnectionTestResult!
+
+  # Payload and return refined by hand: the types live in tools-mailbox-connection.graphql.
+  toolsTestUnsavedInboundConnectionMailbox(
+    payload: ToolsTestUnsavedInboundConnectionMailboxInput!
+    constraint: QueryStatementInput
+  ): ToolsMailboxConnectionTestResult!
+
+  toolsTestUnsavedOutboundConnectionMailbox(
+    payload: ToolsTestUnsavedOutboundConnectionMailboxInput!
+    constraint: QueryStatementInput
+  ): ToolsMailboxConnectionTestResult!
 }
