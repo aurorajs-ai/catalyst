@@ -1,5 +1,5 @@
 ---
-name: business-rules-guard
+name: catalyst-business-rules-guard
 description:
   'Guards and guides the business rules catalog. Triggers when adding,
   modifying, or derogating rules; when a rule is cited or asked about by

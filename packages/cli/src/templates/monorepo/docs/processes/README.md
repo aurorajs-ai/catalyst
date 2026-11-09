@@ -25,7 +25,7 @@
 ## Where to keep reading
 
 - Format, lifecycle, what belongs in a process, how to judge a diff, anti-patterns →
-  [`.claude/skills/processes-guard/SKILL.md`](../../.claude/skills/processes-guard/SKILL.md).
+  [`.claude/skills/catalyst-processes-guard/SKILL.md`](../../.claude/skills/catalyst-processes-guard/SKILL.md).
 - How the manual narrates a process →
   [`.claude/skills/catalyst-user-manual/SKILL.md`](../../.claude/skills/catalyst-user-manual/SKILL.md).
 - The parallel catalog of business rules → [`docs/business-rules/README.md`](../business-rules/README.md).

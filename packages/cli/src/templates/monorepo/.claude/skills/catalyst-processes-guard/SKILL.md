@@ -1,5 +1,5 @@
 ---
-name: processes-guard
+name: catalyst-processes-guard
 description: >
   Guards and guides the business-process catalog of a bounded context (`cliter/<bc>/processes.yaml`).
   Trigger: adding, changing or retiring a process («proceso de negocio»); opening or editing a
