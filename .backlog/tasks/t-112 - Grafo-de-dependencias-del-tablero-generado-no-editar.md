@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-09T21:51:00Z'
+updated_date: '2026-11-09T22:11:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -38,6 +38,7 @@ LISTAS — sin dependencias abiertas
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-369 [To Do] - SAP informa el estado contable de una factura enviada: contabilizada, pagada o anulada
   T-380 [To Do] - El fichero de cada módulo se llama <módulo>.module.yaml
+  T-382 [In Progress] - Probar la conexión con el secreto sin guardar en almacenamiento y buzones de correo
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-379 [To Do] - El catálogo de acciones guiadas es una pieza del BC que la CLI genera desde el YAML del módulo  espera a: T-380
