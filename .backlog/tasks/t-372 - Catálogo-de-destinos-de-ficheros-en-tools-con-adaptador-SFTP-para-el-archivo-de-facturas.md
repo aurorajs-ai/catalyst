@@ -3,10 +3,10 @@ id: T-372
 title: >-
   Catálogo de destinos de ficheros en tools con adaptador SFTP para el archivo
   de facturas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-09T21:31:00Z'
+updated_date: '2026-11-09T21:44:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -159,6 +159,14 @@ created: 2026-11-09T21:31:00Z
 ---
 
 Done escrito a mano revertido a In Progress: la rama task/T-372 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+
+---
+
+created: 2026-11-09T21:44:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
