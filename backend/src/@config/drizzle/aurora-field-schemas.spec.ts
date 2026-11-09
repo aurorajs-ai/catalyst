@@ -58,12 +58,13 @@ describe('auroraFieldSchemas', () => {
     // BusinessPartnerPortalLegalEntityExtractionField, BusinessPartnerPortalPartnerExtractionField —
     // T-274/T-275, the extraction field catalog) + the T-168 `hasCustomFields` satellite of the legal
     // entity (BusinessPartnerPortalLegalEntityCustomFieldValue, the SFTP archive settings) +
-    // ToolsMailbox (the mailbox catalog of `tools`) + QueueManagerQueueLoadSnapshot (the load
+    // ToolsMailbox (the mailbox catalog of `tools`) + ToolsFileStorage (the file storage catalog of
+    // `tools`) + QueueManagerQueueLoadSnapshot (the load
     // measurement rows of `queue-manager`).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(108);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(109);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
@@ -74,7 +75,8 @@ describe('auroraFieldSchemas', () => {
       'IamAccount',
       'OAuthClient',
       'HubApp',
-      // Reaches the masked secrets of ToolsMailbox through its `mailbox` relation.
+      // Reaches the masked secrets of ToolsMailbox through its `mailbox` relation, and the masked
+      // secret of ToolsFileStorage through its `archiveFileStorage` relation.
       'BusinessPartnerPortalLegalEntity',
       'OAuthApplicationClient',
     ]) {
@@ -109,7 +111,7 @@ describe('auroraFieldSchemas', () => {
     expect(maskedNames(auroraFieldSchemas.OAuthRefreshToken)).toEqual([]);
   });
 
-  it('registers BusinessPartnerPortalLegalEntity with no masked property: the secrets live on the related ToolsMailbox', () => {
+  it('registers BusinessPartnerPortalLegalEntity with no masked property: the secrets live on the related ToolsMailbox and ToolsFileStorage', () => {
     expect(auroraFieldSchemas.BusinessPartnerPortalLegalEntity).toBe(
       BusinessPartnerPortalLegalEntityFieldSchema,
     );
@@ -122,9 +124,18 @@ describe('auroraFieldSchemas', () => {
     expect((mailbox as Extract<FieldSchema, { type: 'relation' }>).target()).toBe(
       auroraFieldSchemas.ToolsMailbox,
     );
+
+    const archiveFileStorage = BusinessPartnerPortalLegalEntityFieldSchema.find(
+      (field) => field.name === 'archiveFileStorage',
+    );
+    expect(archiveFileStorage).toMatchObject({ type: 'relation', cardinality: 'one' });
+    expect((archiveFileStorage as Extract<FieldSchema, { type: 'relation' }>).target()).toBe(
+      auroraFieldSchemas.ToolsFileStorage,
+    );
+    expect(auroraFieldSchemas.ToolsFileStorage).toBeDefined();
   });
 
-  it('exactly nine aggregates declare a masked property of their own', () => {
+  it('exactly ten aggregates declare a masked property of their own', () => {
     const declaring = Object.entries(auroraFieldSchemas)
       .filter(([, schema]) => maskedNames(schema).length > 0)
       .map(([name]) => name)
@@ -141,6 +152,8 @@ describe('auroraFieldSchemas', () => {
       'FixtureCustomFieldParentCustomFieldValue',
       'IamUser',
       'OAuthApplication',
+      // The file storage catalog: the connection secret is `encrypted`.
+      'ToolsFileStorage',
       // The mailbox catalog: both direction secrets are `encrypted`.
       'ToolsMailbox',
     ]);

@@ -43,6 +43,7 @@ import {
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
+  type ToolsFileStorage,
   type ToolsMailbox,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -184,6 +185,7 @@ export default class LegalEntityListComponent {
         administrativeAreaLevel2Options: CommonAdministrativeAreaLevel2[];
         administrativeAreaLevel3Options: CommonAdministrativeAreaLevel3[];
         mailboxOptions: ToolsMailbox[];
+        archiveFileStorageOptions: ToolsFileStorage[];
       }
     | undefined;
   readonly legalEntityToDelete = signal<BusinessPartnerPortalLegalEntity | null>(null);

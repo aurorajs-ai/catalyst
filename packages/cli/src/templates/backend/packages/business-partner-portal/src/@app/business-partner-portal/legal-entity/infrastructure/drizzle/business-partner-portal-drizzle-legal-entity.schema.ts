@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
+import { toolsFileStorageTable } from '@app/tools/file-storage/infrastructure/drizzle/tools-drizzle-file-storage.schema.js';
 import { toolsMailboxTable } from '@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.schema.js';
 import {
   bigint,
@@ -36,6 +37,10 @@ export const businessPartnerPortalLegalEntityTable = pgTable(
     administrativeAreaLevel2Id: uuid('administrative_area_level_2_id'),
     administrativeAreaLevel3Id: uuid('administrative_area_level_3_id'),
     mailboxId: uuid('mailbox_id').references(() => toolsMailboxTable.id, { onDelete: 'restrict' }),
+    archiveFileStorageId: uuid('archive_file_storage_id').references(
+      () => toolsFileStorageTable.id,
+      { onDelete: 'restrict' },
+    ),
     sendWithUnmatchedTaxes: boolean('send_with_unmatched_taxes').notNull().default(false),
     rowAmountTolerance: numeric('row_amount_tolerance', { precision: 12, scale: 2 })
       .notNull()

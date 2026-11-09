@@ -123,6 +123,14 @@ export class BusinessPartnerPortalUpdateLegalEntitiesDto {
   mailboxId?: string;
 
   @ApiProperty({
+    type: String,
+    description:
+      "Reference to the file storage of the platform catalog (tools/file-storage) where this legal entity's purchase invoices are archived. The legal entity stores no host, path or credentials of its own. Several legal entities may share one file storage (no unique index). NULL means the legal entity does not archive yet; the archive process then fails the invoice as an incomplete legal entity configuration. Real foreign key that restricts deletion: a file storage in use cannot be deleted.",
+    example: '14ed344f-6534-51a0-9f92-6595b55789d8',
+  })
+  archiveFileStorageId?: string;
+
+  @ApiProperty({
     type: Boolean,
     description:
       'By default, an invoice whose tax line (read by the extraction) does not match the fiscal tax catalog goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. The rule that reads this flag is implemented in task T-148; this field only carries the configuration.',

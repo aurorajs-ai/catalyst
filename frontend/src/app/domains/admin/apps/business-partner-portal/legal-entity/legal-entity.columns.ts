@@ -226,6 +226,20 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    {
+      accessorFn: (row) => row.archiveFileStorage?.name ?? '',
+      id: 'archiveFileStorage.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'archiveFileStorage' },
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.FileStorage') ?? 'FileStorage',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
     /* #region customizations */
     {
       // Derived from externalId and the linked mailbox (the mailbox.name column above loads the

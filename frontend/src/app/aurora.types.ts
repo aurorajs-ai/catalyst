@@ -1082,6 +1082,7 @@ export type BusinessPartnerPortalCreateLegalEntityInput = {
   administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  archiveFileStorageId?: InputMaybe<Scalars['ID']['input']>;
   businessPartnerIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code: Scalars['GraphQLString']['input'];
@@ -1392,6 +1393,9 @@ export type BusinessPartnerPortalLegalEntity = {
   administrativeAreaLevel3?: Maybe<CommonAdministrativeAreaLevel3>;
   /** Foreign key reference to the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-3 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable. */
   administrativeAreaLevel3Id?: Maybe<Scalars['ID']['output']>;
+  archiveFileStorage?: Maybe<ToolsFileStorage>;
+  /** Reference to the file storage of the platform catalog (tools/file-storage) where this legal entity's purchase invoices are archived. The legal entity stores no host, path or credentials of its own. Several legal entities may share one file storage (no unique index). NULL means the legal entity does not archive yet; the archive process then fails the invoice as an incomplete legal entity configuration. Real foreign key that restricts deletion: a file storage in use cannot be deleted. */
+  archiveFileStorageId?: Maybe<Scalars['ID']['output']>;
   /** Inverse many-to-many relationship exposing which suppliers (business partners) are assigned to this legal entity. Populated by the same SAP provider sync (F11) that owns the assignment from the business-partner side, and edited here so the company's configuration screen (F13) can show and correct its own supplier assignment. NULL or empty indicates no supplier assigned to this company yet. */
   businessPartners?: Maybe<Array<Maybe<BusinessPartnerPortalBusinessPartner>>>;
   /** City or locality of the registered legal address. Used for document printing and fiscalreporting. */
@@ -2543,6 +2547,7 @@ export type BusinessPartnerPortalUpdateLegalEntitiesInput = {
   administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  archiveFileStorageId?: InputMaybe<Scalars['ID']['input']>;
   businessPartnerIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -2568,6 +2573,7 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdInput = {
   administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  archiveFileStorageId?: InputMaybe<Scalars['ID']['input']>;
   businessPartnerIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -5318,6 +5324,7 @@ export type Mutation = {
   toolsCreateCustomFieldGroups: Scalars['Boolean']['output'];
   toolsCreateCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
   toolsCreateCustomFieldOptions: Scalars['Boolean']['output'];
+  toolsCreateFileStorage?: Maybe<ToolsFileStorage>;
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
   toolsCreateMailbox?: Maybe<ToolsMailbox>;
@@ -5331,6 +5338,8 @@ export type Mutation = {
   toolsDeleteCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
   toolsDeleteCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
   toolsDeleteCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
+  toolsDeleteFileStorageById?: Maybe<ToolsFileStorage>;
+  toolsDeleteFileStorages: Array<Maybe<ToolsFileStorage>>;
   toolsDeleteKeyValueById?: Maybe<ToolsKeyValue>;
   toolsDeleteKeyValues: Array<Maybe<ToolsKeyValue>>;
   toolsDeleteMailboxById?: Maybe<ToolsMailbox>;
@@ -5345,6 +5354,7 @@ export type Mutation = {
   toolsReportAssistantActionAssistantConversation: Scalars['Boolean']['output'];
   toolsRunScriptsMigration: Scalars['Boolean']['output'];
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
+  toolsTestConnectionFileStorage: ToolsFileStorageConnectionTestResult;
   toolsTestInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsTestOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsUpScriptMigration: Scalars['Boolean']['output'];
@@ -5355,6 +5365,7 @@ export type Mutation = {
   toolsUpdateCustomFieldEntityById?: Maybe<ToolsCustomFieldEntity>;
   toolsUpdateCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsUpdateCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
+  toolsUpdateFileStorageById?: Maybe<ToolsFileStorage>;
   toolsUpdateKeyValueById?: Maybe<ToolsKeyValue>;
   toolsUpdateMailboxById?: Maybe<ToolsMailbox>;
   toolsUpdateMigrationById?: Maybe<ToolsMigration>;
@@ -6855,6 +6866,10 @@ export type MutationToolsCreateCustomFieldOptionsArgs = {
   payload: Array<InputMaybe<ToolsCreateCustomFieldOptionInput>>;
 };
 
+export type MutationToolsCreateFileStorageArgs = {
+  payload: ToolsCreateFileStorageInput;
+};
+
 export type MutationToolsCreateKeyValueArgs = {
   payload: ToolsCreateKeyValueInput;
 };
@@ -6913,6 +6928,16 @@ export type MutationToolsDeleteCustomFieldOptionByIdArgs = {
 };
 
 export type MutationToolsDeleteCustomFieldOptionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationToolsDeleteFileStorageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationToolsDeleteFileStoragesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -6985,6 +7010,11 @@ export type MutationToolsRunScriptsProcedureArgs = {
   payload: ToolsUpdateProcedureByIdInput;
 };
 
+export type MutationToolsTestConnectionFileStorageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestConnectionFileStorageInput;
+};
+
 export type MutationToolsTestInboundConnectionMailboxArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsTestInboundConnectionMailboxInput;
@@ -7034,6 +7064,11 @@ export type MutationToolsUpdateCustomFieldGroupByIdArgs = {
 export type MutationToolsUpdateCustomFieldOptionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateCustomFieldOptionByIdInput;
+};
+
+export type MutationToolsUpdateFileStorageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateFileStorageByIdInput;
 };
 
 export type MutationToolsUpdateKeyValueByIdArgs = {
@@ -8629,6 +8664,8 @@ export type Query = {
   toolsFindCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsFindCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
   toolsFindCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
+  toolsFindFileStorage?: Maybe<ToolsFileStorage>;
+  toolsFindFileStorageById?: Maybe<ToolsFileStorage>;
   toolsFindKeyValue?: Maybe<ToolsKeyValue>;
   toolsFindKeyValueById?: Maybe<ToolsKeyValue>;
   toolsFindMailbox?: Maybe<ToolsMailbox>;
@@ -8645,10 +8682,12 @@ export type Query = {
   toolsGetCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
   toolsGetCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
   toolsGetCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
+  toolsGetFileStorages: Array<Maybe<ToolsFileStorage>>;
   toolsGetKeyValues: Array<Maybe<ToolsKeyValue>>;
   toolsGetMailboxes: Array<Maybe<ToolsMailbox>>;
   toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
+  toolsGetSecretTemplateFileStorage: ToolsFileStorageSecretTemplate;
   toolsGetSecretTemplateMailbox: ToolsMailboxSecretTemplate;
   toolsMaxAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsMaxAssistantUsage?: Maybe<Scalars['Float']['output']>;
@@ -8661,6 +8700,7 @@ export type Query = {
   toolsPaginateCustomFieldEntities: Pagination;
   toolsPaginateCustomFieldGroups: Pagination;
   toolsPaginateCustomFieldOptions: Pagination;
+  toolsPaginateFileStorages: Pagination;
   toolsPaginateKeyValues: Pagination;
   toolsPaginateMailboxes: Pagination;
   toolsPaginateMigrations: Pagination;
@@ -10464,6 +10504,16 @@ export type QueryToolsFindCustomFieldOptionByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryToolsFindFileStorageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindFileStorageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryToolsFindKeyValueArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10539,6 +10589,11 @@ export type QueryToolsGetCustomFieldOptionsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryToolsGetFileStoragesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsGetKeyValuesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10557,6 +10612,10 @@ export type QueryToolsGetMigrationsArgs = {
 export type QueryToolsGetProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetSecretTemplateFileStorageArgs = {
+  provider: Scalars['GraphQLString']['input'];
 };
 
 export type QueryToolsGetSecretTemplateMailboxArgs = {
@@ -10619,6 +10678,11 @@ export type QueryToolsPaginateCustomFieldGroupsArgs = {
 };
 
 export type QueryToolsPaginateCustomFieldOptionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateFileStoragesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -12287,6 +12351,13 @@ export type ToolsCreateCustomFieldOptionInput = {
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type ToolsCreateFileStorageInput = {
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  provider: ToolsFileStorageProviderEnum;
+  secret: Scalars['GraphQLString']['input'];
+};
+
 export type ToolsCreateKeyValueInput = {
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
@@ -12447,6 +12518,52 @@ export type ToolsCustomFieldOption = {
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
+
+export type ToolsFileStorage = {
+  __typename?: 'ToolsFileStorage';
+  /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy audit column kept for schema uniformity; the catalog performs real deletes and never sets it. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the file storage. UUID v4 format, generated automatically on creation. It is the reference other bounded contexts store to write to the file storage. */
+  id: Scalars['ID']['output'];
+  /** Human-readable name that tells administrators what the file storage is for (e.g. "Purchase invoice archive"). Shown in selectors and listings. */
+  name: Scalars['GraphQLString']['output'];
+  /** Provider the platform writes through. It selects the adapter and therefore the format of secret. Only providers with an implemented adapter are listed. Changing it requires a new secret in the same request. */
+  provider: ToolsFileStorageProviderEnum;
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** JSON secret the platform presents to the provider; its fields depend on provider (see the secret template served by get-secret-template). Validated with the adapter's own parser on save, encrypted at rest, never returned by any read, decrypted only server-side and never handed to another bounded context. An update that omits the secret leaves the stored secret untouched; an empty string is rejected. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  secret?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Server-maintained state of the file storage. CONFIGURED: a valid secret was saved and not yet tested. VERIFIED: the last connection test succeeded. CONNECTION_ERROR: the last connection test failed. A failed write does not change it. Never written by the client. */
+  status: ToolsFileStorageStatusEnum;
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsFileStorageConnectionTestResult = {
+  __typename?: 'ToolsFileStorageConnectionTestResult';
+  /** Why the test failed. One of the file storage port error codes (INVALID_SECRET, INVALID_CREDENTIALS, HOST_KEY_MISMATCH, CONNECTION_FAILED, WRITE_FAILED). NULL on success. Never carries secret, host key or provider text. */
+  errorCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** True when the probe file was written through the same path a real write uses. */
+  success: Scalars['GraphQLBoolean']['output'];
+};
+
+export enum ToolsFileStorageProviderEnum {
+  SFTP = 'SFTP',
+}
+
+export type ToolsFileStorageSecretTemplate = {
+  __typename?: 'ToolsFileStorageSecretTemplate';
+  /** JSON template of the provider's secret: every field its parser requires, with placeholders that do not pass the parser, so an unedited template is never stored. */
+  template: Scalars['GraphQLString']['output'];
+};
+
+export enum ToolsFileStorageStatusEnum {
+  CONFIGURED = 'CONFIGURED',
+  CONNECTION_ERROR = 'CONNECTION_ERROR',
+  VERIFIED = 'VERIFIED',
+}
 
 export type ToolsKeyValue = {
   __typename?: 'ToolsKeyValue';
@@ -12645,6 +12762,11 @@ export type ToolsReportAssistantActionInput = {
   openedActionId: Scalars['GraphQLString']['input'];
 };
 
+export type ToolsTestConnectionFileStorageInput = {
+  /** Identifier of the file storage to test. */
+  id: Scalars['ID']['input'];
+};
+
 export type ToolsTestInboundConnectionMailboxInput = {
   /** Identifier of the mailbox whose inbound direction is tested. */
   id: Scalars['ID']['input'];
@@ -12797,6 +12919,20 @@ export type ToolsUpdateCustomFieldOptionsInput = {
   definitionId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ToolsUpdateFileStorageByIdInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<ToolsFileStorageProviderEnum>;
+  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateFileStoragesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<ToolsFileStorageProviderEnum>;
+  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsUpdateKeyValueByIdInput = {
@@ -17113,6 +17249,7 @@ export type BusinessPartnerPortalLegalEntityFieldsFragment = {
   administrativeAreaLevel2Id?: string | null;
   administrativeAreaLevel3Id?: string | null;
   mailboxId?: string | null;
+  archiveFileStorageId?: string | null;
   sendWithUnmatchedTaxes: boolean;
   rowAmountTolerance: number;
   totalAmountTolerance: number;
@@ -17192,6 +17329,14 @@ export type BusinessPartnerPortalLegalEntityFieldsFragment = {
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
     outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
   } | null;
+  archiveFileStorage?: {
+    __typename?: 'ToolsFileStorage';
+    id: string;
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+  } | null;
   businessPartners?: Array<{
     __typename?: 'BusinessPartnerPortalBusinessPartner';
     id: string;
@@ -17255,6 +17400,7 @@ export type BusinessPartnerPortalGetLegalEntitiesQuery = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -17333,6 +17479,14 @@ export type BusinessPartnerPortalGetLegalEntitiesQuery = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17388,6 +17542,7 @@ export type BusinessPartnerPortalFindLegalEntityByIdQuery = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -17466,6 +17621,14 @@ export type BusinessPartnerPortalFindLegalEntityByIdQuery = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17521,6 +17684,7 @@ export type BusinessPartnerPortalFindLegalEntityQuery = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -17599,6 +17763,14 @@ export type BusinessPartnerPortalFindLegalEntityQuery = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17652,6 +17824,7 @@ export type BusinessPartnerPortalCreateLegalEntityMutation = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -17730,6 +17903,14 @@ export type BusinessPartnerPortalCreateLegalEntityMutation = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17784,6 +17965,7 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdMutation = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -17862,6 +18044,14 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdMutation = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17916,6 +18106,7 @@ export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
@@ -17994,6 +18185,14 @@ export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -38237,6 +38436,180 @@ export type ToolsDeleteCustomFieldOptionsMutation = {
       translatedLocales?: Array<string> | null;
     } | null;
   } | null>;
+};
+
+export type ToolsFileStorageFieldsFragment = {
+  __typename?: 'ToolsFileStorage';
+  rowId: number;
+  name: string;
+  provider: ToolsFileStorageProviderEnum;
+  status: ToolsFileStorageStatusEnum;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type ToolsPaginateFileStoragesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateFileStoragesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetFileStoragesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetFileStoragesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsFileStorage';
+    id: string;
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsFindFileStorageByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindFileStorageByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsFileStorage';
+    id: string;
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsFindFileStorageQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindFileStorageQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsFileStorage';
+    id: string;
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsCreateFileStorageMutationVariables = Exact<{
+  payload: ToolsCreateFileStorageInput;
+}>;
+
+export type ToolsCreateFileStorageMutation = {
+  __typename?: 'Mutation';
+  toolsCreateFileStorage?: {
+    __typename?: 'ToolsFileStorage';
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsUpdateFileStorageByIdMutationVariables = Exact<{
+  payload: ToolsUpdateFileStorageByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsUpdateFileStorageByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateFileStorageById?: {
+    __typename?: 'ToolsFileStorage';
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsDeleteFileStorageByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteFileStorageByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteFileStorageById?: {
+    __typename?: 'ToolsFileStorage';
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsDeleteFileStoragesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteFileStoragesMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteFileStorages: Array<{
+    __typename?: 'ToolsFileStorage';
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsGetSecretTemplateFileStorageQueryVariables = Exact<{
+  provider: Scalars['GraphQLString']['input'];
+}>;
+
+export type ToolsGetSecretTemplateFileStorageQuery = {
+  __typename?: 'Query';
+  toolsGetSecretTemplateFileStorage: {
+    __typename?: 'ToolsFileStorageSecretTemplate';
+    template: string;
+  };
+};
+
+export type ToolsTestConnectionFileStorageMutationVariables = Exact<{
+  payload: ToolsTestConnectionFileStorageInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestConnectionFileStorageMutation = {
+  __typename?: 'Mutation';
+  toolsTestConnectionFileStorage: {
+    __typename?: 'ToolsFileStorageConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
 };
 
 export type ToolsKeyValueFieldsFragment = {
