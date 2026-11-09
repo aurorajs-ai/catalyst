@@ -34,8 +34,7 @@ export const sftpDescriptor: FileStorageDescriptor = {
 
   testConnection: async (secret) => {
     try {
-      // The overwrite path, so a server without `posix-rename@openssh.com` fails here and not at
-      // archive time.
+      // The overwrite path, so a server that refuses an overwrite fails here and not at archive time.
       await writeToSftp(parseSftpSecret(secret), {
         path: `${PROBE_PREFIX}${Date.now()}-${randomBytes(4).toString('hex')}`,
         content: Readable.from([Buffer.from('aurora file storage connection test')]),

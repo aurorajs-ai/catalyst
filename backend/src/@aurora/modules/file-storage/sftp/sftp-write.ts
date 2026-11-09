@@ -55,11 +55,75 @@ async function targetExists(
 }
 
 /**
+ * ssh2 keeps the extensions the server advertised in `_extensions`, which is private API: the
+ * public `posixRename` only reports the lack of support by throwing, after the upload is done.
+ * The check mirrors ssh2's own (`ext_openssh_rename`), so a change of ssh2 breaks it in one place.
+ */
+function supportsPosixRename(sftp: SftpClient): boolean {
+  const wrapper = sftp.sftp as unknown as { _extensions?: Record<string, string> } | undefined;
+
+  return wrapper?._extensions?.['posix-rename@openssh.com'] === '1';
+}
+
+/**
+ * Replaces the target on a server whose SFTP rename refuses an existing target. The old file is
+ * moved aside, not deleted, so it comes back if the swap fails: the previous content is never lost.
+ * It is not atomic (the target is briefly absent), which is why `posixRename` is preferred.
+ */
+async function replaceWithoutPosixRename(
+  sftp: SftpClient,
+  guard: InactivityGuard,
+  temporary: string,
+  target: string,
+  backup: string,
+): Promise<void> {
+  if (!(await targetExists(sftp, guard, target))) {
+    await guard.run(sftp.rename(temporary, target));
+    return;
+  }
+
+  await guard.run(sftp.rename(target, backup));
+  try {
+    await guard.run(sftp.rename(temporary, target));
+  } catch (error) {
+    if (!guard.hasExpired) {
+      await guard.run(sftp.rename(backup, target)).catch(() => undefined);
+    }
+    throw error;
+  }
+
+  // The new file is already in place: a leftover backup must not fail the write.
+  await guard.run(sftp.delete(backup)).catch(() => undefined);
+}
+
+async function commitTemporary(
+  sftp: SftpClient,
+  guard: InactivityGuard,
+  {
+    isFail,
+    temporary,
+    target,
+    backup,
+  }: Record<'temporary' | 'target' | 'backup', string> & {
+    isFail: boolean;
+  },
+): Promise<void> {
+  if (isFail) {
+    await guard.run(sftp.rename(temporary, target));
+  } else if (supportsPosixRename(sftp)) {
+    await guard.run(sftp.posixRename(temporary, target));
+  } else {
+    await replaceWithoutPosixRename(sftp, guard, temporary, target, backup);
+  }
+}
+
+/**
  * Stores the content under a temporary name in the target folder and renames it to the final name
  * only when it is complete, so a reader of the folder never sees a partial file at the target.
- * `fail` uses the plain SFTP rename, which refuses an existing target; `overwrite` uses
- * `posix-rename@openssh.com`, which replaces it atomically without ever deleting it. A failure
- * deletes only this write's own temporary file.
+ * `fail` uses the plain SFTP rename, which refuses an existing target. `overwrite` uses
+ * `posix-rename@openssh.com`, which replaces it atomically; a server without that extension gets
+ * the move-aside swap instead (see `replaceWithoutPosixRename`). A failure deletes only this
+ * write's own temporary file.
  */
 export async function writeToSftp(
   secret: SftpSecret,
@@ -68,6 +132,7 @@ export async function writeToSftp(
   const target = resolveRemotePath(secret.basePath, request.path);
   const { prefix, folder, name } = splitRemotePath(target);
   const temporary = `${prefix}.${name}.${randomBytes(8).toString('hex')}.aurora-tmp`;
+  const backup = `${prefix}.${name}.${randomBytes(8).toString('hex')}.aurora-bak`;
   const isFail = request.onConflict === FILE_STORAGE_CONFLICT_STRATEGY.FAIL;
 
   return withSftpConnection(secret, async (sftp) => {
@@ -91,9 +156,7 @@ export async function writeToSftp(
       await guard.run(sftp.put(guard.watch(request.content), temporary));
 
       renaming = true;
-      await guard.run(
-        isFail ? sftp.rename(temporary, target) : sftp.posixRename(temporary, target),
-      );
+      await commitTemporary(sftp, guard, { isFail, temporary, target, backup });
     } catch (error) {
       // After an expiry the client is gone: there is nothing left to clean up or to re-check.
       if (guard.hasExpired) throw writeFailed();
