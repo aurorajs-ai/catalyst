@@ -38,6 +38,7 @@ export class ToolsTestUnsavedInboundConnectionMailboxHandler {
   // no record to validate against either.
   /**
    * @rule BR-TOOLS-MAILBOX-001
+   * @rule BR-TOOLS-MAILBOX-006
    */
   async main(
     payload:

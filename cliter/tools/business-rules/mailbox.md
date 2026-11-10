@@ -4,7 +4,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - tools/mailbox
-last_updated: 2026-11-01
+last_updated: 2026-11-10
 keywords:
   - buzón
   - mailbox
@@ -400,3 +400,114 @@ Un consumidor referencia un buzón con una clave foránea real a `tools_mailbox`
 ### Reglas relacionadas
 
 - **BR-TOOLS-MAILBOX-001** — el catálogo que referencian los consumidores por `mailboxId`.
+
+---
+
+## BR-TOOLS-MAILBOX-006 — Probar el secreto sin guardar de una dirección no escribe nada (ni registro ni estado) y ninguna respuesta ni error cita el secreto
+
+| Campo     | Valor                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                                   |
+| Severidad | `blocking`                                                                                 |
+| Origen    | `openspec/changes/archive/2026-11-10-add-tools-unsaved-secret-connection-test/proposal.md` |
+
+Severidad `blocking`: la prueba recibe credenciales en claro y la de salida envía un correo real; si escribiera un registro o un estado pisaría un buzón que funciona, si tocara el transporte de un buzón guardado alteraría sus envíos, y si citara el secreto en una respuesta, un error o un log lo filtraría.
+
+### Enunciado
+
+Las pruebas de un secreto sin guardar (`toolsTestUnsavedInboundConnectionMailbox` y `toolsTestUnsavedOutboundConnectionMailbox`, `POST tools/mailbox/test-unsaved-inbound-connection` y `.../test-unsaved-outbound-connection`) reciben `provider`, `secret` y `address` en claro (la de salida, además, `recipient`), validan direcciones y secreto con las mismas funciones que el guardado (BR-TOOLS-MAILBOX-001) y solo entonces contactan al proveedor; no leen, crean ni modifican ningún buzón y no cambian ningún estado (BR-TOOLS-MAILBOX-002). La de salida envía un correo real con un transporte de un solo uso que nunca toca el de un buzón guardado, y ni respuestas ni errores citan el secreto.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                                        | Resultado                                                                                                                                                                         |
+| -- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | Entrada: `address` (o `recipient` en la de salida) que no es una única dirección (sin `@`, con lista, `<>`, comillas o espacios) | `400` `tools.error.mailboxInvalidAddress` / `tools.error.mailboxInvalidRecipient` sin repetir el valor; no se contacta al proveedor ni se envía nada                          |
+| 2  | Entrada: proveedor que no pertenece a la dirección de la prueba (p. ej. uno solo de salida en la prueba de entrada, o `toString`) | `400` `tools.error.mailboxProviderNotInDirection`; no se busca descriptor ni se contacta al proveedor                                                                  |
+| 3  | Entrada: secreto que el parser de la dirección rechaza (p. ej. IMAP sin `host`)                                  | `400` `tools.error.mailboxSecretInvalid` que nombra el campo y nunca un valor; no se contacta al proveedor ni se envía nada                                                      |
+| 4  | Entrada con secreto válido y el proveedor lo acepta                                                              | `{ success: true }`; el lector recibe el secreto en claro y solo resuelve la carpeta `Inbox`, sin listar, leer ni mover mensajes                                                  |
+| 5  | Entrada: el proveedor rechaza las credenciales, no responde o falta la carpeta                                   | `{ success: false, errorCode }` con el código del puerto (`MailboxReaderError`); la respuesta lleva solo `success` y `errorCode`; ningún estado cambia                            |
+| 6  | Salida con secreto válido y el proveedor acepta el mensaje                                                       | Se envía un correo desde `address` a `recipient`, sin nombre de remitente (no hay registro) y se responde `{ success: true }`                                                     |
+| 7  | Salida: el envío se hace por un transporte propio de la llamada                                                  | Se registra con un nombre único `tools-mailbox-unsaved-<uuid>` y se retira siempre en `finally`, también si el envío falla; nunca se lee ni modifica el transporte `tools-mailbox-<id>` ni su huella de un buzón guardado |
+| 8  | Salida: el mailer de la plataforma está deshabilitado                                                            | `{ success: false, errorCode: 'MAILER_DISABLED' }`; no se construye transporte ni se envía nada; no cambia ningún estado                                                        |
+| 9  | Salida: el proveedor rechaza el mensaje                                                                          | `EAUTH` se responde `INVALID_CREDENTIALS` y cualquier otro fallo `PROVIDER_UNAVAILABLE`, sin texto del proveedor ni `cause`; ningún estado cambia                                 |
+| 10 | Un error que no es `MailboxReaderError` ni el del mailer deshabilitado                                           | Sube sin traducir: es un fallo, no el resultado de la prueba                                                                                                                      |
+| 11 | Probar un secreto sin guardar con la dirección de un buzón guardado con ambas direcciones `VERIFIED`             | Ese buzón conserva sus secretos y sus estados, y sus envíos posteriores siguen usando su secreto almacenado; no se crea ninguna fila, aunque la prueba falle                      |
+| 12 | Estructura de los handlers                                                                                       | No se inyecta servicio de búsqueda ni de actualización, así que no pueden leer ni escribir un buzón; sin `@ApplySchema`, que cifraría el secreto en claro antes de `main()`     |
+| 13 | Cuenta con solo `tools.mailbox.create` o con solo `tools.mailbox.update`                                         | Ambas pruebas se ejecutan (basta cualquiera de las dos, en REST y en GraphQL)                                                                                                     |
+| 14 | Cuenta sin `create` ni `update` (p. ej. solo `tools.mailbox.get`)                                                | `403` en REST y error de permiso en GraphQL; no se prueba ni se envía nada                                                                                                        |
+| 15 | Las pruebas por id (entrada y salida)                                                                            | No cambian: siguen exigiendo `tools.mailbox.update` y son la única vía a `VERIFIED` / `CONNECTION_ERROR` (BR-TOOLS-MAILBOX-002)                                                  |
+| 16 | Pantalla de detalle: cada dirección decide por separado; en alta, o en edición con el secreto de esa dirección editado y no vacío | Su botón prueba el contenido del campo con el proveedor de esa dirección y la `address` del formulario mediante la prueba sin guardar (la de salida pide antes el destinatario); no se recargan los estados mostrados |
+| 17 | Pantalla de detalle: en edición con el secreto de esa dirección sin editar o vaciado                             | Su botón prueba la dirección almacenada por id, recarga los estados mostrados y conserva las ediciones sin guardar del formulario (p. ej. el nombre del remitente)                |
+| 18 | Pantalla de detalle: la dirección sin proveedor elegido, o en alta con su secreto vacío                          | Su botón queda deshabilitado; un formulario con cambios sin guardar no lo deshabilita                                                                                         |
+
+### Implementa
+
+- `backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.ts:42-76` — `main`: valida `address`, parsea el secreto con la dirección de entrada, llama a `MailboxReaderService.testConnection` solo con `[MAILBOX_INBOX_FOLDER]` y convierte un `MailboxReaderError` en `{ success: false, errorCode }`; no lee ni escribe filas (casos 1-5, 10).
+- `backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.ts:27-38` — constructor con solo catálogo y lector, y ausencia deliberada de `@ApplySchema` (caso 12).
+- `backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.ts:48-92` — `main`: valida `address` y `recipient`, parsea el secreto de salida, envía con `sendUnsaved` y responde `MAILER_DISABLED` o el código del puerto sin escribir nada (casos 1-3, 6, 8-10).
+- `backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.ts:32-39` — constructor con solo catálogo y servicio de envío; sin `@ApplySchema` (caso 12).
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:118-142` — `sendUnsaved`: transporte de un solo uso con nombre único retirado en `finally`, remitente `connection.address` sin nombre, fallo visible si no hay mailer (casos 6-8, 11).
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.ts:161-173` — `toSenderError`: solo sobrevive una categoría de error, sin texto del proveedor ni `cause` (caso 9).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-parse-secret.function.ts:22-55` — `toolsMailboxParseSecret`: proveedor fuera de la dirección a `400`, `MailboxReaderError` a `400` que nombra el campo, otros errores se relanzan (casos 2, 3).
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-single-address.function.ts:15-23` — `toolsMailboxAssertSingleAddress`: una única dirección, sin repetir el valor en el mensaje (caso 1).
+- `backend/src/@api/tools/mailbox/resolvers/tools-test-unsaved-inbound-connection-mailbox.resolver.ts:15`, `backend/src/@api/tools/mailbox/resolvers/tools-test-unsaved-outbound-connection-mailbox.resolver.ts:15` y los dos controladores `backend/src/@api/tools/mailbox/controllers/tools-test-unsaved-{inbound,outbound}-connection-mailbox.controller.ts:15` — `@Auth('tools.mailbox.create', 'tools.mailbox.update')` (casos 13, 14).
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.ts:369-376` — `inboundSecretEdited` / `outboundSecretEdited` por dirección; justo debajo, las entradas de la prueba sin guardar (casos 16-18).
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.ts:182-200` — `inboundUnsaved` / `outboundUnsaved` y `inboundTestDisabled` / `outboundTestDisabled`: cada dirección decide por el estado de su propio campo (casos 16-18).
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.ts:224-241` — `onTestInbound` / `onConfirmTestOutbound`: despacho a la prueba sin guardar o a la de por id, con el destinatario en la de salida (casos 16, 17).
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/use-mailbox-connection-tests.ts:77-87` — `testUnsavedInbound` / `testUnsavedOutbound`: no recargan el registro (caso 16).
+
+### Tests
+
+- `backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedInboundConnectionMailboxHandler > parses the plaintext secret BEFORE the reader, with the inbound descriptor'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedInboundConnectionMailboxHandler > rejects an invalid secret with a 400 naming the field and never reaches the reader'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedInboundConnectionMailboxHandler > asks the reader to resolve the Inbox only, with the given address, provider and secret'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedInboundConnectionMailboxHandler > answers a port error as a failing result carrying its code and nothing else'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedInboundConnectionMailboxHandler > lets an unexpected error surface'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedOutboundConnectionMailboxHandler > parses the plaintext secret BEFORE sending, with the outbound descriptor'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedOutboundConnectionMailboxHandler > rejects an invalid secret with a 400 naming the field and never sends'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedOutboundConnectionMailboxHandler > sends one test e-mail from the given address to the recipient and answers success'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedOutboundConnectionMailboxHandler > answers MAILER_DISABLED when the platform mailer is off'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedOutboundConnectionMailboxHandler > answers a port error as a failing result carrying its code and nothing else'`
+- `backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.spec.ts:'ToolsTestUnsavedOutboundConnectionMailboxHandler > lets an unexpected error surface'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'ToolsMailboxSenderService > sendUnsaved > fails visibly when the platform mailer is absent, before building any transport'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'ToolsMailboxSenderService > sendUnsaved > builds the transport from the given connection and sends from the given address'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'ToolsMailboxSenderService > sendUnsaved > registers the transporter under a unique name and removes that same name afterwards'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'ToolsMailboxSenderService > sendUnsaved > removes the transporter also when the send fails'`
+- `backend/src/@app/tools/mailbox/shared/services/tools-mailbox-sender.service.spec.ts:'ToolsMailboxSenderService > sendUnsaved > never touches the transporter or the fingerprint of a stored mailbox'`
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-parse-secret.function.spec.ts:'toolsMailboxParseSecret > uses the inbound descriptor for the inbound direction only'`
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-parse-secret.function.spec.ts:'toolsMailboxParseSecret > uses the outbound descriptor for the outbound direction only'`
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-parse-secret.function.spec.ts:'toolsMailboxParseSecret > rethrows any other error instead of reporting it as a bad secret'`
+- `backend/src/@app/tools/mailbox/shared/functions/tools-mailbox-single-address.function.spec.ts:'toolsMailboxAssertSingleAddress > names the field in the translation key'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > inbound > REST answers success and hands the reader the plaintext secret and the Inbox only'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > inbound > REST answers invalid credentials without leaking the secret'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > inbound > GraphQL answers with the same shape'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > inbound > an invalid address is rejected with a 400 and the provider is not contacted'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > inbound > a malformed secret is a 400 naming the field, echoing no value, without contacting the provider'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > outbound > sends one e-mail from the given address through a one-shot transporter that is removed'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > outbound > answers the failure code and leaks nothing when the provider refuses the credentials'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > outbound > answers MAILER_DISABLED and sends nothing when the platform mailer is off'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > outbound > a malformed secret is a 400 naming the field and nothing is sent'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > it writes nothing > a stored mailbox keeps its secrets and statuses and no row is created'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > permissions > an account with only get is forbidden on both endpoints and nothing is tested'`
+- `backend/test/acceptance/tools/mailbox-unsaved-connection-test.e2e-spec.ts:'tools/mailbox unsaved connection tests (e2e) > permissions > an account with only get is forbidden on GraphQL'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.spec.ts:'both secretEdited computeds are false on load'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.spec.ts:'typing in one direction edits ONLY that direction'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.spec.ts:'emptying the field (or leaving only whitespace) is not an edit'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.spec.ts:'unsaved test inputs carry the direction provider, its secret and the form address'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.spec.ts:'an unsaved test input is null while its direction has no provider'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-form.component.spec.ts:'shows the statuses of the refreshed record without touching the typed edits'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.spec.ts:'create mode: both buttons show, disabled without provider and edited secret'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.spec.ts:'edit mode: the buttons stay enabled on a dirty form'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.spec.ts:'each direction decides alone: edited inbound goes stateless, unedited outbound by id'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.spec.ts:'edited outbound secret: asks for the recipient, then sends the stateless test'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.spec.ts:'id-based inbound test: refreshes the shown statuses and keeps the unsaved edits'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/use-mailbox-connection-tests.spec.ts:'testUnsavedInbound sends the form data to the stateless mutation and never reloads'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/use-mailbox-connection-tests.spec.ts:'testUnsavedOutbound sends the form data AND the recipient and never reloads'`
+- `frontend/src/app/domains/admin/apps/tools/mailbox/features/use-mailbox-connection-tests.spec.ts:'an unsaved test toasts the TRANSLATED errorCode of a refused credential'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-MAILBOX-001** — el parser de cada dirección y el rechazo sin eco del valor son los del guardado; las pruebas sin guardar los reutilizan (`toolsMailboxParseSecret`).
+- **BR-TOOLS-MAILBOX-002** — el estado de cada dirección solo lo cambian el guardado (`CONFIGURED`) y la prueba del secreto almacenado; las pruebas sin guardar no lo tocan.
+- **BR-TOOLS-MAILBOX-004** — rige el envío de un buzón guardado (remitente propio, fallo visible con el mailer deshabilitado); la prueba de salida sin guardar no tiene registro, así que envía desde la `address` escrita, sin nombre de remitente.
+- **BR-TOOLS-FILE-STORAGE-004** — misma regla para el catálogo de almacenamientos de ficheros.

@@ -4,7 +4,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - tools/file-storage
-last_updated: 2026-11-09
+last_updated: 2026-11-10
 keywords:
   - almacenamiento de ficheros
   - file storage
@@ -256,3 +256,76 @@ Un consumidor referencia un almacenamiento con una clave foránea real a `tools_
 - **BR-TOOLS-FILE-STORAGE-001** — el catálogo que referencian los consumidores por id (`archiveFileStorageId`).
 - **BR-TOOLS-MAILBOX-005** — misma regla para el catálogo de buzones.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-058** — el archivado de facturas que depende de que el almacenamiento de la sociedad siga existiendo (confirmar vigencia de su texto, que habla de «FTP»).
+
+---
+
+## BR-TOOLS-FILE-STORAGE-004 — Probar un secreto sin guardar no escribe nada (ni registro ni estado) y ninguna respuesta ni error cita el secreto
+
+| Campo     | Valor                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                                   |
+| Severidad | `blocking`                                                                                 |
+| Origen    | `openspec/changes/archive/2026-11-10-add-tools-unsaved-secret-connection-test/proposal.md` |
+
+Severidad `blocking`: la prueba recibe credenciales en claro; si escribiera un registro o un estado pisaría un almacenamiento que funciona, y si las citara en una respuesta, un error o un log las filtraría.
+
+### Enunciado
+
+La prueba de un secreto sin guardar (`toolsTestUnsavedConnectionFileStorage`, `POST tools/file-storage/test-unsaved-connection`) recibe `provider` y `secret` en claro, valida el secreto con el mismo parser del descriptor que usa el guardado (BR-TOOLS-FILE-STORAGE-001) y solo entonces lo prueba contra el destino con el descriptor; no lee, crea ni modifica ningún almacenamiento y no cambia ningún estado (`VERIFIED` y `CONNECTION_ERROR` siguen saliendo solo de la prueba del secreto almacenado, BR-TOOLS-FILE-STORAGE-002). Ni la respuesta ni un error citan el secreto, y quien puede crear o actualizar almacenamientos puede probar.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                                   | Resultado                                                                                                                                                                      |
+| -- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1  | Secreto válido y el destino lo acepta                                                                       | `{ success: true }`; el descriptor recibe el secreto en claro (sin cifrar) y no se escribe nada                                                                               |
+| 2  | El destino rechaza las credenciales o no responde                                                           | `{ success: false, errorCode }` tal como lo da el puerto de escritura (p. ej. `INVALID_CREDENTIALS`); la respuesta lleva solo `success` y `errorCode`; ningún estado cambia   |
+| 3  | Secreto que el parser rechaza (p. ej. SFTP sin `hostKeyFingerprint`)                                        | `400` `tools.error.fileStorageSecretInvalid` que nombra el campo y nunca un valor; no se contacta al destino                                                                  |
+| 4  | Proveedor fuera del catálogo (incluido un nombre como `toString`)                                           | `400` `tools.error.fileStorageProviderNotSupported` que nombra `provider`; no se busca descriptor ni se contacta al destino                                                   |
+| 5  | El parser o el descriptor lanzan un error que no es `FileStorageError` (un fallo, no una respuesta)         | El error sube sin traducir: no se presenta como secreto inválido ni como resultado de la prueba                                                                               |
+| 6  | Probar un secreto sin guardar mientras hay un almacenamiento guardado como `VERIFIED` con el mismo destino  | Ese almacenamiento conserva su secreto y su estado `VERIFIED`, responda lo que responda la prueba (incluso un fallo); no se crea ninguna fila                                 |
+| 7  | Estructura del handler                                                                                      | Solo se inyecta el catálogo de proveedores: sin servicio de búsqueda ni de actualización, el handler no puede leer ni escribir una fila; sin `@ApplySchema`, que cifraría el secreto en claro antes de `main()` |
+| 8  | Cuenta con solo `tools.fileStorage.create` o con solo `tools.fileStorage.update`                            | La prueba se ejecuta (basta cualquiera de las dos, en REST y en GraphQL)                                                                                                      |
+| 9  | Cuenta sin `create` ni `update` (p. ej. solo `tools.fileStorage.get`)                                       | `403` en REST y error de permiso en GraphQL; no se prueba nada                                                                                                                |
+| 10 | La prueba del secreto almacenado (por id)                                                                   | No cambia: sigue exigiendo `tools.fileStorage.update` y es la única vía a `VERIFIED` / `CONNECTION_ERROR` (BR-TOOLS-FILE-STORAGE-002)                                         |
+| 11 | Pantalla de detalle: en alta, o en edición con el campo secreto editado y no vacío (`dirty` y `trim() !== ''`) | El botón prueba el contenido del campo con el proveedor elegido en el formulario mediante la prueba sin guardar; tras ella no se recarga el registro, así que el estado mostrado no cambia |
+| 12 | Pantalla de detalle: en edición con el campo secreto sin editar o vaciado                                   | El botón prueba el secreto almacenado por id, recarga solo el estado mostrado y conserva las ediciones sin guardar del formulario (p. ej. el nombre)                           |
+| 13 | Pantalla de detalle: en alta con el campo secreto vacío, o sin proveedor elegido                            | El botón queda deshabilitado; un formulario con cambios sin guardar no lo deshabilita                                                                                     |
+
+### Tests
+
+- `backend/src/@app/tools/file-storage/application/test-unsaved-connection/tools-test-unsaved-connection-file-storage.handler.spec.ts:'ToolsTestUnsavedConnectionFileStorageHandler > parses the plaintext secret BEFORE testing it, with the descriptor of the provider'`
+- `backend/src/@app/tools/file-storage/application/test-unsaved-connection/tools-test-unsaved-connection-file-storage.handler.spec.ts:'ToolsTestUnsavedConnectionFileStorageHandler > rejects an invalid secret with a 400 naming the field and never reaches the descriptor test'`
+- `backend/src/@app/tools/file-storage/application/test-unsaved-connection/tools-test-unsaved-connection-file-storage.handler.spec.ts:'ToolsTestUnsavedConnectionFileStorageHandler > returns a failing result exactly as the descriptor gives it'`
+- `backend/src/@app/tools/file-storage/application/test-unsaved-connection/tools-test-unsaved-connection-file-storage.handler.spec.ts:'ToolsTestUnsavedConnectionFileStorageHandler > returns a passing result exactly as the descriptor gives it'`
+- `backend/src/@app/tools/file-storage/application/test-unsaved-connection/tools-test-unsaved-connection-file-storage.handler.spec.ts:'ToolsTestUnsavedConnectionFileStorageHandler > lets an unexpected error of the descriptor surface'`
+- `backend/src/@app/tools/file-storage/shared/functions/tools-file-storage-parse-secret.function.spec.ts:'toolsFileStorageParseSecret > parses the plaintext with the descriptor chosen by the provider'`
+- `backend/src/@app/tools/file-storage/shared/functions/tools-file-storage-parse-secret.function.spec.ts:'toolsFileStorageParseSecret > maps a FileStorageError to a 400 that names the field and never carries a value'`
+- `backend/src/@app/tools/file-storage/shared/functions/tools-file-storage-parse-secret.function.spec.ts:'toolsFileStorageParseSecret > rethrows any other error instead of reporting it as a bad secret'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > results > REST answers success for a working secret and hands the descriptor the PLAINTEXT secret'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > results > REST answers the failure code of the writer port for rejected credentials'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > results > GraphQL answers success and failure with the same shape'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > a malformed secret > REST rejects it with a 400 naming the field, echoing no value, without contacting the server'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > a malformed secret > GraphQL rejects it with an error naming the field and no value'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > it writes nothing > a stored VERIFIED file storage keeps its secret and status, and no row is created'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > permissions > an account with only create passes'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > permissions > an account with only update passes'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > permissions > an account with only get is forbidden on REST and nothing is tested'`
+- `backend/test/acceptance/tools/file-storage-unsaved-connection-test.e2e-spec.ts:'tools/file-storage unsaved connection test (e2e) > permissions > an account with only get is forbidden on GraphQL and nothing is tested'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-form.component.spec.ts:'secretEdited turns true when the user types a secret'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-form.component.spec.ts:'secretEdited is false again when the field is emptied (edit mode keeps the stored secret)'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-form.component.spec.ts:'unsavedTestInput carries the CURRENT provider and secret of the form'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-form.component.spec.ts:'unsavedTestInput is null while no provider is selected'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-form.component.spec.ts:'shows the status of the refreshed record without touching the typed edits'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-detail.component.spec.ts:'edit mode: the button stays enabled on a dirty form'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-detail.component.spec.ts:'edit mode with an EDITED secret: tests the form data, not the stored one'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-detail.component.spec.ts:'edit mode with an emptied secret: falls back to the id-based test'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-detail.component.spec.ts:'id-based test: refreshes the shown status and keeps the unsaved edits'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/use-file-storage-connection-test.spec.ts:'testUnsaved sends the provider and secret to the stateless mutation and toasts success'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/use-file-storage-connection-test.spec.ts:'testUnsaved toasts the TRANSLATED errorCode of a refused credential'`
+- `frontend/src/app/domains/admin/apps/tools/file-storage/features/use-file-storage-connection-test.spec.ts:'testUnsaved never reloads the record: no status changed'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-FILE-STORAGE-001** — el parser del descriptor que valida el secreto es el mismo que el del guardado; la prueba sin guardar lo reutiliza (`toolsFileStorageParseSecret`).
+- **BR-TOOLS-FILE-STORAGE-002** — el estado solo lo cambian el guardado (`CONFIGURED`) y la prueba del secreto almacenado; la prueba sin guardar no lo toca.
+- **BR-TOOLS-MAILBOX-006** — misma regla para el catálogo de buzones.

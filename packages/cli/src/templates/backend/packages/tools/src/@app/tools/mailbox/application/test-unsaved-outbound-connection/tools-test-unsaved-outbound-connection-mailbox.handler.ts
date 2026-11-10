@@ -44,6 +44,7 @@ export class ToolsTestUnsavedOutboundConnectionMailboxHandler {
   /**
    * @rule BR-TOOLS-MAILBOX-001
    * @rule BR-TOOLS-MAILBOX-004
+   * @rule BR-TOOLS-MAILBOX-006
    */
   async main(
     payload:
