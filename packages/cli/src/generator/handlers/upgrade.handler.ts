@@ -52,7 +52,7 @@ function assertScaffoldBranch(projectDir: string): void {
   );
 }
 
-/** Tracked files with staged or unstaged changes; untracked files neither get migrated nor staged. */
+/** Tracked files with staged or unstaged changes; untracked files do not count as changes. */
 function changedTrackedFiles(projectDir: string): string[] {
   return git(projectDir, ['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean);
 }
@@ -73,7 +73,9 @@ function assertCleanWorkingTree(projectDir: string): void {
  */
 function migrateAndCommitModuleFiles(projectDir: string, log: (message: string) => void): void {
   const result = migrateModuleFiles({ git: defaultGitRunner, projectDir });
-  if (result.renamed.length + result.rewritten.length + result.locksUpdated.length === 0) return;
+  // `renamed` also lists untracked module files, which are renamed on disk and never staged.
+  const nothingStaged = spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: projectDir }).status === 0;
+  if (nothingStaged) return;
 
   git(projectDir, [
     'commit',

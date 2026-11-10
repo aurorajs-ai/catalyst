@@ -336,6 +336,20 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       );
     });
 
+    it('renames only an untracked module file on disk and creates no migration commit', () => {
+      createInstalledProject();
+      writeTree(project, { [OLD_MODULE]: 'name: account\n' });
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      const result = upgrade();
+
+      expect(result.status).to.equal('merged');
+      expect(git(project, 'log', '--format=%s', `${head}..HEAD`)).to.not.contain(MIGRATION_SUBJECT);
+      expect(fs.existsSync(join(project, OLD_MODULE))).to.equal(false);
+      expect(fs.readFileSync(join(project, NEW_MODULE), 'utf8')).to.equal('name: account\n');
+      expect(git(project, 'ls-files', '--', NEW_MODULE)).to.equal('');
+    });
+
     it('creates no migration commit in an already-migrated project', () => {
       createInstalledProject();
       writeTree(project, { [NEW_MODULE]: 'name: account\n' });
