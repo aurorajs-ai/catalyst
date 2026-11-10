@@ -3,10 +3,10 @@ id: T-369
 title: >-
   SAP informa el estado contable de una factura enviada: contabilizada, pagada o
   anulada
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
-updated_date: '2026-11-08T08:30:00Z'
+updated_date: '2026-11-10T08:49:00Z'
 labels:
   - tier:complex
   - lane:frontier
