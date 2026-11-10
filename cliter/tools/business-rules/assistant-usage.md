@@ -34,7 +34,7 @@ paths:
 > - **Libro de uso (`tools/assistant-usage`)**: una fila por `(accountId, period)` con los tokens de entrada y salida gastados en el mes (UTC, `YYYY-MM`). Nadie lo escribe por API: solo lo escribe la comprobación de cuota al registrar una llamada.
 > - **Llamada al proveedor**: una pregunta que llega al modelo del proveedor y gasta tokens, se responda o no.
 > - **Veredicto de cuota**: resultado de `check`, evaluado en este orden: `DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `ALLOWED`.
-> - **Acción guiada**: acción que una pantalla declara en `cliter/<bc>/manual/actions.yaml` (abrir la pantalla, abrir su formulario de alta, lanzar su recorrido).
+> - **Acción guiada**: acción que una pantalla declara en `cliter/<bc>/actions.yaml` (abrir la pantalla, abrir su formulario de alta, lanzar su recorrido).
 
 ---
 

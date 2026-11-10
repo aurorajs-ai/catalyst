@@ -373,6 +373,14 @@ Before working on any bounded context, check which of these exist and read them:
 - `cliter/[bounded-context]/CONTEXT.md` — developer context (purpose, dependencies, technical notes).
 - `cliter/[bounded-context]/processes.yaml` — the business processes of the BC, managed with the
   [`catalyst-processes-guard`](.claude/skills/catalyst-processes-guard/SKILL.md) skill and the `/processes:*` commands.
+- `cliter/[bounded-context]/actions.yaml` — the guided actions of the BC's screens (the buttons the
+  assistant and the command palette offer), managed with the
+  [`catalyst-user-manual`](.claude/skills/catalyst-user-manual/SKILL.md) skill.
+
+A bounded context is described by three pieces, each with one role: `<module>.module.yaml` declares the
+data model and the generated screens, `processes.yaml` the business processes, `actions.yaml` what a
+user can be taken to do on a screen. A process is composed of actions, but the link from a process step
+to an action id is not built: neither file references the other.
 
 ## Skill registry sync (MANDATORY)
 

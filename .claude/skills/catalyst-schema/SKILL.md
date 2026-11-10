@@ -52,6 +52,19 @@ inconsistency and leave the decision to the developer.
 semantics, filtering, frontend wiring) — see `backend/.claude/skills/catalyst-tools/SKILL.md` for
 the full contract before setting it.
 
+`hasAssistant: true` (module level) opts a module in to the assistant filling its creation form: the
+manual compile lists the module's `enum` and `boolean` properties as the `prefill` of its `create`
+guided action (`cliter/<bc>/actions.yaml`, see `catalyst-user-manual`). Both flags must be literal
+booleans, or the load fails naming the module (and the property).
+
+- Property level, `hasAssistant: false` excludes that property from the list; a `readOnly: true`
+  property is excluded without declaring it.
+- `password` and `encrypted` properties are never fillable, whatever they declare.
+- It is a per-module decision (golden rule 1): `hasAssistant: true` on a parent says nothing about its
+  children, and the framework never turns it on for a module.
+- It has no sheet column; a `catalyst sheets pull` keeps the flags already in the YAML.
+- Nothing is generated from it: only the manual compile reads it.
+
 ### Module Description (REQUIRED)
 
 Every `*.module.yaml` must have a `description` property **before** `aggregateProperties:`.
