@@ -1,4 +1,4 @@
-// Hand-written protocol-flow (no *.aurora.yaml) — barrel-and-spread convention (HR-FLOWS-001).
+// Hand-written protocol-flow (no *.module.yaml) — barrel-and-spread convention (HR-FLOWS-001).
 // The generated `production-planning.module.ts` imports this barrel and spreads
 // `ProductionPlanningProductionDashboardGateways` + `ProductionPlanningProductionDashboardSubscribers`
 // into its own `providers:` array. No dedicated `<flow>.module.ts`, no entry in `app.module.ts`.

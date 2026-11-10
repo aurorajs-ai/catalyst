@@ -64,7 +64,7 @@ On `catalyst generate <bc>/<module>`:
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "I need to add a controller to OAuthModule but it's generated"               | Create a parallel `@api/oauth/` shadow module to avoid touching `@api/o-auth/o-auth.module.ts` | Edit `o-auth.module.ts` directly. Add an inline `// manually maintained, re-apply after regen` comment near your edit. Cliter's `.origin` reconciles. |
 | "The barrel `@app/o-auth/credential/index.ts` doesn't export my new service" | Re-export from a sibling barrel you create                                                     | Add your service to the existing barrel. It will survive most regens; conflicts surface as `.origin`.                                                 |
-| "I need a new operation on an aggregate"                                     | Hand-write controller + handler + service from scratch in a custom dir                         | Declare it as `additionalApis` in the aggregate's `*.aurora.yaml` and regen. Cliter scaffolds the files; you fill the business logic.                 |
+| "I need a new operation on an aggregate"                                     | Hand-write controller + handler + service from scratch in a custom dir                         | Declare it as `additionalApis` in the aggregate's `*.module.yaml` and regen. Cliter scaffolds the files; you fill the business logic.                 |
 
 See also: `.claude/skills/catalyst-cli/origin-conciliation.md` for the reconciliation workflow, and
 memory `[CLI scaffold vs codegen]` for the `.ts` (scaffold) vs `.eta` (regenerable) distinction.
@@ -352,7 +352,7 @@ The full reasoning for each branch lives in the sections above — these are qui
 
 ```
 Is the file a CRUD operation on an aggregate?
-├─ YES → Declare it (or `additionalApis`) in cliter/<bc>/<module>.aurora.yaml and regen.
+├─ YES → Declare it (or `additionalApis`) in cliter/<bc>/<module>.module.yaml and regen.
 └─ NO  → ↓
 
 Is it a hand-written REST/GraphQL endpoint, NOT a Cliter aggregate op?
@@ -435,7 +435,7 @@ corresponding URL prefixes also use kebab-case: `/api/o-auth/...`, NOT `/api/oau
 
 The canonical, always-current source is the `cliter/` directory at the monorepo root — each
 subdirectory (except `business-rules/`, `harness-rules/`) is a bounded context with its
-`*.aurora.yaml` schemas. Do NOT maintain a duplicate list here; it rots immediately. To see what's
+`*.module.yaml` schemas. Do NOT maintain a duplicate list here; it rots immediately. To see what's
 installed, list `cliter/`. To add a BC, create its `cliter/<bc>/` schemas and run
 `catalyst generate back module ...`.
 
@@ -487,7 +487,7 @@ takes the same explicit form by hand.
 
 ## Reference
 
-- **YAML schemas**: `<project-root>/cliter/<bc>/<module>.aurora.yaml`
+- **YAML schemas**: `<project-root>/cliter/<bc>/<module>.module.yaml`
 - **Cliter CLI workflow**: `.claude/skills/catalyst-cli/SKILL.md`
 - **Origin reconciliation**: `.claude/skills/catalyst-cli/origin-conciliation.md`
 - **Cross-BC ports**: `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`

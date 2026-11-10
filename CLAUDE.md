@@ -75,7 +75,7 @@ collides with one of them, the rule wins.
 
 1. **The YAML declares; the framework never infers.** The framework gives the
    developer tools, not guardrails. Generated code follows exactly what
-   `*.aurora.yaml` declares, even when two declarations collide. A flag on one
+   `*.module.yaml` declares, even when two declarations collide. A flag on one
    entity implies nothing about another (`hasTenant: true` on a parent does not
    scope its children). If the developer does not declare it, the framework does
    not do it, and that is the developer's responsibility. Do not "protect" the
@@ -357,7 +357,7 @@ On the FIRST opsx invocation of a session (command or equivalent natural-languag
 
 When a task spans both backend and frontend (within the SAME environment):
 
-1. Schema changes start in `cliter/*.aurora.yaml` files (present in both projects)
+1. Schema changes start in `cliter/*.module.yaml` files (present in both projects)
 2. Backend changes typically come first (API), then frontend (UI)
 3. Use `pnpm --filter <project-name>` to run commands in a specific workspace — except `packages/cli`, which is not a workspace member (see the Worktree Gate)
 

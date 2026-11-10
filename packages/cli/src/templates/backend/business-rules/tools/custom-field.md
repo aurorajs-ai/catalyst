@@ -17,9 +17,9 @@ keywords:
   - code inmutable
   - immutable code
 paths:
-  - cliter/tools/custom-field-definition.aurora.yaml
-  - cliter/tools/custom-field-group.aurora.yaml
-  - cliter/tools/custom-field-option.aurora.yaml
+  - cliter/tools/custom-field-definition.module.yaml
+  - cliter/tools/custom-field-group.module.yaml
+  - cliter/tools/custom-field-option.module.yaml
   - backend/src/@app/tools/custom-field-definition/**
   - backend/src/@app/tools/custom-field-group/**
   - backend/src/@app/tools/custom-field-option/**

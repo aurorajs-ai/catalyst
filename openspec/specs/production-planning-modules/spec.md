@@ -4,14 +4,14 @@
 TBD - created by archiving change add-production-planning-bc. Update Purpose after archive.
 ## Requirements
 ### Requirement: Reconciliación de esquemas con restauración de superficie de dominio
-Los esquemas de `cliter/production-planning/` SHALL restaurar la superficie de dominio perdida frente al legacy conservando el formato moderno de catalyst (`widget`, `dateTime`, `rawSql`): `production-order-position-event.aurora.yaml` declara `accountId` (many-to-one a `IamAccount`) e `issueTypeId` (many-to-one a `issue-type`); `production-order-position.aurora.yaml` declara el campo `events` (one-to-many a `production-order-position-event`) y preserva la nota de dominio del snapshot jsonb `equipments`; `production-order-header.aurora.yaml` declara `totalProcessedWeight` (int) y `createBatch` en `excludedOperations`.
+Los esquemas de `cliter/production-planning/` SHALL restaurar la superficie de dominio perdida frente al legacy conservando el formato moderno de catalyst (`widget`, `dateTime`, `rawSql`): `production-order-position-event.module.yaml` declara `accountId` (many-to-one a `IamAccount`) e `issueTypeId` (many-to-one a `issue-type`); `production-order-position.module.yaml` declara el campo `events` (one-to-many a `production-order-position-event`) y preserva la nota de dominio del snapshot jsonb `equipments`; `production-order-header.module.yaml` declara `totalProcessedWeight` (int) y `createBatch` en `excludedOperations`.
 
 #### Scenario: Los campos restaurados existen en los tipos generados
 - **WHEN** se generan los módulos y se compila el backend
 - **THEN** los tipos GraphQL de `production-order-position-event` contienen `accountId` e `issueTypeId`, el de `production-order-position` contiene la relación `events`, y el de `production-order-header` contiene `totalProcessedWeight`
 
 ### Requirement: Unidad de duración documentada en segundos
-Las descripciones de `duration`/`totalDuration` en `production-order-header.aurora.yaml`, `production-order-position.aurora.yaml` y `production-order-position-event.aurora.yaml` SHALL documentar la unidad como SEGUNDOS, alineadas con el código ejecutable (`Math.round((endAt-startAt)/1000)`), sin cambiar el tipo `int` ni el comportamiento.
+Las descripciones de `duration`/`totalDuration` en `production-order-header.module.yaml`, `production-order-position.module.yaml` y `production-order-position-event.module.yaml` SHALL documentar la unidad como SEGUNDOS, alineadas con el código ejecutable (`Math.round((endAt-startAt)/1000)`), sin cambiar el tipo `int` ni el comportamiento.
 
 #### Scenario: Ningún YAML documenta minutos para la duración
 - **WHEN** se leen los 3 esquemas tras la reconciliación
@@ -72,7 +72,7 @@ El catálogo de catalyst SHALL contener los 3 ficheros `cliter/production-planni
 - **THEN** `byId` contiene las 15 reglas `BR-PROD-HEADER-001..008`, `BR-PROD-POSITION-001..006` y `BR-PROD-EVENT-001` apuntando a los ficheros importados
 
 ### Requirement: Event status and duration are system-computed
-`production-order-position-event.aurora.yaml` SHALL declare `status` and `totalDuration` as `readOnly: true`, so that both are absent from the event create and update inputs and DTOs (GraphQL and REST) and from the generated edit form, while still present in every read surface. Internal writes performed by the backend flows (create, `finish-production`, the event edit cascade) SHALL keep persisting both fields.
+`production-order-position-event.module.yaml` SHALL declare `status` and `totalDuration` as `readOnly: true`, so that both are absent from the event create and update inputs and DTOs (GraphQL and REST) and from the generated edit form, while still present in every read surface. Internal writes performed by the backend flows (create, `finish-production`, the event edit cascade) SHALL keep persisting both fields.
 
 #### Scenario: The update contract no longer exposes status nor totalDuration
 - **WHEN** a client calls the event `updateById` mutation with a `status` or `totalDuration` field
@@ -111,7 +111,7 @@ The admin event edit screen SHALL lay out its fields with Spartan Helm primitive
 - **THEN** the field shows `1,5` with the `Kg` suffix and the saved `totalWeight` is 1500
 
 ### Requirement: An event's lot is fixed at creation
-`production-order-position-event.aurora.yaml` SHALL declare `productionOrderPositionId` as `createOnly: true`, because the event edit cascade applies its deltas to the event's stored lot: moving an event would leave both lots' and campaigns' accumulators wrong.
+`production-order-position-event.module.yaml` SHALL declare `productionOrderPositionId` as `createOnly: true`, because the event edit cascade applies its deltas to the event's stored lot: moving an event would leave both lots' and campaigns' accumulators wrong.
 
 #### Scenario: Moving an event to another lot is rejected
 - **WHEN** a client calls the event `updateById` with a different `productionOrderPositionId`

@@ -23,7 +23,7 @@ paths:
   - backend/src/@app/business-partner-portal/extraction-field/**
   - backend/src/@api/business-partner-portal/extraction-field/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/extraction-field/**
-  - cliter/business-partner-portal/extraction-field.aurora.yaml
+  - cliter/business-partner-portal/extraction-field.module.yaml
 ---
 
 # Reglas de Extraction Field
@@ -72,7 +72,7 @@ El diccionario de extraccion contiene los campos `FIXED` sembrados (17 de cabece
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:68` — construye el conjunto deseado de filas `CUSTOM` con clave `scope:key`: una fila por `scope` en que la definicion esta activa.
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:84` — lee solo las filas `origin = CUSTOM`, de modo que las `FIXED` quedan fuera de la comparacion.
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:89` — deriva las filas que faltan y las que sobran comparando ambos conjuntos por `(scope, code)`.
-- `cliter/business-partner-portal/extraction-field.aurora.yaml:36` — declara `scope`, `origin` y `code` como `createOnly` y el indice unico `bpp_extraction_field_scope_origin_code` sobre `(scope, origin, code)`.
+- `cliter/business-partner-portal/extraction-field.module.yaml:36` — declara `scope`, `origin` y `code` como `createOnly` y el indice unico `bpp_extraction_field_scope_origin_code` sobre `(scope, origin, code)`.
 
 ### Tests
 

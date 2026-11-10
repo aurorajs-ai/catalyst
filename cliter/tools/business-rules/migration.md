@@ -21,7 +21,7 @@ keywords:
   - up-script
   - down-script
 paths:
-  - cliter/tools/migration.aurora.yaml
+  - cliter/tools/migration.module.yaml
   - backend/src/@app/tools/migration/**
   - backend/src/@api/tools/migration/**
   - backend/src/database/migrations/**

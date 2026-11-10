@@ -24,7 +24,7 @@ paths:
   - backend/src/@api/business-partner-portal/partner-payment-method/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/**
   - backend/test/acceptance/business-partner-portal/partner-payment-method-bank-data-encryption.e2e-spec.ts
-  - cliter/business-partner-portal/partner-payment-method.aurora.yaml
+  - cliter/business-partner-portal/partner-payment-method.module.yaml
 ---
 
 # Reglas de Partner Payment Method

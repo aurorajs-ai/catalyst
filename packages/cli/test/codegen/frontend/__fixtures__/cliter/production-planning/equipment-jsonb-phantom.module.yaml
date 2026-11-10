@@ -7,7 +7,7 @@ hasTenant: false
 hasAuditing: false
 front:
   displayField: name
-# Sibling of equipment.aurora.yaml's "phantom array field" regression fixture,
+# Sibling of equipment.module.yaml's "phantom array field" regression fixture,
 # for a `jsonb` scalar (not an array) with no widget: `dispatchField` has no
 # branch for a bare `jsonb` property either, so it renders nothing, but
 # `getDefaultSpan` still falls through to the `default: 12` case — the exact

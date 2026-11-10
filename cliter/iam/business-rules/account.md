@@ -86,7 +86,7 @@ paths:
   - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts
   - backend/src/@app/o-auth/flows/application/create-token/services/**
   - backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts
-  - cliter/iam/account.aurora.yaml
+  - cliter/iam/account.module.yaml
   - backend/src/@app/iam/account/application/create/iam-create-account.handler.ts
   - backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
   - backend/src/@app/iam/account/domain/iam-account.field-schema.ts
@@ -340,7 +340,7 @@ por un service sin el decorador de saneamiento, nunca por el contrato público.
 ### Implementa
 
 - `packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:86-87` — si `field.readonly === true`, empuja `buildReadonlyFieldRejectedMessage(fieldPath)` al `errorSink` ANTES de mirar el type handler del campo; `:135` lanza `BadRequestException(errorSink)` con todos los rechazos acumulados. Mecanismo genérico de `readonly-property-semantics`, reutilizado aquí sin cambios.
-- `backend/src/@app/iam/account/domain/iam-account.field-schema.ts:75-90` — las entradas `dApplicationCodes`, `dPermissions` y `dTenants` declaran `readonly: true`, generado desde `cliter/iam/account.aurora.yaml` por `packages/cli/src/generator/domain/property-mappers.ts:700`.
+- `backend/src/@app/iam/account/domain/iam-account.field-schema.ts:75-90` — las entradas `dApplicationCodes`, `dPermissions` y `dTenants` declaran `readonly: true`, generado desde `cliter/iam/account.module.yaml` por `packages/cli/src/generator/domain/property-mappers.ts:700`.
 - `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:155-164` — construye `enrichedPayload: IamCreateAccountPayload` (tipo interno, no el input público) con `dApplicationCodes`, `dPermissions` y `dTenants` calculados server-side; el input público `IamCreateAccountInput` ya no declara las tres propiedades, así que un valor entrante nunca llega al cuerpo del handler.
 - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:188-198` — construye `enrichedPayload: IamUpdateAccountByIdPayload` y solo escribe cada columna derivada si detecta el cambio correspondiente (`clientId`, `roleIds` o `tenantIds`); si nada cambia, las tres quedan ausentes del payload que llega al service.
 - `iam-update-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — no computa ni escribe ninguna de las tres columnas; el rechazo de un valor entrante ocurre igualmente en el saneamiento del payload, antes de que el handler la vea.
@@ -465,7 +465,7 @@ pueden comprobar en vez de aplicarlo sin control.
 - `iam-update-tenants.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — rechazo de `parentId` en bulk para no-SUDO (caso 24).
 - `iam-update-accounts.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — rechazo de `hasAddChildTenants` en bulk (caso 23).
 - `iam-create-tenant-account.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — región `tenant-scope escalation guard` (casos 21/22).
-- `cliter/iam/account.aurora.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
+- `cliter/iam/account.module.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
 - `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:33` — columna `has_add_child_tenants boolean not null default false`.
 - `backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/migration.sql` — migración de la columna.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:112`, `o-auth-create-token-refresh.service.ts:102` — los dos grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.
@@ -855,7 +855,7 @@ una clave de más en un cuerpo REST se descarta sin error. La contraseña solo s
 - `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:57-58` — `@EmitEvent('iam.account.updated')` y `@ApplySchema` (field schema de la cuenta).
 - `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:51-56` — el `username` se toma de la cuenta almacenada del token.
 - `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — la fila de usuario se selecciona solo por el `user.id` del principal.
-- `cliter/iam/account.aurora.yaml:276-282` — `additionalApis` `update-me`, `change-password-me` y `me-avatar`.
+- `cliter/iam/account.module.yaml:276-282` — `additionalApis` `update-me`, `change-password-me` y `me-avatar`.
 
 ### Tests
 
@@ -1124,7 +1124,7 @@ Sucesora de **BR-IAM-ACCOUNT-003**; el CRUD REST de `iam/account` y la mutación
 ### Implementa
 
 - `packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:143-146` — si `field.readOnly === true`, empuja `buildReadonlyFieldRejectedMessage(fieldPath)` al `errorSink` ANTES de mirar el type handler del campo; `:201` lanza `BadRequestException(errorSink)` con todos los rechazos acumulados. Mecanismo genérico de `readonly-property-semantics`, reutilizado aquí sin cambios.
-- `backend/src/@app/iam/account/domain/iam-account.field-schema.ts:74-91` — las entradas `dApplicationCodes`, `dPermissions` y `dTenants` declaran `readOnly: true`, generado desde `cliter/iam/account.aurora.yaml` por `packages/cli/src/generator/domain/property-mappers.ts:740`.
+- `backend/src/@app/iam/account/domain/iam-account.field-schema.ts:74-91` — las entradas `dApplicationCodes`, `dPermissions` y `dTenants` declaran `readOnly: true`, generado desde `cliter/iam/account.module.yaml` por `packages/cli/src/generator/domain/property-mappers.ts:740`.
 - `backend/src/@api/iam/account/graphql/iam-account.graphql:100-148` — `IamCreateAccountInput`, `IamUpdateAccountByIdInput` e `IamUpdateMeAccountInput` no declaran las tres columnas (caso 1, 2 y 6).
 - `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:209-216` — construye `enrichedPayload: IamCreateAccountPayload` (tipo interno, no el input público) con `dApplicationCodes`, `dPermissions` y `dTenants` calculados server-side.
 - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:290-301` — construye `enrichedPayload: IamUpdateAccountByIdPayload` y solo escribe cada columna derivada si detecta el cambio correspondiente (`clientId`, `roleIds` o `tenantIds`); si nada cambia, las tres quedan ausentes del payload que llega al service.
@@ -1324,7 +1324,7 @@ Como `hasAddChildTenants` permite que una cuenta reciba tenants que nunca se le 
 - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:221-328` — mismas dos regiones en el camino de update; las líneas 282-311 cubren el caso 13 (`tenantIds: []` incluye la membresía directa actual en `requiredScope`).
 - `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts:39-84` y `:86-107` — regiones `orphan-adoption integrity guard` (casos 16 y 17) y `tenant-scope escalation guard` (casos 14 y 15).
 - `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts:67-125` — región `tenant-scope escalation guard`: `resolveTenantSubtree()` memoizado (`:86`), Regla 1 (asignar `accountIds`, caso 18, `:94`) y Regla 2 (re-parentar, casos 19 y 20, `:109`).
-- `cliter/iam/account.aurora.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
+- `cliter/iam/account.module.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
 - `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:33` — columna `has_add_child_tenants boolean not null default false`.
 - `backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/migration.sql` — migración de la columna.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:112`, `o-auth-create-token-refresh.service.ts:106` y `o-auth-create-token-client-credentials.service.ts:84` — los tres grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.

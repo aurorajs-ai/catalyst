@@ -21,7 +21,7 @@ keywords:
   - archivo de facturas
   - invoice archive
 paths:
-  - cliter/tools/file-storage.aurora.yaml
+  - cliter/tools/file-storage.module.yaml
   - backend/src/@app/tools/file-storage/**
   - backend/src/@api/tools/file-storage/**
   - backend/src/@bridges/tools/file-storage/**

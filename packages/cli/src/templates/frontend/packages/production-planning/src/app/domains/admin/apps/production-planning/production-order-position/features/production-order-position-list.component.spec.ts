@@ -201,7 +201,7 @@ describe('ProductionOrderPositionListComponent (close batch action)', () => {
  * `positionsChanged` generalization (T-197): close batch (T-194) already refreshes the header on
  * success; create, edit and delete must do the same, since the header's `totalWeight` /
  * `totalProcessedWeight` / `totalDuration` fields are accumulated from position-level data
- * (`cliter/production-planning/production-order-header.aurora.yaml`).
+ * (`cliter/production-planning/production-order-header.module.yaml`).
  */
 describe('ProductionOrderPositionListComponent (positionsChanged on save and delete)', () => {
   let fixture: ComponentFixture<ProductionOrderPositionListComponent>;

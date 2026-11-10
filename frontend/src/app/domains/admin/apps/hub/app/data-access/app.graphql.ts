@@ -141,7 +141,7 @@ export const deleteByIdMutation: TypedDocumentNode<
   ${hubAppFields}
 `;
 
-// Note: the `additionalApis` config in `cliter/hub/app.aurora.yaml` (toggle-favorite,
+// Note: the `additionalApis` config in `cliter/hub/app.module.yaml` (toggle-favorite,
 // save-my-launchpad-layout, my-preferences) declares these 3 endpoints, but the CLI's generic
 // additionalApi template always emits the `query`/`constraint` + `HubUpdateAppByIdInput` +
 // full-fragment-return shape — it has no lever to express a bespoke input/output contract. The

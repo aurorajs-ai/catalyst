@@ -28,8 +28,8 @@ keywords:
   - cuenta inactiva
   - inactive account
 paths:
-  - cliter/o-auth/access-token.aurora.yaml
-  - cliter/o-auth/refresh-token.aurora.yaml
+  - cliter/o-auth/access-token.module.yaml
+  - cliter/o-auth/refresh-token.module.yaml
   - backend/src/@app/o-auth/access-token/**
   - backend/src/@app/o-auth/refresh-token/**
   - backend/src/@api/o-auth/access-token/**
@@ -110,8 +110,8 @@ por alias de salida), no por esta regla.
 
 ### Implementa
 
-- `cliter/o-auth/access-token.aurora.yaml:50` — campo `token` declarado `type: secret`, `maxLength: 2048`.
-- `cliter/o-auth/refresh-token.aurora.yaml` — mismo cambio de tipo; además `front.displayField` pasa de `token` a `id`.
+- `cliter/o-auth/access-token.module.yaml:50` — campo `token` declarado `type: secret`, `maxLength: 2048`.
+- `cliter/o-auth/refresh-token.module.yaml` — mismo cambio de tipo; además `front.displayField` pasa de `token` a `id`.
 - `backend/src/@app/o-auth/access-token/domain/o-auth-access-token.field-schema.ts:39-44` — `{ name: 'token', type: 'secret', nullable: false, maxLength: 2048, rules: { minLength: 1 } }`.
 - `backend/src/@app/o-auth/refresh-token/domain/o-auth-refresh-token.field-schema.ts:32` — mismo shape para `OAuthRefreshToken`.
 - `packages/core-back/src/modules/type-handlers/handlers/secret.type-handler.ts:33-36` — `format()` devuelve siempre `undefined`; ninguna transformación en `validate`/persistencia (verbatim).
@@ -119,7 +119,7 @@ por alias de salida), no por esta regla.
 - `backend/src/@api/o-auth/refresh-token/graphql/o-auth-refresh-token.graphql:21` — mismo cambio.
 - `backend/src/@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.schema.ts:23` — `token: varchar('token', { length: 2048 }).notNull()`.
 - `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.schema.ts:22` — mismo shape.
-- `cliter/o-auth/access-token.aurora.yaml:96-99` / `cliter/o-auth/refresh-token.aurora.yaml:75-78` — `excludedOperations` incluye `getRaw` en ambos módulos.
+- `cliter/o-auth/access-token.module.yaml:96-99` / `cliter/o-auth/refresh-token.module.yaml:75-78` — `excludedOperations` incluye `getRaw` en ambos módulos.
 - `backend/src/database/migrations/drizzle/20260902105452_mask-oauth-token-columns/migration.sql` — `ALTER TABLE … ALTER COLUMN "token" SET DATA TYPE varchar(2048)` en ambas tablas, sin tocar índices.
 
 ### Tests

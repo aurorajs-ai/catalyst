@@ -143,7 +143,7 @@ These lengths are optimized for PostgreSQL byte storage efficiency:
 
 ## Property flags: readOnly and createOnly
 
-A property in `*.aurora.yaml` can declare one of three writability states. `readOnly` and
+A property in `*.module.yaml` can declare one of three writability states. `readOnly` and
 `createOnly` are mutually exclusive on the same property — declaring both is a load-time error
 (`catalyst generate` fails naming the file and the property, and writes nothing).
 
@@ -272,7 +272,7 @@ form — the property still lives in the model/payload) and to `type: 'secret'` 
 `readOnly` is the canonical, and only, spelling `sanitizeRecord` reads. The two places the flag
 travels through disagree on which spellings they accept, and that asymmetry is deliberate:
 
-- **YAML / CLI loader.** A property declaring `readonly: true` in `*.aurora.yaml` still loads
+- **YAML / CLI loader.** A property declaring `readonly: true` in `*.module.yaml` still loads
   normally: the loader normalizes it to `readOnly` in memory and emits ONE deprecation warning
   naming the file and the property before generating the `*.field-schema.ts`. Declaring BOTH
   spellings on one property is a load-time error.
@@ -317,7 +317,7 @@ navigation side (`type: relationship`).
   target exposes.
 - **No effect without `hasTenant: true`.** Other modules emit no `@TenantConstraint`.
 
-Reference: `cliter/business-partner-portal/partner-contact.aurora.yaml` declares `tenant`,
+Reference: `cliter/business-partner-portal/partner-contact.module.yaml` declares `tenant`,
 `businessPartner` and `account`. Behavioral contract: the `tenant-scope-decorators` capability spec.
 
 ---

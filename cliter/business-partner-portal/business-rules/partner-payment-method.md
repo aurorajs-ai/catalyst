@@ -24,7 +24,7 @@ paths:
   - backend/src/@api/business-partner-portal/partner-payment-method/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/**
   - backend/test/acceptance/business-partner-portal/partner-payment-method-bank-data-encryption.e2e-spec.ts
-  - cliter/business-partner-portal/partner-payment-method.aurora.yaml
+  - cliter/business-partner-portal/partner-payment-method.module.yaml
 ---
 
 # Reglas de Partner Payment Method
@@ -78,7 +78,7 @@ desde el formulario. Hoy ningún consumidor del servidor los descifra.
 
 ### Implementa
 
-- `cliter/business-partner-portal/partner-payment-method.aurora.yaml:69` — `accountNumber`, `routingNumber`
+- `cliter/business-partner-portal/partner-payment-method.module.yaml:69` — `accountNumber`, `routingNumber`
   (`:87`), `iban` (`:93`) y `swiftCode` (`:99`) declarados `type: encrypted`.
 - `backend/src/@app/business-partner-portal/partner-payment-method/domain/business-partner-portal-partner-payment-method.field-schema.ts:52`
   — el field schema generado enlaza los cuatro campos con el manejador de tipo `encrypted`, que cifra al

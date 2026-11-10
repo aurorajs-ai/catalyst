@@ -80,7 +80,7 @@ the set of ports it publishes (key-value, custom-fields, mailbox, file-storage; 
 
 **What it is.** A typed, application-wide configuration store. Any BC can read or write a value by
 key without coupling to env vars or hardcoded constants. Aggregate: `ToolsKeyValue`
-(`cliter/tools/key-value.aurora.yaml`).
+(`cliter/tools/key-value.module.yaml`).
 
 **When to choose it.** SMTP settings, feature toggles, third-party API base URLs, integration
 config objects, and — crucially — **secrets** (type `SECRET` is encrypted at rest with the Aurora
@@ -195,7 +195,7 @@ layers and what each signal points at. Run it with `pnpm --filter aurora-back te
 
 **What it is.** Lifecycle management for DB-side FUNCTIONs, PROCEDUREs and TRIGGERs: register what is
 installed, detect drift (the live object's hash vs. what you shipped), deploy/rollback idempotently
-and transactionally. Aggregate: `ToolsProcedure` (`cliter/tools/procedure.aurora.yaml`).
+and transactionally. Aggregate: `ToolsProcedure` (`cliter/tools/procedure.module.yaml`).
 
 **When to choose it.** A heavy calculation better expressed in SQL, an audit trigger on a critical
 table, any procedural object you want **versioned with rollback and drift detection** instead of
@@ -239,7 +239,7 @@ DROP FUNCTION IF EXISTS calculate_order_total(uuid);
 
 **What it is.** In-platform DDL/DML migrations with activation, ordering, idempotency and rollback —
 an alternative to Flyway/Liquibase living inside Aurora. Aggregate: `ToolsMigration`
-(`cliter/tools/migration.aurora.yaml`). Same shape as procedures but simpler: **no hash, no
+(`cliter/tools/migration.module.yaml`). Same shape as procedures but simpler: **no hash, no
 versioning** (migrations are one-shot; idempotency comes from the `isExecuted` flag).
 
 **When to choose it.** Add/alter a column, create a table, or backfill/transform existing data, with
@@ -298,7 +298,7 @@ cost a satellite table, a validation round-trip and a form section that a static
 
 ### The generated write path
 
-`hasCustomFields: true` on `<bc>/<module>.aurora.yaml` (outside `tools`) makes the generator emit,
+`hasCustomFields: true` on `<bc>/<module>.module.yaml` (outside `tools`) makes the generator emit,
 per module: the satellite table `<bc>_<module>_custom_field_value` (typed columns, `UNIQUE
 (parentId, definitionId)`), a value repository and value service, the `customFieldValues` GraphQL
 relation and `<Bc><Module>CustomFieldValueInput` type, and a boot registration provider. Nothing is
@@ -499,7 +499,7 @@ consumer; it is the reference implementation the generator produces.
 
 ## mailbox — catalog of e-mail addresses the platform logs into
 
-**What it is.** One `ToolsMailbox` row (`cliter/tools/mailbox.aurora.yaml`, table `tools_mailbox`) is
+**What it is.** One `ToolsMailbox` row (`cliter/tools/mailbox.module.yaml`, table `tools_mailbox`) is
 ONE e-mail address the platform authenticates against, to read it (inbound), to send from it
 (outbound) or both. Each direction has its own provider, encrypted secret and status. A consumer
 stores only the row's `id` (`mailboxId`) and never a connection of its own.
@@ -662,7 +662,7 @@ always installed with the consumer. Deleting an in-use mailbox makes Postgres ra
 
 ## file-storage — catalog of external storages the platform writes files to
 
-**What it is.** One `ToolsFileStorage` row (`cliter/tools/file-storage.aurora.yaml`, table
+**What it is.** One `ToolsFileStorage` row (`cliter/tools/file-storage.module.yaml`, table
 `tools_file_storage`) is ONE remote place the platform writes files to, with a provider (`SFTP` is the
 only one), an encrypted secret and a status. A consumer stores only the row's `id` and never a
 connection of its own. "File storage" here is a remote endpoint the platform logs into, not a mounted
@@ -766,12 +766,12 @@ operation itself, conversations and guided actions are not implemented yet; the 
 
 **What it is.** Two generated modules under the «Assistant» navigation section (`/tools/assistant`):
 
-- `ToolsAssistantUsagePolicy` (`cliter/tools/assistant-usage-policy.aurora.yaml`): one row per role,
+- `ToolsAssistantUsagePolicy` (`cliter/tools/assistant-usage-policy.module.yaml`): one row per role,
   `roleId` (unique, real FK to `iam_role`, `onDelete: cascade`, so deleting the role deletes its
   policy) and `monthlyTokenLimit` (integer; 0 blocks from the first token). Admin CRUD under
   `tools.assistantUsagePolicy.*`. The FK is allowed by HR-BRIDGES-004 E4 only because the standalone
   `Tools` package requires Identity (D11).
-- `ToolsAssistantUsage` (`cliter/tools/assistant-usage.aurora.yaml`): the ledger, one row per
+- `ToolsAssistantUsage` (`cliter/tools/assistant-usage.module.yaml`): the ledger, one row per
   `(accountId, period)` with `period` as `YYYY-MM` in UTC, `inputTokens`, `outputTokens`. `accountId`
   is a plain id with no FK, so a deleted account's tokens keep counting toward the month's total.
   Reads and `sum` are generated; every write operation is excluded, so the ledger is NOT writable
@@ -842,12 +842,12 @@ mistake puts the chat in the initial bundle (it pushed it past the 2 MB budget e
 | A runtime config value / flag / secret                   | **key-value**  | n/a (data in DB)                            | Inject port, call get/set              |
 | A Postgres function / procedure / trigger                | **procedures** | `database/procedures/<name>/<N>.sql`        | Boot seed → activate → `run-scripts`   |
 | A schema change or one-shot data migration               | **migrations** | `database/migrations/<NNN>_<slug>.sql`      | Boot seed → activate → `run-scripts`   |
-| Operator-defined fields on your own aggregate             | **custom-fields** | `<bc>/<module>.aurora.yaml` (`hasCustomFields: true`) | `catalyst generate` — write path is generated |
+| Operator-defined fields on your own aggregate             | **custom-fields** | `<bc>/<module>.module.yaml` (`hasCustomFields: true`) | `catalyst generate` — write path is generated |
 | Write/read another BC's custom-field values from code    | **custom-fields** | n/a                                         | Inject `TOOLS_CUSTOM_FIELD_VALUE_STORE`, call `saveByKey`/`readByKey` |
-| Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.aurora.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
+| Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.module.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
 | Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
-| Write a file to an administrator-configured external storage | **file-storage** | `<bc>/<module>.aurora.yaml` (`fileStorageId` FK) | Inject `TOOLS_FILE_STORAGE_WRITER`, `write` |
-| Bound per-account / global monthly tokens of the assistant | **assistant** | `cliter/tools/assistant-usage-policy.aurora.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
+| Write a file to an administrator-configured external storage | **file-storage** | `<bc>/<module>.module.yaml` (`fileStorageId` FK) | Inject `TOOLS_FILE_STORAGE_WRITER`, `write` |
+| Bound per-account / global monthly tokens of the assistant | **assistant** | `cliter/tools/assistant-usage-policy.module.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
 ## Commands
@@ -877,11 +877,11 @@ GET  /tools/file-storage/get-secret-template  # provider
   port/adapter mechanics behind `TOOLS_KEY_VALUE_CONFIG`.
 - **Domain doc**: `cliter/tools/CONTEXT.md` — business overview of the `tools` BC, including the
   custom-field modules and capability.
-- **Schemas**: `cliter/tools/*.aurora.yaml` — source of truth for each aggregate.
+- **Schemas**: `cliter/tools/*.module.yaml` — source of truth for each aggregate.
 - **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
   `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
 - **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.
-- **Assistant**: `cliter/tools/assistant-usage*.aurora.yaml`, `backend/src/@app/tools/assistant-usage/`
+- **Assistant**: `cliter/tools/assistant-usage*.module.yaml`, `backend/src/@app/tools/assistant-usage/`
   (quota in `application/quota/`), `backend/src/@aurora/modules/manual/` (section reader), seeds in
   `backend/src/@app/tools/tools.seed.ts`; specs `openspec/specs/tools-assistant-*/` and
   `openspec/specs/user-manual-assistant/`.

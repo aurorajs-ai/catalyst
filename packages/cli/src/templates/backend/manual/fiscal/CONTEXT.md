@@ -29,7 +29,7 @@ facturas y sus líneas de impuesto viven en los BCs que lo referencian.
 | `tax-group`   | FiscalTaxGroup     | Catálogo maestro de grupos de impuestos (IVA, IVA_RE, IGIC, IPSI, IRPF, OTHER...). Cada impuesto pertenece a exactamente un grupo; el grupo organiza el selector de impuestos de una línea de factura en secciones.       |
 | `tax`         | FiscalTax          | Catálogo de los impuestos que la empresa contabiliza en SAP, cada uno mapeado a su código SAP mediante `externalId`. NO es un registro legal de tipos impositivos por país: refleja los códigos ya configurados en SAP. Territorio opcional (`administrativeAreaLevel1Id`) para impuestos que solo aplican en parte de un país y comparten código ISO con la península (IGIC en Canarias, IPSI en Ceuta y Melilla, IVA regional de Madeira y Azores); vacío significa "todo el país". Sin campo de deducibilidad (ver arriba). |
 | `position`    | FiscalPosition     | Catálogo maestro de posiciones fiscales: la relación fiscal entre la empresa y la otra parte de una factura (empresa nacional, empresa intracomunitaria, empresa extracomunitaria, inversión del sujeto pasivo, profesional con retención...). Decide el tratamiento fiscal de la factura. |
-| `tax-position`| FiscalTaxPosition  | Pivot m2m entre `tax` y `position`: las posiciones fiscales para las que cada impuesto es elegible. Declarado como campo `positions` en `tax.aurora.yaml`, siguiendo el canon de `iam/role.aurora.yaml`.                  |
+| `tax-position`| FiscalTaxPosition  | Pivot m2m entre `tax` y `position`: las posiciones fiscales para las que cada impuesto es elegible. Declarado como campo `positions` en `tax.module.yaml`, siguiendo el canon de `iam/role.module.yaml`.                  |
 
 ## Dependencies
 
@@ -148,7 +148,7 @@ confirme el tipo exacto — sembrarlos con un valor adivinado sería peor que no
 para las mismas posiciones fiscales — es el ÚNICO caso aceptado; cualquier otra coincidencia de
 (país, territorio, sentido, porcentaje) para una misma posición fiscal es un defecto del seed, no un
 caso válido. `PASS_THROUGH` queda fuera de esa comprobación por construcción: la propia descripción
-de `category` en `tax.aurora.yaml` dice que el suplido queda "fuera de la base imponible", así que no
+de `category` en `tax.module.yaml` dice que el suplido queda "fuera de la base imponible", así que no
 compite por porcentaje con un tipo real.
 
 **Resolución de país/territorio:** el seeder resuelve `countryId` por `iso3166Alpha2` (ES, PT, IT) y

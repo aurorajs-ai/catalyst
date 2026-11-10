@@ -23,7 +23,7 @@ keywords:
   - EventLog
   - BullMQ
 paths:
-  - cliter/sap-integration/sap-event-log.aurora.yaml
+  - cliter/sap-integration/sap-event-log.module.yaml
   - backend/src/@app/sap-integration/application/services/event-log.service.ts
   - backend/src/@app/sap-integration/application/workers/sap-sync-worker.ts
 ---

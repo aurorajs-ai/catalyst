@@ -41,9 +41,9 @@ maestro de proveedores por proyeccion (ver *SAP Supplier Projection*).
 | `partner-extraction-field` | BusinessPartnerPortalPartnerExtractionField | Nivel proveedor de los perfiles de extraccion: la configuracion de un campo del diccionario para un proveedor (`businessPartnerId`). Se administra desde la cuadricula `extractionFields` del detalle del proveedor. |
 
 > Nota de nomenclatura: los modulos de factura se llaman `*-header`/`*-position` en el esquema actual
-> (`purchase-invoice-header.aurora.yaml`, `purchase-invoice-position.aurora.yaml`), no
+> (`purchase-invoice-header.module.yaml`, `purchase-invoice-position.module.yaml`), no
 > `purchase-invoice`/`purchase-invoice-line` como en versiones previas de esta doc. Corregido en toda la
-> fusion contra `cliter/business-partner-portal/*.aurora.yaml`.
+> fusion contra `cliter/business-partner-portal/*.module.yaml`.
 
 ## Entity Relationships
 
@@ -482,7 +482,7 @@ del buzon y el secreto, BR-TOOLS-MAILBOX-001 y BR-TOOLS-MAILBOX-002.
 
 #### Document States
 
-Enum `status` verificado contra `supplier-document.aurora.yaml`: `PENDING_UPLOAD`, `UPLOADED`,
+Enum `status` verificado contra `supplier-document.module.yaml`: `PENDING_UPLOAD`, `UPLOADED`,
 `VALIDATED`, `SENT_FOR_PROCESSING`, `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED`, `DISCARDED`.
 Son estados del documento recibido, distintos de los de la factura (ver *Purchase Invoice Lifecycle*).
 `PROCESSED` solo lo devuelve el helper `classify` antes de que la misma transaccion fije `LINKED`.
@@ -743,7 +743,7 @@ nunca se leen para una factura cuya sociedad o proveedor es otro.
 ### Planned (not yet declared)
 
 - Ninguna dependencia pendiente. La referencia nullable a `fiscal/tax` desde el desglose de impuestos de la
-  factura (antes prevista como T-127) ya esta declarada (`purchase-invoice-tax-breakdown.aurora.yaml`, `taxId`).
+  factura (antes prevista como T-127) ya esta declarada (`purchase-invoice-tax-breakdown.module.yaml`, `taxId`).
 
 ### Used by (potential consumers)
 
@@ -768,7 +768,7 @@ Declarado como intencion; ningun handler ni pantalla lo hace cumplir hoy (compro
 
 - Un solo `partner-payment-method` por partner con `isPrimary = true`.
 - `accountNumber` requerido cuando `paymentMethod.isAccountNumberRequired`, y `routingNumber` o `swiftCode`
-  cuando `isRoutingInfoRequired` (`partner-payment-method.aurora.yaml:73`).
+  cuando `isRoutingInfoRequired` (`partner-payment-method.module.yaml:73`).
 - Una sola `partner-address` por partner con `isPrimary = true`.
 - `deletedAt` (borrado logico): el YAML lo declara como columna en casi todos los modulos, pero ningun codigo
   de `@app/business-partner-portal` lo escribe ni lo filtra; los borrados son fisicos
@@ -805,7 +805,7 @@ Declarado como intencion; ningun handler ni pantalla lo hace cumplir hoy (compro
 
 ### Excluded Operations
 
-Cada modulo declara sus `excludedOperations` en su `*.aurora.yaml`; no hay una lista comun. Todos excluyen
+Cada modulo declara sus `excludedOperations` en su `*.module.yaml`; no hay una lista comun. Todos excluyen
 `count`, `getRaw`, `max`, `min`, `sum`, `updateAndIncrement` y `upsert`. `update` (masivo) esta excluido en
 `business-partner`, `extraction-field`, `legal-entity`, `partner-address`, `partner-payment-method`, `payment-method`,
 `purchase-invoice-*` y `supplier-document`; `delete` (masivo) en esos mismos y en `legal-entity-contact`.
@@ -851,7 +851,7 @@ y REST `POST|DELETE business-partner-portal/<modulo>/<operacion>` (por ejemplo
 ### GraphQL Resolvers
 
 Operaciones adicionales de `supplier-document` declaradas en el YAML e implementadas
-(`supplier-document.aurora.yaml:303-321`): `uploadFiles` (back office y variante `tenant/`), `validate`,
+(`supplier-document.module.yaml:303-321`): `uploadFiles` (back office y variante `tenant/`), `validate`,
 `reject`, `recover` y las lecturas `tenant/paginate` y `tenant/find-by-id`. No existe una operacion de
 reintento de procesamiento (`retrySupplierDocument`). Operaciones adicionales de la cabecera de factura:
 `transition`, `force-duplicate`, `reprocess`, `release-hold`, `preview`, `save` y

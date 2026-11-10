@@ -20,7 +20,7 @@ keywords:
   - proveedor
   - provider
 paths:
-  - cliter/tools/assistant-usage.aurora.yaml
+  - cliter/tools/assistant-usage.module.yaml
   - backend/src/@app/tools/assistant-usage/**
   - backend/src/@api/tools/assistant-usage/**
   - backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts

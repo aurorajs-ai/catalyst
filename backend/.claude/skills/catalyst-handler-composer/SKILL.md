@@ -6,7 +6,7 @@ description: >
   compose hand-written COMPOSITE HANDLERS for protocol-flow endpoints (e.g., OAuth token issuance
   dispatching AUTHORIZATION_CODE vs REFRESH_TOKEN variants to sub-services). The skill is CLI-first for
   aggregates: `aurora-catalyst-cli` generates the handler, service, controller, resolver, DTO, and
-  GraphQL files from the module's `*.aurora.yaml`. For hand-written protocol flows, see the
+  GraphQL files from the module's `*.module.yaml`. For hand-written protocol flows, see the
   "Composite handlers" section below — the dispatch lives in the handler, NEVER duplicated in the
   transports. Trigger: editing any *.handler.ts under @app/<pkg>/<module>/application/<op>/, adding
   pre-persistence validation or business rules inside an existing handler's main(), wiring

@@ -32,7 +32,7 @@ Use this when:
    ```
 
    The script:
-   - Validates the aggregate exists (`cliter/<bc>/<aggregate>.aurora.yaml`).
+   - Validates the aggregate exists (`cliter/<bc>/<aggregate>.module.yaml`).
    - Creates a frontmatter scaffold at `cliter/<bc>/business-rules/<aggregate>.md` if it does not exist.
    - Lists every source file you (the LLM) should consult.
    - Prints guidance for the analysis step.
@@ -40,7 +40,7 @@ Use this when:
 2. **Analyse the sources** (this is where the LLM does the work)
 
    Read in this order:
-   - The aggregate's `*.aurora.yaml` to learn states, relationships, fields.
+   - The aggregate's `*.module.yaml` to learn states, relationships, fields.
    - The bounded context's `CONTEXT.md` (if it exists) for high-level flow.
    - Domain code: services, handlers, sagas under `backend/src/@app/<bc>/<aggregate>/` and `backend/src/@api/<bc>/<aggregate>/`.
    - Frontend logic: validators, guards, custom logic under `frontend/src/app/modules/admin/apps/<bc>/<aggregate>/`.

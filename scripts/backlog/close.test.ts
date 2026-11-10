@@ -1449,7 +1449,7 @@ describe('touchesMirroredRoot', () => {
 
   it('is false when nothing the attempt changed lives under a mirrored root', () => {
     assert.equal(
-      touchesMirroredRoot(['openspec/changes/x/design.md', 'cliter/foo.aurora.yaml'], roots),
+      touchesMirroredRoot(['openspec/changes/x/design.md', 'cliter/foo.module.yaml'], roots),
       false,
     );
   });

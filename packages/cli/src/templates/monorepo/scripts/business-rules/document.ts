@@ -6,7 +6,7 @@
  * looks like) is done by the LLM that invokes this command inside Claude Code.
  * The script's job is to:
  *
- *   1. Validate the aggregate exists in `cliter/<bc>/<aggregate>.aurora.yaml`.
+ *   1. Validate the aggregate exists in `cliter/<bc>/<aggregate>.module.yaml`.
  *   2. List the source files the LLM should consult.
  *   3. Create the catalog file with frontmatter scaffold if missing.
  *   4. Print guidance for the LLM to follow.
@@ -26,6 +26,8 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import fastGlob from 'fast-glob';
 import { findRepoRoot } from './parse-catalog';
+
+const MODULE_FILE_SUFFIX = '.module.yaml';
 
 interface Args {
   boundedContext: string;
@@ -69,7 +71,7 @@ async function listSourcePaths(
 ): Promise<string[]> {
   const patterns = [
     `cliter/${bc}/CONTEXT.md`,
-    `cliter/${bc}/${aggregate}.aurora.yaml`,
+    `cliter/${bc}/${aggregate}${MODULE_FILE_SUFFIX}`,
     `backend/src/@app/${bc}/${aggregate}/**/*.ts`,
     `backend/src/@api/${bc}/${aggregate}/**/*.ts`,
     `frontend/src/app/modules/admin/apps/${bc}/${aggregate}/**/*.{ts,html}`,
@@ -159,7 +161,7 @@ async function main(): Promise<void> {
     repoRoot,
     'cliter',
     args.boundedContext,
-    `${args.aggregate}.aurora.yaml`,
+    `${args.aggregate}${MODULE_FILE_SUFFIX}`,
   );
   if (!existsSync(yamlPath)) {
     console.error(
@@ -231,7 +233,7 @@ async function main(): Promise<void> {
   }
 
   console.log('\n=== Siguiente paso (para el LLM en Claude Code) ===\n');
-  console.log('  1. Lee el .aurora.yaml para conocer estados, relaciones y campos.');
+  console.log('  1. Lee el .module.yaml para conocer estados, relaciones y campos.');
   console.log('  2. Lee CONTEXT.md (si existe) para entender el flujo del BC.');
   console.log('  3. Recorre los archivos de dominio listados; identifica:');
   console.log('     - validations (precondiciones sobre comandos)');

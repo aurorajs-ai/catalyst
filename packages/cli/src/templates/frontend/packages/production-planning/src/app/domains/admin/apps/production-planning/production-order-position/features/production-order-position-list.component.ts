@@ -389,7 +389,7 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   // edited, deleted or closed (T-194 introduced this for close only; T-197 generalized it to every
   // successful position mutation): several header fields (`totalWeight`, `totalProcessedWeight`,
   // `totalDuration`) are accumulated from position-level data
-  // (cliter/production-planning/production-order-header.aurora.yaml), and a close may additionally
+  // (cliter/production-planning/production-order-header.module.yaml), and a close may additionally
   // cascade the header status to DONE
   readonly positionsChanged = output<void>();
   // #endregion

@@ -474,7 +474,7 @@ must have the needed automatic edge, so declare it in the state machine's config
 
 | Piece | File |
 | ----- | ---- |
-| YAML (`stateId` relation, `channel`) | `cliter/fixture/stateful-item.aurora.yaml` |
+| YAML (`stateId` relation, `channel`) | `cliter/fixture/stateful-item.module.yaml` |
 | State machine registration | `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts` |
 | Rules engine registration (`TEXT` fields `CODE`, `CHANNEL`, `OPTIONS` field `STATE`; actions `FORWARD`, `HOLD`, `ASSOCIATE_PARTNER`, `FAIL`; `stateMachines` binding on `stateId`) | `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` |
 | Wiring in the consumer module | `backend/src/@api/fixture/fixture.module.ts` |
@@ -497,7 +497,7 @@ npx vitest run src/@app/automation/shared/functions/automation-rules-engine-run.
 
 - **Cross-BC wiring**: `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`.
 - **Domain doc**: `cliter/automation/CONTEXT.md`.
-- **Schemas**: `cliter/automation/*.aurora.yaml`.
+- **Schemas**: `cliter/automation/*.module.yaml`.
 - **State-machine ports**: `backend/src/@bridges/automation/state-machine/ports/`, adapters in `.../adapters/`.
 - **Rules-engine ports and result DTOs**: `backend/src/@bridges/automation/rules-engine/ports/`, adapters in `.../adapters/`.
 - **Specs**: `openspec/specs/{state-machine,state-machine-consumer,rules-engine,rules-engine-consumer}/spec.md`.

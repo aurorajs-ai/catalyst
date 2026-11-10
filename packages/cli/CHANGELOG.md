@@ -113,6 +113,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING — module files are `<module>.module.yaml`.** The CLI reads
+  `cliter/<bc>/<module>.module.yaml` only; a `<module>.aurora.yaml` is skipped
+  and `loadSchema` names the new file in its error. `catalyst upgrade` renames
+  every module file, rewrites the generated `@source` and `derived from` lines
+  that name it and carries the lock hashes, then commits the migration. It
+  refuses to run on a dirty tree. Editors lack schema validation for the new
+  name until the SchemaStore catalog follow-up lands.
 - **BREAKING — every emitted `@TenantConstraint` carries the relation contract
   options, and a `hasTenant: true` module that declares nothing rejects every
   relation.** The decorator of the `@api` controllers and resolvers (paginate,

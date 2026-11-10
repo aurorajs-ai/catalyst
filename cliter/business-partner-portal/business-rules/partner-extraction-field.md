@@ -25,9 +25,9 @@ paths:
   - frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/**
-  - cliter/business-partner-portal/partner-extraction-field.aurora.yaml
-  - cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
-  - cliter/business-partner-portal/extraction-template-field.aurora.yaml
+  - cliter/business-partner-portal/partner-extraction-field.module.yaml
+  - cliter/business-partner-portal/legal-entity-extraction-field.module.yaml
+  - cliter/business-partner-portal/extraction-template-field.module.yaml
 ---
 
 # Reglas de Partner Extraction Field
@@ -152,11 +152,11 @@ Cada nivel (plantilla global, plantilla de una sociedad, perfil de un proveedor)
 
 ### Implementa
 
-- `cliter/business-partner-portal/extraction-template-field.aurora.yaml:33` — `extractionFieldId` con `createOnly` e indice unico `bpp_extraction_template_field_extraction_field_id`: una fila global por campo.
-- `cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml:34` — `legalEntityId` con `createOnly` e indice unico compuesto `(legalEntityId, extractionFieldId)`.
-- `cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml:52` — `extractionFieldId` con `createOnly`.
-- `cliter/business-partner-portal/partner-extraction-field.aurora.yaml:34` — `businessPartnerId` con `createOnly` e indice unico compuesto `(businessPartnerId, extractionFieldId)`.
-- `cliter/business-partner-portal/partner-extraction-field.aurora.yaml:52` — `extractionFieldId` con `createOnly`.
+- `cliter/business-partner-portal/extraction-template-field.module.yaml:33` — `extractionFieldId` con `createOnly` e indice unico `bpp_extraction_template_field_extraction_field_id`: una fila global por campo.
+- `cliter/business-partner-portal/legal-entity-extraction-field.module.yaml:34` — `legalEntityId` con `createOnly` e indice unico compuesto `(legalEntityId, extractionFieldId)`.
+- `cliter/business-partner-portal/legal-entity-extraction-field.module.yaml:52` — `extractionFieldId` con `createOnly`.
+- `cliter/business-partner-portal/partner-extraction-field.module.yaml:34` — `businessPartnerId` con `createOnly` e indice unico compuesto `(businessPartnerId, extractionFieldId)`.
+- `cliter/business-partner-portal/partner-extraction-field.module.yaml:52` — `extractionFieldId` con `createOnly`.
 - `backend/src/database/migrations/drizzle/20261017221654_add-extraction-profiles/migration.sql:40` — crea los tres indices unicos (global en la linea 40, sociedad en la 42, proveedor en la 44).
 - `frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-form-embed.component.ts:275` — `prefillFromGlobalRow`: al elegir el campo, en modo `new`, rellena el formulario con la fila global (o con los valores por defecto si no hay).
 - `frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-form-embed.component.ts:277` — solo en modo `new` y con campo elegido; en edicion no consulta nada.

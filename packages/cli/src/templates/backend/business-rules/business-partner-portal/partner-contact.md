@@ -38,7 +38,7 @@ paths:
   - backend/src/@bridges/iam/account/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**
   - backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts
-  - cliter/business-partner-portal/partner-contact.aurora.yaml
+  - cliter/business-partner-portal/partner-contact.module.yaml
 ---
 
 # Reglas de Partner Contact

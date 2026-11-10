@@ -23,7 +23,7 @@ keywords:
   - registro del consumidor
   - consumer registration
 paths:
-  - cliter/automation/state-machine-*.aurora.yaml
+  - cliter/automation/state-machine-*.module.yaml
   - backend/src/@app/automation/state-machine-*/**
   - backend/src/@bridges/automation/state-machine/**
 ---
@@ -70,7 +70,7 @@ Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada a
 
 ### Asunciones a verificar
 
-- **[VERIFICAR caso 7]**: la garantía de `code` inmutable descansa en `createOnly` de la YAML (`state-machine-state.aurora.yaml:61`) y en el DTO de update generado; no hay test que envíe un `code` a la actualización. El código no aporta un guard hand-written para él.
+- **[VERIFICAR caso 7]**: la garantía de `code` inmutable descansa en `createOnly` de la YAML (`state-machine-state.module.yaml:61`) y en el DTO de update generado; no hay test que envíe un `code` a la actualización. El código no aporta un guard hand-written para él.
 - **[VERIFICAR caso 8]**: `readOnly` de `isMinimum` está declarado (YAML:88, field-schema:79) pero ningún spec de este BC lo ejercita; el análogo probado es `stateId` (BR-AUTOMATION-STATE-MACHINE-007).
 
 ### Tests
@@ -275,7 +275,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 ### Asunciones a verificar
 
 - **[VERIFICAR caso 6]**: el puerto pasa la transacción del consumidor a las lecturas y a la escritura del historial (probado con mocks), y los dos consumidores de referencia usan una única `db.transaction`; la reversión conjunta real contra Postgres no la ejercita ningún test (el e2e no fuerza un fallo entre el historial y el `UPDATE`).
-- **[VERIFICAR caso 8]**: el bloqueo por FK viene de la YAML (`state-machine-history.aurora.yaml:47-68`, `toStateId` sin `avoidConstraint`) y de la migración; ningún test lo ejercita.
+- **[VERIFICAR caso 8]**: el bloqueo por FK viene de la YAML (`state-machine-history.module.yaml:47-68`, `toStateId` sin `avoidConstraint`) y de la migración; ningún test lo ejercita.
 
 ### Tests
 

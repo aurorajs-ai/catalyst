@@ -21,7 +21,7 @@ paths:
   - backend/src/@app/reporting/report-favorite/**
   - backend/src/@api/reporting/report-favorite/**
   - backend/src/@app/reporting/report/application/toggle-report-favorite/**
-  - cliter/reporting/report-favorite.aurora.yaml
+  - cliter/reporting/report-favorite.module.yaml
 ---
 
 # Reglas de ReportFavorite

@@ -735,7 +735,7 @@ const mirrorRegenFailure = (question: string): MirrorRegenResult => ({
  * drift gate.
  *
  * It is NOT unconditional: `publish.mjs` is a repo-wide copy of `backend/`, `frontend/` and half the
- * root, and running it on an attempt that changed a `cliter/*.aurora.yaml` and nothing else would
+ * root, and running it on an attempt that changed a `cliter/*.module.yaml` and nothing else would
  * spend that cost — and put a several-thousand-file mirror diff in front of the reviewer — for no
  * reason at all.
  *

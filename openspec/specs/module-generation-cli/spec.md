@@ -702,7 +702,7 @@ A dropped entry is not inert: the existing-file path treats a missing lock entry
 
 ### Requirement: Generated module output is a pure function of the module schema
 
-`catalyst generate` SHALL produce output that depends ONLY on the module's `*.aurora.yaml` schema (and
+`catalyst generate` SHALL produce output that depends ONLY on the module's `*.module.yaml` schema (and
 the schemas of its relation targets), never on the content of previously generated files. Running the
 generator over a module that already exists on disk SHALL produce, for every rendered file, the same
 content a first generation of the same schema produces.

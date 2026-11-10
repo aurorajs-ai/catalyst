@@ -330,7 +330,7 @@ machine stays hand-written. It SHALL also record the coexistence decision: modul
 invariant by hand today are not migrated.
 
 The destinations SHALL be the Aurora schema authoring reference consulted before editing a
-`*.aurora.yaml`, the key description in the official grammar, and the write-pipeline documentation
+`*.module.yaml`, the key description in the official grammar, and the write-pipeline documentation
 that already carries the `readOnly` contract.
 
 #### Scenario: An author looking up the flag finds both states together
