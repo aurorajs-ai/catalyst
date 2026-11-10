@@ -16,7 +16,7 @@ The list shows one row per invoice. These are the columns used most:
 | --- | --- |
 | **Invoice Number** | The internal number the application gives the invoice (year and sequence). It cannot be changed. |
 | **State** | A dot in the color of the state, and its name. |
-| **ERP status** | The accounting status the ERP reports, with its color. It is empty until SAP reports on the invoice. |
+| **ERP status** | The accounting status SAP reports for a sent invoice, with its color, also shown as a tag in the invoice header; it does not change the **State**, and it is empty until SAP reports on the invoice. |
 | **State category** | The group the state belongs to. |
 | **Supplier Invoice Number** | The number printed on the document. |
 | **Business Partner** and **Legal Entity** | The supplier and the legal entity being invoiced. |
@@ -219,12 +219,3 @@ This walk-through takes an invoice from arrival until it is ready to be sent. Ea
 6. Press **Reprocess** ([reprocess an invoice](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.reprocess-an-invoice)) so the checks run again. If the issue is a duplicate, [accept it](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.accept-a-duplicated-invoice); if it is on hold, [release the hold](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.release-a-hold).
 
 When the invoice passes every check, the configured rules decide whether it is approved, held or sent back to review: the screen has no button to approve by hand. An approved invoice is sent to the ERP and moves to **Sent**.
-
-## View the ERP accounting status
-
-Once an invoice has been sent, the ERP (SAP) reports what happens to it in accounting. That status is different from the workflow state: the invoice stays in **Sent** or **Archived** and the application only adds the accounting status next to it.
-
-1. Open [the invoice list](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.browse-the-invoices-and-their-states) and look at the **ERP status** column, or open the invoice and look at the tag next to the state, in the header.
-2. An invoice with no such tag is one SAP has not reported on yet.
-
-The initial statuses are **Pending**, **Posted**, **Paid** and **Cancelled**. Their names and colors are defined by whoever administers the workflow in [States](/manual/automation.state-machine-state), like those of the invoice workflow. This screen only shows the status: it has no button to change it, SAP reports it.
