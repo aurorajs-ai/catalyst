@@ -172,7 +172,8 @@ carry. A property of type `password` or `encrypted` SHALL never be fillable, wha
 #### Scenario: A module without the flag loads unchanged
 
 - **WHEN** a module YAML that does not declare `hasAssistant` is loaded
-- **THEN** it loads and its module-level `hasAssistant` reads as `false`
+- **THEN** it loads and its module-level `hasAssistant` is never `true`, so no field of the module is
+  fillable (the flag stays absent, like `hasCustomFields`)
 
 #### Scenario: A non-boolean flag fails the load
 
