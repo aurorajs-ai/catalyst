@@ -1,10 +1,10 @@
 ---
 id: T-378
 title: El asistente recuerda la conversación y convive con los formularios en diálogo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-08T18:23:00Z'
+updated_date: '2026-11-10T15:17:00Z'
 labels:
   - tier:medium
   - lane:frontier
