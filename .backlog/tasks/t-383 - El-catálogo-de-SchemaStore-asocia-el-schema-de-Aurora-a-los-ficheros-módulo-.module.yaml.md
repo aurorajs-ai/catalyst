@@ -3,10 +3,10 @@ id: T-383
 title: >-
   El catálogo de SchemaStore asocia el schema de Aurora a los ficheros
   <módulo>.module.yaml
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-10T00:27:00Z'
-updated_date: '2026-11-10T15:23:00Z'
+updated_date: '2026-11-10T16:24:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -72,3 +72,15 @@ Evidencia de los criterios:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #677
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-10T16:24:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
