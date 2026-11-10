@@ -67,26 +67,26 @@ function toNewName(oldPath: string): string {
   return oldPath.slice(0, -OLD_SUFFIX.length) + NEW_SUFFIX;
 }
 
-/** Tracked files holding a line of either shape. `git grep` exits 1 when nothing matches. */
+/**
+ * Tracked files naming the old suffix anywhere. A fixed-string search keeps the pattern free of PCRE
+ * and of CRLF/anchor pitfalls; `rewriteModuleSourceLines` decides which lines actually change.
+ * `--no-color` because a user's `color.grep=always` would wrap each `-l` path in escape codes.
+ * `git grep` exits 1 when nothing matches.
+ */
 function findCandidates(projectDir: string, git: ModuleMigrationGitRunner): string[] {
   try {
-    return git(projectDir, [
-      'grep',
-      '-l',
-      '-I',
-      '-z',
-      '-P',
-      '-e',
-      SOURCE_LINE.source,
-      '-e',
-      DERIVED_LINE.source,
-    ])
+    return git(projectDir, ['grep', '-l', '-I', '-z', '--no-color', '-F', '-e', OLD_SUFFIX])
       .split('\0')
       .filter(Boolean);
   } catch (error) {
     if ((error as { status?: number }).status === 1) return [];
     throw error;
   }
+}
+
+/** Paths under `cliter` that git tracks; an untracked module file cannot go through `git mv`. */
+function listTracked(projectDir: string, git: ModuleMigrationGitRunner): Set<string> {
+  return new Set(git(projectDir, ['ls-files', '-z', '--', 'cliter']).split('\0').filter(Boolean));
 }
 
 function findLockPaths(projectDir: string): string[] {
@@ -106,9 +106,10 @@ interface LockDocument {
 
 /**
  * Renames every module definition to `<module>.module.yaml`, rewrites the two generated lines that
- * name the old file, and carries the lock hashes of the files it rewrote, staging everything. No
- * version gate: it acts on what it finds, so a rerun after a merge picks up late arrivals.
- * Throws before any change when both names exist for one module.
+ * name the old file, and carries the lock hashes of the files it rewrote, staging everything except
+ * untracked module files, which are renamed on disk only. No version gate: it acts on what it
+ * finds, so a rerun after a merge picks up late arrivals.
+ * Every read and every parse runs before the first write, so a failure leaves the tree untouched.
  */
 export function migrateModuleFiles(options: {
   git: ModuleMigrationGitRunner;
@@ -126,19 +127,17 @@ export function migrateModuleFiles(options: {
     );
   }
 
-  for (const file of oldFiles) git(projectDir, ['mv', file, toNewName(file)]);
-
+  const tracked = listTracked(projectDir, git);
   const changes = new Map<string, { after: string; before: string }>();
   for (const path of findCandidates(projectDir, git)) {
     const before = fs.readFileSync(join(projectDir, path), 'utf8');
     const after = rewriteModuleSourceLines(before);
     if (after === before) continue;
 
-    fs.writeFileSync(join(projectDir, path), after);
     changes.set(path, { after, before });
   }
 
-  const locksUpdated: string[] = [];
+  const lockWrites = new Map<string, string>();
   for (const lockPath of findLockPaths(projectDir)) {
     const lock = JSON.parse(fs.readFileSync(join(projectDir, lockPath), 'utf8')) as LockDocument;
     let changed = false;
@@ -154,13 +153,19 @@ export function migrateModuleFiles(options: {
       changed = true;
     }
 
-    if (changed) {
-      fs.writeFileSync(join(projectDir, lockPath), JSON.stringify(lock, null, 2), 'utf8');
-      locksUpdated.push(lockPath);
-    }
+    if (changed) lockWrites.set(lockPath, JSON.stringify(lock, null, 2));
   }
 
+  for (const file of oldFiles) {
+    if (tracked.has(file)) git(projectDir, ['mv', file, toNewName(file)]);
+    else fs.renameSync(join(projectDir, file), join(projectDir, toNewName(file)));
+  }
+
+  for (const [path, { after }] of changes) fs.writeFileSync(join(projectDir, path), after);
+  for (const [lockPath, content] of lockWrites) fs.writeFileSync(join(projectDir, lockPath), content, 'utf8');
+
   const rewritten = [...changes.keys()].sort();
+  const locksUpdated = [...lockWrites.keys()];
   const staged = [...rewritten, ...locksUpdated];
   for (let start = 0; start < staged.length; start += STAGE_CHUNK_SIZE) {
     git(projectDir, ['add', '--', ...staged.slice(start, start + STAGE_CHUNK_SIZE)]);
