@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source cliter/iam/permission.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {

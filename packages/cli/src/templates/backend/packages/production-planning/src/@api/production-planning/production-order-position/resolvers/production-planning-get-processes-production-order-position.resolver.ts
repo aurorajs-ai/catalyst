@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position.aurora.yaml
+ * @source cliter/production-planning/production-order-position.module.yaml
  */
 import { ProductionPlanningProcess } from '@api/graphql.js';
 import { ProductionPlanningGetProcessesProductionOrderPositionHandler } from '@app/production-planning/production-order-position/index.js';

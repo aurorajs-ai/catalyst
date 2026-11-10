@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.aurora.yaml
+ * @source cliter/tools/migration.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ToolsPaginateMigrationsHandler } from '@app/tools/migration/index.js';

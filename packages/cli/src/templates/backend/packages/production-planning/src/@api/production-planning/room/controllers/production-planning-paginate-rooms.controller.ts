@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/room.aurora.yaml
+ * @source cliter/production-planning/room.module.yaml
  */
 import { ProductionPlanningPaginateRoomsHandler } from '@app/production-planning/room/index.js';
 import { Auth } from '@aurora/decorators/index.js';

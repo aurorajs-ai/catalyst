@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.aurora.yaml
+ * @source cliter/fiscal/position.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './position.graphql';
 

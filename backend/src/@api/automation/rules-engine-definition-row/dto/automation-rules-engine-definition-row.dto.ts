@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-row.aurora.yaml
+ * @source cliter/automation/rules-engine-definition-row.module.yaml
  */
 import { AutomationRulesEngineDefinitionCellDto } from '@api/automation/rules-engine-definition-cell/index.js';
 import { AutomationRulesEngineDefinitionDto } from '@api/automation/rules-engine-definition/index.js';

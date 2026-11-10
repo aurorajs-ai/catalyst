@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/process.aurora.yaml
+ * @source cliter/production-planning/process.module.yaml
  */
 import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

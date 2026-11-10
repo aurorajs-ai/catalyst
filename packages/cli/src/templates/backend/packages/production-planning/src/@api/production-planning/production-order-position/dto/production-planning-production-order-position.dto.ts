@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position.aurora.yaml
+ * @source cliter/production-planning/production-order-position.module.yaml
  */
 import { ProductionPlanningProductionOrderPositionStatusEnum } from '@api/graphql.js';
 import { IamAccountDto } from '@api/iam/account/index.js';

@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import {
   defaultGitRunner,
   migrateModuleFiles,
+  type ModuleMigrationGitRunner,
   nextLockIntegrity,
   rewriteModuleSourceLines,
 } from '../../../src/generator/domain/module-file-migration.js';
@@ -213,6 +214,28 @@ describe('migrateModuleFiles', () => {
     expect(fs.existsSync(join(project, OLD_YAML))).to.equal(true);
     expect(fs.readFileSync(join(project, GENERATED), 'utf8')).to.equal(header(OLD_YAML));
     expect(git(project, 'status', '--porcelain')).to.equal('');
+  });
+
+  it('stages a large rewrite in several git calls, so the argument list never overflows', () => {
+    const many: Record<string, string> = {};
+    for (let index = 0; index < 1200; index++) {
+      many[`backend/src/generated/file-${index}.ts`] = header(OLD_YAML);
+    }
+
+    writeTree(project, many);
+    commitAll();
+    const addSizes: number[] = [];
+    const recording: ModuleMigrationGitRunner = (cwd, args) => {
+      if (args[0] === 'add') addSizes.push(args.length - 2);
+      return defaultGitRunner(cwd, args);
+    };
+
+    const result = migrateModuleFiles({ git: recording, projectDir: project });
+
+    expect(result.rewritten).to.have.length(1202);
+    expect(addSizes.length).to.be.greaterThan(1);
+    expect(Math.max(...addSizes)).to.be.at.most(500);
+    expect(git(project, 'status', '--porcelain')).to.not.match(/^.M /m);
   });
 });
 });

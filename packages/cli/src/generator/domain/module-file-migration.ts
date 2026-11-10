@@ -23,6 +23,8 @@ export interface ModuleFileMigrationResult {
 
 const OLD_SUFFIX = '.aurora.yaml';
 const NEW_SUFFIX = '.module.yaml';
+// A monorepo rewrites ~10k files: one `git add` with every path overflows the OS argument limit (E2BIG).
+const STAGE_CHUNK_SIZE = 500;
 
 // Anchored on the exact shapes the templates emit: a developer comment, or a `:82-108` line-range
 // variant, never matches. `[ \t]` instead of `\s` so a match cannot swallow a line break.
@@ -160,7 +162,9 @@ export function migrateModuleFiles(options: {
 
   const rewritten = [...changes.keys()].sort();
   const staged = [...rewritten, ...locksUpdated];
-  if (staged.length > 0) git(projectDir, ['add', '--', ...staged]);
+  for (let start = 0; start < staged.length; start += STAGE_CHUNK_SIZE) {
+    git(projectDir, ['add', '--', ...staged.slice(start, start + STAGE_CHUNK_SIZE)]);
+  }
 
   return { locksUpdated, renamed: oldFiles.map((file) => toNewName(file)), rewritten };
 }

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source cliter/iam/tag.module.yaml
  */
 import { IamUpdateTagByIdInput } from '@api/graphql.js';
 import { IamDrizzleTagRepository } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository.js';

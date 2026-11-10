@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-format.aurora.yaml
+ * @source cliter/production-planning/equipment-format.module.yaml
  */
 import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';

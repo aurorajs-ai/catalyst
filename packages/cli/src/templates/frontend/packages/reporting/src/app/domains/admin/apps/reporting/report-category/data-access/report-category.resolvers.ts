@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source cliter/reporting/report-category.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {

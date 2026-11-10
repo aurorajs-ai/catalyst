@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-extraction-field.aurora.yaml
+ * @source cliter/business-partner-portal/partner-extraction-field.module.yaml
  */
 import { BusinessPartnerPortalPartnerExtractionFieldDto } from '@api/business-partner-portal/partner-extraction-field/index.js';
 import { BusinessPartnerPortalDeletePartnerExtractionFieldByIdHandler } from '@app/business-partner-portal/partner-extraction-field/index.js';

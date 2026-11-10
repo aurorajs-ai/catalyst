@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceTrace } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceTraceHandler } from '@app/business-partner-portal/purchase-invoice-trace/index.js';

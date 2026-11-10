@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-address.aurora.yaml
+ * @source cliter/business-partner-portal/partner-address.module.yaml
  */
 import { BusinessPartnerPortalUpdatePartnerAddressByIdDto } from '@api/business-partner-portal/partner-address/index.js';
 import { BusinessPartnerPortalUpdatePartnerAddressByIdInput } from '@api/graphql.js';

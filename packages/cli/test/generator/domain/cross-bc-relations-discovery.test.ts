@@ -1,7 +1,7 @@
 /**
  * `discoverDeclaredCrossBcRelations` — the project-wide scan the
  * bidirectional trigger needs (design.md D3, tasks.md group 5): every
- * declared cross-BC relation across EVERY `cliter/<bc>/<module>.aurora.yaml`,
+ * declared cross-BC relation across EVERY `cliter/<bc>/<module>.module.yaml`,
  * including a many-to-many property's OWN pivot module (a pivot's FK columns
  * are independently cross-BC-eligible, e.g. `hubAppAccount.account` ->
  * `iam/account` — mirrors how `addPivotReferences` registers a pivot's own
@@ -28,7 +28,7 @@ function writeYaml(
   const dir = path.join(cliterDir, boundedContextName);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
-    path.join(dir, `${moduleName}.aurora.yaml`),
+    path.join(dir, `${moduleName}.module.yaml`),
     content,
     'utf8',
   );
@@ -199,6 +199,23 @@ describe('discoverDeclaredCrossBcRelations', () => {
     expect(() => discoverDeclaredCrossBcRelations(cwd)).to.not.throw();
   });
 
+  it('skips a module definition that still has the old file name', () => {
+    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
+    const oldName = path.join(cwd, 'cliter', 'hub', 'stale.aurora.yaml');
+    fs.writeFileSync(
+      oldName,
+      HUB_APP_YAML.replaceAll('moduleName: app', 'moduleName: stale'),
+      'utf8',
+    );
+
+    const modules = new Set(
+      discoverDeclaredCrossBcRelations(cwd).map((c) => c.ownerModuleKebab),
+    );
+
+    expect([...modules]).to.not.include('stale');
+    expect(modules.size).to.be.greaterThan(0);
+  });
+
   it('treats cliter/packages/ as package manifests, not as a bounded context', () => {
     writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
     const packagesDir = path.join(cwd, 'cliter', 'packages');
@@ -210,7 +227,7 @@ describe('discoverDeclaredCrossBcRelations', () => {
     );
     // Even a file that looks like a schema must not be read from there.
     fs.writeFileSync(
-      path.join(packagesDir, 'probe.aurora.yaml'),
+      path.join(packagesDir, 'probe.module.yaml'),
       HUB_APP_YAML.replaceAll(
         'boundedContextName: hub',
         'boundedContextName: packages',

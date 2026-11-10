@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-address.aurora.yaml
+ * @source cliter/business-partner-portal/partner-address.module.yaml
  */
 export * from './partner-address.detail-config';
 export * from './partner-address.graphql';

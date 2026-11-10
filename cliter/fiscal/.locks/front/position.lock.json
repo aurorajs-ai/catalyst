@@ -21,39 +21,39 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.types.ts"
     },
     {
-      "integrity": "sha1:55694089e5355131688e8eca5c816531ec751398",
+      "integrity": "sha1:1403372a947424a035fea15e483ea5d05e12ab47",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/position.columns.ts"
     },
     {
-      "integrity": "sha1:3acdf1c9ff51a48147c410a175d126ef5d1d0fa5",
+      "integrity": "sha1:5a160eb716ec6ddb827db284b914fa450c84b9f2",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.detail-config.ts"
     },
     {
-      "integrity": "sha1:24ad36c268bb91f744713b325f33e9c285425322",
+      "integrity": "sha1:94e394437dd8e18aa64e97d7f5f2cb1d445ae136",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.graphql.ts"
     },
     {
-      "integrity": "sha1:86440a8b27a0372867ed6951add5875e4f835ce3",
+      "integrity": "sha1:aebe2172a17a60042ba5792e6a1f6e7fee5e82a2",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.list-config.ts"
     },
     {
-      "integrity": "sha1:b9b7cab1a1a8c4a6aecf4b049073a4557c754555",
+      "integrity": "sha1:aea7f67fe3f2b6230bdff8fc04c548b84d521056",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.resolvers.ts"
     },
     {
-      "integrity": "sha1:d32884fd33f45ab268f501ab62bf69625eb5d876",
+      "integrity": "sha1:22ce203eab2cb5c49a86ca7d9b249fbc8348fc0d",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/index.ts"
     },
     {
-      "integrity": "sha1:19e225b04c3bc585909d19fad235fd7f7c6221bd",
+      "integrity": "sha1:163cf7c96612f7f777a12b04687d26400de22fa8",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/position-detail.component.ts"
     },
     {
-      "integrity": "sha1:922eea7fb62c198393e4c1f17a8b4dcf9d0b84cf",
+      "integrity": "sha1:d77f6041a1d8e8fe27606bcd8dce8700cad254ef",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/position-form.component.ts"
     },
     {
-      "integrity": "sha1:a7c72f67928c179fc30aab2f1b12dd5af7b4cf17",
+      "integrity": "sha1:02f4be981d0af1983d102b4d957607512c087969",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/position-list-actions-cell.component.ts"
     },
     {
@@ -61,11 +61,11 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/position-list.component.ts"
     },
     {
-      "integrity": "sha1:ead7283de6c13b42ded6f36be6981968066377bc",
+      "integrity": "sha1:8d5e18043280dafe7cf8f5db5eb603da4fa512d1",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/index.ts"
     },
     {
-      "integrity": "sha1:f6ced5d329a4284a4da32d5908844b7407d68522",
+      "integrity": "sha1:8d51ffe5cfd87c4650d18585c9e50552bf237c13",
       "path": "frontend/src/app/domains/admin/apps/fiscal/position/index.ts"
     },
     {

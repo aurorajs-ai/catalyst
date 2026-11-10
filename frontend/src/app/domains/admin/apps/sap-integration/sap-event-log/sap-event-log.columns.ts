@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ * @source cliter/sap-integration/sap-event-log.module.yaml
  */
 import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

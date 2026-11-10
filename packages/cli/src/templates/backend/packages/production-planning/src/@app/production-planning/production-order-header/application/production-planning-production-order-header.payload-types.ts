@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-header.aurora.yaml
+ * @source cliter/production-planning/production-order-header.module.yaml
  */
 import {
   ProductionPlanningCreateProductionOrderHeaderInput,

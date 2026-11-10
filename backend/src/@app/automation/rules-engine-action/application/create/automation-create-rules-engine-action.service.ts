@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action.aurora.yaml
+ * @source cliter/automation/rules-engine-action.module.yaml
  */
 import { AutomationCreateRulesEngineActionInput } from '@api/graphql.js';
 import { AutomationDrizzleRulesEngineActionRepository } from '@app/automation/rules-engine-action/infrastructure/drizzle/automation-drizzle-rules-engine-action.repository.js';

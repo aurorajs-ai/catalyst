@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/issue-type.aurora.yaml
+ * @source cliter/production-planning/issue-type.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ProductionPlanningIssueType, derived from cliter/production-planning/issue-type.aurora.yaml.
+ * Field schema for ProductionPlanningIssueType, derived from cliter/production-planning/issue-type.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ProductionPlanningIssueTypeFieldSchema: FieldSchema[] = [

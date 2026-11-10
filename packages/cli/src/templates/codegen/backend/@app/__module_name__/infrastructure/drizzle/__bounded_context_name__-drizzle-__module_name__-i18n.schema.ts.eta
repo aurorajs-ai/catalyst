@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
 */
 <% if (it.schema.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? [])) { -%>
 <%_

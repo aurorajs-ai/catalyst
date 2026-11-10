@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.aurora.yaml
+ * @source cliter/iam/tenant.module.yaml
  */
 import { IamAccount, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql.js';
 import { IamUpdateTenantByIdHandler } from '@app/iam/tenant/index.js';

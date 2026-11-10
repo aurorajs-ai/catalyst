@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner-legal-entity.aurora.yaml
+ * @source cliter/business-partner-portal/business-partner-legal-entity.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {

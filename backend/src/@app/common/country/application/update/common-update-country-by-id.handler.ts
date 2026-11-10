@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source cliter/common/country.module.yaml
  */
 import { CommonCountry, CommonUpdateCountryByIdInput } from '@api/graphql.js';
 import { CommonFindCountryByIdService } from '@app/common/country/application/find/common-find-country-by-id.service.js';

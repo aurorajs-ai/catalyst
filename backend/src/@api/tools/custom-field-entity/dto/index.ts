@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-entity.aurora.yaml
+ * @source cliter/tools/custom-field-entity.module.yaml
  */
 export { ToolsCreateCustomFieldEntityDto } from './tools-create-custom-field-entity.dto.js';
 export { ToolsCustomFieldEntityDto } from './tools-custom-field-entity.dto.js';

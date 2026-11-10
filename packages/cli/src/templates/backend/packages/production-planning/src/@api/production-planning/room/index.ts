@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/room.aurora.yaml
+ * @source cliter/production-planning/room.module.yaml
  */
 // 1 - export DTOs
 export { ProductionPlanningCreateRoomDto } from './dto/production-planning-create-room.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source cliter/iam/account.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { IamPaginateAccountsHandler } from '@app/iam/account/index.js';

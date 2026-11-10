@@ -5,47 +5,47 @@
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
-      "integrity": "sha1:a2b89a350550056d959b3e70d30f231080ec0763",
+      "integrity": "sha1:4ee44ae8db5710f68d8ce6eca78935ff5d2301d5",
       "path": "backend/src/@app/o-auth/scope/application/create/o-auth-create-scope.handler.ts"
     },
     {
-      "integrity": "sha1:8bcc33ce36ce9a27af69945d16178a54c30d49c7",
+      "integrity": "sha1:00efee890dc8bd8eeedf25b5e1fecf2815b17828",
       "path": "backend/src/@app/o-auth/scope/application/create/o-auth-create-scope.service.ts"
     },
     {
-      "integrity": "sha1:b09650aa09cd27d10515d4bcb37f3ff74af705a7",
+      "integrity": "sha1:fd9bd6609115b397d33e9c1635fd874e5ae3b2fe",
       "path": "backend/src/@app/o-auth/scope/application/delete/o-auth-delete-scope-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:d2e56422c38b0546ec6e3dfb342f3dc250decb23",
+      "integrity": "sha1:a0d05de15e1965297ecdf793b68062567c5c80ff",
       "path": "backend/src/@app/o-auth/scope/application/delete/o-auth-delete-scope-by-id.service.ts"
     },
     {
-      "integrity": "sha1:2f96d8bf10837ad26a316e161a7956fb4997c70a",
+      "integrity": "sha1:899195aa78cdf345199034c009a4011bc8dfa04d",
       "path": "backend/src/@app/o-auth/scope/application/find/o-auth-find-scope-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:f9c56f04d15b00024b163744dffcf44e2e2c4186",
+      "integrity": "sha1:e446657235463daef5e8dd22e4cea11f9956bcbd",
       "path": "backend/src/@app/o-auth/scope/application/find/o-auth-find-scope-by-id.service.ts"
     },
     {
-      "integrity": "sha1:1214c4d58a7876b72a7acd6cf1305265bfc76d6c",
+      "integrity": "sha1:b385c516330d6a14176c6fbe152e83c1b3cf90ea",
       "path": "backend/src/@app/o-auth/scope/application/paginate/o-auth-paginate-scopes.handler.ts"
     },
     {
-      "integrity": "sha1:54c4acd7adc647dff5b3c3323cead327aaea06c8",
+      "integrity": "sha1:61d6c97aca51cf7fb5f138cb45a7b5068491b457",
       "path": "backend/src/@app/o-auth/scope/application/paginate/o-auth-paginate-scopes.service.ts"
     },
     {
-      "integrity": "sha1:9d51059db060f95ccda5cc70da463c4a90118970",
+      "integrity": "sha1:5a9ad836c784aed6d0d19ad406c0e0da29d58b01",
       "path": "backend/src/@app/o-auth/scope/application/update/o-auth-update-scope-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:aeaad0431971057e154e2d14818966787a20e710",
+      "integrity": "sha1:40563ecb45bea17ae59abb35561d4085dee8e5f5",
       "path": "backend/src/@app/o-auth/scope/application/update/o-auth-update-scope-by-id.service.ts"
     },
     {
-      "integrity": "sha1:0b46abe87885af27780be4b8b9234c4d645db0ee",
+      "integrity": "sha1:a11d93efe04b427ae606eeeea7fae082f55683ba",
       "path": "backend/src/@app/o-auth/scope/domain/o-auth-scope.field-schema.ts"
     },
     {
@@ -53,15 +53,15 @@
       "path": "backend/src/@app/o-auth/scope/domain/index.ts"
     },
     {
-      "integrity": "sha1:b79cf85403f82637ba075e4e57eaa21b6dbd4bc0",
+      "integrity": "sha1:9b2468c6ce6c12e06fbf206eed9395bcdb752083",
       "path": "backend/src/@app/o-auth/scope/index.ts"
     },
     {
-      "integrity": "sha1:894f9193296e5328a5b70edeadd75537bddfd508",
+      "integrity": "sha1:b7e448a5add5ca2f4688b5a2d31868e83a3db2d2",
       "path": "backend/src/@app/o-auth/scope/infrastructure/drizzle/o-auth-drizzle-scope.repository.ts"
     },
     {
-      "integrity": "sha1:2279615d292f010d04e25d4dd782f07690faef74",
+      "integrity": "sha1:9a40dd64dd18b989a3d41902577482e3343356d4",
       "path": "backend/src/@app/o-auth/scope/infrastructure/drizzle/o-auth-drizzle-scope.schema.ts"
     },
     {
@@ -69,47 +69,47 @@
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
     {
-      "integrity": "sha1:d94a7a9a2cb70c8183d5ec5e9b472c14fb3b7de9",
+      "integrity": "sha1:9cea192c570b1034446f1d64ec451526652e5090",
       "path": "backend/src/@api/o-auth/scope/dto/o-auth-scope.dto.ts"
     },
     {
-      "integrity": "sha1:e3b86423fef7cde9bd762aa4fb6db7f10c255aec",
+      "integrity": "sha1:f5c831d9f83e925fb28122818184b1ff082fae5f",
       "path": "backend/src/@api/o-auth/scope/dto/o-auth-update-scope-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:f282c5c3fc1dc0db8ddde338e811ef927bc5deb2",
+      "integrity": "sha1:577f96c241da1a83a1775b957b2bb444748cc19a",
       "path": "backend/src/@api/o-auth/scope/dto/o-auth-update-scopes.dto.ts"
     },
     {
-      "integrity": "sha1:d088cdedb557ba0f712070ef7e263b334146bba1",
+      "integrity": "sha1:f322db53e77adb3ad7e9fa0429b9a1315fcb05a5",
       "path": "backend/src/@api/o-auth/scope/dto/index.ts"
     },
     {
-      "integrity": "sha1:3f2eb67571585c9a1d7059eab403248a7d35c209",
+      "integrity": "sha1:32654ca016332c81baf2c73379ea978f7acc5d3c",
       "path": "backend/src/@api/o-auth/scope/graphql/o-auth-scope.graphql"
     },
     {
-      "integrity": "sha1:96f7800f687f215f941cae927eba16c822fe2a7b",
+      "integrity": "sha1:5d5d40c32023fd90d8de4c5c4f38f0718897700e",
       "path": "backend/src/@api/o-auth/scope/index.ts"
     },
     {
-      "integrity": "sha1:cb13e5fba5bcdfe49c981c463631aa8acb86a403",
+      "integrity": "sha1:77774306d669d1ad289eedae369287bb1348b431",
       "path": "backend/src/@api/o-auth/scope/resolvers/o-auth-create-scope.resolver.ts"
     },
     {
-      "integrity": "sha1:2801e69198cd2c969eec3e5d116ac1f167b994b6",
+      "integrity": "sha1:b50d410d1e21f2e682e48502e2af83516cc87500",
       "path": "backend/src/@api/o-auth/scope/resolvers/o-auth-delete-scope-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:bedd797197ccba059ca9334934ec773f2317b7ee",
+      "integrity": "sha1:bc4ffb7b0fcffbe07f123caa4049e9e258272996",
       "path": "backend/src/@api/o-auth/scope/resolvers/o-auth-find-scope-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:a4f2a725cb324a567f77c46207a9a9993a6db17f",
+      "integrity": "sha1:f50308316e17719c6e6a4ca3cfc4b70a857035f7",
       "path": "backend/src/@api/o-auth/scope/resolvers/o-auth-paginate-scopes.resolver.ts"
     },
     {
-      "integrity": "sha1:fa3a775c6f16a5c33259c97c1bf20d5d69787c41",
+      "integrity": "sha1:48fc189289f79e207e98a43cc73558106ae96863",
       "path": "backend/src/@api/o-auth/scope/resolvers/o-auth-update-scope-by-id.resolver.ts"
     }
   ],

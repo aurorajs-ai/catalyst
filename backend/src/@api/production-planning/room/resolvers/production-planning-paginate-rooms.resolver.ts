@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/room.aurora.yaml
+ * @source cliter/production-planning/room.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ProductionPlanningPaginateRoomsHandler } from '@app/production-planning/room/index.js';

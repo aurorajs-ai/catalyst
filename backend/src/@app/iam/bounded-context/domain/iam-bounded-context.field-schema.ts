@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.aurora.yaml
+ * @source cliter/iam/bounded-context.module.yaml
  */
 import { IamPermissionFieldSchema } from '@app/iam/permission/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for IamBoundedContext, derived from cliter/iam/bounded-context.aurora.yaml.
+ * Field schema for IamBoundedContext, derived from cliter/iam/bounded-context.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const IamBoundedContextFieldSchema: FieldSchema[] = [

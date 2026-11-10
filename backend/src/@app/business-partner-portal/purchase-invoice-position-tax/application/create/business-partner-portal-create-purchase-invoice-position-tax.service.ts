@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-position-tax.module.yaml
  */
 import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput } from '@api/graphql.js';
 import { BusinessPartnerPortalDrizzlePurchaseInvoicePositionTaxRepository } from '@app/business-partner-portal/purchase-invoice-position-tax/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position-tax.repository.js';

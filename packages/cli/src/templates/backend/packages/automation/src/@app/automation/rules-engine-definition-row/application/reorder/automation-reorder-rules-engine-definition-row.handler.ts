@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-row.aurora.yaml
+ * @source cliter/automation/rules-engine-definition-row.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the whole body. The scaffold takes an update-by-id
  * payload; this operation takes the definition and the complete ordered list of its rows

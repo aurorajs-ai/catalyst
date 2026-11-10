@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.aurora.yaml
+ * @source cliter/iam/bounded-context.module.yaml
  */
 import { IamPermissionDto } from '@api/iam/permission/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

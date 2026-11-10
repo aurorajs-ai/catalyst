@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.aurora.yaml
+ * @source cliter/fiscal/position.module.yaml
  */
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { FiscalDeletePositionByIdHandler } from '@app/fiscal/position/index.js';

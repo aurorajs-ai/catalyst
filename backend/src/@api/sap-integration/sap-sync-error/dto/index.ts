@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ * @source cliter/sap-integration/sap-sync-error.module.yaml
  */
 export { SapIntegrationCreateSapSyncErrorDto } from './sap-integration-create-sap-sync-error.dto.js';
 export { SapIntegrationSapSyncErrorDto } from './sap-integration-sap-sync-error.dto.js';

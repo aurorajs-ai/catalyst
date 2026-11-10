@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.aurora.yaml
+ * @source cliter/reporting/report-favorite.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

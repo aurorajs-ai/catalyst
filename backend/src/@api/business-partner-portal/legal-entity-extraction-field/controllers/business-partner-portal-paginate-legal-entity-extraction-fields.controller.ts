@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
+ * @source cliter/business-partner-portal/legal-entity-extraction-field.module.yaml
  */
 import { BusinessPartnerPortalPaginateLegalEntityExtractionFieldsHandler } from '@app/business-partner-portal/legal-entity-extraction-field/index.js';
 import { Auth } from '@aurora/decorators/index.js';

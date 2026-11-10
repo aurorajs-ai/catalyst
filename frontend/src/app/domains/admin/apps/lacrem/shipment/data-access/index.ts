@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source cliter/lacrem/shipment.module.yaml
  */
 export * from './shipment.detail-config';
 export * from './shipment.graphql';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source cliter/fixture/custom-field-child.module.yaml
  */
 import { FixtureCustomFieldChildDto } from '@api/fixture/custom-field-child/index.js';
 import { FixtureDeleteCustomFieldChildrenHandler } from '@app/fixture/custom-field-child/index.js';

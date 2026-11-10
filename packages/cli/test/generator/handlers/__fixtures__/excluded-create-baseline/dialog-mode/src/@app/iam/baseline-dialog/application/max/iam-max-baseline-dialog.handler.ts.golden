@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source cliter/iam/baseline-dialog.module.yaml
 */
 import { IamMaxBaselineDialogService } from '@app/iam/baseline-dialog/application/max/iam-max-baseline-dialog.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

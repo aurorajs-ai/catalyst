@@ -9,7 +9,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/production-order-header.columns.ts"
     },
     {
-      "integrity": "sha1:c355b4b60ac360e38f45bf01f59177dcdc4576e4",
+      "integrity": "sha1:90cf39d84ea21204aadeeebf52d7b2dd25a9bd48",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/data-access/production-order-header.detail-config.ts"
     },
     {
@@ -17,11 +17,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/data-access/production-order-header.graphql.ts"
     },
     {
-      "integrity": "sha1:a01fb4e562bc130ab6df0608ffe4736b562f09cc",
+      "integrity": "sha1:0cf3540ffed78ea813cb1a14269e0fb92734a86b",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/data-access/production-order-header.list-config.ts"
     },
     {
-      "integrity": "sha1:b7a68698de99b1bffde540ca65c5ad9e39e40517",
+      "integrity": "sha1:2dfe8b3f70d1067e05ed8942f21d08b52a9fde2c",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/data-access/production-order-header.resolvers.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/features/production-order-header-list.component.ts"
     },
     {
-      "integrity": "sha1:f4943c17bcd71ea961c9a2b6cefcb3caff7186d3",
+      "integrity": "sha1:871981e33e5b76666362cf8b307e425bcce89135",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/features/index.ts"
     },
     {
-      "integrity": "sha1:a2aded3b4b5a66128ec32911ab0d7c6305e9b06d",
+      "integrity": "sha1:12984404af0c098d861c56ac651543156b2a63bc",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/index.ts"
     }
   ],

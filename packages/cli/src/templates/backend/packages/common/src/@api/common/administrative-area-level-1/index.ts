@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-1.aurora.yaml
+ * @source cliter/common/administrative-area-level-1.module.yaml
  */
 // 1 - export DTOs
 export { CommonAdministrativeAreaLevel1Dto } from './dto/common-administrative-area-level-1.dto.js';

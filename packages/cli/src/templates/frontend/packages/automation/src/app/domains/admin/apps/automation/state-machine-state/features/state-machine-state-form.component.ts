@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source cliter/automation/state-machine-state.module.yaml
  */
 import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';

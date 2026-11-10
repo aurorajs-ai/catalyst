@@ -70,7 +70,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify(validSchema),
         'utf8',
       );
@@ -91,7 +91,7 @@ describe('schema-loader', () => {
       delete minimal.excludedFiles;
       delete minimal.excludedOperations;
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify(minimal),
         'utf8',
       );
@@ -102,17 +102,48 @@ describe('schema-loader', () => {
       expect(result.excludedOperations).to.deep.equal([]);
     });
 
-    it('throws when schema file not found', () => {
+    it('throws when schema file not found, naming the expected module.yaml path', () => {
       expect(() => loadSchema('iam', 'nonexistent', tempDir)).to.throw(
-        'Schema file not found',
+        join(tempDir, 'cliter', 'iam', 'nonexistent.module.yaml'),
       );
+    });
+
+    it('names the old file and catalyst upgrade when only the old-named file exists', () => {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      // Quoted pieces: a template literal line is not a rewrite candidate of the migration.
+      const oldFile = join(schemaDir, 'user.aurora.yaml');
+      writeFileSync(oldFile, 'not: a-valid-schema', 'utf8');
+
+      let message = '';
+      try {
+        loadSchema('iam', 'user', tempDir);
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      console.log(message);
+      expect(message).to.include(join(schemaDir, 'user.module.yaml'));
+      expect(message).to.include(oldFile);
+      expect(message).to.include('catalyst upgrade');
+    });
+
+    it('does not mention catalyst upgrade when no old-named file exists', () => {
+      let message = '';
+      try {
+        loadSchema('iam', 'nonexistent', tempDir);
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      expect(message).to.not.include('catalyst upgrade');
     });
 
     it('throws on invalid YAML (missing required fields)', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify({ foo: 'bar' }),
         'utf8',
       );
@@ -139,7 +170,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify({
           ...validSchema,
           aggregateProperties: properties,
@@ -275,7 +306,7 @@ describe('schema-loader', () => {
       saveSchema(schema, tempDir);
 
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -320,7 +351,7 @@ describe('schema-loader', () => {
       saveSchema(schema, tempDir);
 
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -340,7 +371,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify({
           ...validSchema,
           aggregateProperties: [
@@ -357,7 +388,7 @@ describe('schema-loader', () => {
       // Save back → length stripped from YAML
       saveSchema(loaded, tempDir);
       const raw = readFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -382,7 +413,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify({
           ...validSchema,
           aggregateProperties: properties,
@@ -519,7 +550,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'common');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'country.aurora.yaml'),
+        join(schemaDir, 'country.module.yaml'),
         YAML.stringify({
           ...validSchema,
           aggregateName: 'Country',
@@ -597,7 +628,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify(raw),
         'utf8',
       );
@@ -638,7 +669,7 @@ describe('schema-loader', () => {
       // Save back — implied default should NOT be persisted
       saveSchema(loaded, tempDir);
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -653,7 +684,7 @@ describe('schema-loader', () => {
         tempDir,
       );
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -670,7 +701,7 @@ describe('schema-loader', () => {
         tempDir,
       );
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -699,7 +730,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify(raw),
         'utf8',
       );
@@ -734,7 +765,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify(raw),
         'utf8',
       );
@@ -772,7 +803,7 @@ describe('schema-loader', () => {
 
       saveSchema(loaded, tempDir);
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -785,7 +816,7 @@ describe('schema-loader', () => {
         tempDir,
       );
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -802,7 +833,7 @@ describe('schema-loader', () => {
         tempDir,
       );
       const raw = readFileSync(
-        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        join(tempDir, 'cliter', 'iam', 'user.module.yaml'),
         'utf8',
       );
       const parsed = YAML.parse(raw) as Record<string, unknown>;
@@ -836,7 +867,7 @@ describe('schema-loader', () => {
       const dir = join(tempDir, 'cliter', boundedContextName);
       mkdirSync(dir, { recursive: true });
       writeFileSync(
-        join(dir, `${moduleName}.aurora.yaml`),
+        join(dir, `${moduleName}.module.yaml`),
         YAML.stringify({
           ...validSchema,
           aggregateProperties: properties,
@@ -883,7 +914,7 @@ describe('schema-loader', () => {
       const schema = loadSchema('iam', 'widget', tempDir);
 
       expect(() => assertRelationshipModulePathsExist(schema, tempDir)).to.throw(
-        /iam\/widget\.ownerId.*iam\/does-not-exist.*iam[/\\]does-not-exist\.aurora\.yaml/s,
+        /iam\/widget\.ownerId.*iam\/does-not-exist.*iam[/\\]does-not-exist\.module\.yaml/s,
       );
     });
 
@@ -974,7 +1005,7 @@ describe('schema-loader', () => {
     // The generator's own resolver (relations-builder.ts's
     // moduleNameFromModulePath) joins every segment AFTER the bounded
     // context with '-', so `iam/user/profile` resolves to
-    // cliter/iam/user-profile.aurora.yaml. The gate must use the SAME
+    // cliter/iam/user-profile.module.yaml. The gate must use the SAME
     // resolver, not a 2-segment destructure that silently drops trailing
     // segments and checks the wrong file.
     it('resolves a three-segment modulePath the same way the generator does (dash-joined module name)', () => {
@@ -1014,7 +1045,7 @@ describe('schema-loader', () => {
       const schema = loadSchema('iam', 'widget', tempDir);
 
       expect(() => assertRelationshipModulePathsExist(schema, tempDir)).to.throw(
-        /iam[/\\]user-profile\.aurora\.yaml/,
+        /iam[/\\]user-profile\.module\.yaml/,
       );
     });
 
@@ -1071,7 +1102,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify({ ...validSchema, ...overrides, excludedOperations }),
         'utf8',
       );
@@ -1148,7 +1179,7 @@ describe('schema-loader', () => {
       it('resolves to no excluded operation when the YAML declares none', () => {
         const schemaDir = join(tempDir, 'cliter', 'iam');
         mkdirSync(schemaDir, { recursive: true });
-        writeFileSync(join(schemaDir, 'user.aurora.yaml'), YAML.stringify(validSchema), 'utf8');
+        writeFileSync(join(schemaDir, 'user.module.yaml'), YAML.stringify(validSchema), 'utf8');
 
         expect(excludedLayersOf(loadSchema('iam', 'user', tempDir))).to.deep.equal({});
       });
@@ -1163,7 +1194,7 @@ describe('schema-loader', () => {
         const declared = ['deleteById', { layers: ['api', 'ui'], operation: 'create' }];
         saveSchema(loadWithExcludedOperations(declared), tempDir);
 
-        const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'), 'utf8'));
+        const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.module.yaml'), 'utf8'));
 
         expect(saved.excludedOperations).to.deep.equal(declared);
       });
@@ -1316,7 +1347,7 @@ describe('schema-loader', () => {
         const schemaDir = join(tempDir, 'cliter', 'iam');
         mkdirSync(schemaDir, { recursive: true });
         writeFileSync(
-          join(schemaDir, 'user.aurora.yaml'),
+          join(schemaDir, 'user.module.yaml'),
           YAML.stringify({
             ...validSchema,
             aggregateProperties: [
@@ -1367,7 +1398,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify({
           ...validSchema,
           additionalApis: [
@@ -1403,7 +1434,7 @@ describe('schema-loader', () => {
       write(['graphql', 'ui']);
       saveSchema(loadSchema('iam', 'user', tempDir), tempDir);
 
-      const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'), 'utf8'));
+      const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.module.yaml'), 'utf8'));
 
       expect(saved.additionalApis[0].excludedLayers).to.deep.equal(['graphql', 'ui']);
     });
@@ -1436,7 +1467,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify({
           ...validSchema,
           ...overrides,
@@ -1457,7 +1488,7 @@ describe('schema-loader', () => {
       expect(status.readonly).to.be.undefined;
       expect(warnCalls).to.have.lengthOf(1);
       const [message] = warnCalls[0] as [string];
-      expect(message).to.include('user.aurora.yaml');
+      expect(message).to.include('user.module.yaml');
       expect(message).to.include('status');
       expect(message).to.include('readOnly');
     });
@@ -1476,7 +1507,7 @@ describe('schema-loader', () => {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
-        join(schemaDir, 'user.aurora.yaml'),
+        join(schemaDir, 'user.module.yaml'),
         YAML.stringify({
           ...validSchema,
           aggregateProperties: [
@@ -1551,7 +1582,7 @@ describe('schema-loader', () => {
         ]);
         expect.fail('expected writeAndLoad to throw');
       } catch (error) {
-        expect((error as Error).message).to.include('user.aurora.yaml');
+        expect((error as Error).message).to.include('user.module.yaml');
         expect((error as Error).message).to.include('status');
       }
     });
@@ -1569,7 +1600,7 @@ describe('schema-loader', () => {
         ]);
         expect.fail('expected writeAndLoad to throw');
       } catch (error) {
-        expect((error as Error).message).to.include('user.aurora.yaml');
+        expect((error as Error).message).to.include('user.module.yaml');
         expect((error as Error).message).to.include('code');
       }
     });
@@ -1697,7 +1728,7 @@ describe('schema-loader', () => {
         expect.fail('expected writeAndLoad to throw');
       } catch (error) {
         const { message } = error as Error;
-        expect(message).to.include('user.aurora.yaml');
+        expect(message).to.include('user.module.yaml');
         expect(message).to.include(validSchema.aggregateName);
         expect(message).to.include('label');
         expect(message).to.include('isI18n');
@@ -1809,7 +1840,7 @@ describe('schema-loader', () => {
         expect.fail('expected writeAndLoad to throw');
       } catch (error) {
         const { message } = error as Error;
-        expect(message).to.include('user.aurora.yaml');
+        expect(message).to.include('user.module.yaml');
         expect(message).to.include(validSchema.aggregateName);
         expect(message).to.include('label');
         expect(message).to.include('isI18n');

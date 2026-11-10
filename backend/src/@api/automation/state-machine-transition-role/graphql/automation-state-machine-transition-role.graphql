@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/automation/state-machine-transition-role.aurora.yaml
+# @source cliter/automation/state-machine-transition-role.module.yaml
 
 type AutomationStateMachineTransitionRole {
   stateMachineTransitionId: ID!

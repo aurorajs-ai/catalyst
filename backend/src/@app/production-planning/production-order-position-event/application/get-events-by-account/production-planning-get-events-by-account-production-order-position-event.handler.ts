@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ * @source cliter/production-planning/production-order-position-event.module.yaml
  */
 import { ProductionPlanningProductionOrderPositionEvent } from '@api/graphql.js';
 // Deep imports (not the module barrel): the barrel also re-exports this handler and other

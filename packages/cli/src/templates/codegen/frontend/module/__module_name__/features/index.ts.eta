@@ -14,6 +14,6 @@ if (exportLines.length === 0) exportLines.push('export {};');
 _%>
 /**
  * @aurora-catalyst-generated
- * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= modKebab %>.aurora.yaml
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= modKebab %>.module.yaml
  */
 <%~ exportLines.join('\n') %>

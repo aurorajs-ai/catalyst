@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ * @source cliter/production-planning/production-order-position-event.module.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain/index.js';
@@ -11,7 +11,7 @@ import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ProductionPlanningProductionOrderPositionEvent, derived from cliter/production-planning/production-order-position-event.aurora.yaml.
+ * Field schema for ProductionPlanningProductionOrderPositionEvent, derived from cliter/production-planning/production-order-position-event.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ProductionPlanningProductionOrderPositionEventFieldSchema: FieldSchema[] = [

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-header.aurora.yaml
+ * @source cliter/production-planning/production-order-header.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

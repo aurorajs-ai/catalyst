@@ -9,23 +9,23 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/sap-sync-error.columns.ts"
     },
     {
-      "integrity": "sha1:f60e144a98a9b23b0137fd6b725ea81dcad9e67a",
+      "integrity": "sha1:46b1185de3c4a5b7dcb9d4fc6ae17b1492a9dcdb",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.detail-config.ts"
     },
     {
-      "integrity": "sha1:5d7d0fca3200d309d25754c5e3718cf58786c40d",
+      "integrity": "sha1:36c107d12f0524b90e3fd8a6cee5a952be03f49c",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.graphql.ts"
     },
     {
-      "integrity": "sha1:edbf7789af798a1f80a050d4543c37e7210ac3ac",
+      "integrity": "sha1:16cca3e94b7fe685efbc09e15c4a4f2cc1d78be7",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.list-config.ts"
     },
     {
-      "integrity": "sha1:f2be4261b6c49805c609b5f2e83a660374109c99",
+      "integrity": "sha1:4cbfb9612982caab39d0fe6ad116c783da144230",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.resolvers.ts"
     },
     {
-      "integrity": "sha1:d93779cf09eb125fa60940ccc2aca1f91b3e0def",
+      "integrity": "sha1:225bb208b348d3c1087b87627907115e8d98835b",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/index.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-list.component.ts"
     },
     {
-      "integrity": "sha1:083a5deffe7eb8af7ae1153f153ab92b162d548e",
+      "integrity": "sha1:90755638cc819e83ca3d4fed4965faa38b9dad98",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/index.ts"
     },
     {
-      "integrity": "sha1:a09ea6ca5c81b0885ead67ad76cdae1c5d77905e",
+      "integrity": "sha1:9839f998f53b4c038a15e2f5bad78246beaeb638",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/index.ts"
     }
   ],

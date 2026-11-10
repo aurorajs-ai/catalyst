@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source cliter/fixture/stateful-item.module.yaml
  */
 import { FixtureStatefulItemDto } from '@api/fixture/stateful-item/index.js';
 import { FixtureFindStatefulItemByIdHandler } from '@app/fixture/stateful-item/index.js';

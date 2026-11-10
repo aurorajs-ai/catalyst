@@ -214,7 +214,7 @@ describe('frontend codegen — required-marker on form fields', () => {
   describe('Aurora wrapper relationship partials — single-family approach', () => {
     // The search-select-family partials call
     // `it.crossSchema.getTargetDisplayFieldTemplate(modulePath)`, which loads
-    // the target schema from `<cwd>/cliter/<bc>/<mod>.aurora.yaml`. We point
+    // the target schema from `<cwd>/cliter/<bc>/<mod>.module.yaml`. We point
     // `modulePath` at the fixture `o-auth/refresh-token` (which declares
     // `front.displayField: token`) and chdir into FIXTURES_DIR via
     // `withFixturesCwd`. The `grid-select-element.eta` partial does NOT do a

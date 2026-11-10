@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.aurora.yaml
+ * @source cliter/automation/state-machine-history.module.yaml
  */
 import { AutomationStateMachineHistory } from '@api/graphql.js';
 import { AutomationGetStateMachineHistoriesService } from '@app/automation/state-machine-history/application/get/automation-get-state-machine-histories.service.js';

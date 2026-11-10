@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source cliter/reporting/report.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - Payload maps the GraphQL input's `id` (report id) to the handler's `reportId`.

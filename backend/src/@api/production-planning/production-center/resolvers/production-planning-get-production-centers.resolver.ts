@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-center.aurora.yaml
+ * @source cliter/production-planning/production-center.module.yaml
  */
 import { ProductionPlanningProductionCenter } from '@api/graphql.js';
 import { ProductionPlanningGetProductionCentersHandler } from '@app/production-planning/production-center/index.js';

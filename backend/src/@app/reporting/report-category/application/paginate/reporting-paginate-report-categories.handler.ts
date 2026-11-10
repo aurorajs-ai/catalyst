@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source cliter/reporting/report-category.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ReportingPaginateReportCategoriesService } from '@app/reporting/report-category/application/paginate/reporting-paginate-report-categories.service.js';

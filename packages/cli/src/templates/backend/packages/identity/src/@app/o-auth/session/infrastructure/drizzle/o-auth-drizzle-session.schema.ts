@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.aurora.yaml
+ * @source cliter/o-auth/session.module.yaml
  */
 import { boolean, index, pgTable, timestamp, uuid } from 'drizzle-orm/pg-core';
 

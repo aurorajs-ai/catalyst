@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source cliter/hub/app.module.yaml
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql.js';
 // Deep service imports (NOT the '@app/hub/app' barrel): this handler is

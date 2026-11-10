@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.aurora.yaml
+ * @source cliter/tools/file-storage.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ToolsPaginateFileStoragesHandler } from '@app/tools/file-storage/index.js';

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import type { AuroraPivot, AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
 
+import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
 import { validatePropertyFlags } from '../../generator/domain/schema-loader.js';
 import { sheetControlledHeaders } from '../domain/types.js';
 import {
@@ -97,7 +98,7 @@ export async function pullBoundedContext(
 
       try {
         // Try to read existing YAML to preserve metadata and fields not in spreadsheet
-        const existingFilePath = join(bcPath, `${sheetName}.aurora.yaml`);
+        const existingFilePath = join(bcPath, `${sheetName}${SCHEMA_DEFINITION_EXTENSION}`);
         let existingSchema: AuroraSchema | undefined;
         let existingYamlContent: string | undefined;
 
@@ -127,7 +128,7 @@ export async function pullBoundedContext(
           continue;
         }
 
-        const filePath = join(bcPath, `${sheetName}.aurora.yaml`);
+        const filePath = join(bcPath, `${sheetName}${SCHEMA_DEFINITION_EXTENSION}`);
 
         // Ensure descriptions end with newline for proper YAML folded style
         normalizeDescriptions(schema);
@@ -349,7 +350,7 @@ export async function readModuleSheet(
       schema.boundedContextName,
       schema.moduleName,
       excludedOperationsForValidation,
-      `${sheetName}.aurora.yaml`,
+      `${sheetName}${SCHEMA_DEFINITION_EXTENSION}`,
     );
   } catch (error) {
     const err = error as Error;

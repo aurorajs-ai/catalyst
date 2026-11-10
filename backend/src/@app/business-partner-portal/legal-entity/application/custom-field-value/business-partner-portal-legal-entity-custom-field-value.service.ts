@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ * @source cliter/business-partner-portal/legal-entity.module.yaml
  *
  * Binds this module's entityType ("BusinessPartnerPortalLegalEntity") to `tools`' custom-field value
  * store. Validation lives in `tools`, behind the port, so the form path and any other bounded

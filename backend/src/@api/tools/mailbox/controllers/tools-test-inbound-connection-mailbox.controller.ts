@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source cliter/tools/mailbox.module.yaml
  */
 import { ToolsTestInboundConnectionMailboxHandler } from '@app/tools/mailbox/index.js';
 import { Auth } from '@aurora/decorators/index.js';

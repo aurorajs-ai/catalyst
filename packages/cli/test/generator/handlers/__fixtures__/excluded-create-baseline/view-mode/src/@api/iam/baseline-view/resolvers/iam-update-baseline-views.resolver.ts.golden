@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source cliter/iam/baseline-view.module.yaml
 */
 import { IamBaselineSample, IamUpdateBaselineViewsInput } from '@api/graphql.js';
 import { IamUpdateBaselineViewsHandler } from '@app/iam/baseline-view/index.js';

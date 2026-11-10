@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout-item.aurora.yaml
+ * @source cliter/dashboard/layout-item.module.yaml
  */
 import { DashboardCreateLayoutItemInput, DashboardLayoutItem } from '@api/graphql.js';
 import { DashboardCreateLayoutItemService } from '@app/dashboard/layout-item/application/create/dashboard-create-layout-item.service.js';

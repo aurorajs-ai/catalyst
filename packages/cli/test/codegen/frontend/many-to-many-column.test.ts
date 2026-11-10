@@ -11,7 +11,7 @@
  * backend rejects ordering by a to-many relation), and an explicit `header`
  * (non-sortable columns get no synthesized header from `applySortHeaders`).
  *
- * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/role-with-gsme.aurora.yaml`
+ * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/role-with-gsme.module.yaml`
  * — already declares TWO m2m relations: `permissions` (GSME widget) and
  * `tags` (multiple-select widget), which is exactly the "regardless of
  * widget.type" scenario the spec requires.

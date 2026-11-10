@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source cliter/lacrem/shipment.module.yaml
  */
 import { LacremPaginateShipmentsHandler } from '@app/lacrem/shipment/index.js';
 import { Auth } from '@aurora/decorators/index.js';

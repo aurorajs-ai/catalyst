@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/account-production-order-position.aurora.yaml
+ * @source cliter/production-planning/account-production-order-position.module.yaml
  */
 import { ProductionPlanningAccountProductionOrderPosition } from '@api/graphql.js';
 import { ProductionPlanningDeleteAccountProductionOrderPositionByIdService } from '@app/production-planning/account-production-order-position/application/delete/production-planning-delete-account-production-order-position-by-id.service.js';

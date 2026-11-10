@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source cliter/iam/permission.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { IamPaginatePermissionsService } from '@app/iam/permission/application/paginate/iam-paginate-permissions.service.js';

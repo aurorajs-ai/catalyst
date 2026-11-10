@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-format.aurora.yaml
+ * @source cliter/production-planning/equipment-format.module.yaml
  */
 import { ProductionPlanningEquipmentFormat } from '@api/graphql.js';
 import { ProductionPlanningFindEquipmentFormatByIdHandler } from '@app/production-planning/equipment-format/index.js';

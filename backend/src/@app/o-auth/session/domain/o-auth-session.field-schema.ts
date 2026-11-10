@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.aurora.yaml
+ * @source cliter/o-auth/session.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for OAuthSession, derived from cliter/o-auth/session.aurora.yaml.
+ * Field schema for OAuthSession, derived from cliter/o-auth/session.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const OAuthSessionFieldSchema: FieldSchema[] = [

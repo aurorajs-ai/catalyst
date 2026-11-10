@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-header.aurora.yaml
+ * @source cliter/production-planning/production-order-header.module.yaml
  */
 export { ProductionPlanningCreateProductionOrderHeaderDto } from './production-planning-create-production-order-header.dto.js';
 export { ProductionPlanningProductionOrderHeaderDto } from './production-planning-production-order-header.dto.js';

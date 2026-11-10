@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-center.aurora.yaml
+ * @source cliter/production-planning/production-center.module.yaml
  */
 import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center/index.js';
 import { ProductionPlanningFindProductionCenterByIdHandler } from '@app/production-planning/production-center/index.js';

@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source cliter/iam/baseline-dialog.module.yaml
 */
 import { IamDrizzleBaselineDialogRepository } from '@app/iam/baseline-dialog/infrastructure/drizzle/iam-drizzle-baseline-dialog.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

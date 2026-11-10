@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ * @source cliter/business-partner-portal/supplier-document.module.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
@@ -9,7 +9,7 @@ import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalSupplierDocument, derived from cliter/business-partner-portal/supplier-document.aurora.yaml.
+ * Field schema for BusinessPartnerPortalSupplierDocument, derived from cliter/business-partner-portal/supplier-document.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalSupplierDocumentFieldSchema: FieldSchema[] = [

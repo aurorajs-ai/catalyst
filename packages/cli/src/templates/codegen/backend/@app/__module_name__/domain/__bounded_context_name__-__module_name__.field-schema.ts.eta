@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
 */
 <%_
   const entries = it.mappers.buildFieldSchemaEntries(it.schema.aggregateProperties, it.i18nStrategy, {
@@ -14,7 +14,7 @@
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 /**
- * Field schema for <%= it.schema.aggregateName %>, derived from cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml.
+ * Field schema for <%= it.schema.aggregateName %>, derived from cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [

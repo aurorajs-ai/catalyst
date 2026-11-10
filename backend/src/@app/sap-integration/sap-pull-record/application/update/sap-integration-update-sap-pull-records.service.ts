@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.aurora.yaml
+ * @source cliter/sap-integration/sap-pull-record.module.yaml
  */
 import { SapIntegrationUpdateSapPullRecordsInput } from '@api/graphql.js';
 import { SapIntegrationDrizzleSapPullRecordRepository } from '@app/sap-integration/sap-pull-record/infrastructure/drizzle/sap-integration-drizzle-sap-pull-record.repository.js';

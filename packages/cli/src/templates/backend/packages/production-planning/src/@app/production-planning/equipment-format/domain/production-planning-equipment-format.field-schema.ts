@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-format.aurora.yaml
+ * @source cliter/production-planning/equipment-format.module.yaml
  */
 import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ProductionPlanningEquipmentFormat, derived from cliter/production-planning/equipment-format.aurora.yaml.
+ * Field schema for ProductionPlanningEquipmentFormat, derived from cliter/production-planning/equipment-format.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ProductionPlanningEquipmentFormatFieldSchema: FieldSchema[] = [

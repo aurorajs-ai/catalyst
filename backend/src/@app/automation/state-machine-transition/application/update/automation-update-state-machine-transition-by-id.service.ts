@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition.aurora.yaml
+ * @source cliter/automation/state-machine-transition.module.yaml
  */
 import { AutomationUpdateStateMachineTransitionByIdInput } from '@api/graphql.js';
 import { AutomationDrizzleStateMachineTransitionRepository } from '@app/automation/state-machine-transition/infrastructure/drizzle/automation-drizzle-state-machine-transition.repository.js';

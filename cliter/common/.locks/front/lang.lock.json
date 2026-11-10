@@ -5,31 +5,31 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:36f6406254bcbfdffca1fab12b2322914c5b9b1d",
+      "integrity": "sha1:ad68681801b52043e079c705c7eb247337d8aa18",
       "path": "frontend/src/app/domains/admin/apps/common/lang/lang.columns.ts"
     },
     {
-      "integrity": "sha1:eecfa9146d7ee656262c1794dcbc0194266f021c",
+      "integrity": "sha1:1322433a8acb4de4813b32b548d6750b4f50d64a",
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.detail-config.ts"
     },
     {
-      "integrity": "sha1:654f24236a6e4884d3a7e91f6cf7f645add971e9",
+      "integrity": "sha1:14cface72b910d7114d046cac502066b1a54a63b",
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.graphql.ts"
     },
     {
-      "integrity": "sha1:39ef1e7cda89c7ba8a97968ba1181fb9c1c7440c",
+      "integrity": "sha1:a5ad820ab6686fd343c42603aa4515b7e30c47f2",
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.list-config.ts"
     },
     {
-      "integrity": "sha1:51256b7cc1eee1aca6e4e8dbff4e684ec8ce4793",
+      "integrity": "sha1:bf3f74a876b918b2d2fdbc1f20e90d181295b562",
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.resolvers.ts"
     },
     {
-      "integrity": "sha1:deef3e9f0a9df28800d2c94c71469c403b02b0e6",
+      "integrity": "sha1:d237470881f1a99132a7c906e133c12487c85ab2",
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/index.ts"
     },
     {
-      "integrity": "sha1:a0d245d5059b33324509f1fff4f83fc76854ca5d",
+      "integrity": "sha1:723839b0fe29d0064ef9882273e62cb0abe50f11",
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-detail.component.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-form.component.ts"
     },
     {
-      "integrity": "sha1:deb1fce4fb5e73ecd1ca8743a8ae1221ef77cd94",
+      "integrity": "sha1:0374d0bf9f0a70a35c61c0e1b990520b926e4603",
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-list-actions-cell.component.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-list.component.ts"
     },
     {
-      "integrity": "sha1:9885778717b35e161104d1d610bdb1393f4f5879",
+      "integrity": "sha1:5653f7160b571510a97f30b352088573c2fee7d0",
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/index.ts"
     },
     {
-      "integrity": "sha1:1c8476a1401d57307f7dc9f11c41c9836910a598",
+      "integrity": "sha1:8094aaf0b429f45df874f81a423c08867c2b0281",
       "path": "frontend/src/app/domains/admin/apps/common/lang/index.ts"
     }
   ],

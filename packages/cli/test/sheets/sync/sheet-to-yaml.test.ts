@@ -1,4 +1,7 @@
 import { expect } from 'chai';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import type { ExcludedOperationEntry } from '../../../src/generator/domain/excluded-operations.js';
 import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
@@ -10,6 +13,7 @@ import {
 } from '../../../src/sheets/domain/types.js';
 import {
   mergeProperties,
+  pullBoundedContext,
   readModuleSheet,
   splitSheetRows,
 } from '../../../src/sheets/sync/sheet-to-yaml.js';
@@ -443,7 +447,7 @@ describe('sheet-to-yaml', () => {
       } catch (error) {
         const { message } = error as Error;
         expect(message).to.include('"shop/widget.id"');
-        expect(message).to.include('widget.aurora.yaml');
+        expect(message).to.include('widget.module.yaml');
       }
     });
 
@@ -798,7 +802,7 @@ describe('sheet-to-yaml', () => {
         'shop',
         'widget',
         [],
-        'widget.aurora.yaml',
+        'widget.module.yaml',
       );
 
       expect(properties[0].readonly).to.equal(true);
@@ -859,6 +863,60 @@ describe('sheet-to-yaml', () => {
       ]);
       expect(propertyRows).to.have.length(1);
       expect(pivots.size).to.equal(0);
+    });
+  });
+
+  describe('pullBoundedContext — module file name', () => {
+    let root: string;
+
+    const widgetApi = {
+      spreadsheets: {
+        get: async () => ({ data: { sheets: [{ properties: { title: 'widget' } }] } }),
+        values: {
+          get: async () => ({ data: { values: [['name', 'type'], ['code', 'varchar']] } }),
+        },
+      },
+    } as unknown as Parameters<typeof readModuleSheet>[0];
+
+    const pull = () =>
+      pullBoundedContext(
+        {
+          backupsPath: join(root, 'backups'),
+          boundedContextName: 'iam',
+          cliterPath: join(root, 'cliter'),
+          sheetsApi: widgetApi,
+          spreadsheetId: 'sheet-id',
+        },
+        { backup: false },
+      );
+
+    beforeEach(() => {
+      root = mkdtempSync(join(tmpdir(), 'aurora-sheets-pull-'));
+      mkdirSync(join(root, 'cliter', 'iam'), { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(root, { force: true, recursive: true });
+    });
+
+    it('writes <module>.module.yaml and no old-named file', async () => {
+      const result = await pull();
+
+      expect(result.modulesFailed).to.deep.equal([]);
+      expect(existsSync(join(root, 'cliter', 'iam', 'widget.module.yaml'))).to.equal(true);
+      expect(existsSync(join(root, 'cliter', 'iam', 'widget.aurora.yaml'))).to.equal(false);
+    });
+
+    it('does not merge an old-named file as the existing schema', async () => {
+      writeFileSync(
+        join(root, 'cliter', 'iam', 'widget.aurora.yaml'),
+        'description: from-the-old-file\n',
+      );
+
+      await pull();
+
+      const written = readFileSync(join(root, 'cliter', 'iam', 'widget.module.yaml'), 'utf8');
+      expect(written).to.not.include('from-the-old-file');
     });
   });
 });

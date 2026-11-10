@@ -21,51 +21,51 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-integration.types.ts"
     },
     {
-      "integrity": "sha1:f959494aa1dcfba48104bff1907a89f08b5eb78b",
+      "integrity": "sha1:acc67109698bf6f11247c82388cc64ad3ebd5fc9",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/sap-pull-record.columns.ts"
     },
     {
-      "integrity": "sha1:2700c57bf75aab9738f7b8add3c0c89df131c05e",
+      "integrity": "sha1:02930d8b3df057a6445e33663f290a61bcd6cbd8",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/data-access/sap-pull-record.detail-config.ts"
     },
     {
-      "integrity": "sha1:54e257e029dc368693fc81dfc7fc25cc02e738b0",
+      "integrity": "sha1:990f481e2ca84bffdab5d65f1ad68cd7bef17a78",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/data-access/sap-pull-record.graphql.ts"
     },
     {
-      "integrity": "sha1:c869e4808900edf5422caf90f8a698cf2faddf67",
+      "integrity": "sha1:5949013727a9a89f6a0d8757df1f11409aafcd55",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/data-access/sap-pull-record.list-config.ts"
     },
     {
-      "integrity": "sha1:9ddac784d2542ea2fa29a4e25b2c11bdd5f89870",
+      "integrity": "sha1:fa0ab733ecad950a571e1b17a67bd63e87456590",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/data-access/sap-pull-record.resolvers.ts"
     },
     {
-      "integrity": "sha1:51d160b4a2aad62bf0511cc2e8c2f0137436f065",
+      "integrity": "sha1:364f64fc6d1d6847a38b088185471306197bbf03",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/data-access/index.ts"
     },
     {
-      "integrity": "sha1:d0db0cfa3fd3e43acb8831c34e15b13153bffb52",
+      "integrity": "sha1:eeafcf38a3c7b1be484a39002a0e0d3dd6a62050",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/features/sap-pull-record-detail.component.ts"
     },
     {
-      "integrity": "sha1:17d3f996d0f4f371de67c0b0b6f8ddeff8c74b71",
+      "integrity": "sha1:a07a323b0efa7fbcf10b5489fcd960251b4380b8",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/features/sap-pull-record-form.component.ts"
     },
     {
-      "integrity": "sha1:4447b824782f3c01f00d64732fac8a05491ec3c0",
+      "integrity": "sha1:a3cb93b98b9a8602566d2f5a5b192fb9c2045038",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/features/sap-pull-record-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:36a54afb34c4c61c927132b24dbb24b469ba09bf",
+      "integrity": "sha1:4834d01e382e206a8df7dec6278e061aa702df38",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/features/sap-pull-record-list.component.ts"
     },
     {
-      "integrity": "sha1:c6d7eb1dffffd8bf63ec48ce8588a06fb90a1e80",
+      "integrity": "sha1:a76e8f0e57173d49895d7444a7a2f8ecbe8eb36b",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/features/index.ts"
     },
     {
-      "integrity": "sha1:7cb4b76d11168a8b8bf9c451e9d0c19628afda3b",
+      "integrity": "sha1:477f919e3e12e90287af3a8a7b900ad196a33032",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/index.ts"
     },
     {

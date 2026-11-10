@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ * @source cliter/sap-integration/sap-sync-error.module.yaml
  */
 export { default as SapSyncErrorDetailComponent } from './sap-sync-error-detail.component';
 export * from './sap-sync-error-form.component';

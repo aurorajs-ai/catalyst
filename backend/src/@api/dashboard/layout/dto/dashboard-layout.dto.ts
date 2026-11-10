@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.aurora.yaml
+ * @source cliter/dashboard/layout.module.yaml
  */
 import { DashboardLayoutItemDto } from '@api/dashboard/layout-item/index.js';
 import { IamAccountDto } from '@api/iam/account/index.js';

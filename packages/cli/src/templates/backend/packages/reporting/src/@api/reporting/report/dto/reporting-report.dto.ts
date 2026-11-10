@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source cliter/reporting/report.module.yaml
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { ReportingReportCategoryDto } from '@api/reporting/report-category/index.js';

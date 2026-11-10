@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ * @source cliter/sap-integration/sap-sync-state.module.yaml
  *
  * MANUALLY MAINTAINED — vista de solo lectura.
  * SapSyncState es una marca de agua de sincronización mantenida por el sistema. Sin form(), validadores ni submit.

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-operator.aurora.yaml
+ * @source cliter/automation/rules-engine-operator.module.yaml
  */
 export { AutomationRulesEngineOperatorDto } from './automation-rules-engine-operator.dto.js';
 export { AutomationUpdateRulesEngineOperatorByIdDto } from './automation-update-rules-engine-operator-by-id.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-header.aurora.yaml
+ * @source cliter/production-planning/production-order-header.module.yaml
  */
 import { ProductionPlanningPaginateProductionOrderHeadersHandler } from '@app/production-planning/production-order-header/index.js';
 import { Auth } from '@aurora/decorators/index.js';

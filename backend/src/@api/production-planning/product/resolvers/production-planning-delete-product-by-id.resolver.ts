@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/product.aurora.yaml
+ * @source cliter/production-planning/product.module.yaml
  */
 import { ProductionPlanningProduct } from '@api/graphql.js';
 import { ProductionPlanningDeleteProductByIdHandler } from '@app/production-planning/product/index.js';

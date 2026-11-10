@@ -108,7 +108,7 @@ describe('operation-name collision fail-fast (opCreate === opInsert)', () => {
       const schema = makeSchema({ moduleName: 'software', moduleNames: 'software' });
 
       expect(() => validateOperationNameCollision(schema)).to.throw(
-        /Declare a moduleNames that differs in PascalCase from moduleName \(e\.g\. a proper plural\) in the aggregate's \*\.aurora\.yaml and regenerate\./,
+        /Declare a moduleNames that differs in PascalCase from moduleName \(e\.g\. a proper plural\) in the aggregate's \*\.module\.yaml and regenerate\./,
       );
     });
 

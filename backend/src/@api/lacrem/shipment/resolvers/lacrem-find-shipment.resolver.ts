@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source cliter/lacrem/shipment.module.yaml
  */
 import { LacremShipment } from '@api/graphql.js';
 import { LacremFindShipmentHandler } from '@app/lacrem/shipment/index.js';

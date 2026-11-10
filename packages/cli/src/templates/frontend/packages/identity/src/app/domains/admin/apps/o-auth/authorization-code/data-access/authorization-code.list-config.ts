@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.aurora.yaml
+ * @source cliter/o-auth/authorization-code.module.yaml
  */
 import { deleteByIdMutation, paginationQuery } from './authorization-code.graphql';
 

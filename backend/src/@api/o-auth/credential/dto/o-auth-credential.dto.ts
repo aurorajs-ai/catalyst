@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/credential.aurora.yaml
+ * @source cliter/o-auth/credential.module.yaml
  */
 import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
 import { IamAccountDto } from '@api/iam/account/index.js';

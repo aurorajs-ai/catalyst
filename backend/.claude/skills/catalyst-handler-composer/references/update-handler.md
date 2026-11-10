@@ -25,7 +25,7 @@ change and still calls `Obj.diff`. For a handler that already calls `Obj.diffAto
 ```typescript
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source cliter/iam/tag.module.yaml
  */
 import { IamTag, IamUpdateTagByIdInput } from '@api/graphql';
 import { IamFindTagByIdService, IamUpdateTagByIdService } from '@app/iam/tag';

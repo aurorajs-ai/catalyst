@@ -5,11 +5,11 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:f596fc0598f106f897d3522e0e9e27c75b42c3dc",
+      "integrity": "sha1:62cf833b4e14fa13ac54f940e4ceb3e235901bed",
       "path": "frontend/src/app/domains/admin/apps/common/country/country.columns.ts"
     },
     {
-      "integrity": "sha1:156c3642be40d68bba83389257e4b330f5a90a5c",
+      "integrity": "sha1:f2a47fd48a9a29d8a20ea23abfbff7ab0982eb91",
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/country.detail-config.ts"
     },
     {
@@ -17,31 +17,31 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/country.graphql.ts"
     },
     {
-      "integrity": "sha1:f0a1dd39f7417258f852277ea3551d2c0f379d5f",
+      "integrity": "sha1:c6084324e75f945fcce5ec38e37dfcd6e7f1d50f",
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/country.list-config.ts"
     },
     {
-      "integrity": "sha1:f2000529c6b6646f79dd3bf38d0138702593e5e2",
+      "integrity": "sha1:1eba016d665b5ae3055f4823f01eb91d5ce0defd",
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/country.resolvers.ts"
     },
     {
-      "integrity": "sha1:a474cfde88da55fb9b9bad139aee076bf888e51a",
+      "integrity": "sha1:e5280146d0e7c6660a590429b0bb5a50dcb92d48",
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/index.ts"
     },
     {
-      "integrity": "sha1:84047ddfb5096a0206b1745ab272dddfb8b25adf",
+      "integrity": "sha1:313e338b70105dfcdbe02e896e92f37ecaa0a43f",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-detail.component.ts"
     },
     {
-      "integrity": "sha1:08276149c1dd2f620a7011f7867e946fafc3a27a",
+      "integrity": "sha1:1d7facb9fb5714ae2a40d52dee17ce231771ec65",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-form.component.ts"
     },
     {
-      "integrity": "sha1:d90f7e4ab5aa4e5d6f7b4add341ecd86156c3baa",
+      "integrity": "sha1:1b7dd8c1d9c0ef8c5672d4048b9d97929b8d629d",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:455977dd39b35f0ce5b0e291d7f1bb8b880488fe",
+      "integrity": "sha1:8e01b2f44c09f7434a65498945f80b0e4f2d7f20",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list-translations-cell.component.ts"
     },
     {
@@ -49,11 +49,11 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list.component.ts"
     },
     {
-      "integrity": "sha1:adfd977cde09e23cacd4117f51ecd597cc82a8b4",
+      "integrity": "sha1:6694413b82602314b8b5567bd4cf127b3403a66e",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/index.ts"
     },
     {
-      "integrity": "sha1:a6e308c11bc9c7a29b5cd9519642da7b217f14b8",
+      "integrity": "sha1:9a3a60e517176b200875f33588dd15954e048364",
       "path": "frontend/src/app/domains/admin/apps/common/country/index.ts"
     }
   ],

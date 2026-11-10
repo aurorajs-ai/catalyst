@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source cliter/reporting/report-category.module.yaml
  */
 import { ReportingReportCategoryDto } from '@api/reporting/report-category/index.js';
 import { ReportingDeleteReportCategoryByIdHandler } from '@app/reporting/report-category/index.js';

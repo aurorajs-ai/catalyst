@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source cliter/iam/account.module.yaml
  */
 import { IamAccount, IamTwoFactorStatus } from '@api/graphql.js';
 import { IamTwoFactorService } from '@app/iam/user/index.js';

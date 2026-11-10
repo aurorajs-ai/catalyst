@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.aurora.yaml
+ * @source cliter/tools/assistant-conversation.module.yaml
  */
 import { ToolsSumAssistantConversationService } from '@app/tools/assistant-conversation/application/sum/tools-sum-assistant-conversation.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

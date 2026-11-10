@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source cliter/iam/baseline-dialog.module.yaml
 */
 import { IamBaselineSample, IamCreateBaselineDialogInput } from '@api/graphql.js';
 import { IamCreateBaselineDialogService } from '@app/iam/baseline-dialog/application/create/iam-create-baseline-dialog.service.js';

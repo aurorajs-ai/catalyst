@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-source.aurora.yaml
+ * @source cliter/sap-integration/sap-pull-source.module.yaml
  */
 export { SapIntegrationCreateSapPullSourceDto } from './sap-integration-create-sap-pull-source.dto.js';
 export { SapIntegrationSapPullSourceDto } from './sap-integration-sap-pull-source.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-condition.aurora.yaml
+ * @source cliter/automation/rules-engine-condition.module.yaml
  */
 import { AutomationRulesEngineFieldDto } from '@api/automation/rules-engine-field/index.js';
 import { AutomationRulesEngineOperatorDto } from '@api/automation/rules-engine-operator/index.js';

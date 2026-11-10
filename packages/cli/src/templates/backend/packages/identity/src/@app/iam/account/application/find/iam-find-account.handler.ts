@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source cliter/iam/account.module.yaml
  */
 import { IamAccount } from '@api/graphql.js';
 import { IamFindAccountService } from '@app/iam/account/application/find/iam-find-account.service.js';

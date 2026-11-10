@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.aurora.yaml
+ * @source cliter/tools/file-storage.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsFileStorage, derived from cliter/tools/file-storage.aurora.yaml.
+ * Field schema for ToolsFileStorage, derived from cliter/tools/file-storage.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsFileStorageFieldSchema: FieldSchema[] = [

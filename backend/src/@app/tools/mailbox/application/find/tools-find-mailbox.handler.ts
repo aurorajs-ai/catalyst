@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source cliter/tools/mailbox.module.yaml
  */
 import { ToolsMailbox } from '@api/graphql.js';
 import { ToolsFindMailboxService } from '@app/tools/mailbox/application/find/tools-find-mailbox.service.js';

@@ -5,11 +5,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:3d1a725e12eacb89f06c2fef968b5f36fefe6d77",
+      "integrity": "sha1:b6a0e1988b5d52242be1739ebf319d7c0a730dda",
       "path": "frontend/src/app/domains/admin/apps/iam/role/role.columns.ts"
     },
     {
-      "integrity": "sha1:ec5f15b63e21fc267e90aa7a8accdbe8e5f94b17",
+      "integrity": "sha1:52e1a7eaf86645511a537f208848753446940567",
       "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.detail-config.ts"
     },
     {
@@ -17,15 +17,15 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.graphql.ts"
     },
     {
-      "integrity": "sha1:e800c884be3d127467f0a6bbdf940f9d6f0c3a7a",
+      "integrity": "sha1:fe38156a2ddd5d5b4ade2ac41174172047ed7013",
       "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.list-config.ts"
     },
     {
-      "integrity": "sha1:2ddaeaa0a2da40ce5f86a5bec63fa647fc87dff0",
+      "integrity": "sha1:cd15c73d277f53f08fd80b8147b3903e4efc24a8",
       "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.resolvers.ts"
     },
     {
-      "integrity": "sha1:aa2e39948aa5889a1e3b0170db38a2ff1c509e9c",
+      "integrity": "sha1:918429d26eef75d7ca339651d073cb3b4db6831e",
       "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/index.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-detail.component.ts"
     },
     {
-      "integrity": "sha1:7138bb79db15d3fd6c37789e954a4b2243a36a66",
+      "integrity": "sha1:0f513f0258c59225c1a0d0debded73cf50dbb905",
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-form.component.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-list.component.ts"
     },
     {
-      "integrity": "sha1:dbf26a2754e876ef89e58648aa5dbc3813972cfb",
+      "integrity": "sha1:001161762fba300c3fe704ee42c2136c738869d8",
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/index.ts"
     },
     {
-      "integrity": "sha1:920985380319c663a87d8f0c34052f6ab333444b",
+      "integrity": "sha1:3ff156fb4c188186a8711c54e9b9c4d8e38ff067",
       "path": "frontend/src/app/domains/admin/apps/iam/role/index.ts"
     },
     {
@@ -57,15 +57,15 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:193cfe05af862d1e81ec7b282f72c3849970df88",
+      "integrity": "sha1:466ee245c71332e13cd466484f08313463e527c2",
       "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/permission-role.detail-config.ts"
     },
     {
-      "integrity": "sha1:6b3f70f9b9b47ce2ae64ba4add631553bd132fa4",
+      "integrity": "sha1:50bb7277b7dad37ca8f32b6239743443f565f330",
       "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/permission-role.graphql.ts"
     },
     {
-      "integrity": "sha1:c17c58fdb182981fc910c1e74c4e544fd2db7986",
+      "integrity": "sha1:6f1c6f96fcd8ce70864586e882550c57b55b29ee",
       "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/permission-role.list-config.ts"
     },
     {
@@ -73,23 +73,23 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:1b7d83f6fbdc6ed6583e811879e2ce1cc80e685b",
+      "integrity": "sha1:ee390192906a638f80e35355101f860543d92bc1",
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.detail-config.ts"
     },
     {
-      "integrity": "sha1:40778c9bac8a3430c5dc05198d9925a8a7129a49",
+      "integrity": "sha1:388f21e57fc0fc2a8a69ae5211fd1d7e15739f0f",
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.graphql.ts"
     },
     {
-      "integrity": "sha1:f2291ef522744a3c638e1ad9eb1781b3fdd29823",
+      "integrity": "sha1:cb86d3b9de74637b07c0088c8a3acbb04b3b40a8",
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.list-config.ts"
     },
     {
-      "integrity": "sha1:b759a87a62a3a279fef328370beb46ddca204203",
+      "integrity": "sha1:77a45260dabfe1bf4171a060ada3ed29a729e759",
       "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/index.ts"
     },
     {
-      "integrity": "sha1:d565953a599a81b4fdce38aa209551bc5a3a18da",
+      "integrity": "sha1:0ae6f078df7e3839556f6bdff770275e8b1aa69c",
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/index.ts"
     }
   ],

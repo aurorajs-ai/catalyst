@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/product.aurora.yaml
+ * @source cliter/production-planning/product.module.yaml
  */
 import { ProductionPlanningProductDto } from '@api/production-planning/product/index.js';
 import { ProductionPlanningDeleteProductByIdHandler } from '@app/production-planning/product/index.js';

@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/reporting/report.aurora.yaml
+# @source cliter/reporting/report.module.yaml
 
 type ReportingReport {
   """

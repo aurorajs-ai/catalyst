@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated (scaffold — hand-written logic applied)
- * @source cliter/reporting/report-favorite.aurora.yaml
+ * @source cliter/reporting/report-favorite.module.yaml
  *
  * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id
  * — applied to EVERY item in the bulk payload. Any accountId present in an item

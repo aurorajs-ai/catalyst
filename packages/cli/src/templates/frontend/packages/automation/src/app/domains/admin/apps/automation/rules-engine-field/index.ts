@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-field.aurora.yaml
+ * @source cliter/automation/rules-engine-field.module.yaml
  */
 export * from './data-access';
 export * from './features';

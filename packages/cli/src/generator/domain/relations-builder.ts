@@ -106,7 +106,7 @@ function modulePathOf(schema: ModuleDefinitionSchema): string {
  *
  * Matching is by `modulePath` rather than declaration order WHENEVER the two
  * sides differ — measured
- * (`cliter/production-planning/production-order-position.aurora.yaml`): that
+ * (`cliter/production-planning/production-order-position.module.yaml`): that
  * pivot declares the TARGET's `accountId` first and the owner's
  * `productionOrderPositionId` second, so an order-based rule would swap them.
  *
@@ -144,7 +144,7 @@ function findPivotForeignKeys(
  * Schema-map key for the `hasCustomFields` satellite value table — the
  * parent's own key with a `CustomFieldValue` suffix, e.g.
  * `iamCustomFieldsSampleCustomFieldValue`. The value table is NOT a
- * first-class generated module (no own `.aurora.yaml`), so it has no
+ * first-class generated module (no own `.module.yaml`), so it has no
  * `moduleNameFromModulePath`-style path of its own; this suffix is the only
  * naming convention it needs.
  */
@@ -287,7 +287,7 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
     const pivotKey = schemaMapKey(pivot.boundedContextName, pivot.moduleName);
     // Both pivot FK columns come from the PIVOT ITSELF — its declared
     // properties ARE its columns. Measured defect
-    // (`cliter/reporting/report.aurora.yaml`): `report.favorites` declares
+    // (`cliter/reporting/report.module.yaml`): `report.favorites` declares
     // `singularName: favorite` while the pivot's columns are `reportId` and
     // `accountId`; deriving the target FK from `singularName` emitted
     // `through(r.reportingReportFavorite.favoriteId)`, a column that does not
@@ -473,7 +473,7 @@ export function buildCustomFieldValueRelationsModuleEntry(
   const ownKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
 
   return {
-    // Satellite of the parent module (design.md D2: "no separate .aurora.yaml
+    // Satellite of the parent module (design.md D2: "no separate .module.yaml
     // aggregate") — the value table's pgTable symbol is exported from the
     // SAME module barrel as the parent, not a barrel of its own.
     importPath: `@app/${bcKebab}/${modKebab}/index.js`,

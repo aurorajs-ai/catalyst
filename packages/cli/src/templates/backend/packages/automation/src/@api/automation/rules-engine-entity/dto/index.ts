@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-entity.aurora.yaml
+ * @source cliter/automation/rules-engine-entity.module.yaml
  */
 export { AutomationGetOptionsRulesEngineEntityDto } from './automation-get-options-rules-engine-entity.dto.js';
 export { AutomationRulesEngineEntityDto } from './automation-rules-engine-entity.dto.js';

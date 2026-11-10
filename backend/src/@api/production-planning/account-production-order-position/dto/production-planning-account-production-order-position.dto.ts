@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/account-production-order-position.aurora.yaml
+ * @source cliter/production-planning/account-production-order-position.module.yaml
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position/index.js';

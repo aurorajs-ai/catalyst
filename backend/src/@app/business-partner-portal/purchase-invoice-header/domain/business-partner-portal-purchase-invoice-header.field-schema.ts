@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { AutomationStateMachineHistoryFieldSchema } from '@app/automation/state-machine-history/domain/index.js';
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
@@ -15,7 +15,7 @@ import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js'
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPurchaseInvoiceHeader, derived from cliter/business-partner-portal/purchase-invoice-header.aurora.yaml.
+ * Field schema for BusinessPartnerPortalPurchaseInvoiceHeader, derived from cliter/business-partner-portal/purchase-invoice-header.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[] = [

@@ -5,27 +5,27 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:6364322a846a993538353a1f87f6269f1fb83497",
+      "integrity": "sha1:deb1c32202b4853dfba0a21cd64c687693809945",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/product.columns.ts"
     },
     {
-      "integrity": "sha1:910a0949899018d48dce588f6878bd54277edfa5",
+      "integrity": "sha1:bd80089f60d3d92d905207d3ed3687c428b6c7ac",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/data-access/product.detail-config.ts"
     },
     {
-      "integrity": "sha1:5d1d8d5b792fc803c75f014ce789dff640014154",
+      "integrity": "sha1:c29fb58b7e6466fcad3cdc4b6d48fa4eb1327c40",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/data-access/product.graphql.ts"
     },
     {
-      "integrity": "sha1:e66a61d1d26764ddd43e52e8659c6ae8e3a2c61e",
+      "integrity": "sha1:d52e15cd391781a2c4107e4cad2fdf7727a281a4",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/data-access/product.list-config.ts"
     },
     {
-      "integrity": "sha1:4f1cd2e6430a956f9ebe716c672f5827e386539c",
+      "integrity": "sha1:ead6c3c9f4c6b4a04fd722be55a760b33754333f",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/data-access/product.resolvers.ts"
     },
     {
-      "integrity": "sha1:425a726322ffecb90bcd0bd1a9b2ad98e8da1acc",
+      "integrity": "sha1:c176195062ed1b5c3e7808149a521ccfb31f1211",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/data-access/index.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/features/product-form.component.ts"
     },
     {
-      "integrity": "sha1:9579363f48b35fb5aca23da6cfeb2b17b1306995",
+      "integrity": "sha1:fe406b5ba019b348579bfeb78aaf233ee67e0e7b",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/features/product-list-actions-cell.component.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/features/product-list.component.ts"
     },
     {
-      "integrity": "sha1:b7aa5182eeb45925cf9c3ec9a799aaad750973dc",
+      "integrity": "sha1:793ed6233956231b09e5f901ac242df1f22ca6c7",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/features/index.ts"
     },
     {
-      "integrity": "sha1:3635bd0661adf16387a454f1814c0d8e52219f11",
+      "integrity": "sha1:bd332f71591d9948232a594638bfcd02a070c3c5",
       "path": "frontend/src/app/domains/admin/apps/production-planning/product/index.ts"
     }
   ],

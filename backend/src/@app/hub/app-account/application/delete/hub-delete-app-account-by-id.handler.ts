@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.aurora.yaml
+ * @source cliter/hub/app-account.module.yaml
  */
 import { HubAppAccount } from '@api/graphql.js';
 import { HubDeleteAppAccountByIdService } from '@app/hub/app-account/application/delete/hub-delete-app-account-by-id.service.js';

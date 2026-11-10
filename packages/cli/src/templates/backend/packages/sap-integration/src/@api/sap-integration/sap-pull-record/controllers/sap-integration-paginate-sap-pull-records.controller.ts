@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.aurora.yaml
+ * @source cliter/sap-integration/sap-pull-record.module.yaml
  */
 import { SapIntegrationPaginateSapPullRecordsHandler } from '@app/sap-integration/sap-pull-record/index.js';
 import { Auth } from '@aurora/decorators/index.js';

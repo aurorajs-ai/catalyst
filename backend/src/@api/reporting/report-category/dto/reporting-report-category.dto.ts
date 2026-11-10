@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source cliter/reporting/report-category.module.yaml
  */
 import { ReportingReportDto } from '@api/reporting/report/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

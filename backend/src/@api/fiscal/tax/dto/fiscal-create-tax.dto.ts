@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.aurora.yaml
+ * @source cliter/fiscal/tax.module.yaml
  */
 import { FiscalTaxCategoryEnum, FiscalTaxScopeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

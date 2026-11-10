@@ -5,39 +5,39 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:4f68aa8a5d2e3a8e7caa1196acaf33185e3e9762",
+      "integrity": "sha1:5608b107f756e85b6976d90c78b2f65e4deaab7d",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/permission.columns.ts"
     },
     {
-      "integrity": "sha1:80d96815f1ac2194103479c3e982496c9852a6bb",
+      "integrity": "sha1:756d8aabbe34148b7d167c9873aa8b343913db2c",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.detail-config.ts"
     },
     {
-      "integrity": "sha1:0955f1bd951e5f0667171d439c612452f09c8d04",
+      "integrity": "sha1:fc2171c5fec64752c0818441ef4d5320984259fc",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.graphql.ts"
     },
     {
-      "integrity": "sha1:241c9f156122493e0abc55f05ef6f18d72d0c733",
+      "integrity": "sha1:a0c5c76f9544c4e5c6d602a34bc48b61290f39ac",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.list-config.ts"
     },
     {
-      "integrity": "sha1:11e8697934b46cd0c4d99c3d544890426d7ad596",
+      "integrity": "sha1:aced76045523f050a0d120437051297c8260f1b3",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.resolvers.ts"
     },
     {
-      "integrity": "sha1:7a7295ad73722f97101fd25981e0211065ddbf69",
+      "integrity": "sha1:85b1f93b5f89b9ca116bf324ec59b8ed50803668",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/index.ts"
     },
     {
-      "integrity": "sha1:bc396028d3daffc15f54bd5b171b01cec7280989",
+      "integrity": "sha1:53bd84dfb5b8c1f95c0bd334bdc799a7feec5cab",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/permission-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:2073844be3541554f02da583d37e5f2597f61057",
+      "integrity": "sha1:7209b8f420e8430ddd16968d005ce321a63e2b04",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/permission-form.component.ts"
     },
     {
-      "integrity": "sha1:26dfa53daba8378a469972fb13d3f2565a59a73d",
+      "integrity": "sha1:d5d3d24ebbcc803b79e9f7c43cef86528aa30521",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/permission-list-actions-cell.component.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/permission-list.component.ts"
     },
     {
-      "integrity": "sha1:eef42b0e082bc1c46aff039db02137c9a4ca780f",
+      "integrity": "sha1:194b7ddfd9a40d2dc7432ccaa4ee0c77b5041785",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/index.ts"
     },
     {
-      "integrity": "sha1:988671399709037b697b3675ddb8d870f3e2dcf2",
+      "integrity": "sha1:64d9e972228a12827c19536be729ef69553ab594",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/index.ts"
     }
   ],

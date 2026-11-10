@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ * @source cliter/production-planning/production-order-position-event.module.yaml
  */
 // 1 - export DTOs
 export { ProductionPlanningCreateProductionOrderPositionEventDto } from './dto/production-planning-create-production-order-position-event.dto.js';

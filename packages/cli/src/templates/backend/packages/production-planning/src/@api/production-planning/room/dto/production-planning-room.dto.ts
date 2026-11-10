@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/room.aurora.yaml
+ * @source cliter/production-planning/room.module.yaml
  */
 import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

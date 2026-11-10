@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.aurora.yaml
+ * @source cliter/tools/assistant-usage.module.yaml
  */
 import { ToolsMinAssistantUsageHandler } from '@app/tools/assistant-usage/index.js';
 import { Auth } from '@aurora/decorators/index.js';
