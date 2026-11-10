@@ -46,6 +46,7 @@ function templatesWithFixtureManual(templates: string, tempDir: string): string 
 
   const files: Record<string, string> = {
     'iam/CONTEXT.md': '# Iam\n',
+    'tools/actions.yaml': '- id: create-key-value\n',
     'tools/CONTEXT.md': '# Tools\n',
     'tools/en/key-value.md': 'kv\n',
     'tools/es/key-value.md': 'clave-valor\n',
@@ -105,6 +106,15 @@ describe('renderProject', () => {
       expect(fs.readFileSync(project('cliter', 'tools', 'CONTEXT.md'), 'utf8')).to.equal('# Tools\n');
       expect(fs.existsSync(project('cliter', 'tools', 'manual', 'processes.yaml'))).to.equal(false);
       expect(fs.existsSync(project('cliter', 'tools', 'manual', 'CONTEXT.md'))).to.equal(false);
+    });
+
+    it('copies actions.yaml into cliter/<bc>/, not into manual/', () => {
+      const catalog = loadTemplatePackageManifests(templates);
+
+      renderProject(templatesWithFixtureManual(templates, tempDir), project(), '2.1.0', catalog);
+
+      expect(fs.readFileSync(project('cliter', 'tools', 'actions.yaml'), 'utf8')).to.equal('- id: create-key-value\n');
+      expect(fs.existsSync(project('cliter', 'tools', 'manual', 'actions.yaml'))).to.equal(false);
     });
 
     it('copies the chapters into cliter/<bc>/manual/, language folders included, beside the catalog', () => {

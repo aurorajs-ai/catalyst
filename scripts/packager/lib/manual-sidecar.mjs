@@ -11,10 +11,11 @@ export const MANUAL_SOURCE_GLOB = 'cliter/*/manual/**';
 
 /**
  * Files of `cliter/<bc>/` (not of `manual/`) that travel with the manual: a manual carries
- * `<!-- process: <id> -->` markers that `manual:compile` checks against `processes.yaml`, and
- * `CONTEXT.md` is the domain description of the bounded context. Each is optional.
+ * `<!-- process: <id> -->` markers that `manual:compile` checks against `processes.yaml`,
+ * `CONTEXT.md` is the domain description of the bounded context, and `actions.yaml` is its guided-action
+ * catalog (the compile attaches it to the chapters of the same bounded context). Each is optional.
  */
-export const SIDECAR_ROOT_FILES = ['processes.yaml', 'CONTEXT.md'];
+export const SIDECAR_ROOT_FILES = ['processes.yaml', 'CONTEXT.md', 'actions.yaml'];
 
 /** Source globs of `SIDECAR_ROOT_FILES`; `cli-template-drift-check.yml` lists them in its `paths:`. */
 export const SIDECAR_ROOT_FILE_GLOBS = SIDECAR_ROOT_FILES.map((file) => `cliter/*/${file}`);

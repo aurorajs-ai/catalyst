@@ -69,8 +69,12 @@ describe('the drift-check workflow covers the manual sidecar', () => {
 });
 
 describe('the drift-check workflow covers the sidecar root files', () => {
-  it('lists every SIDECAR_ROOT_FILE_GLOBS entry in paths:, so a PR that changes only processes.yaml or CONTEXT.md runs the check', () => {
-    assert.deepEqual(SIDECAR_ROOT_FILE_GLOBS, ['cliter/*/processes.yaml', 'cliter/*/CONTEXT.md']);
+  it('lists every SIDECAR_ROOT_FILE_GLOBS entry in paths:, so a PR that changes only processes.yaml, CONTEXT.md or actions.yaml runs the check', () => {
+    assert.deepEqual(SIDECAR_ROOT_FILE_GLOBS, [
+      'cliter/*/processes.yaml',
+      'cliter/*/CONTEXT.md',
+      'cliter/*/actions.yaml',
+    ]);
     const workflowPaths = extractWorkflowPaths();
     const missing = SIDECAR_ROOT_FILE_GLOBS.filter((glob) => !workflowPaths.includes(glob));
     assert.deepEqual(missing, [], `the sidecar ships these sources, but paths: does not list ${missing}`);

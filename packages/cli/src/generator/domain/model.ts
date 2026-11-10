@@ -255,6 +255,8 @@ export interface Property {
    * Overrides the default seed picked from {@link PropertyType}.
    */
   faker?: string;
+  /** `false` excludes the property from the fields the assistant may fill (module `hasAssistant: true`). */
+  hasAssistant?: boolean;
   index?: PropertyIndex;
   /** Composite index columns when this property owns a multi-column index. */
   indexFields?: string[];
@@ -386,6 +388,13 @@ export interface ModuleDefinitionSchema {
     solidFontSetIcon?: string;
     solidIcon?: string;
   };
+  /**
+   * Opts the module in to the assistant filling its creation form: the manual compile lists the
+   * `enum` and `boolean` properties of the module as `prefill` on its `create` guided action.
+   * Optional and default-absent (reads as `false`), like `hasCustomFields`; nothing is emitted
+   * from it at codegen.
+   */
+  hasAssistant?: boolean;
   hasAuditing: boolean;
   /**
    * Emits the `hasCustomFields` satellite value table + wiring (design.md D2,

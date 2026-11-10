@@ -7,6 +7,7 @@ const action = (id: string, permission: string | null) => ({
   kind: 'open' as const,
   label: `Label ${id}`,
   permission,
+  prefill: [],
 });
 
 const section = (

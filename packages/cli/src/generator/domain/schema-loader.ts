@@ -133,6 +133,14 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
     }
   }
 
+  if (obj.hasAssistant !== undefined && typeof obj.hasAssistant !== 'boolean') {
+    throw new TypeError(
+      `YAML schema error in "${yamlPath}": module "${obj.boundedContextName}/${obj.moduleName}" declares ` +
+        `"hasAssistant" with a non-boolean value (${JSON.stringify(obj.hasAssistant)}). ` +
+        `Remedy: use hasAssistant: true or hasAssistant: false.`,
+    );
+  }
+
   validateFrontBlock(obj);
   validatePropertyTypes(
     obj.aggregateProperties,
@@ -285,7 +293,7 @@ function validateAndNormalizePropertyFlags(
     // the key from update contracts, `makeScalarEntry` emits the flag on
     // the field-schema entry) — refuse it here, by TYPE, so every gate past
     // this point can trust it received an actual boolean.
-    for (const flagName of ['createOnly', 'readOnly', 'readonly'] as const) {
+    for (const flagName of ['createOnly', 'readOnly', 'readonly', 'hasAssistant'] as const) {
       const value = raw[flagName];
       if (value !== undefined && typeof value !== 'boolean') {
         throw new TypeError(

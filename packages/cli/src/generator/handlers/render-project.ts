@@ -50,7 +50,7 @@ interface Sidecar {
 const SIDECARS: readonly Sidecar[] = [
   { destination: 'business-rules', folder: 'business-rules', rootFiles: new Set() },
   // The packager's `SIDECAR_ROOT_FILES` (`scripts/packager/lib/manual-sidecar.mjs`).
-  { destination: 'manual', folder: 'manual', rootFiles: new Set(['CONTEXT.md', 'processes.yaml']) },
+  { destination: 'manual', folder: 'manual', rootFiles: new Set(['actions.yaml', 'CONTEXT.md', 'processes.yaml']) },
 ];
 
 /** The sidecars of the package's own bounded contexts, under `cliter/<bc>/`. */

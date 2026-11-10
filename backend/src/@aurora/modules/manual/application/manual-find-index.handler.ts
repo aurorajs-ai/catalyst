@@ -9,8 +9,8 @@ export interface ManualFindIndexInput {
   permissions: string[];
 }
 
-/** A guided action as the client sees it: the permission stays behind, the chapter's filter covers it. */
-export type ManualIndexAction = Omit<ManualActionRecord, 'permission'>;
+/** A guided action as the client sees it: the permission stays behind (the chapter's filter covers it) and so does `prefill`. */
+export type ManualIndexAction = Omit<ManualActionRecord, 'permission' | 'prefill'>;
 
 export interface ManualIndexChapter {
   id: string;

@@ -26,7 +26,7 @@ A package is whatever its manifest declares, and nothing else:
 1. The manifest set is validated by the CLI's own validator (`packages/cli/src/generator/domain/package-manifest.ts`); the packager imports it instead of restating the rules.
 2. A bounded context declared by two manifests, or a declared path inside a bounded context the package does not own, stops the run naming the manifest and the path.
 3. Each declared path of each half must exist; a missing one is an error. The manifest is copied into the tree as `package.yaml`.
-4. The business rules and the manual (with the `CONTEXT.md` and `processes.yaml` of `cliter/<bc>/` at its root when present; `SIDECAR_ROOT_FILES` in `lib/manual-sidecar.mjs`) of the package's own bounded contexts, and the navigation i18n fragment, are written beside the tree.
+4. The business rules and the manual (with the `CONTEXT.md`, `processes.yaml` and `actions.yaml` of `cliter/<bc>/` at its root when present; `SIDECAR_ROOT_FILES` in `lib/manual-sidecar.mjs`) of the package's own bounded contexts, and the navigation i18n fragment, are written beside the tree.
 
 No path is published unless a manifest declares it. What a manifest may and may not contain is in
 `packages/cli/src/generator/domain/README.md`.

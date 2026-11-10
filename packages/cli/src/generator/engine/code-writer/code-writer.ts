@@ -18,6 +18,7 @@ import {
   QuoteKind,
   SyntaxKind,
 } from 'ts-morph';
+import { type Document, isMap, isSeq, parseDocument, type YAMLMap, type YAMLSeq } from 'yaml';
 
 import type { PackageOwnedBoundedContexts } from '../../domain/bounded-context-ownership.js';
 import type { ExcludedOperationEntry } from '../../domain/excluded-operations.js';
@@ -153,7 +154,7 @@ export interface CodeWriterOptions {
  *
  * | Shape           | Patchers                                                   | `ignored file` means |
  * | --------------- | ---------------------------------------------------------- | -------------------- |
- * | FULL-REWRITE    | routes, navigation, icons aggregator, widget providers aggregator, translations, nav-main, the frontend `project.composition.ts` | skip the file, silently — an honest whole-file opt-out |
+ * | FULL-REWRITE    | routes, navigation, icons aggregator, widget providers aggregator, translations, nav-main, the frontend `project.composition.ts`, the bounded context `actions.yaml` (append-only) | skip the file, silently — an honest whole-file opt-out |
  * | REQUIRED-APPEND | BC seed, BC relations, the backend `project.composition.ts`, `@api/<bc>/<bc>.module.ts`, `@app/<bc>/index.ts` (plus `app.module.ts`) | HARD STOP, but only when an append is genuinely due |
  *
  * Two-entry remedy matrix (design D2) — READ THIS before adding a third:
@@ -306,6 +307,98 @@ export class CodeWriter {
       'addSeedPermissions',
       `the "${this.boundedContextName}.${this.moduleName}.*" permission block`,
     );
+  }
+
+  /**
+   * Seeds the creation action of this module in the bounded context's guided-action catalog
+   * (`<cliterRoot>/<bc>/actions.yaml`). Append-only: a catalog is hand-polished, so an entry that
+   * already covers the module (its id, or a `create` entry for its route under another id) leaves the
+   * file untouched, and the YAML Document API keeps the comments and layout of everything else.
+   *
+   * Reads declarations only: it appends when the module keeps `create` in its `ui` layer and the bounded
+   * context has a manual (at least one language directory, `media` aside). The labels are provisional,
+   * for a person to polish. The `ignored file` sentinel opts the catalog out (FULL-REWRITE class: a
+   * missing action leaves the screen without guided creation, the module still works).
+   */
+  async appendCreateGuidedAction(cliterRoot: string): Promise<void> {
+    if (
+      isOperationExcluded(
+        { excludedOperations: this.excludedOperations },
+        'create',
+        'ui',
+      )
+    ) {
+      return;
+    }
+
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const modKebab = toKebabCase(this.moduleName);
+    const manualDirectory = join(cliterRoot, bcKebab, 'manual');
+    const languages = fs.existsSync(manualDirectory)
+      ? fs
+          .readdirSync(manualDirectory, { withFileTypes: true })
+          .filter((entry) => entry.isDirectory() && entry.name !== 'media')
+          .map((entry) => entry.name)
+          .sort()
+      : [];
+    if (languages.length === 0) return;
+
+    const catalogPath = join(cliterRoot, bcKebab, 'actions.yaml');
+    if (this.checkIgnored(catalogPath)) return;
+
+    const originalText = fs.existsSync(catalogPath)
+      ? fs.readFileSync(catalogPath, 'utf8')
+      : '';
+    const document: Document = parseDocument(originalText);
+    if (document.errors.length > 0) {
+      throw new Error(
+        `${catalogPath} is not valid YAML: ${document.errors[0].message.split('\n')[0]}`,
+      );
+    }
+
+    if (!isSeq(document.contents)) {
+      if (document.contents !== null) {
+        throw new Error(`${catalogPath} must be a list of guided actions`);
+      }
+
+      document.contents = document.createNode([]);
+    }
+
+    const catalog = document.contents as YAMLSeq;
+
+    const id = `create-${modKebab}`;
+    const route = `/${bcKebab}/${modKebab}`;
+    const covered = catalog.items.some(
+      (item) =>
+        isMap(item) &&
+        (item.get('id') === id ||
+          (item.get('kind') === 'create' && item.get('route') === route)),
+    );
+    if (covered) return;
+
+    const entry = document.createNode({
+      id,
+      kind: 'create',
+      route,
+      ...(this.detailMode === DETAIL_MODE.DIALOG
+        ? {}
+        : { tourId: 'general.form' }),
+      label: Object.fromEntries(
+        languages.map((language) => [
+          language,
+          `${CREATE_ACTION_VERBS[language] ?? CREATE_ACTION_VERBS.en} ${this.moduleName}`,
+        ]),
+      ),
+    }) as YAMLMap;
+    const label = entry.get('label', true);
+    if (isMap(label)) label.flow = true;
+    // Blank line between entries, as the hand-written catalogs have it.
+    if (catalog.items.length > 0) entry.spaceBefore = true;
+    catalog.add(entry);
+
+    fs.mkdirSync(join(cliterRoot, bcKebab), { recursive: true });
+    fs.writeFileSync(catalogPath, document.toString({ lineWidth: 0 }));
+    this.recordPatch(catalogPath, 'appendCreateGuidedAction');
   }
 
   async declareBackApplicationItemsInModule(): Promise<void> {
@@ -2095,6 +2188,12 @@ export class CodeWriter {
     this.recordPatch(filePath, patcherName);
   }
 }
+
+/** Provisional label verb of a seeded creation action; any other language gets the English one. */
+const CREATE_ACTION_VERBS: Record<string, string> = {
+  en: 'Create',
+  es: 'Crear',
+};
 
 const NO_RESULTS_FOUND_DEFAULTS: Record<string, (plural: string) => string> = {
   en: (plural) => `No ${plural} found.`,
