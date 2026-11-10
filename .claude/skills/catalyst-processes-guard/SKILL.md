@@ -53,8 +53,15 @@ A state is a business end when it passes these three tests:
 A business end may be the entry of another process (`plan-campaign` ends where `record-production`
 starts): the work changes hands or moment at that point.
 
-The format below declares the path of a process as screens, so a process with no screen has no entry
-in the catalog.
+The format below declares the path of a process as screens. Work the system does with no person
+(a scheduled job, a service account) enters the catalog and the manual by its visible effect, never
+by its mechanism:
+
+| The automatic work... | Where it goes |
+| --- | --- |
+| Has a human part: a person configures it, supervises it or receives its result | A process that declares the human part; the automatic work is its starting point or the result the person checks, never a step (`sap-integration.extract-business-object`, `business-partner-portal.review-supplier-invoice`) |
+| Changes data the user sees, with no human part | No process; one sentence in the manual chapter of the screen where the result shows |
+| Has no visible effect | Neither catalog nor manual; `CONTEXT.md` Technical Notes |
 
 The catalog is the current-state owner of that sequence. One owner per question:
 
