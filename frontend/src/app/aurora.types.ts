@@ -20992,6 +20992,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   receivedDate?: string | null;
   dueDate?: string | null;
   stateId: string;
+  erpStatusId?: string | null;
   issues: Array<string>;
   stepTwoDiscrepancies: any;
   subtotal: number;
@@ -21070,6 +21071,18 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
       code: string;
       label: string;
     } | null;
+  } | null;
+  erpStatus?: {
+    __typename?: 'AutomationStateMachineState';
+    id: string;
+    rowId: number;
+    code: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
+    color?: string | null;
+    isInitial: boolean;
+    isMinimum: boolean;
+    sort?: number | null;
   } | null;
   paymentMethod?: {
     __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21175,6 +21188,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -21253,6 +21267,18 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21349,6 +21375,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -21512,6 +21539,18 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
         label: string;
       } | null;
     } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+    } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
       id: string;
@@ -21607,6 +21646,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -21685,6 +21725,18 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21780,6 +21832,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -21858,6 +21911,18 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21953,6 +22018,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -22031,6 +22097,18 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -22125,6 +22203,7 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -22203,6 +22282,18 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -22297,6 +22388,7 @@ export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -22375,6 +22467,18 @@ export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -22469,6 +22573,7 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -22547,6 +22652,18 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -22641,6 +22758,7 @@ export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -22719,6 +22837,18 @@ export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -22875,6 +23005,7 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
@@ -22992,6 +23123,18 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';

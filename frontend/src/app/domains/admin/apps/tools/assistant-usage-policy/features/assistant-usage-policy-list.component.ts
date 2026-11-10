@@ -90,6 +90,7 @@ import { AssistantUsagePolicyListActionsCell } from './assistant-usage-policy-li
           <button
             hlmBtn
             size="sm"
+            data-tour="tools.assistant-usage-policy.main-action"
             (click)="onNew()"
           >
             <ng-icon

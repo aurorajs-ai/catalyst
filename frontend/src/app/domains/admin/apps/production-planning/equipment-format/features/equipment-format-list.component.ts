@@ -98,6 +98,7 @@ import { EquipmentFormatListActionsCell } from './equipment-format-list-actions-
           <button
             hlmBtn
             size="sm"
+            data-tour="production-planning.equipment-format.main-action"
             (click)="onNew()"
           >
             <ng-icon

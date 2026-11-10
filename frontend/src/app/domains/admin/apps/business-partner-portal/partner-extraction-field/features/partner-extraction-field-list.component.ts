@@ -114,6 +114,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
           <button
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.partner-extraction-field.main-action"
             (click)="onNew()"
           >
             <ng-icon

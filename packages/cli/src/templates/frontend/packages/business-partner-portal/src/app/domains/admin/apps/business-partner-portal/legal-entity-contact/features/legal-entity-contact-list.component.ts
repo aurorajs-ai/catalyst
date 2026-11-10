@@ -104,6 +104,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
           <button
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.legal-entity-contact.main-action"
             (click)="onNew()"
           >
             <ng-icon

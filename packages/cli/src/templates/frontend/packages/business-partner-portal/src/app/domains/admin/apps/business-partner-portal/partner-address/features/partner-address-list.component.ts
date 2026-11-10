@@ -110,6 +110,7 @@ import { PartnerAddressListActionsCell } from './partner-address-list-actions-ce
           <button
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.partner-address.main-action"
             (click)="onNew()"
           >
             <ng-icon
