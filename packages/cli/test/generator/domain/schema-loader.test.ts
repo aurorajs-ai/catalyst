@@ -2333,7 +2333,7 @@ describe('schema-loader', () => {
     it('loads a property-level hasAssistant true and false', () => {
       const result = writeAndLoad([
         { ...priority, hasAssistant: false },
-        { name: 'urgent', nullable: false, type: 'boolean', hasAssistant: true },
+        { hasAssistant: true, name: 'urgent', nullable: false, type: 'boolean' },
       ]);
 
       expect(result.aggregateProperties[0].hasAssistant).to.equal(false);

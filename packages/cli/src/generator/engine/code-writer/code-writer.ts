@@ -10,7 +10,6 @@ import type {
 import chalk from 'chalk';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
-import { type Document, isMap, isSeq, parseDocument, type YAMLMap, type YAMLSeq } from 'yaml';
 import {
   IndentationText,
   NewLineKind,
@@ -19,6 +18,7 @@ import {
   QuoteKind,
   SyntaxKind,
 } from 'ts-morph';
+import { type Document, isMap, isSeq, parseDocument, type YAMLMap, type YAMLSeq } from 'yaml';
 
 import type { PackageOwnedBoundedContexts } from '../../domain/bounded-context-ownership.js';
 import type { ExcludedOperationEntry } from '../../domain/excluded-operations.js';
@@ -376,19 +376,17 @@ export class CodeWriter {
     );
     if (covered) return;
 
-    const verb = (language: string): string =>
-      language === 'es' ? 'Crear' : 'Create';
     const entry = document.createNode({
       id,
-      route,
       kind: 'create',
+      route,
       ...(this.detailMode === DETAIL_MODE.DIALOG
         ? {}
         : { tourId: 'general.form' }),
       label: Object.fromEntries(
         languages.map((language) => [
           language,
-          `${verb(language)} ${this.moduleName}`,
+          `${CREATE_ACTION_VERBS[language] ?? CREATE_ACTION_VERBS.en} ${this.moduleName}`,
         ]),
       ),
     }) as YAMLMap;
@@ -2190,6 +2188,12 @@ export class CodeWriter {
     this.recordPatch(filePath, patcherName);
   }
 }
+
+/** Provisional label verb of a seeded creation action; any other language gets the English one. */
+const CREATE_ACTION_VERBS: Record<string, string> = {
+  en: 'Create',
+  es: 'Crear',
+};
 
 const NO_RESULTS_FOUND_DEFAULTS: Record<string, (plural: string) => string> = {
   en: (plural) => `No ${plural} found.`,
