@@ -34,8 +34,6 @@ Inside, the Aurora entry looks like:
 }
 ```
 
-The `**/cliter/*/*.module.yaml` pattern arrives with SchemaStore PR #6618; until it merges, the published catalog lists only `*.aurora.yaml` and `*.aurora.yml`.
-
 `url` always points at the **latest** version. `versions` lists every published minor.
 
 ---
