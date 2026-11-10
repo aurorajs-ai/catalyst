@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-entity.aurora.yaml
+ * @source cliter/tools/custom-field-entity.module.yaml
  */
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';

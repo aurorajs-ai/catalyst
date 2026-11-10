@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.aurora.yaml
+ * @source cliter/iam/role.module.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { IamPermissionFieldSchema } from '@app/iam/permission/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for IamRole, derived from cliter/iam/role.aurora.yaml.
+ * Field schema for IamRole, derived from cliter/iam/role.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const IamRoleFieldSchema: FieldSchema[] = [

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/product.aurora.yaml
+ * @source cliter/production-planning/product.module.yaml
  */
 import { ProductionPlanningCreateProductInput } from '@api/graphql.js';
 import { ProductionPlanningDrizzleProductRepository } from '@app/production-planning/product/infrastructure/drizzle/production-planning-drizzle-product.repository.js';

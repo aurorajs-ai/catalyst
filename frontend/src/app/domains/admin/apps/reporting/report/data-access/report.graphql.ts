@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source cliter/reporting/report.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {

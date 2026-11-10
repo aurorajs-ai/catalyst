@@ -78,7 +78,7 @@ export function validateMaskedPropertyGetRawExclusion(
   if (isOperationExcluded(schema, 'getRaw')) return;
 
   throw new Error(
-    `[masked-property-get-raw ERROR] ${schema.boundedContextName}/${schema.moduleName} declares a masked-on-read property ('${maskedProperty.name}', type '${maskedProperty.type}') and does not exclude 'getRaw'. getRaw executes caller-supplied SQL, and record formatting only masks a field when the output key equals the declared property name — an alias like 'SELECT ${maskedProperty.name} AS x' bypasses the mask entirely. Add 'getRaw' to the aggregate's excludedOperations in *.aurora.yaml, or drop the masked declaration, and regenerate.`,
+    `[masked-property-get-raw ERROR] ${schema.boundedContextName}/${schema.moduleName} declares a masked-on-read property ('${maskedProperty.name}', type '${maskedProperty.type}') and does not exclude 'getRaw'. getRaw executes caller-supplied SQL, and record formatting only masks a field when the output key equals the declared property name — an alias like 'SELECT ${maskedProperty.name} AS x' bypasses the mask entirely. Add 'getRaw' to the aggregate's excludedOperations in *.module.yaml, or drop the masked declaration, and regenerate.`,
   );
 }
 
@@ -176,7 +176,7 @@ export function validateTenantAwareNoConstraintOperationsExclusion(
     if (isOperationExcluded(schema, operation)) continue;
 
     throw new Error(
-      `[tenant-no-constraint-operation ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true (tenant column '${tenantProperty.name}') and does not exclude '${operation}'. '${operation}'s generated signature carries no 'constraint' argument, so @TenantConstraint() has nothing to scope it with — the endpoint would operate completely unscoped by tenant. Add '${operation}' to the aggregate's excludedOperations in *.aurora.yaml, or drop hasTenant, and regenerate.`,
+      `[tenant-no-constraint-operation ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true (tenant column '${tenantProperty.name}') and does not exclude '${operation}'. '${operation}'s generated signature carries no 'constraint' argument, so @TenantConstraint() has nothing to scope it with — the endpoint would operate completely unscoped by tenant. Add '${operation}' to the aggregate's excludedOperations in *.module.yaml, or drop hasTenant, and regenerate.`,
     );
   }
 }

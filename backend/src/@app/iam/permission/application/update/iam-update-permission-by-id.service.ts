@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source cliter/iam/permission.module.yaml
  */
 import { IamUpdatePermissionByIdInput } from '@api/graphql.js';
 import { IamDrizzlePermissionRepository } from '@app/iam/permission/infrastructure/drizzle/iam-drizzle-permission.repository.js';

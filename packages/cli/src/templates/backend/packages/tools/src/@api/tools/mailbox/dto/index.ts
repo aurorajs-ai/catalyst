@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source cliter/tools/mailbox.module.yaml
  */
 export { ToolsCreateMailboxDto } from './tools-create-mailbox.dto.js';
 export { ToolsMailboxDto } from './tools-mailbox.dto.js';

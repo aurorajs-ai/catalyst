@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.aurora.yaml
+ * @source cliter/fixture/custom-field-parent.module.yaml
  */
 export { default as CustomFieldParentDetailComponent } from './custom-field-parent-detail.component';
 export * from './custom-field-parent-form.component';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source cliter/iam/account.module.yaml
  */
 import { IamAccountTypeEnum } from '@api/graphql.js';
 import { IamUpdateUserByIdDto } from '@api/iam/user/index.js';

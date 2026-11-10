@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 import { FiscalTaxFieldSchema } from '@app/fiscal/tax/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPurchaseInvoiceTaxBreakdown, derived from cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml.
+ * Field schema for BusinessPartnerPortalPurchaseInvoiceTaxBreakdown, derived from cliter/business-partner-portal/purchase-invoice-tax-breakdown.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema: FieldSchema[] = [

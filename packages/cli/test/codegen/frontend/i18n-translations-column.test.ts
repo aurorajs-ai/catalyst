@@ -16,8 +16,8 @@
  *     `edit/:id/:langId` (translated) or `new/:id/:langId` (missing).
  *
  * Fixtures:
- *   - `iam/label.aurora.yaml` — minimal aggregate with one `isI18n: true` field.
- *   - `iam/permission.aurora.yaml` — plain aggregate, no i18n (existing fixture).
+ *   - `iam/label.module.yaml` — minimal aggregate with one `isI18n: true` field.
+ *   - `iam/permission.module.yaml` — plain aggregate, no i18n (existing fixture).
  */
 
 import { expect } from 'chai';

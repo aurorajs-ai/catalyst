@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.aurora.yaml
+ * @source cliter/tools/procedure.module.yaml
  */
 import { ToolsUpdateProcedureByIdInput } from '@api/graphql.js';
 import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository.js';

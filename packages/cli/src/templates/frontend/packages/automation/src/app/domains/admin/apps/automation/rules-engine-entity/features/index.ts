@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-entity.aurora.yaml
+ * @source cliter/automation/rules-engine-entity.module.yaml
  */
 export { default as RulesEngineEntityDetailComponent } from './rules-engine-entity-detail.component';
 export * from './rules-engine-entity-form.component';

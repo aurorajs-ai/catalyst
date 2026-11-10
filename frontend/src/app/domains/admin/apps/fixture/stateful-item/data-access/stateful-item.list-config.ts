@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source cliter/fixture/stateful-item.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './stateful-item.graphql';
 

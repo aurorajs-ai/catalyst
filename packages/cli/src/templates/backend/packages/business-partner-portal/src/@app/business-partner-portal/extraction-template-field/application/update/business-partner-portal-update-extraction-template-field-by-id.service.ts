@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.aurora.yaml
+ * @source cliter/business-partner-portal/extraction-template-field.module.yaml
  */
 import { BusinessPartnerPortalUpdateExtractionTemplateFieldByIdInput } from '@api/graphql.js';
 import { BusinessPartnerPortalDrizzleExtractionTemplateFieldRepository } from '@app/business-partner-portal/extraction-template-field/infrastructure/drizzle/business-partner-portal-drizzle-extraction-template-field.repository.js';

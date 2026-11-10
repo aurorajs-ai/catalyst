@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source cliter/hub/app.module.yaml
  */
 export * from './app-form.component';
 export * from './app-list-actions-cell.component';

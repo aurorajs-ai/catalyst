@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source cliter/common/country.module.yaml
  */
 import { CommonCountryDto, CommonUpdateCountriesDto } from '@api/common/country/index.js';
 import { CommonUpdateCountriesHandler } from '@app/common/country/index.js';

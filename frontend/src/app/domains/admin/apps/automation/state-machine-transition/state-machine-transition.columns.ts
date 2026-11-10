@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition.aurora.yaml
+ * @source cliter/automation/state-machine-transition.module.yaml
  */
 import { BooleanCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.aurora.yaml
+ * @source cliter/iam/bounded-context.module.yaml
  */
 import { IamUpdateBoundedContextByIdInput } from '@api/graphql.js';
 import { IamDrizzleBoundedContextRepository } from '@app/iam/bounded-context/infrastructure/drizzle/iam-drizzle-bounded-context.repository.js';

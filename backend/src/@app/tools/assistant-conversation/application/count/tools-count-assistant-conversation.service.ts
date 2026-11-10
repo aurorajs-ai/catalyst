@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.aurora.yaml
+ * @source cliter/tools/assistant-conversation.module.yaml
  */
 import { ToolsDrizzleAssistantConversationRepository } from '@app/tools/assistant-conversation/infrastructure/drizzle/tools-drizzle-assistant-conversation.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

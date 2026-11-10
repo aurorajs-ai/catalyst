@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source cliter/iam/account.module.yaml
  */
 import { IamCountAccountService } from '@app/iam/account/application/count/iam-count-account.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

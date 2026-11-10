@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.aurora.yaml
+ * @source cliter/tools/file-storage.module.yaml
  */
 import { ToolsFileStorage } from '@api/graphql.js';
 import { ToolsFindFileStorageService } from '@app/tools/file-storage/application/find/tools-find-file-storage.service.js';

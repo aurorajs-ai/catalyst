@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.aurora.yaml
+ * @source cliter/tools/procedure.module.yaml
  */
 import { ToolsUpdateProcedureByIdInput } from '@api/graphql.js';
 import { ToolsUpScriptProcedureHandler } from '@app/tools/procedure/index.js';

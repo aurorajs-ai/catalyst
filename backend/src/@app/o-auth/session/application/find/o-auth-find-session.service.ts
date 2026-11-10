@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.aurora.yaml
+ * @source cliter/o-auth/session.module.yaml
  */
 import { OAuthSession } from '@api/graphql.js';
 import { OAuthDrizzleSessionRepository } from '@app/o-auth/session/infrastructure/drizzle/o-auth-drizzle-session.repository.js';

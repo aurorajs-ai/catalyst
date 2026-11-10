@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.aurora.yaml
+ * @source cliter/fiscal/tax.module.yaml
  */
 import { FiscalTax } from '@api/graphql.js';
 import { FiscalDeleteTaxByIdService } from '@app/fiscal/tax/application/delete/fiscal-delete-tax-by-id.service.js';

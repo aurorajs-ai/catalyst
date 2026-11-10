@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.aurora.yaml
+ * @source cliter/automation/state-machine-history.module.yaml
  */
 import {
   AutomationCreateStateMachineHistoryInput,

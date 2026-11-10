@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.aurora.yaml
+ * @source cliter/tools/custom-field-definition.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ToolsPaginateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/paginate/tools-paginate-custom-field-definitions.service.js';

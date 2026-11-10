@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ * @source cliter/business-partner-portal/legal-entity.module.yaml
  *
  * The module's custom-field value repository: a thin wrapper over `DrizzleRepositoryBase`'s
  * protected primitives (a satellite table, not a first-class module). It implements `tools`'

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-3.aurora.yaml
+ * @source cliter/common/administrative-area-level-3.module.yaml
  */
 export { CommonAdministrativeAreaLevel3Dto } from './common-administrative-area-level-3.dto.js';
 export { CommonCreateAdministrativeAreaLevel3Dto } from './common-create-administrative-area-level-3.dto.js';

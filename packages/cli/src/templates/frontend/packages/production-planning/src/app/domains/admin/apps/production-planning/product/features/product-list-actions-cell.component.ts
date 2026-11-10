@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/product.aurora.yaml
+ * @source cliter/production-planning/product.module.yaml
  */
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';

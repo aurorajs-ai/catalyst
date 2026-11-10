@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.aurora.yaml
+ * @source cliter/fiscal/tax-group.module.yaml
  */
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';

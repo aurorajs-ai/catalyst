@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.aurora.yaml
+ * @source cliter/iam/tenant.module.yaml
  */
 export { IamTenantDto } from './iam-tenant.dto.js';
 export { IamUpdateTenantByIdDto } from './iam-update-tenant-by-id.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
  */
 // 1 - export DTOs
 export { BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-create-purchase-invoice-header.dto.js';

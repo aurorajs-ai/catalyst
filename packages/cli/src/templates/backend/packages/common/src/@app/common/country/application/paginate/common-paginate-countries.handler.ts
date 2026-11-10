@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source cliter/common/country.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { CommonPaginateCountriesService } from '@app/common/country/application/paginate/common-paginate-countries.service.js';

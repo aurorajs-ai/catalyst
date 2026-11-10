@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.aurora.yaml
+ * @source cliter/tools/file-storage.module.yaml
  */
 import { ToolsTestUnsavedConnectionFileStorageHandler } from '@app/tools/file-storage/index.js';
 import { Auth } from '@aurora/decorators/index.js';

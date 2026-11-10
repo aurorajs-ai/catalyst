@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';

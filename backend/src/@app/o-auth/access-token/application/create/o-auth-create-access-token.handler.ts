@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.aurora.yaml
+ * @source cliter/o-auth/access-token.module.yaml
  */
 import { OAuthAccessToken, OAuthCreateAccessTokenInput } from '@api/graphql.js';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service.js';

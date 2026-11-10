@@ -8,7 +8,7 @@
  * `timestamp` is deliberately NOT routed: its runtime value is an epoch
  * number, not an ISO string, so `DateCell` could not parse it.
  *
- * Fixture: `__fixtures__/cliter/iam/date-columns.aurora.yaml` — carries one
+ * Fixture: `__fixtures__/cliter/iam/date-columns.module.yaml` — carries one
  * property of each of the three types. The negative import assertion uses
  * `iam/tag`, which has no date-like property at all.
  */

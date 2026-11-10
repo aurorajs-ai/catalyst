@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source cliter/fixture/stateful-item.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

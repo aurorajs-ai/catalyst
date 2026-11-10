@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ * @source cliter/production-planning/production-order-position-event.module.yaml
  */
 import { IamAccount, ProductionPlanningProductionOrderPositionEvent } from '@api/graphql.js';
 import { ProductionPlanningGetEventsByAccountProductionOrderPositionEventHandler } from '@app/production-planning/production-order-position-event/index.js';

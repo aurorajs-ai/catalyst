@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source cliter/business-partner-portal/partner-payment-method.module.yaml
  */
 export { default as PartnerPaymentMethodDetailComponent } from './partner-payment-method-detail.component';
 export * from './partner-payment-method-form.component';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission-role.aurora.yaml
+ * @source cliter/iam/permission-role.module.yaml
  */
 import { IamPermissionDto } from '@api/iam/permission/index.js';
 import { IamRoleDto } from '@api/iam/role/index.js';

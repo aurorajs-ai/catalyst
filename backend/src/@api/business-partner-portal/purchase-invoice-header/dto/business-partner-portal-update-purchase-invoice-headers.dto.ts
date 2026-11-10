@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { BusinessPartnerPortalUpdateSupplierDocumentsDto } from '@api/business-partner-portal/supplier-document/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { AutomationStateMachineHistoryDto } from '@api/automation/state-machine-history/index.js';
 import { AutomationStateMachineStateDto } from '@api/automation/state-machine-state/index.js';

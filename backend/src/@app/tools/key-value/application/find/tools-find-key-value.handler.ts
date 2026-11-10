@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source cliter/tools/key-value.module.yaml
  */
 import { ToolsKeyValue } from '@api/graphql.js';
 import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service.js';

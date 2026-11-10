@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source cliter/iam/account.module.yaml
  */
 // 1 - export DTOs
 export { IamAccountDto } from './dto/iam-account.dto.js';

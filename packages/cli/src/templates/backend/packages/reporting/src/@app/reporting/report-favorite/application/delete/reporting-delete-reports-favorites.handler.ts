@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated (scaffold — hand-written logic applied)
- * @source cliter/reporting/report-favorite.aurora.yaml
+ * @source cliter/reporting/report-favorite.module.yaml
  *
  * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id.
  * The generated scaffold forwarded the client-supplied `queryStatement`

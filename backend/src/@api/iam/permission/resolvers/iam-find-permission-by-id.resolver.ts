@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source cliter/iam/permission.module.yaml
  */
 import { IamPermission } from '@api/graphql.js';
 import { IamFindPermissionByIdHandler } from '@app/iam/permission/index.js';

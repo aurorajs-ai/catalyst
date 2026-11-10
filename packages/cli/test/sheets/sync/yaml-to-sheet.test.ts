@@ -1,9 +1,13 @@
 import { expect } from 'chai';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import {
   appendHeaderColumns,
   applyColumnWidths,
   deleteRetiredColumns,
+  pushBoundedContext,
   renameHeaderColumns,
   reorderColumns,
 } from '../../../src/sheets/sync/yaml-to-sheet.js';
@@ -340,6 +344,39 @@ describe('yaml-to-sheet', () => {
       const widths = requests.map((r) => r.updateDimensionProperties.properties.pixelSize);
       expect(widths[2]).to.be.greaterThan(widths[0]);
       expect(widths[1]).to.be.lessThan(widths[0]);
+    });
+  });
+
+  describe('pushBoundedContext — module file name', () => {
+    let cliterPath: string;
+
+    beforeEach(() => {
+      cliterPath = mkdtempSync(join(tmpdir(), 'aurora-sheets-push-'));
+      mkdirSync(join(cliterPath, 'iam'), { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(cliterPath, { force: true, recursive: true });
+    });
+
+    it('reads only *.module.yaml files and ignores an old-named one', async () => {
+      // Both files are invalid on purpose: a file that is read fails validation and is named in
+      // `modulesFailed`, so the list shows exactly which files the push opened.
+      writeFileSync(join(cliterPath, 'iam', 'account.module.yaml'), 'moduleName: account\n');
+      writeFileSync(join(cliterPath, 'iam', 'role.aurora.yaml'), 'moduleName: role\n');
+
+      const result = await pushBoundedContext(
+        {
+          allBcConfigs: {},
+          boundedContextName: 'iam',
+          cliterPath,
+          sheetsApi: {} as never,
+          spreadsheetId: 'sheet-id',
+        },
+        { dryRun: true },
+      );
+
+      expect(result.modulesFailed).to.deep.equal(['account']);
     });
   });
 });

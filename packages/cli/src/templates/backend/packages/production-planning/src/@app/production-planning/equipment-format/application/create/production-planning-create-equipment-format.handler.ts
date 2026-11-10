@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-format.aurora.yaml
+ * @source cliter/production-planning/equipment-format.module.yaml
  */
 import {
   ProductionPlanningCreateEquipmentFormatInput,

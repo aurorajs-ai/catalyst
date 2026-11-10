@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-position.aurora.yaml
+ * @source cliter/fiscal/tax-position.module.yaml
  */
 import {
   FiscalCreateTaxPositionDto,

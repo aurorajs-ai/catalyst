@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-format.aurora.yaml
+ * @source cliter/production-planning/equipment-format.module.yaml
  */
 export { ProductionPlanningCreateEquipmentFormatDto } from './production-planning-create-equipment-format.dto.js';
 export { ProductionPlanningEquipmentFormatDto } from './production-planning-equipment-format.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.aurora.yaml
+ * @source cliter/tools/assistant-conversation.module.yaml
  */
 import { ToolsAssistantConversation } from '@api/graphql.js';
 import { ToolsFindAssistantConversationByIdService } from '@app/tools/assistant-conversation/application/find/tools-find-assistant-conversation-by-id.service.js';

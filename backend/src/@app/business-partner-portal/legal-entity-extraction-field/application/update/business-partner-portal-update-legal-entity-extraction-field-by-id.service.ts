@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
+ * @source cliter/business-partner-portal/legal-entity-extraction-field.module.yaml
  */
 import { BusinessPartnerPortalUpdateLegalEntityExtractionFieldByIdInput } from '@api/graphql.js';
 import { BusinessPartnerPortalDrizzleLegalEntityExtractionFieldRepository } from '@app/business-partner-portal/legal-entity-extraction-field/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity-extraction-field.repository.js';

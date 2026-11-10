@@ -18,7 +18,7 @@
  * resolves each of the pivot's own many-to-one FKs via
  * `it.mappers.getPropertiesFromPropertyRelationship(modulePath)`, which loads
  * the target schema from `process.cwd()/cliter/**` — so the sandbox seeds
- * minimal `cliter/iam/{permission,role}.aurora.yaml` fixtures alongside it.
+ * minimal `cliter/iam/{permission,role}.module.yaml` fixtures alongside it.
  */
 
 import { expect } from 'chai';
@@ -142,7 +142,7 @@ function seedCliterFixtures(tempDir: string): void {
   const iamDir = path.join(tempDir, 'cliter', 'iam');
   fs.mkdirSync(iamDir, { recursive: true });
   fs.writeFileSync(
-    path.join(iamDir, 'permission.aurora.yaml'),
+    path.join(iamDir, 'permission.module.yaml'),
     [
       'boundedContextName: iam',
       'moduleName: permission',
@@ -167,7 +167,7 @@ function seedCliterFixtures(tempDir: string): void {
     'utf8',
   );
   fs.writeFileSync(
-    path.join(iamDir, 'role.aurora.yaml'),
+    path.join(iamDir, 'role.module.yaml'),
     [
       'boundedContextName: iam',
       'moduleName: role',

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.aurora.yaml
+ * @source cliter/dashboard/layout.module.yaml
  */
 import {
   DashboardCreateLayoutInput,

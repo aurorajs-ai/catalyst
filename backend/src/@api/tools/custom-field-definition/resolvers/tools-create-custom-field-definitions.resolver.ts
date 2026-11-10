@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.aurora.yaml
+ * @source cliter/tools/custom-field-definition.module.yaml
  */
 import { ToolsCreateCustomFieldDefinitionInput } from '@api/graphql.js';
 import { ToolsCreateCustomFieldDefinitionsHandler } from '@app/tools/custom-field-definition/index.js';

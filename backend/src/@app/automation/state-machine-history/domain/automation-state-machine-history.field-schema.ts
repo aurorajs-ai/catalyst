@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.aurora.yaml
+ * @source cliter/automation/state-machine-history.module.yaml
  */
 import { AutomationStateMachineMachineFieldSchema } from '@app/automation/state-machine-machine/domain/index.js';
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
@@ -8,7 +8,7 @@ import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationStateMachineHistory, derived from cliter/automation/state-machine-history.aurora.yaml.
+ * Field schema for AutomationStateMachineHistory, derived from cliter/automation/state-machine-history.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationStateMachineHistoryFieldSchema: FieldSchema[] = [

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.aurora.yaml
+ * @source cliter/o-auth/refresh-token.module.yaml
  */
 export { OAuthRefreshTokenDto } from './o-auth-refresh-token.dto.js';
 export { OAuthUpdateRefreshTokenByIdDto } from './o-auth-update-refresh-token-by-id.dto.js';

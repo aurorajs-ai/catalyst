@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source cliter/tools/custom-field-group.module.yaml
  */
 import { ToolsDrizzleCustomFieldGroupRepository } from '@app/tools/custom-field-group/infrastructure/drizzle/tools-drizzle-custom-field-group.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

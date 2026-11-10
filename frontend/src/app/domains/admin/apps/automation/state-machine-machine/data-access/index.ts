@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.aurora.yaml
+ * @source cliter/automation/state-machine-machine.module.yaml
  */
 export * from './state-machine-machine.detail-config';
 export * from './state-machine-machine.graphql';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.aurora.yaml
+ * @source cliter/o-auth/authorization-code.module.yaml
  */
 import { OAuthAuthorizationCode, OAuthCreateAuthorizationCodeInput } from '@api/graphql.js';
 import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/application/create/o-auth-create-authorization-code.service.js';

@@ -168,7 +168,7 @@ describe('backend codegen — createOnly write-contract asymmetry (add-create-on
       expect(updateManyInputMatch![1]).to.include('name:');
       // Scoped to each DTO's own member list (extractDtoBody), never a
       // substring check against the WHOLE rendered file — the file's own
-      // `@source cliter/production-planning/production-order-header.aurora.yaml`
+      // `@source cliter/production-planning/production-order-header.module.yaml`
       // header and generated class names already contain "name" as a
       // substring (moduleName, aggregateName, "ProductionOrderHeader" has no
       // "name" but other fixtures could), which would make the assertion

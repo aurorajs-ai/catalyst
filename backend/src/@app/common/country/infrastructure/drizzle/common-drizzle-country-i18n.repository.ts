@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source cliter/common/country.module.yaml
  */
 
 import { commonCountryI18nTable } from '@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.schema.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-rule.aurora.yaml
+ * @source cliter/automation/rules-engine-rule.module.yaml
  */
 import { AutomationRulesEngineRule } from '@api/graphql.js';
 import { AutomationDeleteRulesEngineActionByIdService } from '@app/automation/rules-engine-action/application/delete/automation-delete-rules-engine-action-by-id.service.js';

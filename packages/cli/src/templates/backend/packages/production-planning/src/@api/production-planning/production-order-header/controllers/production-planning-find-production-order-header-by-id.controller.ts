@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-header.aurora.yaml
+ * @source cliter/production-planning/production-order-header.module.yaml
  */
 import { ProductionPlanningProductionOrderHeaderDto } from '@api/production-planning/production-order-header/index.js';
 import { ProductionPlanningFindProductionOrderHeaderByIdHandler } from '@app/production-planning/production-order-header/index.js';

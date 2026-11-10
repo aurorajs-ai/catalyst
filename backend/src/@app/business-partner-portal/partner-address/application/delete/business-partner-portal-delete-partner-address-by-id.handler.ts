@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-address.aurora.yaml
+ * @source cliter/business-partner-portal/partner-address.module.yaml
  */
 import { BusinessPartnerPortalPartnerAddress } from '@api/graphql.js';
 import { BusinessPartnerPortalDeletePartnerAddressByIdService } from '@app/business-partner-portal/partner-address/application/delete/business-partner-portal-delete-partner-address-by-id.service.js';

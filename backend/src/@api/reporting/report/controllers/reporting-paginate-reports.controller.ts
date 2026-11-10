@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source cliter/reporting/report.module.yaml
  */
 import { ReportingPaginateReportsHandler } from '@app/reporting/report/index.js';
 import { Auth } from '@aurora/decorators/index.js';

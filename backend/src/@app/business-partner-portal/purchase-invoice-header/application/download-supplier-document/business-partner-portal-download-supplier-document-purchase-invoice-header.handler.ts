@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the handler returns the file bytes read through the
  * file-manager port, not a generated operation result.

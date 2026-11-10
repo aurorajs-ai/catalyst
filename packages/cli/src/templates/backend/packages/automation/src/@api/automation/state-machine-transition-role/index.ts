@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition-role.aurora.yaml
+ * @source cliter/automation/state-machine-transition-role.module.yaml
  */
 // 1 - export DTOs
 export { AutomationCreateStateMachineTransitionRoleDto } from './dto/automation-create-state-machine-transition-role.dto.js';

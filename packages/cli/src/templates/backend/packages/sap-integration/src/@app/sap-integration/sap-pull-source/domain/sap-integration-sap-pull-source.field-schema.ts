@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-source.aurora.yaml
+ * @source cliter/sap-integration/sap-pull-source.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for SapIntegrationSapPullSource, derived from cliter/sap-integration/sap-pull-source.aurora.yaml.
+ * Field schema for SapIntegrationSapPullSource, derived from cliter/sap-integration/sap-pull-source.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const SapIntegrationSapPullSourceFieldSchema: FieldSchema[] = [

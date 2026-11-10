@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source cliter/hub/app.module.yaml
  */
 import { HubApp } from '@api/graphql.js';
 import { HubFindAppHandler } from '@app/hub/app/index.js';

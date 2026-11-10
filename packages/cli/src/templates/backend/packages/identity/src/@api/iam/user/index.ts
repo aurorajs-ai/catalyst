@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.aurora.yaml
+ * @source cliter/iam/user.module.yaml
  */
 // 1 - export DTOs
 export { IamUpdateUserByIdDto } from './dto/iam-update-user-by-id.dto.js';

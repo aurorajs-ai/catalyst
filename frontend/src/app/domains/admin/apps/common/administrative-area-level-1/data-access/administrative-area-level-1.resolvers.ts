@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-1.aurora.yaml
+ * @source cliter/common/administrative-area-level-1.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {

@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source cliter/iam/baseline-dialog.module.yaml
 */
 import { IamBaselineSampleDto } from '@api/iam/baseline-dialog/index.js';
 import { IamDeleteBaselineDialogsHandler } from '@app/iam/baseline-dialog/index.js';

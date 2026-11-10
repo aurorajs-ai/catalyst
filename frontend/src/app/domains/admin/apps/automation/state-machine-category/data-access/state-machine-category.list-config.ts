@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-category.aurora.yaml
+ * @source cliter/automation/state-machine-category.module.yaml
  */
 import { getQuery, paginationQuery } from './state-machine-category.graphql';
 

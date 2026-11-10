@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.aurora.yaml
+ * @source cliter/business-partner-portal/extraction-template-field.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

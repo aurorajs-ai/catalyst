@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action.aurora.yaml
+ * @source cliter/automation/rules-engine-action.module.yaml
  */
 import { AutomationRulesEngineAction } from '@api/graphql.js';
 import { AutomationFindRulesEngineActionService } from '@app/automation/rules-engine-action/application/find/automation-find-rules-engine-action.service.js';

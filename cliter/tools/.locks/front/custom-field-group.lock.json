@@ -5,27 +5,27 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:0a7688e49cf3a1b517fab98f0494b42afbfdb2d7",
+      "integrity": "sha1:8b86491e3fbc0e1efe07e94004ba7abe2124e7a3",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/custom-field-group.columns.ts"
     },
     {
-      "integrity": "sha1:bb105431c33912d80977e1b4377ef98d0132c891",
+      "integrity": "sha1:1f31003586ff9989e546c5eac8d396929910bf07",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.detail-config.ts"
     },
     {
-      "integrity": "sha1:eebbd8e167193a45d241550aba575e24d0716027",
+      "integrity": "sha1:02fc9839b7bd2e8192bfe04329e5698188cc9257",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.graphql.ts"
     },
     {
-      "integrity": "sha1:be7fc63c39c8f127edb5b77697fb29c0aba8ff3d",
+      "integrity": "sha1:a39bff60339a18635b867d89273d57f3964f0f7f",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.list-config.ts"
     },
     {
-      "integrity": "sha1:b460e3088afa8f11545af80a8ee2b076c1ae4b13",
+      "integrity": "sha1:ca11813a9b59b4640d39eaf090f6e2db77bd3fad",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.resolvers.ts"
     },
     {
-      "integrity": "sha1:f9649bf0f5d8ebe29ed793643de2ed6fa12d9b26",
+      "integrity": "sha1:5f3594001d84957217fc28143dc7df5ef5690543",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/index.ts"
     },
     {
@@ -37,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-form.component.ts"
     },
     {
-      "integrity": "sha1:ece98fa66efc3ccb5895e1a7f57f0a9fdc97566c",
+      "integrity": "sha1:55e270d284491f6b672ba1b8640dd1213f8f485c",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:8a8202d3ba2253a8510f61c0c77a987e27662e93",
+      "integrity": "sha1:87f1b0529e7ebe1d010ab05469fe98467f0fa3fa",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-translations-cell.component.ts"
     },
     {
@@ -49,11 +49,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list.component.ts"
     },
     {
-      "integrity": "sha1:ea3fe4facdc84e55168fd5b11ff1b5237c9f1fcb",
+      "integrity": "sha1:e550893620e736dcf2c2956a26c2bbf47f88e417",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/index.ts"
     },
     {
-      "integrity": "sha1:2f33aa530cd0484fa91e0981f287c385bbe8978f",
+      "integrity": "sha1:deb3ab698dd75bf67c773a89e8ab109e191e9fc4",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/index.ts"
     }
   ],

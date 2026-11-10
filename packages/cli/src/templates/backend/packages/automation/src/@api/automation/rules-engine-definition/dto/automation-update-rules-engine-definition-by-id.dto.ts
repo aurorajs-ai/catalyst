@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.aurora.yaml
+ * @source cliter/automation/rules-engine-definition.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 

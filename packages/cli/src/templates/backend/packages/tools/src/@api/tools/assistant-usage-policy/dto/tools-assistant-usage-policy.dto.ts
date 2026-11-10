@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage-policy.aurora.yaml
+ * @source cliter/tools/assistant-usage-policy.module.yaml
  */
 import { IamRoleDto } from '@api/iam/role/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

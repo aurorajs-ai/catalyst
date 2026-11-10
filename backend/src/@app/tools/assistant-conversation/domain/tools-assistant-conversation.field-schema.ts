@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.aurora.yaml
+ * @source cliter/tools/assistant-conversation.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsAssistantConversation, derived from cliter/tools/assistant-conversation.aurora.yaml.
+ * Field schema for ToolsAssistantConversation, derived from cliter/tools/assistant-conversation.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsAssistantConversationFieldSchema: FieldSchema[] = [

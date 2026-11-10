@@ -9,7 +9,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/app.columns.ts"
     },
     {
-      "integrity": "sha1:b70225703efaa0bdad00be8b0c4daf97f918fa1f",
+      "integrity": "sha1:4843ede56704af8b5ae15cb505120b67601d7862",
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.detail-config.ts"
     },
     {
@@ -17,15 +17,15 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts"
     },
     {
-      "integrity": "sha1:2f540e7c3687c9b5e0935acbf01f87e468c330f9",
+      "integrity": "sha1:20fc7a6bd5ca7042e74d4e2adb371e7d6f4efa63",
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.list-config.ts"
     },
     {
-      "integrity": "sha1:900b2fcf02c228db8bbc3c17e62dd115c7d95cc9",
+      "integrity": "sha1:5884871f120fde2d1257009d70c1b13b7b4a4a03",
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.resolvers.ts"
     },
     {
-      "integrity": "sha1:cc2431e445b5ad6ee8971a0630a732a8b9e92c04",
+      "integrity": "sha1:8c0f6ce8566797f15a8a907dd4addec5f67b11a8",
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/index.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts"
     },
     {
-      "integrity": "sha1:48ddca96d05e7e8a5c551658b25bf31fb0784bd1",
+      "integrity": "sha1:854fc8c8300d41c65011c7ffdac5145f88cb3110",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list-actions-cell.component.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts"
     },
     {
-      "integrity": "sha1:2bcd40056e6c366117acb430e5056b4d36701684",
+      "integrity": "sha1:8b98539fb715fb46def680f4547674482799035a",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/index.ts"
     },
     {
-      "integrity": "sha1:40961b65cee78017f0af9da72d9fea67d30c0b5a",
+      "integrity": "sha1:d99b29cf9551b90f9b990e910ee5de5fdd935803",
       "path": "frontend/src/app/domains/admin/apps/hub/app/index.ts"
     }
   ],

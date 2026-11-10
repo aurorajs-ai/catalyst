@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage-policy.aurora.yaml
+ * @source cliter/tools/assistant-usage-policy.module.yaml
  */
 export { ToolsAssistantUsagePolicyDto } from './tools-assistant-usage-policy.dto.js';
 export { ToolsCreateAssistantUsagePolicyDto } from './tools-create-assistant-usage-policy.dto.js';

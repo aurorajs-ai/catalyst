@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ * @source cliter/production-planning/production-order-position-event.module.yaml
  */
 import { Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { disabled, form, FormField, required, submit } from '@angular/forms/signals';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-contact.aurora.yaml
+ * @source cliter/business-partner-portal/partner-contact.module.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
 import { IamAccountDto } from '@api/iam/account/index.js';

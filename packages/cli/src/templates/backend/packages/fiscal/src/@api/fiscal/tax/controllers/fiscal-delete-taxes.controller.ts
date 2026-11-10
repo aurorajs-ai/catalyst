@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.aurora.yaml
+ * @source cliter/fiscal/tax.module.yaml
  */
 import { FiscalTaxDto } from '@api/fiscal/tax/index.js';
 import { FiscalDeleteTaxesHandler } from '@app/fiscal/tax/index.js';

@@ -561,7 +561,7 @@ export function validateGridElementsManagerTargets(
 
     if (childSchema.front?.embedSupport !== true) {
       throw new Error(
-        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} declares widget.type: grid-elements-manager but the target module ${targetPath} has not declared front.embedSupport: true. Add it to ${childMod}.aurora.yaml and regenerate the target module first (\`aurora generate front module --name=${targetPath}\`).`,
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} declares widget.type: grid-elements-manager but the target module ${targetPath} has not declared front.embedSupport: true. Add it to ${childMod}.module.yaml and regenerate the target module first (\`aurora generate front module --name=${targetPath}\`).`,
       );
     }
 
@@ -569,7 +569,7 @@ export function validateGridElementsManagerTargets(
     // a dialog containing the form-embed). The child MUST also declare detailMode: dialog.
     if (childSchema.front?.detailMode !== DETAIL_MODE.DIALOG) {
       throw new Error(
-        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} targets ${targetPath}, which declares front.embedSupport: true but NOT front.detailMode: dialog. Embed mode reuses dialog wiring; add front.detailMode: dialog to ${childMod}.aurora.yaml and regenerate.`,
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} targets ${targetPath}, which declares front.embedSupport: true but NOT front.detailMode: dialog. Embed mode reuses dialog wiring; add front.detailMode: dialog to ${childMod}.module.yaml and regenerate.`,
       );
     }
   }
@@ -709,7 +709,7 @@ export function validateOperationNameCollision(
   const modsPascal = toPascalCase(schema.moduleNames);
   if (modPascal === modsPascal) {
     throw new Error(
-      `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: moduleName ('${schema.moduleName}') and moduleNames ('${schema.moduleNames}') produce the SAME PascalCase ('${modPascal}'), so the create-one mutation (${toPascalCase(schema.boundedContextName)}Create${modPascal}) and the create-many mutation (${toPascalCase(schema.boundedContextName)}Create${modsPascal}) share one GraphQL operation name — typescript-operations corrupts the generated types for both. Declare a moduleNames that differs in PascalCase from moduleName (e.g. a proper plural) in the aggregate's *.aurora.yaml and regenerate.`,
+      `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: moduleName ('${schema.moduleName}') and moduleNames ('${schema.moduleNames}') produce the SAME PascalCase ('${modPascal}'), so the create-one mutation (${toPascalCase(schema.boundedContextName)}Create${modPascal}) and the create-many mutation (${toPascalCase(schema.boundedContextName)}Create${modsPascal}) share one GraphQL operation name — typescript-operations corrupts the generated types for both. Declare a moduleNames that differs in PascalCase from moduleName (e.g. a proper plural) in the aggregate's *.module.yaml and regenerate.`,
     );
   }
 
@@ -769,7 +769,7 @@ export function validateOperationNameCollision(
       derivedName = getClassNameAdditionalApi(additionalApi);
     } catch (error) {
       throw new Error(
-        `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: additionalApi '${additionalApi.path}' (resolverType '${additionalApi.resolverType}') has an invalid path — ${(error as Error).message}. An additionalApi the frontend emits needs a path of at least 3 segments (boundedContext/.../action) to derive its GraphQL operation name. Fix the 'path' in the aggregate's *.aurora.yaml and regenerate.`,
+        `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: additionalApi '${additionalApi.path}' (resolverType '${additionalApi.resolverType}') has an invalid path — ${(error as Error).message}. An additionalApi the frontend emits needs a path of at least 3 segments (boundedContext/.../action) to derive its GraphQL operation name. Fix the 'path' in the aggregate's *.module.yaml and regenerate.`,
       );
     }
 

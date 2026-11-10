@@ -11,8 +11,8 @@
  *     keeps BelongsTo FK.
  *
  * Fixtures shipped under `__fixtures__/cliter/o-auth/`:
- *   - `access-token.aurora.yaml` (HasOne navigation `refreshToken`).
- *   - `refresh-token.aurora.yaml` (BelongsTo `accessTokenId` with `field`).
+ *   - `access-token.module.yaml` (HasOne navigation `refreshToken`).
+ *   - `refresh-token.module.yaml` (BelongsTo `accessTokenId` with `field`).
  *
  * The cross-schema resolver (`it.crossSchema.getTargetDisplayField`) loads
  * sibling schemas from `process.cwd()/cliter/`, so the test temporarily

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-source.aurora.yaml
+ * @source cliter/sap-integration/sap-pull-source.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {

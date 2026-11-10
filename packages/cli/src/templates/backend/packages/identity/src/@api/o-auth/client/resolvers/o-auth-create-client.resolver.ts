@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.aurora.yaml
+ * @source cliter/o-auth/client.module.yaml
  */
 import { OAuthClient, OAuthCreateClientInput } from '@api/graphql.js';
 import { OAuthCreateClientHandler } from '@app/o-auth/client/index.js';

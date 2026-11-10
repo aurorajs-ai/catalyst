@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.aurora.yaml
+ * @source cliter/o-auth/session.module.yaml
  */
 import { OAuthCreateSessionInput, OAuthSession } from '@api/graphql.js';
 import { OAuthCreateSessionService } from '@app/o-auth/session/application/create/o-auth-create-session.service.js';

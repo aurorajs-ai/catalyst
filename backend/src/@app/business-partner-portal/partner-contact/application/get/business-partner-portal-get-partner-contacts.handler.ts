@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-contact.aurora.yaml
+ * @source cliter/business-partner-portal/partner-contact.module.yaml
  */
 import { BusinessPartnerPortalPartnerContact, IamAccount } from '@api/graphql.js';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service.js';

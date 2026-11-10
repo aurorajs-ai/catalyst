@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import type { AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
 
+import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
 import {
   applyMoves,
   CHECKMARK,
@@ -81,7 +82,7 @@ export async function pushBoundedContext(
     const schemas: AuroraSchema[] = [];
 
     for (const file of yamlFiles) {
-      if (!file.endsWith('.aurora.yaml')) continue;
+      if (!file.endsWith(SCHEMA_DEFINITION_EXTENSION)) continue;
 
       const filePath = join(bcPath, file);
       const content = readFileSync(filePath, 'utf8');

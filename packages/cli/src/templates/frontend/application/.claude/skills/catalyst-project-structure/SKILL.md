@@ -48,7 +48,7 @@ Before editing anything there, check the first three lines:
 ```typescript
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source cliter/iam/tag.module.yaml
  */
 ```
 

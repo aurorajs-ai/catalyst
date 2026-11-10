@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source cliter/tools/custom-field-group.module.yaml
  */
 // 1 - export DTOs
 export { ToolsCreateCustomFieldGroupDto } from './dto/tools-create-custom-field-group.dto.js';

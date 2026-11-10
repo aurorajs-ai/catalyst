@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ * @source cliter/sap-integration/sap-event-log.module.yaml
  */
 import { SapIntegrationCreateSapEventLogInput, SapIntegrationSapEventLog } from '@api/graphql.js';
 import { SapIntegrationCreateSapEventLogHandler } from '@app/sap-integration/sap-event-log/index.js';

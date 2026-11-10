@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.aurora.yaml
+ * @source cliter/automation/state-machine-history.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { AutomationPaginateStateMachineHistoriesService } from '@app/automation/state-machine-history/application/paginate/automation-paginate-state-machine-histories.service.js';

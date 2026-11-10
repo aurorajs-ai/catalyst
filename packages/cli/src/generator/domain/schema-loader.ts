@@ -23,7 +23,7 @@ import { moduleNameFromModulePath } from './relations-builder.js';
 /**
  * Load a module definition schema from a YAML file.
  *
- * Expected path: `{cwd}/cliter/{boundedContext}/{moduleName}.aurora.yaml`
+ * Expected path: `{cwd}/cliter/{boundedContext}/{moduleName}.module.yaml`
  */
 export function loadSchema(
   boundedContextName: string,
@@ -38,7 +38,12 @@ export function loadSchema(
   );
 
   if (!fs.existsSync(yamlPath)) {
-    throw new Error(`Schema file not found: ${yamlPath}`);
+    // Existence only, never parsed: the old name is not read, it is named so the failure says why.
+    const oldPath = path.join(path.dirname(yamlPath), `${moduleName}.aurora.yaml`);
+    const hint = fs.existsSync(oldPath)
+      ? `. Found "${oldPath}" instead: a module definition is now named <module>${SCHEMA_DEFINITION_EXTENSION}. Run "catalyst upgrade" to rename it.`
+      : '';
+    throw new Error(`Schema file not found: ${yamlPath}${hint}`);
   }
 
   const raw = fs.readFileSync(yamlPath, 'utf8');

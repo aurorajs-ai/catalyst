@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.aurora.yaml
+ * @source cliter/hub/app-account.module.yaml
  */
 import { HubAppFieldSchema } from '@app/hub/app/domain/index.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for HubAppAccount, derived from cliter/hub/app-account.aurora.yaml.
+ * Field schema for HubAppAccount, derived from cliter/hub/app-account.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const HubAppAccountFieldSchema: FieldSchema[] = [

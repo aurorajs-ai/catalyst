@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-row.aurora.yaml
+ * @source cliter/automation/rules-engine-definition-row.module.yaml
  */
 import { AutomationRulesEngineDefinitionRow } from '@api/graphql.js';
 import { AutomationFindRulesEngineDefinitionRowService } from '@app/automation/rules-engine-definition-row/application/find/automation-find-rules-engine-definition-row.service.js';

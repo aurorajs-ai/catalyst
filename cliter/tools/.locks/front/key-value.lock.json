@@ -9,23 +9,23 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/key-value.columns.ts"
     },
     {
-      "integrity": "sha1:9a5046ad7962b63368e221afc3768d06c2a77e51",
+      "integrity": "sha1:d3cd9d4c8b0216c96c91b803c357ff2a7e791a0d",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/key-value.detail-config.ts"
     },
     {
-      "integrity": "sha1:2849128954b9fca92e2c3fd2e67f40ba59668feb",
+      "integrity": "sha1:c4ccfbb90038f41f9fc5540c620e486d1485adac",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/key-value.graphql.ts"
     },
     {
-      "integrity": "sha1:3e8db9c3dab3e9018d61dc813383e3414d43e4a8",
+      "integrity": "sha1:15a25cfa859a80de4969588701499465d96ecdc1",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/key-value.list-config.ts"
     },
     {
-      "integrity": "sha1:39ac2ef88d328f70fe5513cdba5d435a7ed723c2",
+      "integrity": "sha1:3f1b94e3d2b2cbd0f5d7ab3c2de138430aeca6a5",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/key-value.resolvers.ts"
     },
     {
-      "integrity": "sha1:081ff8845d64c7dded330618973540357318f585",
+      "integrity": "sha1:156cce985f0f61a9d6cda23e034eab1822d993e4",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/index.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-form.component.ts"
     },
     {
-      "integrity": "sha1:5f3a4741d87c44271deaecef83f232ad83cc44ea",
+      "integrity": "sha1:0d940193e69b946acfa1d46a9d65066db14c28f4",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list-actions-cell.component.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list.component.ts"
     },
     {
-      "integrity": "sha1:2149014bc474486d8e629e2d9d82d138e07aa1c8",
+      "integrity": "sha1:328993d01222b8fa4914e18a9beb214b98f6429d",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/index.ts"
     },
     {
-      "integrity": "sha1:6ad6a8d164a4fcdd05318f9f9442ad02ea3bee77",
+      "integrity": "sha1:f490bb164c4a301e7bb3cc6b1348ff7d5b721510",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/index.ts"
     },
     {

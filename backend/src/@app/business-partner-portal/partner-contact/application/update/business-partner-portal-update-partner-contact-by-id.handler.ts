@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-contact.aurora.yaml
+ * @source cliter/business-partner-portal/partner-contact.module.yaml
  *
  * MANUALLY MAINTAINED BLOCK (design D5/D6/D7 — atomic account sync + isUser
  * diff + isPrincipal uniqueness on update; add-bpp-iam-provisioning, task

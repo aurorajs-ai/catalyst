@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/account-production-order-position.aurora.yaml
+ * @source cliter/production-planning/account-production-order-position.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ProductionPlanningPaginateAccountsProductionOrderPositionsService } from '@app/production-planning/account-production-order-position/application/paginate/production-planning-paginate-accounts-production-order-positions.service.js';

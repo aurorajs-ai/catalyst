@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source cliter/iam/baseline-dialog.module.yaml
 */
 // 1 - export DTOs
 export { IamBaselineDialogDto } from './dto/iam-baseline-dialog.dto.js';

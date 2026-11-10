@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/payment-method.aurora.yaml
+ * @source cliter/business-partner-portal/payment-method.module.yaml
  */
 export * from './payment-method.detail-config';
 export * from './payment-method.graphql';

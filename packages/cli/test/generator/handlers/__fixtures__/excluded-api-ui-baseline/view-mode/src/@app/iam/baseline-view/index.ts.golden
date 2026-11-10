@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source cliter/iam/baseline-view.module.yaml
 */
 // 1 - export domain
 export * from './domain/index.js';

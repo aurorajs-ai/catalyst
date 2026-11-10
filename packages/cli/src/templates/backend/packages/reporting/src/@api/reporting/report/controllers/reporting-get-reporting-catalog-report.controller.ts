@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source cliter/reporting/report.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - @Auth('reporting.report.get') — uses the seeded CRUD permission. Custom per-op

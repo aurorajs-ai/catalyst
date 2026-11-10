@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.aurora.yaml
+ * @source cliter/iam/user.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import { type IamUserFieldsFragment } from '@src/src/app/aurora.types';

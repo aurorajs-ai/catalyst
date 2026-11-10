@@ -49,7 +49,7 @@ describe('backend codegen — deprecated "readonly" YAML spelling emits the cano
     const schemaDir = path.join(tempDir, 'cliter', 'iam');
     mkdirSync(schemaDir, { recursive: true });
     writeFileSync(
-      path.join(schemaDir, 'widget.aurora.yaml'),
+      path.join(schemaDir, 'widget.module.yaml'),
       YAML.stringify({
         aggregateName: 'IamWidget',
         aggregateProperties: [

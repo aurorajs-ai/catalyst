@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/room.aurora.yaml
+ * @source cliter/production-planning/room.module.yaml
  */
 import { ProductionPlanningRoom } from '@api/graphql.js';
 import { ProductionPlanningDeleteRoomByIdHandler } from '@app/production-planning/room/index.js';

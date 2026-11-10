@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.aurora.yaml
+ * @source cliter/hub/app-account.module.yaml
  */
 import { HubAppDto } from '@api/hub/app/index.js';
 import { IamAccountDto } from '@api/iam/account/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source cliter/tools/key-value.module.yaml
  */
 import { ToolsCreateKeyValueInput } from '@api/graphql.js';
 import { ToolsCreateKeyValuesHandler } from '@app/tools/key-value/index.js';

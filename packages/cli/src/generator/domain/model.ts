@@ -1,6 +1,6 @@
 /**
  * Core domain types for the code generator. Describes the input (module schema loaded from
- * `{bc}.aurora.yaml`) and intermediate representations used while rendering templates.
+ * `{bc}.module.yaml`) and intermediate representations used while rendering templates.
  * Types here have no behaviour — helpers live in sibling files (`property-*.ts`, `utils/code-gen.ts`).
  */
 
@@ -322,7 +322,7 @@ export interface RelationshipPivot {
 
 /**
  * Full schema for a generated module. This is the in-memory representation
- * loaded from `cliter/<bc>/<module>.aurora.yaml`, after validation and
+ * loaded from `cliter/<bc>/<module>.module.yaml`, after validation and
  * default-filling.
  */
 export interface ModuleDefinitionSchema {
@@ -394,7 +394,7 @@ export interface ModuleDefinitionSchema {
    * GraphQL field + resolver, and the FieldSchema relation entry. Optional
    * and default-absent — UNLIKE `hasOAuth`/`hasTenant`/`hasAuditing`, it is
    * NOT in `schema-loader.ts`'s `validateSchema()` required list: every
-   * existing `.aurora.yaml` (in this repo and consumer repos) must keep
+   * existing `.module.yaml` (in this repo and consumer repos) must keep
    * working without declaring it (non-breaking opt-in).
    */
   hasCustomFields?: boolean;
@@ -407,7 +407,7 @@ export interface ModuleDefinitionSchema {
    * own table (design.md D2/D3). `'table'` is recognized but NOT YET emitted
    * — its companion-table codegen is deferred to a follow-up change
    * (design.md Non-Goals). Mirrors `hasCustomFields`: optional, default-absent,
-   * non-breaking for every existing `.aurora.yaml`.
+   * non-breaking for every existing `.module.yaml`.
    */
   i18nStrategy?: 'embedded' | 'table';
   moduleName: string;

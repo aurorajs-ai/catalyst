@@ -13,7 +13,7 @@
  * ANY property, including one with no control at all. This is the exact
  * "orphan validator on a hand-removed control" bug design.md documents.
  *
- * Fixture: `__fixtures__/cliter/iam/readonly-widget.aurora.yaml` —
+ * Fixture: `__fixtures__/cliter/iam/readonly-widget.module.yaml` —
  * `status` (enum, non-nullable, readonly) and `code` (varchar, nullable,
  * readonly), plus a plain `name` control and a many-to-one FK (required by
  * the form-embed template, SPEC-15).

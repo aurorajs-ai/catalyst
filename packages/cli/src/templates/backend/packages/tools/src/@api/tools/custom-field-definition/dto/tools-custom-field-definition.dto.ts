@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.aurora.yaml
+ * @source cliter/tools/custom-field-definition.module.yaml
  */
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import { ToolsCustomFieldGroupDto } from '@api/tools/custom-field-group/index.js';

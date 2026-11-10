@@ -9,23 +9,23 @@
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/procedure.columns.ts"
     },
     {
-      "integrity": "sha1:0149f96c8d1572b605a8af0e014b764486ddde2f",
+      "integrity": "sha1:598f6536f6f8b4e877282fa674c52d2e7648496a",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.detail-config.ts"
     },
     {
-      "integrity": "sha1:fffe7c7b009271c202d3fdfac71a353f56a2309e",
+      "integrity": "sha1:8ef3da0071746802741f7a981b07dbd395513db2",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.graphql.ts"
     },
     {
-      "integrity": "sha1:f1bdcd242c516a640d9e5e12f94781b5d6960b17",
+      "integrity": "sha1:4e1a6a8419a9331422e0a2fb43a86fb227af7dc8",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.list-config.ts"
     },
     {
-      "integrity": "sha1:0506cb730d6117f4fa86002794444cf4389272a2",
+      "integrity": "sha1:dc1072bffec2b4ee154d97294108de9efa03e5bb",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.resolvers.ts"
     },
     {
-      "integrity": "sha1:f90e00186081403c3f3b25dd1aa2dc03cfaa71e9",
+      "integrity": "sha1:9ebe2b7e89623c54fefc1a487312deaf755061f7",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/index.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/index.ts"
     },
     {
-      "integrity": "sha1:97ff2a85bff924513f4bcda06433531b735bc3c3",
+      "integrity": "sha1:da73ce214e9d2ab9d75655dbc4d192961950caec",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/index.ts"
     }
   ],

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source cliter/tools/custom-field-group.module.yaml
  */
 import { createMutation, findByIdQuery, updateByIdMutation } from './custom-field-group.graphql';
 

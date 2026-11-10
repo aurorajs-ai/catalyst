@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.aurora.yaml
+ * @source cliter/tools/assistant-conversation.module.yaml
  */
 // 1 - export DTOs
 export { ToolsAssistantConversationDto } from './dto/tools-assistant-conversation.dto.js';

@@ -5,7 +5,7 @@
  * relevant to the module I am generating right now", whichever endpoint
  * that module is (source or target).
  *
- * Walks every `cliter/<bc>/<module>.aurora.yaml`, INCLUDING every
+ * Walks every `cliter/<bc>/<module>.module.yaml`, INCLUDING every
  * many-to-many property's own pivot module (`buildPivotSchema(pivot)`) as a
  * separate candidate source — a pivot's own FK columns are independently
  * cross-BC-eligible (e.g. `hubAppAccount.account` -> `iam/account`), exactly
@@ -41,7 +41,7 @@ function schemaCandidates(schema: ModuleDefinitionSchema): CrossBcRelationCandid
 }
 
 /**
- * Scans EVERY `cliter/<bc>/<module>.aurora.yaml` under `cwd` and returns
+ * Scans EVERY `cliter/<bc>/<module>.module.yaml` under `cwd` and returns
  * every declared cross-BC relation candidate in the project.
  */
 export function discoverDeclaredCrossBcRelations(cwd: string): CrossBcRelationCandidate[] {

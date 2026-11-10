@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ * @source cliter/sap-integration/sap-sync-state.module.yaml
  */
 import { SapIntegrationUpdateSapSyncStatesInput } from '@api/graphql.js';
 import { SapIntegrationDrizzleSapSyncStateRepository } from '@app/sap-integration/sap-sync-state/infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.repository.js';

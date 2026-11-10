@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoicePositionDto } from '@api/business-partner-portal/purchase-invoice-position/index.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsHandler } from '@app/business-partner-portal/purchase-invoice-position/index.js';

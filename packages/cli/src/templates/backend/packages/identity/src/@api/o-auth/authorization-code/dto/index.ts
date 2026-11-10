@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.aurora.yaml
+ * @source cliter/o-auth/authorization-code.module.yaml
  */
 export { OAuthAuthorizationCodeDto } from './o-auth-authorization-code.dto.js';
 export { OAuthUpdateAuthorizationCodeByIdDto } from './o-auth-update-authorization-code-by-id.dto.js';

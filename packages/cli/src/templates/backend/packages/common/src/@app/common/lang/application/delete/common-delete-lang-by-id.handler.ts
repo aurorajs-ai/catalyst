@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.aurora.yaml
+ * @source cliter/common/lang.module.yaml
  */
 import { CommonLang } from '@api/graphql.js';
 import { CommonDeleteLangByIdService } from '@app/common/lang/application/delete/common-delete-lang-by-id.service.js';

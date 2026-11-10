@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-extraction-field.aurora.yaml
+ * @source cliter/business-partner-portal/partner-extraction-field.module.yaml
  */
 import { BusinessPartnerPortalPaginatePartnerExtractionFieldsHandler } from '@app/business-partner-portal/partner-extraction-field/index.js';
 import { Auth } from '@aurora/decorators/index.js';

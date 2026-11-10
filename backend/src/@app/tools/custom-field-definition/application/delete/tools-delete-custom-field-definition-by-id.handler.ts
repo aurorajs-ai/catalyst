@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.aurora.yaml
+ * @source cliter/tools/custom-field-definition.module.yaml
  */
 import { ToolsCustomFieldDefinition } from '@api/graphql.js';
 import { ToolsDeleteCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/delete/tools-delete-custom-field-definition-by-id.service.js';

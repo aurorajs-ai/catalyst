@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.aurora.yaml
+ * @source cliter/o-auth/session.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

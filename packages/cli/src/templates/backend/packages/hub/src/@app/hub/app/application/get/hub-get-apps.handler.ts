@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source cliter/hub/app.module.yaml
  *
  * SECURITY DIVERGENCE — do NOT remove this block on regeneration.
  * Threat: hubGetApps is a public launchpad read gated by hub.launchpad.access.

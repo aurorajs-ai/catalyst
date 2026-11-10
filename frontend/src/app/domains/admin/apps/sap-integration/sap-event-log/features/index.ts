@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ * @source cliter/sap-integration/sap-event-log.module.yaml
  */
 export { default as SapEventLogDetailComponent } from './sap-event-log-detail.component';
 export * from './sap-event-log-form.component';

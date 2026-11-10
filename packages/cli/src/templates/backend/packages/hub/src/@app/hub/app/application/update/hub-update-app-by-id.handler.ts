@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source cliter/hub/app.module.yaml
  *
  * MANUALLY MAINTAINED: strip of immutable fields before Obj.diff.
  *   - `code` is the OAuth client_id of the satellite — immutable after registration.

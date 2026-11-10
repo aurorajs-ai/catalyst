@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.aurora.yaml
+ * @source cliter/hub/app-account.module.yaml
  */
 import { deleteByIdMutation, fields, getQuery, paginationQuery } from './app-account.graphql';
 

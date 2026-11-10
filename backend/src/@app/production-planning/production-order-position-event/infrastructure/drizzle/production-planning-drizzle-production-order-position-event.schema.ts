@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ * @source cliter/production-planning/production-order-position-event.module.yaml
  */
 import { productionPlanningProductionOrderPositionTable } from '@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.schema.js';
 import {

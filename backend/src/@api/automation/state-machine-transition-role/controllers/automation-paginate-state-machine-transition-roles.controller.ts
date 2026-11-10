@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition-role.aurora.yaml
+ * @source cliter/automation/state-machine-transition-role.module.yaml
  */
 import { AutomationPaginateStateMachineTransitionRolesHandler } from '@app/automation/state-machine-transition-role/index.js';
 import { Auth } from '@aurora/decorators/index.js';

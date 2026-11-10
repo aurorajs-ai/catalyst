@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/mailbox.columns.ts"
     },
     {
-      "integrity": "sha1:e4b450c8efb69254d71038a60e82dd94d1c050f5",
+      "integrity": "sha1:54df38f1e082be64b09f716528d78d34716b0f55",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.detail-config.ts"
     },
     {
@@ -33,11 +33,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.graphql.ts"
     },
     {
-      "integrity": "sha1:dd8321d68f410b6857ad55a0f6282f81c2f3cde9",
+      "integrity": "sha1:05f5aec4c7d44d7959c0020669cb860563ba5a8f",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.list-config.ts"
     },
     {
-      "integrity": "sha1:2a35ab59b44fb00998e022b525fe572216a5ec04",
+      "integrity": "sha1:6e019693abc05fb148b106042168681ee28021ac",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/data-access/mailbox.resolvers.ts"
     },
     {
@@ -61,11 +61,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-list.component.ts"
     },
     {
-      "integrity": "sha1:8533f07e78c368bb31a336365be1f56c3795de2c",
+      "integrity": "sha1:bbb754268b979af5bef5ff4672e6db28b79f6a99",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/index.ts"
     },
     {
-      "integrity": "sha1:a1e768c7c65ca57df5d116b7246615c51f647c62",
+      "integrity": "sha1:71b230edca852c820dca69ed0265ad8dcb9a7949",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/index.ts"
     },
     {

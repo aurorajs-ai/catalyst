@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-header.aurora.yaml
+ * @source cliter/production-planning/production-order-header.module.yaml
  */
 export { default as ProductionOrderHeaderDetailComponent } from './production-order-header-detail.component';
 export * from './production-order-header-form.component';

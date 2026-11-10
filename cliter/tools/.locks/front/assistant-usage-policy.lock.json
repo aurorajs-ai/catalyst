@@ -21,35 +21,35 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:4f9cac638c3c1a7f79b575ab16c8ca9937549449",
+      "integrity": "sha1:e01a39bbd864571503d2ffda109d74a09889293c",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/assistant-usage-policy.columns.ts"
     },
     {
-      "integrity": "sha1:dc2ecea8c9c06516030ed3391d7c53400f685087",
+      "integrity": "sha1:17cbf6e1745b840056ae4c0882423778c173b4fc",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/data-access/assistant-usage-policy.detail-config.ts"
     },
     {
-      "integrity": "sha1:6efe4a5c3a73c06ec29afcecd870c39f059fecc8",
+      "integrity": "sha1:2de903c4f286841a73a512a891b2fbbc96b26f92",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/data-access/assistant-usage-policy.graphql.ts"
     },
     {
-      "integrity": "sha1:b4deecd1b9d64525a4ec945cd0a923b7cab246a3",
+      "integrity": "sha1:125daceec2edba74f6190041256e4b0e2b97cddf",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/data-access/assistant-usage-policy.list-config.ts"
     },
     {
-      "integrity": "sha1:3368d57bee5b1e7602588e7947ffbb1ae38250f7",
+      "integrity": "sha1:dd7f05d7245afe04521bf98055873d34d85254e6",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/data-access/assistant-usage-policy.resolvers.ts"
     },
     {
-      "integrity": "sha1:ef63b6cd89601ee99e950d4ecb670157c3df22c9",
+      "integrity": "sha1:770c4e27666e580b16fc02c7b0abca40d30513be",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/data-access/index.ts"
     },
     {
-      "integrity": "sha1:972eb0730a72ba034f6d14601fc65e8920da82a6",
+      "integrity": "sha1:f6504a5f6a78c036105e990d6253c9d44af3e6ae",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/features/assistant-usage-policy-form.component.ts"
     },
     {
-      "integrity": "sha1:36c7f9002f8381f8b060bb28c7e18ca53e749b0e",
+      "integrity": "sha1:4b26394792c5d86e66ab7368b4645048531d1e49",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/features/assistant-usage-policy-list-actions-cell.component.ts"
     },
     {
@@ -57,11 +57,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/features/assistant-usage-policy-list.component.ts"
     },
     {
-      "integrity": "sha1:1e3902bf2619eb8db849bc1cd8ed2f689a84204f",
+      "integrity": "sha1:c95e8e05b74593dbad910690c26399558ed8dffb",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/features/index.ts"
     },
     {
-      "integrity": "sha1:a6f640abf9d2e1d84bfeee2797b42b7f94e1993a",
+      "integrity": "sha1:0cd8caf1a3292e2bbb44cfadef891ac433153173",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/index.ts"
     },
     {

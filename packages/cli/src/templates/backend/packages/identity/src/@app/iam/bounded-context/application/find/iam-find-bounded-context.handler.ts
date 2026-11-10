@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.aurora.yaml
+ * @source cliter/iam/bounded-context.module.yaml
  */
 import { IamBoundedContext } from '@api/graphql.js';
 import { IamFindBoundedContextService } from '@app/iam/bounded-context/application/find/iam-find-bounded-context.service.js';

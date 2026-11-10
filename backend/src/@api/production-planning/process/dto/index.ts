@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/process.aurora.yaml
+ * @source cliter/production-planning/process.module.yaml
  */
 export { ProductionPlanningCreateProcessDto } from './production-planning-create-process.dto.js';
 export { ProductionPlanningProcessDto } from './production-planning-process.dto.js';

@@ -7,7 +7,7 @@
  *
  * The per-BC relations file imports `<bc><Module>CustomFieldValueTable` from
  * the SAME barrel as the parent (`@app/<bc>/<mod>`, design.md D2: "satellite
- * of the parent module, no separate .aurora.yaml aggregate") —
+ * of the parent module, no separate .module.yaml aggregate") —
  * `relations-builder.ts::buildCustomFieldValueRelationsModuleEntry` already
  * assumes this. Without this barrel export, that import does not resolve.
  *

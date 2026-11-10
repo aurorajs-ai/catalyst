@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ * @source cliter/sap-integration/sap-sync-state.module.yaml
  */
 import {
   SapIntegrationSapSyncStateDto,

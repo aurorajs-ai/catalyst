@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/tools/key-value.aurora.yaml
+# @source cliter/tools/key-value.module.yaml
 enum ToolsKeyValueTypeEnum {
   ARRAY
   BOOLEAN

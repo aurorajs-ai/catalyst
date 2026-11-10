@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ * @source cliter/business-partner-portal/business-partner.module.yaml
  *
  * MANUALLY MAINTAINED BLOCK (design D4 — atomic IamTenant sync on update;
  * add-bpp-iam-provisioning, task 3.2). Mirrors HubCreateAppHandler's

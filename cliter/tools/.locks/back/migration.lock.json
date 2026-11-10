@@ -125,19 +125,19 @@
       "path": "backend/src/@api/tools/migration/controllers/tools-update-migrations.controller.ts"
     },
     {
-      "integrity": "sha1:1bb9a1bfddd51c9b17e6efa232640973143c7b5f",
+      "integrity": "sha1:f56a5c06d4f6156e0e9da6f39cf48869019858ab",
       "path": "backend/src/@api/tools/migration/dto/tools-migration.dto.ts"
     },
     {
-      "integrity": "sha1:5758efa0341bbbb9592c10c65435237e19c6a529",
+      "integrity": "sha1:4481fdecd2e4b2620dd3ecc06fafaf4aa56294ac",
       "path": "backend/src/@api/tools/migration/dto/tools-create-migration.dto.ts"
     },
     {
-      "integrity": "sha1:11c8ddb80fb94b5a3d33f31facf1e39f0ba1868b",
+      "integrity": "sha1:0255b592e58081977f7c9ddaf29e593b9557015f",
       "path": "backend/src/@api/tools/migration/dto/tools-update-migration-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:ff2ed6a4557aa8e3f1bd954a08939f62d879b791",
+      "integrity": "sha1:903bab4406f910aa10a29bae6ab02553e127b2a0",
       "path": "backend/src/@api/tools/migration/dto/tools-update-migrations.dto.ts"
     },
     {

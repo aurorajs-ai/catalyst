@@ -9,23 +9,23 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/sap-sync-state.columns.ts"
     },
     {
-      "integrity": "sha1:110818e5f4621df271e42878741dca2274b8d1bf",
+      "integrity": "sha1:f0e8f7e71b41b6296788109a1f318f812cb765d7",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/data-access/sap-sync-state.detail-config.ts"
     },
     {
-      "integrity": "sha1:208ce72167df892308f8a87cb62354d3a4ad4a2b",
+      "integrity": "sha1:eab1438bd2b4550fa29b47153b1f52ab07f29b05",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/data-access/sap-sync-state.graphql.ts"
     },
     {
-      "integrity": "sha1:e2fa11b4a54c687afbec600d66b1ff742633e951",
+      "integrity": "sha1:2bc4ad5d741335ec39b08eb692264c3983c25e8f",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/data-access/sap-sync-state.list-config.ts"
     },
     {
-      "integrity": "sha1:3e175db9b2b4104b13c7d4b75675e48f6548d295",
+      "integrity": "sha1:b1d0121950145cc6f4da1725d4257a27360687d3",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/data-access/sap-sync-state.resolvers.ts"
     },
     {
-      "integrity": "sha1:0f3b00c12cd13767ffb25b2cd73955134d8f5302",
+      "integrity": "sha1:3db2728b2728ac381ebfc89ffa8e33129762de07",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/data-access/index.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/features/index.ts"
     },
     {
-      "integrity": "sha1:914569f87866755558a00db74eb5390f4db417f9",
+      "integrity": "sha1:4649a2f82f04a9b3b74e2a2253b0bd9291df40b3",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-state/index.ts"
     }
   ],

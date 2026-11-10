@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-option.aurora.yaml
+ * @source cliter/tools/custom-field-option.module.yaml
  */
 import { ToolsCustomFieldDefinitionDto } from '@api/tools/custom-field-definition/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

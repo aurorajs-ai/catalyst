@@ -5,27 +5,27 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/reporting.types.ts"
     },
     {
-      "integrity": "sha1:aa9c6c9da1528ea0a1f27a80fa75d741f288c295",
+      "integrity": "sha1:2160d90103dd3761eae376049f0be007b118f48c",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/report-category.columns.ts"
     },
     {
-      "integrity": "sha1:c584551bda80277781deb752f71a3909e9b578af",
+      "integrity": "sha1:2e3bd3d8a05688bd7f852d05b43c7b493cb6f600",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.detail-config.ts"
     },
     {
-      "integrity": "sha1:bbbd929d02d9d291a5e06996b86b295cc1f9cb8d",
+      "integrity": "sha1:b4728de406e5d0bbfd65ec67341932e11503ceec",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.graphql.ts"
     },
     {
-      "integrity": "sha1:2bd66888fcdafc9dfeaf688e2289c3e50460be6d",
+      "integrity": "sha1:702f80586993b6b6374018a5de54dac7b8fd6324",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.list-config.ts"
     },
     {
-      "integrity": "sha1:2aaa375cb88bf29ddc13155783f552313aa9b249",
+      "integrity": "sha1:c4fffdaf1edda0c54725cc01733ee892c87494a5",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.resolvers.ts"
     },
     {
-      "integrity": "sha1:0458c0d3d984ff35ae58395f15bf7de6f37f48e0",
+      "integrity": "sha1:e7133ca2ee34c1b081121241fdbdf9d1ddcd806a",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/index.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/report-category-form.component.ts"
     },
     {
-      "integrity": "sha1:b8cb556cc2d76dc85acacec2de91a7e2f91c18ac",
+      "integrity": "sha1:b184f29266b2ceb4b147ad5bc203e002ed931bff",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/report-category-list-actions-cell.component.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/report-category-list.component.ts"
     },
     {
-      "integrity": "sha1:8cdcf2ab766ab8bba788cd05ac9577d89be1a8de",
+      "integrity": "sha1:7446e87721fc399b44e5f7f455ba9a2ad73f4c96",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/index.ts"
     },
     {
-      "integrity": "sha1:acfa5f8f398bcb558de32b23bd5b30ae10a7593d",
+      "integrity": "sha1:c865239ddfbf6e00ff836813e67e7ac8b9abbc0a",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/index.ts"
     }
   ],

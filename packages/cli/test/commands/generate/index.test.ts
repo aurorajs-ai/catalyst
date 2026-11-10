@@ -57,7 +57,7 @@ describe('generate', () => {
       const dir = join(cwd, 'cliter', 'iam');
       mkdirSync(dir, { recursive: true });
       writeFileSync(
-        join(dir, 'widget.aurora.yaml'),
+        join(dir, 'widget.module.yaml'),
         YAML.stringify({
           aggregateName: 'IamWidget',
           aggregateProperties: [
