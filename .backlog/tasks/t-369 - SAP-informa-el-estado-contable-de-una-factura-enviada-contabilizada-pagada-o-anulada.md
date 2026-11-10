@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
-updated_date: '2026-11-10T09:43:00Z'
+updated_date: '2026-11-10T11:52:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -52,21 +52,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La factura tiene una relación erpStatusId gobernada por su propia máquina de estados, con POSTED, PAID y CANCELLED sembrados una sola vez
-- [ ] #2 Una API para SAP recibe el id del header y el código del estado del ERP y mueve la factura por el puerto transition, dejando fila de historial
-- [ ] #3 La API rechaza una factura que no está en SENT o ARCHIVED, un código desconocido y una transición que la máquina no permite, con errores traducidos
-- [ ] #4 La API exige un permiso propio con @Auth, el mismo mecanismo que download-supplier-document
-- [ ] #5 Informar el estado del ERP no cambia stateId: la factura sigue en ARCHIVED
-- [ ] #6 El listado y el detalle de la factura muestran el estado del ERP con su color y su nombre en el idioma del panel
-- [ ] #7 Cada criterio de dominio cita su regla de negocio (nueva o existente) o su sección de CONTEXT.md
-- [ ] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 La factura tiene una relación erpStatusId gobernada por su propia máquina de estados, con POSTED, PAID y CANCELLED sembrados una sola vez
+- [x] #2 Una API para SAP recibe el id del header y el código del estado del ERP y mueve la factura por el puerto transition, dejando fila de historial
+- [x] #3 La API rechaza una factura que no está en SENT o ARCHIVED, un código desconocido y una transición que la máquina no permite, con errores traducidos
+- [x] #4 La API exige un permiso propio con @Auth, el mismo mecanismo que download-supplier-document
+- [x] #5 Informar el estado del ERP no cambia stateId: la factura sigue en ARCHIVED
+- [x] #6 El listado y el detalle de la factura muestran el estado del ERP con su color y su nombre en el idioma del panel
+- [x] #7 Cada criterio de dominio cita su regla de negocio (nueva o existente) o su sección de CONTEXT.md
+- [x] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -127,4 +127,25 @@ T-368 (PR #660) identifica la máquina de estados por `entityType + field`. Al h
 2. Las reglas guardadas tienen `stateCode` sin campo y `MOVE_TO_STATE` falla al ejecutarlas. Crear una migración de datos con `pnpm db:generate --name move-to-state-state-code-with-field --custom` y copiar el `UPDATE` de `backend/src/database/migrations/drizzle/20261107212445_move-to-state-state-code-with-field/migration.sql` de catalyst (idempotente).
 
 Después: `pnpm front:graphql:types` a mano (lo exige todo upgrade) y comprobar que los consumidores de ACME pasan `field` en registro, lector, transicionador y enlace `stateMachines` (el compilador los señala).
+
+## Verificación (2026-11-10)
+
+Puertas: /security-review sin hallazgos confirmados. judgment-day, dos jueces ciegos + conformidad:
+- Ronda 1: 2 hallazgos graves verificados (WARNING real): el código ERP desconocido se rechazaba antes del 404 y de la guarda SENT/ARCHIVED (contradecía BR-...-066 casos 5 y 6); el proceso report-erp-accounting-status no cumplía la definición de proceso (una pantalla) y se quitó del catálogo. 0 refutados, 0 sin verificar. El primer juez A devolvió skill_resolution none y se relanzó.
+- Ronda 2 (un juez, solo la corrección): 0 hallazgos graves. APPROVED.
+- INFO sin cambio: el cuerpo de la petición no se valida (como release-hold); primer aviso con PENDING da 400; la sección Tests de -066 no cita los 4 tests nuevos.
+Tests: unitarios de la cabecera 565/565; e2e report-erp-status 15/15 y otras 3 suites e2e tocadas en verde (53/53); cli:test 5103/5103; br:validate, processes:validate y manual:compile limpios.
+
+## Evidencia de los criterios
+1. registration.ts (segunda declaración, PENDING mínimo; POSTED/PAID/CANCELLED en initialConfiguration); migración 20261110094847_purchase-invoice-header-erp-status. BR-...-065.
+2. Controller report-erp-status + erp-status-reporter.service.ts (enter + transition por el puerto); e2e: dos filas de historial con la cuenta de SAP. BR-...-066.
+3. 409 purchaseInvoiceErpStatusNeedsSent y purchaseInvoiceErpStatusUnknown (i18n en/es); 400 stateMachineManualTransitionNotFound / stateMachineTransitionForbidden desde automation. BR-...-066 casos 4-10.
+4. @Auth('businessPartnerPortal.purchaseInvoiceHeader.reportErpStatus'), permiso sembrado sin roles junto a downloadSupplierDocument; e2e 403/401. BR-...-066 caso 11; CONTEXT.md «Permiso y configuración del administrador».
+5. El servicio solo escribe { id, erpStatusId }; e2e comprueba state_id ARCHIVED. BR-...-065 caso 4.
+6. Columna erpStatus en purchase-invoice-header.columns.ts y badge en el detalle (color + nameI18n del idioma activo).
+7. Cada criterio de dominio cita BR-...-065/-066 o CONTEXT.md «Purchase Invoice ERP Status»; @rule en reporter, handler y registro.
+8. Procesos: sin cambios. Reglas: actualizadas BR-BPP-PURCHASE-INVOICE-HEADER-065, -066.
+Permisos documentados en BR-...-066 y CONTEXT.md.
+
+DoD 2: Prettier limpio en los ficheros tocados (salvo snapshot.json de drizzle-kit, generado, igual que los anteriores); hr:lint-barrels sin violaciones en ficheros del diff (las 37 que imprime son HR-BARRELS-005 informativas y previas).
 <!-- SECTION:NOTES:END -->
