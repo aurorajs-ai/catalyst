@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-10T13:46:29.116Z",
+  "generatedAt": "2026-11-10T22:37:04.240Z",
   "totalFiles": 46,
-  "totalRules": 335,
-  "activeRules": 238,
+  "totalRules": 336,
+  "activeRules": 239,
   "derogatedRules": 97,
   "proposedRules": 0,
   "byId": {
@@ -22789,6 +22789,43 @@
       "severity": "blocking",
       "last_updated": "2026-11-03"
     },
+    "BR-TOOLS-ASSISTANT-USAGE-003": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-003",
+      "title": "El asistente envía al modelo, como contexto, solo la pregunta y la respuesta de los últimos turnos de la conversación",
+      "filePath": "cliter/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage.module.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "tope global",
+        "global cap",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
     "BR-TOOLS-CUSTOM-FIELD-001": {
       "id": "BR-TOOLS-CUSTOM-FIELD-001",
       "title": "Una definición de campo personalizado pertenece a un grupo y su key es inmutable",
@@ -24100,6 +24137,7 @@
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-CUSTOM-FIELD-001",
       "BR-TOOLS-CUSTOM-FIELD-004",
       "BR-TOOLS-CUSTOM-FIELD-005",
@@ -25162,7 +25200,8 @@
     ],
     "tools/assistant-usage": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "tools/custom-field-definition": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -25867,7 +25906,8 @@
       "BR-BPP-001",
       "BR-BPP-002",
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "iam tenant provisioning": [
       "BR-BPP-001",
@@ -38779,12 +38819,14 @@
     "tope global": [
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "global cap": [
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "rol sin política": [
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
@@ -38794,47 +38836,58 @@
     ],
     "uso del asistente": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "assistant usage": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "registro de tokens": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "token ledger": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "cuota": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "quota": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "límite de la cuenta": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "account limit": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "acciones guiadas": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "guided actions": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "provider": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
-      "BR-TOOLS-ASSISTANT-USAGE-002"
+      "BR-TOOLS-ASSISTANT-USAGE-002",
+      "BR-TOOLS-ASSISTANT-USAGE-003"
     ],
     "campos personalizados": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -45128,35 +45181,40 @@
       "pattern": "cliter/tools/assistant-usage.module.yaml",
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
-        "BR-TOOLS-ASSISTANT-USAGE-002"
+        "BR-TOOLS-ASSISTANT-USAGE-002",
+        "BR-TOOLS-ASSISTANT-USAGE-003"
       ]
     },
     {
       "pattern": "backend/src/@app/tools/assistant-usage/**",
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
-        "BR-TOOLS-ASSISTANT-USAGE-002"
+        "BR-TOOLS-ASSISTANT-USAGE-002",
+        "BR-TOOLS-ASSISTANT-USAGE-003"
       ]
     },
     {
       "pattern": "backend/src/@api/tools/assistant-usage/**",
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
-        "BR-TOOLS-ASSISTANT-USAGE-002"
+        "BR-TOOLS-ASSISTANT-USAGE-002",
+        "BR-TOOLS-ASSISTANT-USAGE-003"
       ]
     },
     {
       "pattern": "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
-        "BR-TOOLS-ASSISTANT-USAGE-002"
+        "BR-TOOLS-ASSISTANT-USAGE-002",
+        "BR-TOOLS-ASSISTANT-USAGE-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/tools/assistant/**",
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
-        "BR-TOOLS-ASSISTANT-USAGE-002"
+        "BR-TOOLS-ASSISTANT-USAGE-002",
+        "BR-TOOLS-ASSISTANT-USAGE-003"
       ]
     },
     {

@@ -544,6 +544,10 @@ Spartan convention:
 - `[state]="dialogOpen() ? 'open' : 'closed'"` (string, NOT boolean `[open]`)
 - `(closed)="dialogOpen.set(false)"` (event name is `closed`, NOT `close`)
 
+The generated `<hlm-dialog>` SHALL NOT close on an outside pointer event, so a click outside the
+dialog does not close it nor discard the values typed in its form. It SHALL still close with Cancel,
+the X button and Escape.
+
 The list component SHALL expose state to:
 
 - Track whether the dialog is open (`signal<boolean>`)
@@ -572,6 +576,16 @@ via `routerLink` as they do pre-SPEC-08.
 
 - **WHEN** a module has `detailMode: 'view'` (default)
 - **THEN** the list template does NOT contain `hlm-dialog` or `<bc-...-form />`; the create action is an `<a routerLink="new">` and row edit navigates to `/edit/:id`
+
+#### Scenario: An outside click does not close the generated dialog
+
+- **WHEN** a generated form dialog is open with typed values and the user clicks outside it
+- **THEN** the dialog stays open and the typed values are kept
+
+#### Scenario: The generated dialog still closes by its own controls
+
+- **WHEN** a generated form dialog is open and the user presses Cancel, the X button or Escape
+- **THEN** the dialog closes
 
 ### Requirement: Target route shape per `detailMode` (documentation only — not enforced by SPEC-08)
 
