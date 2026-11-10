@@ -78,7 +78,7 @@ describe('writeManualSidecar', () => {
     const root = makeTmpDir();
     const sourceRoot = path.join(root, 'cliter');
     const outRoot = path.join(root, 'out');
-    writeTree(sourceRoot, { 'queue-manager/queue-manager.aurora.yaml': 'x: 1' });
+    writeTree(sourceRoot, { 'queue-manager/queue-manager.module.yaml': 'x: 1' });
 
     writeManualSidecar({ boundedContext: 'queue-manager', sourceRoot, outRoot });
 
