@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-08T18:10:00Z'
+updated_date: '2026-11-10T09:37:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -91,3 +91,15 @@ Decisiones:
 
 Medido en el navegador (localhost:4200, iam/tenant en diálogo): el clic en el chat cae en cdk-overlay-backdrop, el diálogo se cierra y se pierde lo escrito; el foco por código en el chat sí funciona con el diálogo abierto. Lo resuelve T-378.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-10T09:37:00Z
+
+---
+
+Cambio de la decisión 8 (exploración de T-379, 2026-11-10): prefill ya NO lo declara actions.yaml. La compilación del manual lo calcula desde el YAML del módulo (hasAssistant: true en el módulo; campos enum y boolean sin hasAssistant: false ni readOnly) y lo escribe en la acción compilada (manual.<lang>.json). La lista permitida del backend y AssistedFormService leen ese valor compilado. Pantallas propias sin module.yaml (p. ej. el motor de reglas) no participan hasta que haya una necesidad real.
+
+---
+<!-- COMMENTS:END -->
