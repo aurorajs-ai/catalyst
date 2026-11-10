@@ -3,10 +3,10 @@ id: T-379
 title: >-
   El catálogo de acciones guiadas es una pieza del BC que la CLI genera desde el
   YAML del módulo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-10T12:23:00Z'
+updated_date: '2026-11-10T14:39:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -106,6 +106,14 @@ Evidencia de los criterios (PR #675):
 #4 schema-loader.ts:136 (módulo) y :296 (propiedad); password/encrypted nunca rellenables (compile.test.ts:949).
 #5 Procesos: sin cambios (/processes:check). Reglas: sin cambios (/business-rules:check; solo la ruta del glosario de assistant-usage.md).
 DoD: cli 5129, manual 115, packager 510, backend manual 90 en verde; Prettier y lint de barrels sin errores en el diff; PR #675 a main.
+
+---
+
+created: 2026-11-10T14:39:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
