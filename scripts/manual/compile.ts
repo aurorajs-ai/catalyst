@@ -519,7 +519,7 @@ const ACTION_FIELDS = ['id', 'route', 'kind', 'tourId', 'label'] as const;
 const ACTION_KINDS: readonly string[] = ['open', 'create'];
 
 /**
- * Reads and validates `cliter/<bc>/manual/actions.yaml` and resolves it per language. `toursByLang`
+ * Reads and validates `cliter/<bc>/actions.yaml` and resolves it per language. `toursByLang`
  * holds the tour ids each language of the bounded context compiled; `langs` are the languages the
  * bounded context has a manual in, each of which needs a label.
  */
@@ -688,7 +688,7 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
       }
     }
 
-    const actionsFile = join(manualDir, 'actions.yaml');
+    const actionsFile = join(roots.boundedContextsDir, bc, 'actions.yaml');
     if (existsSync(actionsFile)) {
       const langs = [...new Set(bcSources.map((source) => source.lang))];
       const toursByLang = new Map(
