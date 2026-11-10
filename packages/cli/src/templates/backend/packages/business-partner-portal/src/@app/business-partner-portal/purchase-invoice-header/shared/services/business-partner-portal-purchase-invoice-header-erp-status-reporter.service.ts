@@ -72,17 +72,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterService 
       this.stateReader.findStateByCode(ENTITY_TYPE, ERP_STATUS_FIELD, code),
     ]);
 
-    if (!target) {
-      // Without `statusCode` in the body the Apollo driver drops it to a 500 and loses `translation`.
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
-        message: `The ERP status "${code}" is not configured for purchase invoices`,
-        translation: 'business-partner-portal.error.purchaseInvoiceErpStatusUnknown',
-        params: { code },
-      });
-    }
-
     // `db.transaction` types its result as `unknown`: the callback returns the accepted state.
     const accepted = (await this.db.transaction(async (tx) => {
       const txHandlerMeta: HandlerMeta = {
@@ -103,6 +92,17 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterService 
           error: 'Conflict',
           message: `BusinessPartnerPortalPurchaseInvoiceHeader with id: ${invoiceId} is not in the ${STATE.SENT} or ${STATE.ARCHIVED} state and cannot receive an ERP status`,
           translation: 'business-partner-portal.error.purchaseInvoiceErpStatusNeedsSent',
+        });
+      }
+
+      if (!target) {
+        // Without `statusCode` in the body the Apollo driver drops it to a 500 and loses `translation`.
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message: `The ERP status "${code}" is not configured for purchase invoices`,
+          translation: 'business-partner-portal.error.purchaseInvoiceErpStatusUnknown',
+          params: { code },
         });
       }
 

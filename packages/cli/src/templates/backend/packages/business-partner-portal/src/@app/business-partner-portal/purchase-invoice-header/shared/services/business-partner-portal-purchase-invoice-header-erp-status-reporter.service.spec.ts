@@ -200,7 +200,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterService', (
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('rejects an unknown code before opening a transaction', async () => {
+  it('rejects an unknown code on a SENT or ARCHIVED invoice, writing nothing', async () => {
     const error = await report('REFUNDED').catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(ConflictException);
@@ -209,7 +209,32 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterService', (
       translation: 'business-partner-portal.error.purchaseInvoiceErpStatusUnknown',
       params: { code: 'REFUNDED' },
     });
-    expect(db.transaction).not.toHaveBeenCalled();
+    expect(sequence).toEqual(['begin']);
+    expect(transitioner.enter).not.toHaveBeenCalled();
+    expect(transitioner.transition).not.toHaveBeenCalled();
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('answers NeedsSent, not Unknown, for an unknown code on an invoice in another state', async () => {
+    repository.findByIdForUpdate.mockResolvedValue({
+      id: INVOICE_ID,
+      stateId: APPROVED_ID,
+      erpStatusId: null,
+    });
+
+    const error = await report('REFUNDED').catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ConflictException);
+    expect((error as ConflictException).getResponse()).toMatchObject({
+      statusCode: 409,
+      translation: 'business-partner-portal.error.purchaseInvoiceErpStatusNeedsSent',
+    });
+  });
+
+  it('answers 404, not Unknown, for an unknown code on a missing invoice', async () => {
+    repository.findByIdForUpdate.mockResolvedValue(undefined);
+
+    await expect(report('REFUNDED')).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('answers 404 for a missing invoice', async () => {

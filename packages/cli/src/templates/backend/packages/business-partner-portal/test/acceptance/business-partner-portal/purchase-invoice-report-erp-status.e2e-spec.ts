@@ -385,6 +385,22 @@ describe('business-partner-portal — SAP reports the ERP status of an invoice (
       await report({ id: randomUUID(), code: 'POSTED' }, sapToken).expect(404);
     });
 
+    it('answers NeedsSent, not Unknown, for an unknown code on an invoice in another state', async () => {
+      const res = await report({ id: INVOICE_IDS.approved, code: 'REFUNDED' }, sapToken).expect(
+        409,
+      );
+
+      expect(res.body.translation).toBe(
+        'business-partner-portal.error.purchaseInvoiceErpStatusNeedsSent',
+      );
+      expect((await invoiceRow(INVOICE_IDS.approved)).erp_status_id).toBeNull();
+      expect(await erpHistoryOf(INVOICE_IDS.approved)).toHaveLength(0);
+    });
+
+    it('answers 404, not Unknown, for an unknown code on an invoice that does not exist', async () => {
+      await report({ id: randomUUID(), code: 'REFUNDED' }, sapToken).expect(404);
+    });
+
     it('answers 403 to an account without the own permission', async () => {
       await report({ id: INVOICE_IDS.archived, code: 'PAID' }, deniedToken).expect(403);
     });
