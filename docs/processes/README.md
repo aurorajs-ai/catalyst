@@ -1,7 +1,7 @@
 # Process catalog
 
-> Current-state catalog of the business processes of each bounded context: the goals a user reaches
-> across screens, as identifiers. Complementary to the manual (narrative) and to the business rules
+> Current-state catalog of the business processes of each bounded context: the business ends
+> it reaches and the screens that lead to each one, as identifiers. Complementary to the manual (narrative) and to the business rules
 > (laws).
 
 ## Where each piece lives
