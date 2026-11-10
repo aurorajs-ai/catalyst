@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "156b0277-c183-4328-bda8-5ccbd1f41b9f",
+  "prevIds": [
+    "139d5efb-15d6-45bc-aa03-c840efd4ebd7"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_purchase_invoice_header",
+        "erp_status_id"
+      ],
+      "writes": [
+        "s|col|public.business_partner_portal_purchase_invoice_header.erp_status_id",
+        "n|col|public.business_partner_portal_purchase_invoice_header.erp_status_id",
+        "e|col|public.business_partner_portal_purchase_invoice_header.erp_status_id"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_purchase_invoice_header",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business_partner_portal_purchase_invoice_header",
+        "name": "erp_status_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

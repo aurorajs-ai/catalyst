@@ -29,6 +29,7 @@ export {
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersController,
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderController,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderController,
+  BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderController,
   BusinessPartnerPortalReprocessPurchaseInvoiceHeaderController,
   BusinessPartnerPortalSavePurchaseInvoiceHeaderController,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController,
@@ -63,6 +64,7 @@ import { BusinessPartnerPortalGetPurchaseInvoiceHeadersController } from './cont
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersController } from './controllers/business-partner-portal-paginate-purchase-invoice-headers.controller.js';
 import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-preview-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-release-hold-purchase-invoice-header.controller.js';
+import { BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-report-erp-status-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalReprocessPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-reprocess-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalSavePurchaseInvoiceHeaderController } from './controllers/business-partner-portal-save-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-transition-purchase-invoice-header.controller.js';
@@ -94,6 +96,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers = [
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderController,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderController,
+  BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderController,
   BusinessPartnerPortalReprocessPurchaseInvoiceHeaderController,
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderController,
   BusinessPartnerPortalSavePurchaseInvoiceHeaderController,
