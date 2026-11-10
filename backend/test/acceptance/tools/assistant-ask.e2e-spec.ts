@@ -17,6 +17,7 @@
 
 import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
 import { ToolsAssistantConversationRetentionService } from '@app/tools/assistant-conversation/shared/services/index.js';
+import { MAX_ASSISTANT_PREVIOUS_TURNS } from '@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.js';
 import {
   TOOLS_ASSISTANT_MODEL,
   ToolsAssistantModelError,
@@ -244,7 +245,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
   const ask = (
     transport: TransportName,
     token: string | null,
-    overrides: Partial<{ question: string; sectionIds: string[] }> = {},
+    overrides: Partial<{ question: string; sectionIds: string[]; conversationId: string }> = {},
   ) => {
     const payload = {
       lang: LANG,
@@ -660,6 +661,63 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
           feedback: 'NOT_USEFUL',
           feedback_reason: 'MISSING_INFO',
         });
+      });
+    });
+
+    describe('conversation memory', () => {
+      const lastPreviousTurns = () => fake.calls.at(-1)!.previousTurns;
+
+      // Guards against a vacuous read: a refused ask would leave the previous call as `at(-1)`.
+      const askAndReachModel = async (token: string, conversationId: string, question: string) => {
+        const res = await ask(transport, token, { conversationId, question });
+        expect(res.status).toBe(askCreatedStatus(transport));
+        expect(fake.calls.at(-1)!.question).toBe(question);
+      };
+
+      it('sends no previous turns on the first question and the first turn on the second', async () => {
+        const conversationId = randomUUID();
+
+        await askAndReachModel(tokens.asker, conversationId, `first-${RUN_KEY}`);
+        expect(lastPreviousTurns()).toStrictEqual([]);
+
+        await askAndReachModel(tokens.asker, conversationId, `second-${RUN_KEY}`);
+        expect(lastPreviousTurns()).toStrictEqual([
+          { question: `first-${RUN_KEY}`, answer: fake.output.answer },
+        ]);
+      });
+
+      it("sends no previous turns for another account's conversationId", async () => {
+        const conversationId = randomUUID();
+        await askAndReachModel(tokens.asker, conversationId, `owned-${RUN_KEY}`);
+
+        await askAndReachModel(tokens.other, conversationId, `intruder-${RUN_KEY}`);
+
+        expect(lastPreviousTurns()).toStrictEqual([]);
+      });
+
+      it('sends only the last turns, oldest first, when more are stored', async () => {
+        const conversationId = randomUUID();
+        const total = MAX_ASSISTANT_PREVIOUS_TURNS + 2;
+        const question = (n: number) => `turn-${n}-${RUN_KEY}`;
+
+        for (let n = 1; n <= total; n++) {
+          await ask(transport, tokens.asker, { conversationId, question: question(n) });
+        }
+        await askAndReachModel(tokens.asker, conversationId, `last-${RUN_KEY}`);
+
+        expect(lastPreviousTurns().map(({ question }) => question)).toStrictEqual(
+          Array.from({ length: MAX_ASSISTANT_PREVIOUS_TURNS }, (_, i) =>
+            question(total - MAX_ASSISTANT_PREVIOUS_TURNS + 1 + i),
+          ),
+        );
+      });
+
+      it('leaves out the turns of another conversation of the same account', async () => {
+        await askAndReachModel(tokens.asker, randomUUID(), `elsewhere-${RUN_KEY}`);
+
+        await askAndReachModel(tokens.asker, randomUUID(), `fresh-${RUN_KEY}`);
+
+        expect(lastPreviousTurns()).toStrictEqual([]);
       });
     });
   });

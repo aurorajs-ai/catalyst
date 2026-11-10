@@ -287,6 +287,7 @@
     "Launcher": "Open the assistant",
     "Title": "Assistant",
     "Minimize": "Minimize the assistant",
+    "NewConversation": "New conversation",
     "EmptyTitle": "Ask the manual",
     "EmptyDescription": "Ask how something works and the assistant answers from the user manual. It can also take you to the screen and show you how.",
     "Example.WhatCanIDo": "What can I do on this screen?",

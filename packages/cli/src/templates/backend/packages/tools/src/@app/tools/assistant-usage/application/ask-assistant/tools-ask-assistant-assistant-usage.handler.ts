@@ -2,7 +2,10 @@ import {
   ToolsAssistantConversationCoverageEnum,
   ToolsCreateAssistantConversationInput,
 } from '@api/graphql.js';
-import { ToolsCreateAssistantTurnService } from '@app/tools/assistant-conversation/index.js';
+import {
+  ToolsCreateAssistantTurnService,
+  ToolsGetAssistantConversationWindowService,
+} from '@app/tools/assistant-conversation/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ManualSectionReader } from '@aurora/modules/manual/domain/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
@@ -13,6 +16,7 @@ import {
   ToolsAssistantModelError,
   type ToolsAssistantModel,
   type ToolsAssistantModelOutput,
+  type ToolsAssistantModelTurn,
   type ToolsAssistantModelUsage,
 } from '../../domain/tools-assistant-model.port.js';
 import {
@@ -37,6 +41,9 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 /** Most sections the model receives in one question: input tokens grow with every section. */
 export const MAX_ASSISTANT_SECTIONS = 10;
+
+/** Most earlier turns of the conversation the model receives: input tokens grow with every turn. */
+export const MAX_ASSISTANT_PREVIOUS_TURNS = 5;
 
 export interface ToolsAskAssistantPayload {
   lang: string;
@@ -85,6 +92,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
     private readonly sectionReader: ManualSectionReader,
     @Inject(TOOLS_ASSISTANT_MODEL) private readonly model: ToolsAssistantModel,
     private readonly turns: ToolsCreateAssistantTurnService,
+    private readonly conversationWindow: ToolsGetAssistantConversationWindowService,
     private readonly keyValueConfig: ToolsKeyValueConfigService,
   ) {}
 
@@ -108,6 +116,8 @@ export class ToolsAskAssistantAssistantUsageHandler {
       sections.flatMap((section) => section.actions).map((action) => [action.id, action]),
     );
 
+    const previousTurns = await this.readPreviousTurns(principal.accountId, payload.conversationId);
+
     const output = await this.askModel(turnId, principal.accountId, {
       question: payload.question,
       lang: payload.lang,
@@ -120,6 +130,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
         linkedFrom,
       })),
       actions: [...offeredActions.values()].map(({ id, label, kind }) => ({ id, label, kind })),
+      previousTurns,
     });
 
     await this.quota.record(principal.accountId, output.usage);
@@ -191,6 +202,19 @@ export class ToolsAskAssistantAssistantUsageHandler {
     if (verdict === ASSISTANT_QUOTA_VERDICT.DISABLED) throw toolsAssistantDisabled();
     if (verdict === ASSISTANT_QUOTA_VERDICT.GLOBAL_CAP) throw toolsAssistantGlobalCap();
     if (verdict === ASSISTANT_QUOTA_VERDICT.ACCOUNT_LIMIT) throw toolsAssistantAccountLimit();
+  }
+
+  /**
+   * The model receives only the question and answer of the last turns of this conversation, read
+   * with the account of the token: another account's `conversationId` yields no turns.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-003
+   */
+  private async readPreviousTurns(
+    accountId: string,
+    conversationId: string,
+  ): Promise<ToolsAssistantModelTurn[]> {
+    return this.conversationWindow.main(accountId, conversationId, MAX_ASSISTANT_PREVIOUS_TURNS);
   }
 
   // The driver error embeds every bound parameter, question and answer included: only its name is logged.

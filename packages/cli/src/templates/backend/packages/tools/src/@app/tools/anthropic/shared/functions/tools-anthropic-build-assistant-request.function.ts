@@ -12,6 +12,7 @@ const SYSTEM_PROMPT = [
   'A section with linkedFrom gives the generic steps for the screen of the section that linked it: answer with the names of that screen.',
   'Cite in citedSectionIds the ids of the sections you used, and only ids that were given.',
   'Choose actions only from the offered actions, by their id, and only when they help the user do what the question asks. Choose none when no action helps.',
+  'Earlier messages are previous exchanges of this conversation: use them only to understand what the current question refers to, and answer only from the sections of the current message.',
   'Write the answer in the requested language, short and direct.',
 ].join('\n');
 
@@ -23,7 +24,13 @@ export function toolsAnthropicBuildAssistantRequest(
     model,
     max_tokens: 2000,
     system: SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: userText(input) }],
+    messages: [
+      ...input.previousTurns.flatMap((turn) => [
+        { role: 'user' as const, content: turn.question },
+        { role: 'assistant' as const, content: turn.answer },
+      ]),
+      { role: 'user', content: userText(input) },
+    ],
     output_config: {
       format: { type: 'json_schema', schema: TOOLS_ANTHROPIC_ASSISTANT_ANSWER_JSON_SCHEMA },
       effort: 'low',
