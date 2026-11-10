@@ -4,7 +4,7 @@ title: El fichero de cada módulo se llama <módulo>.module.yaml
 status: In Progress
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-09T23:45:00Z'
+updated_date: '2026-11-10T00:11:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,3 +56,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Change OpenSpec: rename-module-files-to-module-yaml (rama task/T-380). Decisiones de la exploración (2026-11-10): migración en catalyst upgrade antes del merge (renombra, reescribe @source, recalcula el lock solo si coincidía), commit propio, árbol sucio = parada; upgrade no toca docs del desarrollador.
+<!-- SECTION:NOTES:END -->
