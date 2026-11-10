@@ -8,44 +8,44 @@
 
 ## 1. Move the catalog to `cliter/<bc>/actions.yaml`
 
-- [ ] 1.1 Write failing tests in `scripts/manual/compile.test.ts`: the fixtures at
+- [x] 1.1 Write failing tests in `scripts/manual/compile.test.ts`: the fixtures at
       `cliter/alpha/manual/actions.yaml` (~683) and `cliter/beta/manual/actions.yaml` (~794) move to
       `cliter/<bc>/actions.yaml`, and a test proves a catalog at the new path reaches the compiled
       chapter; verify `pnpm test:manual` fails on the old read path
-- [ ] 1.2 Make `scripts/manual/compile.ts` read `join(boundedContextsDir, bc, 'actions.yaml')` (~691) and
+- [x] 1.2 Make `scripts/manual/compile.ts` read `join(boundedContextsDir, bc, 'actions.yaml')` (~691) and
       update the doc comment of `readActions` (~522); verify `pnpm test:manual` passes
-- [ ] 1.3 `git mv` the 14 catalogs (`automation`, `business-partner-portal`, `common`, `dashboard`,
+- [x] 1.3 `git mv` the 14 catalogs (`automation`, `business-partner-portal`, `common`, `dashboard`,
       `fiscal`, `hub`, `iam`, `lacrem`, `o-auth`, `production-planning`, `queue-manager`, `reporting`,
       `sap-integration`, `tools`) from `cliter/<bc>/manual/actions.yaml` to `cliter/<bc>/actions.yaml`;
       verify `pnpm manual:compile` passes and `fd actions.yaml cliter` lists only the new paths
-- [ ] 1.4 Write failing tests in `scripts/packager/manual-sidecar-mirror.test.mjs` and
+- [x] 1.4 Write failing tests in `scripts/packager/manual-sidecar-mirror.test.mjs` and
       `drift-check-paths.test.mjs` expecting `actions.yaml` among the sidecar root files and
       `cliter/*/actions.yaml` in the drift-check `paths:`; then add `actions.yaml` to
       `SIDECAR_ROOT_FILES` in `scripts/packager/lib/manual-sidecar.mjs` (and its doc comment) and
       `cliter/*/actions.yaml` to `.github/workflows/cli-template-drift-check.yml`; verify
       `pnpm test:packager` passes
-- [ ] 1.5 Write a failing test in `packages/cli/test/generator/handlers/render-project.test.ts`: a
+- [x] 1.5 Write a failing test in `packages/cli/test/generator/handlers/render-project.test.ts`: a
       sidecar `actions.yaml` lands in `cliter/<bc>/actions.yaml`, not under `manual/`; then add
       `actions.yaml` to the manual sidecar `rootFiles` in
       `packages/cli/src/generator/handlers/render-project.ts` (~53); verify the scoped test passes
 
 ## 2. `hasAssistant` in the module schema
 
-- [ ] 2.1 Write failing tests in `packages/cli/test/generator/domain/schema-loader.test.ts`: a module
+- [x] 2.1 Write failing tests in `packages/cli/test/generator/domain/schema-loader.test.ts`: a module
       without the flag loads (reads as `false`); module-level and property-level `hasAssistant: true`
       and `false` load; a non-boolean value at either level fails the load naming the module (and the
       property); verify they fail
-- [ ] 2.2 Add `hasAssistant?: boolean` to the module schema next to `hasCustomFields` in
+- [x] 2.2 Add `hasAssistant?: boolean` to the module schema next to `hasCustomFields` in
       `packages/cli/src/generator/domain/model.ts` and to the property type; validate the module flag
       in `schema-loader.ts` and the property flag in `validateAndNormalizePropertyFlags`; verify the
       scoped tests pass
-- [ ] 2.3 Write a test in `packages/cli/test/sheets/sync/sheet-to-yaml.test.ts` proving a pull keeps
+- [x] 2.3 Write a test in `packages/cli/test/sheets/sync/sheet-to-yaml.test.ts` proving a pull keeps
       the module-level and a property-level `hasAssistant` of the existing YAML (no sheet column, design
       D6); verify it passes, and that it fails if the existing-YAML merge is bypassed
 
 ## 3. The CLI seeds the creation action
 
-- [ ] 3.1 Write failing tests in a new
+- [x] 3.1 Write failing tests in a new
       `packages/cli/test/generator/engine/code-writer/code-writer-guided-actions.test.ts` covering every
       scenario of "Generating a frontend module seeds its creation action in the bounded context
       catalog": appended entry shape (`view` with `tourId: general.form`, `dialog` without), one label per
@@ -55,28 +55,28 @@
       for `ui` → nothing, excluded only for `rest` → appended, BC without manual language directory →
       no file, `# ignored file` marker → byte-identical file and reported skip, a no-op run writes
       nothing; verify they fail
-- [ ] 3.2 Implement `CodeWriter.appendCreateGuidedAction` in
+- [x] 3.2 Implement `CodeWriter.appendCreateGuidedAction` in
       `packages/cli/src/generator/engine/code-writer/code-writer.ts` with the `yaml` Document API
       (`parseDocument`, append to the root sequence, `toString`), the sentinel as an opt-out target and
       the in-place mutation tracking; update the class doc tables (FULL-REWRITE list); verify the scoped
       tests pass
-- [ ] 3.3 Call it from `front.handler.ts::addReferences` through `safeCodeWriterRun`, passing the cliter
+- [x] 3.3 Call it from `front.handler.ts::addReferences` through `safeCodeWriterRun`, passing the cliter
       root (`process.cwd()/cliter`), `detailMode` and `excludedOperations`; add one handler-level test
       that a front generation in a sandbox with a manual creates the entry; verify `pnpm cli:test` passes
       in full
 
 ## 4. The compile computes `prefill`
 
-- [ ] 4.1 Write failing tests in `scripts/manual/compile.test.ts` for every scenario of "A compiled
+- [x] 4.1 Write failing tests in `scripts/manual/compile.test.ts` for every scenario of "A compiled
       creation action carries the fields the assistant may fill": `enum` and `boolean` listed in
       declaration order, `varchar` not listed, `hasAssistant: false` and `readOnly: true` excluded, module
       without the flag → `[]`, `open` action → `[]`, `create` route without module YAML → `[]`,
       `password` and `encrypted` never listed, a new enum appears without touching the catalog, and a
       `prefill` key in the catalog still fails as an unknown key; verify they fail
-- [ ] 4.2 Implement the computation in `scripts/manual/compile.ts` (route `/<seg1>/<seg2>` →
+- [x] 4.2 Implement the computation in `scripts/manual/compile.ts` (route `/<seg1>/<seg2>` →
       `cliter/<seg1>/<seg2>.module.yaml`) and add `prefill: string[]` to `ManualAction`; keep
       `ACTION_FIELDS` unchanged; verify `pnpm test:manual` passes
-- [ ] 4.3 Add `prefill: string[]` to `ManualActionRecord` in
+- [x] 4.3 Add `prefill: string[]` to `ManualActionRecord` in
       `backend/src/@aurora/modules/manual/domain/manual.types.ts` with a one-line comment (computed by the
       compile from the module YAML; empty when nothing is fillable); verify
       `pnpm --filter aurora-back test src/@aurora/modules/manual/` passes and `pnpm manual:compile`
@@ -84,36 +84,36 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 Root `CLAUDE.md`, "Bounded Context Documentation": define the three pieces of a BC with one
+- [x] 5.1 Root `CLAUDE.md`, "Bounded Context Documentation": define the three pieces of a BC with one
       role each (`<module>.module.yaml`, `processes.yaml`, `actions.yaml`), that a process is composed of
       actions, and that the step → action link is not built; verify by reading the section
-- [ ] 5.2 `.claude/skills/catalyst-user-manual/SKILL.md`: new path in the description and in "Guided
+- [x] 5.2 `.claude/skills/catalyst-user-manual/SKILL.md`: new path in the description and in "Guided
       actions", what the CLI generates and when (append-only, route or id already covered, dialog mode
       without tour, provisional labels to polish), `prefill` computed by the compile from `hasAssistant`
       (replace "a later change adds them"), the stage table row of `/manual:write`; verify
       `rg -n "manual/actions" .claude/skills` returns nothing
-- [ ] 5.3 `.claude/skills/catalyst-schema/SKILL.md`: a `hasAssistant` pattern (module opt-in, property
+- [x] 5.3 `.claude/skills/catalyst-schema/SKILL.md`: a `hasAssistant` pattern (module opt-in, property
       `false` to exclude, `readOnly` excluded, `password`/`encrypted` never fillable, per-module decision
       per golden rule 1, no sheet column); `.claude/skills/catalyst-cli/SKILL.md`: add
       `cliter/<bc>/actions.yaml` to the BC-level files a regeneration touches with no `.origin` (it only
       appends); verify by reading both sections
-- [ ] 5.4 `.claude/commands/manual/write.md` (~67-68), `frontend/src/@aurora/modules/command-palette/README.md`
+- [x] 5.4 `.claude/commands/manual/write.md` (~67-68), `frontend/src/@aurora/modules/command-palette/README.md`
       (~13) and the glossary line of `cliter/tools/business-rules/assistant-usage.md` (~37, glossary only,
       no rule statement) point at `cliter/<bc>/actions.yaml`; verify
       `rg -n "manual/actions" -g '!openspec/**' -g '!.backlog/**' -g '!packages/cli/src/templates/**'`
       returns nothing
-- [ ] 5.5 Invoke the `catalyst-update-skill-registry` skill to regenerate `.claude/skills/REGISTRY.md`
+- [x] 5.5 Invoke the `catalyst-update-skill-registry` skill to regenerate `.claude/skills/REGISTRY.md`
       after the skill edits; verify the registry diff only reflects those edits
 
 ## 6. Mirrors and integration
 
-- [ ] 6.1 Run `node scripts/packager/publish.mjs`; verify
+- [x] 6.1 Run `node scripts/packager/publish.mjs`; verify
       `git status --porcelain -- packages/cli/src/templates/{backend,frontend,monorepo}` shows only the
       expected mirror changes (compile script and test, skill, command, README, glossary, `CLAUDE.md`)
       and that a second run changes nothing
-- [ ] 6.2 Run `pnpm cli:test`, `pnpm test:manual`, `pnpm test:packager`, `pnpm manual:compile`,
+- [x] 6.2 Run `pnpm cli:test`, `pnpm test:manual`, `pnpm test:packager`, `pnpm manual:compile`,
       `pnpm processes:validate` and `pnpm br:validate`; verify all pass
-- [ ] 6.3 Run Prettier on the touched files of each workspace and the barrels lint on the diff; verify
+- [x] 6.3 Run Prettier on the touched files of each workspace and the barrels lint on the diff; verify
       both pass
 - [ ] 6.4 Review processes with `/processes:check` and rules with `/business-rules:check` over the
       branch; record the outcome in T-379 criterion 5 (expected: processes "sin cambios"; rules "sin
