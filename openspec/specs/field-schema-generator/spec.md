@@ -194,6 +194,13 @@ El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source cl
 - **WHEN** se regenera un `*.field-schema.ts` que ahora incluye entries `relation`
 - **THEN** las primeras líneas del fichero siguen siendo el comment block con `@aurora-catalyst-generated` y `@source ...`
 
+#### Scenario: The source trace names the module definition file
+
+- **WHEN** se genera el `*.field-schema.ts` del módulo `iam/account`
+- **THEN** el header contiene `@source cliter/iam/account.module.yaml`
+- **AND** el comentario de documentación del field schema dice `derived from cliter/iam/account.module.yaml.`
+- **AND** ninguna línea del fichero contiene `.aurora.yaml`
+
 ### Requirement: Upstream dependency bump to core-back with schema-pipeline
 
 El `package.json` del CLI SHALL requerir una versión mínima de `@aurorajs.dev/core-back` que incluya la capability `schema-pipeline` (esto es, el change `recursive-schema-pipeline` archivado). Versiones previas ignoran las entries `relation`, dejando el fix inerte.
