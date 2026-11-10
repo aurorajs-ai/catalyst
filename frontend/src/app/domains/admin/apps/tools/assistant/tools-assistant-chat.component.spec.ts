@@ -1,5 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import '@angular/compiler';
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { GuidedActionRunner, ManualHelpService, TourRunnerService } from '@aurora/modules/manual';
@@ -14,6 +15,9 @@ import {
 } from '../assistant-usage/data-access';
 import { ToolsAssistantChat } from './tools-assistant-chat.component';
 import { ToolsAssistantService, type ToolsGuidedAction } from './tools-assistant.service';
+
+@Component({ selector: 'au-test-dialog', template: '<p>dialog</p>' })
+class TestDialog {}
 
 class EmptyLoader implements TranslocoLoader {
   getTranslation() {
@@ -68,6 +72,7 @@ function setup(
       Promise.resolve(true),
   );
   const openHelp = vi.fn();
+  const helpOpen = signal(false);
 
   TestBed.configureTestingModule({
     providers: [
@@ -80,7 +85,7 @@ function setup(
           permissionsLoaded: signal(true),
         },
       },
-      { provide: ManualHelpService, useValue: { openHelp } },
+      { provide: ManualHelpService, useValue: { openHelp, isOpen: helpOpen } },
       { provide: GuidedActionRunner, useValue: { run } },
       { provide: TourRunnerService, useValue: { isTourRunning } },
       provideTransloco({
@@ -90,7 +95,7 @@ function setup(
     ],
   });
   TestBed.inject(TranslocoService).setActiveLang('en');
-  return { permitted, isTourRunning, query, mutate, run, openHelp };
+  return { permitted, isTourRunning, query, mutate, run, openHelp, helpOpen };
 }
 
 async function mount(): Promise<ComponentFixture<ToolsAssistantChat>> {
@@ -458,6 +463,78 @@ describe('ToolsAssistantChat', () => {
       await settle(fixture);
 
       expect($('assistant-useful')).toBeNull();
+    });
+
+    it('starts a new conversation from the header button', async () => {
+      const { fixture, service } = await open();
+      service.ask('q');
+      await settle(fixture);
+      expect($$('assistant-message').length).toBe(2);
+
+      $('assistant-new-conversation')?.click();
+      await settle(fixture);
+
+      expect($$('assistant-message').length).toBe(0);
+      expect($('assistant-empty')).not.toBeNull();
+      expect($('assistant-chat')).not.toBeNull();
+    });
+
+    it('disables the new conversation button while a question is pending', async () => {
+      const { fixture, service, mutate } = await open();
+      expect($<HTMLButtonElement>('assistant-new-conversation')?.disabled).toBe(false);
+      mutate.mockReturnValue(NEVER);
+      service.ask('q');
+      await settle(fixture);
+
+      expect($<HTMLButtonElement>('assistant-new-conversation')?.disabled).toBe(true);
+    });
+
+    it('disables the new conversation button while an action is running', async () => {
+      const { fixture, service, run } = await open();
+      service.ask('q');
+      await settle(fixture);
+      run.mockReturnValue(new Promise(() => undefined));
+      void service.runAction('turn-1', ACTION, false);
+      await settle(fixture);
+
+      expect($<HTMLButtonElement>('assistant-new-conversation')?.disabled).toBe(true);
+    });
+
+    describe('stacking above a dialog', () => {
+      const container = () => document.querySelector('.cdk-overlay-container') as HTMLElement;
+      const chatHost = () =>
+        $('assistant-chat')?.closest('.cdk-overlay-pane')?.parentElement as HTMLElement;
+
+      it('moves the chat overlay host after the dialog backdrop when a dialog opens', async () => {
+        const { fixture } = await open();
+        expect(chatHost().parentElement).toBe(container());
+
+        TestBed.inject(Dialog).open(TestDialog);
+        await settle(fixture);
+
+        const backdrop = container().querySelector('.cdk-overlay-backdrop') as HTMLElement;
+        expect(backdrop).not.toBeNull();
+        expect(container().lastElementChild).toBe(chatHost());
+        expect(
+          backdrop.compareDocumentPosition(chatHost()) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      });
+
+      it('leaves the chat overlay host where it is while the manual help sheet is open', async () => {
+        const { fixture, helpOpen } = await open();
+        helpOpen.set(true);
+
+        TestBed.inject(Dialog).open(TestDialog);
+        await settle(fixture);
+
+        const host = chatHost();
+        expect(container().lastElementChild).not.toBe(host);
+        expect(
+          host.compareDocumentPosition(
+            container().querySelector('.cdk-overlay-backdrop') as HTMLElement,
+          ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      });
     });
   });
 });

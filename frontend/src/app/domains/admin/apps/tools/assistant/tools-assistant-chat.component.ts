@@ -1,6 +1,9 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
+import { Component, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CurrentAccountService } from '@aurora/modules/authentication';
+import { ManualHelpService } from '@aurora/modules/manual';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -9,6 +12,7 @@ import {
   lucideBot,
   lucideCheck,
   lucideCircle,
+  lucideMessageSquarePlus,
   lucideMinus,
   lucideRoute,
   lucideSendHorizontal,
@@ -71,6 +75,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
       lucideBot,
       lucideCheck,
       lucideCircle,
+      lucideMessageSquarePlus,
       lucideMinus,
       lucideRoute,
       lucideSendHorizontal,
@@ -108,6 +113,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
 
           <ng-template hlmPopoverPortal>
             <hlm-popover-content
+              #chat
               data-testid="assistant-chat"
               class="h-[min(34rem,calc(100vh-7rem))] w-[min(92vw,24rem)] gap-0 overflow-hidden p-0"
             >
@@ -121,6 +127,18 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                 >
                   <h2 hlmCardTitle>{{ t('tools.assistant.Title') }}</h2>
                   <div hlmCardAction>
+                    <button
+                      data-testid="assistant-new-conversation"
+                      type="button"
+                      [attr.aria-label]="t('tools.assistant.NewConversation')"
+                      [disabled]="assistant.isPending() || assistant.steps().length > 0"
+                      hlmBtn
+                      size="icon-sm"
+                      variant="ghost"
+                      (click)="assistant.newConversation()"
+                    >
+                      <ng-icon name="lucideMessageSquarePlus" />
+                    </button>
                     <button
                       data-testid="assistant-minimize"
                       type="button"
@@ -437,6 +455,7 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
 export class ToolsAssistantChat {
   protected readonly assistant = inject(ToolsAssistantService);
   private readonly account = inject(CurrentAccountService);
+  private readonly manualHelp = inject(ManualHelpService);
 
   protected readonly examples = EXAMPLE_QUESTIONS;
   protected readonly reasons = Object.values(ToolsAssistantConversationFeedbackReasonEnum);
@@ -444,8 +463,19 @@ export class ToolsAssistantChat {
   /** Answer whose «not useful» is waiting for its reason. Local: it is a transient picker. */
   protected readonly reasonFor = signal<string | null>(null);
   protected readonly focusOnOpen = signal(false);
+  private readonly chat = viewChild<ElementRef<HTMLElement>>('chat');
 
   constructor() {
+    // Every overlay shares one container and stacks by DOM order, so a dialog opened after the
+    // chat paints its backdrop over it. Re-appending the chat's host puts it last again.
+    // The help sheet is where the chat's citations are read, so it stays on top of the chat.
+    inject(Dialog)
+      .afterOpened.pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (this.manualHelp.isOpen()) return;
+        const host = this.chat()?.nativeElement.closest('.cdk-overlay-pane')?.parentElement;
+        host?.parentElement?.appendChild(host);
+      });
     // The launcher's focus request lasts for that opening only: once the chat is collapsed or
     // hidden (a tour), a re-creation of the open popover must not take the focus.
     effect(() => {

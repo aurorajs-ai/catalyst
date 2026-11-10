@@ -175,6 +175,45 @@ describe('ToolsAssistantService', () => {
     });
   });
 
+  describe('new conversation', () => {
+    const conversationIds = (mutate: ReturnType<typeof setup>['mutate']) =>
+      mutationsOf(mutate, askAssistantAssistantUsageMutation).map(
+        ([request]) => request.variables.payload['conversationId'],
+      );
+
+    it('empties the messages and sends the next question under another conversation id', () => {
+      const { service, mutate } = setup();
+      service.loadStatus();
+      service.ask('How do I create an account?');
+      expect(service.messages()).toHaveLength(2);
+
+      service.newConversation();
+      expect(service.messages()).toEqual([]);
+      service.ask('And a role?');
+
+      const [first, second] = conversationIds(mutate);
+      expect(second).toEqual(expect.any(String));
+      expect(second).not.toBe(first);
+    });
+
+    it('keeps the assistant on and the chat open, and does not ask the status again', () => {
+      const { service, query } = setup();
+      service.loadStatus();
+      service.open();
+      const statusCalls = () =>
+        query.mock.calls.filter(
+          ([request]) => request.query === getAssistantStatusAssistantUsageQuery,
+        ).length;
+      const before = statusCalls();
+
+      service.newConversation();
+
+      expect(service.isAvailable()).toBe(true);
+      expect(service.isOpen()).toBe(true);
+      expect(statusCalls()).toBe(before);
+    });
+  });
+
   describe('visibility', () => {
     it('hides while a tour runs and comes back with the same open state', () => {
       const { service, isTourRunning } = setup();

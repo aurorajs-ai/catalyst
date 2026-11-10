@@ -1,5 +1,8 @@
 import { ToolsAssistantConversationCoverageEnum } from '@api/graphql.js';
-import { ToolsCreateAssistantTurnService } from '@app/tools/assistant-conversation/index.js';
+import {
+  ToolsCreateAssistantTurnService,
+  ToolsGetAssistantConversationWindowService,
+} from '@app/tools/assistant-conversation/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ManualSectionReader } from '@aurora/modules/manual/domain/index.js';
 import { HttpException, Logger } from '@nestjs/common';
@@ -13,6 +16,7 @@ import {
   ToolsAssistantQuotaService,
 } from '../quota/tools-assistant-quota.service.js';
 import {
+  MAX_ASSISTANT_PREVIOUS_TURNS,
   MAX_ASSISTANT_SECTIONS,
   ToolsAskAssistantAssistantUsageHandler,
 } from './tools-ask-assistant-assistant-usage.handler.js';
@@ -81,6 +85,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
   const reader = { read: vi.fn() };
   const model = { ask: vi.fn() };
   const turns = { main: vi.fn() };
+  const conversationWindow = { main: vi.fn() };
   const keyValueConfig = { getKeyValue: vi.fn() };
   const logSpies: ReturnType<typeof vi.spyOn>[] = [];
 
@@ -103,6 +108,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     reader.read.mockResolvedValue(sections);
     model.ask.mockResolvedValue(modelOutput());
     turns.main.mockResolvedValue(undefined);
+    conversationWindow.main.mockResolvedValue([]);
     keyValueConfig.getKeyValue.mockResolvedValue(2000);
 
     for (const method of ['log', 'warn', 'error', 'debug', 'verbose', 'fatal'] as const) {
@@ -116,6 +122,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         { provide: ManualSectionReader, useValue: reader },
         { provide: TOOLS_ASSISTANT_MODEL, useValue: model },
         { provide: ToolsCreateAssistantTurnService, useValue: turns },
+        { provide: ToolsGetAssistantConversationWindowService, useValue: conversationWindow },
         { provide: ToolsKeyValueConfigService, useValue: keyValueConfig },
       ],
     }).compile();
@@ -139,6 +146,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         placeholders: { maxLength: '10' },
       });
       expect(keyValueConfig.getKeyValue).toHaveBeenCalledWith('tools.assistant.maxQuestionLength');
+      expect(conversationWindow.main).not.toHaveBeenCalled();
       expect(quota.check).not.toHaveBeenCalled();
       expect(reader.read).not.toHaveBeenCalled();
       expect(model.ask).not.toHaveBeenCalled();
@@ -230,6 +238,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
         expect(error.getResponse()).toMatchObject({ translation: key });
         expect(model.ask).not.toHaveBeenCalled();
         expect(reader.read).not.toHaveBeenCalled();
+        expect(conversationWindow.main).not.toHaveBeenCalled();
         expect(quota.record).not.toHaveBeenCalled();
         expect(turns.main).not.toHaveBeenCalled();
       },
@@ -291,7 +300,25 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
           { id: 'act-1', label: 'Label act-1', kind: 'create' },
           { id: 'act-2', label: 'Label act-2', kind: 'open' },
         ],
+        previousTurns: [],
       });
+    });
+
+    it('reads the window of the token account and the payload conversation, and sends its turns', async () => {
+      conversationWindow.main.mockResolvedValue([
+        { question: 'earlier question', answer: 'earlier answer' },
+      ]);
+
+      await ask();
+
+      expect(conversationWindow.main).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        CONVERSATION_ID,
+        MAX_ASSISTANT_PREVIOUS_TURNS,
+      );
+      expect(model.ask.mock.calls[0][0].previousTurns).toStrictEqual([
+        { question: 'earlier question', answer: 'earlier answer' },
+      ]);
     });
   });
 

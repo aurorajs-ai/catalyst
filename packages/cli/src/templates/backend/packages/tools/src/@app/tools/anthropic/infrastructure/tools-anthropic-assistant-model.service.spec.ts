@@ -43,6 +43,7 @@ const input = {
     },
   ],
   actions: [{ id: 'act-1', label: 'Create invoice', kind: 'create' as const }],
+  previousTurns: [],
 };
 
 describe('ToolsAnthropicAssistantModelService', () => {
