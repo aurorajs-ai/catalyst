@@ -96,6 +96,7 @@ async function runQuestion(
         linkedFrom,
       })),
       actions: [...offered.values()].map(({ id, label, kind }) => ({ id, label, kind })),
+      previousTurns: [],
     },
     options.model,
   );
@@ -141,7 +142,7 @@ async function runQuestion(
 /** The system prompt the adapter sends, read from the production builder. */
 export const productionSystemPrompt = (): string => {
   const { system } = toolsAnthropicBuildAssistantRequest(
-    { question: '', lang: 'es', sections: [], actions: [] },
+    { question: '', lang: 'es', sections: [], actions: [], previousTurns: [] },
     'unused',
   );
   if (typeof system !== 'string') throw new Error('The system prompt is expected to be a string');

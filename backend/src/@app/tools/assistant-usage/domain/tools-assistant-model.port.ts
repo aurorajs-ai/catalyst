@@ -30,11 +30,19 @@ export interface ToolsAssistantModelUsage {
   outputTokens: number;
 }
 
+/** One earlier exchange of the same conversation, as the user wrote it and the assistant answered. */
+export interface ToolsAssistantModelTurn {
+  question: string;
+  answer: string;
+}
+
 export interface ToolsAssistantModelInput {
   question: string;
   lang: string;
   sections: ToolsAssistantModelSection[];
   actions: ToolsAssistantModelAction[];
+  /** Oldest first; empty for the first question of a conversation. */
+  previousTurns: ToolsAssistantModelTurn[];
 }
 
 export interface ToolsAssistantModelOutput {

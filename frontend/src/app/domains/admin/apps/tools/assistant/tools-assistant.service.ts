@@ -209,6 +209,12 @@ export class ToolsAssistantService {
       });
   }
 
+  /** Starts an empty conversation: the next question goes out with no previous turns. */
+  newConversation(): void {
+    this._messages.set([]);
+    this.conversationId = crypto.randomUUID();
+  }
+
   rateUseful(turnId: string): void {
     this.rate(turnId, { feedback: ToolsAssistantConversationFeedbackEnum.USEFUL });
   }
@@ -332,8 +338,7 @@ export class ToolsAssistantService {
     this._isStatusOn.set(false);
     this._isOpen.set(false);
     this._isPending.set(false);
-    this._messages.set([]);
     this._steps.set([]);
-    this.conversationId = crypto.randomUUID();
+    this.newConversation();
   }
 }

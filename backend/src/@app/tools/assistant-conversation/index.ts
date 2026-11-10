@@ -14,6 +14,7 @@ import { ToolsCountAssistantConversationService } from './application/count/tool
 import { ToolsCreateAssistantTurnService } from './application/create-turn/tools-create-assistant-turn.service.js';
 import { ToolsFindAssistantConversationByIdService } from './application/find/tools-find-assistant-conversation-by-id.service.js';
 import { ToolsFindAssistantConversationService } from './application/find/tools-find-assistant-conversation.service.js';
+import { ToolsGetAssistantConversationWindowService } from './application/get-window/tools-get-assistant-conversation-window.service.js';
 import { ToolsGetAssistantConversationsService } from './application/get/tools-get-assistant-conversations.service.js';
 import { ToolsMaxAssistantConversationService } from './application/max/tools-max-assistant-conversation.service.js';
 import { ToolsMinAssistantConversationService } from './application/min/tools-min-assistant-conversation.service.js';
@@ -40,6 +41,7 @@ export {
   ToolsFindAssistantConversationByIdService,
   ToolsFindAssistantConversationService,
   ToolsGetAssistantConversationsService,
+  ToolsGetAssistantConversationWindowService,
   ToolsMaxAssistantConversationService,
   ToolsMinAssistantConversationService,
   ToolsPaginateAssistantConversationsService,
@@ -85,4 +87,5 @@ export const ToolsAssistantConversationServices = [
   ToolsSumAssistantConversationService,
   ToolsUpdateOwnAssistantConversationService,
   ToolsCreateAssistantTurnService,
+  ToolsGetAssistantConversationWindowService,
 ];

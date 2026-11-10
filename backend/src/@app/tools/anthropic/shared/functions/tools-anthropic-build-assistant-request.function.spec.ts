@@ -22,6 +22,7 @@ const input = {
     },
   ],
   actions: [{ id: 'act-1', label: 'Create invoice', kind: 'create' as const }],
+  previousTurns: [],
 };
 
 const userText = (request: ReturnType<typeof toolsAnthropicBuildAssistantRequest>): string => {
@@ -89,5 +90,45 @@ describe('toolsAnthropicBuildAssistantRequest', () => {
     );
 
     expect(text).not.toContain('act-1');
+  });
+
+  describe('previous turns', () => {
+    const turns = [
+      { question: 'first question', answer: 'first answer' },
+      { question: 'second question', answer: 'second answer' },
+    ];
+    const withTurns = toolsAnthropicBuildAssistantRequest(
+      { ...input, previousTurns: turns },
+      'model-x',
+    );
+
+    it('sends exactly one user message when there are none', () => {
+      expect(request.messages.map(({ role }) => role)).toStrictEqual(['user']);
+    });
+
+    it('sends each turn as a user and assistant pair before the current message, in order', () => {
+      expect(withTurns.messages.map(({ role }) => role)).toStrictEqual([
+        'user',
+        'assistant',
+        'user',
+        'assistant',
+        'user',
+      ]);
+      expect(withTurns.messages.slice(0, 4).map(({ content }) => content)).toStrictEqual([
+        'first question',
+        'first answer',
+        'second question',
+        'second answer',
+      ]);
+      expect(String(withTurns.messages[4].content)).toContain('How do I create an invoice?');
+      expect(String(withTurns.messages[4].content)).toContain('sec-1');
+    });
+
+    it('keeps the system prompt first and identical whatever the turns', () => {
+      expect(withTurns.system).toBe(request.system);
+      expect(String(request.system)).toMatch(
+        /only to understand what the current question refers to/i,
+      );
+    });
   });
 });
