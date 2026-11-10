@@ -115,19 +115,19 @@
       `pnpm processes:validate` and `pnpm br:validate`; verify all pass
 - [x] 6.3 Run Prettier on the touched files of each workspace and the barrels lint on the diff; verify
       both pass
-- [ ] 6.4 Review processes with `/processes:check` and rules with `/business-rules:check` over the
+- [x] 6.4 Review processes with `/processes:check` and rules with `/business-rules:check` over the
       branch; record the outcome in T-379 criterion 5 (expected: processes "sin cambios"; rules "sin
       cambios", only the glossary path of `assistant-usage.md` changed)
 
 ## 7. Verification gates
 
-- [ ] 7.1 SPEC CONFORMITY (fresh context, NOT the implementer, read-only verifier: Read/Grep/Glob plus
+- [x] 7.1 SPEC CONFORMITY (fresh context, NOT the implementer, read-only verifier: Read/Grep/Glob plus
       Bash for scoped tests, never edits code): walk every requirement and scenario of the four delta
       specs (`tools-assistant-guided-actions`, `in-app-user-manual`, `module-generation-cli`,
       `bc-package-manifest`) and classify each as implemented, partial or missing with file:line and the
       covering test; checked boxes here are not evidence; any partial or missing item goes back to
       implementation before 7.2
-- [ ] 7.2 FINAL VERIFICATION (fresh context, NOT the implementer): `judgment-day` with two blind judges
+- [x] 7.2 FINAL VERIFICATION (fresh context, NOT the implementer): `judgment-day` with two blind judges
       over the change's diff → the orchestrator verifies every severe finding against the code → fix →
       one scoped re-judge; plus `/code-review high` because the diff touches `packages/`; the judges
       check test quality ("would this test fail if the logic broke?") and that T-379's five acceptance
