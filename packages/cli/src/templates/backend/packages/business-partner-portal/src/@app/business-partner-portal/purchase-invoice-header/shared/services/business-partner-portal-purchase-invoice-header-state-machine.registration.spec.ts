@@ -236,14 +236,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
       const states = allStates(declaration);
       const categoryCodes = declaration.categories.map((c) => c.code);
 
-      expect(
-        Object.fromEntries(states.map((s) => [s.code, [s.nameI18n, s.categoryCode]])),
-      ).toEqual({
-        PENDING: [{ es: 'Pendiente', en: 'Pending' }, 'PENDING'],
-        POSTED: [{ es: 'Contabilizada', en: 'Posted' }, 'POSTED'],
-        PAID: [{ es: 'Pagada', en: 'Paid' }, 'PAID'],
-        CANCELLED: [{ es: 'Anulada', en: 'Cancelled' }, 'CANCELLED'],
-      });
+      expect(Object.fromEntries(states.map((s) => [s.code, [s.nameI18n, s.categoryCode]]))).toEqual(
+        {
+          PENDING: [{ es: 'Pendiente', en: 'Pending' }, 'PENDING'],
+          POSTED: [{ es: 'Contabilizada', en: 'Posted' }, 'POSTED'],
+          PAID: [{ es: 'Pagada', en: 'Paid' }, 'PAID'],
+          CANCELLED: [{ es: 'Anulada', en: 'Cancelled' }, 'CANCELLED'],
+        },
+      );
       expect(states.every((s) => categoryCodes.includes(s.categoryCode))).toBe(true);
       expect(states.every((s) => /^#[0-9a-f]{6}$/i.test(s.color ?? ''))).toBe(true);
       expect(new Set(states.map((s) => s.sort)).size).toBe(4);
@@ -268,7 +268,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
       const transitions = declaration.initialConfiguration!.transitions;
 
       expect(
-        sorted(transitions.map((t) => `${t.fromCode}>${t.toCode}:${t.isAutomatic ? 'auto' : 'manual'}`)),
+        sorted(
+          transitions.map((t) => `${t.fromCode}>${t.toCode}:${t.isAutomatic ? 'auto' : 'manual'}`),
+        ),
       ).toEqual(
         sorted([
           'PENDING>POSTED:manual',
