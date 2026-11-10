@@ -549,11 +549,11 @@ TTY.
 
 ### Requirement: In-place code-writer patchers honor the ignored-file marker and log every mutation
 
-Every one of the seventeen `CodeWriter` methods that patches an existing file in place — fifteen via ts-morph, two via direct JSON rewrite — SHALL honor the extension-aware `ignored file` sentinel, the same first-line marker `catalyst origin ignore` writes and `file-writer.ts` already checks. These patchers currently bypass it because the check lives only in the template-rendering path (`handleExistingFile`), so a file the developer has explicitly opted out of is still mutated on every regeneration, with no way to stop it.
+Every one of the eighteen `CodeWriter` methods that patches an existing file in place — fifteen via ts-morph, two via direct JSON rewrite, one via a comment-preserving YAML document edit — SHALL honor the extension-aware `ignored file` sentinel, the same first-line marker `catalyst origin ignore` writes and `file-writer.ts` already checks. These patchers currently bypass it because the check lives only in the template-rendering path (`handleExistingFile`), so a file the developer has explicitly opted out of is still mutated on every regeneration, with no way to stop it.
 
 What honoring the sentinel MEANS is decided by the target file, in exactly two shapes. The discriminator is not the write shape but the consequence of a missing entry:
 
-**FULL-REWRITE targets** — a module still WORKS without the entry (a missing route is a dead link, a missing translation key renders as the key), so "this file is fully hand-maintained now" is a coherent opt-out. Ten patchers: `generateFrontRoutes`, `declareFrontBoundedContext`, `generateFrontNavigation`, `registerFrontNavigation`, `generateFrontIconsProviders`, `registerBcAggregatorInNavMain`, `generateFrontTranslations`, `generateFrontNavigationTranslation`, `declareFrontComponents`, `generateBackTestingForeignReferences`. On the marker they SHALL skip the file entirely, leaving it byte-identical and reporting the skip.
+**FULL-REWRITE targets** — a module still WORKS without the entry (a missing route is a dead link, a missing translation key renders as the key), so "this file is fully hand-maintained now" is a coherent opt-out. Eleven patchers: `generateFrontRoutes`, `declareFrontBoundedContext`, `generateFrontNavigation`, `registerFrontNavigation`, `generateFrontIconsProviders`, `registerBcAggregatorInNavMain`, `generateFrontTranslations`, `generateFrontNavigationTranslation`, `declareFrontComponents`, `generateBackTestingForeignReferences`, `appendCreateGuidedAction` (the bounded context's `cliter/<bc>/actions.yaml`; a missing action means the screen offers no guided creation, the module still works). The last one appends and never rewrites, but it is classified by the consequence of a missing entry, not by its write shape. On the marker they SHALL skip the file entirely, leaving it byte-identical and reporting the skip.
 
 **REQUIRED-APPEND targets** — the module cannot function without the entry, so a silent skip ships a broken module. Seven patchers, with what a missing entry costs:
 
@@ -621,6 +621,13 @@ The generator SHALL NOT attempt to infer that a missing generated artifact was d
 - **THEN** the module lock is persisted for every file already written
 - **AND** the run reports how many files it had already emitted before aborting
 - **AND** the next `--force` regeneration does NOT report those files as user-modified
+
+#### Scenario: An action catalog marked as ignored is never appended to
+
+- **GIVEN** `cliter/alpha/actions.yaml` starts with the `# ignored file` marker and has no entry `create-order`
+- **WHEN** `catalyst generate front module --name=alpha/order` runs
+- **THEN** the catalog is left byte-identical
+- **AND** the run reports the file as ignored and does not abort
 
 ### Requirement: The generator registers each generated aggregate in the masked-property field-schema registry
 
@@ -1194,3 +1201,104 @@ as the way to rename it. The root project configuration `aurora.yaml` and the pa
 - **WHEN** `catalyst sheets push --bc iam` or `catalyst sheets diff --bc iam` runs over a folder that
   holds `account.module.yaml`
 - **THEN** the module `account` is included, and a file named `*.aurora.yaml` in that folder is not
+
+### Requirement: Generating a frontend module seeds its creation action in the bounded context catalog
+
+`catalyst generate front module --name=<bc>/<module>` SHALL append one guided action of kind `create`
+for the module to the bounded context's catalog `cliter/<bc>/actions.yaml` when ALL of these hold: the
+catalog has no entry with the id `create-<module>` and no entry of kind `create` for the route
+`/<bc>/<module>`; the module does not exclude the `create` operation from its `ui` layer
+(`excludedOperations`); and the bounded context has a manual, that is, at least one language directory
+`cliter/<bc>/manual/<lang>/`. When the catalog does not exist and the conditions hold, the generator
+SHALL create it. The appended entry SHALL be:
+
+- `id`: `create-<module>`;
+- `route`: `/<bc>/<module>`, the same url the generator writes into the navigation tree;
+- `kind`: `create`;
+- `tourId`: `general.form`, omitted when the module declares `front.detailMode: dialog` (the creation
+  form opens in a dialog over the list, so the URL does not change);
+- `label`: one provisional text per language directory of the manual — `Crear <module>` for `es`,
+  `Create <module>` for `en` and for any other language — for a person to polish later.
+
+The generator SHALL NOT modify, reorder or remove an existing entry, and SHALL keep the comments and
+formatting of the existing file. It SHALL NOT generate actions of any other kind, SHALL NOT generate an
+action from `catalyst generate back module`, and SHALL NOT remove the entry of a deleted module (the
+manual compile then fails on its unknown route). The catalog SHALL NOT be tracked by the module lock
+and SHALL never produce an `.origin` file. A run that appends nothing SHALL NOT write the file.
+
+#### Scenario: A new module gets its creation action
+
+- **GIVEN** the bounded context `alpha` has `cliter/alpha/manual/es/` and `cliter/alpha/manual/en/`,
+  and `cliter/alpha/actions.yaml` has no entry for `/alpha/order`
+- **WHEN** `catalyst generate front module --name=alpha/order` runs for a module in `view` mode
+- **THEN** the catalog gains `create-order` with route `/alpha/order`, kind `create`, tour
+  `general.form` and the labels `Crear order` (`es`) and `Create order` (`en`)
+
+#### Scenario: A polished entry survives the regeneration
+
+- **GIVEN** `cliter/alpha/actions.yaml` declares `create-order` with the label `Crear un pedido`, and a
+  comment line above it
+- **WHEN** `catalyst generate front module --name=alpha/order --force` runs
+- **THEN** the catalog is byte-identical
+
+#### Scenario: An entry renamed by hand is not duplicated
+
+- **GIVEN** `cliter/alpha/actions.yaml` declares the `create` action `create-campaign` for the route
+  `/alpha/order`
+- **WHEN** `catalyst generate front module --name=alpha/order` runs
+- **THEN** no entry `create-order` is appended and the file is not written
+
+#### Scenario: A dialog-mode module gets no tour
+
+- **WHEN** the generator appends the creation action of a module with `front.detailMode: dialog`
+- **THEN** the appended entry has no `tourId`
+
+#### Scenario: A module that excludes creation from the UI gets no action
+
+- **WHEN** the module lists `create` in `excludedOperations` for every layer, or for the `ui` layer
+- **THEN** the catalog is not created or written
+
+#### Scenario: A module that excludes creation only from another layer still gets its action
+
+- **WHEN** the module excludes `create` only from the `rest` layer
+- **THEN** the creation action is appended
+
+#### Scenario: A bounded context without a manual gets no catalog
+
+- **WHEN** the bounded context has no `cliter/<bc>/manual/<lang>/` directory
+- **THEN** no `cliter/<bc>/actions.yaml` is created
+
+#### Scenario: A missing catalog is created
+
+- **GIVEN** the bounded context has a manual and no `cliter/<bc>/actions.yaml`
+- **WHEN** the frontend module is generated
+- **THEN** `cliter/<bc>/actions.yaml` exists holding only the module's creation action, and the manual
+  compile accepts it
+
+### Requirement: The module schema accepts the assistant flag on the module and on a property
+
+A module YAML SHALL accept an optional module-level `hasAssistant` that, when present, SHALL be a
+literal boolean; absent SHALL mean `false`, and no existing module YAML SHALL need to declare it. A
+property SHALL accept an optional `hasAssistant` that, when present, SHALL be a literal boolean, with
+the same validation as `readOnly` and `createOnly`; `false` excludes the property from the fields the
+assistant may fill. Loading a module YAML whose module-level or property-level `hasAssistant` is not a
+literal boolean SHALL fail before any file is written, naming the module and, for a property, the
+property. The flag SHALL be preserved by a Google Sheets pull, which keeps YAML keys the sheet does not
+carry. A property of type `password` or `encrypted` SHALL never be fillable, whatever it declares.
+
+#### Scenario: A module without the flag loads unchanged
+
+- **WHEN** a module YAML that does not declare `hasAssistant` is loaded
+- **THEN** it loads and its module-level `hasAssistant` is never `true`, so no field of the module is
+  fillable (the flag stays absent, like `hasCustomFields`)
+
+#### Scenario: A non-boolean flag fails the load
+
+- **WHEN** a property declares `hasAssistant: "no"`
+- **THEN** loading the module fails naming the module and the property, and no file is written
+
+#### Scenario: The flag survives a sheets pull
+
+- **GIVEN** a module YAML with `hasAssistant: true` and a property with `hasAssistant: false`
+- **WHEN** `catalyst sheets pull` rewrites that module from its sheet
+- **THEN** both declarations are still in the module YAML

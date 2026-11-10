@@ -131,7 +131,7 @@ Validation SHALL fail, naming the manifest and the field, when:
 
 ### Requirement: The packager SHALL publish every package from its manifest through one generic pipeline
 
-`pnpm` packaging of a package SHALL copy exactly the backend and frontend paths its manifest declares into `packages/cli/src/templates/{backend,frontend}/packages/<package>`, together with the manifest itself, the business-rule sidecar, and the manual sidecar of its bounded contexts. Only the bounded contexts the package owns SHALL ship sidecars; the manual sidecar SHALL carry the bounded context's `CONTEXT.md` and `processes.yaml` byte-identical at its root, and `catalyst add` and `catalyst upgrade` SHALL copy them to `cliter/<bc>/CONTEXT.md` and `cliter/<bc>/processes.yaml` of the project. No per-package packager script SHALL remain once every package is migrated. The published tree SHALL stay under the CI drift gate that already covers `packages/cli/src/templates/` (HR-ARTIFACTS-001).
+`pnpm` packaging of a package SHALL copy exactly the backend and frontend paths its manifest declares into `packages/cli/src/templates/{backend,frontend}/packages/<package>`, together with the manifest itself, the business-rule sidecar, and the manual sidecar of its bounded contexts. Only the bounded contexts the package owns SHALL ship sidecars; the manual sidecar SHALL carry the bounded context's `CONTEXT.md`, `processes.yaml` and `actions.yaml` byte-identical at its root, and `catalyst add` and `catalyst upgrade` SHALL copy them to `cliter/<bc>/CONTEXT.md`, `cliter/<bc>/processes.yaml` and `cliter/<bc>/actions.yaml` of the project. No per-package packager script SHALL remain once every package is migrated. The published tree SHALL stay under the CI drift gate that already covers `packages/cli/src/templates/` (HR-ARTIFACTS-001), and that gate SHALL run on a pull request that changes only one of those root files.
 
 #### Scenario: A declared path is published
 
@@ -150,8 +150,8 @@ Validation SHALL fail, naming the manifest and the field, when:
 
 #### Scenario: The developer context and the process catalog are published when present
 
-- **WHEN** a package owns the bounded context `alpha` and `cliter/alpha/CONTEXT.md` and `cliter/alpha/processes.yaml` exist
-- **THEN** the packager publishes both byte-identical at the root of `templates/backend/manual/alpha/`, and publishes nothing for a bounded context the package does not own
+- **WHEN** a package owns the bounded context `alpha` and `cliter/alpha/CONTEXT.md`, `cliter/alpha/processes.yaml` and `cliter/alpha/actions.yaml` exist
+- **THEN** the packager publishes the three byte-identical at the root of `templates/backend/manual/alpha/`, and publishes nothing for a bounded context the package does not own
 
 #### Scenario: A missing CONTEXT.md or processes.yaml publishes nothing
 
@@ -160,8 +160,13 @@ Validation SHALL fail, naming the manifest and the field, when:
 
 #### Scenario: The installer copies both files into the project
 
-- **WHEN** `catalyst add` or `catalyst upgrade` renders a package whose bounded context carries either sidecar
-- **THEN** the render holds `cliter/<bc>/CONTEXT.md` and `cliter/<bc>/processes.yaml` with the published bytes, and neither file under `cliter/<bc>/manual/`
+- **WHEN** `catalyst add` or `catalyst upgrade` renders a package whose bounded context carries any of the three root files
+- **THEN** the render holds `cliter/<bc>/CONTEXT.md`, `cliter/<bc>/processes.yaml` and `cliter/<bc>/actions.yaml` (those present) with the published bytes, and none of them under `cliter/<bc>/manual/`
+
+#### Scenario: A catalog-only change runs the drift gate
+
+- **WHEN** a pull request changes only `cliter/tools/actions.yaml`
+- **THEN** the drift-check workflow runs for it
 
 ### Requirement: A package SHALL ship only its own bounded contexts and shared zones
 
