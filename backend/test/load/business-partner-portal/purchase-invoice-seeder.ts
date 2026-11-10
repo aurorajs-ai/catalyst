@@ -33,7 +33,7 @@ export async function readInvoiceStates(db: NodePgDatabase): Promise<LoadStateRe
     SELECT s.id, s.code
     FROM automation_state_machine_state s
     JOIN automation_state_machine_machine m ON m.id = s.machine_id
-    WHERE m.entity_type = ${PURCHASE_INVOICE_STATE_MACHINE_ENTITY_TYPE}
+    WHERE m.entity_type = ${PURCHASE_INVOICE_STATE_MACHINE_ENTITY_TYPE} AND m.field = 'stateId'
     ORDER BY s.code
   `);
 

@@ -476,7 +476,9 @@
     "purchaseInvoiceNotHeld": "This purchase invoice is not blocked, so it cannot be released.",
     "purchaseInvoiceStepTwoRepeatNeedsFailure": "Step 2 can only be repeated on an invoice in review whose step 2 failed.",
     "purchaseInvoiceNotReprocessable": "Only an invoice in review or in error can be reprocessed.",
-    "purchaseInvoiceHeldNeedsRelease": "This purchase invoice is blocked: it can only leave that state through the release hold operation."
+    "purchaseInvoiceHeldNeedsRelease": "This purchase invoice is blocked: it can only leave that state through the release hold operation.",
+    "purchaseInvoiceErpStatusNeedsSent": "This purchase invoice has not been sent yet, so the ERP cannot report an accounting status for it. Only a sent or archived invoice accepts one.",
+    "purchaseInvoiceErpStatusUnknown": "The ERP status \"{{code}}\" is not configured for purchase invoices."
   },
   "purchase-invoice-position-tax": {
     "Amount": "Amount",
