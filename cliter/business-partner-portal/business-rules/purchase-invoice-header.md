@@ -5607,7 +5607,7 @@ La operación `report-erp-status` es solo REST (sin GraphQL ni pantalla) y la ll
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.ts:61` — `main`: código desconocido, bloqueo de la fila, guarda `SENT`/`ARCHIVED`, `enter`, `transition` manual con la cuenta y escritura de `erpStatusId` en una transacción
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.ts:61` — `main`: bloqueo de la fila, guarda `SENT`/`ARCHIVED`, código desconocido, `enter`, `transition` manual con la cuenta y escritura de `erpStatusId` en una transacción
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/report-erp-status/business-partner-portal-report-erp-status-purchase-invoice-header.handler.ts:36` — `main`: pasa la cuenta que llama (nunca leída del cuerpo) al servicio
 - `backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-report-erp-status-purchase-invoice-header.controller.ts:34` — `@Auth` con el permiso propio y `@CurrentAccount()`
 - `backend/src/@app/business-partner-portal/business-partner-portal.seed.ts:307` — el permiso `reportErpStatus`, sembrado sin roles
@@ -5618,7 +5618,7 @@ La operación `report-erp-status` es solo REST (sin GraphQL ni pantalla) y la ll
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'on the first report enters PENDING and moves to the reported code in ONE transaction, with the account in both history rows'`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'writes only erpStatusId, in the transaction, and never stateId'`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'rejects an invoice that is neither SENT nor ARCHIVED, touching nothing'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'rejects an unknown code before opening a transaction'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'rejects an unknown code on a SENT or ARCHIVED invoice, writing nothing'`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/report-erp-status/business-partner-portal-report-erp-status-purchase-invoice-header.handler.spec.ts:'reports with the current account taken from the handler meta and returns the result'`
 - `backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-report-erp-status-purchase-invoice-header.controller.spec.ts:'is protected by the own reportErpStatus permission, not the generic update one'`
 - `backend/test/acceptance/business-partner-portal/purchase-invoice-report-erp-status.e2e-spec.ts:'a report on an archived invoice' > 'the first report enters PENDING and moves to POSTED: two history rows with the SAP account, stateId untouched'`
