@@ -680,7 +680,7 @@ export const navigationData = () => ({
       '  label: { es: Abrir gadgets, en: Open gadgets }',
       '',
     ].join('\n');
-    const actionsPath = 'cliter/alpha/manual/actions.yaml';
+    const actionsPath = 'cliter/alpha/actions.yaml';
     const TOUR = 'steps:\n  - { target: alpha.widget.header, title: Header, text: The page header }\n';
 
     beforeEach(() => {
@@ -791,7 +791,7 @@ export const navigationData = () => ({
       write(actionsPath, ACTIONS);
       write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# Things\n\n## Use\n\nText\n'));
       write(
-        'cliter/beta/manual/actions.yaml',
+        'cliter/beta/actions.yaml',
         '- { id: open-widgets, route: /beta/thing, kind: open, label: { es: X } }\n',
       );
 
