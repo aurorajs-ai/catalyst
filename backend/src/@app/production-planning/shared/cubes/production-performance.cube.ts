@@ -38,7 +38,7 @@
  * is no process-type exclusion.
  *
  * tenantColumns: intentionally EMPTY (D1). production-planning declares
- * `hasTenant: false` (verified in `cliter/production-planning/*.aurora.yaml`), so
+ * `hasTenant: false` (verified in `cliter/production-planning/*.module.yaml`), so
  * none of its own tables carry a tenant column. `iam_user` is joined only to resolve
  * the operator's name — this cube reports on production-planning data, not on iam
  * accounts, so no tenant predicate is declared (owner decision — do not add one).
@@ -178,7 +178,7 @@ export const productionPerformanceCube: ReportCube = {
       cardinality: 'one',
     },
     {
-      // LEFT JOIN — iam_user.accountId is declared one-to-one (cliter/iam/user.aurora.yaml):
+      // LEFT JOIN — iam_user.accountId is declared one-to-one (cliter/iam/user.module.yaml):
       // account_id is nullable on the event (no operator recorded) and no account
       // means no user, so this stays LEFT, never INNER.
       // At most one user row per account. Cardinality 'one'.

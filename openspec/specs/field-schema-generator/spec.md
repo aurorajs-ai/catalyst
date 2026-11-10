@@ -122,7 +122,7 @@ Mapping de cardinalidad en shape 2:
 
 ### Requirement: Pivot ignored in parent aggregate emission
 
-El generador SHALL IGNORAR el bloque `relationship.pivot` al emitir el `FieldSchema` del aggregate padre en relaciones many-to-many. Ninguna entry del padre apunta al aggregate pivot. El pivot se emite como módulo independiente cuando su propio `*.aurora.yaml` se genera; sus entries `relation` shape 1 hacia los dos extremos siguen las reglas normales de many-to-one.
+El generador SHALL IGNORAR el bloque `relationship.pivot` al emitir el `FieldSchema` del aggregate padre en relaciones many-to-many. Ninguna entry del padre apunta al aggregate pivot. El pivot se emite como módulo independiente cuando su propio `*.module.yaml` se genera; sus entries `relation` shape 1 hacia los dos extremos siguen las reglas normales de many-to-one.
 
 #### Scenario: Parent aggregate has no entry pointing to pivot
 
@@ -187,7 +187,7 @@ Si la expansión shape 1 (FK + relation con alias) produce un `name` que colisio
 
 ### Requirement: Header and source trace preserved in generated output
 
-El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source cliter/<path>.aurora.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
+El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source cliter/<path>.module.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
 
 #### Scenario: Header remains at top of file
 
@@ -262,7 +262,7 @@ Every property `type` the generator recognizes — that it will resolve through 
 
 #### Scenario: a YAML declaring `type: encrypted` fails validation
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: encrypted`
+- **WHEN** a `*.module.yaml` declares a property with `type: encrypted`
 - **THEN** validation against `aurora-2.0.json` SHALL fail because `encrypted` is not in the `type` enum
 - **AND** generation SHALL NOT proceed to emit a module for that schema
 
@@ -274,11 +274,11 @@ Every property `type` the generator recognizes — that it will resolve through 
 
 ### Requirement: Unrecognized property types fail fast at schema load time, before any file is generated
 
-`loadSchema` SHALL reject a `*.aurora.yaml` declaring any `aggregateProperties[].type` that is not a member of the recognized property-type vocabulary — including an array property's `arrayOptions.type`, and a type nested inside a many-to-many relationship's `pivot.aggregateProperties`. The rejection MUST happen before `loadSchema` returns (i.e. before `addDefaults` completes and before any generator handler writes a file), and the error MUST be actionable: it MUST name the offending `<boundedContextName>/<moduleName>.<propertyName>`, the received type, and the full list of valid types.
+`loadSchema` SHALL reject a `*.module.yaml` declaring any `aggregateProperties[].type` that is not a member of the recognized property-type vocabulary — including an array property's `arrayOptions.type`, and a type nested inside a many-to-many relationship's `pivot.aggregateProperties`. The rejection MUST happen before `loadSchema` returns (i.e. before `addDefaults` completes and before any generator handler writes a file), and the error MUST be actionable: it MUST name the offending `<boundedContextName>/<moduleName>.<propertyName>`, the received type, and the full list of valid types.
 
 #### Scenario: an invented property type is rejected at load time with an actionable error
 
-- **WHEN** a `*.aurora.yaml` declares a property with a `type` that is not in the recognized vocabulary
+- **WHEN** a `*.module.yaml` declares a property with a `type` that is not in the recognized vocabulary
 - **THEN** `loadSchema` SHALL throw before returning the schema
 - **AND** the error message SHALL include the bounded-context/module/property path, the received type, and the list of valid types
 - **AND** the error SHALL NOT be an inactionable low-level `TypeError` such as "is not a function"
@@ -315,14 +315,14 @@ A precision of exactly 15, and a `decimal` without `decimals`, SHALL load as the
 
 #### Scenario: A precision above 15 is rejected at load time with an actionable error
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: decimal` and `decimals: [16, 14]`
+- **WHEN** a `*.module.yaml` declares a property with `type: decimal` and `decimals: [16, 14]`
 - **THEN** loading the schema fails before any file is generated
 - **AND** the error names the bounded-context/module/property path, the declared precision 16, the
   maximum of 15, the reason, and the remedy
 
 #### Scenario: A precision of 15 loads
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: decimal` and `decimals: [15, 2]`
+- **WHEN** a `*.module.yaml` declares a property with `type: decimal` and `decimals: [15, 2]`
 - **THEN** the schema loads without error
 
 #### Scenario: A precision above 15 inside a many-to-many pivot is also rejected
@@ -334,7 +334,7 @@ A precision of exactly 15, and a `decimal` without `decimals`, SHALL load as the
 
 #### Scenario: No schema in the repository declares a precision above 15
 
-- **WHEN** every `cliter/**/*.aurora.yaml` in the repository is loaded (as every `catalyst generate`
+- **WHEN** every `cliter/**/*.module.yaml` in the repository is loaded (as every `catalyst generate`
   run does while it discovers cross-BC relations)
 - **THEN** none of them is rejected by this gate — `latitude` is declared `decimals: [9, 7]` and
   `longitude` `decimals: [10, 7]` wherever they appear, `business-partner-portal/partner-address`

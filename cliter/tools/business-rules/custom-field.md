@@ -17,9 +17,9 @@ keywords:
   - code inmutable
   - immutable code
 paths:
-  - cliter/tools/custom-field-definition.aurora.yaml
-  - cliter/tools/custom-field-group.aurora.yaml
-  - cliter/tools/custom-field-option.aurora.yaml
+  - cliter/tools/custom-field-definition.module.yaml
+  - cliter/tools/custom-field-group.module.yaml
+  - cliter/tools/custom-field-option.module.yaml
   - backend/src/@app/tools/custom-field-definition/**
   - backend/src/@app/tools/custom-field-group/**
   - backend/src/@app/tools/custom-field-option/**
@@ -280,7 +280,7 @@ tipo anterior; de TEXT a ENCRYPTED, esos valores quedarían en claro y legibles.
 
 ### Implementa
 
-- `cliter/tools/custom-field-definition.aurora.yaml:71` — `createOnly: true` en la propiedad `type`.
+- `cliter/tools/custom-field-definition.module.yaml:71` — `createOnly: true` en la propiedad `type`.
 - `backend/src/@app/tools/custom-field-definition/domain/tools-custom-field-definition.field-schema.ts:48` — la entrada `createOnly` que lee la canalización de escritura.
 - `packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:152-154` — rechaza la propiedad en una operación `update`.
 - `frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-form.component.ts:315,327-329` — el campo deshabilitado en edición y omitido del payload.

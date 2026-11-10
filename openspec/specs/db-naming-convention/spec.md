@@ -8,11 +8,11 @@ Defines the cross-cutting naming contract between the logical layer (TypeScript 
 
 El codegen SHALL preservar los identifiers TypeScript en camelCase (propiedades de modelo) o PascalCase (nombres de clase, tipos, value objects) — el "lado lógico" del código generado. Simultáneamente, SHALL emitir todos los identifiers físicos de base de datos (nombres de tabla, columnas, claves foráneas físicas, columnas de índices, campos pivot denormalizados) en `snake_case`, vía el helper `toSnakeCase()` de `src/generator/utils/string-utils.ts`.
 
-Los schemas `*.aurora.yaml` SHALL permanecer en camelCase como única fuente de verdad — declaran propiedades, claves de relación (`key`, `field`, `singularName`), y nombres lógicos sin ningún snake_case. La traducción a snake_case SHALL ocurrir exclusivamente en el `.eta` (helpers `it.fmt.toSnakeCase(...)`) o en helpers de codegen (`indexesManager`), NUNCA en el YAML ni en el dominio. Las constantes lógicas (p. ej. `TIMESTAMP_FIELDS` en `src/generator/domain/config.ts`) SHALL permanecer en camelCase por la misma razón.
+Los schemas `*.module.yaml` SHALL permanecer en camelCase como única fuente de verdad — declaran propiedades, claves de relación (`key`, `field`, `singularName`), y nombres lógicos sin ningún snake_case. La traducción a snake_case SHALL ocurrir exclusivamente en el `.eta` (helpers `it.fmt.toSnakeCase(...)`) o en helpers de codegen (`indexesManager`), NUNCA en el YAML ni en el dominio. Las constantes lógicas (p. ej. `TIMESTAMP_FIELDS` en `src/generator/domain/config.ts`) SHALL permanecer en camelCase por la misma razón.
 
 #### Scenario: YAML schema stays in camelCase across all declarations
 
-- **WHEN** se inspecciona cualquier `*.aurora.yaml` después del cambio
+- **WHEN** se inspecciona cualquier `*.module.yaml` después del cambio
 - **THEN** todos los `properties[].name`, `relationship.key`, `relationship.field`, `relationship.singularName` siguen declarándose en camelCase (p. ej. `key: 'businessPartnerId'`, `singularName: 'application'`) — ningún YAML se reescribe a snake_case
 
 #### Scenario: Aggregate model emits camelCase TS identifiers and snake_case DB fields

@@ -83,7 +83,7 @@ None.
 
 ## Impact
 
-- **YAML**: `cliter/tools/file-storage.aurora.yaml` and `cliter/tools/mailbox.aurora.yaml` gain one and two
+- **YAML**: `cliter/tools/file-storage.module.yaml` and `cliter/tools/mailbox.module.yaml` gain one and two
   `additionalApis` entries; back and front modules are regenerated with the catalyst CLI.
 - **Backend** (`backend/src/@api/tools/{file-storage,mailbox}`, `backend/src/@app/tools/{file-storage,mailbox}`): new
   resolvers, controllers, handlers, GraphQL inputs and REST DTOs; the parse-to-`400` mapping of the save path becomes a

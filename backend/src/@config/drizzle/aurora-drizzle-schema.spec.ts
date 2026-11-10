@@ -274,7 +274,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // reportingReportFavorite.account (previously pinned by two separate,
   // ad-hoc tests — folded in here so there is ONE canonical inventory,
   // `CROSS_BC_INVENTORY` above, instead of two sources of truth that could
-  // drift apart). Each one is declared in its aggregate's `*.aurora.yaml`
+  // drift apart). Each one is declared in its aggregate's `*.module.yaml`
   // AND exposed by the generated GraphQL type, so any `relations: { <field>:
   // true }` read (e.g. the frontend detail views) crashes
   // `assertKnownRelations` with "Unknown relation" without its entry.

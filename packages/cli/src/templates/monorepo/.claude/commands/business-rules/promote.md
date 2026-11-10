@@ -50,7 +50,7 @@ This is the bridge between OpenSpec (where the change describes what rules are t
       - `openspec/changes/archive/<name>/design.md` and `specs/` if present.
       - The implementing code under `backend/src/@app/<bc>/<aggregate>/`, `backend/src/@api/<bc>/<aggregate>/`, and `frontend/src/app/.../<aggregate>/`.
       - Tests for the aggregate (`*.spec.ts`).
-      - The aggregate's `*.aurora.yaml` and `cliter/<bc>/CONTEXT.md`.
+      - The aggregate's `*.module.yaml` and `cliter/<bc>/CONTEXT.md`.
 
    b. For each new rule scaffold, replace each `[VERIFICAR]` section with real content:
       - **Enunciado**: one or two sentences in Spanish describing the rule.

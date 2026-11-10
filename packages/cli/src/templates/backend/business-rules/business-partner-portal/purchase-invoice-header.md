@@ -77,16 +77,16 @@ paths:
   - backend/src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number/**
   - backend/src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number/**
   - backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql
-  - cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+  - cliter/business-partner-portal/purchase-invoice-header.module.yaml
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/**
   - backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts
   - backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.ts
   - backend/src/database/migrations/drizzle/20261006161538_business_partner_tin_keys/**
   - backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/**
   - backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**
-  - cliter/business-partner-portal/business-partner.aurora.yaml
+  - cliter/business-partner-portal/business-partner.module.yaml
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**
-  - cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+  - cliter/business-partner-portal/purchase-invoice-trace.module.yaml
   - backend/src/@app/business-partner-portal/shared/extraction-step-two/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/**

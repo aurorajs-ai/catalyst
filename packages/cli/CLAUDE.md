@@ -150,7 +150,7 @@ The `env` topic provides encrypt/decrypt commands for `.env.{env}` files using S
 
 ## Sheets Module (Google Sheets Sync)
 
-The `sheets` topic provides bidirectional sync between Aurora YAML schemas (`./cliter/{bc}/*.aurora.yaml`) and Google Sheets. Each bounded context maps to a spreadsheet.
+The `sheets` topic provides bidirectional sync between Aurora YAML schemas (`./cliter/{bc}/*.module.yaml`) and Google Sheets. Each bounded context maps to a spreadsheet.
 
 **Commands:** `push`, `pull`, `diff`, `validate`, `list`. Common flags: `--config` (`-c`), `--bc` (bounded context name), `--all` (all BCs). Without `--bc` or `--all`, commands prompt interactively via `@inquirer/select`.
 

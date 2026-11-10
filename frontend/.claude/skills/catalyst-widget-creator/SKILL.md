@@ -310,7 +310,7 @@ siblings), and the registration wiring it all together (`reporting.widgets.ts`).
 
 Some operations (`count`, `sum`, `max`, `min`) are excluded by default. To enable one:
 
-1. Open `cliter/<bc>/<aggregate>.aurora.yaml` and remove the operation from `excludedOperations`.
+1. Open `cliter/<bc>/<aggregate>.module.yaml` and remove the operation from `excludedOperations`.
 2. Run `catalyst generate` (read the `catalyst-cli` skill first — generated files may drift from the
    template if the backend has unregenerated changes).
 3. Add `@Auth` gating to the generated resolver method.

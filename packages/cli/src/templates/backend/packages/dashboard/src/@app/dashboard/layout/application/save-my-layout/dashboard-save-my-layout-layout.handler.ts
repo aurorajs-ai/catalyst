@@ -19,7 +19,7 @@
  *    @Sanitize / @EmitEvent run on every item (range + length validation, event emission).
  *  - config is forwarded opaquely (`item.config ?? null`): no shape, size or content check runs
  *    here — the dashboard never interprets it, only the owning widget does (see
- *    dashboard/layout-item.aurora.yaml).
+ *    dashboard/layout-item.module.yaml).
  *  - Defense in depth: the item count is capped and per-item geometry/widgetId is range-checked
  *    in this handler before any DB work, so a hostile payload is rejected up-front (DoS guard).
  */

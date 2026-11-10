@@ -139,7 +139,7 @@ Los validators específicos de iam (`uniqueEmailValidator`, `uniqueUsernameValid
 
 ### Decisión 9: `excludedFiles` en YAML para preservar overrides
 
-**Elección**: Añadir a `cliter/iam/account.aurora.yaml` el bloque:
+**Elección**: Añadir a `cliter/iam/account.module.yaml` el bloque:
 
 ```yaml
 excludedFiles:
@@ -147,7 +147,7 @@ excludedFiles:
   - src/app/domains/admin/apps/iam/account/account.columns.ts
 ```
 
-Y a `cliter/iam/user.aurora.yaml` los archivos UI standalone (form, list, detail, columns, list-actions-cell).
+Y a `cliter/iam/user.module.yaml` los archivos UI standalone (form, list, detail, columns, list-actions-cell).
 
 **Alternativas consideradas**:
 

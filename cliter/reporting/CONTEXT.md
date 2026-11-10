@@ -7,7 +7,7 @@ The `reporting` BC provides the report catalog — a registry of named analytica
 
 It consumes the report-engine framework primitive (`backend/src/@aurora/modules/report-engine`)
 and adds three operations to the `report` module, each exposed over GraphQL and REST
-(`additionalApis` in `report.aurora.yaml`): `executeReport`, the catalog listing and
+(`additionalApis` in `report.module.yaml`): `executeReport`, the catalog listing and
 `toggleReportFavorite`.
 
 `executeReport` runs **by report instance** (BR-REPORT-007): the input carries a `reportId` plus
@@ -187,7 +187,7 @@ warning.
   handler ignores `rules.pattern`, so the `#rrggbb` format is not enforced by `FieldSchema`; it is
   checked in the write handlers by `reportingAssertValidColor()`
   (`@app/reporting/report-category/shared/functions/`), which BR-REPORT-CATEGORY-001 cites.
-- `report-category.name` uniqueness comes from `index: unique` in `report-category.aurora.yaml`
+- `report-category.name` uniqueness comes from `index: unique` in `report-category.module.yaml`
   (BR-REPORT-CATEGORY-002).
 - The catalog handler returns `ReportingCatalogReport`, a read model distinct from `ReportingReport`
   (it adds `resultMode` and `filterDescriptors` derived from the cube, and `favorites` carries only

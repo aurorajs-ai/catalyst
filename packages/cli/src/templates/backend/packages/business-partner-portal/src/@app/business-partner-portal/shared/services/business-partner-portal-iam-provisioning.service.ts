@@ -26,7 +26,7 @@
  * ── Resolved design note (business-partner "name") ──────────────────────────
  * Design D4 / the spec assume `business-partner` has a `name` field to seed the
  * child tenant's `name`. The GENERATED schema (source of truth) has NO such
- * field — see `cliter/business-partner-portal/business-partner.aurora.yaml`
+ * field — see `cliter/business-partner-portal/business-partner.module.yaml`
  * (fields: id, tenantId, rowId, externalId, type, tin, email, website, phone*,
  * contacts, partnerPaymentMethods, meta, timestamps). `CONTEXT.md`'s index
  * table claims a `name` field exists (line ~317); that is DOCUMENTATION DRIFT,

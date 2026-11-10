@@ -466,7 +466,7 @@ WHERE
   (HR-ACL-001, sin doble cast). Cita `@rule BR-PROD-POSITION-006` en su JSDoc.
 - `backend/src/@app/production-planning/shared/process.ts`
   — definición de la constante `P` (`PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS`).
-- `cliter/production-planning/production-order-position.aurora.yaml`
+- `cliter/production-planning/production-order-position.module.yaml`
   — `description` enriquecida del campo `equipments` con el shape TypeScript
   del jsonb (`PositionEquipments`).
 
@@ -574,7 +574,7 @@ combinación (reasignación). Toda entrada — preservada incluida — se reescr
 
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:195` — `buildPositionEquipments`: composición por proyección lista-blanca (cita `@rule BR-PROD-POSITION-006`), preservación de valores de entradas que permanecen.
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:236` — `initialEquipmentSelectionKeys`: hidratación de la selección en edición desde el snapshot persistido.
-- `cliter/production-planning/production-order-position.aurora.yaml` — campo `equipments`: nota de dominio y shape TypeScript del contrato (`PositionEquipments`).
+- `cliter/production-planning/production-order-position.module.yaml` — campo `equipments`: nota de dominio y shape TypeScript del contrato (`PositionEquipments`).
 
 ### Tests
 
@@ -704,7 +704,7 @@ El caso 10 no es un traslado entre lotes: `productionOrderPositionId` es `create
 - `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:193` — calcula los deltas con pesos `?? 0` y proceso almacenado vs resultante.
 - `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:213` — aplica el mismo mapa de deltas a lote (`:213`) y campaña (`:214`).
 - `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:133` y `backend/src/@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository.ts:57` — `incrementAccumulators` atómico con `COALESCE`.
-- `cliter/production-planning/production-order-position-event.aurora.yaml:35` — `productionOrderPositionId` declarado `createOnly`.
+- `cliter/production-planning/production-order-position-event.module.yaml:35` — `productionOrderPositionId` declarado `createOnly`.
 
 ### Tests
 

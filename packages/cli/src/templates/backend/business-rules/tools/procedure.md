@@ -24,7 +24,7 @@ keywords:
   - hash de definición
   - definition hash
 paths:
-  - cliter/tools/procedure.aurora.yaml
+  - cliter/tools/procedure.module.yaml
   - backend/src/@app/tools/procedure/**
   - backend/src/@api/tools/procedure/**
   - backend/src/database/procedures/**

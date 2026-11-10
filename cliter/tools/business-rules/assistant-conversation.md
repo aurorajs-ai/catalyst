@@ -16,7 +16,7 @@ keywords:
   - permiso de lectura
   - read permission
 paths:
-  - cliter/tools/assistant-conversation.aurora.yaml
+  - cliter/tools/assistant-conversation.module.yaml
   - backend/src/@app/tools/assistant-conversation/**
   - backend/src/@api/tools/assistant-conversation/**
   - backend/src/@app/tools/tools.seed.ts
@@ -64,7 +64,7 @@ Un trabajo diario borra de forma definitiva los turnos más antiguos que los dí
 - `backend/src/@app/tools/assistant-conversation/shared/services/tools-assistant-conversation-retention.service.ts:52-54` — un valor no numérico, no finito o negativo no borra nada (casos 2, 3).
 - `backend/src/@api/tools/assistant-conversation/resolvers/tools-paginate-assistant-conversations.resolver.ts:12` — `@Auth('tools.assistantConversation.get')`, igual en el resto de lecturas de resolvers y controladores (casos 6, 7).
 - `backend/src/@app/tools/tools.seed.ts:424-476` — declara `tools.assistant.*` y `tools.assistantConversation.*` como permisos distintos, sin roles concedidos (caso 7).
-- `cliter/tools/assistant-conversation.aurora.yaml:153-161` — `excludedOperations`: sin escrituras generadas (caso 8).
+- `cliter/tools/assistant-conversation.module.yaml:153-161` — `excludedOperations`: sin escrituras generadas (caso 8).
 
 ### Tests
 

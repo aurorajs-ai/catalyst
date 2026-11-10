@@ -16,7 +16,7 @@ keywords:
   - rol sin política
   - role without policy
 paths:
-  - cliter/tools/assistant-usage-policy.aurora.yaml
+  - cliter/tools/assistant-usage-policy.module.yaml
   - backend/src/@app/tools/assistant-usage-policy/**
   - backend/src/@api/tools/assistant-usage-policy/**
   - backend/src/@app/tools/assistant-usage/application/quota/**
@@ -64,7 +64,7 @@ El límite mensual de tokens de una cuenta es el mayor `monthlyTokenLimit` entre
 
 - `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.ts:100-110` — `effectiveLimit`: lee las políticas de los roles de la cuenta y devuelve el máximo, o `null` sin roles o sin políticas (casos 1-7).
 - `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.ts:61-64` — aplica el límite efectivo; un `null` no comprueba el consumo de la cuenta (caso 4).
-- `cliter/tools/assistant-usage-policy.aurora.yaml:31-41` — `roleId` único con clave foránea real a `IamRole` (casos 8, 9).
+- `cliter/tools/assistant-usage-policy.module.yaml:31-41` — `roleId` único con clave foránea real a `IamRole` (casos 8, 9).
 
 ### Tests
 

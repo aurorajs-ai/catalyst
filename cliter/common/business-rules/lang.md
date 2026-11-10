@@ -52,7 +52,7 @@ silenciosa (sin error de integridad referencial que lo detecte).
 
 - `backend/src/@app/common/shared/services/common-lang.seeder.ts:40-71` — `CommonLangSeeder.onApplicationBootstrap`/`seedOne`: find-then-create idempotente por `id`, nunca sobrescribe una fila existente (línea 50).
 - `backend/src/@aurora/modules/lang/core-langs.ts` — fuente única de los UUIDs y metadatos (`coreLangs`), importada por el seeder en lugar de redeclarar valores.
-- `cliter/iam/user.aurora.yaml:59` — `langId` declarado como `type: id` (referencia sin FK física a `common/lang`).
+- `cliter/iam/user.module.yaml:59` — `langId` declarado como `type: id` (referencia sin FK física a `common/lang`).
 
 ### Tests
 

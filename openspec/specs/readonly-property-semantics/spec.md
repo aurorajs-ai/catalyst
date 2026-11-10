@@ -30,7 +30,7 @@ reader mistakes one for the other.
 
 #### Scenario: A schema declaring the canonical spelling is honored
 
-- **WHEN** a `*.aurora.yaml` property declares `readOnly: true`
+- **WHEN** a `*.module.yaml` property declares `readOnly: true`
 - **THEN** the generator SHALL apply every requirement of this capability to that property
 
 #### Scenario: The emitted field-schema entry uses the canonical spelling
@@ -81,7 +81,7 @@ finds it without reading a changelog.
 
 #### Scenario: A schema declaring the deprecated spelling still generates the same output
 
-- **WHEN** a `*.aurora.yaml` property declares `readonly: true`
+- **WHEN** a `*.module.yaml` property declares `readonly: true`
 - **THEN** the generated artifacts SHALL be identical to those generated from the canonical spelling, except for the emitted entry key, which SHALL be the canonical one
 - **AND** exactly one deprecation warning SHALL name the schema file and the property
 

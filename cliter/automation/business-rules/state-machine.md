@@ -23,7 +23,7 @@ keywords:
   - registro del consumidor
   - consumer registration
 paths:
-  - cliter/automation/state-machine-*.aurora.yaml
+  - cliter/automation/state-machine-*.module.yaml
   - backend/src/@app/automation/state-machine-*/**
   - backend/src/@bridges/automation/state-machine/**
 ---
@@ -70,14 +70,14 @@ Un estado marcado `isMinimum` (declarado por el consumidor y asegurado en cada a
 
 ### Asunciones a verificar
 
-- **[VERIFICAR caso 7]**: la garantía de `code` inmutable descansa en `createOnly` de la YAML (`state-machine-state.aurora.yaml:61`) y en el DTO de update generado; no hay test que envíe un `code` a la actualización. El código no aporta un guard hand-written para él.
+- **[VERIFICAR caso 7]**: la garantía de `code` inmutable descansa en `createOnly` de la YAML (`state-machine-state.module.yaml:61`) y en el DTO de update generado; no hay test que envíe un `code` a la actualización. El código no aporta un guard hand-written para él.
 - **[VERIFICAR caso 8]**: `readOnly` de `isMinimum` está declarado (YAML:88, field-schema:79) pero ningún spec de este BC lo ejercita; el análogo probado es `stateId` (BR-AUTOMATION-STATE-MACHINE-007).
 
 ### Implementa
 
 - `backend/src/@app/automation/state-machine-state/application/delete/automation-delete-state-machine-state-by-id.handler.ts:39` — rechaza eliminar un estado `isMinimum` antes de escribir.
 - `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.ts:59` — si `categoryId` cambia respecto al persistido y el estado es mínimo, rechaza (líneas 60-66); si no es mínimo, exige que la categoría sea de su máquina (BR-006).
-- `cliter/automation/state-machine-state.aurora.yaml:61` — `code` `createOnly`; `:88` — `isMinimum` `readOnly`.
+- `cliter/automation/state-machine-state.module.yaml:61` — `code` `createOnly`; `:88` — `isMinimum` `readOnly`.
 - `backend/src/@app/automation/state-machine-state/domain/automation-state-machine-state.field-schema.ts:79` — `isMinimum` `readOnly` en el FieldSchema.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:127` — el registro escribe `isMinimum` a través del servicio de creación (no del handler, que rechazaría el campo `readOnly`).
 
@@ -303,7 +303,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 ### Asunciones a verificar
 
 - **[VERIFICAR caso 6]**: el puerto pasa la transacción del consumidor a las lecturas y a la escritura del historial (probado con mocks), y los dos consumidores de referencia usan una única `db.transaction`; la reversión conjunta real contra Postgres no la ejercita ningún test (el e2e no fuerza un fallo entre el historial y el `UPDATE`).
-- **[VERIFICAR caso 8]**: el bloqueo por FK viene de la YAML (`state-machine-history.aurora.yaml:47-68`, `toStateId` sin `avoidConstraint`) y de la migración; ningún test lo ejercita.
+- **[VERIFICAR caso 8]**: el bloqueo por FK viene de la YAML (`state-machine-history.module.yaml:47-68`, `toStateId` sin `avoidConstraint`) y de la migración; ningún test lo ejercita.
 
 ### Implementa
 
@@ -312,7 +312,7 @@ fila de historial (accountId = null si automática) ──▶ devuelve el estado
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-transitioner.adapter.ts:163` — `toHandlerMeta`: propaga `options` (la transacción del consumidor) a cada lectura y escritura.
 - `backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.ts:49` — `enter` y `INSERT` del elemento en una transacción; `enter` va primero.
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.ts:56` — `transition` y `UPDATE` del `stateId` en una transacción.
-- `cliter/automation/state-machine-history.aurora.yaml:95-121` — `excludedOperations` y `excludedFiles`: solo lecturas.
+- `cliter/automation/state-machine-history.module.yaml:95-121` — `excludedOperations` y `excludedFiles`: solo lecturas.
 
 ### Tests
 
@@ -449,9 +449,9 @@ El estado origen y el destino de una transición, y la categoría de un estado, 
 - `backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.handler.ts:52` — comprueba solo los extremos nuevos contra la `machineId` persistida; rechazo en `:62`.
 - `backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.ts:60` — la categoría debe ser de la máquina del estado; rechazo en `:61`.
 - `backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.ts:70` — misma comprobación al cambiar de categoría; rechazo en `:71`.
-- `cliter/automation/state-machine-machine.aurora.yaml:30` y `:59-79` — `entityType` `createOnly`; create/delete excluidos.
-- `cliter/automation/state-machine-category.aurora.yaml:33`, `:50` y `:80-100` — `machineId` y `code` `createOnly`; create/delete excluidos.
-- `cliter/automation/state-machine-state.aurora.yaml:33` y `cliter/automation/state-machine-transition.aurora.yaml:33` — `machineId` `createOnly`.
+- `cliter/automation/state-machine-machine.module.yaml:30` y `:59-79` — `entityType` `createOnly`; create/delete excluidos.
+- `cliter/automation/state-machine-category.module.yaml:33`, `:50` y `:80-100` — `machineId` y `code` `createOnly`; create/delete excluidos.
+- `cliter/automation/state-machine-state.module.yaml:33` y `cliter/automation/state-machine-transition.module.yaml:33` — `machineId` `createOnly`.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:82` y `:101` — únicos escritores de máquina y categoría.
 
 ### Tests
@@ -510,7 +510,7 @@ Cada entidad consumidora guarda su estado actual en una columna `stateId` (relac
 
 ### Implementa
 
-- `cliter/fixture/stateful-item.aurora.yaml:31-45` — `stateId` `readOnly: true`, relación cross-BC sin FK.
+- `cliter/fixture/stateful-item.module.yaml:31-45` — `stateId` `readOnly: true`, relación cross-BC sin FK.
 - `backend/src/@app/fixture/stateful-item/domain/fixture-stateful-item.field-schema.ts:31` — `readOnly: true` en el FieldSchema del consumidor.
 - `backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.ts:54` — `enter` y persistencia del `stateId` devuelto (`:61`) dentro de una transacción.
 - `backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.ts:61` — `transition` y escritura del `stateId` por el servicio de update (`:71`), sin `@ApplySchema` porque `stateId` es `readOnly` y el pipeline lo rechazaría.
@@ -572,7 +572,7 @@ El nombre de un estado se guarda por idioma en `nameI18n` y se edita por idioma,
 
 ### Implementa
 
-- `cliter/automation/state-machine-state.aurora.yaml:64` — `name` con `isI18n: true`: el generador deriva `nameI18n`, `nameI18nSearchText` y `translatedLocales`.
+- `cliter/automation/state-machine-state.module.yaml:64` — `name` con `isI18n: true`: el generador deriva `nameI18n`, `nameI18nSearchText` y `translatedLocales`.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:117` — `createState` escribe `nameI18n` con las columnas derivadas (`:124-125`); `:146` y `:152` solo crean si el estado no existe (insert-only).
 - `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts:37` — la máquina de referencia declara cada estado en `es` y `en`.
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.ts:71` — la máquina de facturas de compra declara cada estado en `es` y `en`.
@@ -634,7 +634,7 @@ La máquina de estados de una entidad consumidora se identifica por el par `enti
 
 ### Implementa
 
-- `cliter/automation/state-machine-machine.aurora.yaml:30` — `entityType` con el índice único compuesto `entityType` + `field` (`indexName` explícito).
+- `cliter/automation/state-machine-machine.module.yaml:30` — `entityType` con el índice único compuesto `entityType` + `field` (`indexName` explícito).
 - `backend/src/@app/automation/state-machine-machine/infrastructure/drizzle/automation-drizzle-state-machine-machine.schema.ts:21` — `uniqueIndex` sobre `entityType` y `field`.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-registrar.adapter.ts:75` — busca la máquina por `entityType` + `field`; `:83` la crea con `field`.
 - `backend/src/@bridges/automation/state-machine/adapters/automation-state-machine-reader.adapter.ts:29` — resuelve la máquina por el par.

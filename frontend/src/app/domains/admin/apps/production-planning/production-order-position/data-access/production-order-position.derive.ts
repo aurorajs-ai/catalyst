@@ -3,7 +3,7 @@
  * dialog. No Angular imports on purpose (`design.md` D4) — this file is a plain
  * TypeScript module so its suite runs without TestBed.
  *
- * @source cliter/production-planning/production-order-position.aurora.yaml:82-108
+ * @source cliter/production-planning/production-order-position.module.yaml:82-108
  *   (`equipments` field description — shape of the `PositionEquipments` snapshot)
  */
 // #region AI customizations — close batch action (T-194): status enum type only, not an Angular import

@@ -332,8 +332,8 @@ Un código de autorización se emite únicamente en el flujo `GET /authorize`. L
 
 ### Implementa
 
-- `cliter/o-auth/authorization-code.aurora.yaml:109` — `excludedOperations` `create` con `layers: [api, ui]`.
-- `cliter/o-auth/authorization-code.aurora.yaml:132` — `excludedOperations` `updateById` con `layers: [api, ui]`.
+- `cliter/o-auth/authorization-code.module.yaml:109` — `excludedOperations` `create` con `layers: [api, ui]`.
+- `cliter/o-auth/authorization-code.module.yaml:132` — `excludedOperations` `updateById` con `layers: [api, ui]`.
 - `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:135` — `createAuthCodeService.main(...)`: única llamada de producción que crea un código.
 - `backend/src/@api/o-auth/authorization-code/graphql/o-auth-authorization-code.graphql:111` — el tipo `Mutation` solo conserva `oAuthDeleteAuthorizationCodeById`.
 - `frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/authorization-code-list.component.ts:62` — la cabecera de la lista solo muestra el título y la barra de herramientas (líneas 73-94) no tiene botón de alta.

@@ -95,6 +95,6 @@ input DashboardUpdateLayoutItemsInput {
 
 # layout-item exposes NO Query or Mutation operations. It is only read/written through the
 # layout's principal-scoped my-layout / save-my-layout flow (IDOR hardening, see
-# layout-item.aurora.yaml excludedFiles). The type + input definitions above are retained
+# layout-item.module.yaml excludedFiles). The type + input definitions above are retained
 # because the layout schema (items: [DashboardLayoutItem]) and the reused services reference
 # them. Exposing any generic per-id/per-query operation here would re-open the IDOR.

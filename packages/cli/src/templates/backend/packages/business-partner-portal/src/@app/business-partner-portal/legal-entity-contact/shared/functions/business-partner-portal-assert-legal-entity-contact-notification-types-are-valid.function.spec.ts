@@ -1,6 +1,6 @@
 // Pure function test — no DI, no decorators. Covers the notice-type catalog closed by PRD F13:
 // notificationTypes rejects any value outside the seven declared in
-// cliter/business-partner-portal/legal-entity-contact.aurora.yaml — the framework's array type
+// cliter/business-partner-portal/legal-entity-contact.module.yaml — the framework's array type
 // handler validates array shape only, never per-element enum membership.
 import { BadRequestException } from '@nestjs/common';
 

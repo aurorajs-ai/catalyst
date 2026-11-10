@@ -200,14 +200,14 @@ next reader into trusting an internal call path these decorators never touch.
 
 ### Inventory — every `hasTenant: true` module in this repository
 
-Measured directly against `cliter/*/*.aurora.yaml` and, where generated, the module's own
+Measured directly against `cliter/*/*.module.yaml` and, where generated, the module's own
 `infrastructure/drizzle/*.schema.ts` — not recalled from memory.
 
 One generated module runs with `hasTenant: true`:
 
 | Bounded context          | Module            | Tenant property | Declared traversable relations (`allowedRelations`) | Generated decorators |
 | ------------------------ | ----------------- | ---------------- | ----------------------------------------------------- | ----------------------- |
-| `business-partner-portal` | `partner-contact` | `tenantId` (`uuid`, NOT NULL) | `tenant`, `businessPartner`, `account` (`cliter/business-partner-portal/partner-contact.aurora.yaml`) | `@TenantConstraint` on every endpoint but create, `@TenantPolicy` on the writes, under `backend/src/@api/business-partner-portal/partner-contact/` |
+| `business-partner-portal` | `partner-contact` | `tenantId` (`uuid`, NOT NULL) | `tenant`, `businessPartner`, `account` (`cliter/business-partner-portal/partner-contact.module.yaml`) | `@TenantConstraint` on every endpoint but create, `@TenantPolicy` on the writes, under `backend/src/@api/business-partner-portal/partner-contact/` |
 
 `business-partner-portal/supplier-document` declares `hasTenant: false` but carries four
 hand-placed `@TenantConstraint` decorators on its `-tenant` reads (`find-by-id` and `paginate`, REST

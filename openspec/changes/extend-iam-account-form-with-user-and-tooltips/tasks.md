@@ -90,8 +90,8 @@
 
 ## 10. Excluded files en YAML schemas
 
-- [x] 10.1 `cliter/iam/account.aurora.yaml` añade 5 entradas: account-form, account-detail, account.columns, account.resolvers, iam.routes
-- [ ] 10.2 `cliter/iam/user.aurora.yaml` — pendiente, no crítico (archivos user UI quedan emitidos pero no rutados)
+- [x] 10.1 `cliter/iam/account.module.yaml` añade 5 entradas: account-form, account-detail, account.columns, account.resolvers, iam.routes
+- [ ] 10.2 `cliter/iam/user.module.yaml` — pendiente, no crítico (archivos user UI quedan emitidos pero no rutados)
 - [x] 10.3 Verificación mental ok — sobrescritos en excludedFiles; nuevos archivos no son codegen-emitted
 
 ## 11. i18n

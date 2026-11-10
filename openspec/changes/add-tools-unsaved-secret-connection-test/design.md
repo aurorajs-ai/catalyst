@@ -174,7 +174,7 @@ true. An exception rule was rejected: there is no exception, the unsaved test si
 Every touched file under `backend/src/@app|@api/tools/...` and `frontend/src/app/domains/admin/apps/tools/...` has a
 copy under `packages/cli/src/templates/{backend,frontend}/packages/tools/...` (and i18n under
 `packages/cli/src/templates/frontend/packages/tools/public/i18n/tools/`). They are regenerated with
-`node scripts/packager/publish.mjs`, never edited by hand, and the drift check must be clean. `cliter/tools/*.aurora.yaml`
+`node scripts/packager/publish.mjs`, never edited by hand, and the drift check must be clean. `cliter/tools/*.module.yaml`
 is not mirrored.
 
 ### D10 — Test strategy (TDD)

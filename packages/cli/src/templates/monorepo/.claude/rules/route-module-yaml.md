@@ -1,6 +1,6 @@
 ---
 paths:
-  - "cliter/**/*.aurora.yaml"
+  - "cliter/**/*.module.yaml"
 ---
 
 # Estás tocando un schema Aurora — la fuente de verdad del modelo de dominio
@@ -25,5 +25,5 @@ Reglas que se incumplen con más frecuencia:
 Después de editar el YAML hay que regenerar: lee también
 `.claude/skills/catalyst-cli/SKILL.md`.
 
-Los `*.aurora.yaml` bajo `packages/cli/test/**/__fixtures__/` **no** entran aquí: son fixtures de
+Los `*.module.yaml` bajo `packages/cli/test/**/__fixtures__/` **no** entran aquí: son fixtures de
 codegen, entradas congeladas de un test.

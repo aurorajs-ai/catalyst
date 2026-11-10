@@ -1,6 +1,6 @@
 # Aurora schema versioning — how to discover and pin the current version
 
-The `*.aurora.yaml` schema is versioned via SchemaStore. The catalog at SchemaStore lists every published Aurora schema family with version metadata. The skill needs this when:
+The `*.module.yaml` schema is versioned via SchemaStore. The catalog at SchemaStore lists every published Aurora schema family with version metadata. The skill needs this when:
 
 - Validating a YAML against the canonical grammar.
 - Discovering newly published fields the catalog has added since the project was last bumped.

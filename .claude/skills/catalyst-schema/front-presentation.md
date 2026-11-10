@@ -48,7 +48,7 @@ widgets below show for one of its rows — both the option list and the trigger/
   separator, is emitted verbatim. A `null`/`undefined` field expands to an empty string.
 
 ```yaml
-# cliter/production-planning/product.aurora.yaml
+# cliter/production-planning/product.module.yaml
 front:
   displayField: '{name} ({reference})'
 ```
@@ -124,7 +124,7 @@ groups; see "Form tabs — `widget.tab`" below.)
 | `detailSort` | number  | ≥ 1        | Ordinal position of the field in the form, ascending. Unset sorts last. The sort is stable, so YAML declaration order breaks ties.            |
 
 ```yaml
-# ✅ CORRECT — cliter/<bounded-context>/customer.aurora.yaml
+# ✅ CORRECT — cliter/<bounded-context>/customer.module.yaml
 - name: code
   type: varchar
   widget:
@@ -271,7 +271,7 @@ field (scalars, enums, booleans and the relationship selects), standalone form a
 alike, and works with no `widget.type`.
 
 ```yaml
-# ✅ CORRECT — cliter/sap-integration/sap-pull-source.aurora.yaml
+# ✅ CORRECT — cliter/sap-integration/sap-pull-source.module.yaml
 - name: service
   type: varchar
   nullable: false
@@ -318,7 +318,7 @@ Both widgets edit a free-text `string[]` through the `au-string-list` control (s
 many, remove). They are valid **only** on `type: array` with `arrayOptions.type: varchar`:
 
 ```yaml
-# ✅ CORRECT — cliter/o-auth/client.aurora.yaml
+# ✅ CORRECT — cliter/o-auth/client.module.yaml
 - name: redirectUris
   type: array
   arrayOptions:

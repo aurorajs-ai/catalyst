@@ -77,16 +77,16 @@ paths:
   - backend/src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number/**
   - backend/src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number/**
   - backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql
-  - cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+  - cliter/business-partner-portal/purchase-invoice-header.module.yaml
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/**
   - backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts
   - backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.ts
   - backend/src/database/migrations/drizzle/20261006161538_business_partner_tin_keys/**
   - backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/**
   - backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**
-  - cliter/business-partner-portal/business-partner.aurora.yaml
+  - cliter/business-partner-portal/business-partner.module.yaml
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**
-  - cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+  - cliter/business-partner-portal/purchase-invoice-trace.module.yaml
   - backend/src/@app/business-partner-portal/shared/extraction-step-two/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/**
@@ -151,7 +151,7 @@ Un trigger `BEFORE INSERT` (`set_purchase_invoice_header_invoice_number`) asigna
 - `backend/src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number/1.sql` — función del trigger
 - `backend/src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number/1.sql` — trigger `BEFORE INSERT`
 - `backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql` — secuencia y `setval` de alineación
-- `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` — `invoiceNumber` con `readOnly: true`
+- `cliter/business-partner-portal/purchase-invoice-header.module.yaml` — `invoiceNumber` con `readOnly: true`
 
 ### Tests
 
@@ -267,7 +267,7 @@ Un CIF se normaliza pasándolo a mayúsculas y eliminando TODO carácter fuera d
 - `backend/src/@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema.ts:25` — columna `tin_keys` (`varchar[]`) y, en `:42`, su índice GIN `bpp_business_partner_tin_keys`
 - `backend/src/database/migrations/drizzle/20261006161538_business_partner_tin_keys/migration.sql` — columna e índice
 - `backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/migration.sql` — relleno de los socios existentes
-- `cliter/business-partner-portal/business-partner.aurora.yaml:77` — `tinKeys` con `readOnly: true`, GIN
+- `cliter/business-partner-portal/business-partner.module.yaml:77` — `tinKeys` con `readOnly: true`, GIN
 
 ### Tests
 
@@ -813,7 +813,7 @@ La operación «forzar duplicada» (`additionalApis` `force-duplicate`, mutació
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.ts:92` — la marca se escribe con el estado en la misma transacción
 - `backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-force-duplicate-purchase-invoice-header.controller.ts:25` — `@Auth` con el permiso propio (en el resolver, `resolvers/business-partner-portal-force-duplicate-purchase-invoice-header.resolver.ts:23`)
 - `backend/src/@app/business-partner-portal/business-partner-portal.seed.ts:279` — permiso `businessPartnerPortal.purchaseInvoiceHeader.forceDuplicate`
-- `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` — campo `isDuplicateForced` y `additionalApis` `force-duplicate`
+- `cliter/business-partner-portal/purchase-invoice-header.module.yaml` — campo `isDuplicateForced` y `additionalApis` `force-duplicate`
 
 ### Tests
 
@@ -903,7 +903,7 @@ Las reglas BR-BPP-PURCHASE-INVOICE-HEADER-010, -011 y -012 se ejecutan todas, si
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.ts:70` — el paso: solo en `EXTRACTED`, lectura de filas y catálogo por el país de la sociedad, escritura de `taxId` y trazas en una transacción, movimiento a `IN_REVIEW`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:32` — el paso corre tras la comprobación de duplicados
 - `backend/src/@bridges/business-partner-portal/purchase-tax/adapters/fiscal-purchase-tax-reader.adapter.ts:29` — lectura del catálogo por el puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`
-- `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipos de evento `TAX_UNMATCHED` y `TAX_AMBIGUOUS` y su `detail`
+- `cliter/business-partner-portal/purchase-invoice-trace.module.yaml` — tipos de evento `TAX_UNMATCHED` y `TAX_AMBIGUOUS` y su `detail`
 
 ### Tests
 
@@ -988,7 +988,7 @@ La base de una fila de línea es el importe neto de su línea (`positionTotal`, 
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:223` — comprobación de la cuota de cada fila, con magnitudes y tolerancia de la sociedad
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.ts:6` — redondeo a la escala del campo
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — el mapeador usa el mismo redondeo al calcular el subtotal de línea
-- `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipo de evento `TAX_AMOUNT_MISMATCH` y su `detail`
+- `cliter/business-partner-portal/purchase-invoice-trace.module.yaml` — tipo de evento `TAX_AMOUNT_MISMATCH` y su `detail`
 
 ### Tests
 
@@ -1055,7 +1055,7 @@ El descuento de cabecera (`discountAmount`) no interviene: la extracción no lo 
 
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:115` — aportación de una fila: retenciones restan su valor absoluto, el resto suma lo leído
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:247` — las dos sumas y su traza `TOTAL_AMOUNT_MISMATCH`
-- `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipo de evento `TOTAL_AMOUNT_MISMATCH` y su `detail`
+- `cliter/business-partner-portal/purchase-invoice-trace.module.yaml` — tipo de evento `TOTAL_AMOUNT_MISMATCH` y su `detail`
 
 ### Tests
 
@@ -1494,7 +1494,7 @@ Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:139` — construye la instantánea con los mismos valores mapeados, sin la bandera ni la propia instantánea en su `header`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts:80` — la crea en la misma transacción que la factura (`{ ...mapped.header, id, stateId }` incluye `extractedData`)
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/domain/business-partner-portal-purchase-invoice-header.field-schema.ts:288` — `extractedData` con `readOnly: true`
-- `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml:364` — declaración del campo (`readOnly: true`) y su semántica
+- `cliter/business-partner-portal/purchase-invoice-header.module.yaml:364` — declaración del campo (`readOnly: true`) y su semántica
 - `backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql:363` — el input de guardado no acepta `extractedData` (ni importes ni totales)
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.ts:128` — el delta de cabecera sale de `headerFields` y de los importes derivados: nunca incluye `extractedData`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.ts:133` — la revisión solo lee la instantánea (total leído; filas leídas del desglose en :145)
@@ -1680,7 +1680,7 @@ Las reglas BR-BPP-PURCHASE-INVOICE-HEADER-019, -011 y -020 se ejecutan todas, si
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:53` — el paso corre tras la comprobación de duplicados
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:369` — la previsualización ejecuta las mismas reglas sobre las filas derivadas
 - `backend/src/@bridges/business-partner-portal/purchase-tax/adapters/fiscal-purchase-tax-reader.adapter.ts:29` — lectura del catálogo por el puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`
-- `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipos de evento `TAX_UNMATCHED` y `TAX_AMBIGUOUS` y su `detail`
+- `cliter/business-partner-portal/purchase-invoice-trace.module.yaml` — tipos de evento `TAX_UNMATCHED` y `TAX_AMBIGUOUS` y su `detail`
 
 ### Tests
 
@@ -1795,7 +1795,7 @@ El descuento de cabecera (`discountAmount`) no interviene: la extracción no lo 
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:285` — las dos sumas y su traza `TOTAL_AMOUNT_MISMATCH`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:305` — la suma del total pasa la base de cada fila del desglose a la función de aportación
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:369` — la derivación calcula `taxAmount` (y de él `totalAmount`) con la misma función de aportación, pasando la base de cada fila
-- `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipo de evento `TOTAL_AMOUNT_MISMATCH` y su `detail`
+- `cliter/business-partner-portal/purchase-invoice-trace.module.yaml` — tipo de evento `TOTAL_AMOUNT_MISMATCH` y su `detail`
 
 ### Tests
 
@@ -3035,7 +3035,7 @@ guardado manual ──► identificación ─► negocio (sin paso 2, sin compro
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:110` — transición manual: pipeline con la cuenta del usuario y factura movida si una regla la borró
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.ts:99` — «forzar duplicada»: igual que la transición
 - `backend/src/database/migrations/drizzle/20261018171544_remove-associate-to-supplier-from-invoice-business-rules/migration.sql` — retira de la tabla de negocio el tipo de acción `ASSOCIATE_TO_SUPPLIER` y sus referencias, hijos primero
-- `cliter/automation/rules-engine-field.aurora.yaml` — `code` admite 128 caracteres, para que quepa `DISCREPANCY_LINE_CF_` más una clave de 64
+- `cliter/automation/rules-engine-field.module.yaml` — `code` admite 128 caracteres, para que quepa `DISCREPANCY_LINE_CF_` más una clave de 64
 
 ### Tests
 
@@ -3350,7 +3350,7 @@ guardado manual ──► identificación ─► negocio (sin paso 2, sin compro
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:110` — transición manual: pipeline con la cuenta del usuario y factura movida si una regla la borró
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.ts:99` — «forzar duplicada»: igual que la transición
 - `backend/src/database/migrations/drizzle/20261018171544_remove-associate-to-supplier-from-invoice-business-rules/migration.sql` — retira de la tabla de negocio el tipo de acción `ASSOCIATE_TO_SUPPLIER` y sus referencias, hijos primero
-- `cliter/automation/rules-engine-field.aurora.yaml` — `code` admite 128 caracteres, para que quepa `DISCREPANCY_LINE_CF_` más una clave de 64
+- `cliter/automation/rules-engine-field.module.yaml` — `code` admite 128 caracteres, para que quepa `DISCREPANCY_LINE_CF_` más una clave de 64
 
 ### Tests
 

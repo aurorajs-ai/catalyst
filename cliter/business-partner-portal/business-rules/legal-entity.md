@@ -28,7 +28,7 @@ paths:
   - backend/src/@api/business-partner-portal/legal-entity/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**
   - backend/src/@app/business-partner-portal/shared/mailbox-ingestion/**
-  - cliter/business-partner-portal/legal-entity.aurora.yaml
+  - cliter/business-partner-portal/legal-entity.module.yaml
 ---
 
 # Reglas de Legal Entity
@@ -83,7 +83,7 @@ conserva el valor persistido; una clave puesta a `null` lo limpia.
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.ts:31-37` — calcula el indicador sobre el payload (ya saneado por `@ApplySchema`) y lo añade al objeto que recibe el service (casos 1, 2, 6).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:46-54` — recalcula sobre la mezcla persistido+payload por clave (`'externalId' in payload ? payload.externalId : legalEntity.externalId`, etc.; casos 3, 4, 5, 6).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:65-67` — `Obj.diffAtomic<...>({ ...payload, isConfigurationComplete }, legalEntity)`: solo escribe el indicador si cambió (caso 5, sin re-escritura espuria).
-- `cliter/business-partner-portal/legal-entity.aurora.yaml` — `isConfigurationComplete: type boolean, nullable: false, defaultValue: false, readOnly: true` (la guardia `readOnly` de `@ApplySchema`/`sanitizeRecord` cierra el caso 6).
+- `cliter/business-partner-portal/legal-entity.module.yaml` — `isConfigurationComplete: type boolean, nullable: false, defaultValue: false, readOnly: true` (la guardia `readOnly` de `@ApplySchema`/`sanitizeRecord` cierra el caso 6).
 
 ### Tests
 
@@ -148,7 +148,7 @@ escribe una clave ausente del payload.
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.ts:26` — `@ApplySchema` con `operation: 'create'` aplica el cifrado antes de que el payload llegue a `main()` (caso 1).
 - `backend/src/@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.handler.ts:15` — `@Format` enmascara el valor de retorno de una lectura por API (caso 2).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:65-67` — `Obj.diffAtomic` sobre las claves propias del payload: una `mailboxCredentials` ausente en el payload nunca se incluye en el delta persistido (caso 3).
-- `cliter/business-partner-portal/legal-entity.aurora.yaml` — `mailboxCredentials: type encrypted, maxLength: 1022, nullable: true`.
+- `cliter/business-partner-portal/legal-entity.module.yaml` — `mailboxCredentials: type encrypted, maxLength: 1022, nullable: true`.
 - `frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-form.component.ts:492-498` — `submit()` borra `mailboxCredentials` del payload si está vacío en modo `edit` (caso 4).
 - `business-partner-portal-legal-entity-mailbox-connection.function.ts` (eliminado por `add-tools-mailbox-catalog`) — `businessPartnerPortalBuildLegalEntityMailboxConnection`: único punto que descifra `mailboxCredentials` (`Crypt.decryptWithAuroraPrivateKey`) y construye la conexión del puerto; lo comparten el job de ingesta y la prueba de conexión (caso 5).
 
@@ -234,7 +234,7 @@ indicador: solo falla el job de esa sociedad.
 - `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.ts:79` — `ingest`: omite la sociedad no elegible (caso 10), distingue `INVALID_CREDENTIALS` de un fallo transitorio (casos 7, 9) y no detiene a las demás sociedades porque cada una es un job.
 - `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.scheduler.ts:89` — el tick solo encola sociedades activas con `isConfigurationComplete = true` (casos 10, 11).
 - `backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.ts:101-110` — tras una prueba exitosa recalcula el indicador y lo escribe por el service de actualizacion solo si cambia (casos 12, 13).
-- `cliter/business-partner-portal/legal-entity.aurora.yaml` — `isConfigurationComplete: type boolean, nullable: false, defaultValue: false, readOnly: true` (la guardia `readOnly` cierra el caso 6) y `mailboxProvider: type enum, nullable: true`.
+- `cliter/business-partner-portal/legal-entity.module.yaml` — `isConfigurationComplete: type boolean, nullable: false, defaultValue: false, readOnly: true` (la guardia `readOnly` cierra el caso 6) y `mailboxProvider: type enum, nullable: true`.
 
 ### Tests
 

@@ -63,7 +63,7 @@
 
 **Ubicación**: `cliter/<bounded-context>/business-rules/<aggregate>.md`.
 
-**Por qué ahí**: cohesión con `cliter/<bc>/CONTEXT.md` y los `*.aurora.yaml`.
+**Por qué ahí**: cohesión con `cliter/<bc>/CONTEXT.md` y los `*.module.yaml`.
 Toda la "fuente de verdad del dominio" vive en `cliter/`; las reglas
 pertenecen ahí. **Nunca** bajo `openspec/`, `docs/business-rules/<bc>/`, ni
 `backend/`.
@@ -560,7 +560,7 @@ Developer
    │  /business-rules:document production-planning/<aggregate>
    ▼
 document.ts:
-   1. Valida que <aggregate>.aurora.yaml existe
+   1. Valida que <aggregate>.module.yaml existe
    2. Lista archivos de dominio relevantes
    3. Crea scaffold cliter/<bc>/business-rules/<aggregate>.md
    4. Imprime guidance

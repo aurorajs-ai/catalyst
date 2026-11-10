@@ -10,13 +10,13 @@ The generator SHALL recognize `encrypted` as a property type and SHALL expose it
 
 #### Scenario: an encrypted field resolves every mapping
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: encrypted`
+- **WHEN** a `*.module.yaml` declares a property with `type: encrypted`
 - **THEN** the generator SHALL resolve a TypeScript type, a GraphQL scalar, a Swagger type, a DTO type, a Drizzle column, a dashboard column type, a quotation flag, an unaccent flag, a width classification, a mock value and a pick-model default for it
 - **AND** no facet SHALL be left undefined
 
 #### Scenario: the YAML schema accepts the type
 
-- **WHEN** a `*.aurora.yaml` declaring `type: encrypted` is validated against the published `aurora-2.0.json`
+- **WHEN** a `*.module.yaml` declaring `type: encrypted` is validated against the published `aurora-2.0.json`
 - **THEN** validation SHALL succeed
 
 ### Requirement: `encrypted` maps to string shapes and a `text` column

@@ -132,7 +132,7 @@ persistir cambios + reconciliar pivote con processIds
 
 ### Implementa
 
-- `cliter/production-planning/equipment.aurora.yaml` — `processes.nullable: false` es la
+- `cliter/production-planning/equipment.module.yaml` — `processes.nullable: false` es la
   declaración fuente del invariante (el generador emite todo lo demás).
 - `backend/src/@app/production-planning/equipment/domain/production-planning-equipment.field-schema.ts`
   — entry generada `{ name: 'processIds', type: 'array', nullable: false, rules: { minLength: 1, translationKey: 'production-planning.error.equipmentProcessesRequired' } }`;

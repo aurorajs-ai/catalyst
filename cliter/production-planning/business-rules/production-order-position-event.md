@@ -245,7 +245,7 @@ La edición de un evento valida el estado que dejaría tras aplicarse, no solo l
 
 - `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:87` — `assertConsistentDates`: casos 1 a 6, sobre el estado resultante.
 - `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:160` — fusión de payload sobre el almacenado antes de validar; la validación se invoca en `:166`.
-- `cliter/production-planning/production-order-position-event.aurora.yaml:70` — `status` `readOnly`; `:180` — `totalDuration` `readOnly`; `:35` — `productionOrderPositionId` `createOnly`.
+- `cliter/production-planning/production-order-position-event.module.yaml:70` — `status` `readOnly`; `:180` — `totalDuration` `readOnly`; `:35` — `productionOrderPositionId` `createOnly`.
 - `backend/src/@app/production-planning/production-order-position-event/domain/production-planning-production-order-position-event.field-schema.ts:29` — `createOnly` del lote; `:54` y `:124` — `readOnly` de `status` y `totalDuration` (aplicados por `@ApplySchema`).
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-form.component.ts:403` — `endAt` deshabilitado salvo `DONE` (también en alta); `:404` y `:405` — `startAt` y `endAt` obligatorios en `DONE`; `:407` — `productionOrderPositionId` deshabilitado en edición.
 

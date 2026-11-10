@@ -1,7 +1,7 @@
 # Aurora Catalyst
 
 Monorepo full-stack con generación de código **schema-first**: los esquemas en
-`cliter/*.aurora.yaml` son la fuente de verdad del modelo de dominio, y la CLI `catalyst` genera los
+`cliter/*.module.yaml` son la fuente de verdad del modelo de dominio, y la CLI `catalyst` genera los
 módulos de backend y frontend a partir de ellos. Sobre esa base se escribe el código a mano cuando
 el dominio lo requiere.
 
@@ -24,7 +24,7 @@ el dominio lo requiere.
 | ----------- | -------------------------------------------------------------------------------------------------------- |
 | `backend/`  | API NestJS (workspace `aurora-back`). Ver [`backend/CLAUDE.md`](./backend/CLAUDE.md).                    |
 | `frontend/` | SPA Angular (workspace `aurora-front`). Ver [`frontend/CLAUDE.md`](./frontend/CLAUDE.md).                |
-| `cliter/`   | Esquemas `*.aurora.yaml` (fuente de verdad del dominio) y, por bounded context, `CONTEXT.md` + catálogos de reglas. |
+| `cliter/`   | Esquemas `*.module.yaml` (fuente de verdad del dominio) y, por bounded context, `CONTEXT.md` + catálogos de reglas. |
 | `docs/`     | Documentación de sistemas transversales (catálogos de reglas, schema base).                              |
 | `openspec/` | Cambios SDD (Spec-Driven Development) gestionados con los comandos `opsx`.                                |
 | `scripts/`  | Tooling de catálogos (`business-rules/`, `harness-rules/`, runtime compartido `_catalog-runtime/`).      |
@@ -51,7 +51,7 @@ pnpm front:test     # tests frontend
 
 ## Conceptos clave
 
-- **Schema-first / generación de código.** El dominio se expresa en `cliter/*.aurora.yaml` y la CLI
+- **Schema-first / generación de código.** El dominio se expresa en `cliter/*.module.yaml` y la CLI
   `catalyst` genera los módulos. Skills: [`catalyst-schema`](./.claude/skills/catalyst-schema/SKILL.md)
   (editar esquemas) y [`catalyst-cli`](./.claude/skills/catalyst-cli/SKILL.md) (generar y reconciliar).
 - **Paquetes de framework y el generador.** `packages/core-back/` y `packages/core-front/` cambian

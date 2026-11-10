@@ -31,7 +31,7 @@ keywords:
   - tokenEndpointAuthMethod
   - PKCE
 paths:
-  - cliter/o-auth/application.aurora.yaml
+  - cliter/o-auth/application.module.yaml
   - backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts
   - backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts
   - backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts
@@ -132,7 +132,7 @@ Seeder (reconcile-on-boot):
 
 ### Implementa
 
-- `cliter/o-auth/application.aurora.yaml` — campo `secret` declarado `type: password`; activa el type handler en toda la cadena
+- `cliter/o-auth/application.module.yaml` — campo `secret` declarado `type: password`; activa el type handler en toda la cadena
 - `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:34` — `{ name: 'secret', type: 'password', nullable: false, maxLength: 255 }` — field schema que hace efectivos `@ApplySchema` y `@Format`
 - `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:24` — `@ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'create' })` hashea el plaintext en create
 - `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:25` — `@ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'update' })` hashea el plaintext en update
@@ -220,7 +220,7 @@ La autenticación de un cliente en `POST /o-auth/token` y `POST /o-auth/revoke` 
 - `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:29` — aplica la aserción en el alta.
 - `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:37` — aplica la aserción sobre el estado resultante en la edición.
 - `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:34` — `tokenEndpointAuthMethod` enum `NONE | CLIENT_SECRET_BASIC`, no nulo.
-- `cliter/o-auth/application.aurora.yaml` — declaración del campo y de `secret` nullable.
+- `cliter/o-auth/application.module.yaml` — declaración del campo y de `secret` nullable.
 
 ### Tests
 
@@ -313,7 +313,7 @@ Seeder (OnApplicationBootstrap):
 
 ### Implementa
 
-- `cliter/o-auth/application.aurora.yaml` — `secret` declarado `type: password`, nullable.
+- `cliter/o-auth/application.module.yaml` — `secret` declarado `type: password`, nullable.
 - `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:40` — `{ name: 'secret', type: 'password', nullable: true, maxLength: 255 }`: hace efectivos `@ApplySchema` y `@Format`.
 - `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:23` — `@ApplySchema(... operation: 'create')` hashea el plaintext.
 - `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:23` — `@ApplySchema(... operation: 'update')`.

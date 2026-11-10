@@ -23,7 +23,7 @@ keywords:
   - EventLog
   - BullMQ
 paths:
-  - cliter/sap-integration/sap-event-log.aurora.yaml
+  - cliter/sap-integration/sap-event-log.module.yaml
   - backend/src/@app/sap-integration/application/services/event-log.service.ts
   - backend/src/@app/sap-integration/application/workers/sap-sync-worker.ts
 ---
@@ -58,7 +58,7 @@ El `SapEventLog` registra el resultado del procesamiento como un **snapshot escr
 
 - `backend/src/@app/sap-integration/application/workers/sap-sync-worker.ts` — `process()` pasa `job.attemptsMade + 1` (BullMQ aún no ha incrementado durante el procesamiento) a `dispatch()` y de ahí a `markProcessed`; `onWorkerFailed` pasa `job.attemptsMade` tal cual al agotar (BullMQ ya lo incrementó antes de emitir el evento `failed`). El fallo transitorio hace `return` sin tocar la base de datos.
 - `backend/src/@app/sap-integration/application/services/event-log.service.ts` — `markProcessed(eventId, attempts)` escribe `status = PROCESSED`, el `attempts` recibido y `lastAttemptAt`; `markDeadLettered(eventId, attempts)` escribe `status = DEAD_LETTERED`, el `attempts` real (sin el antiguo `+1`) y `lastAttemptAt`.
-- `cliter/sap-integration/sap-event-log.aurora.yaml` — declara `status` (enum `RECEIVED`/`PROCESSED`/`DEAD_LETTERED` con índice), `attempts` (int) y `lastAttemptAt` (dateTime).
+- `cliter/sap-integration/sap-event-log.module.yaml` — declara `status` (enum `RECEIVED`/`PROCESSED`/`DEAD_LETTERED` con índice), `attempts` (int) y `lastAttemptAt` (dateTime).
 
 ### Tests
 

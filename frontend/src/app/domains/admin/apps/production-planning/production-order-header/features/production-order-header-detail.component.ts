@@ -289,7 +289,7 @@ export default class ProductionOrderHeaderDetailComponent {
   // #region customizations — position mutation cascade: every successful position mutation
   // re-fetches the header, because several header fields
   // (`totalWeight`, `totalProcessedWeight`, `totalDuration`) are accumulated from position-level
-  // data (cliter/production-planning/production-order-header.aurora.yaml), and a close may
+  // data (cliter/production-planning/production-order-header.module.yaml), and a close may
   // additionally cascade the header status to DONE — re-fetch it the same way
   // `onConfirmProvision` does below
   async onPositionsChanged(): Promise<void> {
