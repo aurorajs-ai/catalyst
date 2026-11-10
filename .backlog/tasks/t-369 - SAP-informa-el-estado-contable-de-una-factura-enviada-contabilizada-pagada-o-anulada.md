@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
-updated_date: '2026-11-10T11:52:00Z'
+updated_date: '2026-11-10T12:23:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -67,7 +67,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -148,4 +148,8 @@ Tests: unitarios de la cabecera 565/565; e2e report-erp-status 15/15 y otras 3 s
 Permisos documentados en BR-...-066 y CONTEXT.md.
 
 DoD 2: Prettier limpio en los ficheros tocados (salvo snapshot.json de drizzle-kit, generado, igual que los anteriores); hr:lint-barrels sin violaciones en ficheros del diff (las 37 que imprime son HR-BARRELS-005 informativas y previas).
+
+Revisión de procesos con la definición nueva (PR #673, fusionada en la rama): el aviso de SAP es trabajo automático sin parte humana por factura y cambia un dato visible → sin proceso, una frase en el capítulo del listado. La sección H2 del manual se sustituyó por la fila de la columna Estado ERP (commit 33e3f3e0a). Procesos: sin cambios.
+
+PR #674 abierta contra main.
 <!-- SECTION:NOTES:END -->
