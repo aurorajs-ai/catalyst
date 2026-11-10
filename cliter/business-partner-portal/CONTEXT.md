@@ -382,6 +382,36 @@ invoice rows stay where they are.
   entity releases its notice key and enqueues again every invoice of that entity still in the `SENT`
   category.
 
+### Purchase Invoice ERP Status
+
+Estado contable de una factura ya enviada (pendiente, contabilizada, pagada o anulada), informado por SAP. Es otra
+dimensión distinta de `stateId`: el portal termina su trabajo en `ARCHIVED` y lo que pasa después lo cuenta el ERP
+(BR-BPP-PURCHASE-INVOICE-HEADER-065 y -066).
+
+- **Segunda máquina de estados**: `erpStatusId` (nullable, de solo lectura) es el estado de la máquina `entityType` +
+  `field = erpStatusId`, declarada en el mismo registro que la de `stateId`
+  (`business-partner-portal-purchase-invoice-header-state-machine.registration.ts`). `PENDING` es el único estado
+  inicial y mínimo; `POSTED`, `PAID` y `CANCELLED` y sus cinco transiciones se siembran una sola vez y después son del
+  cliente. Una factura con `erpStatusId` vacío es una factura de la que SAP todavía no ha informado.
+- **Operación**: `POST business-partner-portal/purchase-invoice-header/report-erp-status` con `{ id, code }`; solo REST,
+  sin GraphQL ni pantalla. Solo acepta facturas en `SENT` o `ARCHIVED`. El primer aviso hace `enter` a `PENDING` y
+  `transition` al código informado en una transacción (la fila se bloquea con `SELECT ... FOR UPDATE`); los avisos
+  siguientes solo hacen `transition`. Nunca escribe `stateId`. El servicio es
+  `business-partner-portal-purchase-invoice-header-erp-status-reporter.service.ts`, no reutiliza el mover de estado
+  (atado a `stateId` y a sus efectos de entrada).
+- **Permiso y configuración del administrador**: la operación exige el permiso propio
+  `businessPartnerPortal.purchaseInvoiceHeader.reportErpStatus`, sembrado sin roles. Las transiciones del estado del ERP
+  se siembran manuales y sin roles (fail-closed), para que el historial guarde la cuenta de servicio de SAP
+  (BR-AUTOMATION-STATE-MACHINE-004). Hasta que un administrador lo configure, SAP no puede informar. Hay que: 1) asignar a
+  la cuenta SERVICE de SAP un rol que tenga el permiso `reportErpStatus`; 2) asignar ese mismo rol a las transiciones del
+  estado del ERP que SAP puede ejecutar (en la pantalla de transiciones de la máquina `erpStatusId`). La cuenta de servicio
+  de `client_credentials` recalcula sus permisos en cada token, así que el cambio vale desde el siguiente token.
+- **Línea de tiempo**: el historial de la factura (`stateHistories`, unido por `itemId`) mezcla las filas de las dos
+  máquinas; la línea de tiempo del detalle las pinta todas como cambios de estado con su cuenta. Ningún código toma la
+  última fila del historial como el estado actual: el estado actual es siempre `stateId` o `erpStatusId`.
+- **Front**: columna `erpStatus` en la lista y una segunda etiqueta en la cabecera del detalle, con el mismo componente
+  que el estado del flujo; sin estado del ERP no se pinta nada.
+
 ### Purchase Invoice Review
 
 La pantalla `purchase-invoice-header/edit/:id` es donde una persona corrige una factura mal leida
@@ -425,6 +455,8 @@ Operaciones propias de la cabecera (`additionalApis`; el frontend no calcula nin
 - `save`: BR-BPP-PURCHASE-INVOICE-HEADER-057 (una sola transaccion; solo guarda) y, para la copia del
   maestro, BR-BPP-PURCHASE-INVOICE-HEADER-063.
 - `download-supplier-document` (permiso propio `...downloadSupplierDocument`): descarga del documento origen.
+- `report-erp-status` (permiso propio `...reportErpStatus`, solo REST): SAP informa el estado contable de una factura enviada
+  (BR-BPP-PURCHASE-INVOICE-HEADER-065 y -066).
 
 Los modulos `purchase-invoice-position`, `purchase-invoice-position-tax` y
 `purchase-invoice-tax-breakdown` no tienen endpoints de escritura: el guardado es su unico camino de
@@ -855,7 +887,7 @@ Operaciones adicionales de `supplier-document` declaradas en el YAML e implement
 `reject`, `recover` y las lecturas `tenant/paginate` y `tenant/find-by-id`. No existe una operacion de
 reintento de procesamiento (`retrySupplierDocument`). Operaciones adicionales de la cabecera de factura:
 `transition`, `force-duplicate`, `reprocess`, `release-hold`, `preview`, `save` y
-`download-supplier-document`. De la sociedad: `test-mailbox-connection`, `test-archive-connection` y
+`download-supplier-document` y `report-erp-status`. De la sociedad: `test-mailbox-connection`, `test-archive-connection` y
 `get-archiving-status`.
 
 ### Webhook Endpoints
