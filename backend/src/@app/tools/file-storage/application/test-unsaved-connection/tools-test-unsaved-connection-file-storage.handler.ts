@@ -28,6 +28,7 @@ export class ToolsTestUnsavedConnectionFileStorageHandler {
   // no record to validate against either.
   /**
    * @rule BR-TOOLS-FILE-STORAGE-001
+   * @rule BR-TOOLS-FILE-STORAGE-004
    */
   async main(
     payload: ToolsTestUnsavedConnectionFileStorageInput | ToolsTestUnsavedConnectionFileStorageDto,
