@@ -18,6 +18,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderPayload =
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput & {
     invoiceNumber?: string;
     stateId?: string;
+    erpStatusId?: string;
     isDuplicateForced?: boolean;
     issues?: string[];
     stepTwoDiscrepancies?: any;
@@ -28,6 +29,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdPayload =
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput & {
     invoiceNumber?: string;
     stateId?: string;
+    erpStatusId?: string;
     isDuplicateForced?: boolean;
     issues?: string[];
     stepTwoDiscrepancies?: any;
@@ -38,6 +40,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersPayload =
   BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput & {
     invoiceNumber?: string;
     stateId?: string;
+    erpStatusId?: string;
     isDuplicateForced?: boolean;
     issues?: string[];
     stepTwoDiscrepancies?: any;

@@ -1,4 +1,5 @@
 export * from './business-partner-portal-purchase-invoice-header-edition.service.js';
+export * from './business-partner-portal-purchase-invoice-header-erp-status-reporter.service.js';
 export * from './business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
 export * from './business-partner-portal-purchase-invoice-header-hold-release.worker.js';
 export * from './business-partner-portal-purchase-invoice-header-hold-releaser.service.js';

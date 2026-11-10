@@ -59,6 +59,7 @@ backend:
     businessPartnerPortalPurchaseInvoiceHeader:
       fiscalPosition: { one: fiscalPosition, from: fiscalPositionId, to: id }
       state: { one: automationStateMachineState, from: stateId, to: id }
+      erpStatus: { one: automationStateMachineState, from: erpStatusId, to: id }
       stateHistories: { many: automationStateMachineHistory, from: id, to: itemId }
     businessPartnerPortalPurchaseInvoicePositionTax:
       tax: { one: fiscalTax, from: taxId, to: id }

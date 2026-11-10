@@ -1,0 +1,1 @@
+ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "erp_status_id" uuid;

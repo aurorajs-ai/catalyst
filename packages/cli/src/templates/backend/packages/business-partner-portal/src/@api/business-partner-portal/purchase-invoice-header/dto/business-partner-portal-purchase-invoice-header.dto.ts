@@ -213,6 +213,20 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   state?: WrapperType<AutomationStateMachineStateDto>;
 
   @ApiProperty({
+    type: String,
+    description:
+      'Accounting state of the invoice in the ERP (pending, posted, paid or cancelled), the current state of a second state machine of the same entity, declared without a foreign key constraint like stateId. It is a different dimension from stateId: the portal workflow ends at ARCHIVED, and what happens to the invoice afterwards is reported by the ERP. NULL means the ERP has not reported yet. readOnly: no generic create or update can write it, only the report-erp-status operation moves it through the state machine port, inside the transaction that writes the history row.',
+    example: '9ffd10cc-151f-59ca-b1d6-e963a99ddb4f',
+  })
+  erpStatusId?: string;
+
+  @ApiProperty({
+    type: () => AutomationStateMachineStateDto,
+    description: 'AutomationStateMachineState [input here api field description]',
+  })
+  erpStatus?: WrapperType<AutomationStateMachineStateDto>;
+
+  @ApiProperty({
     type: Boolean,
     description:
       'True once a user forced the invoice out of the DUPLICATE state through the force-duplicate operation, confirming that the supplier tax id plus supplier invoice number it shares with another invoice is not a real duplicate. While it is true the duplicate check of the identification pipeline skips the invoice, otherwise forcing it back to EXTRACTED would send it to DUPLICATE again. readOnly: no generic create or update can write it, only the force-duplicate operation sets it. Defaults to false.',
