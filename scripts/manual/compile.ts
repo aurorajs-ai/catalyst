@@ -47,6 +47,8 @@ export interface ManualAction {
   label: string;
   /** Permission of the route in the navigation tree; null when the item declares none. */
   permission: string | null;
+  /** Fields the assistant may fill in the creation form, computed from the module YAML; empty when nothing is fillable. */
+  prefill: string[];
 }
 
 /**
@@ -518,6 +520,38 @@ const readTour = (file: string, chapterId: string | null, displayName: string): 
 const ACTION_FIELDS = ['id', 'route', 'kind', 'tourId', 'label'] as const;
 const ACTION_KINDS: readonly string[] = ['open', 'create'];
 
+/** Property types the assistant can fill; `password` and `encrypted` are never among them. */
+const PREFILL_TYPES: readonly string[] = ['enum', 'boolean'];
+
+/**
+ * Names of the fields the assistant may fill in the creation form of `route` (`/<bc>/<module>`), read
+ * from `cliter/<bc>/<module>.module.yaml`: the `enum` and `boolean` properties, in declaration order,
+ * of a module that declares `hasAssistant: true`, minus the read-only ones and those that declare
+ * `hasAssistant: false`. Empty for a route with no module YAML. The flags are compared strictly: the
+ * CLI validates them as literal booleans when it loads the module.
+ */
+const computePrefill = (boundedContextsDir: string, route: string): string[] => {
+  const [boundedContext, moduleName] = route.split('/').filter(Boolean);
+  if (!boundedContext || !moduleName) return [];
+  const moduleFile = join(boundedContextsDir, boundedContext, `${moduleName}.module.yaml`);
+  if (!existsSync(moduleFile)) return [];
+
+  const definition: unknown = parseYaml(readFileSync(moduleFile, 'utf8'));
+  if (!isRecord(definition) || definition.hasAssistant !== true) return [];
+  const properties = Array.isArray(definition.aggregateProperties) ? definition.aggregateProperties : [];
+
+  return properties
+    .filter(isRecord)
+    .filter(
+      (property) =>
+        typeof property.type === 'string' &&
+        PREFILL_TYPES.includes(property.type) &&
+        property.readOnly !== true &&
+        property.hasAssistant !== false,
+    )
+    .map((property) => String(property.name));
+};
+
 /**
  * Reads and validates `cliter/<bc>/actions.yaml` and resolves it per language. `toursByLang`
  * holds the tour ids each language of the bounded context compiled; `langs` are the languages the
@@ -526,6 +560,7 @@ const ACTION_KINDS: readonly string[] = ['open', 'create'];
 const readActions = (
   file: string,
   displayName: string,
+  boundedContextsDir: string,
   navigation: NavigationEntry[],
   langs: string[],
   toursByLang: Map<string, Set<string>>,
@@ -567,6 +602,7 @@ const readActions = (
       return fail(`${named} needs "tourId" to be a non-empty string`);
     }
     if (!isRecord(raw.label)) return fail(`${named} needs "label" to be a mapping of language to text`);
+    const prefill = raw.kind === 'create' ? computePrefill(boundedContextsDir, route) : [];
 
     for (const lang of langs) {
       const label = raw.label[lang];
@@ -583,6 +619,7 @@ const readActions = (
         ...(typeof tourId === 'string' ? { tourId: tourId.trim() } : {}),
         label: label.trim(),
         permission: entry.permission,
+        prefill: [...prefill],
       });
     }
   });
@@ -701,7 +738,14 @@ export const compileManual = async (roots: ManualCompileRoots): Promise<Compiled
           ),
         ]),
       );
-      const declared = readActions(actionsFile, displayPath(actionsFile), navigation, langs, toursByLang);
+      const declared = readActions(
+        actionsFile,
+        displayPath(actionsFile),
+        roots.boundedContextsDir,
+        navigation,
+        langs,
+        toursByLang,
+      );
       for (const { id } of [...declared.values()].flat()) {
         const owner = actionOwners.get(id);
         if (owner !== undefined && owner !== bc) {
