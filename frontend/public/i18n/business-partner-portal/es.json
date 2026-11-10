@@ -166,6 +166,7 @@
     "RowId": "ID de fila",
     "StateCategory": "Categoría del estado",
     "StateMachineState": "Estado",
+    "ErpStatus": "Estado en el ERP",
     "Subtotal": "Subtotal",
     "SupplierAddressLine1": "Dirección del proveedor (línea 1)",
     "SupplierAddressLine2": "Dirección del proveedor (línea 2)",
