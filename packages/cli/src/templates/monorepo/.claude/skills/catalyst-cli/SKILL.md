@@ -167,6 +167,11 @@ catalyst generate back module --name=<bc>/<module> --noGraphQLTypes
 catalyst generate <scope> module --name=<bc>/<module> --verbose
 ```
 
+`generate front module` also appends the module's creation action to the bounded context catalog
+`cliter/<bc>/actions.yaml` (see `catalyst-user-manual`, "What the CLI generates"). That file has no
+`.origin` and no lock entry: the generator only appends a missing entry and never rewrites, so there is
+nothing to reconcile. Its labels are provisional; polish them by hand.
+
 `generate` is non-interactive. After it finishes, look at its closing line — if any `.origin` files were created, the count is printed and you are pointed at `catalyst origin list` and `catalyst origin review`.
 
 ### `.origin` reconciliation (the AI workflow)

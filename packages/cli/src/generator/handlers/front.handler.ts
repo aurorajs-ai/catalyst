@@ -497,6 +497,10 @@ async function addReferences(
   await safeCodeWriterRun('generateFrontNavigationTranslation(es)', () =>
     codeWriter.generateFrontNavigationTranslation('es'),
   );
+  // The cliter dir is `process.cwd()/cliter`, not `ctx.baseDir/cliter` (baseDir is the output dir).
+  await safeCodeWriterRun('appendCreateGuidedAction', () =>
+    codeWriter.appendCreateGuidedAction(join(process.cwd(), 'cliter')),
+  );
 
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
   result.ignoredFiles.push(...codeWriter.getIgnoredFilePaths());

@@ -64,8 +64,9 @@ the folders of `frontend/public/i18n/`).
    Then write the two bounded-context files (one more sub-agent, with the skill path and the BC's
    business rules): the concepts chapter `cliter/<bc>/manual/<lang>/concepts.md` (skill, "Concepts
    chapter") and, when a screen deserves a button that opens it or its creation form,
-   `cliter/<bc>/manual/actions.yaml` (skill, "Guided actions"; its `tourId` values are the tour ids
-   just written). No action worth offering means no `actions.yaml`.
+   `cliter/<bc>/actions.yaml` (skill, "Guided actions"; its `tourId` values are the tour ids
+   just written; the CLI may have seeded creation actions with provisional labels: polish them).
+   No action worth offering means no `actions.yaml`.
 
 4. **Record the videos**
 

@@ -2,11 +2,11 @@
 name: catalyst-user-manual
 description: >
   Writes and maintains the END-USER manual of an Aurora application: one Markdown chapter per screen
-  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), the guided-action file (`actions.yaml`), and the PRD reconciliation that precedes the first
+  and language under `cliter/<bc>/manual/<lang>/`, its guided-tour file (`tours/<chapter>.yaml`), the guided-action catalog (`cliter/<bc>/actions.yaml`, beside the manual, not inside it), and the PRD reconciliation that precedes the first
   manual. Holds the content rules (user-visible behavior only, never internals), the chapter template
   and the three authoring stages (the first two run by the `/manual:*` commands). Trigger: `/manual:reconcile-prd`,
   `/manual:write`;
-  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; guided actions (`actions.yaml`); "manual de
+  writing, reviewing or updating any file under `cliter/*/manual/` or `docs/manual/`; guided tour, recorrido guiado, `data-tour`; guided actions (`cliter/<bc>/actions.yaml`); "manual de
   usuario", "user manual", "help chapter", reconciling a PRD with what was built — EVEN IF the user does not name this skill.
   Does NOT cover the manual reader, search or assistant code (see the change
   `add-in-app-user-manual`), nor developer documentation or business rules
@@ -293,8 +293,10 @@ steps:
 ## Guided actions
 
 The help assistant may offer a button that takes the user to a screen. It offers only what the BC
-declares in `cliter/<bc>/manual/actions.yaml`, one file per bounded context (not per language),
-compiled with the manual. A screen without declaration offers nothing; nothing is inferred.
+declares in `cliter/<bc>/actions.yaml`, one file per bounded context (not per language), compiled
+with the manual. The file sits beside `<module>.module.yaml` (data model) and `processes.yaml`
+(business processes), not under `manual/`: it is read by the assistant and the command palette, not
+only by the manual. A screen without declaration offers nothing; nothing is inferred.
 
 ```yaml
 - id: create-account              # unique in the whole manual, across BCs
@@ -317,8 +319,34 @@ compiled with the manual. A screen without declaration offers nothing; nothing i
 - Each action reaches the sections of the chapter whose `route` equals the action's `route`.
 - A declared action also appears in the command palette (groups Actions and "On this screen"), not only in the assistant. The palette is described in `frontend/src/@aurora/modules/command-palette/README.md`: four groups (actions, go to, manual, assistant) and two ports (`CommandPaletteNavigation`, `CommandPaletteAssistant`).
 - Belongs: actions that open a screen or its creation form, and the tour to start.
-- Does not belong: prefill values (a later change adds them), actions that write, delete or approve,
-  free-text values, record ids.
+- Does not belong: prefill values, actions that write, delete or approve, free-text values, record
+  ids. A `prefill` key in the catalog fails the compile.
+
+### What the CLI generates
+
+`catalyst generate front module` appends the `create` action of the module to this file, so a new
+screen does not wait for a person to write it:
+
+- It appends and never rewrites: an entry whose id is `create-<module>`, or any `create` entry for
+  the route `/<bc>/<module>` under another id, makes it write nothing. Comments, blank lines and the
+  existing entries are kept as they are.
+- It appends only when the bounded context has a manual (a `manual/<lang>/` directory) and the module
+  keeps `create` in its `ui` layer.
+- A module with `front.detailMode: dialog` gets no `tourId`; any other gets `tourId: general.form`.
+- The labels are provisional (`Crear <module>` in `es`, `Create <module>` in any other language):
+  polish them to the screen's words, in the same pull request.
+- It creates the file when missing, never an `.origin`, and leaves a file marked `# ignored file`
+  untouched. It does not remove the entry of a deleted module: the compile then fails naming the
+  action and the route, and the fix is deleting that entry.
+
+### `prefill`
+
+The compile writes `prefill` on every compiled action: the names of the fields the assistant may fill
+in the creation form. A person never declares it. For a `create` action on `/<bc>/<module>` it is
+computed from `cliter/<bc>/<module>.module.yaml`: the `enum` and `boolean` properties, in declaration
+order, of a module that declares `hasAssistant: true`, minus the `readOnly` ones and those declaring
+`hasAssistant: false`. It is `[]` for an `open` action, for a module without the flag and for a route
+with no module YAML. The module flag is the opt-in; see `catalyst-schema`, "hasAssistant".
 
 ## The three stages
 
@@ -329,7 +357,7 @@ dossier and this skill's path. Sub-agents write files; stage 2 ends with the cov
 | Stage | Command | Writes |
 | --- | --- | --- |
 | 1. Align the PRD | `/manual:reconcile-prd <prd-path>` | The PRD: what was built, what changed, what was not built |
-| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, and `actions.yaml` |
+| 2. First manual | `/manual:write <bc> [lang]` | `cliter/<bc>/manual/<lang>/<module>.md`, plus its tour and video steps files, and `cliter/<bc>/actions.yaml` (the CLI may have seeded it) |
 | 3. Later changes | no command | The chapter, edited in the pull request of the feature (see "Keeping a chapter current") |
 
 ## Keeping a chapter current

@@ -46,7 +46,7 @@ export class ManualCatalogSectionReader extends ManualSectionReader {
       linkedFrom,
       actions: section.actions
         .filter((declared) => isManualChapterAllowed(declared, permissions))
-        .map(({ permission: _permission, ...offered }) => offered),
+        .map(({ permission: _permission, prefill: _prefill, ...offered }) => offered),
     });
 
     const targetsOf = (link: ManualSectionRecord['links'][number]): ManualSectionRecord[] => {

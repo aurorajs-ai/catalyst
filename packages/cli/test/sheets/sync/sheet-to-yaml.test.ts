@@ -918,5 +918,33 @@ describe('sheet-to-yaml', () => {
       const written = readFileSync(join(root, 'cliter', 'iam', 'widget.module.yaml'), 'utf8');
       expect(written).to.not.include('from-the-old-file');
     });
+
+    it('keeps the module-level and the property-level hasAssistant of the existing YAML', async () => {
+      writeFileSync(
+        join(root, 'cliter', 'iam', 'widget.module.yaml'),
+        [
+          'boundedContextName: iam',
+          'moduleName: widget',
+          'moduleNames: widgets',
+          'aggregateName: Widget',
+          'hasOAuth: false',
+          'hasTenant: false',
+          'hasAuditing: false',
+          'hasAssistant: true',
+          'aggregateProperties:',
+          '  - name: code',
+          '    type: varchar',
+          '    hasAssistant: false',
+          '',
+        ].join('\n'),
+      );
+
+      const result = await pull();
+
+      expect(result.modulesFailed).to.deep.equal([]);
+      const written = readFileSync(join(root, 'cliter', 'iam', 'widget.module.yaml'), 'utf8');
+      expect(written).to.match(/^hasAssistant: true$/m);
+      expect(written).to.match(/^\s+hasAssistant: false$/m);
+    });
   });
 });

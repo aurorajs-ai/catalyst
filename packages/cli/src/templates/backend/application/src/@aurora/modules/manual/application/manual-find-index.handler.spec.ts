@@ -15,6 +15,7 @@ const ACTION: ManualActionRecord = {
   tourId: 'accounts',
   label: 'Create an account',
   permission: 'iam.account.get',
+  prefill: [],
 };
 
 const entry = (
@@ -65,8 +66,9 @@ describe('ManualFindIndexHandler', () => {
   it('returns the actions of a readable chapter without their permission', () => {
     const result = handler.main({ lang: 'es', permissions: ['iam.account.get'] });
 
-    const { permission, ...exposed } = ACTION;
+    const { permission, prefill, ...exposed } = ACTION;
     expect(permission).toBe('iam.account.get');
+    expect(prefill).toEqual([]);
     expect(result.find((chapter) => chapter.id === 'accounts')?.actions).toEqual([exposed]);
     expect(result.find((chapter) => chapter.id === 'welcome')?.actions).toEqual([]);
   });

@@ -2280,4 +2280,78 @@ describe('schema-loader', () => {
       }
     });
   });
+
+  describe('hasAssistant flag (module and property)', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-${Date.now()}-${Math.random()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeAndLoad(
+      properties: unknown[],
+      overrides: Record<string, unknown> = {},
+    ): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.module.yaml'),
+        YAML.stringify({ ...validSchema, ...overrides, aggregateProperties: properties }),
+        'utf8',
+      );
+      return loadSchema('iam', 'user', tempDir);
+    }
+
+    function loadError(properties: unknown[], overrides: Record<string, unknown> = {}): string {
+      try {
+        writeAndLoad(properties, overrides);
+      } catch (error) {
+        return (error as Error).message;
+      }
+
+      return expect.fail('expected the load to fail');
+    }
+
+    const priority = { enumOptions: ['low', 'high'], name: 'priority', nullable: false, type: 'enum' };
+
+    it('loads a module that does not declare the flag, which reads as not enabled', () => {
+      const result = writeAndLoad([priority]);
+
+      expect(result.hasAssistant).to.not.equal(true);
+    });
+
+    it('loads a module-level hasAssistant true and false', () => {
+      expect(writeAndLoad([priority], { hasAssistant: true }).hasAssistant).to.equal(true);
+      expect(writeAndLoad([priority], { hasAssistant: false }).hasAssistant).to.equal(false);
+    });
+
+    it('loads a property-level hasAssistant true and false', () => {
+      const result = writeAndLoad([
+        { ...priority, hasAssistant: false },
+        { hasAssistant: true, name: 'urgent', nullable: false, type: 'boolean' },
+      ]);
+
+      expect(result.aggregateProperties[0].hasAssistant).to.equal(false);
+      expect(result.aggregateProperties[1].hasAssistant).to.equal(true);
+    });
+
+    it('fails the load naming the module when the module flag is not a literal boolean', () => {
+      const message = loadError([priority], { hasAssistant: 'yes' });
+
+      expect(message).to.include('hasAssistant');
+      expect(message).to.include('iam/user');
+    });
+
+    it('fails the load naming module and property when a property flag is not a literal boolean', () => {
+      const message = loadError([{ ...priority, hasAssistant: 'no' }]);
+
+      expect(message).to.include('hasAssistant');
+      expect(message).to.include('iam/user.priority');
+    });
+  });
 });
