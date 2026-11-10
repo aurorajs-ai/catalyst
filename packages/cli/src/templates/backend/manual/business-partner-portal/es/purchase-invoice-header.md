@@ -16,6 +16,7 @@ La lista muestra una fila por factura. Estas son las columnas que más se usan:
 | --- | --- |
 | **Número de factura** | El número interno que la aplicación asigna a la factura (año y correlativo). No se puede cambiar. |
 | **Estado** | Una bolita del color del estado y su nombre. |
+| **Estado en el ERP** | El estado contable que SAP informa de una factura enviada, con su color, también como etiqueta en la cabecera de la factura; no cambia el **Estado** y está vacío hasta que SAP informa de la factura. |
 | **Categoría del estado** | El grupo al que pertenece el estado. |
 | **Número de factura del proveedor** | El número que figura en el documento. |
 | **Partner** y **Sociedad** | El proveedor y la sociedad a la que se factura. |

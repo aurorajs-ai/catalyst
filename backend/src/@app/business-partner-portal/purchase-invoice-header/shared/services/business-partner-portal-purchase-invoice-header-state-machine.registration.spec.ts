@@ -5,6 +5,7 @@ import {
 import { Test } from '@nestjs/testing';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ERP_STATUS_FIELD,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
 } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 
@@ -17,6 +18,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
   const declared = async (): Promise<AutomationStateMachineDeclaration> => {
     await registration.onApplicationBootstrap();
     return registrar.register.mock.calls[0][0];
+  };
+
+  const declaredErp = async (): Promise<AutomationStateMachineDeclaration> => {
+    await registration.onApplicationBootstrap();
+    return registrar.register.mock.calls[1][0];
   };
 
   const allStates = (declaration: AutomationStateMachineDeclaration) => [
@@ -40,10 +46,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
     );
   });
 
-  it('registers the machine once at bootstrap under the aggregate name', async () => {
+  it('registers one machine per state field at bootstrap under the aggregate name', async () => {
     await registration.onApplicationBootstrap();
 
-    expect(registrar.register).toHaveBeenCalledTimes(1);
+    expect(registrar.register).toHaveBeenCalledTimes(2);
     expect(registrar.register.mock.calls[0][0]).toMatchObject({
       entityType: 'BusinessPartnerPortalPurchaseInvoiceHeader',
       field: 'stateId',
@@ -212,5 +218,69 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
       .map((t) => t.fromCode);
 
     expect(sorted(toApproved)).toEqual(sorted(['PROCESSING', 'BLOCKED', 'BLOCKED']));
+  });
+
+  describe('ERP accounting machine (erpStatusId)', () => {
+    it('is declared for the same entity type under its own field', async () => {
+      const declaration = await declaredErp();
+
+      expect(declaration).toMatchObject({
+        entityType: 'BusinessPartnerPortalPurchaseInvoiceHeader',
+        field: 'erpStatusId',
+      });
+      expect(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ERP_STATUS_FIELD).toBe('erpStatusId');
+    });
+
+    it('names, colors and categorizes the four states in Spanish and English', async () => {
+      const declaration = await declaredErp();
+      const states = allStates(declaration);
+      const categoryCodes = declaration.categories.map((c) => c.code);
+
+      expect(Object.fromEntries(states.map((s) => [s.code, [s.nameI18n, s.categoryCode]]))).toEqual(
+        {
+          PENDING: [{ es: 'Pendiente', en: 'Pending' }, 'PENDING'],
+          POSTED: [{ es: 'Contabilizada', en: 'Posted' }, 'POSTED'],
+          PAID: [{ es: 'Pagada', en: 'Paid' }, 'PAID'],
+          CANCELLED: [{ es: 'Anulada', en: 'Cancelled' }, 'CANCELLED'],
+        },
+      );
+      expect(states.every((s) => categoryCodes.includes(s.categoryCode))).toBe(true);
+      expect(states.every((s) => /^#[0-9a-f]{6}$/i.test(s.color ?? ''))).toBe(true);
+      expect(new Set(states.map((s) => s.sort)).size).toBe(4);
+    });
+
+    it('has PENDING as the only initial and non-deletable state; the other three are seeded once', async () => {
+      const declaration = await declaredErp();
+
+      expect(
+        allStates(declaration)
+          .filter((s) => s.isInitial)
+          .map((s) => s.code),
+      ).toEqual(['PENDING']);
+      expect(declaration.minimumStates.map((s) => s.code)).toEqual(['PENDING']);
+      expect(sorted(declaration.initialConfiguration!.states.map((s) => s.code))).toEqual(
+        sorted(['POSTED', 'PAID', 'CANCELLED']),
+      );
+    });
+
+    it('declares exactly five manual transitions with no roles (fail-closed until an admin assigns them)', async () => {
+      const declaration = await declaredErp();
+      const transitions = declaration.initialConfiguration!.transitions;
+
+      expect(
+        sorted(
+          transitions.map((t) => `${t.fromCode}>${t.toCode}:${t.isAutomatic ? 'auto' : 'manual'}`),
+        ),
+      ).toEqual(
+        sorted([
+          'PENDING>POSTED:manual',
+          'PENDING>PAID:manual',
+          'PENDING>CANCELLED:manual',
+          'POSTED>PAID:manual',
+          'POSTED>CANCELLED:manual',
+        ]),
+      );
+      expect(transitions.every((t) => !t.roleIds?.length)).toBe(true);
+    });
   });
 });

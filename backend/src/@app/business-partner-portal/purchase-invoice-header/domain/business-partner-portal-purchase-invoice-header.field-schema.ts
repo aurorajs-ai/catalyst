@@ -181,6 +181,19 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     target: () => AutomationStateMachineStateFieldSchema,
   },
   {
+    name: 'erpStatusId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+    readOnly: true,
+  },
+  {
+    name: 'erpStatus',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => AutomationStateMachineStateFieldSchema,
+  },
+  {
     name: 'isDuplicateForced',
     type: 'boolean',
     nullable: false,

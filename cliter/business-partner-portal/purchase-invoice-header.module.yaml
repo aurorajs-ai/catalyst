@@ -202,6 +202,19 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Current lifecycle state of the invoice, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). The state belongs to a category (entry, review, waiting, ready to send, sent, error, archived) that the code reasons on. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. An invoice in the sent or archived category cannot be edited.
+  - name: erpStatusId
+    type: id
+    nullable: true
+    readOnly: true
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationStateMachineState
+      modulePath: automation/state-machine-state
+      key: id
+      field: erpStatus
+      avoidConstraint: true
+    description: |
+      Accounting state of the invoice in the ERP (pending, posted, paid or cancelled), the current state of a second state machine of the same entity, declared without a foreign key constraint like stateId. It is a different dimension from stateId: the portal workflow ends at ARCHIVED, and what happens to the invoice afterwards is reported by the ERP. NULL means the ERP has not reported yet. readOnly: no generic create or update can write it, only the report-erp-status operation moves it through the state machine port, inside the transaction that writes the history row.
   - name: isDuplicateForced
     type: boolean
     nullable: false
@@ -450,6 +463,12 @@ additionalApis:
   - path: business-partner-portal/purchase-invoice-header/download-supplier-document
     resolverType: query
     httpMethod: get
+    excludedLayers:
+      - graphql
+      - ui
+  - path: business-partner-portal/purchase-invoice-header/report-erp-status
+    resolverType: mutation
+    httpMethod: post
     excludedLayers:
       - graphql
       - ui

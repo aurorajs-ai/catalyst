@@ -46,6 +46,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderTable = pgTable(
     receivedDate: date('received_date', { mode: 'string' }),
     dueDate: date('due_date', { mode: 'string' }),
     stateId: uuid('state_id').notNull(),
+    erpStatusId: uuid('erp_status_id'),
     isDuplicateForced: boolean('is_duplicate_forced').notNull().default(false),
     issues: varchar('issues').array().notNull().default([]),
     stepTwoDiscrepancies: jsonb('step_two_discrepancies').notNull().default([]),

@@ -16,6 +16,7 @@ The list shows one row per invoice. These are the columns used most:
 | --- | --- |
 | **Invoice Number** | The internal number the application gives the invoice (year and sequence). It cannot be changed. |
 | **State** | A dot in the color of the state, and its name. |
+| **ERP status** | The accounting status SAP reports for a sent invoice, with its color, also shown as a tag in the invoice header; it does not change the **State**, and it is empty until SAP reports on the invoice. |
 | **State category** | The group the state belongs to. |
 | **Supplier Invoice Number** | The number printed on the document. |
 | **Business Partner** and **Legal Entity** | The supplier and the legal entity being invoiced. |
