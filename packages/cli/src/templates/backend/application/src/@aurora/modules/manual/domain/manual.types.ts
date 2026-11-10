@@ -12,6 +12,8 @@ export interface ManualActionRecord {
   label: string;
   /** Permission of the route in the navigation tree; `null` when it declares none. */
   permission: string | null;
+  /** Fields the assistant may fill, computed by the compile from the module YAML; empty when nothing is fillable. */
+  prefill: string[];
 }
 
 /**
