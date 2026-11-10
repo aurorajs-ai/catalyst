@@ -7,14 +7,14 @@ Los 9 módulos CRUD del bounded context `business-partner-portal` (portal de pro
 ## Requirements
 
 ### Requirement: Esquema de supplier-document conciliado con el estado VALIDATED
-El esquema `cliter/business-partner-portal/supplier-document.aurora.yaml` SHALL declarar el enum de `status` con los valores `PENDING_UPLOAD`, `UPLOADED`, `VALIDATED`, `SENT_FOR_PROCESSING`, `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED` (sustituyendo el valor obsoleto `VALIDATING`), conservando el formato moderno de catalyst (`widget`, `dateTime`). Este enum es la base de las transiciones documentadas en BR-BPP-SUPPLIER-DOCUMENT-001 y BR-BPP-SUPPLIER-DOCUMENT-002 (la lógica de transición llega en el follow-up `add-bpp-supplier-document-flow`).
+El esquema `cliter/business-partner-portal/supplier-document.module.yaml` SHALL declarar el enum de `status` con los valores `PENDING_UPLOAD`, `UPLOADED`, `VALIDATED`, `SENT_FOR_PROCESSING`, `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED` (sustituyendo el valor obsoleto `VALIDATING`), conservando el formato moderno de catalyst (`widget`, `dateTime`). Este enum es la base de las transiciones documentadas en BR-BPP-SUPPLIER-DOCUMENT-001 y BR-BPP-SUPPLIER-DOCUMENT-002 (la lógica de transición llega en el follow-up `add-bpp-supplier-document-flow`).
 
 #### Scenario: El enum generado contiene VALIDATED y no VALIDATING
 - **WHEN** se genera el módulo `supplier-document` y se compila el backend
 - **THEN** el tipo/enum de `status` emitido (backend y tipos GraphQL) contiene `VALIDATED` y no contiene `VALIDATING`
 
 ### Requirement: Exclusión de partner-address en fase 1
-El esquema `cliter/business-partner-portal/business-partner.aurora.yaml` SHALL NOT declarar el campo `addresses` (relación 1:N con `BusinessPartnerPortalPartnerAddress`), y el módulo `partner-address` SHALL NOT generarse en esta fase; su migración queda bloqueada por la del BC `common` (fase 2).
+El esquema `cliter/business-partner-portal/business-partner.module.yaml` SHALL NOT declarar el campo `addresses` (relación 1:N con `BusinessPartnerPortalPartnerAddress`), y el módulo `partner-address` SHALL NOT generarse en esta fase; su migración queda bloqueada por la del BC `common` (fase 2).
 
 #### Scenario: El detalle de business-partner no referencia partner-address
 - **WHEN** se generan los módulos del BC
@@ -32,7 +32,7 @@ El backend SHALL exponer las operaciones CRUD estándar del generador (GraphQL y
 - **THEN** recibe una respuesta paginada válida (total, rows) sin errores
 
 ### Requirement: Scaffolds de los endpoints declarativos de supplier-document
-La generación SHALL emitir los `additionalApis` declarados en `supplier-document.aurora.yaml` — variantes tenant de paginate, find-by-id y upload-files, más upload-files admin, validate, reject y recover —, guardados por sus permisos, y cada uno SHALL tener su lógica implementada: ningún handler del módulo conserva el cuerpo de scaffold (`TODO: implement business logic`). Las variantes tenant create y delete-by-id SHALL NOT declararse ni existir: la creación por el proveedor la cubre upload-files tenant y ningún flujo pide que el proveedor borre documentos. Una API retirada se vuelve a declarar en el YAML cuando su flujo se migre de verdad.
+La generación SHALL emitir los `additionalApis` declarados en `supplier-document.module.yaml` — variantes tenant de paginate, find-by-id y upload-files, más upload-files admin, validate, reject y recover —, guardados por sus permisos, y cada uno SHALL tener su lógica implementada: ningún handler del módulo conserva el cuerpo de scaffold (`TODO: implement business logic`). Las variantes tenant create y delete-by-id SHALL NOT declararse ni existir: la creación por el proveedor la cubre upload-files tenant y ningún flujo pide que el proveedor borre documentos. Una API retirada se vuelve a declarar en el YAML cuando su flujo se migre de verdad.
 
 #### Scenario: Los scaffolds existen y compilan
 - **WHEN** se compila el backend con el módulo `supplier-document`

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.aurora.yaml
+ * @source cliter/tools/custom-field-definition.module.yaml
  */
 import { BooleanCell, EnumCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';

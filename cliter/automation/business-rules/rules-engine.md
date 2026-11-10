@@ -29,7 +29,7 @@ keywords:
   - buzón
   - mailbox
 paths:
-  - cliter/automation/rules-engine-*.aurora.yaml
+  - cliter/automation/rules-engine-*.module.yaml
   - backend/src/@app/automation/rules-engine-*/**
   - backend/src/@app/automation/shared/**
   - backend/src/@bridges/automation/rules-engine/**
@@ -432,7 +432,7 @@ Los handlers de create y de update de condición y de acción juzgan la fila tal
 - `automation-update-rules-engine-action-by-id.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — misma comprobación sobre el tipo resultante; rechazo en `:52`.
 - `backend/src/@app/automation/shared/functions/automation-state-machine-bad-request.function.ts:12` — construye la `BadRequestException` con `statusCode`, `translation` y `params`.
 - `backend/src/i18n/en/automation.json:14` (y `es/automation.json`) — claves traducidas de los cuatro rechazos.
-- `cliter/automation/rules-engine-condition.aurora.yaml:35` y `rules-engine-action.aurora.yaml:35` — `ruleId` `createOnly`.
+- `cliter/automation/rules-engine-condition.module.yaml:35` y `rules-engine-action.module.yaml:35` — `ruleId` `createOnly`.
 
 ### Tests
 
@@ -695,9 +695,9 @@ Además: una declaración inválida o un segundo registro de la misma entidad u 
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.ts:31` — validación pura previa a cualquier escritura (códigos vacíos `:39`/`:63`/`:83`/`:102`, duplicados `:67`/`:93`/`:106`, `MOVE_TO_STATE` reservado `:87`, tipos y resolutores `:71`/`:110`/`:44`); operador en `:123`.
 - `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.ts:18` — `assertEntityNotRegistered` / `assertOperatorNotRegistered` (`:24`) y registro en memoria por código.
 - `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.ts:44` — los cuatro operadores propios se inscriben por el mismo puerto que usaría un consumidor.
-- `cliter/automation/rules-engine-entity.aurora.yaml:63`, `rules-engine-field.aurora.yaml:85`, `rules-engine-operator.aurora.yaml:64` y `rules-engine-action-type.aurora.yaml:79` — `excludedOperations`: `create` (capas `api` y `ui`), `delete`, `deleteById`, `update` y demás; solo queda `updateById`.
-- `cliter/automation/rules-engine-entity.aurora.yaml:34`, `rules-engine-field.aurora.yaml:32` y `:49`, `rules-engine-action-type.aurora.yaml:32` y `:49`, `rules-engine-operator.aurora.yaml:33` — `createOnly`: identificadores fijados al crear.
-- `cliter/automation/rules-engine-field.aurora.yaml:66`, `rules-engine-action-type.aurora.yaml:61` y `rules-engine-operator.aurora.yaml:46` — `readOnly` de `valueType`, `parameters` y `requiresValue`: solo los escribe el registro.
+- `cliter/automation/rules-engine-entity.module.yaml:63`, `rules-engine-field.module.yaml:85`, `rules-engine-operator.module.yaml:64` y `rules-engine-action-type.module.yaml:79` — `excludedOperations`: `create` (capas `api` y `ui`), `delete`, `deleteById`, `update` y demás; solo queda `updateById`.
+- `cliter/automation/rules-engine-entity.module.yaml:34`, `rules-engine-field.module.yaml:32` y `:49`, `rules-engine-action-type.module.yaml:32` y `:49`, `rules-engine-operator.module.yaml:33` — `createOnly`: identificadores fijados al crear.
+- `cliter/automation/rules-engine-field.module.yaml:66`, `rules-engine-action-type.module.yaml:61` y `rules-engine-operator.module.yaml:46` — `readOnly` de `valueType`, `parameters` y `requiresValue`: solo los escribe el registro.
 
 ### Tests
 
@@ -798,7 +798,7 @@ Guardar una definición hace que las reglas persistidas de esa definición sean 
 - `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.ts:33` — `AutomationRulesEngineWritePlanExecutorService`: único código que llama a los servicios de crear, actualizar y borrar de regla, condición y acción; las reglas de filas quitadas se borran primero (`:57`).
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:146` — el guardado construye el plan y lo ejecuta; `entityId` inmutable en `:80`.
 - `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.ts:64` — borrar una definición es guardarla vacía y luego borrarla.
-- `cliter/automation/rules-engine-rule.aurora.yaml:58` (`definitionRowId`, `createOnly`, `unique`) y `:132` (`excludedOperations`); `rules-engine-condition.aurora.yaml:92` y `rules-engine-action.aurora.yaml:85` — sin escritura en la API.
+- `cliter/automation/rules-engine-rule.module.yaml:58` (`definitionRowId`, `createOnly`, `unique`) y `:132` (`excludedOperations`); `rules-engine-condition.module.yaml:92` y `rules-engine-action.module.yaml:85` — sin escritura en la API.
 
 ### Tests
 
@@ -1430,9 +1430,9 @@ Además: una declaración inválida (incluido un operador sin `valueKind` o con 
 - `backend/src/@bridges/automation/rules-engine/ports/automation-rules-engine-declaration.dto.ts:55` — `isLine?: boolean` del campo; `:106-124` `AUTOMATION_RULES_ENGINE_VALUE_KIND` y `valueKind` del operador.
 - `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.ts:18` — `assertEntityNotRegistered` / `assertOperatorNotRegistered` (`:24`) y registro en memoria por código.
 - `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.ts:16` — los seis operadores propios, cada uno con su `valueKind`, se inscriben por el mismo puerto que usaría un consumidor (`:51`).
-- `cliter/automation/rules-engine-entity.aurora.yaml:63`, `rules-engine-field.aurora.yaml:92`, `rules-engine-operator.aurora.yaml:69` y `rules-engine-action-type.aurora.yaml:79` — `excludedOperations`: `create`, `delete`, `deleteById` y demás; solo queda `updateById`.
-- `cliter/automation/rules-engine-entity.aurora.yaml:34`, `rules-engine-field.aurora.yaml:32` y `:49`, `rules-engine-action-type.aurora.yaml:32` y `:49`, `rules-engine-operator.aurora.yaml:33` — `createOnly`: identificadores fijados al crear.
-- `cliter/automation/rules-engine-field.aurora.yaml:66` (`valueType`) y `:73` (`isLine`), `rules-engine-action-type.aurora.yaml:61` (`parameters`) y `rules-engine-operator.aurora.yaml:50` (`valueKind`) — `readOnly`: solo los escribe el registro.
+- `cliter/automation/rules-engine-entity.module.yaml:63`, `rules-engine-field.module.yaml:92`, `rules-engine-operator.module.yaml:69` y `rules-engine-action-type.module.yaml:79` — `excludedOperations`: `create`, `delete`, `deleteById` y demás; solo queda `updateById`.
+- `cliter/automation/rules-engine-entity.module.yaml:34`, `rules-engine-field.module.yaml:32` y `:49`, `rules-engine-action-type.module.yaml:32` y `:49`, `rules-engine-operator.module.yaml:33` — `createOnly`: identificadores fijados al crear.
+- `cliter/automation/rules-engine-field.module.yaml:66` (`valueType`) y `:73` (`isLine`), `rules-engine-action-type.module.yaml:61` (`parameters`) y `rules-engine-operator.module.yaml:50` (`valueKind`) — `readOnly`: solo los escribe el registro.
 
 ### Tests
 
@@ -1551,8 +1551,8 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-012**; todo lo que esa regla fijaba sig
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:147` — el guardado construye el plan y lo ejecuta; `entityId` inmutable en `:82`.
 - `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.ts:60` — borrar una definición es guardarla vacía (plan de escritura en `:84`) y luego borrarla.
 - `backend/src/@api/automation/rules-engine-definition/graphql/automation-rules-engine-definition.graphql:110` y `.../dto/automation-save-rules-engine-definition.dto.ts:29` — la celda del payload de guardado acepta `values` (GraphQL y REST).
-- `cliter/automation/rules-engine-condition.aurora.yaml:77` y `rules-engine-definition-cell.aurora.yaml:65` — columnas `values` (`array` de `varchar`, nullable) junto a `value`.
-- `cliter/automation/rules-engine-rule.aurora.yaml:58` (`definitionRowId`, `createOnly`, `unique`) y `:132` (`excludedOperations`); `rules-engine-condition.aurora.yaml:99` y `rules-engine-action.aurora.yaml:85` — sin escritura en la API.
+- `cliter/automation/rules-engine-condition.module.yaml:77` y `rules-engine-definition-cell.module.yaml:65` — columnas `values` (`array` de `varchar`, nullable) junto a `value`.
+- `cliter/automation/rules-engine-rule.module.yaml:58` (`definitionRowId`, `createOnly`, `unique`) y `:132` (`excludedOperations`); `rules-engine-condition.module.yaml:99` y `rules-engine-action.module.yaml:85` — sin escritura en la API.
 - `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:174` — `draftToSavePayload`: una celda de condición se envía como `{ columnId, value, values }` (`:197`); `draftFromDefinition` copia `values` sin compartir el array (`:145`).
 
 ### Tests
@@ -1753,7 +1753,7 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-017**; el invariante de campo y de tipo
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:181` — el guardado de definiciones reutiliza la misma guarda por cada celda de condición.
 - `backend/src/@app/automation/shared/functions/automation-state-machine-bad-request.function.ts:12` — construye la `BadRequestException` con `statusCode`, `translation` y `params`.
 - `backend/src/i18n/en/automation.json:14-18` (y `es/automation.json`) — claves traducidas de los cinco rechazos.
-- `cliter/automation/rules-engine-operator.aurora.yaml:43` — `valueKind` (`NONE`, `SINGLE`, `LIST`), `readOnly`; `cliter/automation/rules-engine-condition.aurora.yaml:71` y `:77` — `value` y `values`.
+- `cliter/automation/rules-engine-operator.module.yaml:43` — `valueKind` (`NONE`, `SINGLE`, `LIST`), `readOnly`; `cliter/automation/rules-engine-condition.module.yaml:71` y `:77` — `value` y `values`.
 
 ### Tests
 
@@ -1866,9 +1866,9 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 - `backend/src/@bridges/automation/rules-engine/ports/automation-rules-engine-declaration.dto.ts:10` — `AutomationRulesEngineValueType` con `BOOLEAN`; `:17` el tipo de parámetro lo excluye; `:114` `AUTOMATION_RULES_ENGINE_VALUE_KIND`; `:138` `valueTypes` obligatorio en la declaración del operador.
 - `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.ts:18` — `assertEntityNotRegistered` / `assertOperatorNotRegistered` (`:24`) y registro en memoria por código.
 - `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.ts:18` — `COMPARABLE_VALUE_TYPES` y los seis operadores propios (`:25-67`), cada uno con su `valueKind` y su `valueTypes` (`EQUALS` y `NOT_EQUALS` añaden `BOOLEAN`, `:44` y `:51`), inscritos por el mismo puerto que usaría un consumidor (`:83`).
-- `cliter/automation/rules-engine-entity.aurora.yaml:63`, `rules-engine-field.aurora.yaml:93`, `rules-engine-operator.aurora.yaml:88` y `rules-engine-action-type.aurora.yaml:79` — `excludedOperations`: `create`, `delete`, `deleteById` y demás; solo queda `updateById`.
-- `cliter/automation/rules-engine-entity.aurora.yaml:34`, `rules-engine-field.aurora.yaml:32` y `:49`, `rules-engine-action-type.aurora.yaml:32` y `:49`, `rules-engine-operator.aurora.yaml:33` — `createOnly`: identificadores fijados al crear.
-- `cliter/automation/rules-engine-field.aurora.yaml:67` (`valueType`, con `BOOLEAN` en `:65`) y `:74` (`isLine`), `rules-engine-action-type.aurora.yaml:61` (`parameters`), `rules-engine-operator.aurora.yaml:50` (`valueKind`) y `:65` (`valueTypes`) — `readOnly`: solo los escribe el registro.
+- `cliter/automation/rules-engine-entity.module.yaml:63`, `rules-engine-field.module.yaml:93`, `rules-engine-operator.module.yaml:88` y `rules-engine-action-type.module.yaml:79` — `excludedOperations`: `create`, `delete`, `deleteById` y demás; solo queda `updateById`.
+- `cliter/automation/rules-engine-entity.module.yaml:34`, `rules-engine-field.module.yaml:32` y `:49`, `rules-engine-action-type.module.yaml:32` y `:49`, `rules-engine-operator.module.yaml:33` — `createOnly`: identificadores fijados al crear.
+- `cliter/automation/rules-engine-field.module.yaml:67` (`valueType`, con `BOOLEAN` en `:65`) y `:74` (`isLine`), `rules-engine-action-type.module.yaml:61` (`parameters`), `rules-engine-operator.module.yaml:50` (`valueKind`) y `:65` (`valueTypes`) — `readOnly`: solo los escribe el registro.
 - `backend/src/database/migrations/drizzle/20261020110638_add-rules-engine-operator-value-types/migration.sql` — añade la columna `value_types` del operador (valor por defecto `TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE`, que el registro reescribe en el primer arranque).
 
 ### Tests
@@ -2114,7 +2114,7 @@ Cada operador declara, en su lista `valueTypes`, los tipos de valor de campo que
 - `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:352` — `operatorsForField`: filtra por `operator.valueTypes.includes(field.valueType)` (`:359-364`) y conserva el operador que la columna ya tiene (`heldOperatorId`, `:362`).
 - `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:398` — `DRAFT_ISSUE.OPERATOR_TYPE_MISMATCH`; `validateDraft` (`:579`) lo emite por columna antes de los valores permitidos y de las celdas (`:620-624`).
 - `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-definition-editor.component.ts:750` — `operatorsOf` aplica `operatorsForField` al desplegable; `:337` marca `aria-invalid` con `OPERATOR_TYPE_MISMATCH`.
-- `cliter/automation/rules-engine-operator.aurora.yaml:54` — `valueTypes` (`readOnly`, `:65`), la columna que lee el guardado y el panel.
+- `cliter/automation/rules-engine-operator.module.yaml:54` — `valueTypes` (`readOnly`, `:65`), la columna que lee el guardado y el panel.
 
 ### Tests
 
@@ -2271,7 +2271,7 @@ La fila de una tabla de decisión lleva la marca `isStopsEvaluation`, desactivad
 
 ### Implementa
 
-- `cliter/automation/rules-engine-definition-row.aurora.yaml:56` y `cliter/automation/rules-engine-rule.aurora.yaml:89` — `isStopsEvaluation` (`boolean`, `nullable: false`, `defaultValue: false`) en la fila y en la regla, junto a `isActive`.
+- `cliter/automation/rules-engine-definition-row.module.yaml:56` y `cliter/automation/rules-engine-rule.module.yaml:89` — `isStopsEvaluation` (`boolean`, `nullable: false`, `defaultValue: false`) en la fila y en la regla, junto a `isActive`.
 - `backend/src/database/migrations/drizzle/20261020143746_add-rules-engine-stops-evaluation/migration.sql:1` — añade la columna, `DEFAULT false NOT NULL`, a la tabla de filas (`:1`) y a la de reglas (`:2`).
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:216` — fila nueva con la marca (`:221`); fila existente: cambio de `sort`, `isActive` e `isStopsEvaluation` contra lo guardado (`:224`).
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:270` — `ruleFields` copia la marca de la fila a la regla (`:274`); cambio de la regla existente contra lo guardado (`:283`) y creación de la regla nueva con esos campos (`:295`).
@@ -2481,7 +2481,7 @@ La definición lleva `description`, un texto libre opcional de varias líneas. E
 
 ### Implementa
 
-- `cliter/automation/rules-engine-definition.aurora.yaml` — `description` (`text`, `nullable: true`); migración `backend/src/database/migrations/drizzle/20261105224016_automation-rules-engine-definition-description/migration.sql`.
+- `cliter/automation/rules-engine-definition.module.yaml` — `description` (`text`, `nullable: true`); migración `backend/src/database/migrations/drizzle/20261105224016_automation-rules-engine-definition-description/migration.sql`.
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:125` — la definición nueva lleva la descripción; el cambio de la definición existente la compara contra lo guardado (`:131`).
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-persisted-state.function.ts:19` — lo guardado lleva la descripción, `null` si falta.
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:51` — `structureChanged`: una descripción distinta de la guardada es cambio de estructura (`null` y ausente se igualan).

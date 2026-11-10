@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-header.aurora.yaml
+ * @source cliter/production-planning/production-order-header.module.yaml
  */
 import { ProductionPlanningProductionOrderHeader } from '@api/graphql.js';
 import { ProductionPlanningDrizzleProductionOrderHeaderRepository } from '@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository.js';

@@ -77,7 +77,7 @@
       "path": "backend/src/@app/hub/app/infrastructure/drizzle/hub-drizzle-app.repository.ts"
     },
     {
-      "integrity": "sha1:87b4e000d220f0458b24625721c401d952499605",
+      "integrity": "sha1:4e818dd7a3006f3ad7aa4418feb4dfe56b71dcf9",
       "path": "backend/src/@app/hub/app/infrastructure/drizzle/hub-drizzle-app.schema.ts"
     },
     {
@@ -169,7 +169,7 @@
       "path": "backend/src/@app/hub/app-account/infrastructure/drizzle/hub-drizzle-app-account.repository.ts"
     },
     {
-      "integrity": "sha1:749bd6ae7eb896a64a2f465b61d1bdb9872c75ab",
+      "integrity": "sha1:82cf734ab441857592d763d2919bfd78f090515e",
       "path": "backend/src/@app/hub/app-account/infrastructure/drizzle/hub-drizzle-app-account.schema.ts"
     },
     {
@@ -305,15 +305,15 @@
       "path": "backend/src/@api/hub/app-account/dto/hub-app-account.dto.ts"
     },
     {
-      "integrity": "sha1:d4d886964543c455567deaeaed1cba7087afa94c",
+      "integrity": "sha1:246e29b5e28c8d727dcc3221758da42c981a25a8",
       "path": "backend/src/@api/hub/app-account/dto/hub-create-app-account.dto.ts"
     },
     {
-      "integrity": "sha1:d8f4c8941ded3e21d2abf06be8c9c696472b972b",
+      "integrity": "sha1:74db335178bbe041ea762451ebd166afa7ab8fc2",
       "path": "backend/src/@api/hub/app-account/dto/hub-update-app-account-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:903a67214b62b030fa42b915b804148e721e004c",
+      "integrity": "sha1:3220dc685c5a9d820883a3cdb3880e8c7bd43ed9",
       "path": "backend/src/@api/hub/app-account/dto/hub-update-apps-accounts.dto.ts"
     },
     {

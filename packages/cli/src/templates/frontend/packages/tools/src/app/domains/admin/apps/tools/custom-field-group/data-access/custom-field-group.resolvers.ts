@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source cliter/tools/custom-field-group.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {

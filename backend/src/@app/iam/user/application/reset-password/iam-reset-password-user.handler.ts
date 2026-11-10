@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.aurora.yaml
+ * @source cliter/iam/user.module.yaml
  */
 import { iamHashPasswordResetToken } from '@app/iam/shared/index.js';
 import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';

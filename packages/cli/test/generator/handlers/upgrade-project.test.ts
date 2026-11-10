@@ -275,4 +275,91 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
     expect(upgrade()).to.deep.equal({ conflicts: [ALPHA_FILE], status: 'conflicts' });
     expect(git(project, 'rev-list', '--count', 'aurora/scaffold')).to.equal(scaffoldCommits);
   });
+
+  describe('preflight and module-file migration', () => {
+    const OLD_MODULE = 'cliter/iam/account.aurora.yaml';
+    const NEW_MODULE = 'cliter/iam/account.module.yaml';
+    const MIGRATION_SUBJECT = 'chore(catalyst): rename module definition files to <module>.module.yaml';
+
+    function commitOldModuleFile(): void {
+      writeTree(project, { [OLD_MODULE]: 'name: account\n' });
+      git(project, 'add', '-A');
+      git(project, 'commit', '-qm', 'feat: add module');
+    }
+
+    it('refuses a modified tracked file, naming it, with no commit and no rename', () => {
+      createInstalledProject();
+      commitOldModuleFile();
+      fs.writeFileSync(join(project, ALPHA_FILE), '// uncommitted edit');
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => upgrade()).to.throw(new RegExp(`${ALPHA_FILE}[\\s\\S]*[Cc]ommit or stash`));
+
+      expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
+      expect(fs.existsSync(join(project, OLD_MODULE))).to.equal(true);
+      expect(fs.existsSync(join(project, NEW_MODULE))).to.equal(false);
+    });
+
+    it('does not count an untracked file as a change', () => {
+      createInstalledProject();
+      writeTree(project, { 'scratch.txt': 'untracked' });
+
+      expect(upgrade().status).to.equal('merged');
+    });
+
+    it('refuses a missing aurora/scaffold branch before the migration, renaming nothing', () => {
+      createInstalledProject();
+      commitOldModuleFile();
+      git(project, 'branch', '-D', 'aurora/scaffold');
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      expect(() => upgrade()).to.throw(/aurora\/scaffold/);
+
+      expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
+      expect(fs.existsSync(join(project, OLD_MODULE))).to.equal(true);
+    });
+
+    it('commits the migration alone, before the scaffold merge commit', () => {
+      createInstalledProject();
+      commitOldModuleFile();
+      writeTree(templates, { 'backend/packages/alpha/src/@app/alpha/alpha.ts': '// alpha v2' });
+
+      const result = upgrade();
+
+      expect(result.status).to.equal('merged');
+      const subjects = git(project, 'log', '--first-parent', '--format=%s', '-3').split('\n');
+      expect(subjects[0]).to.match(/^Merge branch 'aurora\/scaffold'/);
+      expect(subjects[1]).to.equal(MIGRATION_SUBJECT);
+      expect(subjects[2]).to.equal('feat: add module');
+      expect(git(project, 'show', '--format=', '--name-status', '-M', 'HEAD^')).to.equal(
+        `R100\t${OLD_MODULE}\t${NEW_MODULE}`,
+      );
+    });
+
+    it('renames only an untracked module file on disk and creates no migration commit', () => {
+      createInstalledProject();
+      writeTree(project, { [OLD_MODULE]: 'name: account\n' });
+      const head = git(project, 'rev-parse', 'HEAD');
+
+      const result = upgrade();
+
+      expect(result.status).to.equal('merged');
+      expect(git(project, 'log', '--format=%s', `${head}..HEAD`)).to.not.contain(MIGRATION_SUBJECT);
+      expect(fs.existsSync(join(project, OLD_MODULE))).to.equal(false);
+      expect(fs.readFileSync(join(project, NEW_MODULE), 'utf8')).to.equal('name: account\n');
+      expect(git(project, 'ls-files', '--', NEW_MODULE)).to.equal('');
+    });
+
+    it('creates no migration commit in an already-migrated project', () => {
+      createInstalledProject();
+      writeTree(project, { [NEW_MODULE]: 'name: account\n' });
+      git(project, 'add', '-A');
+      git(project, 'commit', '-qm', 'feat: add module');
+      writeTree(templates, { 'backend/packages/alpha/src/@app/alpha/alpha.ts': '// alpha v2' });
+
+      upgrade();
+
+      expect(git(project, 'log', '--format=%s')).to.not.contain(MIGRATION_SUBJECT);
+    });
+  });
 });

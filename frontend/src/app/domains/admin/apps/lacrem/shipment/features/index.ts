@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source cliter/lacrem/shipment.module.yaml
  */
 export * from './shipment-list-actions-cell.component';
 export { default as ShipmentListComponent } from './shipment-list.component';

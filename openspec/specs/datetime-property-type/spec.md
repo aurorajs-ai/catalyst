@@ -12,7 +12,7 @@ The generator SHALL recognize `dateTime` as a member of the `PropertyType` union
 
 #### Scenario: dateTime field resolves all mappings
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: dateTime`
+- **WHEN** a `*.module.yaml` declares a property with `type: dateTime`
 - **THEN** the generator SHALL resolve a TypeScript type, a GraphQL scalar, a Sequelize type, a Swagger type, a DTO type, a dashboard column type, a quotation flag, an unaccent flag, a width classification, a pick-model default, a control value type, and a form widget for it
 - **AND** no facet SHALL be left undefined or routed through an unknown-type default
 

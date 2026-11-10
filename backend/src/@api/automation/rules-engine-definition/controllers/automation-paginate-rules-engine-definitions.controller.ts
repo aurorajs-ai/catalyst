@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.aurora.yaml
+ * @source cliter/automation/rules-engine-definition.module.yaml
  */
 import { AutomationPaginateRulesEngineDefinitionsHandler } from '@app/automation/rules-engine-definition/index.js';
 import { Auth } from '@aurora/decorators/index.js';

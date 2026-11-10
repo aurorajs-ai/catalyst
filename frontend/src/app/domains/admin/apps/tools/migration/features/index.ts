@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.aurora.yaml
+ * @source cliter/tools/migration.module.yaml
  */
 export { default as MigrationDetailComponent } from './migration-detail.component';
 export * from './migration-list-actions-cell.component';

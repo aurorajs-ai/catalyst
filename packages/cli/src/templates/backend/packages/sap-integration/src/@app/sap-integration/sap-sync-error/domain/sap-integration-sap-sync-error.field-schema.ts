@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ * @source cliter/sap-integration/sap-sync-error.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for SapIntegrationSapSyncError, derived from cliter/sap-integration/sap-sync-error.aurora.yaml.
+ * Field schema for SapIntegrationSapSyncError, derived from cliter/sap-integration/sap-sync-error.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const SapIntegrationSapSyncErrorFieldSchema: FieldSchema[] = [

@@ -1,7 +1,7 @@
 /**
  * GraphQL documents for the dashboard layout personal endpoints.
  * Hand-written — these are the `additionalApis` declared in
- * `cliter/dashboard/layout.aurora.yaml` (my-layout query + save-my-layout mutation).
+ * `cliter/dashboard/layout.module.yaml` (my-layout query + save-my-layout mutation).
  *
  * Operation names mirror the backend resolver names EXACTLY (additionalApis convention
  * appends the aggregate suffix, cf. hubMyPreferencesApp):

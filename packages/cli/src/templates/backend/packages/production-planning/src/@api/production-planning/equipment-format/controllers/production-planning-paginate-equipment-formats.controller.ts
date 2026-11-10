@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-format.aurora.yaml
+ * @source cliter/production-planning/equipment-format.module.yaml
  */
 import { ProductionPlanningPaginateEquipmentFormatsHandler } from '@app/production-planning/equipment-format/index.js';
 import { Auth } from '@aurora/decorators/index.js';

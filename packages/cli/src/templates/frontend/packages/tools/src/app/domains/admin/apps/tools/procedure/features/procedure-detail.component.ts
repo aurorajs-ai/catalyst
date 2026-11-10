@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.aurora.yaml
+ * @source cliter/tools/procedure.module.yaml
  */
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';

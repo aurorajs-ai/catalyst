@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-3.aurora.yaml
+ * @source cliter/common/administrative-area-level-3.module.yaml
  */
 import { CommonAdministrativeAreaLevel3Dto } from '@api/common/administrative-area-level-3/index.js';
 import { CommonFindAdministrativeAreaLevel3Handler } from '@app/common/administrative-area-level-3/index.js';

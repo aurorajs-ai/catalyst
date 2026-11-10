@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.aurora.yaml
+ * @source cliter/o-auth/refresh-token.module.yaml
  */
 export * from './refresh-token.detail-config';
 export * from './refresh-token.graphql';

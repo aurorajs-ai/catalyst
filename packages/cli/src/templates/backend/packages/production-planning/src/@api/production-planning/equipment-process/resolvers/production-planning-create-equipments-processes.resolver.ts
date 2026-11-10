@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-process.aurora.yaml
+ * @source cliter/production-planning/equipment-process.module.yaml
  */
 import { ProductionPlanningCreateEquipmentProcessInput } from '@api/graphql.js';
 import { ProductionPlanningCreateEquipmentsProcessesHandler } from '@app/production-planning/equipment-process/index.js';

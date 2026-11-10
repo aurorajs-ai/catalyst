@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-category.aurora.yaml
+ * @source cliter/automation/state-machine-category.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { AutomationPaginateStateMachineCategoriesService } from '@app/automation/state-machine-category/application/paginate/automation-paginate-state-machine-categories.service.js';

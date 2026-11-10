@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 // 1 - export DTOs
 export { BusinessPartnerPortalPurchaseInvoiceTraceDto } from './dto/business-partner-portal-purchase-invoice-trace.dto.js';

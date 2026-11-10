@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application-client.aurora.yaml
+ * @source cliter/o-auth/application-client.module.yaml
  */
 import { OAuthApplicationClient } from '@api/graphql.js';
 import { OAuthFindApplicationClientByIdService } from '@app/o-auth/application-client/application/find/o-auth-find-application-client-by-id.service.js';

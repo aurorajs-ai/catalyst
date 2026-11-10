@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source cliter/common/country.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './country.graphql';
 

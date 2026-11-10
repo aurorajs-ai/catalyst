@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-center.aurora.yaml
+ * @source cliter/production-planning/production-center.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source cliter/fixture/custom-field-child.module.yaml
  */
 import { FixtureCreateCustomFieldChildInput, FixtureCustomFieldChild } from '@api/graphql.js';
 import { FixtureCreateCustomFieldChildService } from '@app/fixture/custom-field-child/application/create/fixture-create-custom-field-child.service.js';

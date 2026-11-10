@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.aurora.yaml
+ * @source cliter/tools/assistant-usage.module.yaml
  */
 import { Component } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';

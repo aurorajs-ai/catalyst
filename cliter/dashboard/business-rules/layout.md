@@ -19,7 +19,7 @@ keywords:
   - nullable foreign keys
   - role-template diferido
 paths:
-  - cliter/dashboard/layout.aurora.yaml
+  - cliter/dashboard/layout.module.yaml
   - backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts
   - backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts
   - backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts
@@ -65,7 +65,7 @@ A nivel de propiedad por usuario, el invariante se refuerza en la base de datos 
 
 ### Implementa
 
-- `cliter/dashboard/layout.aurora.yaml` — declara `accountId` y `roleId` como `id` nullable; `accountId` con `avoidConstraint: true` (UUID lógico, sin FK física a `iam`)
+- `cliter/dashboard/layout.module.yaml` — declara `accountId` y `roleId` como `id` nullable; `accountId` con `avoidConstraint: true` (UUID lógico, sin FK física a `iam`)
 - `backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts:21-44` — field schema con `accountId` (`type: id`, `nullable: true`) y `roleId` (`type: id`, `nullable: true`), más sus relaciones `account`/`role` cardinalidad `one`
 - `backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts:54-76` — `assertXorOwner(accountId, roleId)`: lanza `BadRequestException` con `params: { rule: 'BR-DASHBOARD-LAYOUT-001' }` en los casos "ambos" y "ninguno"
 - `backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts:150` — invocación del guard en el camino de guardado, antes de persistir (`resolvedRoleId` siempre `null` en el camino por usuario)
@@ -116,7 +116,7 @@ dashboard, es la validación de tipo del propio framework.
 
 ### Implementa
 
-- `cliter/dashboard/layout-item.aurora.yaml` — declara `config` (`type: jsonb`, `nullable: true`) con una `description` que fija la opacidad: el dashboard no la lee, valida ni migra; cualquier id anidado (p. ej. un `reportId`) es una referencia blanda que resuelve el widget propietario, igual que `widgetId`.
+- `cliter/dashboard/layout-item.module.yaml` — declara `config` (`type: jsonb`, `nullable: true`) con una `description` que fija la opacidad: el dashboard no la lee, valida ni migra; cualquier id anidado (p. ej. un `reportId`) es una referencia blanda que resuelve el widget propietario, igual que `widgetId`.
 - `backend/src/database/migrations/drizzle/20260925115936_add-dashboard-layout-item-config/migration.sql` — `ALTER TABLE "dashboard_layout_item" ADD COLUMN "config" jsonb;` (nullable, sin backfill).
 - `backend/src/@app/dashboard/layout-item/domain/dashboard-layout-item.field-schema.ts:64-67` — entrada `{ name: 'config', type: 'jsonb', nullable: true }`, consumida por `@ApplySchema` en `DashboardCreateLayoutItemHandler.main`.
 - `packages/core-back/src/modules/type-handlers/handlers/json.type-handler.ts:15-25` — `JsonbTypeHandler.validate()`: acepta cualquier `object`/`array`, rechaza un primitivo — el único guard real sobre la forma de `config`, genérico del framework, no del dashboard.

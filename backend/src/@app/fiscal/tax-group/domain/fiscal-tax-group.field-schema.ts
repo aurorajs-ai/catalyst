@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.aurora.yaml
+ * @source cliter/fiscal/tax-group.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for FiscalTaxGroup, derived from cliter/fiscal/tax-group.aurora.yaml.
+ * Field schema for FiscalTaxGroup, derived from cliter/fiscal/tax-group.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const FiscalTaxGroupFieldSchema: FieldSchema[] = [

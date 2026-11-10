@@ -9,23 +9,23 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/authorization-code.columns.ts"
     },
     {
-      "integrity": "sha1:7f0939645f03ba3079f1943b120ab3646c48d71e",
+      "integrity": "sha1:9555335a299c23642feab54ddeb139ee009058b6",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/data-access/authorization-code.detail-config.ts"
     },
     {
-      "integrity": "sha1:a24ebb46af24578b8048092ef86d12967d2b1b70",
+      "integrity": "sha1:23f8b350665dbfb419dbf674216e640a5875a520",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/data-access/authorization-code.graphql.ts"
     },
     {
-      "integrity": "sha1:f094ec1b4578f2626982d273a4bfe187cecd029c",
+      "integrity": "sha1:7cee7f2c7de809b7386b2a9f712fbfe7d2f88f40",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/data-access/authorization-code.list-config.ts"
     },
     {
-      "integrity": "sha1:949be08aa83a3654674c4618116f21af29a1ebd8",
+      "integrity": "sha1:7f5239ae3cb6681f517c714a1b08314fa8d6ac4a",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/data-access/authorization-code.resolvers.ts"
     },
     {
-      "integrity": "sha1:0db52f0cbf05bb3a2d6fef521b547a0f1cbbf111",
+      "integrity": "sha1:d05cc206b5f8539b69eee6a4af30307b3a365474",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/data-access/index.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/authorization-code-form.component.ts"
     },
     {
-      "integrity": "sha1:836e7d2197475dae49863d083c557ce7b4794706",
+      "integrity": "sha1:7ce1e95a592c876beaeb3cc7a1575c3a6da66c76",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/authorization-code-list-actions-cell.component.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/authorization-code-list.component.ts"
     },
     {
-      "integrity": "sha1:f0aae206eedc701eec7c179c16ffdaa8ebe6a126",
+      "integrity": "sha1:d49833cf036168289cf07c58c0781a5d3dabf666",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/index.ts"
     },
     {
-      "integrity": "sha1:c1848e7d6c54170ee9f993d8022ed68d34bb44b6",
+      "integrity": "sha1:9e34f2effc2e3dda62f45ec2cd3b308bb2339d4f",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/index.ts"
     }
   ],

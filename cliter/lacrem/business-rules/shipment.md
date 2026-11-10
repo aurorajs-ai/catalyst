@@ -22,7 +22,7 @@ keywords:
   - Lacrem API
   - log write-once
 paths:
-  - cliter/lacrem/shipment.aurora.yaml
+  - cliter/lacrem/shipment.module.yaml
   - backend/src/@app/lacrem/shared/services/lacrem-stock.mapper.ts
   - backend/src/@app/lacrem/shared/services/lacrem-shipment-sync.service.ts
   - backend/src/@app/lacrem/shared/services/lacrem-stock.scheduler.ts

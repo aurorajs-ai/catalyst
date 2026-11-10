@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-process.aurora.yaml
+ * @source cliter/production-planning/equipment-process.module.yaml
  */
 import { ProductionPlanningDrizzleEquipmentProcessRepository } from '@app/production-planning/equipment-process/infrastructure/drizzle/production-planning-drizzle-equipment-process.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

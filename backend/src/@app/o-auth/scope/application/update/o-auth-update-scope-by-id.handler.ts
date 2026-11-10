@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.aurora.yaml
+ * @source cliter/o-auth/scope.module.yaml
  */
 import { OAuthScope, OAuthUpdateScopeByIdInput } from '@api/graphql.js';
 import { OAuthFindScopeByIdService } from '@app/o-auth/scope/application/find/o-auth-find-scope-by-id.service.js';

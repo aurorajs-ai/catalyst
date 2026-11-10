@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment.aurora.yaml
+ * @source cliter/production-planning/equipment.module.yaml
  */
 export * from './equipment.detail-config';
 export * from './equipment.graphql';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/issue-type.aurora.yaml
+ * @source cliter/production-planning/issue-type.module.yaml
  */
 import { ProductionPlanningIssueType } from '@api/graphql.js';
 import { ProductionPlanningDeleteIssueTypeByIdHandler } from '@app/production-planning/issue-type/index.js';

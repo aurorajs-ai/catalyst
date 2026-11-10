@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.aurora.yaml
+ * @source cliter/tools/procedure.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsProcedure, derived from cliter/tools/procedure.aurora.yaml.
+ * Field schema for ToolsProcedure, derived from cliter/tools/procedure.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsProcedureFieldSchema: FieldSchema[] = [

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.aurora.yaml
+ * @source cliter/tools/assistant-usage.module.yaml
  */
 import { ToolsAssistantUsage } from '@api/graphql.js';
 import { ToolsDrizzleAssistantUsageRepository } from '@app/tools/assistant-usage/infrastructure/drizzle/tools-drizzle-assistant-usage.repository.js';

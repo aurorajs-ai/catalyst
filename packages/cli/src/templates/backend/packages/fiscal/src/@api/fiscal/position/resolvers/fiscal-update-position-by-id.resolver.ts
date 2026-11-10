@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.aurora.yaml
+ * @source cliter/fiscal/position.module.yaml
  */
 import { FiscalPosition, FiscalUpdatePositionByIdInput } from '@api/graphql.js';
 import { FiscalUpdatePositionByIdHandler } from '@app/fiscal/position/index.js';

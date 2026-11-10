@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.aurora.yaml
+ * @source cliter/fiscal/tax.module.yaml
  */
 import { FiscalTax, FiscalUpdateTaxesInput } from '@api/graphql.js';
 import { FiscalGetTaxesService } from '@app/fiscal/tax/application/get/fiscal-get-taxes.service.js';

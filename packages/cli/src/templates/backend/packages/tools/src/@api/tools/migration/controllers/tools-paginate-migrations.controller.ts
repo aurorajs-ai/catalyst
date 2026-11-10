@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.aurora.yaml
+ * @source cliter/tools/migration.module.yaml
  */
 import { ToolsPaginateMigrationsHandler } from '@app/tools/migration/index.js';
 import { Auth } from '@aurora/decorators/index.js';

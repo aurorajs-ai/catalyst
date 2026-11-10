@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment-process.aurora.yaml
+ * @source cliter/production-planning/equipment-process.module.yaml
  */
 import { createMutation, findByIdQuery, updateByIdMutation } from './equipment-process.graphql';
 

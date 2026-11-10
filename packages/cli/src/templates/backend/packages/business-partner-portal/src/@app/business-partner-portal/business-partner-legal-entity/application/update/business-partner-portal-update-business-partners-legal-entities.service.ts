@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner-legal-entity.aurora.yaml
+ * @source cliter/business-partner-portal/business-partner-legal-entity.module.yaml
  */
 import { BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesInput } from '@api/graphql.js';
 import { BusinessPartnerPortalDrizzleBusinessPartnerLegalEntityRepository } from '@app/business-partner-portal/business-partner-legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-business-partner-legal-entity.repository.js';

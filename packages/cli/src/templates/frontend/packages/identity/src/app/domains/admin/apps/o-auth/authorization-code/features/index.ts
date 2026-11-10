@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.aurora.yaml
+ * @source cliter/o-auth/authorization-code.module.yaml
  */
 export * from './authorization-code-list-actions-cell.component';
 export { default as AuthorizationCodeListComponent } from './authorization-code-list.component';

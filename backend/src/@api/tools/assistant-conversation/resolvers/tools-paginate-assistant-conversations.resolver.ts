@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.aurora.yaml
+ * @source cliter/tools/assistant-conversation.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ToolsPaginateAssistantConversationsHandler } from '@app/tools/assistant-conversation/index.js';

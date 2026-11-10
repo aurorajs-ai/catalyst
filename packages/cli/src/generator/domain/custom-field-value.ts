@@ -2,7 +2,7 @@
  * Custom-field-value satellite table — computed shape for the `hasCustomFields`
  * opt-in flag (design.md D2, add-custom-fields change, group 1).
  *
- * When a module's `.aurora.yaml` declares `hasCustomFields: true`, the codegen
+ * When a module's `.module.yaml` declares `hasCustomFields: true`, the codegen
  * emits a dedicated value table sibling to the parent module's own Drizzle
  * schema: `<bc>_<module>_custom_field_value`. The table is NOT driven by
  * `aggregateProperties` — its column set is fixed and identical for every

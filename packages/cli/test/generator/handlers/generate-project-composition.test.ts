@@ -266,14 +266,14 @@ describe('catalyst generate and project.composition.ts', () => {
       );
       owners = resolvePackageOwnedBoundedContexts(catalog, lockfile);
 
-      // Packages ship no `*.aurora.yaml`; a relation target's schema is read from the monorepo's.
+      // Packages ship no `*.module.yaml`; a relation target's schema is read from the monorepo's.
       for (const target of ['iam/account', 'tools/key-value']) {
         fs.mkdirSync(join(project, 'cliter', target.split('/')[0]), {
           recursive: true,
         });
         fs.copyFileSync(
-          join(MONOREPO_CLITER, `${target}.aurora.yaml`),
-          join(project, 'cliter', `${target}.aurora.yaml`),
+          join(MONOREPO_CLITER, `${target}.module.yaml`),
+          join(project, 'cliter', `${target}.module.yaml`),
         );
       }
 

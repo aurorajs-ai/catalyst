@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.aurora.yaml
+ * @source cliter/tools/procedure.module.yaml
  */
 import { ToolsProcedure } from '@api/graphql.js';
 import { ToolsFindProcedureHandler } from '@app/tools/procedure/index.js';

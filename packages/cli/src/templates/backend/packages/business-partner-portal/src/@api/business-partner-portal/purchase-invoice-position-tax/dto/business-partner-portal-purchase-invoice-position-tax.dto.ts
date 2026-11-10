@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-position-tax.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoicePositionDto } from '@api/business-partner-portal/purchase-invoice-position/index.js';
 import { FiscalTaxDto } from '@api/fiscal/tax/index.js';

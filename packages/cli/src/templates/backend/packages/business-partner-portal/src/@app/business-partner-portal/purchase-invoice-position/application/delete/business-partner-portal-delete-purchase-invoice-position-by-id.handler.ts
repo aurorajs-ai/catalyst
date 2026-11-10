@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoicePosition } from '@api/graphql.js';
 import { BusinessPartnerPortalDeletePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/delete/business-partner-portal-delete-purchase-invoice-position-by-id.service.js';

@@ -38,7 +38,7 @@ paths:
   - backend/src/@bridges/iam/account/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**
   - backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts
-  - cliter/business-partner-portal/partner-contact.aurora.yaml
+  - cliter/business-partner-portal/partner-contact.module.yaml
 ---
 
 # Reglas de Partner Contact
@@ -227,7 +227,7 @@ corre después de este chequeo y no se ve afectada por él).
 - `backend/src/@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.ts:96` — invoca `provisionAccountForPartnerContactCreate` dentro de la transacción.
 - `backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.ts:111` — invoca `syncAccountForPartnerContactUpdate` dentro de la transacción.
 - `backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.ts:34-73` — rechaza en el update masivo `businessPartnerId` (líneas 34-47) y las propiedades que gobierna el aprovisionamiento, `accountId`, `isUser`, `isPrincipal` y `tenantId` (líneas 49-73) (caso 9).
-- `cliter/business-partner-portal/partner-contact.aurora.yaml` — `hasTenant: true` reactivado sobre este agregado (capability `tenant-scope-decorators`), lo que hace vivo el chequeo transporte-level que esta regla complementa (ver `tenant-scope-decorators` spec).
+- `cliter/business-partner-portal/partner-contact.module.yaml` — `hasTenant: true` reactivado sobre este agregado (capability `tenant-scope-decorators`), lo que hace vivo el chequeo transporte-level que esta regla complementa (ver `tenant-scope-decorators` spec).
 
 ### Tests
 

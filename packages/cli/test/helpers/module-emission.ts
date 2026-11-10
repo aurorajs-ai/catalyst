@@ -4,7 +4,7 @@
  * emitted file — rendered files, in-place patches (barrels, routes) and the
  * module lock entries — as a path → content map.
  *
- * `cliter/<bc>/<module>.aurora.yaml` is left out on purpose: the generator
+ * `cliter/<bc>/<module>.module.yaml` is left out on purpose: the generator
  * re-saves the raw YAML declaration there, and two spellings of the same
  * exclusion legitimately serialize differently.
  *
@@ -77,7 +77,7 @@ function collectFiles(root: string, current: string, into: EmittedFiles): void {
 
     if (entry.isDirectory()) {
       collectFiles(root, absolute, into);
-    } else if (relative !== 'tsconfig.json' && !relative.endsWith('.aurora.yaml')) {
+    } else if (relative !== 'tsconfig.json' && !relative.endsWith('.module.yaml')) {
       into[relative] = fs.readFileSync(absolute, 'utf8');
     }
   }

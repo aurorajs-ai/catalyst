@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/room.aurora.yaml
+ * @source cliter/production-planning/room.module.yaml
  */
 import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ProductionPlanningRoom, derived from cliter/production-planning/room.aurora.yaml.
+ * Field schema for ProductionPlanningRoom, derived from cliter/production-planning/room.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ProductionPlanningRoomFieldSchema: FieldSchema[] = [

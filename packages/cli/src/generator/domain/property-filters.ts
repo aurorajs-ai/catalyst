@@ -279,7 +279,7 @@ export interface TenantProperty {
 /**
  * Resolves a `hasTenant: true` aggregate's tenant-scoping property (design D8,
  * add-tenant-scope-decorators). Matches by EXACT name, `tenantId` checked
- * BEFORE `tenantIds` — never by prefix: `cliter/message/message.aurora.yaml`
+ * BEFORE `tenantIds` — never by prefix: `cliter/message/message.module.yaml`
  * declares both `tenantIds` and `tenantRecipientIds`, and a prefix match would
  * resolve non-deterministically to whichever the schema happened to list
  * first, silently scoping the whole aggregate by the wrong column.

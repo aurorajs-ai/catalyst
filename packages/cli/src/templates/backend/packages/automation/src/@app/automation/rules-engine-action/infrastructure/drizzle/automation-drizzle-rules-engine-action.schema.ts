@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action.aurora.yaml
+ * @source cliter/automation/rules-engine-action.module.yaml
  */
 import { automationRulesEngineActionTypeTable } from '@app/automation/rules-engine-action-type/infrastructure/drizzle/automation-drizzle-rules-engine-action-type.schema.js';
 import { automationRulesEngineRuleTable } from '@app/automation/rules-engine-rule/infrastructure/drizzle/automation-drizzle-rules-engine-rule.schema.js';

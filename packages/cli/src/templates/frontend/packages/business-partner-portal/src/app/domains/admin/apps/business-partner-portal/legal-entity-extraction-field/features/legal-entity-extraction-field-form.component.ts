@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
+ * @source cliter/business-partner-portal/legal-entity-extraction-field.module.yaml
  */
 import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { disabled, form, FormField, required, submit } from '@angular/forms/signals';

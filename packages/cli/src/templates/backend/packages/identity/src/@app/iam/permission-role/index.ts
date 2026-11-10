@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission-role.aurora.yaml
+ * @source cliter/iam/permission-role.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

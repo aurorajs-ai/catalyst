@@ -9,7 +9,7 @@ La convención de autoría SHALL declarar la traducción de datos con `isI18n: t
 
 #### Scenario: country como ejemplo canónico de estrategia tabla
 
-- **WHEN** se inspecciona `cliter/common/country.aurora.yaml` adaptado
+- **WHEN** se inspecciona `cliter/common/country.module.yaml` adaptado
 - **THEN** solo los campos de negocio traducibles llevan `isI18n: true`, el aggregate declara `i18nStrategy: table`, y no existen los bloques manuales del legacy (`id`/`rowId`/`countryId`/`langId` repetidos con `isI18n`)
 
 ### Requirement: Naming de columnas embedded controlado por el generador
@@ -37,7 +37,7 @@ El change SHALL producir dos briefings bajo `openspec/changes/centralize-langs/b
 #### Scenario: Briefing del CLI autosuficiente
 
 - **WHEN** se abre un change en `aurora-catalyst-cli` a partir del briefing
-- **THEN** el briefing contiene el contrato completo (declaración YAML, naming de columnas, derivaciones, ejemplo `country.aurora.yaml`, open questions) sin requerir leer esta conversación
+- **THEN** el briefing contiene el contrato completo (declaración YAML, naming de columnas, derivaciones, ejemplo `country.module.yaml`, open questions) sin requerir leer esta conversación
 
 ### Requirement: Skill de IA y documentación de desarrollador del mecanismo
 

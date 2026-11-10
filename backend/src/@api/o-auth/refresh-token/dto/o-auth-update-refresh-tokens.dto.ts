@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.aurora.yaml
+ * @source cliter/o-auth/refresh-token.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 

@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPurchaseInvoiceTrace, derived from cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml.
+ * Field schema for BusinessPartnerPortalPurchaseInvoiceTrace, derived from cliter/business-partner-portal/purchase-invoice-trace.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[] = [

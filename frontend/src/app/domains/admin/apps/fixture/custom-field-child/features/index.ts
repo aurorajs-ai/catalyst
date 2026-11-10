@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source cliter/fixture/custom-field-child.module.yaml
  */
 export * from './custom-field-child-form-embed.component';
 export * from './custom-field-child-form.component';

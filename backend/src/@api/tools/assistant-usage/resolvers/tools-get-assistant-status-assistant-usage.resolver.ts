@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.aurora.yaml
+ * @source cliter/tools/assistant-usage.module.yaml
  */
 import { ToolsAssistantStatus } from '@api/graphql.js';
 import { ToolsGetAssistantStatusAssistantUsageHandler } from '@app/tools/assistant-usage/index.js';

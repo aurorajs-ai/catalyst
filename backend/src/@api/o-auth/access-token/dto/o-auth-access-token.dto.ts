@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.aurora.yaml
+ * @source cliter/o-auth/access-token.module.yaml
  */
 import { OAuthClientDto } from '@api/o-auth/client/index.js';
 import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token/index.js';

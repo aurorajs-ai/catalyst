@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.aurora.yaml
+ * @source cliter/sap-integration/sap-pull-record.module.yaml
  */
 import { SapIntegrationSapPullRecordStatusEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/baseline-dialog.aurora.yaml
+ * @source cliter/iam/baseline-dialog.module.yaml
  */
 import { getBaselineDialogStandaloneColumns } from '../baseline-dialog.columns';
 import { BASELINE_DIALOG_DETAIL_CONFIG } from '../data-access/baseline-dialog.detail-config';

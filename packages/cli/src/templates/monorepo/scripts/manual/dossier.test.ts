@@ -82,7 +82,7 @@ afterEach(() => {
 
 /** A repository with tasks in several states, rules in several states and files of two bounded contexts. */
 const seedRepo = (): void => {
-  write('cliter/tools/key-value.aurora.yaml', 'name: key-value\n');
+  write('cliter/tools/key-value.module.yaml', 'name: key-value\n');
   write(
     'cliter/tools/business-rules/key-value.md',
     ruleFile(
@@ -98,7 +98,7 @@ const seedRepo = (): void => {
   write('cliter/tools/stray.json', '{}\n');
   write('backend/src/@app/other/thing/service.ts', 'v1\n');
   write('other-bc-change.txt', 'outside any bc\n');
-  write('cliter/other/x.aurora.yaml', 'name: x\n');
+  write('cliter/other/x.module.yaml', 'name: x\n');
   write(
     '.backlog/tasks/t-7 - a.md',
     taskFile('T-7', 'tools', ['backend/src/@app/tools/key-value/'], ['.backlog/docs/deep/nested/prd.md']),
@@ -139,9 +139,9 @@ describe('buildDossier files, tasks, PRDs and rules', () => {
   });
 
   it('assigns a task with no matching path to the _bc pseudo-module and sorts ids numerically', () => {
-    write('cliter/tools/a.aurora.yaml', 'x\n');
+    write('cliter/tools/a.module.yaml', 'x\n');
     write('.backlog/tasks/t-10 - a.md', taskFile('T-10', 'tools', ['docs/elsewhere.md']));
-    write('.backlog/tasks/t-9 - b.md', taskFile('T-9', 'tools', ['cliter/tools/a.aurora.yaml']));
+    write('.backlog/tasks/t-9 - b.md', taskFile('T-9', 'tools', ['cliter/tools/a.module.yaml']));
     write('.backlog/tasks/t-2 - c.md', taskFile('T-2', 'tools', ['docs/elsewhere.md']));
     commit('base');
     const dossier = buildDossier({ repoRoot: repo, bc: 'tools' });
@@ -200,7 +200,7 @@ describe('buildDossier processes', () => {
   });
 
   it('is empty when the bounded context has no catalog', () => {
-    write('cliter/tools/a.aurora.yaml', 'x\n');
+    write('cliter/tools/a.module.yaml', 'x\n');
     commit('base');
     assert.deepEqual(buildDossier({ repoRoot: repo, bc: 'tools' }).processes, []);
   });

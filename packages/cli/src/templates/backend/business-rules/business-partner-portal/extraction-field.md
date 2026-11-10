@@ -23,7 +23,7 @@ paths:
   - backend/src/@app/business-partner-portal/extraction-field/**
   - backend/src/@api/business-partner-portal/extraction-field/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/extraction-field/**
-  - cliter/business-partner-portal/extraction-field.aurora.yaml
+  - cliter/business-partner-portal/extraction-field.module.yaml
 ---
 
 # Reglas de Extraction Field

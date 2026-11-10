@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/user.aurora.yaml
+* @source cliter/iam/user.module.yaml
 */
 import gql from 'graphql-tag';
 import { type TypedDocumentNode } from '@apollo/client/core';

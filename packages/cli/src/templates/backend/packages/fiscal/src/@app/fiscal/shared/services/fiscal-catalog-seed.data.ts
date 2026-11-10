@@ -277,7 +277,7 @@ interface RateGroupSeed {
   category: FiscalTaxCategoryEnum;
   /** One rate per generated row. An empty-classification row (exempt, intra-community, reverse
    * charge, export, import of services...) still needs a rate — always 0, per the domain rule
-   * spelled out in `position.aurora.yaml`: "the same 0% can be exempt, intra-community or
+   * spelled out in `position.module.yaml`: "the same 0% can be exempt, intra-community or
    * reverse charge". */
   rates: number[];
   sides: readonly ('P' | 'S')[];

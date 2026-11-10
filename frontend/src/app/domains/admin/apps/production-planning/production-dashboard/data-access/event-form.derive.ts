@@ -1,7 +1,7 @@
 /**
  * Shape of one entry of the `production-order-position.equipments` jsonb
  * SNAPSHOT (copied from `equipment.processes` at assignment time, NOT
- * resynced — see the domain note in production-order-position.aurora.yaml).
+ * resynced — see the domain note in production-order-position.module.yaml).
  */
 export interface PositionEquipmentEntry {
   equipmentId: string;

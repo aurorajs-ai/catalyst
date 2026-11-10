@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source cliter/automation/state-machine-state.module.yaml
  */
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';

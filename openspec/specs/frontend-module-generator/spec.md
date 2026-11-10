@@ -1244,10 +1244,10 @@ regenerate the target module.
 
 #### Scenario: Parent declares grid-elements-manager pointing to non-embedable target
 
-- **WHEN** `iam/bounded-context.aurora.yaml` declares a property with
+- **WHEN** `iam/bounded-context.module.yaml` declares a property with
   `widget.type: grid-elements-manager` and
   `relationship.modulePath: iam/permission`, but
-  `iam/permission.aurora.yaml` does not declare `front.embedSupport: true`
+  `iam/permission.module.yaml` does not declare `front.embedSupport: true`
 - **THEN** regenerating `iam/bounded-context` fails with an error that
   names the parent module, the property name, the target path, and the
   required action (add `front.embedSupport: true` to permission YAML and
@@ -2160,7 +2160,7 @@ The template SHALL add the imports `flexRenderComponent` (from `@tanstack/angula
 
 #### Scenario: Boolean property generates a BooleanCell column
 
-- **WHEN** the codegen processes a property with `type: 'boolean'` (e.g. `isActive` in `iam/tenant.aurora.yaml`)
+- **WHEN** the codegen processes a property with `type: 'boolean'` (e.g. `isActive` in `iam/tenant.module.yaml`)
 - **THEN** `<mod>.columns.ts` includes a column entry with `cell: () => flexRenderComponent(BooleanCell, { inputs: {} })`
 - **AND** the entry has `sortable: true`, `filterable: true`, `exportable: true` and NO `searchable` flag
 - **AND** the file imports `flexRenderComponent` from `@tanstack/angular-table` and `BooleanCell` from `@aurora`

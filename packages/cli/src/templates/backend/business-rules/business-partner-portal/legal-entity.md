@@ -28,7 +28,7 @@ paths:
   - backend/src/@api/business-partner-portal/legal-entity/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**
   - backend/src/@app/business-partner-portal/shared/mailbox-ingestion/**
-  - cliter/business-partner-portal/legal-entity.aurora.yaml
+  - cliter/business-partner-portal/legal-entity.module.yaml
 ---
 
 # Reglas de Legal Entity

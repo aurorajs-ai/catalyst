@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-source.aurora.yaml
+ * @source cliter/sap-integration/sap-pull-source.module.yaml
  */
 import { SapIntegrationSapPullSource } from '@api/graphql.js';
 import { SapIntegrationDeleteSapPullSourceByIdService } from '@app/sap-integration/sap-pull-source/application/delete/sap-integration-delete-sap-pull-source-by-id.service.js';

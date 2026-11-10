@@ -19,7 +19,7 @@ keywords:
   - nullable foreign keys
   - role-template diferido
 paths:
-  - cliter/dashboard/layout.aurora.yaml
+  - cliter/dashboard/layout.module.yaml
   - backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts
   - backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts
   - backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts

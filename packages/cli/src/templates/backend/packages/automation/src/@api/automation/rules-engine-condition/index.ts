@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-condition.aurora.yaml
+ * @source cliter/automation/rules-engine-condition.module.yaml
  */
 // 1 - export DTOs
 export { AutomationRulesEngineConditionDto } from './dto/automation-rules-engine-condition.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/issue-type.aurora.yaml
+ * @source cliter/production-planning/issue-type.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ProductionPlanningPaginateIssueTypesService } from '@app/production-planning/issue-type/application/paginate/production-planning-paginate-issue-types.service.js';

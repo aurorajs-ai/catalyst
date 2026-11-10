@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source cliter/tools/key-value.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

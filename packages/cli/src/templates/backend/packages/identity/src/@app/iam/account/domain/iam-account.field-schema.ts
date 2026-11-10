@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source cliter/iam/account.module.yaml
  */
 import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
@@ -9,7 +9,7 @@ import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for IamAccount, derived from cliter/iam/account.aurora.yaml.
+ * Field schema for IamAccount, derived from cliter/iam/account.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const IamAccountFieldSchema: FieldSchema[] = [

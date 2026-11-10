@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source cliter/common/country.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for CommonCountry, derived from cliter/common/country.aurora.yaml.
+ * Field schema for CommonCountry, derived from cliter/common/country.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const CommonCountryFieldSchema: FieldSchema[] = [

@@ -110,7 +110,7 @@ For each skill:
 1. **Scope** = the directory it lives in, as found by the Step 1 scan (monorepo / frontend /
    backend / packages/cli / whatever new scope appears)
 2. **Subcategory** = infer from the skill's function:
-   - catalyst-schema (operates on `*.aurora.yaml` schemas/DDD) → `Aurora Domain`
+   - catalyst-schema (operates on `*.module.yaml` schemas/DDD) → `Aurora Domain`
    - typescript, prettier, eslint → `Code Quality`
    - openspec-\*, sdd-\* → `Workflow — OpenSpec SDD`
    - catalyst-skill-creator, catalyst-update-skill-registry → `Meta`

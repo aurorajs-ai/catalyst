@@ -9,47 +9,47 @@
       "path": "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts"
     },
     {
-      "integrity": "sha1:d7eb5e1f6c547f93023273cb3991ff3deb3f6f77",
+      "integrity": "sha1:5b87574941e7e2f18c43be78ab03ac6406cf2e58",
       "path": "backend/src/@app/iam/role/application/create/iam-create-role.service.ts"
     },
     {
-      "integrity": "sha1:05653077a4ded605dadc388ceaebad16993fe471",
+      "integrity": "sha1:62206f0b3c0dca876ad3a5a4cb01ad83aec00e63",
       "path": "backend/src/@app/iam/role/application/delete/iam-delete-role-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:3570f8739c62194069839eb96a4cc4521d7127dd",
+      "integrity": "sha1:184ad73fd494a700d626d53c37931d55f0199ce2",
       "path": "backend/src/@app/iam/role/application/delete/iam-delete-role-by-id.service.ts"
     },
     {
-      "integrity": "sha1:c5bd9c61833be953f94b81fea363de9afa5e16e6",
+      "integrity": "sha1:6d5be590d4774f2b87c43612c870cf657ec43c5c",
       "path": "backend/src/@app/iam/role/application/find/iam-find-role-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:8a8cca12c5bd1f1f038600edb8c4d0431fc7a2f7",
+      "integrity": "sha1:4aaba45d0d053088e27345d3e640a9ddca99b1b9",
       "path": "backend/src/@app/iam/role/application/find/iam-find-role-by-id.service.ts"
     },
     {
-      "integrity": "sha1:db9bb004ccb027ee54b38ccdbb33e3a5df0d516a",
+      "integrity": "sha1:6ccbc2db7f009afcbdf1640335ee61229d4b7610",
       "path": "backend/src/@app/iam/role/application/find/iam-find-role.handler.ts"
     },
     {
-      "integrity": "sha1:9afa1d294a87135bb30d7c889dd951015fe1488f",
+      "integrity": "sha1:fd094d63b4c34d43d5356588f41d9bf66e439cdb",
       "path": "backend/src/@app/iam/role/application/find/iam-find-role.service.ts"
     },
     {
-      "integrity": "sha1:4d2ca33b21ceb527798b4fe67a5c1e544fb43335",
+      "integrity": "sha1:e759b83e30d438457f64a29078eb72ea0199721a",
       "path": "backend/src/@app/iam/role/application/get/iam-get-roles.handler.ts"
     },
     {
-      "integrity": "sha1:b2e3db476c3b9749fd04d12eb3a7c13256e3adb6",
+      "integrity": "sha1:da373ecad35e7269c729b982adcd842b765da1fb",
       "path": "backend/src/@app/iam/role/application/get/iam-get-roles.service.ts"
     },
     {
-      "integrity": "sha1:4b7a6a916a5a505374f5ca850eaf6384e902e6a9",
+      "integrity": "sha1:81825145a32ed7f91cba369cc7d67dad7ba53724",
       "path": "backend/src/@app/iam/role/application/paginate/iam-paginate-roles.handler.ts"
     },
     {
-      "integrity": "sha1:cacc5cfde972121e7a7663250ca29340021bb596",
+      "integrity": "sha1:1b0be5d5aaaaf1761724698dda748784306487d2",
       "path": "backend/src/@app/iam/role/application/paginate/iam-paginate-roles.service.ts"
     },
     {
@@ -57,11 +57,11 @@
       "path": "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:8b02bf5d56f5631be51be01fbee18da915a5df9e",
+      "integrity": "sha1:f79561ca8b635361360c2b688577fec352b4e304",
       "path": "backend/src/@app/iam/role/application/update/iam-update-role-by-id.service.ts"
     },
     {
-      "integrity": "sha1:015bc334d1e21cd619b849f15452ee8cc7e828c3",
+      "integrity": "sha1:2980c32d506dc74cc6d918392d1bebda6e7c6beb",
       "path": "backend/src/@app/iam/role/domain/iam-role.field-schema.ts"
     },
     {
@@ -69,7 +69,7 @@
       "path": "backend/src/@app/iam/role/domain/index.ts"
     },
     {
-      "integrity": "sha1:b0c3ca47fe87fbce1a30c1d27a01665ce7957c57",
+      "integrity": "sha1:42c0769b4466b023f0fa56a6b66f1a61e9749a36",
       "path": "backend/src/@app/iam/role/index.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/iam/role/infrastructure/drizzle/iam-drizzle-role.repository.ts"
     },
     {
-      "integrity": "sha1:5ece1abbcedcedb862a37e70d4c9dadcc25c2b0c",
+      "integrity": "sha1:45daf3c0d645452bab3866cfe9345ef099be496e",
       "path": "backend/src/@app/iam/role/infrastructure/drizzle/iam-drizzle-role.schema.ts"
     },
     {
@@ -85,27 +85,27 @@
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.handler.ts"
     },
     {
-      "integrity": "sha1:2464bc2d3b7f55920014080057c899dc5d40c83b",
+      "integrity": "sha1:f3f4418c4cbab7734478e78230806f8ddeee478b",
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.service.ts"
     },
     {
-      "integrity": "sha1:1398a45a2f057b861751d46afc10b10a816b2b3e",
+      "integrity": "sha1:30e3186fbea6bc0917f1e5ce9968266973962afe",
       "path": "backend/src/@app/iam/permission-role/application/delete/iam-delete-permissions-roles.handler.ts"
     },
     {
-      "integrity": "sha1:7f29d57d20a7ca73fbb88e398db409e8a0620cab",
+      "integrity": "sha1:c1aa022286bc3541060301dc6638d7e3ee30aee4",
       "path": "backend/src/@app/iam/permission-role/application/delete/iam-delete-permissions-roles.service.ts"
     },
     {
-      "integrity": "sha1:55e251c28d0a1a9fc56e80cb551c971a50024f9a",
+      "integrity": "sha1:9bd9cc63d9477f2a696af9a93da961f6869639ac",
       "path": "backend/src/@app/iam/permission-role/application/get/iam-get-permissions-roles.handler.ts"
     },
     {
-      "integrity": "sha1:852dd95864ee9fd4a838e5446bc64dcc7646ac37",
+      "integrity": "sha1:bb103c6aba5dbc18ab0d06e874df3674a6983071",
       "path": "backend/src/@app/iam/permission-role/application/get/iam-get-permissions-roles.service.ts"
     },
     {
-      "integrity": "sha1:63a081ee2acdf53f0fe445ebba8d879c10bf42f9",
+      "integrity": "sha1:e9e3e5b100019fa62086d0583077df7b168477a6",
       "path": "backend/src/@app/iam/permission-role/domain/iam-permission-role.field-schema.ts"
     },
     {
@@ -113,11 +113,11 @@
       "path": "backend/src/@app/iam/permission-role/domain/index.ts"
     },
     {
-      "integrity": "sha1:bf936477951fcc3af41d848ef87d59d541f87fbb",
+      "integrity": "sha1:c46dfe432ac1bf4d38cf1fd7cd49cc3dd97e0238",
       "path": "backend/src/@app/iam/permission-role/index.ts"
     },
     {
-      "integrity": "sha1:66690997f0e0422ea500ddd9b9e2738e89af0075",
+      "integrity": "sha1:9f585f3457cd9551ce6c495c2590330b0963039e",
       "path": "backend/src/@app/iam/permission-role/infrastructure/drizzle/iam-drizzle-permission-role.repository.ts"
     },
     {
@@ -125,23 +125,23 @@
       "path": "backend/src/@app/iam/permission-role/infrastructure/drizzle/iam-drizzle-permission-role.schema.ts"
     },
     {
-      "integrity": "sha1:28d3e73f2c2e683338af3962aca0775a3dae35bb",
+      "integrity": "sha1:81512c64f69a0553d3313f7e79774c72a09a7639",
       "path": "backend/src/@app/iam/role-account/application/create/iam-create-role-account.handler.ts"
     },
     {
-      "integrity": "sha1:32144a20c917003b9f95779e5c6eb4a78274125b",
+      "integrity": "sha1:a9367cb22f2999df5a1448398aac2bebea82fa26",
       "path": "backend/src/@app/iam/role-account/application/create/iam-create-role-account.service.ts"
     },
     {
-      "integrity": "sha1:a0b7fd3ff6a92689ee4ff5bf625d38b18b621f84",
+      "integrity": "sha1:95a831fc01849fe85e2b1841845f7083ac7e8bf2",
       "path": "backend/src/@app/iam/role-account/application/find/iam-find-role-account-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:b6f4aa22eb061c3d6376765cd1984da9e2eda646",
+      "integrity": "sha1:11f0be69bdedc01ab411787775a88aea44ee87d1",
       "path": "backend/src/@app/iam/role-account/application/find/iam-find-role-account-by-id.service.ts"
     },
     {
-      "integrity": "sha1:36940547e8ea486985f44767f8ac569648f797ad",
+      "integrity": "sha1:ce96d42f8fb564cb8fd22cbc9fe32a82308164a6",
       "path": "backend/src/@app/iam/role-account/domain/iam-role-account.field-schema.ts"
     },
     {
@@ -149,15 +149,15 @@
       "path": "backend/src/@app/iam/role-account/domain/index.ts"
     },
     {
-      "integrity": "sha1:c4f820a78ddb711151d7f859b2285c7f56e33509",
+      "integrity": "sha1:22dfa8e31515da6bc584f64ab066daa644d53522",
       "path": "backend/src/@app/iam/role-account/index.ts"
     },
     {
-      "integrity": "sha1:b0dbdd32e054735fe8eb206bf3cd250f0fe19ecb",
+      "integrity": "sha1:6d0a911701bdedc80a108658d65282f94c203fd8",
       "path": "backend/src/@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.repository.ts"
     },
     {
-      "integrity": "sha1:0fdb35af2afb15758909997869e595f497f9403b",
+      "integrity": "sha1:797d4801ff17d8541d2637711a6db408649d03cf",
       "path": "backend/src/@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.schema.ts"
     },
     {
@@ -165,27 +165,27 @@
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
-      "integrity": "sha1:12d19ca7d4bcfffb9d74e1d9c91ca4314249423a",
+      "integrity": "sha1:ed3682b289b28d88442194c4ee5b685723625aeb",
       "path": "backend/src/@api/iam/role/dto/iam-role.dto.ts"
     },
     {
-      "integrity": "sha1:7d0566a2b93e4f549c25c9b28ae3f70cf1cba5ca",
+      "integrity": "sha1:bb4e8e0ca28993b2234b005425d366d45e69144d",
       "path": "backend/src/@api/iam/role/dto/iam-update-role-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:8be5a5fedd326c282013043d45db2858b731e8af",
+      "integrity": "sha1:4c260c1405a53f0f8563b95d659b54b633b6b7d9",
       "path": "backend/src/@api/iam/role/dto/iam-update-roles.dto.ts"
     },
     {
-      "integrity": "sha1:789cdf39220fdf444aef250e48074e06fb8414b5",
+      "integrity": "sha1:e560b5171870c5ca299fc876c7f1040d718f82c5",
       "path": "backend/src/@api/iam/role/dto/index.ts"
     },
     {
-      "integrity": "sha1:6c02a7fb8bc32d9505203e152bb36e35eecbd69f",
+      "integrity": "sha1:e597dcb897630667fdc5eed21f4f60997b2c3e81",
       "path": "backend/src/@api/iam/role/graphql/iam-role.graphql"
     },
     {
-      "integrity": "sha1:0611a55f97f6d9fcf497a244639dc7b7347d86b4",
+      "integrity": "sha1:517a920e1b68d2e0b9b3131816e81a1397b1d4ec",
       "path": "backend/src/@api/iam/role/index.ts"
     },
     {
@@ -193,15 +193,15 @@
       "path": "backend/src/@api/iam/role/resolvers/iam-create-role.resolver.ts"
     },
     {
-      "integrity": "sha1:5c811b2b6037e4a297474b748a1544af14f00538",
+      "integrity": "sha1:2507fb4ebe5ec322351f222b1e0df84ba9aae64b",
       "path": "backend/src/@api/iam/role/resolvers/iam-delete-role-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:aed2eb43a981ed93e2cc4db1f16750ac8c4ba071",
+      "integrity": "sha1:b88845444a54f7e9665956668c5b886f903a86db",
       "path": "backend/src/@api/iam/role/resolvers/iam-find-role-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:60f697ad7e9915fa1435d9567cd48b92a9b9d0b1",
+      "integrity": "sha1:53ba8134bf9ba85fd0e833989dc97b147ee23688",
       "path": "backend/src/@api/iam/role/resolvers/iam-paginate-roles.resolver.ts"
     },
     {
@@ -213,27 +213,27 @@
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
-      "integrity": "sha1:d4541658381e81c0901fe88e17176a5837c74130",
+      "integrity": "sha1:ad36571633dc7c944c8481fb5d645e7a11e71ca6",
       "path": "backend/src/@api/iam/permission-role/dto/iam-permission-role.dto.ts"
     },
     {
-      "integrity": "sha1:6113b4640e2cb40b2a060ce4a8d77aa1f9829f22",
+      "integrity": "sha1:381463d82f612174cc97a73c286b03463748041d",
       "path": "backend/src/@api/iam/permission-role/dto/iam-update-permission-role-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:3442c43ed1fd0228edf1dbf4cd7e2e77ebce19ec",
+      "integrity": "sha1:6f59b8603534a3fd9cf8193380c7e857508a6e36",
       "path": "backend/src/@api/iam/permission-role/dto/iam-update-permissions-roles.dto.ts"
     },
     {
-      "integrity": "sha1:b04c085011b1964ceaf7ce7467912549a588c59a",
+      "integrity": "sha1:173a230194275aaf7ce20624d2e0d260a8945800",
       "path": "backend/src/@api/iam/permission-role/dto/index.ts"
     },
     {
-      "integrity": "sha1:a386d7c35e86b540ac41b27f0c0093b24e6b5217",
+      "integrity": "sha1:2e1df3071d6562e7b49ed3013effee44b452f71c",
       "path": "backend/src/@api/iam/permission-role/graphql/iam-permission-role.graphql"
     },
     {
-      "integrity": "sha1:723ace62c137366ac9fbc47b5bf10fb375c0e8c2",
+      "integrity": "sha1:e49a7284f512ab2925f63afe927ff0091d3d368c",
       "path": "backend/src/@api/iam/permission-role/index.ts"
     },
     {
@@ -241,11 +241,11 @@
       "path": "backend/src/@api/iam/permission-role/resolvers/iam-create-permissions-roles.resolver.ts"
     },
     {
-      "integrity": "sha1:86793b09a826fbd720105e72c6fbe68ed09f3bba",
+      "integrity": "sha1:ccf6e68f1e3cea9e51c9360375d6e683628fe404",
       "path": "backend/src/@api/iam/permission-role/resolvers/iam-delete-permissions-roles.resolver.ts"
     },
     {
-      "integrity": "sha1:cde83e12ded58943d677a64d0b7c28e1e6b96668",
+      "integrity": "sha1:b3e0d776652b8959c8d97a90e6c300ba62e0bd0b",
       "path": "backend/src/@api/iam/permission-role/resolvers/iam-get-permissions-roles.resolver.ts"
     },
     {
@@ -265,7 +265,7 @@
       "path": "backend/src/@api/iam/role-account/dto/iam-update-roles-accounts.dto.ts"
     },
     {
-      "integrity": "sha1:6a1b9443446317f0d233ede6821aad888dda9b85",
+      "integrity": "sha1:2e4f4e7c3f4f94d48f0306f21bd4fe2f4b7fa986",
       "path": "backend/src/@api/iam/role-account/dto/index.ts"
     },
     {
@@ -273,7 +273,7 @@
       "path": "backend/src/@api/iam/role-account/graphql/iam-role-account.graphql"
     },
     {
-      "integrity": "sha1:8a405d8acdc2a115a6ca14e18dbce581599a5bd9",
+      "integrity": "sha1:82a4ed4be1691767a85860de7da5259072d5cb17",
       "path": "backend/src/@api/iam/role-account/index.ts"
     }
   ],

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition-role.aurora.yaml
+ * @source cliter/automation/state-machine-transition-role.module.yaml
  */
 import { AutomationStateMachineTransitionRoleDto } from '@api/automation/state-machine-transition-role/index.js';
 import { AutomationFindStateMachineTransitionRoleByIdHandler } from '@app/automation/state-machine-transition-role/index.js';

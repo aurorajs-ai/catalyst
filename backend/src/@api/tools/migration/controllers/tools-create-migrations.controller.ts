@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.aurora.yaml
+ * @source cliter/tools/migration.module.yaml
  */
 import { ToolsCreateMigrationDto, ToolsMigrationDto } from '@api/tools/migration/index.js';
 import { ToolsCreateMigrationsHandler } from '@app/tools/migration/index.js';

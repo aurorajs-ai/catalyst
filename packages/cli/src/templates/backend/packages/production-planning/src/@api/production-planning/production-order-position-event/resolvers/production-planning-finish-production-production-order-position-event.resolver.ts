@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ * @source cliter/production-planning/production-order-position-event.module.yaml
  */
 import { ProductionPlanningUpdateProductionOrderPositionEventByIdInput } from '@api/graphql.js';
 import { ProductionPlanningFinishProductionProductionOrderPositionEventHandler } from '@app/production-planning/production-order-position-event/index.js';

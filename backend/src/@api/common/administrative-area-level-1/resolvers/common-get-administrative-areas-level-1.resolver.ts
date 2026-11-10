@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-1.aurora.yaml
+ * @source cliter/common/administrative-area-level-1.module.yaml
  */
 import { CommonAdministrativeAreaLevel1 } from '@api/graphql.js';
 import { CommonGetAdministrativeAreasLevel1Handler } from '@app/common/administrative-area-level-1/index.js';

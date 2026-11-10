@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-contact.aurora.yaml
+ * @source cliter/business-partner-portal/legal-entity-contact.module.yaml
  */
 import {
   BusinessPartnerPortalLegalEntityContact,

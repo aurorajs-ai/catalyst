@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source cliter/o-auth/application.module.yaml
  */
 import {
   bigint,

@@ -5,43 +5,43 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
     },
     {
-      "integrity": "sha1:43cf149f68474816b111b0a764ecf63c5d19dcae",
+      "integrity": "sha1:649515f71d08223a57c53e69ae80a3919a5a1b45",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/custom-field-parent.columns.ts"
     },
     {
-      "integrity": "sha1:0162ada2bc7a7ae1248f82a1ccf21d8d2ce165bd",
+      "integrity": "sha1:77a67a2397a2a56f89910a1d7599a9a417ba7539",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/custom-field-parent.detail-config.ts"
     },
     {
-      "integrity": "sha1:0373075ea567099e251371efea8e8f1ae742963f",
+      "integrity": "sha1:6b7b6af4d0d217727a94d56d5acebf9dd53cfc2d",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/custom-field-parent.graphql.ts"
     },
     {
-      "integrity": "sha1:6df9479206d8e37dbecd19e1cb1ce3a09bb22cb3",
+      "integrity": "sha1:3032690ce7105da5ed02d90073e2dfde7bf3bb37",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/custom-field-parent.list-config.ts"
     },
     {
-      "integrity": "sha1:3e7666d3768ee6aa995deb812a2a2549bacf28b7",
+      "integrity": "sha1:4f3d5f5a4e2a1aeedf9a94d8250e4a576358aa93",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/custom-field-parent.resolvers.ts"
     },
     {
-      "integrity": "sha1:5b8d8a7a7e4bedd9d21d1ec0e89754aadf435c7b",
+      "integrity": "sha1:bdd202d3f22eb591aa07322d2f7be9b7b8a309ae",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/index.ts"
     },
     {
-      "integrity": "sha1:969e68d8d667e00f7d547adc3577f183727b1c27",
+      "integrity": "sha1:65f2387c58b35dbb81112908f92f24015607ff21",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-detail.component.ts"
     },
     {
-      "integrity": "sha1:7ca791a610d44798b31ad3d8150509e4abd8891e",
+      "integrity": "sha1:90953b31771dabaa8f91781312309e1fe18c8e12",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-form.component.ts"
     },
     {
-      "integrity": "sha1:f56c1bb143631e696443f4b7f7e23824665505f8",
+      "integrity": "sha1:20f3fe834a8eb7903a23752e94047b8fc53bcc33",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:c76b925141638b7dea887526d1c5e51a9222ad2d",
+      "integrity": "sha1:f7a674f7f4136e3d1c0f671897ea036bab9ab6b2",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-list-translations-cell.component.ts"
     },
     {
@@ -49,11 +49,11 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-list.component.ts"
     },
     {
-      "integrity": "sha1:aa2be186fe71da405399503ec485bbe64e66209a",
+      "integrity": "sha1:6f9fdfb86a328fa612c995f3c785a8c7589c393c",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/index.ts"
     },
     {
-      "integrity": "sha1:47c5a764e82c97fe7596f41fdfc0756ba3e1a497",
+      "integrity": "sha1:f72f6513b33413085469aa1c730f361d9fd79e51",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/index.ts"
     }
   ],

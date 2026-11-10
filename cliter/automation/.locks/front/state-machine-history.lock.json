@@ -25,7 +25,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/state-machine-history.columns.ts"
     },
     {
-      "integrity": "sha1:a128f7f059f7e24dcc4355f23ffa81d83ff3a457",
+      "integrity": "sha1:646db197ceb8f28b79aaf9e17381851d8ec806ed",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/data-access/state-machine-history.detail-config.ts"
     },
     {
@@ -33,39 +33,39 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/data-access/state-machine-history.graphql.ts"
     },
     {
-      "integrity": "sha1:7082193e3710f16877fb37a9bea04e85dcd6ec4f",
+      "integrity": "sha1:0bd5fa886a5ee8a1f34a958672ef57fddb3a4544",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/data-access/state-machine-history.list-config.ts"
     },
     {
-      "integrity": "sha1:60e82892a555f8894390e14adb374dd3fa368d25",
+      "integrity": "sha1:695d871617e3cc2b9854a201dc981ab46537980b",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/data-access/state-machine-history.resolvers.ts"
     },
     {
-      "integrity": "sha1:1ca63b3db6c337be740925a5dbd098b2f1371a9b",
+      "integrity": "sha1:e8cf6ea31f579dcef1a19276a162595c7624607f",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/data-access/index.ts"
     },
     {
-      "integrity": "sha1:05ce6dd7e9799987e94fc99a6924e40c05165df1",
+      "integrity": "sha1:817e7c44a54aff29d45185bf26197a8d4b0509ee",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-detail.component.ts"
     },
     {
-      "integrity": "sha1:14595fcf56572416fe1aacba4110cb272c947cc3",
+      "integrity": "sha1:3ebd6ffa7ecd3a5d738957d7cc68b2bd602c1eee",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-form.component.ts"
     },
     {
-      "integrity": "sha1:383dff2907682d5e46855d39209715d7b8cd10e7",
+      "integrity": "sha1:b362b8c33c47a2fe65365e320ede956e727165dd",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:9e6adf4ed0655db9a805914c2dd77a733992e8af",
+      "integrity": "sha1:8ff6c1768fb8be52372b066d9e77449a35376f7a",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-list.component.ts"
     },
     {
-      "integrity": "sha1:6eea5429d0a11f0b8c09690015978acb455c1d64",
+      "integrity": "sha1:722d3120642594ad28bcc24924a27ab98a756c95",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/index.ts"
     },
     {
-      "integrity": "sha1:b42c8932b38d41ff9fd86562aa6b2aa929dad352",
+      "integrity": "sha1:86f6213f819c8ae9f5919bcb66722cf2dda3a112",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/index.ts"
     },
     {

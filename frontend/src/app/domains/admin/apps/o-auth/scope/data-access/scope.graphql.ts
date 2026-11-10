@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.aurora.yaml
+ * @source cliter/o-auth/scope.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {

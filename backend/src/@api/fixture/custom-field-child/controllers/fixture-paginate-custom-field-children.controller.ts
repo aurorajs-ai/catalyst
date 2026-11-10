@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source cliter/fixture/custom-field-child.module.yaml
  */
 import { FixturePaginateCustomFieldChildrenHandler } from '@app/fixture/custom-field-child/index.js';
 import { Auth } from '@aurora/decorators/index.js';

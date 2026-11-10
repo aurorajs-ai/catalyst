@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.aurora.yaml
+ * @source cliter/o-auth/refresh-token.module.yaml
  */
 import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for OAuthRefreshToken, derived from cliter/o-auth/refresh-token.aurora.yaml.
+ * Field schema for OAuthRefreshToken, derived from cliter/o-auth/refresh-token.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const OAuthRefreshTokenFieldSchema: FieldSchema[] = [

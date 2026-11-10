@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/iam/baseline-view.aurora.yaml
+# @source cliter/iam/baseline-view.module.yaml
 
 type IamBaselineSample {
   id: ID!

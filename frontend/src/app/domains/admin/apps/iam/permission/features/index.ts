@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source cliter/iam/permission.module.yaml
  */
 export * from './permission-form-embed.component';
 export * from './permission-form.component';

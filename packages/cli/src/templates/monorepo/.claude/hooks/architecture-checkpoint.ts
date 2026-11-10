@@ -18,7 +18,7 @@
  * FRONTEND:
  *   • a file inside a bounded-context module under
  *     frontend/src/app/domains/<domain>/apps/<bc>/<module>/ — classified GENERATED or
- *     HAND-WRITTEN by whether `cliter/<bc>/<module>.aurora.yaml` exists, exactly as the
+ *     HAND-WRITTEN by whether `cliter/<bc>/<module>.module.yaml` exists, exactly as the
  *     backend aggregate branch does. Points at the FRONTEND `catalyst-project-structure`.
  *   • a file under frontend/libs/ui/ — vendored Spartan Helm; a Spartan update
  *     overwrites local edits, so the nudge is about the cost, not a prohibition.
@@ -61,7 +61,7 @@
  *
  * Path-shape detection — the target path classifies as exactly one of:
  *       backend-aggregate          `@(api|app)/<bc>/<folder>/...` WITH a matching
- *                                  `cliter/<bc>/<folder>.aurora.yaml`.
+ *                                  `cliter/<bc>/<folder>.module.yaml`.
  *       backend-hand-written-flow  same shape, no matching YAML — a protocol-flow
  *                                  folder (e.g. `oauth-flows`).
  *       backend-cross-bc           `@bridges/...`.
@@ -123,6 +123,8 @@ type PathClassification =
   | { kind: 'frontend-vendored-ui' }
   | { kind: 'frontend-framework' }
   | { kind: 'unknown' };
+
+const MODULE_FILE_SUFFIX = '.module.yaml';
 
 const WATCHED_PATTERN = /backend\/src\/@(api|app|aurora|bridges)\//;
 const API_APP_BC_FOLDER = /backend\/src\/@(api|app)\/([^/]+)\/([^/]+)\//;
@@ -457,7 +459,7 @@ function activeDetect(rule: IndexedRule): RuleDetect | null {
  * Decides which territory a path belongs to, and therefore which message the model
  * gets. This is the load-bearing decision of the hook — everything else formats it.
  *
- * Two branches probe the filesystem for `cliter/<bc>/<name>.aurora.yaml`, one per
+ * Two branches probe the filesystem for `cliter/<bc>/<name>.module.yaml`, one per
  * stack. Those lookups are what distinguish "the CLI owns this, edit the YAML" from
  * "this is yours, place it as you see fit", so a swapped argument or an inverted
  * check would silently hand the model the opposite advice. Exported with an explicit
@@ -478,7 +480,7 @@ export function classifyPath(filePath: string, projectDir: string): PathClassifi
       projectDir,
       'cliter',
       frontendModule.bc,
-      `${frontendModule.module}.aurora.yaml`,
+      `${frontendModule.module}${MODULE_FILE_SUFFIX}`,
     );
     return existsSync(aggregateYaml)
       ? { kind: 'frontend-generated', ...frontendModule }
@@ -488,12 +490,12 @@ export function classifyPath(filePath: string, projectDir: string): PathClassifi
   const apiAppMatch = filePath.match(API_APP_BC_FOLDER);
   if (apiAppMatch) {
     const [, layer, bc, folder] = apiAppMatch;
-    const aggregateYaml = resolve(projectDir, 'cliter', bc, `${folder}.aurora.yaml`);
+    const aggregateYaml = resolve(projectDir, 'cliter', bc, `${folder}${MODULE_FILE_SUFFIX}`);
     if (existsSync(aggregateYaml)) {
       return { kind: 'backend-aggregate', bc, aggregate: folder };
     }
     // No matching YAML → hand-written flow OR a BC whose YAML uses subdirs.
-    // Quick sanity check: if cliter/<bc>/ exists but no <folder>.aurora.yaml,
+    // Quick sanity check: if cliter/<bc>/ exists but no <folder>.module.yaml,
     // treat as hand-written. If the BC dir does not exist at all, fall through.
     const bcDir = resolve(projectDir, 'cliter', bc);
     if (existsSync(bcDir) && listYamlAggregates(bcDir).length > 0) {
@@ -515,8 +517,8 @@ export function classifyPath(filePath: string, projectDir: string): PathClassifi
 function listYamlAggregates(bcDir: string): string[] {
   try {
     return readdirSync(bcDir)
-      .filter((name) => name.endsWith('.aurora.yaml'))
-      .map((name) => name.replace(/\.aurora\.yaml$/, ''));
+      .filter((name) => name.endsWith(MODULE_FILE_SUFFIX))
+      .map((name) => name.slice(0, -MODULE_FILE_SUFFIX.length));
   } catch {
     return [];
   }
@@ -655,7 +657,7 @@ This is an e2e/acceptance spec outside the convention. BC e2e tests live under
 
   if (c.kind === 'frontend-generated') {
     return `
-Frontend module under a Cliter-managed aggregate (\`${c.bc}/${c.module}\`) — \`cliter/${c.bc}/${c.module}.aurora.yaml\`
+Frontend module under a Cliter-managed aggregate (\`${c.bc}/${c.module}\`) — \`cliter/${c.bc}/${c.module}.module.yaml\`
 exists, so most of this module is \`catalyst generate\` output (74% of files under \`apps/\` are).
   • Schema-first: if the change is CRUD-shaped, edit the YAML and regenerate rather than hand-writing.
   • Skill 'catalyst-project-structure' (frontend) → "Bounded Context Structure" for the real file
@@ -666,7 +668,7 @@ exists, so most of this module is \`catalyst generate\` output (74% of files und
 
   if (c.kind === 'frontend-hand-written') {
     return `
-Frontend module \`${c.bc}/${c.module}\` with NO matching \`cliter/${c.bc}/${c.module}.aurora.yaml\` — hand-written territory.
+Frontend module \`${c.bc}/${c.module}\` with NO matching \`cliter/${c.bc}/${c.module}.module.yaml\` — hand-written territory.
   • Bespoke modules are allowed not to follow the generated CRUD shape (workbench, report-catalog and
     dashboard don't). Placement inside the module is your call.
   • Skill 'catalyst-project-structure' (frontend) → "Decision Tree" for the shapes that DO have a
@@ -712,7 +714,7 @@ Don't place \`*.controller.ts\` / \`*.resolver.ts\` flat in the flow root — us
     return `
 Path under a Cliter-managed aggregate (\`${c.bc}/${c.aggregate}\`) — most code here is CLI-generated.
   • Skill 'catalyst-project-structure' (backend) → "Decision trees" → "I need a new file. Where does it go?"
-  • CRUD on the aggregate → edit \`cliter/${c.bc}/${c.aggregate}.aurora.yaml\` and run
+  • CRUD on the aggregate → edit \`cliter/${c.bc}/${c.aggregate}.module.yaml\` and run
     \`catalyst generate back module --name=${c.bc}/${c.aggregate} --force\`.
   • \`@aurora-catalyst-generated\` files ARE editable (.origin reconciles) — do NOT create a shadow module.
 `;

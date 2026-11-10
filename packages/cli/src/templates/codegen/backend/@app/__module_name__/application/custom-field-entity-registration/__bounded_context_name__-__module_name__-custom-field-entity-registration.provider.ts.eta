@@ -1,7 +1,7 @@
 <% if (it.schema.hasCustomFields) { -%>
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
 *
 * Registers this module's `aggregateName` in `tools`' custom-field entity registry at boot, so it
 * appears in the group's `entity_types` selector with no hand-written seeder, and hands `tools` the

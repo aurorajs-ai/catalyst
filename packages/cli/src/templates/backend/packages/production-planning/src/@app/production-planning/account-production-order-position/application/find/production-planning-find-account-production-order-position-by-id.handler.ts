@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/account-production-order-position.aurora.yaml
+ * @source cliter/production-planning/account-production-order-position.module.yaml
  */
 import { ProductionPlanningAccountProductionOrderPosition } from '@api/graphql.js';
 import { ProductionPlanningFindAccountProductionOrderPositionByIdService } from '@app/production-planning/account-production-order-position/application/find/production-planning-find-account-production-order-position-by-id.service.js';

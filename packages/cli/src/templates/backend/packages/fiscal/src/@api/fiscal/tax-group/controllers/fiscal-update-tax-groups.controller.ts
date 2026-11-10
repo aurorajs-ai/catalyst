@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.aurora.yaml
+ * @source cliter/fiscal/tax-group.module.yaml
  */
 import { FiscalTaxGroupDto, FiscalUpdateTaxGroupsDto } from '@api/fiscal/tax-group/index.js';
 import { FiscalUpdateTaxGroupsHandler } from '@app/fiscal/tax-group/index.js';

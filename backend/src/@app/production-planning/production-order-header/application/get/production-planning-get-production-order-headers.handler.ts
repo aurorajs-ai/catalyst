@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-header.aurora.yaml
+ * @source cliter/production-planning/production-order-header.module.yaml
  */
 import { ProductionPlanningProductionOrderHeader } from '@api/graphql.js';
 import { ProductionPlanningGetProductionOrderHeadersService } from '@app/production-planning/production-order-header/application/get/production-planning-get-production-order-headers.service.js';

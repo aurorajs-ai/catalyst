@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/account-production-order-position.aurora.yaml
+ * @source cliter/production-planning/account-production-order-position.module.yaml
  */
 import { ProductionPlanningCreateAccountProductionOrderPositionInput } from '@api/graphql.js';
 import { ProductionPlanningCreateAccountsProductionOrderPositionsService } from '@app/production-planning/account-production-order-position/application/create/production-planning-create-accounts-production-order-positions.service.js';

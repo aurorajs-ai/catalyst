@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage-policy.aurora.yaml
+ * @source cliter/tools/assistant-usage-policy.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './assistant-usage-policy.graphql';
 

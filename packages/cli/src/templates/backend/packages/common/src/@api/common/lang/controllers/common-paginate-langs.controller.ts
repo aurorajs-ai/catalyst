@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.aurora.yaml
+ * @source cliter/common/lang.module.yaml
  */
 import { CommonPaginateLangsHandler } from '@app/common/lang/index.js';
 import { Auth } from '@aurora/decorators/index.js';

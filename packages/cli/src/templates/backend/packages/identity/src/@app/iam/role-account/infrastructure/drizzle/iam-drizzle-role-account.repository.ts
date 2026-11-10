@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role-account.aurora.yaml
+ * @source cliter/iam/role-account.module.yaml
  */
 import {
   IamCreateRoleAccountInput,

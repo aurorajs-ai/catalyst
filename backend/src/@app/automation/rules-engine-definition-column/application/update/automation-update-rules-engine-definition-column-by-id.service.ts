@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-column.aurora.yaml
+ * @source cliter/automation/rules-engine-definition-column.module.yaml
  */
 import { AutomationUpdateRulesEngineDefinitionColumnByIdInput } from '@api/graphql.js';
 import { AutomationDrizzleRulesEngineDefinitionColumnRepository } from '@app/automation/rules-engine-definition-column/infrastructure/drizzle/automation-drizzle-rules-engine-definition-column.repository.js';

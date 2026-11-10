@@ -104,7 +104,7 @@ Aplicable cuando:
 
 El script:
 
-1. Verifica que el agregado existe (busca `cliter/<bc>/<aggregate>.aurora.yaml`).
+1. Verifica que el agregado existe (busca `cliter/<bc>/<aggregate>.module.yaml`).
 2. Crea el archivo del catálogo con frontmatter scaffold (si no existe).
 3. Lista las fuentes que el LLM debe consultar (YAML, CONTEXT.md, código, tests).
 4. Imprime guidance para que el LLM identifique reglas implícitas.

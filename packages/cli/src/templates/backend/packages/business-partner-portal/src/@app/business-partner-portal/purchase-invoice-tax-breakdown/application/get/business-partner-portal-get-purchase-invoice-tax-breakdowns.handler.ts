@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceTaxBreakdown } from '@api/graphql.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.js';

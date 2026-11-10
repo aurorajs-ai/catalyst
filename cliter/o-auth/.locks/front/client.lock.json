@@ -5,27 +5,27 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
     },
     {
-      "integrity": "sha1:3f8f00e089866d4d1bbc243597a21b5f0ec02abc",
+      "integrity": "sha1:1ee2b0be06bf581702e0efcc956fe1e1a58dea8f",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/client.columns.ts"
     },
     {
-      "integrity": "sha1:ac7a24bd81fe68482411b84e8759ea17caa9a890",
+      "integrity": "sha1:6118bef34735563f6ccb38f70f514d91ca0246af",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.detail-config.ts"
     },
     {
-      "integrity": "sha1:732aca0abfbd24eca7a6d3b60fedafe7ec61e268",
+      "integrity": "sha1:f3b1c6e2e2b089d62e4d0a0c4d9684b6d060bc6d",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.graphql.ts"
     },
     {
-      "integrity": "sha1:68f9283f27dbc25ec5600e533087f7d443856f97",
+      "integrity": "sha1:f80ddeafa8b468a0342cb8d4c5693249ebafde25",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.list-config.ts"
     },
     {
-      "integrity": "sha1:310ecd58eddfa25a98721838067d2d1d8c8d29c9",
+      "integrity": "sha1:464edd2bd3df3c70a54446ad8938cfff008f817a",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.resolvers.ts"
     },
     {
-      "integrity": "sha1:64194d716c11f9286ae102c9fafd0d0f98d5a3b8",
+      "integrity": "sha1:ebcb4ae38c211dd99be84c94406b791c3b5224da",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/index.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-form.component.ts"
     },
     {
-      "integrity": "sha1:214808dd17bbc1a1850001032a15466f19908176",
+      "integrity": "sha1:bc967d71a85196a2f7e9da5ff6e035ddab4ff87e",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-list-actions-cell.component.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-list.component.ts"
     },
     {
-      "integrity": "sha1:5a3614481b7604c45d2d958fb8828718dfe91bd4",
+      "integrity": "sha1:dd5ff5f01395ffffb4175570e3c010611ac89d49",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/index.ts"
     },
     {
-      "integrity": "sha1:795d65bd561bf8c09793f415331edcfb0a56348f",
+      "integrity": "sha1:d4387fa90cc808e930f4751896f3254553b091e6",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/index.ts"
     }
   ],

@@ -24,7 +24,7 @@ paths:
 
 > **Glosario**:
 >
-> - **Flujo de protocolo hand-written**: endpoint NO generado por `catalyst generate` (emisión de tokens OAuth, JWKS, webhooks custom). No tiene `*.aurora.yaml`.
+> - **Flujo de protocolo hand-written**: endpoint NO generado por `catalyst generate` (emisión de tokens OAuth, JWKS, webhooks custom). No tiene `*.module.yaml`.
 > - **Barrel-and-spread**: el patrón con el que cada agregado Cliter se registra — un `index.ts` exporta arrays (`<Bc>FlowsApiControllers`, etc.) que el `<bc>.module.ts` generado esparce (`...`) en sus propios arrays.
 > - **Composite handler**: el handler que contiene el dispatch por discriminador; los transportes (REST/GraphQL) lo invocan, no lo replican.
 
@@ -40,7 +40,7 @@ paths:
 
 ### Enunciado
 
-Un flujo de protocolo escrito a mano (sin `cliter/<bc>/<folder>.aurora.yaml`) se estructura con la
+Un flujo de protocolo escrito a mano (sin `cliter/<bc>/<folder>.module.yaml`) se estructura con la
 MISMA convención que un agregado Cliter, NO con ficheros planos y NO con un `<flow>.module.ts`
 dedicado:
 

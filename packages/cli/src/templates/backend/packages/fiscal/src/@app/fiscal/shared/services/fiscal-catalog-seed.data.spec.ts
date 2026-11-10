@@ -3,7 +3,7 @@
  * taxes that share country, territory, scope and percentage — a reviewer (or a future
  * automated matcher, T-148) could not tell them apart — except a documented known case.
  *
- * PASS_THROUGH is excluded from the comparison: `tax.aurora.yaml`'s own category
+ * PASS_THROUGH is excluded from the comparison: `tax.module.yaml`'s own category
  * description says it sits "outside the taxable base" — it is not a percentage-of-the-base
  * tax at all, so it structurally never competes with a real rate for matching purposes (this
  * is why every country's 0% PASS_THROUGH row can coexist with that country's 0% EXEMPT_VAT /

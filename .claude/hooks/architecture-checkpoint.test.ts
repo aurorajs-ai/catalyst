@@ -307,7 +307,7 @@ describe('isFrontendFrameworkPath', () => {
 
 /**
  * `classifyPath` decides WHICH advice the model receives. Two of its branches probe
- * the filesystem for `cliter/<bc>/<name>.aurora.yaml` — one per stack — and that probe
+ * the filesystem for `cliter/<bc>/<name>.module.yaml` — one per stack — and that probe
  * is the difference between "the CLI owns this, edit the YAML and regenerate" and
  * "this is hand-written, place it as you see fit".
  *
@@ -324,13 +324,17 @@ before(() => {
 
   // A bounded context whose modules ARE declared: iam/tag and iam/role.
   mkdirSync(join(root, 'cliter', 'iam'), { recursive: true });
-  writeFileSync(join(root, 'cliter', 'iam', 'tag.aurora.yaml'), 'moduleName: tag\n');
-  writeFileSync(join(root, 'cliter', 'iam', 'role.aurora.yaml'), 'moduleName: role\n');
+  writeFileSync(join(root, 'cliter', 'iam', 'tag.module.yaml'), 'moduleName: tag\n');
+  writeFileSync(join(root, 'cliter', 'iam', 'role.module.yaml'), 'moduleName: role\n');
 
   // A bounded context directory that exists and holds YAMLs, but not for every folder —
   // this is what separates a hand-written flow from an unknown path on the backend side.
   mkdirSync(join(root, 'cliter', 'o-auth'), { recursive: true });
-  writeFileSync(join(root, 'cliter', 'o-auth', 'client.aurora.yaml'), 'moduleName: client\n');
+  writeFileSync(join(root, 'cliter', 'o-auth', 'client.module.yaml'), 'moduleName: client\n');
+
+  // A bounded context holding only a file with the retired suffix: it must not count as a module.
+  mkdirSync(join(root, 'cliter', 'legacy'), { recursive: true });
+  writeFileSync(join(root, 'cliter', 'legacy', 'thing.aurora.yaml'), 'moduleName: thing\n');
 });
 
 after(() => {
@@ -357,7 +361,7 @@ describe('classifyPath — frontend', () => {
 
   it('probes cliter/<bc>/<module>.yaml — NOT cliter/<module>/<bc>.yaml', () => {
     // Pins the argument order. With `bc` and `module` swapped the lookup would target
-    // `cliter/tag/iam.aurora.yaml`, which never exists, so EVERY module would come back
+    // `cliter/tag/iam.module.yaml`, which never exists, so EVERY module would come back
     // hand-written and the model would be told to place generated files by hand.
     // `apps/tag/iam/` is the mirror image and must NOT resolve to a real YAML.
     assert.equal(
@@ -407,6 +411,13 @@ describe('classifyPath — backend', () => {
     // Same argument-order guard as the frontend branch.
     assert.equal(
       classifyPath('backend/src/@app/tag/iam/application/foo.handler.ts', root).kind,
+      'unknown',
+    );
+  });
+
+  it('does not treat a file with the retired .aurora.yaml suffix as a module', () => {
+    assert.equal(
+      classifyPath('backend/src/@app/legacy/thing/application/foo.handler.ts', root).kind,
       'unknown',
     );
   });

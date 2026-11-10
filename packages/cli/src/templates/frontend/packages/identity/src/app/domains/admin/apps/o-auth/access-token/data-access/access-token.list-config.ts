@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.aurora.yaml
+ * @source cliter/o-auth/access-token.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './access-token.graphql';
 

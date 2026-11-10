@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.aurora.yaml
+ * @source cliter/automation/rules-engine-definition.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the body is AutomationReorderRulesEngineDefinitionDto
  * (the scaffold takes an update-by-id body).

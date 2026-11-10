@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ * @source cliter/sap-integration/sap-sync-error.module.yaml
  */
 import { SapIntegrationSapSyncErrorDto } from '@api/sap-integration/sap-sync-error/index.js';
 import { SapIntegrationFindSapSyncErrorHandler } from '@app/sap-integration/sap-sync-error/index.js';

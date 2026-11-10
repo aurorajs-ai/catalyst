@@ -48,7 +48,7 @@ Before editing anything there, check the first three lines:
 ```typescript
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source cliter/iam/tag.module.yaml
  */
 ```
 
@@ -275,7 +275,7 @@ grows testable logic, extracting it to a `derive.ts` is the established move.
 
 ```
 Adding a new business entity/module?
-  → Prefer `catalyst generate`: declare it in cliter/<bc>/<module>.aurora.yaml first
+  → Prefer `catalyst generate`: declare it in cliter/<bc>/<module>.module.yaml first
   → It emits features/ + data-access/ + columns.ts + index.ts
 
 Adding a new bounded context?

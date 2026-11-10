@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-position.aurora.yaml
+ * @source cliter/fiscal/tax-position.module.yaml
  */
 export { FiscalCreateTaxPositionDto } from './fiscal-create-tax-position.dto.js';
 export { FiscalTaxPositionDto } from './fiscal-tax-position.dto.js';

@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/iam/tenant.aurora.yaml
+# @source cliter/iam/tenant.module.yaml
 
 type IamTenant {
   """

@@ -245,7 +245,7 @@ This skill runs inside `aurora-catalyst-prototype`. When composing or auditing h
 ### Protocol
 
 1. **Resolve input**. Accept one of:
-   - A `.aurora.yaml` schema excerpt
+   - A `.module.yaml` schema excerpt
    - A TypeScript `.types.ts` interface
    - A free-form brief (list of fields + types + intent) If the input lacks field types or counts,
      STOP and ASK.

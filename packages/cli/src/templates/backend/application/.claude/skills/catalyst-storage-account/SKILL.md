@@ -103,7 +103,7 @@ Sign at read time, in the read handler, right before the response leaves the ser
 expiration. A signing failure propagates: the caller never receives the record with an unsigned
 private reference.
 
-**Which column shape.** Declare the column `type: jsonb` in the `*.aurora.yaml`. The shape follows
+**Which column shape.** Declare the column `type: jsonb` in the `*.module.yaml`. The shape follows
 one question — does each file have a life of its own?
 
 | Case | Shape | Example |

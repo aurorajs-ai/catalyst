@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ * @source cliter/business-partner-portal/business-partner.module.yaml
  *
  * #region AI customizations
  * D4 (add-bpp-iam-provisioning, task 4.1): nested `tenant` group

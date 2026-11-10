@@ -1,6 +1,6 @@
 /**
  * Combined account + user form for iam/account.
- * Overrides the codegen scaffold (cliter/iam/account.aurora.yaml — see excludedFiles).
+ * Overrides the codegen scaffold (cliter/iam/account.module.yaml — see excludedFiles).
  * See `openspec/specs/iam-account-form/spec.md` for the behavioral contract.
  *
  * Migration: Reactive Forms → Angular Signal Forms (@angular/forms/signals).

@@ -95,7 +95,7 @@ cosmetic: `IamUser.langId` already references these UUIDs in production **withou
 (app-level reference, not `.references()`). Changing a seeded id silently orphans every user who
 had that language selected.
 
-- Idempotent via **find-then-create** per row (not a DB `upsert`) — `lang.aurora.yaml` excludes the
+- Idempotent via **find-then-create** per row (not a DB `upsert`) — `lang.module.yaml` excludes the
   `upsert` operation, so `CommonLangSeeder` calls `findLangByIdHandler` first and only creates on
   `NotFoundException`. An existing row is NEVER touched or re-created on subsequent boots.
 - `core-langs.ts` is NOT deleted once the table exists — it stays as the JSON adapter's data AND as

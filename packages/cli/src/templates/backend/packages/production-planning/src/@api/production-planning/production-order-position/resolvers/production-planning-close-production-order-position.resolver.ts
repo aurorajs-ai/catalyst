@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position.aurora.yaml
+ * @source cliter/production-planning/production-order-position.module.yaml
  */
 import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/index.js';
 import { Auth } from '@aurora/decorators/index.js';

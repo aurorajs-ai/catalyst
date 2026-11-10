@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source cliter/o-auth/application.module.yaml
  */
 export { OAuthApplicationDto } from './o-auth-application.dto.js';
 export { OAuthUpdateApplicationByIdDto } from './o-auth-update-application-by-id.dto.js';

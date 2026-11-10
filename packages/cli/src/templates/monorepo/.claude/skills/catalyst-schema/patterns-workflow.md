@@ -133,7 +133,7 @@ value — this is why raw CSS widths are not accepted here.
 
 ```bash
 fd -e yaml -e yml aurora
-fd "book.aurora.yaml"
+fd "book.module.yaml"
 ```
 
 ### 2. Read and Analyze
@@ -156,7 +156,7 @@ Check for:
 ### 3. Generate Report
 
 ```markdown
-## Analysis of [module].aurora.yaml
+## Analysis of [module].module.yaml
 
 ### Summary
 - Total fields: X
@@ -218,7 +218,7 @@ Check for:
 
 ```bash
 # Search for field references first
-rg "fieldName" cliter/ -g "*.aurora.yaml"
+rg "fieldName" cliter/ -g "*.module.yaml"
 ```
 
 ## Change Log Template
@@ -226,7 +226,7 @@ rg "fieldName" cliter/ -g "*.aurora.yaml"
 ```markdown
 ## Schema Changes - YYYY-MM-DD
 
-### bc/module.aurora.yaml
+### bc/module.module.yaml
 
 #### Created
 - `isActive` (boolean) - Flag to indicate if model is currently available
@@ -248,14 +248,14 @@ rg "fieldName" cliter/ -g "*.aurora.yaml"
 fd -e yaml aurora
 
 # Search for fields without descriptions
-rg -A1 "^  - name:" cliter/ -g "*.aurora.yaml" | rg -v "description:"
+rg -A1 "^  - name:" cliter/ -g "*.module.yaml" | rg -v "description:"
 
 # Find id fields with length (incorrect)
-rg -A2 "type: id" cliter/ -g "*.aurora.yaml" | rg "length:"
+rg -A2 "type: id" cliter/ -g "*.module.yaml" | rg "length:"
 
 # Check for missing module descriptions
-rg -L "^description:" cliter/ -g "*.aurora.yaml"
+rg -L "^description:" cliter/ -g "*.module.yaml"
 
 # Check for missing mandatory fields
-rg -L "name: rowId" cliter/ -g "*.aurora.yaml"
+rg -L "name: rowId" cliter/ -g "*.module.yaml"
 ```

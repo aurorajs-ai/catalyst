@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source cliter/hub/app.module.yaml
  */
 import { HubAppDto, HubUpdateAppByIdDto } from '@api/hub/app/index.js';
 import { HubUpdateAppByIdHandler } from '@app/hub/app/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.aurora.yaml
+ * @source cliter/tools/assistant-conversation.module.yaml
  */
 import { ToolsReportAssistantActionInput } from '@api/graphql.js';
 import { ToolsReportAssistantActionDto } from '@api/tools/assistant-conversation/index.js';

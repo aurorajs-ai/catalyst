@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/production-order-position.aurora.yaml
+ * @source cliter/production-planning/production-order-position.module.yaml
  */
 import {
   ProductionPlanningProcess,
@@ -18,7 +18,7 @@ import { Injectable } from '@nestjs/common';
 /**
  * Shape of the snapshot embedded in `position.equipments` (jsonb field). Mirrors the
  * `PositionEquipments` block documented in the `description` of the field in
- * `cliter/production-planning/production-order-position.aurora.yaml`. `Find...ByIdService`
+ * `cliter/production-planning/production-order-position.module.yaml`. `Find...ByIdService`
  * returns the raw DTO (not the aggregate), so `equipments` arrives as plain jsonb — no
  * double cast needed (HR-ACL-001): this local type is a narrowing mirror, not a fake ACL.
  */

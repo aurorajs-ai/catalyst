@@ -1,4 +1,4 @@
-// Security hardening SR-1.1: upScript/downScript are readonly in procedure.aurora.yaml and
+// Security hardening SR-1.1: upScript/downScript are readonly in procedure.module.yaml and
 // therefore ABSENT from ToolsCreateProcedureInput at the GraphQL schema level.
 // This spec verifies that the service forwards the payload to the repository unchanged —
 // no application-layer stripping is needed because the schema enforces the restriction.

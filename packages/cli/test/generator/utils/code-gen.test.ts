@@ -282,7 +282,7 @@ describe('code-gen', () => {
 
     describe('parity with hand-fixed names in the consumer project (drift guard)', () => {
       it('tools_custom_field_group_row_id (single-field unique index — the consumer YAML declares index: unique)', () => {
-        // Parity with cliter/tools/custom-field-group.aurora.yaml (rowId is
+        // Parity with cliter/tools/custom-field-group.module.yaml (rowId is
         // index: unique) and the committed schema, which emits uniqueIndex(...).
         // The guard must pin the NAME and the unique-vs-plain SEMANTICS.
         const props: Property[] = [{ index: 'unique', name: 'rowId', type: 'bigint' }];

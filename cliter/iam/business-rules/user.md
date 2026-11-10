@@ -42,7 +42,7 @@ keywords:
   - IAM_TWO_FACTOR_ENABLED
   - iam.twoFactor.required
 paths:
-  - cliter/iam/user.aurora.yaml
+  - cliter/iam/user.module.yaml
   - backend/src/@app/iam/user/domain/iam-user.field-schema.ts
   - backend/src/@app/iam/user/application/find/**
   - backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts
@@ -144,7 +144,7 @@ Flujo interno (verificación TOTP / remember-me, cuando se implemente):
   `validate` espejo de varchar (sin floor de longitud), sin `sanitize`, `format()` → `undefined`
   incondicional; registrado en `shared/type-handler.mapper.ts` (18.º handler).
 - `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:74-84` — los dos campos con
-  `type: 'secret'` (generado desde `cliter/iam/user.aurora.yaml`).
+  `type: 'secret'` (generado desde `cliter/iam/user.module.yaml`).
 - `@Format(IamUserFieldSchema)` en los cuatro read handlers de `iam/user`
   (`find/iam-find-user.handler.ts`, `find/iam-find-user-by-id.handler.ts`,
   `get/iam-get-users.handler.ts`, `paginate/iam-paginate-users.handler.ts`).
@@ -277,7 +277,7 @@ Cada intento de login de un usuario existente, de cuenta activa y no bloqueada *
 
 - `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts`:59-79 — flujo de verificación.
 - `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts`:52-74 — `reserveLoginAttempt` atómico; `resetFailedLogins` justo debajo.
-- `cliter/iam/user.aurora.yaml` — columnas `failedLoginAttempts` y `lockedUntil`.
+- `cliter/iam/user.module.yaml` — columnas `failedLoginAttempts` y `lockedUntil`.
 - `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts`:138-165 — `consumePasswordResetToken` pone `failedLoginAttempts: 0` y `lockedUntil: null` (líneas 153-154) junto con la contraseña nueva.
 
 ### Tests
@@ -391,7 +391,7 @@ del cambio, no un olvido.
 - `iam-paginate-users.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) y `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:25` — aplican la omisión en los dos listados (caso 10).
 - `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — lectura de la foto propia (caso 11).
 - `backend/src/@api/iam/account/graphql/iam-account.graphql:179` — `iamMeAvatarAccount: String`; `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:13-18` — `GET iam/account/me-avatar`.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.aurora.yaml:47-51` — declaración de la propiedad.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.module.yaml:47-51` — declaración de la propiedad.
 - `backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/migration.sql` — pasa la columna a `text` y anula lo que no sea un data URI PNG, JPEG o WebP (caso 13).
 - `backend/src/i18n/es/iam.json:29-32` y `backend/src/i18n/en/iam.json:29-32` — claves `avatarMalformed`, `avatarInvalidType`, `avatarContentMismatch`, `avatarTooLarge`.
 
@@ -478,7 +478,7 @@ lectura para los clientes.
 - `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:138-165` — `consumePasswordResetToken`: comprobación (`rememberToken = digest` y `rememberTokenExpiresAt > now()`) y gasto del token en una sola sentencia; Postgres reevalúa el `WHERE` en la sentencia concurrente tras el commit de la primera, así que no hace falta transacción (casos 5-9).
 - `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:47-48` — `@Sanitize` valida y hashea con bcrypt la contraseña antes de `main`, así que una contraseña corta se rechaza sin consumir el token (caso 10).
 - `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:69-76` — token no consumible → 400 con `translation: 'iam.error.invalidPasswordResetToken'`, igual en los cuatro supuestos (casos 6-8).
-- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:84-89` y `cliter/iam/user.aurora.yaml:87-93` — `rememberTokenExpiresAt`: `dateTime`, anulable, `readOnly` (caso 12); `rememberToken` sigue `type: secret` (caso 11).
+- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:84-89` y `cliter/iam/user.module.yaml:87-93` — `rememberTokenExpiresAt`: `dateTime`, anulable, `readOnly` (caso 12); `rememberToken` sigue `type: secret` (caso 11).
 - `backend/src/database/migrations/drizzle/20261004083305_add-iam-user-remember-token-expires-at/migration.sql` — columna `remember_token_expires_at` (`timestamp with time zone`).
 - `backend/src/i18n/es/iam.json` y `backend/src/i18n/en/iam.json` — clave `iam.error.invalidPasswordResetToken`.
 
@@ -705,11 +705,11 @@ tocar las columnas de 2FA (`readOnly`).
 
 ### Asunciones a verificar
 
-- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.aurora.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
+- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.module.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
 
 ### Implementa
 
-- `cliter/iam/user.aurora.yaml:69-121` — declara las ocho columnas de 2FA: secreto `encrypted`, códigos de recuperación y digest del reto `secret`, todas `readOnly`.
+- `cliter/iam/user.module.yaml:69-121` — declara las ocho columnas de 2FA: secreto `encrypted`, códigos de recuperación y digest del reto `secret`, todas `readOnly`.
 - `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:67-117` — field schema generado con esos tipos; el tipo enmascarado lo reconoce `MASKED_PROPERTY_TYPES` (`secret`, `password`, `encrypted`).
 - `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:269-273` — `newSecret`: genera el secreto y lo cifra con la clave pública.
 - `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:279-300` — `toDecisionState`: descifra el secreto y parsea los digests de la fila cruda, solo server-side.
@@ -1352,11 +1352,11 @@ Sucesora de **BR-IAM-USER-009**; el API de `iam/user` (lecturas, `iamUpdateUserB
 
 ### Asunciones a verificar
 
-- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.aurora.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
+- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.module.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
 
 ### Implementa
 
-- `cliter/iam/user.aurora.yaml:69-121` — declara las ocho columnas de 2FA: secreto `encrypted`, códigos de recuperación y digest del reto `secret`, todas `readOnly`.
+- `cliter/iam/user.module.yaml:69-121` — declara las ocho columnas de 2FA: secreto `encrypted`, códigos de recuperación y digest del reto `secret`, todas `readOnly`.
 - `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:67-117` — field schema generado con esos tipos; el tipo enmascarado lo reconoce `MASKED_PROPERTY_TYPES` (`secret`, `password`, `encrypted`).
 - `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:16-17` y `backend/src/@app/iam/account/application/find/iam-find-account-by-id.handler.ts:15` — `@Format(IamAccountFieldSchema)` enmascara por recursión las filas con `user` (casos 1 y 2).
 - `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:269-273` — `newSecret`: genera el secreto y lo cifra con la clave pública.
@@ -1446,7 +1446,7 @@ Sucesora de **BR-IAM-USER-005**; conserva su invariante y cambia solo el caso de
 - `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:25` — aplica la omisión en el listado de cuentas (caso 10).
 - `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — lectura de la foto propia (caso 11).
 - `backend/src/@api/iam/account/graphql/iam-account.graphql:196` — `iamMeAvatarAccount: String`; `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:18-25` — `GET iam/account/me-avatar`.
-- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.aurora.yaml:47-51` — declaración de la propiedad.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.module.yaml:47-51` — declaración de la propiedad.
 - `backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/migration.sql` — pasa la columna a `text` y anula lo que no sea un data URI PNG, JPEG o WebP (caso 13).
 - `backend/src/i18n/es/iam.json:30-33` y `backend/src/i18n/en/iam.json:30-33` — claves `avatarMalformed`, `avatarInvalidType`, `avatarContentMismatch`, `avatarTooLarge`.
 

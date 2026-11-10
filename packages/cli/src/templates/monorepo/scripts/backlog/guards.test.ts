@@ -147,7 +147,7 @@ describe('the split path criteria', () => {
   // admitted and marked for human review instead of refused.
   it('reports cliter/<bc>/processes.yaml as soft (human review)', () => {
     assert.ok(matchesAnyPathPattern('cliter/iam/processes.yaml', HUMAN_REVIEW_PATHS));
-    assert.ok(!matchesAnyPathPattern('cliter/iam/iam.aurora.yaml', HUMAN_REVIEW_PATHS));
+    assert.ok(!matchesAnyPathPattern('cliter/iam/iam.module.yaml', HUMAN_REVIEW_PATHS));
   });
 
   // `CLAUDE.md` is HARD on both lanes (T-31 round 2). The premise that demoted it — "a soft-list

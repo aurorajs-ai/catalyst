@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-field.aurora.yaml
+ * @source cliter/automation/rules-engine-field.module.yaml
  */
 import { AutomationRulesEngineField } from '@api/graphql.js';
 import { AutomationGetRulesEngineFieldsService } from '@app/automation/rules-engine-field/application/get/automation-get-rules-engine-fields.service.js';

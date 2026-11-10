@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ * @source cliter/business-partner-portal/supplier-document.module.yaml
  */
 // 1 - export DTOs
 export { BusinessPartnerPortalCreateSupplierDocumentDto } from './dto/business-partner-portal-create-supplier-document.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source cliter/fixture/stateful-item.module.yaml
  */
 import { FixtureStatefulItem } from '@api/graphql.js';
 import { FixtureDeleteStatefulItemByIdService } from '@app/fixture/stateful-item/application/delete/fixture-delete-stateful-item-by-id.service.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.aurora.yaml
+ * @source cliter/business-partner-portal/extraction-template-field.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {

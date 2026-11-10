@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source cliter/tools/key-value.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './key-value.graphql';
 

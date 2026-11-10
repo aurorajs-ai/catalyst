@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source cliter/business-partner-portal/partner-payment-method.module.yaml
  */
 import { BusinessPartnerPortalPartnerPaymentMethod } from '@api/graphql.js';
 import { BusinessPartnerPortalDeletePartnerPaymentMethodByIdService } from '@app/business-partner-portal/partner-payment-method/application/delete/business-partner-portal-delete-partner-payment-method-by-id.service.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
+ * @source cliter/business-partner-portal/purchase-invoice-position-tax.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.aurora.yaml
+ * @source cliter/automation/rules-engine-action-type.module.yaml
  */
 import { getQuery, paginationQuery } from './rules-engine-action-type.graphql';
 

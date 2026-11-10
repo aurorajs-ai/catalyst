@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source cliter/reporting/report-category.module.yaml
  */
 import { ReportingReportCategory, ReportingUpdateReportCategoryByIdInput } from '@api/graphql.js';
 import { ReportingUpdateReportCategoryByIdHandler } from '@app/reporting/report-category/index.js';

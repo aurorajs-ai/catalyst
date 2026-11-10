@@ -16,6 +16,8 @@ import { parseProcesses, type CatalogProcess } from '../processes/catalog';
 /** Pseudo-module for files and tasks that belong to the bounded context but to no module. */
 const BC_MODULE = '_bc';
 
+const MODULE_FILE_SUFFIX = '.module.yaml';
+
 export interface DossierFile {
   path: string;
 }
@@ -87,7 +89,9 @@ const moduleOf = (path: string, bc: string): string | null => {
   if (path.startsWith(cliterRoot)) {
     const segments = path.slice(cliterRoot.length).split('/');
     const [first, second, third] = segments;
-    if (segments.length === 1 && first?.endsWith('.aurora.yaml')) return first.slice(0, -'.aurora.yaml'.length);
+    if (segments.length === 1 && first?.endsWith(MODULE_FILE_SUFFIX)) {
+      return first.slice(0, -MODULE_FILE_SUFFIX.length);
+    }
     if (first === 'business-rules' && segments.length === 2 && second?.endsWith('.md')) return second.slice(0, -3);
     if (first === 'manual' && segments.length === 3 && third?.endsWith('.md')) return third.slice(0, -3);
     return BC_MODULE;

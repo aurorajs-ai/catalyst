@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source cliter/reporting/report-category.module.yaml
  */
 // 1 - export DTOs
 export { ReportingCreateReportCategoryDto } from './dto/reporting-create-report-category.dto.js';

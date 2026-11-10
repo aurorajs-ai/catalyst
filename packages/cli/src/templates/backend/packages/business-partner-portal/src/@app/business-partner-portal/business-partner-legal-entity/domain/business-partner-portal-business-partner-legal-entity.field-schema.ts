@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner-legal-entity.aurora.yaml
+ * @source cliter/business-partner-portal/business-partner-legal-entity.module.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalBusinessPartnerLegalEntity, derived from cliter/business-partner-portal/business-partner-legal-entity.aurora.yaml.
+ * Field schema for BusinessPartnerPortalBusinessPartnerLegalEntity, derived from cliter/business-partner-portal/business-partner-legal-entity.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema: FieldSchema[] = [

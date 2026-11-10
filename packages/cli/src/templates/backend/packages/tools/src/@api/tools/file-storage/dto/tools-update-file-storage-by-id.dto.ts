@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/file-storage.aurora.yaml
+ * @source cliter/tools/file-storage.module.yaml
  */
 import { ToolsFileStorageProviderEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

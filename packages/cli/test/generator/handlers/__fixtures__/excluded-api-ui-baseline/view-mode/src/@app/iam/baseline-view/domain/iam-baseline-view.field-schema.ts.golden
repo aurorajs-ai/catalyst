@@ -1,11 +1,11 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source cliter/iam/baseline-view.module.yaml
 */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for IamBaselineSample, derived from cliter/iam/baseline-view.aurora.yaml.
+ * Field schema for IamBaselineSample, derived from cliter/iam/baseline-view.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const IamBaselineSampleFieldSchema: FieldSchema[] = [

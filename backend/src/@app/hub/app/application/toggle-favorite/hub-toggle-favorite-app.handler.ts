@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source cliter/hub/app.module.yaml
  *
  * MANUALLY MAINTAINED — handler body implementing the toggle-favorite business logic.
  * Re-apply after regen: payload type, currentAccount injection, lazy upsert logic.

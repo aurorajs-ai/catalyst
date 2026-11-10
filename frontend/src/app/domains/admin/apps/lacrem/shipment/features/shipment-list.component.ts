@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source cliter/lacrem/shipment.module.yaml
  *
  * MANUALLY MAINTAINED — codegen drift fix.
  * Se ha eliminado a mano la UI/handlers de borrado: el template generado usa

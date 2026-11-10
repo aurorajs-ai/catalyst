@@ -3,7 +3,7 @@ name: catalyst-cli
 description: >
   Aurora Catalyst CLI usage for AI agents. Covers the `catalyst generate` and
   `catalyst origin` workflow, the schema-first principle (always express
-  intent in `*.aurora.yaml` when possible), and the reconciliation of
+  intent in `*.module.yaml` when possible), and the reconciliation of
   `.origin` files. Reconciliation weighs TWO axes, and relevance decides
   first: whether a hunk exists because of the change in progress, and only
   then who wrote it (codegen output vs user customization vs AI session
@@ -31,7 +31,7 @@ allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 Load this skill when you are about to:
 
 - Run any `catalyst <command>` in this repo (generate, origin, env, sheets, deploy, provision, …).
-- Regenerate a module after editing its `*.aurora.yaml` schema.
+- Regenerate a module after editing its `*.module.yaml` schema.
 - Edit generated code where a `.origin` file is present or will be produced.
 - Decide whether a customization belongs in `aurora.yaml` (declarative) or in code (imperative).
 - Inspect a divergent file the codegen left in `.origin` form.
@@ -57,7 +57,7 @@ Aurora's value proposition is that the YAML is the source of truth. The generato
 
 Before editing any generated file, ask:
 
-> Is this change something I could express in `cliter/<bc>/<module>.aurora.yaml`?
+> Is this change something I could express in `cliter/<bc>/<module>.module.yaml`?
 
 If **yes** → edit the YAML, regenerate, and let the codegen propagate the change to every file that depends on it. If you change the icon by hand in `<bc>.navigation.ts`, the next regen will fight you (an `.origin` file appears, your edit is at risk).
 
@@ -254,7 +254,7 @@ The decision tree the AI should run before touching any file under `backend/src/
                             ▼
               ┌─────────────────────────────────┐
               │ Is the desired change           │
-              │ expressible in <module>.aurora  │
+              │ expressible in <module>.module  │
               │ .yaml (icon, displayField,      │
               │ detailMode, widget, validator,  │
               │ length, relation, …)?           │

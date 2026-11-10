@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ * @source cliter/business-partner-portal/supplier-document.module.yaml
  */
 import { createMutation, findByIdQuery, updateByIdMutation } from './supplier-document.graphql';
 

@@ -59,7 +59,7 @@ This closes Backlog task T-103.
   templates that describe the defect as live, and the `catalyst-schema` skill, which must state how
   `date` and `dateTime` now differ.
 
-Out of scope, deliberately: no other `*.aurora.yaml` file changes beyond the four reclassified
+Out of scope, deliberately: no other `*.module.yaml` file changes beyond the four reclassified
 properties (the remaining 22 properties are calendar dates and stay `type: date`); the frontend
 normalisers `toWireDate` / `formatIsoDate` stay in place as defence against third-party data, and
 their removal is a separate task in milestone m-10.
@@ -212,7 +212,7 @@ No rule is derogated, no rule is extended, and no new rule is declared.
 - Wire format and generated TypeScript: `config.ts` maps both `date` and `dateTime` to
   `GraphQLISODateTime`, and their `TS_TYPES` / `SWAGGER_TYPES` entries are identical. GraphQL
   consumers observe no schema change.
-- No `*.aurora.yaml` file beyond the two reclassified in production-planning. No CLI-driven frontend
+- No `*.module.yaml` file beyond the two reclassified in production-planning. No CLI-driven frontend
   module regeneration: the two production-planning modules' frontend files are edited by hand
   (picker, wire helper, column cell/width), and the picker dispatch and width classification for the
   remaining `date` properties are already correct.

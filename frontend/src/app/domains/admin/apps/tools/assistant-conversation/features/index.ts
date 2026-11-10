@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-conversation.aurora.yaml
+ * @source cliter/tools/assistant-conversation.module.yaml
  */
 export { default as AssistantConversationDetailComponent } from './assistant-conversation-detail.component';
 export * from './assistant-conversation-form.component';

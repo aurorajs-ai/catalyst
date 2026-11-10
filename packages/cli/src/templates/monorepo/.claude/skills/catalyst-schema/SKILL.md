@@ -3,14 +3,14 @@ name: catalyst-schema
 description: >
   Aurora YAML schema analysis and editing. Validates field names, descriptions,
   types, and module semantics following DDD best practices. Trigger: When
-  analyzing or editing *.aurora.yaml files, improving field naming, adding
+  analyzing or editing *.module.yaml files, improving field naming, adding
   descriptions, or validating schema semantics.
 license: MIT
 metadata:
   author: aurora
   version: '1.3'
   auto_invoke:
-    'Analyzing or editing *.aurora.yaml files, schema validation, field
+    'Analyzing or editing *.module.yaml files, schema validation, field
     semantics'
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 ---
@@ -19,7 +19,7 @@ allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 
 Use this skill when:
 
-- Analyzing `*.aurora.yaml` files for quality and consistency
+- Analyzing `*.module.yaml` files for quality and consistency
 - Editing YAML schemas (creating, updating, or deleting fields)
 - Validating field naming conventions and descriptions
 - Ensuring module descriptions explain purpose and context
@@ -54,7 +54,7 @@ the full contract before setting it.
 
 ### Module Description (REQUIRED)
 
-Every `*.aurora.yaml` must have a `description` property **before** `aggregateProperties:`.
+Every `*.module.yaml` must have a `description` property **before** `aggregateProperties:`.
 
 ```yaml
 # ✅ CORRECT
@@ -165,7 +165,7 @@ display — is in `types-reference.md` → "How a date value travels".
 **⚠️ NEVER define both `invoiceId` (type: id) AND `invoice` (type: relationship) in the SAME module.**
 
 ```yaml
-# ✅ child.aurora.yaml - ONLY the FK field
+# ✅ child.module.yaml - ONLY the FK field
 - name: parentId
   type: id
   relationship:
@@ -174,7 +174,7 @@ display — is in `types-reference.md` → "How a date value travels".
     aggregateName: MyParent
     modulePath: my-context/parent
 
-# ✅ parent.aurora.yaml - ONLY the navigation property
+# ✅ parent.module.yaml - ONLY the navigation property
 - name: children
   type: relationship
   relationship:
@@ -188,7 +188,7 @@ display — is in `types-reference.md` → "How a date value travels".
 cross (one hop, deny by default; see [types-reference.md](types-reference.md)). The generated
 `*.field-schema.ts` lists `autoIncrement` properties (`rowId`) as `readOnly` scalars.
 
-A `modulePath` whose target `cliter/<bc>/<module>.aurora.yaml` does not exist is an authoring
+A `modulePath` whose target `cliter/<bc>/<module>.module.yaml` does not exist is an authoring
 error: `catalyst generate` fails at its load step, naming the property, the declared `modulePath`,
 and the expected file path, before writing anything — a target that exists but has not been
 generated yet only prints a `[CROSS-BC RELATION SKIPPED]` warning at generation time.
@@ -242,7 +242,7 @@ Decision question — ask it for EVERY multi-value field:
 > Does each stored value reference an aggregate with its own identity
 > (own table, own lifecycle, own admin screen)?
 
-- **YES** → real `many-to-many` relationship with `pivot` config (canonical example: `permissions` in `cliter/iam/role.aurora.yaml`). An `array` of foreign IDs is a hidden relationship: no FK integrity (dangling IDs when the target is deleted), value drift if you denormalize labels, no Query DSL filtering, no reporting joins, and no `grid-select-multiple-elements` widget support.
+- **YES** → real `many-to-many` relationship with `pivot` config (canonical example: `permissions` in `cliter/iam/role.module.yaml`). An `array` of foreign IDs is a hidden relationship: no FK integrity (dangling IDs when the target is deleted), value drift if you denormalize labels, no Query DSL filtering, no reporting joins, and no `grid-select-multiple-elements` widget support.
 - **NO** → array/jsonb is legitimate, in exactly four categories:
 
 | # | Category | Rule | Real example |

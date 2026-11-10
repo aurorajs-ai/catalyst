@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/process.aurora.yaml
+ * @source cliter/production-planning/process.module.yaml
  */
 import { ProductionPlanningProcessDto } from '@api/production-planning/process/index.js';
 import { ProductionPlanningFindProcessByIdHandler } from '@app/production-planning/process/index.js';

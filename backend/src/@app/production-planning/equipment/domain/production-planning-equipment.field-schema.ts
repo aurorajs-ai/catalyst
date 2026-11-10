@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment.aurora.yaml
+ * @source cliter/production-planning/equipment.module.yaml
  */
 import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain/index.js';
 import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain/index.js';
@@ -9,7 +9,7 @@ import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ProductionPlanningEquipment, derived from cliter/production-planning/equipment.aurora.yaml.
+ * Field schema for ProductionPlanningEquipment, derived from cliter/production-planning/equipment.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ProductionPlanningEquipmentFieldSchema: FieldSchema[] = [

@@ -14,7 +14,7 @@ export const DASHBOARD_TRANSLATIONS = 'public/i18n';
 export const AURORA_CORE_BACK = '@aurorajs.dev/core-back';
 export const AURORA_CORE_FRONT = '@aurorajs.dev/core-front';
 export const AURORA_LOCAL_PACKAGE = '@aurora';
-export const SCHEMA_DEFINITION_EXTENSION = '.aurora.yaml';
+export const SCHEMA_DEFINITION_EXTENSION = '.module.yaml';
 export const CONFIG_YAML_VERSION = '0.0.1';
 export const LOCK_JSON_VERSION = '0.2.0';
 

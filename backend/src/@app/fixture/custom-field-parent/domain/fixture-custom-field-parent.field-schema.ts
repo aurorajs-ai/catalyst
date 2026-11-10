@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.aurora.yaml
+ * @source cliter/fixture/custom-field-parent.module.yaml
  */
 import { FixtureCustomFieldChildFieldSchema } from '@app/fixture/custom-field-child/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for FixtureCustomFieldParent, derived from cliter/fixture/custom-field-parent.aurora.yaml.
+ * Field schema for FixtureCustomFieldParent, derived from cliter/fixture/custom-field-parent.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const FixtureCustomFieldParentFieldSchema: FieldSchema[] = [

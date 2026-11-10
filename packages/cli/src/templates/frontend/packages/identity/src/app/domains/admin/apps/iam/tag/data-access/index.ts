@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source cliter/iam/tag.module.yaml
  */
 export * from './tag.detail-config';
 export * from './tag.graphql';

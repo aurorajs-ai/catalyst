@@ -202,7 +202,7 @@ sheets:
       description: 'Common module schemas'
 ```
 
-YAML schemas are expected in `./cliter/{bounded_context}/*.aurora.yaml`.
+YAML schemas are expected in `./cliter/{bounded_context}/*.module.yaml`.
 
 ## Usage
 

@@ -25,9 +25,9 @@ paths:
   - frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/**
-  - cliter/business-partner-portal/partner-extraction-field.aurora.yaml
-  - cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
-  - cliter/business-partner-portal/extraction-template-field.aurora.yaml
+  - cliter/business-partner-portal/partner-extraction-field.module.yaml
+  - cliter/business-partner-portal/legal-entity-extraction-field.module.yaml
+  - cliter/business-partner-portal/extraction-template-field.module.yaml
 ---
 
 # Reglas de Partner Extraction Field

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source cliter/hub/app.module.yaml
  */
 import { OAuthApplicationDto } from '@api/o-auth/application/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

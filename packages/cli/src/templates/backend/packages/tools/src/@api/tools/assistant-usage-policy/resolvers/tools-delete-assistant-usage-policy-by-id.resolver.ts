@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage-policy.aurora.yaml
+ * @source cliter/tools/assistant-usage-policy.module.yaml
  */
 import { ToolsAssistantUsagePolicy } from '@api/graphql.js';
 import { ToolsDeleteAssistantUsagePolicyByIdHandler } from '@app/tools/assistant-usage-policy/index.js';

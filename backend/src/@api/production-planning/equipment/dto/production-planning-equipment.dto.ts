@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/production-planning/equipment.aurora.yaml
+ * @source cliter/production-planning/equipment.module.yaml
  */
 import { ProductionPlanningEquipmentTypeEnum } from '@api/graphql.js';
 import { ProductionPlanningEquipmentFormatDto } from '@api/production-planning/equipment-format/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/baseline-view.aurora.yaml
+ * @source cliter/iam/baseline-view.module.yaml
  */
 import { BASELINE_VIEW_DETAIL_CONFIG } from '../data-access/baseline-view.detail-config';
 import { BASELINE_VIEW_LIST_CONFIG } from '../data-access/baseline-view.list-config';

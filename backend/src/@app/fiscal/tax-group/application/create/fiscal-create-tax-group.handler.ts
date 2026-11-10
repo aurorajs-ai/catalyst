@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.aurora.yaml
+ * @source cliter/fiscal/tax-group.module.yaml
  */
 import { FiscalCreateTaxGroupInput, FiscalTaxGroup } from '@api/graphql.js';
 import { FiscalCreateTaxGroupService } from '@app/fiscal/tax-group/application/create/fiscal-create-tax-group.service.js';

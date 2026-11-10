@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/payment-method.aurora.yaml
+ * @source cliter/business-partner-portal/payment-method.module.yaml
  */
 import { BusinessPartnerPortalPaymentMethodDto } from '@api/business-partner-portal/payment-method/index.js';
 import { BusinessPartnerPortalDeletePaymentMethodByIdHandler } from '@app/business-partner-portal/payment-method/index.js';

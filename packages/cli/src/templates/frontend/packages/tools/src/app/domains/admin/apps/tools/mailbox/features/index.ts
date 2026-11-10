@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source cliter/tools/mailbox.module.yaml
  */
 export { default as MailboxDetailComponent } from './mailbox-detail.component';
 export * from './mailbox-form.component';

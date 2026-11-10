@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source cliter/automation/state-machine-state.module.yaml
  */
 import { AutomationStateMachineCategoryDto } from '@api/automation/state-machine-category/index.js';
 import { AutomationStateMachineMachineDto } from '@api/automation/state-machine-machine/index.js';

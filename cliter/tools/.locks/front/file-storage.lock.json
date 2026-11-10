@@ -5,11 +5,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:01d6d87ddfa9663abd903a4103949c0c422f7187",
+      "integrity": "sha1:9edf006d5a07bde9dfa05447201efd1ae662e818",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/file-storage.columns.ts"
     },
     {
-      "integrity": "sha1:bfb8705b69c3da76db10e9bd110bfea120d4a1bb",
+      "integrity": "sha1:1a32e85a841fc7341c78499039ddd283300f959b",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.detail-config.ts"
     },
     {
@@ -17,11 +17,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.graphql.ts"
     },
     {
-      "integrity": "sha1:db3f5328378aa2aea2b6ea2e7c04be340b283163",
+      "integrity": "sha1:f7a264ed2158b9dfcf43b323415f925358b7bddd",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.list-config.ts"
     },
     {
-      "integrity": "sha1:9e7d6b690c2b5f484e7b57b06ef874b77fd325d5",
+      "integrity": "sha1:1a7cfcdccfd2394da1c8e7583d310118ba179409",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/data-access/file-storage.resolvers.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/file-storage-list.component.ts"
     },
     {
-      "integrity": "sha1:f97d6798ab2cada5e472240f59e0f9cae43a07cc",
+      "integrity": "sha1:fbdb3ea7272728be8bde6a583f48f7ddcf4df408",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/features/index.ts"
     },
     {
-      "integrity": "sha1:2da2e861fdd6e7d5aa687f20148e2ada7cfb4262",
+      "integrity": "sha1:9df95438bac507872e09b02767a67c75c591a6f0",
       "path": "frontend/src/app/domains/admin/apps/tools/file-storage/index.ts"
     }
   ],

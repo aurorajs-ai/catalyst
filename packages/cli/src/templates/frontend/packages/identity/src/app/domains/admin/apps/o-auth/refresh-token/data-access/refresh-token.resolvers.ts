@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.aurora.yaml
+ * @source cliter/o-auth/refresh-token.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import { buildSortOrder, DEFAULT_PAGE_SIZE, queryPaginate, type DataTableData } from '@aurora';

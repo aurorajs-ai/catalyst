@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source cliter/common/country.module.yaml
  */
 // 1 - export DTOs
 export { CommonCountryDto } from './dto/common-country.dto.js';

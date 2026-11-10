@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/assistant-usage.aurora.yaml
+ * @source cliter/tools/assistant-usage.module.yaml
  */
 import { ToolsMaxAssistantUsageService } from '@app/tools/assistant-usage/application/max/tools-max-assistant-usage.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

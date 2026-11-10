@@ -31,12 +31,12 @@ function templatePath(...segments: string[]): string {
 
 // A schema whose tenant column IS nullable — the only case that distinguishes "hardcoded false"
 // from "pass-through of the schema value". `partner-contact.tenantId` is notNull, so testing
-// against it would pass either way; this fixture mirrors `cliter/message/message.aurora.yaml`'s
+// against it would pass either way; this fixture mirrors `cliter/message/message.module.yaml`'s
 // nullable `tenantIds` EXACTLY (FIX 9, judgment-day round 1: a scalar `tenantId`/`type: 'id'`
 // fixture here previously claimed the same thing in its comment but declared a SCALAR — so
 // `getTenantProperty` resolved `isArray: false` and the multi-valued write path (`Arr.contained`
 // over `@TenantConstraint`'s `isArray: true` branch) was never actually rendered by this suite).
-// `id` also mirrors the real yaml's `primaryKey: true` (`cliter/message/message.aurora.yaml:20-22`)
+// `id` also mirrors the real yaml's `primaryKey: true` (`cliter/message/message.module.yaml:20-22`)
 // — load-bearing for delete-by-id's `constraintIndex`, which the template computes as
 // `1 + getPrimaryKeyProperties(...).length`, not a fixed number (see WRITE_TEMPLATES below). A
 // fixture with no primary key renders `constraintIndex: 1` and would pin that value even if the

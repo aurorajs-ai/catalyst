@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source cliter/iam/account.module.yaml
  */
 import { IamCheckUniqueEmailAccountHandler } from '@app/iam/account/index.js';
 import { Auth } from '@aurora/decorators/index.js';

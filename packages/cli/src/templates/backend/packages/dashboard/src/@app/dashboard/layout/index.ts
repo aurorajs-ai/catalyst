@@ -1,9 +1,9 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.aurora.yaml
+ * @source cliter/dashboard/layout.module.yaml
  *
  * MANUALLY MAINTAINED — the generic read/delete operations are suppressed for security
- * (IDOR hardening, see layout.aurora.yaml excludedFiles). Only the create + find SERVICES
+ * (IDOR hardening, see layout.module.yaml excludedFiles). Only the create + find SERVICES
  * survive because my-layout / save-my-layout reuse them; their handlers and generic
  * transports are gone. Re-apply this pruned surface after regen.
  */

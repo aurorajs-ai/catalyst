@@ -118,14 +118,14 @@ export function withRegenerationFixture<T>(run: (fixture: RegenerationFixture) =
   const root = path.join(tmpdir(), `aurora-regen-invariants-${process.pid}-${Date.now()}`);
   const schemaDir = path.join(root, 'cliter', 'iam');
   mkdirSync(schemaDir, { recursive: true });
-  writeFileSync(path.join(schemaDir, 'regen-gadget.aurora.yaml'), YAML.stringify(RELATION_TARGET), 'utf8');
+  writeFileSync(path.join(schemaDir, 'regen-gadget.module.yaml'), YAML.stringify(RELATION_TARGET), 'utf8');
   writeFileSync(
-    path.join(schemaDir, 'regen-widget.aurora.yaml'),
+    path.join(schemaDir, 'regen-widget.module.yaml'),
     YAML.stringify(ownerModule('regen-widget', 'IamRegenWidget', true)),
     'utf8',
   );
   writeFileSync(
-    path.join(schemaDir, 'regen-plain-widget.aurora.yaml'),
+    path.join(schemaDir, 'regen-plain-widget.module.yaml'),
     YAML.stringify(ownerModule('regen-plain-widget', 'IamRegenPlainWidget', false)),
     'utf8',
   );

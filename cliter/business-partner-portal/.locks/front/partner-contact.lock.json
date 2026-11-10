@@ -9,7 +9,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/partner-contact.columns.ts"
     },
     {
-      "integrity": "sha1:284e9ff8d740ba588ef50cd1fb61fdac8d0c416f",
+      "integrity": "sha1:66ba6c887e7812c12cbac68d391a7b5c238a031d",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.detail-config.ts"
     },
     {
@@ -17,15 +17,15 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.graphql.ts"
     },
     {
-      "integrity": "sha1:511607b64c5e2383f6dfc572a2f0c822f3da4aea",
+      "integrity": "sha1:e52f0445127902a76fd1b50f68ce4107fedc160b",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.list-config.ts"
     },
     {
-      "integrity": "sha1:76a33fd91b2fae0413e18fe6471b4e71c03958de",
+      "integrity": "sha1:3ad9987761eae592d37265601a24498d9f87e8fc",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.resolvers.ts"
     },
     {
-      "integrity": "sha1:1848499e658af85ad9afbff8a9ec15ce47eb82dd",
+      "integrity": "sha1:d0e17e1adf97ddd9d266e5e09d0dbb04b5fb7ff8",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/index.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-form.component.ts"
     },
     {
-      "integrity": "sha1:f6090e3ed21a76a0e7906b6bb0658a8374047b4a",
+      "integrity": "sha1:9aeb1721bd69561ed2feeab04ccdfa30471169d0",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-list-actions-cell.component.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-list.component.ts"
     },
     {
-      "integrity": "sha1:31f8278502065d41690cb50f9eaf811d0ba60cb5",
+      "integrity": "sha1:b2cc64c8f0c6013ba2941a0745d09d5c56d5b9bb",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/index.ts"
     },
     {
-      "integrity": "sha1:6e34356b40530d10ed466888de711c1d8128c62c",
+      "integrity": "sha1:67032728b8f425fe85b6768a7d26e9c257c09281",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/index.ts"
     }
   ],

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source cliter/tools/mailbox.module.yaml
  */
 import { ToolsMailboxDirectionEnum, ToolsMailboxSecretTemplate } from '@api/graphql.js';
 import { ToolsGetSecretTemplateMailboxHandler } from '@app/tools/mailbox/index.js';

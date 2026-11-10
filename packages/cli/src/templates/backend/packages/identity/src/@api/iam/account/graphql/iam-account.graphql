@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/iam/account.aurora.yaml
+# @source cliter/iam/account.module.yaml
 enum IamAccountTypeEnum {
   USER
   SERVICE

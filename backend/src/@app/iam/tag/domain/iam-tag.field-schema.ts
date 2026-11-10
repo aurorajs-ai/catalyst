@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source cliter/iam/tag.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for IamTag, derived from cliter/iam/tag.aurora.yaml.
+ * Field schema for IamTag, derived from cliter/iam/tag.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const IamTagFieldSchema: FieldSchema[] = [

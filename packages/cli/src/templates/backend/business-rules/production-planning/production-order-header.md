@@ -209,7 +209,7 @@ header.startDate = null
 > `status NOT IN ('PENDING','CANCELLED')` de forma _future-proof_. Hoy
 > `production-order-position` solo admite los estados `PENDING`,
 > `IN_PROGRESS`, `ON_HOLD` y `DONE` (ver
-> `cliter/production-planning/production-order-position.aurora.yaml`),
+> `cliter/production-planning/production-order-position.module.yaml`),
 > por lo que la rama `CANCELLED` quedaba inactiva.
 >
 > **[NOTA DE MIGRACIÓN 2026-07-13 — import a catalyst]**: la implementación

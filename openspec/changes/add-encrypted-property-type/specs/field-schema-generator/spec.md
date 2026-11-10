@@ -25,17 +25,17 @@ Every property `type` the generator recognizes — that it will resolve through 
 
 #### Scenario: a YAML declaring `type: encrypted` validates and generates
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: encrypted`
+- **WHEN** a `*.module.yaml` declares a property with `type: encrypted`
 - **THEN** validation against `aurora-2.0.json` SHALL succeed
 - **AND** the generator SHALL emit the module for that schema
 
 ### Requirement: Unrecognized property types fail fast at load time with an actionable error
 
-`loadSchema` SHALL reject a `*.aurora.yaml` declaring any `aggregateProperties[].type` that is not a member of the recognized property-type vocabulary — including an array property's `arrayOptions.type`, and a type nested inside a many-to-many relationship's `pivot.aggregateProperties`. The rejection MUST happen before `loadSchema` returns (i.e. before `addDefaults` completes and before any generator handler writes a file), and the error MUST be actionable: it MUST name the offending `<boundedContextName>/<moduleName>.<propertyName>`, the received type, and the full list of valid types. No type-specific remedy is carried for `encrypted`, which is a recognized type.
+`loadSchema` SHALL reject a `*.module.yaml` declaring any `aggregateProperties[].type` that is not a member of the recognized property-type vocabulary — including an array property's `arrayOptions.type`, and a type nested inside a many-to-many relationship's `pivot.aggregateProperties`. The rejection MUST happen before `loadSchema` returns (i.e. before `addDefaults` completes and before any generator handler writes a file), and the error MUST be actionable: it MUST name the offending `<boundedContextName>/<moduleName>.<propertyName>`, the received type, and the full list of valid types. No type-specific remedy is carried for `encrypted`, which is a recognized type.
 
 #### Scenario: an invented property type is rejected at load time with an actionable error
 
-- **WHEN** a `*.aurora.yaml` declares a property with a `type` that is not in the recognized vocabulary
+- **WHEN** a `*.module.yaml` declares a property with a `type` that is not in the recognized vocabulary
 - **THEN** `loadSchema` SHALL throw before returning the schema
 - **AND** the error message SHALL include the bounded-context/module/property path, the received type, and the list of valid types
 - **AND** the error SHALL NOT be an inactionable low-level `TypeError` such as "is not a function"

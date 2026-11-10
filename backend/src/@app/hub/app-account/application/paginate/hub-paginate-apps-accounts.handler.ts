@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.aurora.yaml
+ * @source cliter/hub/app-account.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { HubPaginateAppsAccountsService } from '@app/hub/app-account/application/paginate/hub-paginate-apps-accounts.service.js';
