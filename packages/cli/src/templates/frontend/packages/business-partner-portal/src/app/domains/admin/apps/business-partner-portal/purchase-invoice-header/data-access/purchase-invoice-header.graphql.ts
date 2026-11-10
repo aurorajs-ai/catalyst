@@ -119,6 +119,18 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       }
       # #endregion customizations
     }
+    erpStatusId
+    erpStatus {
+      id
+      rowId
+      code
+      nameI18n
+      translatedLocales
+      color
+      isInitial
+      isMinimum
+      sort
+    }
     issues
     stepTwoDiscrepancies
     subtotal

@@ -173,6 +173,20 @@ const FLOW_ACTION_VIEW: Record<
                     [color]="current.state?.color"
                   />
                 </span>
+                @if (current.erpStatus; as erpStatus) {
+                  <span
+                    data-testid="invoice-erp-status"
+                    [attr.title]="t('ErpStatus')"
+                    hlmBadge
+                    variant="outline"
+                  >
+                    <au-purchase-invoice-header-state-badge
+                      [nameI18n]="erpStatus.nameI18n"
+                      [translatedLocales]="erpStatus.translatedLocales"
+                      [color]="erpStatus.color"
+                    />
+                  </span>
+                }
               </div>
             }
             <!-- #endregion customizations -->

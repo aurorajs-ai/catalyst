@@ -64,3 +64,49 @@ describe('purchase invoice state column', () => {
     });
   });
 });
+
+describe('purchase invoice ERP status column', () => {
+  const erpInvoice = {
+    erpStatus: {
+      nameI18n: { en: 'Posted', es: 'Contabilizada' },
+      translatedLocales: ['en', 'es'],
+      color: '#2563eb',
+      sort: 2,
+    },
+  } as unknown as BusinessPartnerPortalPurchaseInvoiceHeader;
+
+  const erpColumn = (lang = 'en') =>
+    columnsIn(lang).find(
+      (column) => 'relation' in column && column.relation?.association === 'erpStatus',
+    )!;
+
+  it('is a relation to the ERP status that sorts by its order and is neither searched nor filtered', () => {
+    const column = erpColumn();
+
+    expect(column.id).toBe('erpStatus.sort');
+    expect(column.sortable).toBe(true);
+    expect(column.searchable).toBe(false);
+    expect(column.filterable).toBe(false);
+  });
+
+  it('exposes the name in the active language to the export, and an empty value before SAP reports', () => {
+    const accessor = (lang: string, row: unknown) =>
+      (erpColumn(lang) as unknown as { accessorFn: (row: unknown) => string }).accessorFn(row);
+
+    expect(accessor('en', erpInvoice)).toBe('Posted');
+    expect(accessor('es', erpInvoice)).toBe('Contabilizada');
+    expect(accessor('en', { erpStatus: null })).toBeFalsy();
+  });
+
+  it('hands the badge the per-locale name and the ERP status color', () => {
+    const cell = (erpColumn().cell as (info: unknown) => { inputs?: Record<string, unknown> })({
+      row: { original: erpInvoice },
+    });
+
+    expect(cell.inputs).toMatchObject({
+      nameI18n: { en: 'Posted', es: 'Contabilizada' },
+      translatedLocales: ['en', 'es'],
+      color: '#2563eb',
+    });
+  });
+});
