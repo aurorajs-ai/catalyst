@@ -54,7 +54,6 @@ function assertScaffoldBranch(projectDir: string): void {
 
 /** Tracked files with staged or unstaged changes; untracked files neither get migrated nor staged. */
 function changedTrackedFiles(projectDir: string): string[] {
-  // `git()` trims its output, which would eat the leading space of the first porcelain line.
   return git(projectDir, ['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean);
 }
 
@@ -264,10 +263,11 @@ export interface UpgradeProjectOptions {
 /**
  * `catalyst upgrade`: renders the scaffold plus every package the lockfile lists, with the running
  * CLI (so the lockfile ends up naming its version), commits it on `aurora/scaffold`, merges it and
- * runs the post-merge steps; the valued `.env` keys of every locked package are written when absent. A project without the lockfile, without `aurora/scaffold`, with uncommitted
- * changes to tracked files, or one that locks a package this CLI no longer ships, is refused before
- * any write; module definition files are then migrated and committed on their own before the render.
- * A rendering that would delete missing files is why a package subset is refused: rendering a subset would delete the missing files.
+ * runs the post-merge steps; the valued `.env` keys of every locked package are written when absent.
+ * A project without the lockfile, without `aurora/scaffold`, with uncommitted changes to tracked
+ * files, or one that locks a package this CLI no longer ships, is refused before any write. Locked
+ * packages are never rendered as a subset: the merge would delete the files of the missing ones.
+ * Module definition files are then migrated and committed on their own before the render.
  */
 export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
   const { cliVersion, projectDir, templatesDir } = options;

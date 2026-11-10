@@ -68,8 +68,32 @@ staged_ts=$(git diff --cached --name-only --diff-filter=ACMR | grep -E \
 if [ -n "$staged_ts" ]; then
   echo "› hr:lint-barrels: verificando imports de los ficheros staged…"
   barrel_exit=0
-  # shellcheck disable=SC2086  # word-splitting is intentional: each path is a separate arg
-  pnpm --silent hr:lint-barrels $staged_ts || barrel_exit=$?
+  # Batches keep the argument list under the OS limit (E2BIG) on commits staging thousands of files.
+  # A batch exiting 1 stops the loop; exit 2 (warnings) never blocks.
+  lint_barrel_batch() {
+    batch_exit=0
+    # shellcheck disable=SC2086  # word-splitting is intentional: each path is a separate arg
+    pnpm --silent hr:lint-barrels $1 || batch_exit=$?
+    [ "$batch_exit" = "1" ] && barrel_exit=1
+    return 0
+  }
+  batch=""
+  batch_count=0
+  while IFS= read -r staged_path; do
+    batch="$batch $staged_path"
+    batch_count=$((batch_count + 1))
+    if [ "$batch_count" -ge 500 ]; then
+      lint_barrel_batch "$batch"
+      batch=""
+      batch_count=0
+      [ "$barrel_exit" = "1" ] && break
+    fi
+  done <<EOF
+$staged_ts
+EOF
+  if [ "$barrel_exit" != "1" ] && [ "$batch_count" -gt 0 ]; then
+    lint_barrel_batch "$batch"
+  fi
   if [ "$barrel_exit" = "1" ]; then
     echo "✗ hr:lint-barrels: violación blocking (HR-BARRELS-002) encontrada."
     echo "  Corrige los imports indicados arriba y vuelve a commitear."

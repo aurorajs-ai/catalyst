@@ -216,6 +216,55 @@ describe('migrateModuleFiles', () => {
     expect(git(project, 'status', '--porcelain')).to.equal('');
   });
 
+  it('renames an untracked module file on disk, unstaged, and leaves no rename half-done', () => {
+    writeTree(project, { 'cliter/iam/aaa.aurora.yaml': 'name: aaa\n' });
+    git(project, 'add', '--', OLD_YAML, GENERATED, LOCK, MODIFIED);
+    git(project, 'commit', '-qm', 'chore: seed');
+
+    const result = run();
+
+    expect(result.renamed).to.have.members([NEW_YAML, 'cliter/iam/aaa.module.yaml']);
+    expect(fs.existsSync(join(project, 'cliter/iam/aaa.aurora.yaml'))).to.equal(false);
+    expect(fs.readFileSync(join(project, 'cliter/iam/aaa.module.yaml'), 'utf8')).to.equal('name: aaa\n');
+    expect(git(project, 'diff', '--cached', '--name-only')).to.not.contain('aaa');
+    expect(git(project, 'status', '--porcelain')).to.contain('?? cliter/iam/aaa.module.yaml');
+    expect(git(project, 'diff', '--cached', '--name-status', '-M')).to.contain(
+      `R100\t${OLD_YAML}\t${NEW_YAML}`,
+    );
+  });
+
+  it('rewrites the header of a tracked file with CRLF line endings', () => {
+    const crlf = 'backend/src/@app/iam/account/crlf.ts';
+    const content = ['/**', ' * @source ' + OLD_YAML, ' */', 'export {};', ''].join('\r\n');
+    writeTree(project, { [crlf]: content });
+    commitAll();
+
+    const result = run();
+
+    expect(result.rewritten).to.include(crlf);
+    expect(fs.readFileSync(join(project, crlf), 'utf8')).to.equal(content.replace(OLD_YAML, NEW_YAML));
+  });
+
+  it('rewrites headers even when git is configured to color grep output', () => {
+    git(project, 'config', 'color.grep', 'always');
+    commitAll();
+
+    const result = run();
+
+    expect(result.rewritten).to.include(GENERATED);
+    expect(fs.readFileSync(join(project, GENERATED), 'utf8')).to.equal(header(NEW_YAML));
+  });
+
+  it('throws on a malformed lock before any rename or rewrite', () => {
+    writeTree(project, { 'cliter/iam/.locks/back/broken.lock.json': '{ not json' });
+    commitAll();
+
+    expect(() => run()).to.throw();
+    expect(fs.existsSync(join(project, OLD_YAML))).to.equal(true);
+    expect(fs.readFileSync(join(project, GENERATED), 'utf8')).to.equal(header(OLD_YAML));
+    expect(git(project, 'status', '--porcelain')).to.equal('');
+  });
+
   it('stages a large rewrite in several git calls, so the argument list never overflows', () => {
     const many: Record<string, string> = {};
     for (let index = 0; index < 1200; index++) {

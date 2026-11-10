@@ -25,7 +25,8 @@ The "${SCAFFOLD_BRANCH}" branch must exist: "catalyst new" creates it. It lives 
 A post-merge step that fails (for example the install without network) stops the command with a non-zero exit after the merge commit: it names the failed step and the ones not run, and prints the pending backend/.env keys, because a rerun finds the project up to date.
 
 To restore a file to its pristine rendering: git checkout ${SCAFFOLD_BRANCH} -- <path>
-To undo a completed upgrade: git reset --hard ORIG_HEAD`;
+To undo a completed upgrade: git reset --hard ORIG_HEAD
+When the run created the migration commit ("chore(catalyst): rename module definition files to <module>.module.yaml"), it sits before the merge: after that reset, git reset --hard HEAD~1 undoes it too.`;
 
   static override examples = [
     '<%= config.bin %> upgrade',
