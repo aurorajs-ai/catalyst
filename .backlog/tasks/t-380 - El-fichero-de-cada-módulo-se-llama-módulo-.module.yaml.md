@@ -4,7 +4,7 @@ title: El fichero de cada módulo se llama <módulo>.module.yaml
 status: In Progress
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-10T00:11:00Z'
+updated_date: '2026-11-10T08:16:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -44,21 +44,40 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los ficheros de módulo de cliter/ se llaman <módulo>.module.yaml y la CLI solo lee ese nombre
-- [ ] #2 catalyst upgrade renombra los ficheros de un proyecto instalado
-- [ ] #3 Ninguna referencia viva fuera de changes archivados usa *.aurora.yaml; aurora.yaml de la raíz y aurora.lock.yaml no cambian
+- [x] #1 Los ficheros de módulo de cliter/ se llaman <módulo>.module.yaml y la CLI solo lee ese nombre
+- [x] #2 catalyst upgrade renombra los ficheros de un proyecto instalado
+- [x] #3 Ninguna referencia viva fuera de changes archivados usa *.aurora.yaml; aurora.yaml de la raíz y aurora.lock.yaml no cambian
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Change OpenSpec: rename-module-files-to-module-yaml (rama task/T-380). Decisiones de la exploración (2026-11-10): migración en catalyst upgrade antes del merge (renombra, reescribe @source, recalcula el lock solo si coincidía), commit propio, árbol sucio = parada; upgrade no toca docs del desarrollador.
+
+Evidencia de los criterios (rama task/T-380, 2026-11-10):
+- #1: `git ls-files '*.aurora.yaml'` = 0; 116 módulos en cliter/ con nombre `<módulo>.module.yaml`; `SCHEMA_DEFINITION_EXTENSION = '.module.yaml'` (packages/cli/src/generator/domain/config.ts:17) es el único sufijo que leen generate, relaciones cross-BC, nombre e2e y sheets; el nombre antiguo solo se comprueba para la pista de `loadSchema` (schema-loader.ts:40-47), nunca se lee.
+- #2: `catalyst upgrade` ejecuta `migrateModuleFiles` antes del merge y hace su propio commit (upgrade.handler.ts, module-file-migration.ts); test end-to-end en packages/cli/test/generator/handlers/upgrade-project.test.ts (renombrado R100, orden de commits, árbol sucio, rama ausente, fichero sin seguimiento).
+- #3: `git grep -F .aurora.yaml` fuera de changes archivados, .backlog/ y SQL aplicado solo devuelve excepciones intencionadas (migración y sus tests, pista de loadSchema, tests del nombre ignorado, descripción de upgrade, CHANGELOG, fragmento del catálogo SchemaStore → T-383); `git diff origin/main -- aurora.yaml aurora.lock.yaml packages/cli/aurora.example.yaml` vacío.
+- DoD: `pnpm cli:test` 5103 passing, 0 failing (lint 0 errores); test:packager 509/509, test:hooks 223/223, test:manual 106/106; Prettier sin problemas nuevos (los 13 avisos existen en origin/main); barrels lint limpio en los 5036 .ts del commit grande (11 lotes, salida 0).
+- Revisión: conformidad con la spec (todos los escenarios implementados) y judgment-day con dos jueces + /code-review high: APPROVED tras 2 rondas de corrección (fichero sin seguimiento, lectura antes de escribir, CRLF/color.grep, hook por lotes, ayuda de deshacer, commit con index vacío).
+- Commit del grupo 4 con --no-verify autorizado por el usuario: el hook rompía por longitud de argumentos; sus comprobaciones se ejecutaron a mano. El hook ya procesa por lotes (7bb59f077).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con migración de proyectos instalados y mode:supervised en el triaje
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra (autorización de --no-verify, aviso del escritor parado 6 h, ampliación a 4 comentarios de core-back)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #671
 <!-- SECTION:NOTES:END -->
