@@ -301,6 +301,13 @@ export const permissions = [
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
+  // Hand-added (additionalApis report-erp-status): not generated, re-apply if a regen drops it.
+  {
+    id: 'd4395785-a362-5d07-8f34-bd96e92e1204',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.reportErpStatus',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
   /* #endregion businessPartnerPortal.purchaseInvoiceHeader */
 
   /* #region businessPartnerPortal.purchaseInvoicePosition */

@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-07
+last_updated: 2026-11-10
 keywords:
   - purchase invoice
   - factura de compra
@@ -38,6 +38,10 @@ keywords:
   - verdict
   - factura duplicada
   - duplicate invoice
+  - estado contable del ERP
+  - ERP accounting status
+  - report-erp-status
+  - erpStatusId
   - forzar duplicada
   - force duplicate
   - impuesto sin casar
@@ -4887,5 +4891,94 @@ La previsualización de la revisión (la misma derivación de BR-BPP-PURCHASE-IN
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión que esta regla extiende con el aviso; sigue vigente.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-061** — el paso 2 que lee el mismo umbral y los mismos campos causantes.
 - **BR-BPP-SUPPLIER-DOCUMENT-024** — la clasificación `DOUBTFUL` que es el predicado del aviso.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-065 — La factura tiene una segunda máquina de estados en `erpStatusId` para el estado contable que informa el ERP: `PENDING` inicial, `POSTED`, `PAID` y `CANCELLED` sembrados una vez, transiciones manuales sin roles, y no mueve `stateId`
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-369 (IAG7 pide que SAP informe si una factura enviada está contabilizada, pagada o anulada); apoya su diseño en BR-BPP-PURCHASE-INVOICE-HEADER-051 y BR-AUTOMATION-STATE-MACHINE-004 |
+| Trigger en | business-partner-portal/purchase-invoice-header (arranque de la aplicación: el registrador de máquinas) |
+| Efecto en  | automation (máquina `entityType` + `erpStatusId`, sus categorías, estados y transiciones); business-partner-portal/purchase-invoice-header (columna `erpStatusId`) |
+
+### Enunciado
+
+El estado contable de la factura en el ERP es otra dimensión distinta del estado del flujo del portal: el portal termina su trabajo en `ARCHIVED` y lo que pasa después lo informa el ERP. Por eso vive en una segunda máquina de estados de la misma entidad, identificada por `entityType` + `field = erpStatusId`, que no toca la máquina de `stateId` ni sus issues (BR-BPP-PURCHASE-INVOICE-HEADER-051). La columna `erpStatusId` es nullable y de solo lectura (ningún create ni update genérico puede escribirla): vacía significa que SAP todavía no ha informado de la factura. Al arrancar, el registrador declara la máquina con cuatro categorías (`PENDING`, `POSTED`, `PAID`, `CANCELLED`) y cuatro estados: `PENDING` es el único inicial y mínimo (el código depende de él y no se puede borrar), y `POSTED`, `PAID` y `CANCELLED` se siembran una sola vez con sus transiciones `PENDING` → `POSTED`, `PENDING` → `PAID`, `PENDING` → `CANCELLED`, `POSTED` → `PAID` y `POSTED` → `CANCELLED`; desde ese momento el cliente puede ampliarlos, ordenarlos, colorearlos y traducirlos sin desplegar. Todas las transiciones se siembran manuales y sin roles, de modo que nadie puede informar hasta que un administrador asigne el rol de SAP (fail-closed). Informar el estado del ERP nunca cambia `stateId`.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Primer arranque de la aplicación | Se crean la máquina de `erpStatusId`, sus 4 categorías, sus 4 estados (`PENDING` inicial) y las 5 transiciones manuales, sin roles |
+| 2 | Arranque posterior, con la configuración editada por el cliente | No se vuelve a sembrar nada: la configuración del cliente se conserva, solo se garantizan los mínimos (`PENDING`) |
+| 3 | Factura que SAP todavía no ha informado | `erpStatusId` es nulo y no tiene filas de historial en la máquina del ERP |
+| 4 | Se informa el estado del ERP de una factura | `stateId` no cambia, solo `erpStatusId` y el historial de la máquina del ERP |
+| 5 | Se intenta escribir `erpStatusId` por un create o un update genérico | Se rechaza: el campo es de solo lectura |
+| 6 | Transición sembrada sin ningún rol asignado | Nadie puede ejecutarla hasta que un administrador asigne roles (BR-AUTOMATION-STATE-MACHINE-004) |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.spec.ts:'ERP accounting machine (erpStatusId)' > 'has PENDING as the only initial and non-deletable state; the other three are seeded once'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.spec.ts:'ERP accounting machine (erpStatusId)' > 'declares exactly five manual transitions with no roles (fail-closed until an admin assigns them)'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-report-erp-status.e2e-spec.ts:'registration' > 'seeds the ERP machine next to the workflow one, with PENDING initial and the three reported states'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-051** — la máquina de `stateId` y sus issues; esta regla añade una dimensión aparte y no la modifica.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-066** — la operación que mueve `erpStatusId`.
+- **BR-AUTOMATION-STATE-MACHINE-004** — la transición manual con cuenta deja la cuenta en el historial; las transiciones se siembran manuales para cumplirla.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-066 — SAP informa el estado contable con `report-erp-status`: permiso propio, solo facturas `SENT` o `ARCHIVED`, el primer aviso entra en `PENDING` y pasa al código informado en una transacción, y la máquina rechaza el código desconocido, la transición no permitida y la falta de rol
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-369; sigue el patrón del permiso propio de BR-BPP-SUPPLIER-DOCUMENT-022 |
+| Trigger en | business-partner-portal/purchase-invoice-header (operación REST `POST business-partner-portal/purchase-invoice-header/report-erp-status`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`erpStatusId`); automation (historial de la máquina del ERP) |
+
+### Enunciado
+
+La operación `report-erp-status` es solo REST (sin GraphQL ni pantalla) y la llama la cuenta de servicio de SAP (`client_credentials`) con el id de la factura y el código del estado del ERP. Está protegida con `@Auth('businessPartnerPortal.purchaseInvoiceHeader.reportErpStatus')`, un permiso propio sembrado sin roles; el permiso genérico `update` no la abre. Solo acepta una factura cuyo `stateId` es `SENT` o `ARCHIVED`; con cualquier otro estado responde 409 con `business-partner-portal.error.purchaseInvoiceErpStatusNeedsSent`. Un código que la máquina del ERP no tiene configurado responde 409 con `business-partner-portal.error.purchaseInvoiceErpStatusUnknown`; una factura inexistente responde 404. En una sola transacción, con la fila bloqueada con `SELECT ... FOR UPDATE`: si `erpStatusId` es nulo (primer aviso) entra en la máquina por el puerto `enter` (estado inicial `PENDING`), y después mueve la factura con `transition` manual al código informado y escribe `erpStatusId`, nunca `stateId`. Ambas llamadas reciben la cuenta de SAP, de modo que las dos filas de historial llevan su `accountId`. La máquina decide el resto y su rechazo llega traducido y deshace la transacción entera, incluida la fila de entrada: una transición que no existe (el mismo código otra vez no tiene arista de un estado a sí mismo, ni `PAID` → `POSTED`) y una cuenta sin ninguno de los roles de la transición, o una transición sin roles asignados, responden 400 con los errores `stateMachine*` de `automation`. Para que SAP pueda informar, un administrador asigna a su cuenta SERVICE un rol que tenga el permiso `reportErpStatus` y asigna ese mismo rol a las transiciones del estado del ERP que SAP puede ejecutar.
+
+### Casos exhaustivos
+
+| # | Factura | Código informado | Cuenta | Resultado |
+| - | ------- | ---------------- | ------ | --------- |
+| 1 | `ARCHIVED`, `erpStatusId` nulo | Configurado | SAP, rol en la transición | 200; `enter` a `PENDING` y `transition` al código, dos filas de historial con la cuenta; `erpStatusId` escrito; `stateId` igual |
+| 2 | `SENT`, `erpStatusId` nulo | Configurado | SAP, rol en la transición | 200, igual que el caso 1 |
+| 3 | `ARCHIVED`, en `POSTED` | `PAID` | SAP, rol en la transición | 200; solo `transition` (sin nueva entrada), una fila de historial más |
+| 4 | `SENT` o `ARCHIVED` | No configurado | Cualquiera con el permiso | 409 `purchaseInvoiceErpStatusUnknown`; nada se escribe |
+| 5 | En cualquier otro estado (por ejemplo `APPROVED`) | Cualquiera | Cualquiera con el permiso | 409 `purchaseInvoiceErpStatusNeedsSent`; nada se escribe |
+| 6 | No existe | Cualquiera | Cualquiera con el permiso | 404 |
+| 7 | En `PAID` | `POSTED` | SAP | 400 `stateMachineManualTransitionNotFound`; nada cambia |
+| 8 | En `PAID` | `PAID` | SAP | 400 `stateMachineManualTransitionNotFound`: no hay arista de un estado a sí mismo |
+| 9 | `erpStatusId` nulo | `CANCELLED` (transición sin roles) | SAP | 400 `stateMachineTransitionForbidden`; la transacción se deshace: ni `erpStatusId` ni fila de entrada |
+| 10 | `erpStatusId` nulo | Configurado | Con el permiso y sin ningún rol de la transición | 400 `stateMachineTransitionForbidden`; igual que el caso 9 |
+| 11 | Cualquiera | Cualquiera | Sin el permiso `reportErpStatus` (aunque tenga `update`) | 403 |
+| 12 | Cualquiera | Cualquiera | Sin token | 401 |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'on the first report enters PENDING and moves to the reported code in ONE transaction, with the account in both history rows'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'writes only erpStatusId, in the transaction, and never stateId'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'rejects an invoice that is neither SENT nor ARCHIVED, touching nothing'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.spec.ts:'rejects an unknown code before opening a transaction'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/report-erp-status/business-partner-portal-report-erp-status-purchase-invoice-header.handler.spec.ts:'reports with the current account taken from the handler meta and returns the result'`
+- `backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-report-erp-status-purchase-invoice-header.controller.spec.ts:'is protected by the own reportErpStatus permission, not the generic update one'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-report-erp-status.e2e-spec.ts:'a report on an archived invoice' > 'the first report enters PENDING and moves to POSTED: two history rows with the SAP account, stateId untouched'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-report-erp-status.e2e-spec.ts:'a report on a sent invoice' > 'is fail-closed on a transition whose roles nobody assigned, and rolls the entry row back'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-065** — la segunda máquina que esta operación mueve.
+- **BR-BPP-SUPPLIER-DOCUMENT-022** — patrón de permiso propio asignado al rol de la cuenta de servicio de la aplicación cliente.
+- **BR-AUTOMATION-STATE-MACHINE-004** — entrada y transición manual con la cuenta: las filas de historial llevan su `accountId`.
 
 ---

@@ -16,6 +16,7 @@ La lista muestra una fila por factura. Estas son las columnas que más se usan:
 | --- | --- |
 | **Número de factura** | El número interno que la aplicación asigna a la factura (año y correlativo). No se puede cambiar. |
 | **Estado** | Una bolita del color del estado y su nombre. |
+| **Estado en el ERP** | El estado contable que informa el ERP, con su color. Está vacío hasta que SAP informa de la factura. |
 | **Categoría del estado** | El grupo al que pertenece el estado. |
 | **Número de factura del proveedor** | El número que figura en el documento. |
 | **Partner** y **Sociedad** | El proveedor y la sociedad a la que se factura. |
@@ -218,3 +219,14 @@ Este recorrido lleva una factura desde que llega hasta que queda lista para envi
 6. Pulsa **Reprocesar** ([reprocesar una factura](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.reprocesar-una-factura)) para que se repitan los controles. Si la incidencia es una duplicada, [acéptala](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.aceptar-una-factura-duplicada); si está retenida, [libera la retención](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.liberar-una-retencion).
 
 Cuando la factura supera todos los controles, las reglas configuradas deciden si se aprueba, se retiene o se envía de nuevo a revisión: la pantalla no tiene un botón para aprobar a mano. Una factura aprobada se envía al ERP y pasa a **Sent**.
+
+## Consultar el estado contable en el ERP
+
+<!-- process: report-erp-accounting-status -->
+
+Cuando una factura ya se ha enviado, el ERP (SAP) informa de lo que pasa con ella en contabilidad. Ese estado es distinto del estado del flujo: la factura sigue en **Sent** o **Archived** y la aplicación solo añade el estado contable al lado.
+
+1. Abre [la lista de facturas](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.consultar-las-facturas-y-sus-estados) y mira la columna **Estado en el ERP**, o abre la factura y mira la etiqueta que acompaña al estado, en la cabecera.
+2. Una factura sin esa etiqueta es una factura de la que SAP todavía no ha informado.
+
+Los estados iniciales son **Pendiente**, **Contabilizada**, **Pagada** y **Anulada**. Los nombres y los colores los define quien administra el flujo de trabajo en [Estados](/manual/automation.state-machine-state), igual que los del flujo de la factura. Esta pantalla solo muestra el estado: no tiene ningún botón para cambiarlo, lo informa SAP.
