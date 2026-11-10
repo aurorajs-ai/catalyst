@@ -39,9 +39,9 @@ const CODE_OF_WRITER_ERROR: Partial<
  * in the file storage linked to its legal entity (`archiveFileStorageId`), through the tools write
  * port. The anti-corruption layer owns the IAG7 conventions, so the portal stays archive-agnostic:
  *
- * - the file goes to `YYYY/MM/supplier/legalEntity[/paymentMethod]/<number>_<invoiceId>.<ext>`
- *   relative to the file storage root, built from the SAP codes of the payload, with every value
- *   sanitized as one level;
+ * - the file goes to `tin/YYYY/MM/supplier/legalEntity[/paymentMethod]/<number>_<invoiceId>.<ext>`
+ *   relative to the file storage root, built from the TIN of the legal entity and the SAP codes of
+ *   the payload, with every value sanitized as one level;
  * - a legal entity without a file storage fails as an incomplete configuration, before any call;
  * - the failure codes of the tools port become the archive codes of the portal.
  *
@@ -63,8 +63,9 @@ export class Iag7PurchaseInvoiceArchiverAdapter implements IBusinessPartnerPorta
   async archive(
     payload: BusinessPartnerPortalPurchaseInvoiceArchivePayload,
   ): Promise<BusinessPartnerPortalPurchaseInvoiceArchiveAcknowledgement> {
-    const fileStorageId = await this.resolveFileStorageId(payload.legalEntityId);
+    const { fileStorageId, tin } = await this.resolveArchiveTarget(payload.legalEntityId);
     const path = iag7BuildArchiveRemotePath({
+      legalEntityTin: tin,
       invoiceDate: payload.invoiceDate,
       supplierExternalId: payload.supplierExternalId,
       legalEntityExternalId: payload.legalEntityExternalId,
@@ -94,7 +95,7 @@ export class Iag7PurchaseInvoiceArchiverAdapter implements IBusinessPartnerPorta
   ): Promise<BusinessPartnerPortalPurchaseInvoiceArchiveConnectionTestResult> {
     let fileStorageId: string;
     try {
-      fileStorageId = await this.resolveFileStorageId(legalEntityId);
+      ({ fileStorageId } = await this.resolveArchiveTarget(legalEntityId));
     } catch (error) {
       // No file storage is the ANSWER of the test: nothing is contacted and no status changes.
       return { success: false, errorCode: this.toPortError(error).code };
@@ -107,10 +108,14 @@ export class Iag7PurchaseInvoiceArchiverAdapter implements IBusinessPartnerPorta
     return { success: false, errorCode: this.codeOf(result.errorCode) };
   }
 
-  private async resolveFileStorageId(legalEntityId: string): Promise<string> {
+  private async resolveArchiveTarget(
+    legalEntityId: string,
+  ): Promise<{ fileStorageId: string; tin: string }> {
     const legalEntity = await this.findLegalEntityById.main(legalEntityId);
 
-    if (legalEntity?.archiveFileStorageId) return legalEntity.archiveFileStorageId;
+    if (legalEntity?.archiveFileStorageId) {
+      return { fileStorageId: legalEntity.archiveFileStorageId, tin: legalEntity.tin };
+    }
 
     throw new BusinessPartnerPortalPurchaseInvoiceArchiveError(
       'The legal entity has no archive file storage configured',

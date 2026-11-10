@@ -55,7 +55,11 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    findLegalEntity.main.mockResolvedValue({ id: 'le-1', archiveFileStorageId: FILE_STORAGE_ID });
+    findLegalEntity.main.mockResolvedValue({
+      id: 'le-1',
+      tin: 'B12345678',
+      archiveFileStorageId: FILE_STORAGE_ID,
+    });
     writer.write.mockImplementation((_id: string, request: { path: string }) =>
       Promise.resolve({ path: request.path }),
     );
@@ -92,7 +96,7 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
         { path: string; onConflict: string },
       ];
       expect(id).toBe(FILE_STORAGE_ID);
-      expect(request.path).toBe('2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf');
+      expect(request.path).toBe('B12345678/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf');
       expect(request.onConflict).toBe('overwrite');
     });
 
@@ -114,15 +118,15 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
 
     it('acknowledges the provider reference when there is one, otherwise the path', async () => {
       writer.write.mockResolvedValueOnce({
-        path: '2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
-        providerRef: '/base/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+        path: 'B12345678/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+        providerRef: '/base/B12345678/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
       });
 
       await expect(adapter.archive(payload())).resolves.toEqual({
-        remotePath: '/base/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+        remotePath: '/base/B12345678/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
       });
       await expect(adapter.archive(payload())).resolves.toEqual({
-        remotePath: '2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+        remotePath: 'B12345678/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
       });
     });
 
@@ -130,7 +134,22 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
       await adapter.archive(payload({ paymentMethodCode: null, supplierInvoiceNumber: null }));
 
       expect((writer.write.mock.calls[0] as [string, { path: string }])[1].path).toBe(
-        '2026/10/S-100/1000/inv-1.pdf',
+        'B12345678/2026/10/S-100/1000/inv-1.pdf',
+      );
+    });
+
+    it('puts the file under a first folder named after the TIN of the legal entity', async () => {
+      findLegalEntity.main.mockResolvedValue({
+        id: 'le-1',
+        tin: 'A87654321',
+        archiveFileStorageId: FILE_STORAGE_ID,
+      });
+
+      await adapter.archive(payload());
+
+      expect(findLegalEntity.main).toHaveBeenCalledWith('le-1');
+      expect((writer.write.mock.calls[0] as [string, { path: string }])[1].path).toBe(
+        'A87654321/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
       );
     });
 
@@ -142,7 +161,7 @@ describe('Iag7PurchaseInvoiceArchiverAdapter', () => {
       const { path } = (writer.write.mock.calls[0] as [string, { path: string }])[1];
       expect(path.split('/')).not.toContain('..');
       expect(path.startsWith('/')).toBe(false);
-      expect(path.split('/').length).toBe(6);
+      expect(path.split('/').length).toBe(7);
     });
 
     describe('a legal entity without a file storage', () => {
