@@ -114,6 +114,7 @@ export class ToolsMailboxSenderService {
    * is disabled. Nothing is persisted.
    *
    * @rule BR-TOOLS-MAILBOX-004
+   * @rule BR-TOOLS-MAILBOX-006
    */
   async sendUnsaved(
     connection: MailboxOutboundConnection,
