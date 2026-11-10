@@ -98,6 +98,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
           <button
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.partner-contact.main-action"
             (click)="onNew()"
           >
             <ng-icon
