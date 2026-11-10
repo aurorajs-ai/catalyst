@@ -49,11 +49,3 @@ processes:
       - BR-BPP-PURCHASE-INVOICE-HEADER-056
       - BR-BPP-PURCHASE-INVOICE-HEADER-057
     status: active
-  - id: report-erp-accounting-status
-    goal: Una factura ya enviada muestra el estado contable que SAP informa, contabilizada, pagada o anulada.
-    steps:
-      - { screen: business-partner-portal.purchase-invoice-header }
-    rules:
-      - BR-BPP-PURCHASE-INVOICE-HEADER-065
-      - BR-BPP-PURCHASE-INVOICE-HEADER-066
-    status: active

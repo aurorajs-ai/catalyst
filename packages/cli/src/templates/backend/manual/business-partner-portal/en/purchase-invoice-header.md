@@ -222,8 +222,6 @@ When the invoice passes every check, the configured rules decide whether it is a
 
 ## View the ERP accounting status
 
-<!-- process: report-erp-accounting-status -->
-
 Once an invoice has been sent, the ERP (SAP) reports what happens to it in accounting. That status is different from the workflow state: the invoice stays in **Sent** or **Archived** and the application only adds the accounting status next to it.
 
 1. Open [the invoice list](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.browse-the-invoices-and-their-states) and look at the **ERP status** column, or open the invoice and look at the tag next to the state, in the header.
