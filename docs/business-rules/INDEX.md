@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-10T13:46:29.116Z`
-- Reglas totales: **335**
-  - Activas: 238
+- Generado: `2026-11-10T22:37:04.240Z`
+- Reglas totales: **336**
+  - Activas: 239
   - Derogadas: 97
   - Propuestas: 0
 - Archivos: 46
@@ -324,6 +324,7 @@
 | `BR-TOOLS-ASSISTANT-CONVERSATION-001` | Los turnos se borran de forma definitiva al superar la retención configurada, y leerlos exige un permiso propio | tools | assistant-conversation | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-conversation.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-001` | Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama | tools | assistant-usage | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-002` | El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir, y nunca envía ni guarda un formulario | tools | assistant-usage | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-003` | El asistente envía al modelo, como contexto, solo la pregunta y la respuesta de los últimos turnos de la conversación | tools | assistant-usage | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-POLICY-001` | El límite mensual de una cuenta es el mayor entre las políticas de sus roles | tools | assistant-usage-policy | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage-policy.md) |
 | `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-004` | Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed) | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
