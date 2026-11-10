@@ -406,7 +406,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
 
     machineId = (
       await rows(
-        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${HEADER_ENTITY_TYPE}`,
+        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${HEADER_ENTITY_TYPE} AND field = 'stateId'`,
       )
     )[0].id as string;
     for (const state of await rows(

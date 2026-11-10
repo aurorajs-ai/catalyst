@@ -194,7 +194,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
 
     machineId = (
       await rows(
-        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
+        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE} AND field = 'stateId'`,
       )
     )[0].id as string;
     for (const state of await rows(

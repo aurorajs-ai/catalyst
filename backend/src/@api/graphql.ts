@@ -5463,6 +5463,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     dueDate?: Nullable<GraphQLISODateTime>;
     stateId: string;
     state?: Nullable<AutomationStateMachineState>;
+    erpStatusId?: Nullable<string>;
+    erpStatus?: Nullable<AutomationStateMachineState>;
     isDuplicateForced: GraphQLBoolean;
     issues: GraphQLString[];
     stepTwoDiscrepancies: JSON;

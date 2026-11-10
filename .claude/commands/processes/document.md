@@ -42,10 +42,11 @@ Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, mig
      file:line evidence. Any other entry no rule covers: do not drop it silently; list it under `Nuevas` in the
      report of this command, for whoever writes the proposal or the pull request description, so it
      follows the `/business-rules:promote` flow.
-   - Split «Main Flows»: the user path across screens goes to `processes.yaml`; a law goes to a rule
-     (existing id in `rules`, or `Nuevas` as above); handler orchestration goes to Technical Notes. A
-     flow with no user path across screens (an API, a headless job, a single screen) goes to
-     Technical Notes only. When a flow moves to Technical Notes, replace each law sentence with the id
+   - Split «Main Flows»: a flow that reaches a business end through one or more screens goes to
+     `processes.yaml`; a law goes to a rule (existing id in `rules`, or `Nuevas` as above); handler
+     orchestration goes to Technical Notes. A flow with no screen (an API, a headless job) goes to
+     Technical Notes only; its visible effect, if any, belongs to the manual (see the skill, «What a
+     process is»). When a flow moves to Technical Notes, replace each law sentence with the id
      of its rule, or list it under `Nuevas`.
    - Sweep every other section (Purpose, Modules, Dependencies, Technical Notes, the capability and
      gotcha sections) sentence by sentence for laws: a behavior the system enforces on users or data

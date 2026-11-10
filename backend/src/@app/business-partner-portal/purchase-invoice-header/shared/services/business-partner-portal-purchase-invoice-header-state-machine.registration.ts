@@ -10,6 +10,8 @@
  *   before it can reach `APPROVED`.
  * - No transition ships with roles: a manual one is fail-closed until an administrator assigns
  *   roles through the transition-role pivot.
+ * - A second machine on the same entity, under `erpStatusId`, holds the accounting state the ERP
+ *   reports once the invoice is sent. It is another dimension: it never moves `stateId`.
  */
 import {
   AUTOMATION_STATE_MACHINE_REGISTRAR,
@@ -23,6 +25,9 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE =
 
 /** Column of the invoice that stores the state of its machine (declared, never inferred). */
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD = 'stateId';
+
+/** Column of the invoice that stores the state of the ERP accounting machine. */
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ERP_STATUS_FIELD = 'erpStatusId';
 
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY = {
   ENTRY: 'ENTRY',
@@ -47,6 +52,20 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE = {
   ERROR: 'ERROR',
 } as const;
 
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ERP_STATUS_CATEGORY = {
+  PENDING: 'PENDING',
+  POSTED: 'POSTED',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ERP_STATUS = {
+  PENDING: 'PENDING',
+  POSTED: 'POSTED',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED',
+} as const;
+
 export type BusinessPartnerPortalPurchaseInvoiceHeaderCategoryCode =
   (typeof BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY)[keyof typeof BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY];
 
@@ -55,6 +74,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderStateCode =
 
 const CATEGORY = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY;
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
+const ERP_CATEGORY = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ERP_STATUS_CATEGORY;
+const ERP_STATUS = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ERP_STATUS;
 
 const declaration: AutomationStateMachineDeclaration = {
   entityType: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
@@ -182,7 +203,68 @@ const declaration: AutomationStateMachineDeclaration = {
 };
 
 /**
+ * `PENDING` is the entry state: the first ERP report enters the invoice there and moves it to the
+ * reported code in the same transaction. All transitions are manual and ship without roles, so the
+ * history keeps the SAP service account and nobody can report until an administrator assigns the
+ * SAP role.
+ */
+const erpStatusDeclaration: AutomationStateMachineDeclaration = {
+  entityType: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+  field: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ERP_STATUS_FIELD,
+  label: 'Purchase invoices, ERP accounting status',
+  categories: [
+    { code: ERP_CATEGORY.PENDING, label: 'Pending', sort: 1 },
+    { code: ERP_CATEGORY.POSTED, label: 'Posted', sort: 2 },
+    { code: ERP_CATEGORY.PAID, label: 'Paid', sort: 3 },
+    { code: ERP_CATEGORY.CANCELLED, label: 'Cancelled', sort: 4 },
+  ],
+  minimumStates: [
+    {
+      code: ERP_STATUS.PENDING,
+      nameI18n: { es: 'Pendiente', en: 'Pending' },
+      categoryCode: ERP_CATEGORY.PENDING,
+      isInitial: true,
+      color: '#64748b',
+      sort: 1,
+    },
+  ],
+  initialConfiguration: {
+    states: [
+      {
+        code: ERP_STATUS.POSTED,
+        nameI18n: { es: 'Contabilizada', en: 'Posted' },
+        categoryCode: ERP_CATEGORY.POSTED,
+        color: '#2563eb',
+        sort: 2,
+      },
+      {
+        code: ERP_STATUS.PAID,
+        nameI18n: { es: 'Pagada', en: 'Paid' },
+        categoryCode: ERP_CATEGORY.PAID,
+        color: '#16a34a',
+        sort: 3,
+      },
+      {
+        code: ERP_STATUS.CANCELLED,
+        nameI18n: { es: 'Anulada', en: 'Cancelled' },
+        categoryCode: ERP_CATEGORY.CANCELLED,
+        color: '#dc2626',
+        sort: 4,
+      },
+    ],
+    transitions: [
+      { fromCode: ERP_STATUS.PENDING, toCode: ERP_STATUS.POSTED, isAutomatic: false },
+      { fromCode: ERP_STATUS.PENDING, toCode: ERP_STATUS.PAID, isAutomatic: false },
+      { fromCode: ERP_STATUS.PENDING, toCode: ERP_STATUS.CANCELLED, isAutomatic: false },
+      { fromCode: ERP_STATUS.POSTED, toCode: ERP_STATUS.PAID, isAutomatic: false },
+      { fromCode: ERP_STATUS.POSTED, toCode: ERP_STATUS.CANCELLED, isAutomatic: false },
+    ],
+  },
+};
+
+/**
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-051
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-065
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration implements OnApplicationBootstrap {
@@ -193,5 +275,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration 
 
   async onApplicationBootstrap(): Promise<void> {
     await this.registrar.register(declaration);
+    await this.registrar.register(erpStatusDeclaration);
   }
 }

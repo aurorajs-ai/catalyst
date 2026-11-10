@@ -3,10 +3,10 @@ id: T-379
 title: >-
   El catálogo de acciones guiadas es una pieza del BC que la CLI genera desde el
   YAML del módulo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-08T18:23:00Z'
+updated_date: '2026-11-10T09:37:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -55,8 +55,8 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 actions.yaml vive en cliter/<bc>/actions.yaml y CLAUDE.md define aurora.yaml, processes.yaml y actions.yaml con un papel cada uno
-- [ ] #2 La CLI genera la base de acciones create desde el YAML del módulo y regenerar no pisa lo que se pulí a mano
-- [ ] #3 El catálogo acepta la clave prefill y la base generada la rellena con los campos enum y booleanos del módulo
+- [ ] #2 La CLI genera la base de acciones create desde el YAML del módulo y regenerar no pisa lo que se pulió a mano
+- [ ] #3 El catálogo no lleva la clave prefill: la compilación del manual la calcula desde el YAML del módulo (hasAssistant: true en el módulo; campos enum y boolean sin hasAssistant: false ni readOnly) y la escribe en la acción compilada
 - [ ] #4 El esquema del YAML acepta hasAssistant en el módulo y en la propiedad; password y encrypted nunca son rellenables
 - [ ] #5 Procesos y reglas de negocio revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
@@ -68,3 +68,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-10T09:37:00Z
+
+---
+
+Exploración (2026-11-10): la lista prefill no se guarda en actions.yaml; se calcula en la compilación del manual (scripts/manual/compile.ts) desde el YAML del módulo. Una sola declaración y un enum nuevo llega sin tocar el catálogo. Regenerar: la CLI solo añade create-<módulo> si falta (no toca entradas existentes). Etiqueta generada = texto provisional por idioma del manual.
+
+---
+<!-- COMMENTS:END -->

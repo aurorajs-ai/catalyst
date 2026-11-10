@@ -1,8 +1,8 @@
 # bc-process-catalog Specification
 
 ## Purpose
-Gives every bounded context one current-state catalog of its business processes — the user goals
-reached across several screens — declared as identifiers, validated by a script, cited by the manual,
+Gives every bounded context one current-state catalog of its business processes — the ordered
+actions that take the business to a state with value of its own — declared as identifiers, validated by a script, cited by the manual,
 and kept current on every development path with a human approving each change.
 
 ## Requirements
