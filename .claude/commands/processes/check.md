@@ -57,7 +57,7 @@ input shape as `/business-rules:check`:
 **Guardrails**
 
 - The validators are read-only. Edits to `processes.yaml` follow the skill's format and lifecycle.
-- A BC without `processes.yaml` and without a user path across screens reports `sin cambios`.
+- A BC without `processes.yaml` and without a business end reached through screens reports `sin cambios`.
 - Rules are checked with `/business-rules:check`, not here; this command only verifies that cited rule
   ids exist and are not derogated (the validator does it).
 - A change to `processes.yaml` is approved by the pull request review (soft path), not by this command.
