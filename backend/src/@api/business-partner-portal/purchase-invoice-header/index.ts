@@ -11,6 +11,7 @@ export {
 } from './dto/business-partner-portal-preview-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-release-hold-purchase-invoice-header.dto.js';
+export { BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-report-erp-status-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalReprocessPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-reprocess-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalSavePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-save-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-transition-purchase-invoice-header.dto.js';

@@ -1,37 +1,47 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen: the scaffold reuses the update payload and the
+ * generic update flow; this handler takes `{ id, code }` and delegates to the ERP status reporter.
  */
-import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto } from '@api/business-partner-portal/purchase-invoice-header/index.js';
-import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput } from '@api/graphql.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
+import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterService,
+  type BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterResult,
+} from '../../shared/services/business-partner-portal-purchase-invoice-header-erp-status-reporter.service.js';
 
+export interface BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderPayload {
+  id: string;
+  code: string;
+}
+
+/**
+ * SAP reports the accounting state of a sent invoice. The machine runs in MANUAL mode with the
+ * account that called (never read from the payload), so the roles assigned to the transition
+ * decide who may report; the history keeps the account.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-066
+ */
 @Injectable()
 export class BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(
+    private readonly reporter: BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterService,
+  ) {}
 
-  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
-  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
-  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
-  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
-  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
-  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
-  // mangled, because the pipeline copies it with a spread.
-  @ApplySchema({
-    schema: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
-    operation: 'update',
-  })
+  // Not decorated with @ApplySchema: the payload is `{ id, code }`, and `erpStatusId` is readOnly,
+  // which the pipeline would reject.
   async main(
-    payload:
-      | BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput
-      | BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto,
-    constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
-  ): Promise<boolean> {
-    // TODO: implement business logic
-    return true;
+    payload: BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderPayload,
+    handlerMeta?: HandlerMeta & { currentAccount?: AuthenticatedAccount },
+  ): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterResult> {
+    return await this.reporter.main({
+      invoiceId: payload.id,
+      code: payload.code,
+      account: handlerMeta?.currentAccount ?? null,
+      handlerMeta,
+    });
   }
 }

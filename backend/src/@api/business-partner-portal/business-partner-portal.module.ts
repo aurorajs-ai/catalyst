@@ -46,6 +46,7 @@ import {
 // identification pipeline. Edition: the edition shared by update-by-id and the review save.
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderEditionService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterService,
   BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
   BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker,
   BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService,
@@ -315,6 +316,7 @@ import {
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderErpStatusReporterService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
     BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker,
