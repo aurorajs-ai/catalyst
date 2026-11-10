@@ -76,6 +76,38 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       // #endregion
     },
     {
+      // #region customizations
+      // Accounting state SAP reported, empty until its first report. Like `state`, it sorts by the
+      // order of the state and is not searched or filtered as text.
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.erpStatus?.nameI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.erpStatus?.translatedLocales,
+        ),
+      id: 'erpStatus.sort',
+      // #endregion
+      size: 180,
+      relation: { association: 'erpStatus' },
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.ErpStatus') ??
+        'ErpStatus',
+      sortable: true,
+      searchable: false,
+      filterable: false,
+      exportable: true,
+      // #region customizations
+      cell: (info) =>
+        flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
+          inputs: {
+            nameI18n: info.row.original.erpStatus?.nameI18n,
+            translatedLocales: info.row.original.erpStatus?.translatedLocales,
+            color: info.row.original.erpStatus?.color,
+          },
+        }),
+      // #endregion
+    },
+    {
       accessorKey: 'supplierInvoiceNumber',
       id: 'supplierInvoiceNumber',
       size: 250,

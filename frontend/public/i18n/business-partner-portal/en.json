@@ -166,6 +166,7 @@
     "RowId": "Row ID",
     "StateCategory": "State category",
     "StateMachineState": "State",
+    "ErpStatus": "ERP status",
     "Subtotal": "Subtotal",
     "SupplierAddressLine1": "Supplier Address Line 1",
     "SupplierAddressLine2": "Supplier Address Line 2",

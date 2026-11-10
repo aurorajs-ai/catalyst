@@ -267,6 +267,35 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
     ).toBe('rgb(245, 158, 11)');
   });
 
+  it('shows the ERP status as a second tag, with its own color, next to the state', async () => {
+    const { fixture } = setup(
+      invoice({
+        erpStatus: {
+          nameI18n: { en: 'Posted', es: 'Contabilizada' },
+          translatedLocales: ['en', 'es'],
+          color: '#2563eb',
+        },
+      } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+    );
+    await settle(fixture);
+
+    const tag = el(fixture, 'invoice-erp-status')!;
+    expect(tag.textContent?.trim()).toBe('Posted');
+    expect(
+      (tag.querySelector('[data-testid="state-dot"]') as HTMLElement).style.backgroundColor,
+    ).toBe('rgb(37, 99, 235)');
+    expect(el(fixture, 'invoice-state')?.textContent?.trim()).toBe('In review');
+  });
+
+  it('shows no ERP status tag while SAP has not reported', async () => {
+    const { fixture } = setup(
+      invoice({ erpStatus: null } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+    );
+    await settle(fixture);
+
+    expect(el(fixture, 'invoice-erp-status')).toBeNull();
+  });
+
   it('shows the state name in the active language of the panel', async () => {
     const { fixture } = setup();
     TestBed.inject(TranslocoService).setActiveLang('es');
