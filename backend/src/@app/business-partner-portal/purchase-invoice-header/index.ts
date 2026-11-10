@@ -38,6 +38,7 @@ import { BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler } from './applica
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler } from './application/paginate/business-partner-portal-paginate-purchase-invoice-headers.handler.js';
 import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler } from './application/preview/business-partner-portal-preview-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler } from './application/release-hold/business-partner-portal-release-hold-purchase-invoice-header.handler.js';
+import { BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderHandler } from './application/report-erp-status/business-partner-portal-report-erp-status-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalReprocessPurchaseInvoiceHeaderHandler } from './application/reprocess/business-partner-portal-reprocess-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler } from './application/save/business-partner-portal-save-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './application/transition/business-partner-portal-transition-purchase-invoice-header.handler.js';
@@ -68,6 +69,7 @@ export {
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler,
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalReprocessPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
@@ -89,6 +91,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderHandlers = [
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderHandler,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderServices = [

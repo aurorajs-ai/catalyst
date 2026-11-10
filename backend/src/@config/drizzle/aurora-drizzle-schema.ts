@@ -253,6 +253,10 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       from: r.businessPartnerPortalPurchaseInvoiceHeader.stateId,
       to: r.automationStateMachineState.id,
     }),
+    erpStatus: r.one.automationStateMachineState({
+      from: r.businessPartnerPortalPurchaseInvoiceHeader.erpStatusId,
+      to: r.automationStateMachineState.id,
+    }),
     stateHistories: r.many.automationStateMachineHistory({
       from: r.businessPartnerPortalPurchaseInvoiceHeader.id,
       to: r.automationStateMachineHistory.itemId,
