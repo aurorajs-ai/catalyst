@@ -1,10 +1,10 @@
 ---
 id: T-380
 title: El fichero de cada módulo se llama <módulo>.module.yaml
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-10T08:16:00Z'
+updated_date: '2026-11-10T08:33:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -81,3 +81,15 @@ Evidencia de los criterios (rama task/T-380, 2026-11-10):
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #671
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-10T08:33:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
