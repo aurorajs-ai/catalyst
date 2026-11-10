@@ -122,7 +122,6 @@ describe('schema-loader', () => {
         message = (error as Error).message;
       }
 
-      console.log(message);
       expect(message).to.include(join(schemaDir, 'user.module.yaml'));
       expect(message).to.include(oldFile);
       expect(message).to.include('catalyst upgrade');

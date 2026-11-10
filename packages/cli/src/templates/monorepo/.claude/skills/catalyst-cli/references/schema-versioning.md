@@ -75,7 +75,7 @@ If a field is **valid in the JSON schema** but **not yet supported by the codege
 
 ## Pinning the project to a specific version
 
-Most editor integrations pick up `*.aurora.yaml` files via the SchemaStore `fileMatch` automatically. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
+The SchemaStore `fileMatch` above lists only `*.aurora.yaml`, so editors do not associate the `*.module.yaml` module files with the schema automatically; the directive below does. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
 
 ```yaml
 # yaml-language-server: $schema=https://www.schemastore.org/aurora-1.2.json

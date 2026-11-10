@@ -254,7 +254,7 @@ The decision tree the AI should run before touching any file under `backend/src/
                             ▼
               ┌─────────────────────────────────┐
               │ Is the desired change           │
-              │ expressible in <module>.aurora  │
+              │ expressible in <module>.module  │
               │ .yaml (icon, displayField,      │
               │ detailMode, widget, validator,  │
               │ length, relation, …)?           │
