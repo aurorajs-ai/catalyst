@@ -7,6 +7,7 @@ import {
 const input = (
   overrides: Partial<Iag7ArchiveRemotePathInput> = {},
 ): Iag7ArchiveRemotePathInput => ({
+  legalEntityTin: 'B12345678',
   invoiceDate: '2026-10-15',
   supplierExternalId: 'S-100',
   legalEntityExternalId: '1000',
@@ -16,16 +17,18 @@ const input = (
 });
 
 describe('iag7BuildArchiveRemotePath', () => {
-  describe('the layout is year / month / supplier / legal entity [/ payment method] / file', () => {
+  describe('the layout is legal entity TIN / year / month / supplier / legal entity [/ payment method] / file', () => {
     it('includes the payment method level when the invoice has a payment method', () => {
-      expect(iag7BuildArchiveRemotePath(input())).toBe('2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf');
+      expect(iag7BuildArchiveRemotePath(input())).toBe(
+        'B12345678/2026/10/S-100/1000/TRANSFER/F-1_inv-1.pdf',
+      );
     });
 
     it.each([null, '', '   '])(
       'leaves the payment method level out when the code is %j',
       (paymentMethodCode) => {
         expect(iag7BuildArchiveRemotePath(input({ paymentMethodCode }))).toBe(
-          '2026/10/S-100/1000/F-1_inv-1.pdf',
+          'B12345678/2026/10/S-100/1000/F-1_inv-1.pdf',
         );
       },
     );
@@ -47,18 +50,18 @@ describe('iag7BuildArchiveRemotePath', () => {
   });
 
   describe('the path is relative to the file storage root', () => {
-    it('starts at the year and never carries a root, which belongs to the file storage', () => {
+    it('starts at the legal entity TIN and never carries a root, which belongs to the file storage', () => {
       const path = iag7BuildArchiveRemotePath(input());
 
-      expect(path.startsWith('2026/')).toBe(true);
+      expect(path.startsWith('B12345678/2026/')).toBe(true);
       expect(path.startsWith('/')).toBe(false);
     });
   });
 
   describe('sanitization: a value from the data can never add, remove or climb a level', () => {
     const levelsOf = (path: string) => path.split('/').filter(Boolean).length;
-    // year + month + supplier + legal entity + payment method + file
-    const expectedLevels = 6;
+    // TIN + year + month + supplier + legal entity + payment method + file
+    const expectedLevels = 7;
 
     it.each([
       ['a parent segment', '..'],
@@ -82,6 +85,7 @@ describe('iag7BuildArchiveRemotePath', () => {
     });
 
     it.each([
+      ['legal entity TIN', { legalEntityTin: '../../x' }],
       ['legal entity', { legalEntityExternalId: '../../x' }],
       ['payment method', { paymentMethodCode: '../../x' }],
       ['file name', { filename: '../../x.pdf' }],

@@ -1,4 +1,5 @@
 export interface Iag7ArchiveRemotePathInput {
+  legalEntityTin: string;
   /** `YYYY-MM-DD`, as the invoice stores it. */
   invoiceDate: string;
   supplierExternalId: string;
@@ -36,13 +37,14 @@ function sanitizeSegment(value: string): string {
 }
 
 /**
- * `YYYY/MM/supplier/legalEntity[/paymentMethod]/filename` (PRD IAG7 F15), relative to the root of the
- * file storage, which owns the base folder. Year and month come
- * from the date string as written: a `Date` conversion could shift the day with the time zone. Every
- * value that comes from the data is sanitized as ONE level, so no value can add, remove or climb a
- * level (path traversal is impossible).
+ * `tin/YYYY/MM/supplier/legalEntity[/paymentMethod]/filename` (PRD IAG7 F15, with the TIN of the
+ * legal entity as the first level), relative to the root of the file storage, which owns the base
+ * folder. Year and month come from the date string as written: a `Date` conversion could shift the
+ * day with the time zone. Every value that comes from the data is sanitized as ONE level, so no value
+ * can add, remove or climb a level (path traversal is impossible).
  */
 export function iag7BuildArchiveRemotePath({
+  legalEntityTin,
   invoiceDate,
   supplierExternalId,
   legalEntityExternalId,
@@ -59,6 +61,7 @@ export function iag7BuildArchiveRemotePath({
   const [, year, month] = date;
   const paymentMethod = paymentMethodCode?.trim();
   const levels = [
+    sanitizeSegment(legalEntityTin),
     year!,
     month!,
     sanitizeSegment(supplierExternalId),
