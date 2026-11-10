@@ -153,7 +153,10 @@ marker `<!-- process: <id> -->` on its own line right under the heading (`<id>` 
 on another screen, a link to the section of that screen's chapter
 (`[asignar las líneas](/manual/<bc>.<module>#<bc>.<module>.<slug>)`). The other chapters keep their
 own sections and do not repeat the process, and they carry no marker for it. There is no chapter or
-file type for processes. A task of one screen is no process: it stays in its chapter with no marker.
+file type for processes. A process of one screen carries the marker on the H2 of its own section. A
+task with no entry in the catalog stays in its chapter with no marker: the business end decides
+whether a task is a process, not the number of screens (`catalyst-processes-guard`, «What a process
+is»).
 
 ## Process coverage
 
