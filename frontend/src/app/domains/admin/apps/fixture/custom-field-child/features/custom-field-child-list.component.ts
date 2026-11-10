@@ -100,6 +100,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
           <button
             hlmBtn
             size="sm"
+            data-tour="fixture.custom-field-child.main-action"
             (click)="onNew()"
           >
             <ng-icon

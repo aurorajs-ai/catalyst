@@ -114,6 +114,7 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
           <button
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.legal-entity-extraction-field.main-action"
             (click)="onNew()"
           >
             <ng-icon
