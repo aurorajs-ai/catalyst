@@ -3,10 +3,10 @@ id: T-377
 title: >-
   Las listas generadas en modo diálogo llevan el atributo main-action de la
   plantilla actual
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-08T17:49:00Z'
-updated_date: '2026-11-10T23:08:00Z'
+updated_date: '2026-11-10T23:24:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -106,3 +106,15 @@ Verificación:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #681
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-10T23:24:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
