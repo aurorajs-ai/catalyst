@@ -34,6 +34,7 @@ on:
       - 'cliter/*/manual/**'
       - 'cliter/*/processes.yaml'
       - 'cliter/*/CONTEXT.md'
+      - 'cliter/*/actions.yaml'
       - 'cliter/packages/**'
       - 'cliter/harness-rules-index.json'
       - 'cliter/harness-rules/**'
