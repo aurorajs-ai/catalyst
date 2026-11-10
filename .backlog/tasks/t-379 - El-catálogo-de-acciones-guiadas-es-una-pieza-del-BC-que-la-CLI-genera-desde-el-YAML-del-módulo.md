@@ -3,10 +3,10 @@ id: T-379
 title: >-
   El catálogo de acciones guiadas es una pieza del BC que la CLI genera desde el
   YAML del módulo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-08T18:23:00Z'
+updated_date: '2026-11-10T08:52:00Z'
 labels:
   - tier:complex
   - lane:frontier
