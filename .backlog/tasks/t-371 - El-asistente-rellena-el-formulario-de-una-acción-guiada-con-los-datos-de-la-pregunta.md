@@ -3,10 +3,10 @@ id: T-371
 title: >-
   El asistente lee el formulario abierto, explica sus campos y rellena los
   selectores de opciones fijas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-10T09:37:00Z'
+updated_date: '2026-11-10T23:24:00Z'
 labels:
   - tier:complex
   - lane:frontier

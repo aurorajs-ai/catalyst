@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-10T23:11:00Z'
+updated_date: '2026-11-10T23:31:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -37,7 +37,6 @@ LISTAS — sin dependencias abiertas
   T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-371 [To Do] - El asistente lee el formulario abierto, explica sus campos y rellena los selectores de opciones fijas
-  T-377 [In Progress] - Las listas generadas en modo diálogo llevan el atributo main-action de la plantilla actual
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
 <!-- SECTION:DESCRIPTION:END -->
