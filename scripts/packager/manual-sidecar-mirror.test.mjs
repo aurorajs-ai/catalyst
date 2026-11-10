@@ -78,6 +78,12 @@ describe('the committed manual sidecar', () => {
     assert.ok(fs.existsSync(path.join(SIDECAR_DIR, 'tools', 'processes.yaml')));
   });
 
+  it('carries the guided-action catalog as a root file, never inside a manual folder', () => {
+    assert.ok(SIDECAR_ROOT_FILES.includes('actions.yaml'));
+    assert.ok(fs.existsSync(path.join(SIDECAR_DIR, 'tools', 'actions.yaml')));
+    assert.ok(!fs.existsSync(path.join(REPO_ROOT, 'cliter', 'tools', 'manual', 'actions.yaml')));
+  });
+
   for (const boundedContext of shipped) {
     it(`${boundedContext} is byte-identical to its source`, () => {
       const expected = expectedSidecar(boundedContext);
