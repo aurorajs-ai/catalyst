@@ -136,3 +136,48 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 ### Reglas relacionadas
 
 - **BR-TOOLS-ASSISTANT-USAGE-001** — comparte el handler de la pregunta; esta regla acota lo que se ofrece, aquella lo que se gasta.
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-003 — El asistente envía al modelo, como contexto, solo la pregunta y la respuesta de los últimos turnos de la conversación
+
+| Campo     | Valor                                                                           |
+| --------- | ------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                        |
+| Severidad | `blocking`                                                                      |
+| Origen    | `openspec/changes/archive/2026-11-10-assistant-conversation-memory/proposal.md` |
+
+### Enunciado
+
+Antes de la pregunta actual, el asistente envía al modelo la pregunta y la respuesta de los últimos
+5 turnos (`MAX_ASSISTANT_PREVIOUS_TURNS`) de la misma conversación, del más antiguo al más reciente.
+Los turnos se leen siempre filtrados por la cuenta del token (nunca la del payload) y por el
+`conversationId`; la ventana no se resume ni se compacta.
+
+### Casos exhaustivos
+
+| #   | Situación                                           | Resultado                                                            |
+| --- | --------------------------------------------------- | -------------------------------------------------------------------- |
+| 1   | Primera pregunta de un `conversationId` nuevo       | El modelo no recibe turnos previos                                   |
+| 2   | Pregunta de seguimiento con un turno guardado       | El modelo recibe ese turno (pregunta y respuesta) antes de la actual |
+| 3   | La conversación tiene más de 5 turnos guardados     | Solo los 5 últimos, del más antiguo al más reciente                  |
+| 4   | `conversationId` cuyos turnos son de otra cuenta    | Ningún turno; el modelo no recibe contexto previo                    |
+| 5   | La cuenta tiene turnos en otras conversaciones      | Solo entran los turnos del `conversationId` actual                   |
+| 6   | Un turno guardado tiene secciones, citas o acciones | Solo se envían su pregunta y su respuesta                            |
+| 7   | El job de retención borró un turno                  | El turno sale de la ventana                                          |
+
+### Tests
+
+- `backend/src/@app/tools/assistant-conversation/application/get-window/tools-get-assistant-conversation-window.service.spec.ts:'filters by the given account and conversation and asks for the newest `size` rows'`
+- `backend/src/@app/tools/assistant-conversation/application/get-window/tools-get-assistant-conversation-window.service.spec.ts:'returns the rows oldest first, reduced to question and answer'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'reads the window of the token account and the payload conversation, and sends its turns'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'sends each turn as a user and assistant pair before the current message, in order'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'keeps the system prompt first and identical whatever the turns'`
+- `backend/test/acceptance/tools/assistant-ask.e2e-spec.ts:'sends no previous turns on the first question and the first turn on the second'`
+- `backend/test/acceptance/tools/assistant-ask.e2e-spec.ts:'sends only the last turns, oldest first, when more are stored'`
+- `backend/test/acceptance/tools/assistant-ask.e2e-spec.ts:'leaves out the turns of another conversation of the same account'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-CONVERSATION-001** — gobierna la API de lectura de turnos; esta lectura interna queda acotada por la cuenta del token.
+- **BR-TOOLS-ASSISTANT-USAGE-002** — comparte el handler; aquella acota las acciones ofrecidas, esta el contexto de la conversación.
