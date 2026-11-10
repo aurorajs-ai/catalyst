@@ -3,10 +3,10 @@ id: T-382
 title: >-
   Probar la conexión con el secreto sin guardar en almacenamiento y buzones de
   correo
-status: Done
+status: In Progress
 assignee: []
 created_date: '2026-11-09T21:55:00Z'
-updated_date: '2026-11-09T23:44:00Z'
+updated_date: '2026-11-10T06:59:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -92,6 +92,14 @@ created: 2026-11-09T23:44:00Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-11-10T06:59:00Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-382 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
