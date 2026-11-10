@@ -46,11 +46,11 @@ function templatesWithFixtureManual(templates: string, tempDir: string): string 
 
   const files: Record<string, string> = {
     'iam/CONTEXT.md': '# Iam\n',
+    'tools/actions.yaml': '- id: create-key-value\n',
     'tools/CONTEXT.md': '# Tools\n',
     'tools/en/key-value.md': 'kv\n',
     'tools/es/key-value.md': 'clave-valor\n',
     'tools/processes.yaml': 'processes: []\n',
-    'tools/actions.yaml': '- id: create-key-value\n',
   };
 
   for (const [relativePath, content] of Object.entries(files)) {
