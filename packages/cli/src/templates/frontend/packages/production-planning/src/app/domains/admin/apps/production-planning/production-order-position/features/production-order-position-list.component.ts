@@ -157,6 +157,7 @@ const EVENTS_DIALOG_CLASS = 'max-h-[90vh] w-[90vw] overflow-y-auto sm:max-w-none
             [disabled]="positionActionsDisabled()"
             hlmBtn
             size="sm"
+            data-tour="production-planning.production-order-position.main-action"
             (click)="onNew()"
           >
             <ng-icon
