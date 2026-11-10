@@ -52,4 +52,4 @@
 
 ## 10. After archive
 
-- [ ] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the rule declared in the proposal's «Business rules affected» into the catalog.
+- [x] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the rule declared in the proposal's «Business rules affected» into the catalog.
