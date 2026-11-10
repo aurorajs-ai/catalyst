@@ -222,8 +222,6 @@ Cuando la factura supera todos los controles, las reglas configuradas deciden si
 
 ## Consultar el estado contable en el ERP
 
-<!-- process: report-erp-accounting-status -->
-
 Cuando una factura ya se ha enviado, el ERP (SAP) informa de lo que pasa con ella en contabilidad. Ese estado es distinto del estado del flujo: la factura sigue en **Sent** o **Archived** y la aplicación solo añade el estado contable al lado.
 
 1. Abre [la lista de facturas](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.consultar-las-facturas-y-sus-estados) y mira la columna **Estado en el ERP**, o abre la factura y mira la etiqueta que acompaña al estado, en la cabecera.
