@@ -680,7 +680,7 @@ export const navigationData = () => ({
       '  label: { es: Abrir gadgets, en: Open gadgets }',
       '',
     ].join('\n');
-    const actionsPath = 'cliter/alpha/manual/actions.yaml';
+    const actionsPath = 'cliter/alpha/actions.yaml';
     const TOUR = 'steps:\n  - { target: alpha.widget.header, title: Header, text: The page header }\n';
 
     beforeEach(() => {
@@ -705,7 +705,14 @@ export const navigationData = () => ({
       const gadget = compiled.en.sections.find((section) => section.chapterId === 'alpha.gadget');
 
       assert.deepEqual(widget?.actions, [
-        { id: 'open-widgets', route: '/alpha/widget', kind: 'open', label: 'Abrir widgets', permission: 'alpha.widget.access' },
+        {
+          id: 'open-widgets',
+          route: '/alpha/widget',
+          kind: 'open',
+          label: 'Abrir widgets',
+          permission: 'alpha.widget.access',
+          prefill: [],
+        },
         {
           id: 'create-widget',
           route: '/alpha/widget',
@@ -713,10 +720,18 @@ export const navigationData = () => ({
           tourId: 'alpha.widget',
           label: 'Crear un widget',
           permission: 'alpha.widget.access',
+          prefill: [],
         },
       ]);
       assert.deepEqual(gadget?.actions, [
-        { id: 'open-gadgets', route: '/alpha/gadget', kind: 'open', label: 'Open gadgets', permission: 'alpha.gadget.access' },
+        {
+          id: 'open-gadgets',
+          route: '/alpha/gadget',
+          kind: 'open',
+          label: 'Open gadgets',
+          permission: 'alpha.gadget.access',
+          prefill: [],
+        },
       ]);
     });
 
@@ -791,7 +806,7 @@ export const navigationData = () => ({
       write(actionsPath, ACTIONS);
       write('cliter/beta/manual/es/thing.md', chapter('/beta/thing', '# Things\n\n## Use\n\nText\n'));
       write(
-        'cliter/beta/manual/actions.yaml',
+        'cliter/beta/actions.yaml',
         '- { id: open-widgets, route: /beta/thing, kind: open, label: { es: X } }\n',
       );
 
@@ -849,6 +864,137 @@ export const navigationData = () => ({
       write(actionsPath, 'actions: []\n');
 
       await failsNaming('list');
+    });
+  });
+
+  describe('guided actions prefill', () => {
+    const CREATE_WIDGET = [
+      '- id: create-widget',
+      '  route: /alpha/widget',
+      '  kind: create',
+      '  label: { es: Crear un widget, en: Create a widget }',
+      '',
+    ].join('\n');
+    const actionsPath = 'cliter/alpha/actions.yaml';
+    const modulePath = 'cliter/alpha/widget.module.yaml';
+
+    beforeEach(() => {
+      for (const lang of ['es', 'en']) {
+        write(`cliter/alpha/manual/${lang}/widget.md`, chapter('/alpha/widget', '# Widgets\n\n## Create\n\nText\n'));
+      }
+      write(actionsPath, CREATE_WIDGET);
+    });
+
+    const moduleYaml = (header: string[], properties: string[]): string =>
+      ['moduleName: widget', ...header, 'aggregateProperties:', ...properties, ''].join('\n');
+
+    const prefillOf = async (lang: 'en' | 'es' = 'en', id = 'create-widget'): Promise<string[] | undefined> => {
+      const compiled = await compileManual(roots);
+      return compiled[lang].sections.flatMap((section) => section.actions).find((action) => action.id === id)?.prefill;
+    };
+
+    it('lists enum and boolean properties in declaration order and skips the other types', async () => {
+      write(
+        modulePath,
+        moduleYaml(
+          ['hasAssistant: true'],
+          [
+            '  - { name: reference, type: varchar }',
+            '  - { name: priority, type: enum }',
+            '  - { name: quantity, type: int }',
+            '  - { name: isUrgent, type: boolean }',
+          ],
+        ),
+      );
+
+      assert.deepEqual(await prefillOf(), ['priority', 'isUrgent']);
+    });
+
+    it('excludes a property that declares hasAssistant false and a read-only one', async () => {
+      write(
+        modulePath,
+        moduleYaml(
+          ['hasAssistant: true'],
+          [
+            '  - { name: priority, type: enum }',
+            '  - { name: status, type: enum, hasAssistant: false }',
+            '  - { name: isLocked, type: boolean, readOnly: true }',
+            '  - { name: isUrgent, type: boolean, hasAssistant: true }',
+          ],
+        ),
+      );
+
+      assert.deepEqual(await prefillOf(), ['priority', 'isUrgent']);
+    });
+
+    it('lists nothing for a module that does not declare the flag or declares it false', async () => {
+      write(modulePath, moduleYaml([], ['  - { name: priority, type: enum }']));
+      assert.deepEqual(await prefillOf(), []);
+
+      write(modulePath, moduleYaml(['hasAssistant: false'], ['  - { name: priority, type: enum }']));
+      assert.deepEqual(await prefillOf(), []);
+    });
+
+    it('lists nothing for an open action even when the module opts in', async () => {
+      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum }']));
+      write(actionsPath, '- { id: open-widgets, route: /alpha/widget, kind: open, label: { es: X, en: X } }\n');
+
+      assert.deepEqual(await prefillOf('en', 'open-widgets'), []);
+    });
+
+    it('lists nothing for a create action whose route has no module YAML', async () => {
+      assert.deepEqual(await prefillOf(), []);
+    });
+
+    it('never lists a password or an encrypted property', async () => {
+      write(
+        modulePath,
+        moduleYaml(
+          ['hasAssistant: true'],
+          [
+            '  - { name: secret, type: password }',
+            '  - { name: token, type: encrypted }',
+            '  - { name: priority, type: enum }',
+          ],
+        ),
+      );
+
+      assert.deepEqual(await prefillOf(), ['priority']);
+    });
+
+    it('lists a new enum without touching the catalog', async () => {
+      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum }']));
+      const catalogBefore = readFileSync(join(root, actionsPath), 'utf8');
+      assert.deepEqual(await prefillOf(), ['priority']);
+
+      write(
+        modulePath,
+        moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum }', '  - { name: channel, type: enum }']),
+      );
+
+      assert.deepEqual(await prefillOf(), ['priority', 'channel']);
+      assert.equal(readFileSync(join(root, actionsPath), 'utf8'), catalogBefore);
+    });
+
+    it('carries the same list in every language and writes it to the index output', async () => {
+      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum }']));
+
+      const compiled = await compileManual(roots);
+
+      assert.deepEqual(compiled.es.index.find((entry) => entry.id === 'alpha.widget')?.actions[0].prefill, ['priority']);
+      assert.deepEqual(compiled.en.index.find((entry) => entry.id === 'alpha.widget')?.actions[0].prefill, ['priority']);
+    });
+
+    it('still fails when the catalog declares a prefill key', async () => {
+      write(
+        actionsPath,
+        '- { id: create-widget, route: /alpha/widget, kind: create, label: { es: X, en: X }, prefill: [priority] }\n',
+      );
+
+      await assert.rejects(
+        compileManual(roots),
+        (error: Error) => /actions\.yaml/.test(error.message) && error.message.includes('prefill'),
+      );
     });
   });
 
