@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-10T00:27:00Z'
-updated_date: '2026-11-10T12:26:00Z'
+updated_date: '2026-11-10T13:48:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -49,3 +49,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-10: PR upstream abierto https://github.com/SchemaStore/schemastore/pull/6618 (fileMatch + **/cliter/*/*.module.yaml, conserva *.aurora.yaml/yml; node cli.js check exit 0). El script de aurora-json-schema no edita fileMatch: cambio manual en el fork. Pendiente tras el merge: --sync-catalog en aurora-json-schema y actualizar schema-versioning.md (fragmento + línea 78).
+<!-- SECTION:NOTES:END -->
