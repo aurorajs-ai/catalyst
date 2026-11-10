@@ -476,7 +476,9 @@
     "purchaseInvoiceNotHeld": "Esta factura de compra no está bloqueada, por lo que no se puede liberar.",
     "purchaseInvoiceStepTwoRepeatNeedsFailure": "El paso 2 solo se puede repetir en una factura en revisión cuyo paso 2 ha fallado.",
     "purchaseInvoiceNotReprocessable": "Solo se puede reprocesar una factura en revisión o en error.",
-    "purchaseInvoiceHeldNeedsRelease": "Esta factura de compra está bloqueada: solo puede salir de ese estado con la operación de liberar la retención."
+    "purchaseInvoiceHeldNeedsRelease": "Esta factura de compra está bloqueada: solo puede salir de ese estado con la operación de liberar la retención.",
+    "purchaseInvoiceErpStatusNeedsSent": "Esta factura de compra todavía no se ha enviado, por lo que el ERP no puede informar de su estado contable. Solo una factura enviada o archivada lo admite.",
+    "purchaseInvoiceErpStatusUnknown": "El estado de ERP \"{{code}}\" no está configurado para las facturas de compra."
   },
   "purchase-invoice-position-tax": {
     "Amount": "Importe",
