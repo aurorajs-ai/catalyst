@@ -3,10 +3,10 @@ id: T-369
 title: >-
   SAP informa el estado contable de una factura enviada: contabilizada, pagada o
   anulada
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T19:37:00Z'
-updated_date: '2026-11-10T12:23:00Z'
+updated_date: '2026-11-10T13:49:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -152,4 +152,27 @@ DoD 2: Prettier limpio en los ficheros tocados (salvo snapshot.json de drizzle-k
 Revisión de procesos con la definición nueva (PR #673, fusionada en la rama): el aviso de SAP es trabajo automático sin parte humana por factura y cambia un dato visible → sin proceso, una frase en el capítulo del listado. La sección H2 del manual se sustituyó por la fila de la columna Estado ERP (commit 33e3f3e0a). Procesos: sin cambios.
 
 PR #674 abierta contra main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #674
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-10T13:49:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
