@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-10T17:21:00Z'
+updated_date: '2026-11-10T22:41:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,9 +36,8 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de ACME
   T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-378 [In Progress] - El asistente recuerda la conversación y convive con los formularios en diálogo
+  T-371 [To Do] - El asistente lee el formulario abierto, explica sus campos y rellena los selectores de opciones fijas
+  T-377 [To Do] - Las listas generadas en modo diálogo llevan el atributo main-action de la plantilla actual
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
-  T-371 [To Do] - El asistente lee el formulario abierto, explica sus campos y rellena los selectores de opciones fijas  espera a: T-378
-  T-377 [To Do] - Las listas generadas en modo diálogo llevan el atributo main-action de la plantilla actual  espera a: T-378
 <!-- SECTION:DESCRIPTION:END -->

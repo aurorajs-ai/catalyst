@@ -1,10 +1,10 @@
 ---
 id: T-378
 title: El asistente recuerda la conversación y convive con los formularios en diálogo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-08T18:10:00Z'
-updated_date: '2026-11-10T22:16:00Z'
+updated_date: '2026-11-10T22:34:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -77,4 +77,27 @@ Files to touch:
 Gates: spec conformity (fresh), /security-review sin hallazgos, judgment-day dos jueces APPROVED tras 1 ronda de fix, /code-review high (2 hallazgos corregidos). hr:lint-barrels: 37 violaciones, las mismas que en main.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/679 (rama task/T-378, commit da64a7f52).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #679
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-10T22:34:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
