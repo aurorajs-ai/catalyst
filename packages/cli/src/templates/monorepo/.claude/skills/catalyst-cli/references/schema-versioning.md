@@ -22,16 +22,19 @@ Inside, the Aurora entry looks like:
 {
   "name": "Aurora Agile Meta-Framework",
   "description": "Yaml for Aurora Agile Meta-Framework",
-  "fileMatch": ["*.aurora.yaml", "*.aurora.yml"],
-  "url": "https://www.schemastore.org/aurora-1.3.json",
+  "fileMatch": ["*.aurora.yaml", "*.aurora.yml", "**/cliter/*/*.module.yaml"],
+  "url": "https://www.schemastore.org/aurora-2.0.json",
   "versions": {
     "1.0": "https://www.schemastore.org/aurora-1.0.json",
     "1.1": "https://www.schemastore.org/aurora-1.1.json",
     "1.2": "https://www.schemastore.org/aurora-1.2.json",
-    "1.3": "https://www.schemastore.org/aurora-1.3.json"
+    "1.3": "https://www.schemastore.org/aurora-1.3.json",
+    "2.0": "https://www.schemastore.org/aurora-2.0.json"
   }
 }
 ```
+
+The `**/cliter/*/*.module.yaml` pattern arrives with SchemaStore PR #6618; until it merges, the published catalog lists only `*.aurora.yaml` and `*.aurora.yml`.
 
 `url` always points at the **latest** version. `versions` lists every published minor.
 
@@ -75,7 +78,7 @@ If a field is **valid in the JSON schema** but **not yet supported by the codege
 
 ## Pinning the project to a specific version
 
-The SchemaStore `fileMatch` above lists only `*.aurora.yaml`, so editors do not associate the `*.module.yaml` module files with the schema automatically; the directive below does. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
+Editors associate the `cliter/<bounded-context>/<module>.module.yaml` files with the default schema through the `fileMatch` above. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
 
 ```yaml
 # yaml-language-server: $schema=https://www.schemastore.org/aurora-1.2.json
