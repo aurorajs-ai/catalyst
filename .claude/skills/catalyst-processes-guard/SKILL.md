@@ -34,9 +34,28 @@ Orientation map: `docs/processes/README.md` (it carries no format; the format li
 
 ## What a process is
 
-A **process** is a goal a user reaches across several screens of one BC, in an order (granting a
-person access: optionally prepare a role, optionally create a tenant, then create the account).
-A task done on one screen belongs to the manual only, never to the catalog.
+A **process** is the ordered set of actions that takes the business to a state with value of its own
+(granting a person access: optionally prepare a role, optionally create a tenant, then create the
+account; the person can now sign in). A user or a service account starts it. An **action** is one
+operation of the system; it has value only as part of a process.
+
+The business end separates a process from an action; the number of actions or of screens does not.
+A state is a business end when it passes these three tests:
+
+- It is written as a state reached, not as an activity: «un proveedor queda dado de alta», not
+  «rellenar la ficha del proveedor».
+- Someone in the business asks for it by name, without naming screens, records or buttons. The
+  business asks for «acceso para María», never for «un rol».
+- The work can stop there: someone can now do something they could not do before, and no further
+  action is needed to collect that value. A role with no account fails (it only serves the next
+  action); an account with its role passes.
+
+A business end may be the entry of another process (`plan-campaign` ends where `record-production`
+starts): the work changes hands or moment at that point.
+
+The format below declares the path of a process as screens, so a process with no screen has no entry
+in the catalog.
+
 The catalog is the current-state owner of that sequence. One owner per question:
 
 | Question | Owner |
@@ -170,7 +189,7 @@ pnpm test:processes       # validator tests
 2. Copying a rule statement, a field list or a button sequence into a process or its `goal`.
 3. Changing an `id` or reusing a `retired` one.
 4. Marking `active` without a supporting screen or without the marker in every language.
-5. Listing every conceivable flow up front. Add a process when a user goal across screens exists or is
+5. Listing every conceivable flow up front. Add a process when a business end exists or is
    decided in a PRD.
 6. Citing a process from a business rule.
 7. Adding keys (`operation`, `actor`, `branches`) the schema does not declare.
