@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import type { PackageManifest } from '../domain/package-manifest.js';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
+import { defaultGitRunner, migrateModuleFiles } from '../domain/module-file-migration.js';
 import { loadTemplatePackageManifests } from '../domain/package-manifest-loader.js';
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
 import { PROJECT_LOCKFILE_FILE, PROJECT_LOCKFILE_NOT_FOUND } from '../domain/project-lockfile.js';
@@ -42,6 +43,49 @@ function scaffoldBranchExists(projectDir: string): boolean {
   return result.status === 0;
 }
 
+/** Refuses a repository without `aurora/scaffold`; `catalyst add` and `catalyst upgrade` both need it. */
+function assertScaffoldBranch(projectDir: string): void {
+  if (scaffoldBranchExists(projectDir)) return;
+
+  throw new Error(
+    `Branch "${SCAFFOLD_BRANCH}" not found: this project was not created with a catalyst that records its scaffold. A clone gets the branch with "git fetch origin ${SCAFFOLD_BRANCH}:${SCAFFOLD_BRANCH}".`,
+  );
+}
+
+/** Tracked files with staged or unstaged changes; untracked files neither get migrated nor staged. */
+function changedTrackedFiles(projectDir: string): string[] {
+  // `git()` trims its output, which would eat the leading space of the first porcelain line.
+  return git(projectDir, ['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean);
+}
+
+function assertCleanWorkingTree(projectDir: string): void {
+  const changed = changedTrackedFiles(projectDir);
+  if (changed.length === 0) return;
+
+  throw new Error(
+    `The working tree has uncommitted changes:\n${changed.map((file) => `  ${file}`).join('\n')}\nCommit or stash them, then run "catalyst upgrade" again. Nothing was changed.`,
+  );
+}
+
+/**
+ * Runs the module-file migration and commits what it staged, with the project's own git hooks: a
+ * failing hook stops the command with the changes staged. It commits before the scaffold merge,
+ * which refuses to run over uncommitted local changes to the files the merge also touches.
+ */
+function migrateAndCommitModuleFiles(projectDir: string, log: (message: string) => void): void {
+  const result = migrateModuleFiles({ git: defaultGitRunner, projectDir });
+  if (result.renamed.length + result.rewritten.length + result.locksUpdated.length === 0) return;
+
+  git(projectDir, [
+    'commit',
+    '-m',
+    'chore(catalyst): rename module definition files to <module>.module.yaml',
+  ]);
+  log(
+    `Renamed ${result.renamed.length} module file(s) and rewrote ${result.rewritten.length} generated file(s).`,
+  );
+}
+
 /** The tip of `aurora/scaffold`, or `''` when the branch is missing (`commitScaffold` then refuses). */
 function scaffoldTip(projectDir: string): string {
   if (!scaffoldBranchExists(projectDir)) return '';
@@ -69,11 +113,7 @@ export function commitScaffold(
   renderedDir: string,
   cliVersion: string,
 ): 'committed' | 'up-to-date' {
-  if (!scaffoldBranchExists(projectDir)) {
-    throw new Error(
-      `Branch "${SCAFFOLD_BRANCH}" not found: this project was not created with a catalyst that records its scaffold. A clone gets the branch with "git fetch origin ${SCAFFOLD_BRANCH}:${SCAFFOLD_BRANCH}".`,
-    );
-  }
+  assertScaffoldBranch(projectDir);
 
   const gitDir = git(projectDir, ['rev-parse', '--absolute-git-dir']);
   const indexDir = fs.mkdtempSync(join(tmpdir(), 'catalyst-scaffold-index-'));
@@ -224,8 +264,10 @@ export interface UpgradeProjectOptions {
 /**
  * `catalyst upgrade`: renders the scaffold plus every package the lockfile lists, with the running
  * CLI (so the lockfile ends up naming its version), commits it on `aurora/scaffold`, merges it and
- * runs the post-merge steps; the valued `.env` keys of every locked package are written when absent. A project without the lockfile, or one that locks a package this CLI no
- * longer ships, is refused before any git write: rendering a subset would delete the missing files.
+ * runs the post-merge steps; the valued `.env` keys of every locked package are written when absent. A project without the lockfile, without `aurora/scaffold`, with uncommitted
+ * changes to tracked files, or one that locks a package this CLI no longer ships, is refused before
+ * any write; module definition files are then migrated and committed on their own before the render.
+ * A rendering that would delete missing files is why a package subset is refused: rendering a subset would delete the missing files.
  */
 export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
   const { cliVersion, projectDir, templatesDir } = options;
@@ -245,6 +287,10 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
       `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed.`,
     );
   }
+
+  assertScaffoldBranch(projectDir);
+  assertCleanWorkingTree(projectDir);
+  migrateAndCommitModuleFiles(projectDir, options.log ?? (() => {}));
 
   const manifests = catalog.filter((manifest) => lockfile.packages.includes(manifest.name));
 
