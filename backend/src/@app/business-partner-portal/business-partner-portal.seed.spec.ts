@@ -121,6 +121,15 @@ describe('business-partner-portal seed permissions', () => {
     expect(permission?.roleIds).toEqual([]);
   });
 
+  it('seeds the reportErpStatus permission of the purchase invoice with no role', () => {
+    const permission = permissions.find(
+      (entry) => entry.name === 'businessPartnerPortal.purchaseInvoiceHeader.reportErpStatus',
+    );
+
+    expect(permission?.id).toBe('d4395785-a362-5d07-8f34-bd96e92e1204');
+    expect(permission?.roleIds).toEqual([]);
+  });
+
   it('keeps every permission id unique', () => {
     expect(new Set(permissions.map((permission) => permission.id)).size).toBe(permissions.length);
   });
