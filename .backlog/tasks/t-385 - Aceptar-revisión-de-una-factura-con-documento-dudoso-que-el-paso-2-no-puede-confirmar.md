@@ -3,10 +3,10 @@ id: T-385
 title: >-
   Aceptar revisión de una factura con documento dudoso que el paso 2 no puede
   confirmar
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-11T08:54:00Z'
-updated_date: '2026-11-11T10:05:00Z'
+updated_date: '2026-11-11T10:24:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -308,4 +308,27 @@ Experimento T-351 (doc-14) — judgment-day:
 - Ronda 1 (dos jueces + /code-review medium): 3 hallazgos graves verificados por el orquestador (espejo del packager sin regenerar; test tautológico; aserción con arrayContaining que no fijaba los cambios de reproceso). Refutados: carrera lectura/movimiento (no hay arista IN_REVIEW -> ERROR), usar moveToIfIn (sin cuenta saltaría los roles).
 - Ronda 2 (re-juicio de un juez sobre el delta): 0 hallazgos graves; una sugerencia (puntero de CONTEXT.md) corregida.
 - JUDGMENT: APPROVED.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión interactiva con /task (etiqueta mode:headless, nunca despachada)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #683
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-11T10:24:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
