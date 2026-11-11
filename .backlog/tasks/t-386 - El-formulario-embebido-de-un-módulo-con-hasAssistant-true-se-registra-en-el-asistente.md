@@ -3,10 +3,10 @@ id: T-386
 title: >-
   El formulario embebido de un módulo con hasAssistant: true se registra en el
   asistente
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-11T10:01:00Z'
-updated_date: '2026-11-11T10:01:00Z'
+updated_date: '2026-11-11T11:05:00Z'
 labels:
   - tier:medium
   - lane:frontier
