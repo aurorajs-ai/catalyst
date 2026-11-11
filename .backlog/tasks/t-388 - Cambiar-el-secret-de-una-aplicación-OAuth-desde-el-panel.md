@@ -1,10 +1,10 @@
 ---
 id: T-388
 title: Cambiar el secret de una aplicación OAuth desde el panel
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-11T11:08:00Z'
-updated_date: '2026-11-11T11:57:00Z'
+updated_date: '2026-11-11T12:34:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -70,4 +70,27 @@ Evidencia de los criterios (rama task/T-388, commits b4e76ab96 y b60e12bd5):
 - Fuera de alcance: retirar isMaster va en T-389.
 
 PR: avvale/aurora-catalyst#688
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #688
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-11T12:34:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
