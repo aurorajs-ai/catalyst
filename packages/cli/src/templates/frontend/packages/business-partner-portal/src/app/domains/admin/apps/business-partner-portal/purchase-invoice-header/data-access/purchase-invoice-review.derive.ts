@@ -529,7 +529,7 @@ export function isInvoiceEditable(
 }
 
 /** The flow actions of the detail, in the order the buttons are shown. */
-export type ReviewFlowAction = 'REPROCESS' | 'ACCEPT_DUPLICATE' | 'RELEASE_HOLD';
+export type ReviewFlowAction = 'REPROCESS' | 'ACCEPT_DUPLICATE' | 'ACCEPT_REVIEW' | 'RELEASE_HOLD';
 
 /**
  * The flow actions the detail offers for an invoice, decided by its state code and issues alone.
@@ -537,6 +537,7 @@ export type ReviewFlowAction = 'REPROCESS' | 'ACCEPT_DUPLICATE' | 'RELEASE_HOLD'
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-042
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-067
  */
 export function flowActionsOf(
   invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
@@ -544,9 +545,21 @@ export function flowActionsOf(
   const stateCode = invoice?.state?.code;
 
   if (stateCode === 'IN_REVIEW') {
-    return invoice?.issues?.includes('DUPLICATED')
-      ? ['REPROCESS', 'ACCEPT_DUPLICATE']
-      : ['REPROCESS'];
+    const issues = invoice?.issues ?? [];
+    const actions: ReviewFlowAction[] = ['REPROCESS'];
+
+    if (issues.includes('DUPLICATED')) actions.push('ACCEPT_DUPLICATE');
+    // A doubtful document read without a failed extraction and with a supplier assigned: the
+    // reviewer can vouch for the key fields instead of asking step 2 again.
+    if (
+      issues.includes('DOUBTFUL_DOCUMENT') &&
+      !issues.includes('EXTRACTION_FAILED') &&
+      invoice?.businessPartnerId != null
+    ) {
+      actions.push('ACCEPT_REVIEW');
+    }
+
+    return actions;
   }
   if (stateCode === 'ERROR') return ['REPROCESS'];
   if (stateCode === 'BLOCKED') return ['RELEASE_HOLD'];
