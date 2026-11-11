@@ -71,10 +71,23 @@ jobs:
       # "Ineffective mark-compacts near heap limit" the first time a change added template files.
       # The runner has 16 GB, so raising the ceiling costs nothing; splitting the suite into
       # several processes would be the structural fix if it ever climbs again.
+      # TEMPORARY (measurement for PR #690): sample memory every 5s while the suite runs.
+      - name: Start memory monitor
+        run: |
+          nproc
+          (while true; do echo "MEM $(date -u +%T) used=$(free -m | awk '/Mem:/{print $3}') avail=$(free -m | awk '/Mem:/{print $7}') swap=$(free -m | awk '/Swap:/{print $3}')"; sleep 5; done) > "$RUNNER_TEMP/mem.log" 2>&1 &
+
       - name: Run the package suite
         run: pnpm cli:test
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+
+      # TEMPORARY (measurement for PR #690).
+      - name: Print memory monitor
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/mem.log"
+          sudo dmesg | grep -iE 'oom|killed process' || echo "no OOM in dmesg"
 
       # A dependency the CLI adds could still fork a peer another publishable package declares if
       # its install were ever folded back into the workspace — this is exactly how
