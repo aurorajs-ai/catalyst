@@ -27,7 +27,7 @@
     "Secret": "Secreto",
     "SecretLeaveEmptyToKeep": "Déjalo vacío para mantener el secreto actual",
     "Title": "Aplicaciones",
-    "TokenEndpointAuthMethod": "Método de autenticación del endpoint de token",
+    "TokenEndpointAuthMethod": "Método de autenticación",
     "TokenEndpointAuthMethod.NONE": "Ninguno (cliente público)",
     "TokenEndpointAuthMethod.CLIENT_SECRET_BASIC": "Secreto de cliente (HTTP Basic)"
   },
