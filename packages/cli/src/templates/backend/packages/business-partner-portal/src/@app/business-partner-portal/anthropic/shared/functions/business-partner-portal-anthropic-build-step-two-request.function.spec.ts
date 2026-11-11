@@ -2,6 +2,8 @@ import { BusinessPartnerPortalExtractionFieldScopeEnum } from '@api/graphql.js';
 import {
   BusinessPartnerPortalExtractionStepTwoUnrecoverableError,
   type BusinessPartnerPortalExtractionStepTwoRequest,
+  type BusinessPartnerPortalExtractionStepTwoRequestedField,
+  type BusinessPartnerPortalExtractionStepTwoValueType,
 } from '@app/business-partner-portal/shared/index.js';
 
 import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
@@ -23,6 +25,7 @@ const request = (
       profileContext: 'Printed top right, next to the logo',
       admittedValues: ['MAD01', 'BCN02'],
       choices: null,
+      valueType: 'TEXT',
     },
     {
       scope: BusinessPartnerPortalExtractionFieldScopeEnum.LINE,
@@ -31,6 +34,7 @@ const request = (
       profileContext: null,
       admittedValues: [],
       choices: null,
+      valueType: 'TEXT',
     },
     {
       scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
@@ -39,6 +43,7 @@ const request = (
       profileContext: null,
       admittedValues: [],
       choices: null,
+      valueType: 'TEXT',
     },
   ],
   positions: [
@@ -136,6 +141,7 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
             profileContext: null,
             admittedValues: [],
             choices: null,
+            valueType: 'TEXT',
           },
         ],
       }),
@@ -158,6 +164,7 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
             profileContext: null,
             admittedValues: [],
             choices: { isMultiple: false, codes: ['ECONOMY', 'BUSINESS'] },
+            valueType: 'SELECT',
           },
         ],
       }),
@@ -178,6 +185,7 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
             profileContext: null,
             admittedValues: [],
             choices: { isMultiple: true, codes: ['BAGGAGE', 'MEAL'] },
+            valueType: 'MULTISELECT',
           },
         ],
       }),
@@ -191,6 +199,80 @@ describe('businessPartnerPortalAnthropicBuildStepTwoRequest', () => {
 
   it('writes no option line for a field without choices', () => {
     expect(userText(build())).not.toContain('option codes');
+  });
+
+  const typedField = (
+    code: string,
+    valueType: BusinessPartnerPortalExtractionStepTwoValueType,
+  ): BusinessPartnerPortalExtractionStepTwoRequestedField => ({
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,
+    code,
+    dictionaryContext: null,
+    profileContext: null,
+    admittedValues: [],
+    choices: null,
+    valueType,
+  });
+
+  it('labels a NUMBER field and asks for a dot as decimal separator with no thousands separator', () => {
+    const text = userText(build({ requestedFields: [typedField('totalAmount', 'NUMBER')] }));
+
+    expect(text).toContain(
+      [
+        '- HEADER totalAmount (number)',
+        '  Answer format: a number with a dot as decimal separator and no thousands separator, such as 1234.56',
+      ].join('\n'),
+    );
+  });
+
+  it('labels a DATE field and asks for YYYY-MM-DD', () => {
+    const text = userText(build({ requestedFields: [typedField('invoiceDate', 'DATE')] }));
+
+    expect(text).toContain(
+      ['- HEADER invoiceDate (date)', '  Answer format: a date as YYYY-MM-DD'].join('\n'),
+    );
+  });
+
+  it('labels a BOOLEAN field and asks for true or false', () => {
+    const text = userText(build({ requestedFields: [typedField('isPaid', 'BOOLEAN')] }));
+
+    expect(text).toContain(
+      ['- HEADER isPaid (boolean)', '  Answer format: true or false'].join('\n'),
+    );
+  });
+
+  it.each([
+    ['TEXT', 'text'],
+    ['ENCRYPTED', 'text'],
+    ['UNSUPPORTED', 'text'],
+    ['SELECT', 'option code'],
+    ['MULTISELECT', 'option code'],
+  ] as const)('labels a %s field as %s and gives it no answer format line', (valueType, label) => {
+    const text = userText(build({ requestedFields: [typedField('someField', valueType)] }));
+
+    expect(text).toContain(`- HEADER someField (${label})`);
+    expect(text).not.toContain('Answer format');
+  });
+
+  it('tells the model to copy only texts as printed and to answer typed values in their field format', () => {
+    const system = String(build().system).split('\n');
+
+    expect(system).toContain(
+      'Copy a text exactly as printed. Answer a number, a date or a boolean in the format given for each field, whatever format the document prints.',
+    );
+    expect(system.filter((line) => /as printed/.test(line))).toHaveLength(1);
+  });
+
+  it('describes the answer value in the JSON schema with the same split between texts and typed values', () => {
+    const value = (
+      BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA as {
+        properties: { header: { items: { properties: { value: { description: string } } } } };
+      }
+    ).properties.header.items.properties.value;
+
+    expect(value.description).toContain(
+      'A text as printed in the document; a number, a date or a boolean in the answer format of its field',
+    );
   });
 
   it('lists the stored positions as locators for the LINE fields', () => {

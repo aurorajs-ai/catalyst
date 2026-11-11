@@ -1480,6 +1480,10 @@ export interface BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput {
     id: string;
 }
 
+export interface BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput {
+    id: string;
+}
+
 export interface BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput {
     id: string;
 }
@@ -4643,6 +4647,7 @@ export interface IMutation {
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
+    businessPartnerPortalAcceptReviewPurchaseInvoiceHeader(payload: BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalReprocessPurchaseInvoiceHeader(payload: BusinessPartnerPortalReprocessPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalReleaseHoldPurchaseInvoiceHeader(payload: BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalSavePurchaseInvoiceHeader(payload: BusinessPartnerPortalSavePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;

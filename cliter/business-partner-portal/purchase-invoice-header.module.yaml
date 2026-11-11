@@ -448,6 +448,9 @@ additionalApis:
   - path: business-partner-portal/purchase-invoice-header/force-duplicate
     resolverType: mutation
     httpMethod: post
+  - path: business-partner-portal/purchase-invoice-header/accept-review
+    resolverType: mutation
+    httpMethod: post
   - path: business-partner-portal/purchase-invoice-header/reprocess
     resolverType: mutation
     httpMethod: post

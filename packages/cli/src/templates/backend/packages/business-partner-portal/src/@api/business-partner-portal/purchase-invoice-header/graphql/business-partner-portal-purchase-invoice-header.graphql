@@ -344,6 +344,14 @@ input BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput {
 }
 
 """
+Payload of the accept-review operation: the invoice in review with a doubtful document whose
+reviewer confirms the key fields (supplier invoice number, date and total amount) as read.
+"""
+input BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput {
+  id: ID!
+}
+
+"""
 Payload of the release-hold operation: the held invoice to release before its hold days pass.
 """
 input BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput {
@@ -667,6 +675,10 @@ type Mutation {
 
   businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(
     payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput!
+  ): BusinessPartnerPortalPurchaseInvoiceHeader
+
+  businessPartnerPortalAcceptReviewPurchaseInvoiceHeader(
+    payload: BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput!
   ): BusinessPartnerPortalPurchaseInvoiceHeader
 
   businessPartnerPortalReprocessPurchaseInvoiceHeader(

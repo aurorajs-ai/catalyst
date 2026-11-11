@@ -713,10 +713,15 @@ describe('isInvoiceEditable', () => {
 });
 
 describe('flowActionsOf', () => {
-  const invoiceWith = (stateCode: string | null, issues: string[] = []) =>
+  const invoiceWith = (
+    stateCode: string | null,
+    issues: string[] = [],
+    businessPartnerId: string | null = 'bp-1',
+  ) =>
     loadedInvoice({
       state: stateCode ? { code: stateCode } : null,
       issues,
+      businessPartnerId,
     } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
 
   it('offers Reprocess alone to an invoice in review without a duplicate', () => {
@@ -731,6 +736,62 @@ describe('flowActionsOf', () => {
       'REPROCESS',
       'ACCEPT_DUPLICATE',
     ]);
+  });
+
+  describe('Accept review', () => {
+    it('is offered to an invoice in review that holds DOUBTFUL_DOCUMENT, has no EXTRACTION_FAILED and has a supplier', () => {
+      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT']))).toEqual([
+        'REPROCESS',
+        'ACCEPT_REVIEW',
+      ]);
+      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['TAX_ERROR', 'DOUBTFUL_DOCUMENT']))).toEqual([
+        'REPROCESS',
+        'ACCEPT_REVIEW',
+      ]);
+    });
+
+    it('comes after Accept duplicate when the invoice holds both DUPLICATED and DOUBTFUL_DOCUMENT', () => {
+      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', 'DUPLICATED']))).toEqual([
+        'REPROCESS',
+        'ACCEPT_DUPLICATE',
+        'ACCEPT_REVIEW',
+      ]);
+    });
+
+    it('is not offered without DOUBTFUL_DOCUMENT', () => {
+      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['TAX_ERROR']))).toEqual(['REPROCESS']);
+    });
+
+    it('is not offered when the invoice holds EXTRACTION_FAILED', () => {
+      expect(
+        flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', 'EXTRACTION_FAILED'])),
+      ).toEqual(['REPROCESS']);
+    });
+
+    it('is not offered without a supplier', () => {
+      expect(flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT'], null))).toEqual([
+        'REPROCESS',
+      ]);
+    });
+
+    // The three outcomes of the identification that leave the invoice without a supplier.
+    it.each(['SEVERAL_SUPPLIERS', 'WITHOUT_SUPPLIER', 'SUPPLIER_TIN_MISMATCH'])(
+      'is not offered to a doubtful invoice left by %s without a supplier',
+      (issue) => {
+        expect(flowActionsOf(invoiceWith('IN_REVIEW', ['DOUBTFUL_DOCUMENT', issue], null))).toEqual(
+          ['REPROCESS'],
+        );
+      },
+    );
+
+    it.each(['ERROR', 'BLOCKED', 'RECEIVED', 'EXTRACTED', 'PROCESSING', 'SENT'])(
+      'is not offered in %s with every other condition met',
+      (code) => {
+        expect(flowActionsOf(invoiceWith(code, ['DOUBTFUL_DOCUMENT']))).not.toContain(
+          'ACCEPT_REVIEW',
+        );
+      },
+    );
   });
 
   it('offers Reprocess alone to an invoice in error, even if it holds DUPLICATED', () => {
