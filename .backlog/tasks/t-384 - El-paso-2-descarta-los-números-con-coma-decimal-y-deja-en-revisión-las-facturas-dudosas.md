@@ -3,9 +3,10 @@ id: T-384
 title: >-
   El paso 2 descarta los números con coma decimal y deja en revisión las
   facturas dudosas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-11T08:51:00Z'
+updated_date: '2026-11-11T08:53:00Z'
 labels:
   - tier:medium
   - lane:frontier
