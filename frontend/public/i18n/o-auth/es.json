@@ -20,7 +20,6 @@
     "Clients": "Clients",
     "Code": "Código",
     "Errors.SecretRequired": "Una aplicación confidencial (secreto de cliente) requiere un secreto. Introduce uno o cambia el método a Ninguno.",
-    "IsMaster": "Maestro",
     "Name": "Nombre",
     "NoApplicationsFound": "No se encontraron aplicaciones.",
     "RowId": "Row Id",

@@ -123,9 +123,9 @@ describe('OAuthBootstrapSeeder', () => {
         id: BOOTSTRAP_OAUTH_APP_ID,
         code: BOOTSTRAP_OAUTH_APP_CODE,
         tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
-        isMaster: true,
       });
       expect(payload).not.toHaveProperty('secret');
+      expect(payload).not.toHaveProperty('isMaster');
     });
 
     it('seeds the AUTHORIZATION_CODE client the IAM bootstrap admin points at', async () => {

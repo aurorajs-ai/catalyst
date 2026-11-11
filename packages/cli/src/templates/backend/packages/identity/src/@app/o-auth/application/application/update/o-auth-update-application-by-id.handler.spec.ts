@@ -61,7 +61,6 @@ describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', ()
     name: 'Aurora',
     tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC',
     secret: STORED_HASH, // a real bcrypt hash — as stored in the DB
-    isMaster: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: null,
     deletedAt: null,

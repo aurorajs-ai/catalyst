@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type OAuthApplication } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -61,16 +61,6 @@ export const getApplicationStandaloneColumns = (properties?: {
         flexRenderComponent(EnumCell, {
           inputs: { prefix: 'o-auth.application.TokenEndpointAuthMethod' },
         }),
-    },
-    {
-      accessorKey: 'isMaster',
-      id: 'isMaster',
-      size: 100,
-      label: () => translator?.translate('o-auth.application.IsMaster') ?? 'IsMaster',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorFn: (row) =>

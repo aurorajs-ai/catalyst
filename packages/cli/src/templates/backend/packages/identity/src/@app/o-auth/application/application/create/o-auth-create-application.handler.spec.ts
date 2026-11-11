@@ -34,7 +34,6 @@ describe('OAuthCreateApplicationHandler — confidential application needs a sec
     id: 'a0000000-0000-4000-8000-000000000001',
     code: 'portal',
     name: 'Portal',
-    isMaster: false,
     clientIds: [],
   };
 

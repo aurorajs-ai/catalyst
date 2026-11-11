@@ -155,7 +155,7 @@ To run this backend as the identity authority:
    Presenting the other method than the declared one answers `invalid_client`. The application is
    linked to its `OAuthClient` rows through the `OAuthApplicationClient` pivot table. Minimum seed
    for the SPA login, which an empty database receives at boot from `OAuthBootstrapSeeder`:
-   - `OAuthApplication { code: 'aurora', tokenEndpointAuthMethod: 'NONE', isMaster: true }`
+   - `OAuthApplication { code: 'aurora', tokenEndpointAuthMethod: 'NONE' }`
    - `OAuthClient { grantType: 'AUTHORIZATION_CODE', redirect: '<frontend>/auth/callback', ... }` +
      `OAuthApplicationClient { applicationId, clientId }`
 

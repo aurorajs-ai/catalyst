@@ -93,7 +93,6 @@ describe('OAuthApplicationProvisionerAdapter', () => {
       code: payload.code,
       name: payload.name,
       secret: payload.secret,
-      isMaster: payload.isMaster,
     }));
 
     mockCreateClientHandler.main.mockImplementation(async (payload: any) => ({
@@ -165,10 +164,10 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         name: 'My App',
         tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC',
         secret: FIXED_SECRET,
-        isMaster: false,
       }),
       expect.objectContaining({ repositoryOptions: expect.objectContaining({}) }),
     );
+    expect(mockCreateApplicationHandler.main.mock.calls[0][0]).not.toHaveProperty('isMaster');
     expect(result.secret).toBe(FIXED_SECRET);
   });
 
