@@ -1,4 +1,5 @@
 import type { BusinessPartnerPortalExtractionFieldScopeEnum } from '@api/graphql.js';
+import type { BusinessPartnerPortalExtractionStepTwoValueType } from './business-partner-portal-extraction-step-two-values.types.js';
 
 /** The original document the model reads, as stored. */
 export interface BusinessPartnerPortalExtractionStepTwoDocument {
@@ -30,6 +31,11 @@ export interface BusinessPartnerPortalExtractionStepTwoRequestedField {
   admittedValues: string[];
   /** Set only for a SELECT or MULTISELECT custom field; null for every other field. */
   choices: BusinessPartnerPortalExtractionStepTwoChoices | null;
+  /**
+   * Tells the model the format of its answer: the converter that stores it accepts one format per
+   * type, whatever format the document prints.
+   */
+  valueType: BusinessPartnerPortalExtractionStepTwoValueType;
 }
 
 /** A stored line, so the model can answer a LINE field per `positionNumber`. */
