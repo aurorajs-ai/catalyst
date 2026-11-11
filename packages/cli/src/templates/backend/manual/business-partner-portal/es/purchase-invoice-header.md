@@ -75,7 +75,7 @@ El estado dice dónde está la factura y las **Incidencias** dicen por qué est�
 | Faltan campos obligatorios | Falta algún campo que el perfil de extracción del proveedor exige (véase [plantilla de extracción](/manual/business-partner-portal.extraction-template-field)). | Revisa la **Traza**, completa el dato en **Modificar**, guarda y pulsa **Reprocesar**. |
 | Error de impuestos | Algún impuesto leído no está en el catálogo, encaja con varios, o los importes no cuadran. | Revisa las líneas y el desglose: elige los impuestos correctos en **Seleccionar impuestos**, guarda y pulsa **Reprocesar**. |
 | Duplicada | Ya existe otra factura anterior con el mismo NIF de proveedor y el mismo número de factura del proveedor. | Si el número o el proveedor están mal, corrígelos, guarda y pulsa **Reprocesar**. Si de verdad debe seguir adelante, pulsa **Aceptar duplicada**. |
-| Documento dudoso | La aplicación dudó de que el documento fuera una factura. | Mira el documento. Si no es una factura, elimina la factura. Si lo es, corrige lo que haga falta y pulsa **Reprocesar**. |
+| Documento dudoso | La aplicación dudó de que el documento fuera una factura. | Mira el documento. Si no es una factura, elimina la factura. Si lo es, corrige lo que haga falta y pulsa **Reprocesar**. Si ya has comprobado los datos clave contra el documento y la factura tiene proveedor, puedes pulsar **Aceptar revisión** (véase [Aceptar la revisión de un documento dudoso](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.aceptar-la-revision-de-un-documento-dudoso)). |
 | Extracción fallida | Falló la lectura de la factura o el guardado de alguno de sus valores. | Revisa la **Traza**, corrige los datos y pulsa **Reprocesar**. |
 | Ampliación fallida | La segunda lectura del documento no se pudo completar. | Pulsa **Reprocesar**: repite solo esa segunda lectura. |
 | Revisión por regla | Una regla configurada mandó la factura a revisión. | Revisa la factura y pulsa **Reprocesar** cuando esté lista. Si la regla no tiene sentido, quien administra las [reglas](/manual/automation.rules-engine-definition) puede ajustarla. |
@@ -187,6 +187,17 @@ El botón **Aceptar duplicada** solo aparece en una factura en revisión con la 
 2. Pulsa **Aceptar duplicada**.
 
 Aparece «Duplicada aceptada»: la factura vuelve al flujo y la siguiente comprobación de duplicados no la vuelve a marcar. Necesitas un rol autorizado en esa transición, como en **Reprocesar**.
+
+## Aceptar la revisión de un documento dudoso
+
+El botón **Aceptar revisión** solo aparece en una factura en revisión con la incidencia **Documento dudoso**, sin **Extracción fallida** y con **Proveedor** asignado. Si la factura se quedó sin proveedor (**Varios proveedores**, **Sin proveedor** o **El NIF del proveedor no coincide**), elige antes el proveedor en **Modificar** y guarda.
+
+1. Abre el documento y la factura y compara los datos clave.
+2. Pulsa **Aceptar revisión**. Se abre el aviso «¿Aceptar la revisión de esta factura?» con el valor actual del **Número de factura del proveedor**, la **Fecha de factura** y el **Importe total**.
+3. Marca la casilla de cada uno de los tres valores cuando coincida con el documento. El botón **Aceptar revisión** del aviso sigue deshabilitado hasta que marques los tres.
+4. Pulsa **Aceptar revisión** para confirmar o **Cancelar** para dejarlo. Si corriges algo en **Modificar**, vuelve a abrir el aviso: las casillas empiezan vacías cada vez.
+
+Aparece «Revisión aceptada»: la factura vuelve al flujo sin la incidencia **Documento dudoso** y se vuelven a ejecutar todos los controles, así que puede volver a revisión por otro motivo. Necesitas el permiso de esta acción y un rol autorizado en esa transición del flujo, como en **Reprocesar**.
 
 ## Liberar una retención
 

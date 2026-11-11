@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/purchase-invoice-header.module.yaml
  */
 // 1 - export DTOs
+export { BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-accept-review-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-create-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-force-duplicate-purchase-invoice-header.dto.js';
 export {
@@ -20,6 +21,7 @@ export { BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto } from './dto/busi
 
 // 2 - export controllers
 export {
+  BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderController,
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderController,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdController,
   BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderController,
@@ -39,6 +41,7 @@ export {
 
 // 3 - export resolvers
 export {
+  BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdResolver,
   BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdResolver,
@@ -55,6 +58,7 @@ export {
 };
 
 // 4 - import controllers
+import { BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-accept-review-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderController } from './controllers/business-partner-portal-create-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdController } from './controllers/business-partner-portal-delete-purchase-invoice-header-by-id.controller.js';
 import { BusinessPartnerPortalDownloadSupplierDocumentPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-download-supplier-document-purchase-invoice-header.controller.js';
@@ -72,6 +76,7 @@ import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController } from '
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdController } from './controllers/business-partner-portal-update-purchase-invoice-header-by-id.controller.js';
 
 // 5 - import resolvers
+import { BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-accept-review-purchase-invoice-header.resolver.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-create-purchase-invoice-header.resolver.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdResolver } from './resolvers/business-partner-portal-delete-purchase-invoice-header-by-id.resolver.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdResolver } from './resolvers/business-partner-portal-find-purchase-invoice-header-by-id.resolver.js';
@@ -96,6 +101,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers = [
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdController,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderController,
+  BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderController,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderController,
   BusinessPartnerPortalReportErpStatusPurchaseInvoiceHeaderController,
   BusinessPartnerPortalReprocessPurchaseInvoiceHeaderController,
@@ -114,6 +120,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers = [
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdResolver,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderResolver,
+  BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalReprocessPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalPreviewPurchaseInvoiceHeaderResolver,

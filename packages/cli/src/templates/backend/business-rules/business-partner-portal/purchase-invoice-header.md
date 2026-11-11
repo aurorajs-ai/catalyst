@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-11-10
+last_updated: 2026-11-11
 keywords:
   - purchase invoice
   - factura de compra
@@ -4980,5 +4980,59 @@ La operación `report-erp-status` es solo REST (sin GraphQL ni pantalla) y la ll
 - **BR-BPP-PURCHASE-INVOICE-HEADER-065** — la segunda máquina que esta operación mueve.
 - **BR-BPP-SUPPLIER-DOCUMENT-022** — patrón de permiso propio asignado al rol de la cuenta de servicio de la aplicación cliente.
 - **BR-AUTOMATION-STATE-MACHINE-004** — entrada y transición manual con la cuenta: las filas de historial llevan su `accountId`.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-067 — Extiende -052: aceptar la revisión de una factura dudosa es una operación con permiso propio que, solo en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin `EXTRACTION_FAILED` y con proveedor asignado, la mueve a mano a `EXTRACTED` con los cambios de toda entrada manual; la pantalla la ofrece solo en ese caso y exige confirmar número de factura del proveedor, fecha e importe total
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | Backlog T-385 (el reproceso de una factura dudosa vuelve a `IN_REVIEW` cuando el paso 2 no confirma los campos y la pantalla no ofrece otra salida); extiende BR-BPP-PURCHASE-INVOICE-HEADER-052 |
+| Trigger en | business-partner-portal/purchase-invoice-header (operación `accept-review`, mutación `businessPartnerPortalAcceptReviewPurchaseInvoiceHeader`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`, `stepTwoDiscrepancies`, historial de estados) |
+
+### Enunciado
+
+Aceptar la revisión es una entrada manual a `EXTRACTED` (BR-BPP-PURCHASE-INVOICE-HEADER-052) con operación y permiso propios (`businessPartnerPortal.purchaseInvoiceHeader.acceptReview`, sembrado sin rol), al estilo de BR-BPP-PURCHASE-INVOICE-HEADER-042. Solo acepta una factura que, leída tal como está guardada, cumple las cuatro condiciones a la vez: está en `IN_REVIEW`, tiene el issue `DOUBTFUL_DOCUMENT`, no tiene `EXTRACTION_FAILED` y tiene `businessPartnerId` asignado. Cualquier otra responde 409 con la traducción `business-partner-portal.error.purchaseInvoiceReviewNotAcceptable` y no mueve nada; una factura inexistente responde 404. La condición de estado es necesaria porque la transición manual `ERROR` -> `EXTRACTED` también existe y dejaría pasar una factura en `ERROR`. La operación mueve la factura a `EXTRACTED` en modo manual con la cuenta actual (nunca tomada del payload), de modo que la máquina comprueba los roles de la transición `IN_REVIEW` -> `EXTRACTED` y rechaza al que no tenga rol. Aplica los cambios de toda entrada manual (`businessPartnerPortalReprocessChanges`: vacía `stepTwoDiscrepancies` y quita `DOUBTFUL_DOCUMENT`, `EXTRACTION_FAILED`, `EXTENDING_FAILED`, `TIMEOUT` y `SEND_ERP_ERROR`) en la misma transacción del movimiento y no ejecuta ningún control: al entrar en `EXTRACTED` se encola `PROCESSING` (BR-BPP-PURCHASE-INVOICE-HEADER-053), que ejecuta todos los controles; como la factura ya no lleva `DOUBTFUL_DOCUMENT`, no vuelve a `IN_REVIEW` por ese motivo. Una factura dudosa cuyo proveedor resolvió `SEVERAL`, `NOT_FOUND` o `TIN_MISMATCH` queda sin `businessPartnerId` (BR-BPP-PURCHASE-INVOICE-HEADER-059) y por tanto no se puede aceptar ni se le ofrece la acción. La pantalla ofrece «Aceptar revisión» solo en ese caso (después de Reprocesar y de Aceptar duplicada si aplica), y la abre en un diálogo modal que muestra el valor actual del número de factura del proveedor, la fecha de factura y el importe total, cada uno con su casilla: el botón de aceptar queda deshabilitado hasta marcar las tres, y las casillas se vacían cada vez que se abre el diálogo.
+
+### Casos exhaustivos
+
+| # | Estado | `DOUBTFUL_DOCUMENT` | `EXTRACTION_FAILED` | Proveedor asignado | Resultado |
+| - | ------ | ------------------- | ------------------- | ------------------ | --------- |
+| 1 | `IN_REVIEW` | Sí | No | Sí | Pasa a `EXTRACTED` en modo manual con la cuenta actual y con los cambios de toda entrada manual; no ejecuta controles |
+| 2 | `IN_REVIEW` | No | No | Sí | 409 `purchaseInvoiceReviewNotAcceptable`; no mueve nada |
+| 3 | `IN_REVIEW` | Sí | Sí | Sí | 409 `purchaseInvoiceReviewNotAcceptable`; no mueve nada |
+| 4 | `IN_REVIEW` | Sí | No | No | 409 `purchaseInvoiceReviewNotAcceptable`; no mueve nada |
+| 5 | Cualquier otro (por ejemplo `ERROR`) | Sí | No | Sí | 409 `purchaseInvoiceReviewNotAcceptable`; no mueve nada |
+| 6 | No existe la factura | — | — | — | 404 |
+| 7 | Cuenta sin rol en la transición `IN_REVIEW` -> `EXTRACTED` | Sí | No | Sí | La máquina rechaza el movimiento y el rechazo llega al llamante; nada cambia |
+| 8 | Cuenta sin el permiso `acceptReview` | Cualquiera | Cualquiera | Cualquiera | 403 en el endpoint; el handler no se ejecuta |
+| 9 | Aceptada (caso 1) | — | — | — | El siguiente `PROCESSING` ejecuta todos los controles y la factura puede volver a `IN_REVIEW` por otro motivo, no por `DOUBTFUL_DOCUMENT` |
+| 10 | El proveedor resolvió `SEVERAL`, `NOT_FOUND` o `TIN_MISMATCH` | Sí | No | No | Sin `businessPartnerId`: la pantalla no ofrece la acción y la operación responde 409 |
+| 11 | Diálogo abierto con 0, 1 o 2 campos confirmados | — | — | — | El botón de aceptar está deshabilitado |
+| 12 | Diálogo con los tres campos confirmados | — | — | — | El botón de aceptar ejecuta la operación, la pantalla relee la factura y muestra el aviso de éxito |
+| 13 | Diálogo cancelado o reabierto | — | — | — | Cancelar no ejecuta nada; al reabrir, las casillas están vacías |
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/accept-review/business-partner-portal-accept-review-purchase-invoice-header.handler.spec.ts:'moves an IN_REVIEW doubtful invoice with a supplier to EXTRACTED in MANUAL mode with the current account and the changes of every manual entry'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/accept-review/business-partner-portal-accept-review-purchase-invoice-header.handler.spec.ts:'rejects with a 409 an invoice that %s: nothing is moved'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/accept-review/business-partner-portal-accept-review-purchase-invoice-header.handler.spec.ts:'lets the refusal of the move reach the caller (the manual transition checks the roles)'`
+- `backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-accept-review-purchase-invoice-header.controller.spec.ts:'is protected by the own acceptReview permission, not the generic update one'`
+- `backend/src/@app/business-partner-portal/business-partner-portal.seed.spec.ts:'seeds the acceptReview permission of the purchase invoice with no role'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.spec.ts:'supplier left unassigned' > '%s leaves the invoice without a supplier'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-review.derive.spec.ts:'flowActionsOf' > 'Accept review'`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.spec.ts:'accept review' > 'keeps Accept disabled until the three fields are confirmed one by one'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-052** — `DOUBTFUL_DOCUMENT` solo lo quita una persona, con Reprocesar o con toda entrada manual a `EXTRACTED`; esta regla añade esa entrada manual para la factura dudosa y no cambia el enunciado de aquella.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-042** — el patrón de aceptar una duplicada (operación y permiso propios, cambios de toda entrada manual, sin controles).
+- **BR-BPP-PURCHASE-INVOICE-HEADER-053** — entrar en `EXTRACTED` encola `PROCESSING`, que ejecuta los controles.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar, la otra salida de una factura dudosa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-059** — el resolver deja sin proveedor los resultados `SEVERAL`, `NOT_FOUND` y `TIN_MISMATCH`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-061** y **BR-BPP-PURCHASE-INVOICE-HEADER-062** — los tres caminos por los que una factura llega con `DOUBTFUL_DOCUMENT`.
 
 ---

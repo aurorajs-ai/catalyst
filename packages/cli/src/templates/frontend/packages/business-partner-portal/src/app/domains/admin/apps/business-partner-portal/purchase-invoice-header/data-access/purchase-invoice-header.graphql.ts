@@ -4,6 +4,8 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
+  type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutation,
+  type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation,
   type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutationVariables,
   type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery,
@@ -449,6 +451,20 @@ export const forceDuplicatePurchaseInvoiceHeaderMutation: TypedDocumentNode<
     $payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput!
   ) {
     businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(payload: $payload) {
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+    }
+  }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
+`;
+
+export const acceptReviewPurchaseInvoiceHeaderMutation: TypedDocumentNode<
+  BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutation,
+  BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeader(
+    $payload: BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput!
+  ) {
+    businessPartnerPortalAcceptReviewPurchaseInvoiceHeader(payload: $payload) {
       ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }
