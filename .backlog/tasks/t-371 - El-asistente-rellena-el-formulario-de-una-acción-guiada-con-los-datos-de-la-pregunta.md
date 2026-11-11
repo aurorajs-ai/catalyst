@@ -3,10 +3,10 @@ id: T-371
 title: >-
   El asistente lee el formulario abierto, explica sus campos y rellena los
   selectores de opciones fijas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-11T10:39:00Z'
+updated_date: '2026-11-11T11:04:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -104,6 +104,17 @@ Medido en el navegador (localhost:4200, iam/tenant en diálogo): el clic en el c
 - #6: BR-TOOLS-ASSISTANT-USAGE-002 derogada (promote de 2026-11-11-add-guided-action-prefill); BR-TOOLS-ASSISTANT-USAGE-004 (acciones con relleno) y 005 (asistencia dentro del formulario) escritas y active en cliter/tools/business-rules/assistant-usage.md; pnpm br:validate: 0 errores, 0 warnings; /processes:check de tools: sin cambios.
 
 - PR #685 a main (main fusionada; CI local en verde, incluida la compilación de un proyecto nuevo con identity y reporting).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #685
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -114,6 +125,14 @@ created: 2026-11-10T09:37:00Z
 ---
 
 Cambio de la decisión 8 (exploración de T-379, 2026-11-10): prefill ya NO lo declara actions.yaml. La compilación del manual lo calcula desde el YAML del módulo (hasAssistant: true en el módulo; campos enum y boolean sin hasAssistant: false ni readOnly) y lo escribe en la acción compilada (manual.<lang>.json). La lista permitida del backend y AssistedFormService leen ese valor compilado. Pantallas propias sin module.yaml (p. ej. el motor de reglas) no participan hasta que haya una necesidad real.
+
+---
+
+created: 2026-11-11T11:04:00Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->

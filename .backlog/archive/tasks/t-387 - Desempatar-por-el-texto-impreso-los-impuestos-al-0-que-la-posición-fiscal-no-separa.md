@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-11T10:04:00Z'
-updated_date: '2026-11-11T10:40:00Z'
+updated_date: '2026-11-11T11:09:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -54,3 +54,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-11T11:09:00Z
+
+---
+
+Cerrada sin cambios (decisión del propietario, 2026-11-11). Medición: la factura de la evidencia (ahora 2026/000310) guarda en la línea 2 la descripción «Cargo Total PAI» y la etiqueta vacía; el contrato del OCR no tiene etiqueta de impuesto y Azure no envía texto en TaxDetails. En ocr_data, «Operaciones no sujetas/exentas de IVA» es una línea de resumen que no se guarda, y el detalle pone los mismos 6,00 € bajo «Suplidos»: el documento señala dos candidatos (exento y suplido). Con el criterio #3 de la propia tarea, la fila seguiría TAX_AMBIGUOUS. La ambigüedad es correcta y la resuelve quien revisa. Sin otro incidente medido, no hay tarea.
+
+---
+<!-- COMMENTS:END -->
