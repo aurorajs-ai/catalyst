@@ -609,8 +609,9 @@ export function movePosition(
 
 /**
  * Applies the catalog taxes picked in the line selector. A tax that stays keeps its stored row (so
- * the backend updates it), a new one gets a client row id, a deselected one goes; unmatched rows
- * are not in the selector and stay until `removeUnmatchedTax`.
+ * the backend updates it), a new one gets a client row id, a deselected one goes. An unmatched read
+ * is not in the selector: a newly picked tax of its percentage identifies it and replaces it, and any
+ * other stays until `removeUnmatchedTax`. Deselecting that tax later does not bring the read back.
  */
 export function setPositionTaxes(
   position: ReviewPositionModel,
@@ -619,8 +620,7 @@ export function setPositionTaxes(
   newId: () => string,
 ): ReviewPositionModel {
   const wanted = new Set(taxIds);
-  const kept = position.taxes.filter(({ taxId }) => taxId === null || wanted.has(taxId));
-  const present = new Set(kept.map(({ taxId }) => taxId));
+  const present = new Set(position.taxes.map(({ taxId }) => taxId));
   const added: ReviewTaxModel[] = taxIds
     .filter((taxId) => !present.has(taxId))
     .map((taxId) => {
@@ -634,6 +634,10 @@ export function setPositionTaxes(
         amount: null,
       };
     });
+  const addedPercentages = new Set(added.map(({ percentage }) => percentage));
+  const kept = position.taxes.filter(({ taxId, percentage }) =>
+    taxId === null ? !addedPercentages.has(percentage) : wanted.has(taxId),
+  );
 
   return { ...position, taxes: [...kept, ...added] };
 }

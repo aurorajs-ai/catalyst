@@ -524,8 +524,24 @@ describe('setPositionTaxes', () => {
   const catalog = [
     { id: 'tax-21', name: 'VAT 21', percentage: 21 },
     { id: 'tax-4', name: 'VAT 4', percentage: 4 },
+    { id: 'tax-7-5', name: 'VAT 7.5', percentage: 7.5 },
   ];
   const position = () => buildReviewModel(loadedInvoice(), DEFINITIONS).positions[0];
+
+  it('replaces the unmatched read of a line with a newly picked tax of the same percentage', () => {
+    const next = setPositionTaxes(position(), ['tax-21', 'tax-7-5'], catalog, () => 'ptx-new');
+
+    expect(next.taxes.map(({ id, taxId }) => [id, taxId])).toEqual([
+      ['ptx-1', 'tax-21'],
+      ['ptx-new', 'tax-7-5'],
+    ]);
+  });
+
+  it('keeps the unmatched read when the picked tax has another percentage', () => {
+    const next = setPositionTaxes(position(), ['tax-21', 'tax-4'], catalog, () => 'ptx-new');
+
+    expect(next.taxes.some(({ id }) => id === 'ptx-u')).toBe(true);
+  });
 
   it('keeps the stored row of a tax that stays, adds a new row for a new tax and drops a deselected one', () => {
     const next = setPositionTaxes(position(), ['tax-4'], catalog, () => 'ptx-new');
