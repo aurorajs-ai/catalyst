@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-11T12:01:00Z'
+updated_date: '2026-11-11T12:31:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -34,7 +34,7 @@ LISTAS — sin dependencias abiertas
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
-  T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
+  T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
   T-388 [In Progress] - Cambiar el secret de una aplicación OAuth desde el panel
 EN ESPERA
