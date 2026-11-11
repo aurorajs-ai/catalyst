@@ -4,8 +4,14 @@ import type {
 } from '@api/graphql.js';
 import type { BusinessPartnerPortalExtractionStepTwoRequestedField } from './business-partner-portal-extraction-step-two.types.js';
 
-/** A field step 2 reads: what the model is told, plus what the reconciliation and the check need. */
-export interface BusinessPartnerPortalExtractionStepTwoDecisionField extends BusinessPartnerPortalExtractionStepTwoRequestedField {
+/**
+ * A field step 2 reads: what the model is told, plus what the reconciliation and the check need.
+ * It has no `valueType` yet: the decision is taken before the custom field definitions are read.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoDecisionField extends Omit<
+  BusinessPartnerPortalExtractionStepTwoRequestedField,
+  'valueType'
+> {
   origin: BusinessPartnerPortalExtractionFieldOriginEnum;
   isRequired: boolean;
 }

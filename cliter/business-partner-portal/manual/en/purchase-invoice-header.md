@@ -75,7 +75,7 @@ The state says where the invoice is and the **Issues** say why it is there. They
 | Required Fields Missing | A field required by the extraction profile of the supplier is empty (see [Extraction template](/manual/business-partner-portal.extraction-template-field)). | Check the **Trace**, complete the data in **Modify**, save and click **Reprocess**. |
 | Tax Error | A tax read is not in the catalog, matches several taxes, or the amounts do not add up. | Check the lines and the breakdown: choose the right taxes in **Select taxes**, save and click **Reprocess**. |
 | Duplicated | An earlier invoice already exists with the same supplier tax id and the same supplier invoice number. | If the number or the supplier is wrong, fix it, save and click **Reprocess**. If it really must go on, click **Accept duplicate**. |
-| Doubtful Document | The application doubted that the document is an invoice. | Look at the document. If it is not an invoice, delete the invoice. If it is, fix what is needed and click **Reprocess**. |
+| Doubtful Document | The application doubted that the document is an invoice. | Look at the document. If it is not an invoice, delete the invoice. If it is, fix what is needed and click **Reprocess**. If you have already checked the key data against the document and the invoice has a supplier, you can click **Accept review** (see [Accept the review of a doubtful document](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.accept-the-review-of-a-doubtful-document)). |
 | Extraction Failed | Reading the invoice, or saving one of its values, failed. | Check the **Trace**, fix the data and click **Reprocess**. |
 | Extending Failed | The second reading of the document could not be completed. | Click **Reprocess**: it repeats only that second reading. |
 | Rule Review | A configured rule sent the invoice to review. | Review the invoice and click **Reprocess** when it is ready. If the rule makes no sense, whoever administers the [rules](/manual/automation.rules-engine-definition) can adjust it. |
@@ -187,6 +187,17 @@ The **Accept duplicate** button only appears on an invoice in review with the **
 2. Click **Accept duplicate**.
 
 "Duplicate accepted" appears: the invoice goes back into the flow and the next duplicate check does not flag it again. You need a role authorized on that transition, as with **Reprocess**.
+
+## Accept the review of a doubtful document
+
+The **Accept review** button only appears on an invoice in review with the **Doubtful Document** issue, without **Extraction Failed** and with a **Supplier** assigned. If the invoice was left without a supplier (**Several Suppliers**, **Without Supplier** or **Supplier Tin Mismatch**), choose the supplier in **Modify** first and save.
+
+1. Open the document and the invoice and compare the key data.
+2. Click **Accept review**. The "Accept the review of this invoice?" dialog opens with the current **Supplier Invoice Number**, **Invoice Date** and **Total Amount**.
+3. Tick the box of each of the three values when it matches the document. The dialog's **Accept review** button stays disabled until you tick all three.
+4. Click **Accept review** to confirm or **Cancel** to leave it. If you fix something in **Modify**, open the dialog again: the boxes start empty every time.
+
+"Review accepted" appears: the invoice goes back into the flow without the **Doubtful Document** issue and every check runs again, so it can return to review for another reason. You need the permission of this action and a role authorized on that transition, as with **Reprocess**.
 
 ## Release a hold
 

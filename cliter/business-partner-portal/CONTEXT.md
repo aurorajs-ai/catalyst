@@ -166,6 +166,10 @@ Transiciones de la configuracion inicial (`...state-machine.registration.ts:145-
   `businessPartnerPortal.purchaseInvoiceHeader.reprocess`; BR-BPP-PURCHASE-INVOICE-HEADER-056). No corre
   los controles de `PROCESSING`: eso lo hace el job que encola la entrada en `EXTRACTED`. Reintentar un
   envio fallido es reprocesar la factura entera (BR-BPP-PURCHASE-INVOICE-HEADER-050).
+- **Aceptar revision** es una sola operacion (`accept-review`, mutacion GraphQL y endpoint REST, permiso propio
+  `businessPartnerPortal.purchaseInvoiceHeader.acceptReview`; BR-BPP-PURCHASE-INVOICE-HEADER-067). Mueve a mano a
+  `EXTRACTED` una factura en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin `EXTRACTION_FAILED` y con proveedor asignado;
+  cualquier otra recibe 409. Como Reprocesar, no corre controles: los corre el `PROCESSING` que encola la entrada.
 - **Barrido de facturas atascadas**: cron horario del scheduler
   `business-partner-portal-purchase-invoice-timeout.scheduler.ts` (BR-BPP-PURCHASE-INVOICE-HEADER-055).
   Gotcha: una factura que ninguna regla de negocio mueve se queda en `PROCESSING` hasta que el barrido
@@ -426,18 +430,21 @@ editar: BR-BPP-PURCHASE-INVOICE-HEADER-057 (la pantalla lo decide con `isInvoice
 
 La pantalla muestra los issues de la factura junto a su estado, cada uno con su etiqueta en ingles y
 espanol. Ademas de **Guardar**, en solo lectura ofrece estos botones, cada uno visible solo en su caso
-(lo decide `flowActionsOf`, una funcion pura del estado y los issues, `purchase-invoice-review.derive.ts:541`):
+(lo decide `flowActionsOf`, una funcion pura del estado y los issues, `purchase-invoice-review.derive.ts:542`):
 
 | Boton (es / en)                              | Ejecuta                                                                     |
 | -------------------------------------------- | --------------------------------------------------------------------------- |
 | **Reprocesar** / **Reprocess**               | la operacion `reprocess` (BR-BPP-PURCHASE-INVOICE-HEADER-056)               |
 | **Aceptar duplicada** / **Accept duplicate** | la operacion `force-duplicate` (BR-BPP-PURCHASE-INVOICE-HEADER-042)         |
+| **Aceptar revision** / **Accept review**     | la operacion `accept-review`, solo en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin `EXTRACTION_FAILED` y con proveedor asignado (BR-BPP-PURCHASE-INVOICE-HEADER-067) |
 | **Liberar retención** / **Release hold**     | la operacion `release-hold` (BR-BPP-PURCHASE-INVOICE-HEADER-054)            |
 
 La pantalla no decide el estado destino ni comprueba roles ni permisos: cada operacion la protege el
 backend y una negativa se muestra como el error traducido, con la factura como estaba. Mientras una accion
 corre, todos los botones de accion estan deshabilitados; al terminar bien se vuelve a leer la factura.
-**Reprocesar** pide confirmacion antes de ejecutarse; el resto de acciones corren de inmediato
+**Reprocesar** pide confirmacion antes de ejecutarse. **Aceptar revision** abre un dialogo que muestra el valor
+actual del numero de factura del proveedor, la fecha y el importe total, y no deja aceptar hasta marcar los tres;
+el resto de acciones corren de inmediato
 (`purchase-invoice-header-detail.component.ts:491`).
 
 El bloque «Datos detectados en el documento» sustituye a la antigua seccion de datos fiscales: va encima
@@ -886,7 +893,7 @@ Operaciones adicionales de `supplier-document` declaradas en el YAML e implement
 (`supplier-document.module.yaml:303-321`): `uploadFiles` (back office y variante `tenant/`), `validate`,
 `reject`, `recover` y las lecturas `tenant/paginate` y `tenant/find-by-id`. No existe una operacion de
 reintento de procesamiento (`retrySupplierDocument`). Operaciones adicionales de la cabecera de factura:
-`transition`, `force-duplicate`, `reprocess`, `release-hold`, `preview`, `save` y
+`transition`, `force-duplicate`, `accept-review`, `reprocess`, `release-hold`, `preview`, `save` y
 `download-supplier-document` y `report-erp-status`. De la sociedad: `test-mailbox-connection`, `test-archive-connection` y
 `get-archiving-status`.
 

@@ -4,6 +4,7 @@ import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  acceptReviewPurchaseInvoiceHeaderMutation,
   findByIdQuery,
   forceDuplicatePurchaseInvoiceHeaderMutation,
   previewPurchaseInvoiceHeaderQuery,
@@ -12,6 +13,7 @@ import {
   savePurchaseInvoiceHeaderMutation,
 } from './purchase-invoice-header.graphql';
 import {
+  acceptReviewPurchaseInvoice,
   forceDuplicatePurchaseInvoice,
   previewPurchaseInvoiceReview,
   readPurchaseInvoiceForReview,
@@ -208,6 +210,12 @@ describe('purchase-invoice-review.fetcher', () => {
       field: 'businessPartnerPortalForceDuplicatePurchaseInvoiceHeader',
     },
     {
+      name: 'acceptReviewPurchaseInvoice',
+      run: acceptReviewPurchaseInvoice,
+      mutation: acceptReviewPurchaseInvoiceHeaderMutation,
+      field: 'businessPartnerPortalAcceptReviewPurchaseInvoiceHeader',
+    },
+    {
       name: 'releaseHoldPurchaseInvoice',
       run: releaseHoldPurchaseInvoice,
       mutation: releaseHoldPurchaseInvoiceHeaderMutation,
@@ -233,13 +241,14 @@ describe('purchase-invoice-review.fetcher', () => {
     });
   });
 
-  it('uses three different mutations, one per flow action', () => {
+  it('uses four different mutations, one per flow action', () => {
     expect(
       new Set([
         reprocessPurchaseInvoiceHeaderMutation,
         forceDuplicatePurchaseInvoiceHeaderMutation,
+        acceptReviewPurchaseInvoiceHeaderMutation,
         releaseHoldPurchaseInvoiceHeaderMutation,
       ]).size,
-    ).toBe(3);
+    ).toBe(4);
   });
 });

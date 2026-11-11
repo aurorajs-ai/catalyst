@@ -23,6 +23,7 @@ import { map, type Observable } from 'rxjs';
 import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import {
+  acceptReviewPurchaseInvoiceHeaderMutation,
   findByIdQuery,
   forceDuplicatePurchaseInvoiceHeaderMutation,
   previewPurchaseInvoiceHeaderQuery,
@@ -121,6 +122,17 @@ export function forceDuplicatePurchaseInvoice(
   return runFlowAction(
     forceDuplicatePurchaseInvoiceHeaderMutation,
     (data) => data.businessPartnerPortalForceDuplicatePurchaseInvoiceHeader,
+    id,
+  );
+}
+
+/** Accepts the review of an invoice with a doubtful document: the reviewer vouches for its key fields. */
+export function acceptReviewPurchaseInvoice(
+  id: string,
+): Observable<BusinessPartnerPortalPurchaseInvoiceHeader> {
+  return runFlowAction(
+    acceptReviewPurchaseInvoiceHeaderMutation,
+    (data) => data.businessPartnerPortalAcceptReviewPurchaseInvoiceHeader,
     id,
   );
 }

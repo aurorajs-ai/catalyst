@@ -74,6 +74,7 @@ const request = (): BusinessPartnerPortalExtractionStepTwoRequest => ({
       profileContext: null,
       admittedValues: [],
       choices: null,
+      valueType: 'TEXT',
     },
   ],
   positions: [
