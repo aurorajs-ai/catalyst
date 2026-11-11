@@ -56,29 +56,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('o-auth.application.Name') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="name"
-            aria-required="true"
-            [formField]="signalForm.name"
-            hlmInput
-          />
-          @for (error of signalForm.name().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('o-auth.application.TokenEndpointAuthMethod') }}
             <span
@@ -118,7 +96,29 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('o-auth.application.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="name"
+            aria-required="true"
+            [formField]="signalForm.name"
+            hlmInput
+          />
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('o-auth.application.Secret') }}
           </label>
@@ -135,13 +135,13 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <div class="col-span-12 md:col-span-6">
+        <div class="col-span-12 md:col-span-12">
           <au-hlm-password-strength
             [password]="signalForm.secret().value()"
             [rules]="passwordRules"
           />
         </div>
-        <hlm-field class="col-span-12 pt-9 md:col-span-3">
+        <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                it via closest(label). A static 'for' would WIN over that binding and could
