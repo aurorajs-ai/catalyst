@@ -5,17 +5,38 @@ import {
   type BusinessPartnerPortalExtractionStepTwoPosition,
   type BusinessPartnerPortalExtractionStepTwoRequest,
   type BusinessPartnerPortalExtractionStepTwoRequestedField,
+  type BusinessPartnerPortalExtractionStepTwoValueType,
 } from '@app/business-partner-portal/shared/index.js';
 
 import { BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_ANSWER_JSON_SCHEMA } from '../types/index.js';
 
 type ImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp';
 
+const VALUE_TYPE_LABEL: Record<BusinessPartnerPortalExtractionStepTwoValueType, string> = {
+  TEXT: 'text',
+  ENCRYPTED: 'text',
+  UNSUPPORTED: 'text',
+  NUMBER: 'number',
+  DATE: 'date',
+  BOOLEAN: 'boolean',
+  SELECT: 'option code',
+  MULTISELECT: 'option code',
+};
+
+// The converter that stores an answer accepts one format per type: a regional one ("109,67",
+// "31/10/2026") would be discarded as not found, so the model is told the accepted format.
+const ANSWER_FORMAT: Partial<Record<BusinessPartnerPortalExtractionStepTwoValueType, string>> = {
+  NUMBER: 'a number with a dot as decimal separator and no thousands separator, such as 1234.56',
+  DATE: 'a date as YYYY-MM-DD',
+  BOOLEAN: 'true or false',
+};
+
 // Fixed and first in the request, so every document shares the same cacheable prefix.
 const SYSTEM_PROMPT = [
   'You read supplier invoices for an accounts-payable team and answer only with the requested JSON.',
   'Look for exactly the fields you are asked for, using the context given for each one.',
-  'Copy a value exactly as printed. Never invent a value: use null for a field the document does not show.',
+  'Copy a text exactly as printed. Answer a number, a date or a boolean in the format given for each field, whatever format the document prints.',
+  'Never invent a value: use null for a field the document does not show.',
   'A field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.',
   'When admitted values are listed, prefer one of them, but answer what is printed if none matches.',
   'When option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.',
@@ -88,8 +109,12 @@ function userText(
 }
 
 function fieldLines(field: BusinessPartnerPortalExtractionStepTwoRequestedField): string[] {
-  const lines = [`- ${field.scope} ${field.code}`];
+  const lines = [`- ${field.scope} ${field.code} (${VALUE_TYPE_LABEL[field.valueType]})`];
 
+  const answerFormat = ANSWER_FORMAT[field.valueType];
+  if (answerFormat) {
+    lines.push(`  Answer format: ${answerFormat}`);
+  }
   if (field.dictionaryContext) {
     lines.push(`  Dictionary context: ${field.dictionaryContext}`);
   }

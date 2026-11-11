@@ -14,7 +14,7 @@ const FIELD_ARRAY = {
       value: {
         ...TEXT_LIST_OR_NULL,
         description:
-          'The value as printed in the document; a list of option codes for a field that asks for a list; null when the document does not show it',
+          'A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it',
       },
     },
   },
