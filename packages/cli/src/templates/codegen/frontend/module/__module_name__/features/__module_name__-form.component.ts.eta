@@ -616,17 +616,16 @@ export class <%= modPascal %>FormComponent {
   const createOnlyFields = emittedFields.filter((f) => f.property.createOnly === true);
   const hasCreateOnlyFields = createOnlyFields.length > 0;
 
-  /* An empty encrypted control in edit mode means keep the stored value --
-     its key is omitted from the save payload entirely (never sent empty or
-     null). Disjoint from embeddedI18nFields by construction: the backend
-     generation guard (validateMaskedPropertyNotEmbeddedI18n) refuses isI18n
-     on a masked property under the embedded strategy, so an encrypted field
-     is never also an embedded-i18n field. */
-  /* A password control left empty is never sent (the backend password
-     handler rejects an empty string, and an absent key keeps the stored
-     value), in both modes. An encrypted control is omitted only in edit mode:
-     in create mode its required rule decides. `editOnly` carries that
-     difference into the emitted guard. */
+  /* Fields whose empty control is omitted from the save payload instead of
+     sent empty. The backend password handler rejects an empty string and an
+     absent key keeps the stored value, so an empty password is omitted in both
+     modes; an empty encrypted control is omitted only in edit mode (keep the
+     stored value), because in create mode its required rule decides.
+     `editOnly` carries that difference into the emitted guard. Disjoint from
+     embeddedI18nFields by construction: the backend generation guard
+     (validateMaskedPropertyNotEmbeddedI18n) refuses isI18n on a masked
+     property under the embedded strategy, so an encrypted field is never also
+     an embedded-i18n field. */
   const omitWhenEmptyFields = emittedFields
     .filter((f) => f.property.type === 'encrypted' || f.property.type === 'password')
     .map((f) => ({ ...f, editOnly: f.property.type === 'encrypted' }));
