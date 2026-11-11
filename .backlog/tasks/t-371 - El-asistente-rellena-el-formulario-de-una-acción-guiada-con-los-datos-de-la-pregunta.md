@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-11T10:08:00Z'
+updated_date: '2026-11-11T10:27:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -60,7 +60,7 @@ Files to touch:
 - [x] #3 El asistente pone el foco o resalta el campo que explica, y el resaltado se quita con las cuatro condiciones acordadas
 - [x] #4 Al proponer una acción, solo se rellenan campos de su prefill; el backend valida la lista y AssistedFormService descarta un valor que no está entre las opciones del formulario
 - [x] #5 La paleta de comandos no usa el relleno
-- [ ] #6 BR-TOOLS-ASSISTANT-USAGE-002 derogada y las dos reglas nuevas escritas; procesos de tools revisados con /processes:check — sin cambios | actualizados <ids>
+- [x] #6 BR-TOOLS-ASSISTANT-USAGE-002 derogada y las dos reglas nuevas escritas; procesos de tools revisados con /processes:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -100,6 +100,8 @@ Medido en el navegador (localhost:4200, iam/tenant en diálogo): el clic en el c
 - #5: command-palette.component.ts llama runner.run(action) sin prefill (spec: run.mock.calls[0][1] undefined).
 - Puertas: conformidad con la spec 73/77 + 4 parciales corregidos; /security-review sin altas (límite de tamaño de la foto descartado por el dueño); judgment-day APPROVED en ronda 2; /code-review high revisado; tests: back tools 663, manual 91, compile 86, front @aurora/modules 786, asistente 84, cli 5148, packager 510; ng build OK; Prettier limpio.
 - Seguimiento: T-386 (formulario embebido).
+
+- #6: BR-TOOLS-ASSISTANT-USAGE-002 derogada (promote de 2026-11-11-add-guided-action-prefill); BR-TOOLS-ASSISTANT-USAGE-004 (acciones con relleno) y 005 (asistencia dentro del formulario) escritas y active en cliter/tools/business-rules/assistant-usage.md; pnpm br:validate: 0 errores, 0 warnings; /processes:check de tools: sin cambios.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
