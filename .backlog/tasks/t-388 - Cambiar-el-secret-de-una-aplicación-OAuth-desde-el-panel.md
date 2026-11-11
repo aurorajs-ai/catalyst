@@ -4,7 +4,7 @@ title: Cambiar el secret de una aplicación OAuth desde el panel
 status: In Progress
 assignee: []
 created_date: '2026-11-11T11:08:00Z'
-updated_date: '2026-11-11T11:10:00Z'
+updated_date: '2026-11-11T11:51:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -28,9 +28,13 @@ Evidencia: frontend/src/app/domains/admin/apps/o-auth/application/features/appli
 
 Hecho cuando: desde el panel se crea una aplicación CLIENT_SECRET_BASIC con su secret y se reemplaza el secret de una existente, sin mostrar nunca el guardado.
 
-Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/apps/o-auth/application/**/*.spec.ts --watch=false
+Test command: pnpm cli:test
 
 Files to touch:
+- packages/cli/src/templates/codegen/frontend/module/__module_name__/features/
+- packages/cli/test/codegen/frontend/
+- cliter/o-auth/application.module.yaml
+- cliter/o-auth/.locks/front/application.lock.json
 - frontend/src/app/domains/admin/apps/o-auth/application/
 <!-- SECTION:DESCRIPTION:END -->
 
