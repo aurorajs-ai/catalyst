@@ -6,6 +6,8 @@
     "ts"
   ],
   "recursive": true,
+  "parallel": true,
+  "jobs": 4,
   "reporter": "spec",
   "timeout": 60000,
   "node-option": [
