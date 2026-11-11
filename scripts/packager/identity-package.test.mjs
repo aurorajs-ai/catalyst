@@ -50,6 +50,14 @@ describe('the identity backend package', () => {
     assert.ok(exists(BACK, 'src/assets/email/templates/forgot-password.mjml'));
   });
 
+  // The acceptance tests of every package that needs a bearer import this fixture; it builds on
+  // the o-auth bootstrap seeder, so it ships with identity.
+  it('ships the access-token fixture the acceptance tests import', () => {
+    assert.ok(
+      exists(BACK, 'test/acceptance/authentication/authentication-access-token.fixture.ts'),
+    );
+  });
+
   it('leaves no per-context tree behind', () => {
     assert.ok(!exists(TEMPLATES, 'backend', 'packages', 'iam'));
     assert.ok(!exists(TEMPLATES, 'backend', 'packages', 'o-auth'));

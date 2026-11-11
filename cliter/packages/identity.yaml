@@ -77,6 +77,7 @@ backend:
     - src/@bridges/providers/access-token-state-reader.bridge.ts
     - src/@bridges/providers/o-auth-second-factor.bridge.ts
     - test/acceptance/o-auth
+    - test/acceptance/authentication/authentication-access-token.fixture.ts
 frontend:
   routes: [iam, o-auth]
   navigation: { navMain: [iam, o-auth] }
