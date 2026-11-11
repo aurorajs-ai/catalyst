@@ -3,9 +3,10 @@ id: T-387
 title: >-
   Desempatar por el texto impreso los impuestos al 0 % que la posición fiscal no
   separa
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-11T10:04:00Z'
+updated_date: '2026-11-11T10:40:00Z'
 labels:
   - tier:medium
   - lane:frontier

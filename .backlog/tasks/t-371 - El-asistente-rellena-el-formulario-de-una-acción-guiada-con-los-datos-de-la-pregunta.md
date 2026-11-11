@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-05T20:23:00Z'
-updated_date: '2026-11-11T10:27:00Z'
+updated_date: '2026-11-11T10:39:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -65,10 +65,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -102,6 +102,8 @@ Medido en el navegador (localhost:4200, iam/tenant en diálogo): el clic en el c
 - Seguimiento: T-386 (formulario embebido).
 
 - #6: BR-TOOLS-ASSISTANT-USAGE-002 derogada (promote de 2026-11-11-add-guided-action-prefill); BR-TOOLS-ASSISTANT-USAGE-004 (acciones con relleno) y 005 (asistencia dentro del formulario) escritas y active en cliter/tools/business-rules/assistant-usage.md; pnpm br:validate: 0 errores, 0 warnings; /processes:check de tools: sin cambios.
+
+- PR #685 a main (main fusionada; CI local en verde, incluida la compilación de un proyecto nuevo con identity y reporting).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
