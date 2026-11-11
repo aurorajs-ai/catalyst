@@ -1,0 +1,35 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "96d7a771-f5fb-4da1-9103-b1d23d8fbf41",
+  "prevIds": [
+    "156b0277-c183-4328-bda8-5ccbd1f41b9f"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "o_auth_application",
+        "is_master"
+      ],
+      "writes": [
+        "s|col|public.o_auth_application.is_master",
+        "n|col|public.o_auth_application.is_master",
+        "e|col|public.o_auth_application.is_master"
+      ],
+      "reads": [
+        "n|tbl|public.o_auth_application",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"o_auth_application\",\"is_master\"]"
+    }
+  ]
+}

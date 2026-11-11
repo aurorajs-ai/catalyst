@@ -2769,7 +2769,6 @@ export interface OAuthCreateApplicationInput {
     name: GraphQLString;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
     secret?: Nullable<GraphQLString>;
-    isMaster: GraphQLBoolean;
     clientIds?: Nullable<string[]>;
 }
 
@@ -2779,7 +2778,6 @@ export interface OAuthUpdateApplicationByIdInput {
     name?: Nullable<GraphQLString>;
     tokenEndpointAuthMethod?: Nullable<OAuthApplicationTokenEndpointAuthMethodEnum>;
     secret?: Nullable<GraphQLString>;
-    isMaster?: Nullable<GraphQLBoolean>;
     clientIds?: Nullable<string[]>;
 }
 
@@ -2789,7 +2787,6 @@ export interface OAuthUpdateApplicationsInput {
     name?: Nullable<GraphQLString>;
     tokenEndpointAuthMethod?: Nullable<OAuthApplicationTokenEndpointAuthMethodEnum>;
     secret?: Nullable<GraphQLString>;
-    isMaster?: Nullable<GraphQLBoolean>;
     clientIds?: Nullable<string[]>;
 }
 
@@ -6229,7 +6226,6 @@ export interface OAuthApplication {
     name: GraphQLString;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
     secret?: Nullable<GraphQLString>;
-    isMaster: GraphQLBoolean;
     clients?: Nullable<Nullable<OAuthClient>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
