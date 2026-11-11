@@ -453,6 +453,49 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
     });
   });
 
+  // The accept-review operation of a doubtful invoice requires an assigned supplier: these are the
+  // three outcomes that leave the invoice without one, so no invoice that reaches review through
+  // them can be accepted.
+  describe('supplier left unassigned', () => {
+    it.each([
+      [
+        'SEVERAL',
+        () => {
+          invoiceWith({ businessPartnerId: 'CUSTOMER_ONLY', supplierLegalName: null });
+          getPartnersService.main.mockResolvedValue([partners.S1, partners.S2]);
+        },
+        [{ id: INVOICE_ID, businessPartnerId: null }],
+      ],
+      [
+        'NOT_FOUND',
+        () => {
+          invoiceWith({ businessPartnerId: 'S1', supplierTin: 'B00000000' });
+          getPartnersService.main.mockResolvedValue([]);
+        },
+        [{ id: INVOICE_ID, businessPartnerId: null }],
+      ],
+      [
+        'TIN_MISMATCH',
+        () => {
+          invoiceWith({ supplierTin: 'Z99999999' });
+          findDocumentService.main.mockResolvedValue({
+            businessPartnerId: 'S1',
+            legalEntityId: 'LE_A',
+          });
+          getPartnersService.main.mockResolvedValue([]);
+        },
+        [],
+      ],
+    ])('%s leaves the invoice without a supplier', async (status, arrange, expectedUpdates) => {
+      arrange();
+
+      const outcome = await run('RE_IDENTIFICATION');
+
+      expect(outcome.supplier.status).toBe(status);
+      expect(updates()).toEqual(expectedUpdates);
+    });
+  });
+
   describe('supplier name tie-break', () => {
     const THRESHOLD_KEY = 'businessPartnerPortal.identification.supplierNameMatch.threshold';
     const MARGIN_KEY = 'businessPartnerPortal.identification.supplierNameMatch.margin';

@@ -111,6 +111,15 @@ describe('business-partner-portal seed permissions', () => {
     ).toEqual([]);
   });
 
+  it('seeds the acceptReview permission of the purchase invoice with no role', () => {
+    const permission = permissions.find(
+      (entry) => entry.name === 'businessPartnerPortal.purchaseInvoiceHeader.acceptReview',
+    );
+
+    expect(permission).toBeDefined();
+    expect(permission?.roleIds).toEqual([]);
+  });
+
   it('seeds the downloadSupplierDocument permission of the purchase invoice with no role', () => {
     const permission = permissions.find(
       (entry) =>
