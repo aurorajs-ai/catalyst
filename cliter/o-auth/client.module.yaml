@@ -11,7 +11,7 @@ front:
   solidIcon: lucideGamepadDirectional
   outlineIcon: lucideGamepadDirectional
 description: |
-  Module containing OAuth 2.0 clients. Clients represent different grant types and configurations for applications. Each client defines how authentication flows work, token lifetimes, redirect URLs, and available scopes. Clients belong to applications in a many-to-many relationship.
+  Module containing the per-grant configurations of OAuth applications. Despite the name, an OAuthClient is NOT the "client" of RFC 6749: the RFC client is the OAuthApplication, whose code is the client_id and whose secret is the client_secret; an OAuthClient has no credentials of its own. Each OAuthClient holds one grant type with its redirect URL, token lifetimes and available scopes, and a CLIENT_CREDENTIALS client is the anchor of the SERVICE account that the grant issues tokens for (IamAccount.clientId). Clients belong to applications in a many-to-many relationship.
 aggregateProperties:
   - name: id
     description: |
