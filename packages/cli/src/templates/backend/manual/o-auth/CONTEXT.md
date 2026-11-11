@@ -8,7 +8,7 @@ OAuth 2.0 authentication and authorization infrastructure. Manages OAuth clients
 
 | Module | Responsibility |
 |--------|----------------|
-| client | OAuth 2.0 clients defining authentication methods. Configures grant types (authorization_code, client_credentials, refresh_token), the registered redirect URI, scope options and two lifetime fields (stored, but not read by token issuance; see Technical Notes). |
+| client | Per-grant configuration of an application, NOT the "client" of RFC 6749: the RFC client is the `application` (its `code` is the `client_id`, its `secret` the `client_secret`). Each row holds one grant type (authorization_code, client_credentials, refresh_token), the registered redirect URI, scope options and two lifetime fields (stored, but not read by token issuance; see Technical Notes). A `client_credentials` row is also where the SERVICE account is bound (`IamAccount.clientId`). |
 | application | Logical application groupings that can use multiple OAuth clients. Applications have a unique code (the public `client_id`) and declare how they authenticate at the token endpoint (`tokenEndpointAuthMethod`): `NONE` for a public client with no secret (the SPA), `CLIENT_SECRET_BASIC` for a confidential client with a bcrypt-hashed secret (BR-OAUTH-APPLICATION-002, BR-OAUTH-APPLICATION-003). |
 | scope | Catalog of scope codes with a name and an optional list of IAM role ids. Both are stored and editable, but no grant reads them (see Technical Notes). |
 | access-token | Persisted state of each issued access JWT (the row id is the JWT `jti`): client, account, expiration and revocation status. The token value is not stored (BR-OAUTH-ACCESSTOKEN-004). Read-only after creation. |
