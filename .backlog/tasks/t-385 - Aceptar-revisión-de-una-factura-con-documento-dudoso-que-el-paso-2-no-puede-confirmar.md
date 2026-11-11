@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-11T08:54:00Z'
-updated_date: '2026-11-11T09:32:00Z'
+updated_date: '2026-11-11T10:05:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -45,23 +45,23 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una operación propia (patrón force-duplicate) mueve de IN_REVIEW a EXTRACTED solo una factura con DOUBTFUL_DOCUMENT, sin EXTRACTION_FAILED y con businessPartnerId; en cualquier otro caso responde 409 con traducción
-- [ ] #2 La operación exige un permiso propio en el endpoint, declarado en el seed, además de los roles de la transición manual IN_REVIEW -> EXTRACTED
-- [ ] #3 La operación aplica businessPartnerPortalReprocessChanges: quita DOUBTFUL_DOCUMENT y no ejecuta controles; PROCESSING los ejecuta después
-- [ ] #4 flowActionsOf añade la acción solo en IN_REVIEW con DOUBTFUL_DOCUMENT, sin EXTRACTION_FAILED y con proveedor asignado; ningún otro estado ni combinación la muestra
-- [ ] #5 Un test verifica que una factura dudosa con proveedor SEVERAL, NOT_FOUND o TIN_MISMATCH queda sin businessPartnerId, y por tanto sin el botón
-- [ ] #6 El diálogo muestra el valor actual de número de factura, fecha e importe total, y el botón de aceptar queda deshabilitado hasta confirmar los tres
-- [ ] #7 Tests del handler y de flowActionsOf que fallan si se quita cualquiera de las tres condiciones
-- [ ] #8 /security-review ejecutado sobre el endpoint nuevo y sus hallazgos confirmados corregidos
-- [ ] #9 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Una operación propia (patrón force-duplicate) mueve de IN_REVIEW a EXTRACTED solo una factura con DOUBTFUL_DOCUMENT, sin EXTRACTION_FAILED y con businessPartnerId; en cualquier otro caso responde 409 con traducción
+- [x] #2 La operación exige un permiso propio en el endpoint, declarado en el seed, además de los roles de la transición manual IN_REVIEW -> EXTRACTED
+- [x] #3 La operación aplica businessPartnerPortalReprocessChanges: quita DOUBTFUL_DOCUMENT y no ejecuta controles; PROCESSING los ejecuta después
+- [x] #4 flowActionsOf añade la acción solo en IN_REVIEW con DOUBTFUL_DOCUMENT, sin EXTRACTION_FAILED y con proveedor asignado; ningún otro estado ni combinación la muestra
+- [x] #5 Un test verifica que una factura dudosa con proveedor SEVERAL, NOT_FOUND o TIN_MISMATCH queda sin businessPartnerId, y por tanto sin el botón
+- [x] #6 El diálogo muestra el valor actual de número de factura, fecha e importe total, y el botón de aceptar queda deshabilitado hasta confirmar los tres
+- [x] #7 Tests del handler y de flowActionsOf que fallan si se quita cualquiera de las tres condiciones
+- [x] #8 /security-review ejecutado sobre el endpoint nuevo y sus hallazgos confirmados corregidos
+- [x] #9 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -287,3 +287,25 @@ Nombres:
 
 Experimento T-351: sigue doc-14.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-385, commits 71f2660bd y fda21e976):
+- #1: handler accept-review (`application/accept-review/...handler.ts:79-93`), 409 con `business-partner-portal.error.purchaseInvoiceReviewNotAcceptable` (es/en); spec `it.each` de las cuatro condiciones (IN_REVIEW, DOUBTFUL_DOCUMENT, sin EXTRACTION_FAILED, businessPartnerId).
+- #2: `@Auth('businessPartnerPortal.purchaseInvoiceHeader.acceptReview')` en controller y resolver (specs de metadato); permiso en el seed con `roleIds: []` (seed spec); movimiento manual con `currentAccount`, la máquina comprueba los roles de IN_REVIEW -> EXTRACTED.
+- #3: el handler aplica `businessPartnerPortalReprocessChanges()` (spec fija invoiceChanges e issueChanges con igualdad); no ejecuta controles; la entrada en EXTRACTED encola PROCESSING (BR-...-053).
+- #4: `flowActionsOf` (`purchase-invoice-review.derive.ts:542`), describe «Accept review» del derive spec.
+- #5: `it.each` SEVERAL / NOT_FOUND / TIN_MISMATCH en el spec del resolve service de identificación (mutación comprobada) y `it.each` del derive spec sin businessPartnerId.
+- #6: HlmAlertDialog modal con los tres valores y Aceptar deshabilitado hasta confirmar los tres; describe «accept review» del spec del detalle.
+- #7: cada condición quitada por mutación hace fallar tests del handler y de flowActionsOf (informe del writer; juez A lo confirma).
+- #8: revisión de seguridad en contexto nuevo sobre el endpoint: sin hallazgos (mismo modelo que force-duplicate y reprocess, más estricto en condiciones).
+- #9: /processes:check y /business-rules:check — actualizados business-partner-portal.review-supplier-invoice, BR-BPP-PURCHASE-INVOICE-HEADER-067. br:validate y processes:validate en verde.
+
+Tests: `pnpm --filter aurora-back test src/@app/business-partner-portal/purchase-invoice-header/` 41 ficheros / 572 tests; frontend `ng test --include=.../purchase-invoice-header/**/*.spec.ts` 16 / 330.
+
+Experimento T-351 (doc-14) — judgment-day:
+- Ronda 1 (dos jueces + /code-review medium): 3 hallazgos graves verificados por el orquestador (espejo del packager sin regenerar; test tautológico; aserción con arrayContaining que no fijaba los cambios de reproceso). Refutados: carrera lectura/movimiento (no hay arista IN_REVIEW -> ERROR), usar moveToIfIn (sin cuenta saltaría los roles).
+- Ronda 2 (re-juicio de un juez sobre el delta): 0 hallazgos graves; una sugerencia (puntero de CONTEXT.md) corregida.
+- JUDGMENT: APPROVED.
+<!-- SECTION:NOTES:END -->
