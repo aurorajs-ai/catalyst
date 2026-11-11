@@ -15,6 +15,7 @@ const request = (
       profileContext: 'Printed top right, next to the locator',
       admittedValues: ['MAD01', 'BCN02'],
       choices: null,
+      valueType: 'TEXT',
     },
     {
       scope: BusinessPartnerPortalExtractionFieldScopeEnum.LINE,
@@ -23,6 +24,7 @@ const request = (
       profileContext: null,
       admittedValues: [],
       choices: null,
+      valueType: 'TEXT',
     },
   ],
   positions: [
