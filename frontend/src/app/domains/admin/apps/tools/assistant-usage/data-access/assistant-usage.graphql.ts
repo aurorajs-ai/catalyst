@@ -123,7 +123,16 @@ export const askAssistantAssistantUsageMutation: TypedDocumentNode<
         route
         kind
         tourId
+        prefill {
+          field
+          value
+        }
       }
+      formWrites {
+        field
+        value
+      }
+      focusField
     }
   }
 `;

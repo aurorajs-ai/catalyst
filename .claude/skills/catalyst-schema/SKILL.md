@@ -57,13 +57,19 @@ manual compile lists the module's `enum` and `boolean` properties as the `prefil
 guided action (`cliter/<bc>/actions.yaml`, see `catalyst-user-manual`). Both flags must be literal
 booleans, or the load fails naming the module (and the property).
 
-- Property level, `hasAssistant: false` excludes that property from the list; a `readOnly: true`
+- Property level, `hasAssistant: false` excludes that property from the list and from the
+  snapshot values; a `readOnly: true`
   property is excluded without declaring it.
 - `password` and `encrypted` properties are never fillable, whatever they declare.
 - It is a per-module decision (golden rule 1): `hasAssistant: true` on a parent says nothing about its
   children, and the framework never turns it on for a module.
 - It has no sheet column; a `catalyst sheets pull` keeps the flags already in the YAML.
-- Nothing is generated from it: only the manual compile reads it.
+- The module's generated `*-form.component.ts` registers with the assisted-form registry
+  (`AssistedFormService.register`), listing one descriptor per rendered field (`kind`, label key,
+  `enumOptions` as options for an enum, `true`/`false` for a boolean). `password`, `encrypted` and
+  `hasAssistant: false` properties are registered as masked (no value, no options sent). A module
+  without the flag generates a form with no reference to the registry; the manual compile reads the
+  flag as well.
 
 ### Module Description (REQUIRED)
 

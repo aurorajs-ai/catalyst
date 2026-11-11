@@ -12,8 +12,14 @@ export interface ManualActionRecord {
   label: string;
   /** Permission of the route in the navigation tree; `null` when it declares none. */
   permission: string | null;
-  /** Fields the assistant may fill, computed by the compile from the module YAML; empty when nothing is fillable. */
-  prefill: string[];
+  /** Fields the assistant may fill with the values each accepts, computed by the compile from the module YAML; empty when nothing is fillable. */
+  prefill: ManualPrefillFieldRecord[];
+}
+
+/** Options are wire strings: the enum literals, or `'true'`/`'false'` for a boolean. */
+export interface ManualPrefillFieldRecord {
+  field: string;
+  options: string[];
 }
 
 /**

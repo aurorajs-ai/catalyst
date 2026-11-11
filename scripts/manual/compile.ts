@@ -47,8 +47,14 @@ export interface ManualAction {
   label: string;
   /** Permission of the route in the navigation tree; null when the item declares none. */
   permission: string | null;
-  /** Fields the assistant may fill in the creation form, computed from the module YAML; empty when nothing is fillable. */
-  prefill: string[];
+  /** Fields the assistant may fill in the creation form, with the values each accepts, computed from the module YAML; empty when nothing is fillable. */
+  prefill: ManualPrefillField[];
+}
+
+/** A fillable field and its options as wire strings (`'true'`/`'false'` for a boolean). */
+export interface ManualPrefillField {
+  field: string;
+  options: string[];
 }
 
 /**
@@ -524,13 +530,16 @@ const ACTION_KINDS: readonly string[] = ['open', 'create'];
 const PREFILL_TYPES: readonly string[] = ['enum', 'boolean'];
 
 /**
- * Names of the fields the assistant may fill in the creation form of `route` (`/<bc>/<module>`), read
- * from `cliter/<bc>/<module>.module.yaml`: the `enum` and `boolean` properties, in declaration order,
- * of a module that declares `hasAssistant: true`, minus the read-only ones and those that declare
- * `hasAssistant: false`. Empty for a route with no module YAML. The flags are compared strictly: the
- * CLI validates them as literal booleans when it loads the module.
+ * The fields the assistant may fill in the creation form of `route` (`/<bc>/<module>`), read from
+ * `cliter/<bc>/<module>.module.yaml`: the `enum` and `boolean` properties, in declaration order, of a
+ * module that declares `hasAssistant: true`, minus the read-only ones and those that declare
+ * `hasAssistant: false`. An enum lists its `enumOptions` and a boolean `['true', 'false']`; an enum
+ * with no options is skipped, because there is nothing to choose from. The model gets the options
+ * here because no form is open yet when it proposes the action. Empty for a route with no module
+ * YAML. The flags are compared strictly: the CLI validates them as literal booleans when it loads
+ * the module.
  */
-const computePrefill = (boundedContextsDir: string, route: string): string[] => {
+const computePrefill = (boundedContextsDir: string, route: string): ManualPrefillField[] => {
   const [boundedContext, moduleName] = route.split('/').filter(Boolean);
   if (!boundedContext || !moduleName) return [];
   const moduleFile = join(boundedContextsDir, boundedContext, `${moduleName}.module.yaml`);
@@ -549,7 +558,11 @@ const computePrefill = (boundedContextsDir: string, route: string): string[] => 
         property.readOnly !== true &&
         property.hasAssistant !== false,
     )
-    .map((property) => String(property.name));
+    .flatMap((property): ManualPrefillField[] => {
+      if (property.type === 'boolean') return [{ field: String(property.name), options: ['true', 'false'] }];
+      const options = Array.isArray(property.enumOptions) ? property.enumOptions.map(String) : [];
+      return options.length > 0 ? [{ field: String(property.name), options }] : [];
+    });
 };
 
 /**
@@ -619,7 +632,7 @@ const readActions = (
         ...(typeof tourId === 'string' ? { tourId: tourId.trim() } : {}),
         label: label.trim(),
         permission: entry.permission,
-        prefill: [...prefill],
+        prefill: prefill.map((entry) => ({ field: entry.field, options: [...entry.options] })),
       });
     }
   });

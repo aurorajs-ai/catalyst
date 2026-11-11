@@ -100,11 +100,13 @@ class FakeAssistantModel implements ToolsAssistantModel {
     citedSectionIds: [SECTION_OPEN, SECTION_RESTRICTED, 'e2e.ghost'],
     // Chooses an action of each kind: allowed, permission-gated, forbidden section, undeclared.
     chosenActions: [
-      { actionId: ACTION_OPEN },
-      { actionId: ACTION_ADMIN },
-      { actionId: ACTION_RESTRICTED },
-      { actionId: 'e2e.ghost-action' },
+      { actionId: ACTION_OPEN, prefill: [] },
+      { actionId: ACTION_ADMIN, prefill: [] },
+      { actionId: ACTION_RESTRICTED, prefill: [] },
+      { actionId: 'e2e.ghost-action', prefill: [] },
     ],
+    formWrites: [],
+    focusFields: [],
     usage: USAGE,
   };
   failure: Error | null = null;

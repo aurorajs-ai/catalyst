@@ -45,7 +45,9 @@ describe('runQuestions', () => {
           answer: 'Press New.',
           coverage: 'ANSWERED',
           citedSectionIds: ['s1'],
-          chosenActionIds: [],
+          chosenActions: [],
+          formWrites: [],
+          focusFields: [],
         }),
       );
     });
@@ -75,7 +77,9 @@ describe('runQuestions', () => {
           answer: 'Nothing here.',
           coverage: 'NOT_FOUND',
           citedSectionIds: [],
-          chosenActionIds: [],
+          chosenActions: [],
+          formWrites: [],
+          focusFields: [],
         }),
       ),
     );
@@ -123,7 +127,9 @@ describe('runQuestions', () => {
         answer: 'x',
         coverage: 'ANSWERED',
         citedSectionIds: [],
-        chosenActionIds: [],
+        chosenActions: [],
+        formWrites: [],
+        focusFields: [],
       }),
     );
 

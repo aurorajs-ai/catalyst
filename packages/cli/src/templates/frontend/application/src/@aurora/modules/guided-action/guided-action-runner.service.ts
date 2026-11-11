@@ -1,4 +1,5 @@
-import { inject, Service } from '@angular/core';
+import { inject, Injector, Service } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -6,10 +7,11 @@ import {
   NavigationSkipped,
   Router,
 } from '@angular/router';
-import { filter } from 'rxjs';
-import { TourRunnerService } from './manual-tour-runner.service';
-import type { ManualIndexAction } from './manual.graphql';
-import { ManualService } from './manual.service';
+import { filter, firstValueFrom, timeout } from 'rxjs';
+import { AssistedFormService } from '../assisted-form';
+import { TourRunnerService } from '../manual/manual-tour-runner.service';
+import type { ManualIndexAction } from '../manual/manual.graphql';
+import { ManualService } from '../manual/manual.service';
 
 /** A declared guided action, as the manual index carries it. */
 export type GuidedAction = Pick<ManualIndexAction, 'id' | 'route' | 'kind' | 'tourId'>;
@@ -17,6 +19,11 @@ export type GuidedAction = Pick<ManualIndexAction, 'id' | 'route' | 'kind' | 'to
 export interface GuidedActionRunOptions {
   /** Start the tour the declaration names once the screen is open. */
   withTour?: boolean;
+  /**
+   * Values the assistant proposed for the creation form, written once the form registers with the
+   * assisted-form registry. Only the assistant chat passes them; the palette never does.
+   */
+  prefill?: { field: string; value: string }[];
   /** Called when the user finishes the tour (not when they close it early). */
   onTourCompleted?: () => void;
 }
@@ -31,20 +38,26 @@ const CREATE_CONTROL_SELECTOR = '[data-tour$=".main-action"]';
  * its screen, opens the creation form for `create`, and starts the declared tour only when the
  * caller asks. It sends no request: reporting what happened is the caller's concern.
  *
- * @rule BR-TOOLS-ASSISTANT-USAGE-002 — it only navigates, opens the creation form and starts the
- *   tour; it never submits or saves a form.
+ * @rule BR-TOOLS-ASSISTANT-USAGE-004 — it navigates, opens the creation form, writes the prefill of
+ *   the action into it and starts the tour; it never submits or saves a form.
  */
 @Service()
 export class GuidedActionRunner {
   private readonly router = inject(Router);
   private readonly tours = inject(TourRunnerService);
   private readonly manual = inject(ManualService);
+  private readonly assistedForm = inject(AssistedFormService);
+  /** Created once: each `toObservable` call leaves an effect in the root injector. */
+  private readonly isFormOpen$ = toObservable(this.assistedForm.isOpen, {
+    injector: inject(Injector),
+  });
 
   /**
    * Resolves `true` once the screen is open (and the form, for `create`), `false` when the
    * navigation was refused. The tour, only with `withTour`, runs on its own afterwards.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-002 — navigation and form opening only; nothing is saved.
+   * @rule BR-TOOLS-ASSISTANT-USAGE-004 — navigation, form opening and prefill only; nothing is
+   *   saved.
    */
   async run(action: GuidedAction, options: GuidedActionRunOptions = {}): Promise<boolean> {
     // `navigate` resolves `false` both for a refused navigation and for a same-URL one (ignored by
@@ -53,7 +66,10 @@ export class GuidedActionRunner {
       return false;
     }
 
-    if (action.kind === 'create') await this.openCreation();
+    if (action.kind === 'create') {
+      await this.openCreation();
+      if (options.prefill?.length) await this.prefillForm(action.id, options.prefill);
+    }
 
     if (options.withTour) this.startTour(action, options.onTourCompleted);
     return true;
@@ -64,7 +80,7 @@ export class GuidedActionRunner {
    * a link to `new` in view mode, a button that opens the dialog in dialog mode. Activating it is
    * what the user would do, so one path serves both modes.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-002 — it clicks the control that opens the form and stops there.
+   * @rule BR-TOOLS-ASSISTANT-USAGE-004 — it clicks the control that opens the form and stops there.
    */
   private async openCreation(): Promise<void> {
     const control = await waitForElement(CREATE_CONTROL_SELECTOR);
@@ -73,6 +89,28 @@ export class GuidedActionRunner {
     // A link starts its navigation synchronously: the tour must wait for it, because the help
     // panel re-registers the tour of the screen it lands on. A dialog button starts none.
     if (this.router.getCurrentNavigation()) await this.navigationEnded();
+  }
+
+  /**
+   * The form registers after its route or dialog renders, so the slot is awaited, bounded by the
+   * same timeout as the create control. When nothing registers nothing is written: one warning
+   * names the action, with no retry (the cause is a form without its registration, fixed there).
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-004 — writes only through the registry's validated patch.
+   */
+  private async prefillForm(
+    actionId: string,
+    prefill: { field: string; value: string }[],
+  ): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.isFormOpen$.pipe(filter(Boolean), timeout({ first: CREATE_CONTROL_TIMEOUT_MS })),
+      );
+    } catch {
+      console.warn(`Guided action ${actionId}: no form registered, its prefill was not written.`);
+      return;
+    }
+    this.assistedForm.patch(prefill);
   }
 
   private isOnRoute(route: string): boolean {

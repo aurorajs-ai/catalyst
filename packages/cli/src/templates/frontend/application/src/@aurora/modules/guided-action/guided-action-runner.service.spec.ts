@@ -1,13 +1,22 @@
 import '@angular/compiler';
+import { signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { TestBed } from '@angular/core/testing';
 import { NavigationEnd, Router } from '@angular/router';
 import { Apollo } from 'apollo-angular';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
+import { AssistedFormService } from '../assisted-form';
+import type { Tour } from '../manual/manual-tour';
+import { TourRunnerService } from '../manual/manual-tour-runner.service';
+import { ManualService } from '../manual/manual.service';
 import { GuidedActionRunner, type GuidedAction } from './guided-action-runner.service';
-import type { Tour } from './manual-tour';
-import { TourRunnerService } from './manual-tour-runner.service';
-import { ManualService } from './manual.service';
+
+// Spied, not replaced: the runner still gets the real `toObservable`.
+vi.mock('@angular/core/rxjs-interop', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@angular/core/rxjs-interop')>();
+  return Object.assign({}, actual, { toObservable: vi.fn(actual.toObservable) });
+});
 
 const TOUR: Tour = {
   id: 'iam.account.list',
@@ -40,7 +49,9 @@ function mountMainAction(tag: 'a' | 'button'): { clicked: ReturnType<typeof vi.f
   return { clicked };
 }
 
-function setup(options: { navigated?: boolean; alreadyOnRoute?: boolean } = {}) {
+function setup(
+  options: { navigated?: boolean; alreadyOnRoute?: boolean; isFormOpen?: boolean } = {},
+) {
   const order: string[] = [];
   const events = new Subject<unknown>();
   let navigating = false;
@@ -57,6 +68,9 @@ function setup(options: { navigated?: boolean; alreadyOnRoute?: boolean } = {}) 
   const tourById = vi.fn((id: string) => (id === TOUR.id ? TOUR : null));
   // The runner must not depend on Apollo; any call on it is a mutation or query it must not send.
   const apollo = { mutate: vi.fn(), query: vi.fn(), watchQuery: vi.fn() };
+  // The registry is the real contract: `isOpen` is the signal the runner waits on.
+  const isFormOpen = signal(options.isFormOpen ?? false);
+  const patch = vi.fn(() => ({ written: [], dropped: [] }));
 
   TestBed.configureTestingModule({
     providers: [
@@ -73,6 +87,7 @@ function setup(options: { navigated?: boolean; alreadyOnRoute?: boolean } = {}) 
       { provide: TourRunnerService, useValue: { replayWhenRendered } },
       { provide: ManualService, useValue: { tourById } },
       { provide: Apollo, useValue: apollo },
+      { provide: AssistedFormService, useValue: { isOpen: isFormOpen, patch } },
     ],
   });
   return {
@@ -80,6 +95,8 @@ function setup(options: { navigated?: boolean; alreadyOnRoute?: boolean } = {}) 
     navigate,
     replayWhenRendered,
     apollo,
+    isFormOpen,
+    patch,
     order,
     events,
     setNavigating: (value: boolean) => (navigating = value),
@@ -285,5 +302,89 @@ describe('GuidedActionRunner', () => {
     expect(apollo.mutate).not.toHaveBeenCalled();
     expect(apollo.query).not.toHaveBeenCalled();
     expect(apollo.watchQuery).not.toHaveBeenCalled();
+  });
+  describe('prefill', () => {
+    const PREFILL = [{ field: 'priority', value: 'EXPRESS' }];
+
+    it('waits for the form to register, then patches it with the action prefill', async () => {
+      mountMainAction('button');
+      const { runner, patch, isFormOpen } = setup({ navigated: true });
+
+      const done = runner.run(CREATE, { prefill: PREFILL });
+      await flush();
+      expect(patch).not.toHaveBeenCalled();
+
+      isFormOpen.set(true);
+      await done;
+
+      expect(patch).toHaveBeenCalledExactlyOnceWith(PREFILL);
+    });
+
+    it('patches right away when the form is already registered', async () => {
+      mountMainAction('button');
+      const { runner, patch } = setup({ navigated: true, isFormOpen: true });
+
+      await runner.run(CREATE, { prefill: PREFILL });
+
+      expect(patch).toHaveBeenCalledExactlyOnceWith(PREFILL);
+    });
+
+    it('writes nothing and warns once with the action id when no form ever registers', async () => {
+      vi.useFakeTimers();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      mountMainAction('button');
+      const { runner, patch } = setup({ navigated: true });
+
+      const done = runner.run(CREATE, { prefill: PREFILL });
+      await vi.advanceTimersByTimeAsync(10_000);
+      const arrived = await done;
+
+      expect(arrived).toBe(true);
+      expect(patch).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0].join(' ')).toContain(CREATE.id);
+      warn.mockRestore();
+    });
+
+    it('does not retry the patch after giving up', async () => {
+      vi.useFakeTimers();
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      mountMainAction('button');
+      const { runner, patch, isFormOpen } = setup({ navigated: true });
+      const done = runner.run(CREATE, { prefill: PREFILL });
+      await vi.advanceTimersByTimeAsync(10_000);
+      await done;
+
+      isFormOpen.set(true);
+      await vi.advanceTimersByTimeAsync(1000);
+
+      expect(patch).not.toHaveBeenCalled();
+    });
+
+    it('watches the registry once, however many prefill runs there are (no effect leaked per run)', async () => {
+      mountMainAction('button');
+      const { runner, patch } = setup({ navigated: true, isFormOpen: true });
+      vi.mocked(toObservable).mockClear();
+
+      await runner.run(CREATE, { prefill: PREFILL });
+      await runner.run(CREATE, { prefill: PREFILL });
+      await runner.run(CREATE, { prefill: PREFILL });
+
+      expect(patch).toHaveBeenCalledTimes(3);
+      expect(toObservable).not.toHaveBeenCalled();
+    });
+
+    it('the palette path passes no prefill: it never waits, patches or warns', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      mountMainAction('button');
+      const { runner, patch } = setup({ navigated: true });
+
+      await runner.run(CREATE);
+      await runner.run(CREATE, { prefill: [] });
+
+      expect(patch).not.toHaveBeenCalled();
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
   });
 });

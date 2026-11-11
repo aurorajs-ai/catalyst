@@ -2,8 +2,10 @@ import { Dialog } from '@angular/cdk/dialog';
 import '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { AssistedFormService } from '@aurora/modules/assisted-form';
 import { CurrentAccountService } from '@aurora/modules/authentication';
-import { GuidedActionRunner, ManualHelpService, TourRunnerService } from '@aurora/modules/manual';
+import { GuidedActionRunner } from '@aurora/modules/guided-action';
+import { ManualHelpService, TourRunnerService } from '@aurora/modules/manual';
 import { provideTransloco, TranslocoService, type TranslocoLoader } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { NEVER, of, type Observable } from 'rxjs';
@@ -31,6 +33,7 @@ const ACTION: ToolsGuidedAction = {
   route: '/iam/account',
   kind: 'open',
   tourId: null,
+  prefill: [],
 };
 
 const ANSWER = {
@@ -39,10 +42,19 @@ const ANSWER = {
   coverage: 'ANSWERED',
   citations: [{ sectionId: 'iam.account.intro', chapterId: 'iam.account', title: 'Accounts' }],
   actions: [ACTION],
+  formWrites: [] as { field: string; value: string }[],
+  focusField: null,
 };
 
 function setup(
-  options: { permitted?: boolean; available?: boolean; actions?: ToolsGuidedAction[] } = {},
+  options: {
+    permitted?: boolean;
+    available?: boolean;
+    actions?: ToolsGuidedAction[];
+    /** Writes the model proposed, and what the registry reports it really wrote. */
+    formWrites?: { field: string; value: string }[];
+    written?: string[];
+  } = {},
 ) {
   const permitted = signal(options.permitted ?? true);
   const isTourRunning = signal(false);
@@ -62,6 +74,7 @@ function setup(
             toolsAskAssistantAssistantUsage: {
               ...ANSWER,
               actions: options.actions ?? ANSWER.actions,
+              formWrites: options.formWrites ?? [],
             },
           },
         })
@@ -73,6 +86,33 @@ function setup(
   );
   const openHelp = vi.fn();
   const helpOpen = signal(false);
+  const written = options.written ?? [];
+  const openForm = options.formWrites ? { formId: 'tools.job' } : null;
+  const assistedForm = {
+    currentRegistration: vi.fn(() => openForm),
+    snapshot: vi.fn(() =>
+      options.formWrites
+        ? {
+            formId: 'tools.job',
+            mode: 'new' as const,
+            fields: options.formWrites.map(({ field }) => ({
+              name: field,
+              label: field,
+              kind: 'enum' as const,
+              options: [],
+              isMasked: false,
+              isDisabled: false,
+              isRequired: false,
+              isEmpty: false,
+              errors: [],
+            })),
+          }
+        : null,
+    ),
+    patch: vi.fn(() => ({ written, dropped: [] })),
+    focus: vi.fn(),
+    clearHighlight: vi.fn(),
+  };
 
   TestBed.configureTestingModule({
     providers: [
@@ -87,6 +127,7 @@ function setup(
       },
       { provide: ManualHelpService, useValue: { openHelp, isOpen: helpOpen } },
       { provide: GuidedActionRunner, useValue: { run } },
+      { provide: AssistedFormService, useValue: assistedForm },
       { provide: TourRunnerService, useValue: { isTourRunning } },
       provideTransloco({
         config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
@@ -95,7 +136,7 @@ function setup(
     ],
   });
   TestBed.inject(TranslocoService).setActiveLang('en');
-  return { permitted, isTourRunning, query, mutate, run, openHelp, helpOpen };
+  return { permitted, isTourRunning, query, mutate, run, openHelp, helpOpen, assistedForm };
 }
 
 async function mount(): Promise<ComponentFixture<ToolsAssistantChat>> {
@@ -400,6 +441,28 @@ describe('ToolsAssistantChat', () => {
         expect(control.textContent?.trim()).toBe('tools.assistant.ActionGo');
       }
       expect($$('assistant-action-guide')).toHaveLength(2);
+    });
+
+    it('shows one announcement line under the answer for each field the registry wrote', async () => {
+      const { fixture, service } = await open({
+        formWrites: [
+          { field: 'priority', value: 'EXPRESS' },
+          { field: 'tier', value: 'URGENT' },
+        ],
+        written: ['priority'],
+      });
+      service.ask('make it express');
+      await settle(fixture);
+
+      expect($$('assistant-announcement')).toHaveLength(1);
+    });
+
+    it('shows no announcement when the answer wrote nothing', async () => {
+      const { fixture, service } = await open();
+      service.ask('what does priority mean?');
+      await settle(fixture);
+
+      expect($('assistant-announcements')).toBeNull();
     });
 
     it('shows no action block when the answer offers no action', async () => {

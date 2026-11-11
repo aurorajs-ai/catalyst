@@ -15,6 +15,8 @@ import {
   TOOLS_ASSISTANT_MODEL,
   ToolsAssistantModelError,
   type ToolsAssistantModel,
+  type ToolsAssistantModelFieldValue,
+  type ToolsAssistantModelForm,
   type ToolsAssistantModelOutput,
   type ToolsAssistantModelTurn,
   type ToolsAssistantModelUsage,
@@ -51,6 +53,8 @@ export interface ToolsAskAssistantPayload {
   conversationId: string;
   question: string;
   sectionIds: string[];
+  /** The form the user has open; absent for a question asked outside a form. */
+  form?: unknown;
 }
 
 /** Taken from the token by the transport, never from the payload. */
@@ -71,7 +75,10 @@ export interface ToolsAskAssistantResult {
     route: string;
     kind: 'open' | 'create';
     tourId: string | null;
+    prefill: ToolsAssistantModelFieldValue[];
   }[];
+  formWrites: ToolsAssistantModelFieldValue[];
+  focusField: string | null;
 }
 
 /**
@@ -80,8 +87,11 @@ export interface ToolsAskAssistantResult {
  *
  * @rule BR-TOOLS-ASSISTANT-USAGE-001 — a refused quota never reaches the provider, and every call
  *   that did reach it is recorded, also when the answer declines the question.
- * @rule BR-TOOLS-ASSISTANT-USAGE-002 — only actions the sections declare and the principal may open
- *   are offered; a choice outside them is dropped and the answer is still returned.
+ * @rule BR-TOOLS-ASSISTANT-USAGE-004 — only actions the sections declare and the principal may open
+ *   are offered; a choice outside them is dropped and the answer is still returned. An action
+ *   returns only the prefill values of the fields its declaration lists.
+ * @rule BR-TOOLS-ASSISTANT-USAGE-005 — the snapshot of the open form travels to the provider and is
+ *   never stored or logged; writes and focus survive only for fields the snapshot holds.
  */
 @Injectable()
 export class ToolsAskAssistantAssistantUsageHandler {
@@ -103,7 +113,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
   ): Promise<ToolsAskAssistantResult> {
     const turnId = randomUUID();
 
-    this.assertInput(payload);
+    const form = this.readForm(payload);
     await this.assertQuestionLength(payload.question);
     await this.assertAllowed(principal);
 
@@ -129,7 +139,13 @@ export class ToolsAskAssistantAssistantUsageHandler {
         route,
         linkedFrom,
       })),
-      actions: [...offeredActions.values()].map(({ id, label, kind }) => ({ id, label, kind })),
+      actions: [...offeredActions.values()].map(({ id, label, kind, prefill }) => ({
+        id,
+        label,
+        kind,
+        prefill,
+      })),
+      form,
       previousTurns,
     });
 
@@ -137,9 +153,15 @@ export class ToolsAskAssistantAssistantUsageHandler {
 
     const sentSections = new Map(sections.map((section) => [section.id, section]));
     const citedSectionIds = unique(output.citedSectionIds).filter((id) => sentSections.has(id));
-    const chosenActions = unique(output.chosenActions.map(({ actionId }) => actionId))
-      .map((id) => offeredActions.get(id))
-      .filter((action) => action !== undefined);
+    const chosenActions = uniqueBy(output.chosenActions, ({ actionId }) => actionId).flatMap(
+      ({ actionId, prefill }) => {
+        const action = offeredActions.get(actionId);
+        if (!action) return [];
+        const fillable = new Set(action.prefill.map(({ field }) => field));
+        return [{ action, prefill: prefill.filter(({ field }) => fillable.has(field)) }];
+      },
+    );
+    const snapshotFields = new Set(form?.fields.map(({ name }) => name));
 
     const turn: ToolsCreateAssistantConversationInput = {
       id: turnId,
@@ -166,21 +188,32 @@ export class ToolsAskAssistantAssistantUsageHandler {
         const { chapterId, title } = sentSections.get(id)!;
         return { sectionId: id, chapterId, title };
       }),
-      actions: chosenActions.map((action) => ({
+      actions: chosenActions.map(({ action, prefill }) => ({
         actionId: action.id,
         label: action.label,
         route: action.route,
         kind: action.kind,
         tourId: action.tourId ?? null,
+        prefill,
       })),
+      formWrites: output.formWrites.filter(({ field }) => snapshotFields.has(field)),
+      focusField: output.focusFields.find((field) => snapshotFields.has(field)) ?? null,
     };
   }
 
-  // The turn row would reject these after the provider was already called and billed.
-  private assertInput({ conversationId, lang }: ToolsAskAssistantPayload): void {
+  // The turn row would reject conversationId and lang after the provider was already called and
+  // billed. The form has no class-validator on REST, so its shape is checked here for both transports.
+  private readForm({
+    conversationId,
+    lang,
+    form,
+  }: ToolsAskAssistantPayload): ToolsAssistantModelForm | null {
     if (!UUID_PATTERN.test(conversationId) || lang.length > MAX_LANG_LENGTH) {
       throw toolsAssistantInvalidInput();
     }
+    if (form === undefined || form === null) return null;
+    if (!isFormSnapshot(form)) throw toolsAssistantInvalidInput();
+    return form;
   }
 
   // First, before the quota and the provider: a refused question spends and stores nothing. A null
@@ -259,3 +292,43 @@ export class ToolsAskAssistantAssistantUsageHandler {
 }
 
 const unique = <T>(items: T[]): T[] => [...new Set(items)];
+
+const uniqueBy = <T>(items: T[], key: (item: T) => string): T[] => {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const id = key(item);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isStringList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string');
+
+const isFormOption = (value: unknown): boolean =>
+  isRecord(value) && typeof value.value === 'string' && typeof value.label === 'string';
+
+const isFormField = (value: unknown): boolean =>
+  isRecord(value) &&
+  typeof value.name === 'string' &&
+  typeof value.label === 'string' &&
+  typeof value.kind === 'string' &&
+  Array.isArray(value.options) &&
+  value.options.every(isFormOption) &&
+  typeof value.isMasked === 'boolean' &&
+  typeof value.isDisabled === 'boolean' &&
+  typeof value.isRequired === 'boolean' &&
+  typeof value.isEmpty === 'boolean' &&
+  isStringList(value.errors);
+
+// A field `value` is free JSON (text, number, date, list, id), so it is not narrowed further.
+const isFormSnapshot = (value: unknown): value is ToolsAssistantModelForm =>
+  isRecord(value) &&
+  typeof value.formId === 'string' &&
+  typeof value.mode === 'string' &&
+  Array.isArray(value.fields) &&
+  value.fields.every(isFormField);

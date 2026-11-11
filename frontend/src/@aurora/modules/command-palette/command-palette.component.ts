@@ -10,13 +10,8 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import {
-  GuidedActionRunner,
-  ManualHelpService,
-  manualSearchQuery,
-  ManualService,
-  type GuidedAction,
-} from '@aurora/modules/manual';
+import { GuidedActionRunner, type GuidedAction } from '@aurora/modules/guided-action';
+import { ManualHelpService, manualSearchQuery, ManualService } from '@aurora/modules/manual';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon } from '@ng-icons/core';
 import { BrnCommand } from '@spartan-ng/brain/command';
@@ -59,8 +54,8 @@ const MANUAL_COLLAPSED_LIMIT = 3;
  * ask the assistant. The four groups are a closed set composed here (design D2), so a new group is
  * a change to this component, not a registration.
  *
- * @rule BR-TOOLS-ASSISTANT-USAGE-002 — an action only navigates and opens the creation form
- *   through `GuidedActionRunner`; the palette starts no tour and saves nothing.
+ * @rule BR-TOOLS-ASSISTANT-USAGE-004 — an action only navigates and opens the creation form
+ *   through `GuidedActionRunner`, with no prefill; the palette starts no tour and saves nothing.
  */
 @Component({
   selector: 'au-command-palette',
