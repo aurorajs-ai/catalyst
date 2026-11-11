@@ -309,6 +309,7 @@ Con cada pregunta hecha desde un formulario abierto, el chat envía una foto del
 ### Tests
 
 - `packages/cli/test/codegen/frontend/assisted-form-registration.test.ts:'marks password, encrypted and hasAssistant: false properties as masked, and nothing else'`
+- `packages/cli/test/codegen/frontend/assisted-form-registration.test.ts:'declares the same descriptors as the normal form, masked ones included'`
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'reports mode, live values, translated labels, options, errors and empty required fields'`
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'reports a disabled field as disabled and an enabled one as enabled'`
 - `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'carries no value or options for masked fields, whatever the user typed'`
