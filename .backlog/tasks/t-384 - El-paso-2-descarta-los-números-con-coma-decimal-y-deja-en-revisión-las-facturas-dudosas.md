@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-11T08:51:00Z'
-updated_date: '2026-11-11T08:53:00Z'
+updated_date: '2026-11-11T09:02:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -39,17 +39,29 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada campo pedido al paso 2 lleva su tipo de valor (texto, número, fecha, booleano) en la petición
-- [ ] #2 El prompt pide los números con punto decimal y sin separador de miles, y las fechas en formato YYYY-MM-DD
-- [ ] #3 Un test del constructor de la petición falla si se quita la instrucción de formato de un campo numérico o de fecha
-- [ ] #4 El conversor no cambia: el formato se corrige en la instrucción, no con un analizador de formatos regionales
-- [ ] #5 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Cada campo pedido al paso 2 lleva su tipo de valor (texto, número, fecha, booleano) en la petición
+- [x] #2 El prompt pide los números con punto decimal y sin separador de miles, y las fechas en formato YYYY-MM-DD
+- [x] #3 Un test del constructor de la petición falla si se quita la instrucción de formato de un campo numérico o de fecha
+- [x] #4 El conversor no cambia: el formato se corrige en la instrucción, no con un analizador de formatos regionales
+- [x] #5 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-384):
+#1 valueType en BusinessPartnerPortalExtractionStepTwoRequestedField; el servicio de contexto lo resuelve (fijo: FIXED_VALUE_TYPES; personalizado: tipo de la definición; si no, UNSUPPORTED) y cada línea de campo lo muestra: '- HEADER totalAmount (number)'.
+#2 Línea 'Answer format' por campo NUMBER/DATE/BOOLEAN (punto decimal sin separador de miles; YYYY-MM-DD; true or false); el prompt de sistema y la descripción del esquema JSON solo piden copiar 'as printed' los textos.
+#3 Specs del constructor: aserción exacta de etiqueta + línea de formato para número y fecha; test de la línea del prompt de sistema y de la descripción del esquema.
+#4 business-partner-portal-extraction-step-two-field-values.function.ts sin cambios.
+#5 Procesos: sin cambios (processes:validate y manual:compile en verde; el diff no cambia ningún recorrido de pantallas). Reglas: sin cambios (ninguna regla fija el formato de la respuesta del modelo; -027 y -061 intactas).
+Verificación: 155 ficheros / 2267 tests del BC en verde; tsc sin errores en el BC; Prettier limpio; hr:lint-barrels sin hallazgos en los ficheros del diff. judgment-day (1 juez + re-juicio) APPROVED; /code-review medium aplicado.
+<!-- SECTION:NOTES:END -->
