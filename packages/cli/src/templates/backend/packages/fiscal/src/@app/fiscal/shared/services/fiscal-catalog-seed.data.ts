@@ -314,7 +314,7 @@ function expandRateGroup(group: RateGroupSeed): FiscalCatalogTaxSeed[] {
       const code = `${group.country}_${territoryPrefix}${group.label}_${rateSuffix}_${side}`;
       const territoryName = group.territoryLabel ? ` (${group.territoryLabel})` : '';
       const rateName = group.classifier
-        ? group.classifier.replace(/_/g, ' ').toLowerCase()
+        ? `${rate}% ${group.classifier.replace(/_/g, ' ').toLowerCase()}`
         : `${rate}%`;
 
       const id = FISCAL_CATALOG_TAX_IDS[code];
