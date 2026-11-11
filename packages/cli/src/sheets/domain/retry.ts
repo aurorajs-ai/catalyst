@@ -101,8 +101,9 @@ export function createRateLimitSpinnerNotifier(
   return (waitMs) => {
     const previousText = spinner.text;
     spinner.text = `Google Sheets rate limit reached. Waiting ${Math.ceil(waitMs / 1000)}s for the quota window to renew...`;
+    // Cosmetic only: unref so a pending restore never keeps the process alive after the work ends.
     setTimeout(() => {
       spinner.text = previousText;
-    }, waitMs);
+    }, waitMs).unref();
   };
 }
