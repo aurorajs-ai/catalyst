@@ -72,7 +72,11 @@ export class BusinessPartnerPortalAzureInvoiceOcrService extends BusinessPartner
 
     return {
       classification: businessPartnerPortalAzureClassifyInvoice(analyzeResult.documents?.[0]),
-      ...businessPartnerPortalAzureMapInvoiceResult(analyzeResult, input.extraFieldNames),
+      ...businessPartnerPortalAzureMapInvoiceResult(
+        analyzeResult,
+        input.extraFieldNames,
+        input.legalEntityTin,
+      ),
       rawResponse: operation,
     };
   }

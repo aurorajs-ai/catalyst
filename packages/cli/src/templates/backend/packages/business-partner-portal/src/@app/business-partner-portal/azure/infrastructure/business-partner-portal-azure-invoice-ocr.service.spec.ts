@@ -129,6 +129,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       await new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
         content: CONTENT,
         extraFieldNames: [],
+        legalEntityTin: null,
       });
 
       expect(sdk.path).toHaveBeenCalledWith(
@@ -146,6 +147,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       await new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
         content: CONTENT,
         extraFieldNames: [],
+        legalEntityTin: null,
       });
 
       const options = sdk.post.mock.calls[0]![0];
@@ -157,6 +159,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       await new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
         content: CONTENT,
         extraFieldNames: ['ReservationNumber', 'OtherField'],
+        legalEntityTin: null,
       });
 
       expect(sdk.post.mock.calls[0]![0].queryParameters).toEqual({
@@ -170,6 +173,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
         new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
           content: CONTENT,
           extraFieldNames: names(21),
+          legalEntityTin: null,
         }),
       ).rejects.toThrow('at most 20 query fields per request; received 21');
 
@@ -181,6 +185,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
         new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
           content: CONTENT,
           extraFieldNames: names(21),
+          legalEntityTin: null,
         }),
       ).rejects.toBeInstanceOf(BusinessPartnerPortalInvoiceOcrInvalidRequestError);
     });
@@ -189,6 +194,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       await new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
         content: CONTENT,
         extraFieldNames: names(20),
+        legalEntityTin: null,
       });
 
       expect(sdk.post).toHaveBeenCalledTimes(1);
@@ -201,6 +207,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       const result = await new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
         content: CONTENT,
         extraFieldNames: [],
+        legalEntityTin: null,
       });
 
       expect(result.rawResponse).toEqual(finalBody());
@@ -210,6 +217,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       const result = await new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
         content: CONTENT,
         extraFieldNames: ['ReservationNumber'],
+        legalEntityTin: null,
       });
 
       expect(result.classification).toEqual({ isInvoice: true, confidence: 0.81 });
@@ -218,6 +226,41 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       expect(result.extraFields).toEqual([
         { name: 'ReservationNumber', value: 'R-4567', confidence: 0.96 },
       ]);
+    });
+  });
+
+  describe('legal entity tin', () => {
+    // Invoice 2026/000312: Azure read neither VendorTaxId nor CustomerTaxId; the text carries both.
+    const bodyWithoutTaxIds = (): Record<string, unknown> => {
+      const body = finalBody();
+      (body.analyzeResult as Record<string, unknown>).content =
+        'Español S.A.\nA70000021\nESA70000054\nC/ VILLAMARÍ Nº 110';
+
+      return body;
+    };
+
+    it('is discarded from the text, so the supplier id is the one left', async () => {
+      sdk.pollUntilDone.mockResolvedValue({ status: '200', body: bodyWithoutTaxIds() });
+
+      const result = await new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
+        content: CONTENT,
+        extraFieldNames: [],
+        legalEntityTin: 'A70000021',
+      });
+
+      expect(result.header.supplierTaxId).toBe('A70000054');
+    });
+
+    it('leaves the supplier id unresolved when the document has no legal entity tin', async () => {
+      sdk.pollUntilDone.mockResolvedValue({ status: '200', body: bodyWithoutTaxIds() });
+
+      const result = await new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
+        content: CONTENT,
+        extraFieldNames: [],
+        legalEntityTin: null,
+      });
+
+      expect(result.header.supplierTaxId).toBeNull();
     });
   });
 
@@ -230,7 +273,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       sdk.isUnexpected.mockReturnValue(true);
 
       const failure = new BusinessPartnerPortalAzureInvoiceOcrService()
-        .analyze({ content: CONTENT, extraFieldNames: [] })
+        .analyze({ content: CONTENT, extraFieldNames: [], legalEntityTin: null })
         .then(
           () => {
             throw new Error('Expected analyze to reject');
@@ -252,6 +295,7 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
         new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
           content: CONTENT,
           extraFieldNames: [],
+          legalEntityTin: null,
         }),
       ).rejects.toThrow('analyzeResult');
     });

@@ -1,7 +1,11 @@
 import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
 import { SimulatedInvoiceOcrService } from './simulated-invoice-ocr.service.js';
 
-const input = { content: Buffer.from('fake'), extraFieldNames: [] as string[] };
+const input = {
+  content: Buffer.from('fake'),
+  extraFieldNames: [] as string[],
+  legalEntityTin: null,
+};
 
 describe('SimulatedInvoiceOcrService', () => {
   afterEach(() => {

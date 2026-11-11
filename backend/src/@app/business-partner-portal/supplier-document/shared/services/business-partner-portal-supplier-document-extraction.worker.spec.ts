@@ -53,6 +53,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   let definitionKeys: Record<string, string[]>;
   const invoiceCreator = { main: vi.fn() };
   const completion = { main: vi.fn() };
+  const findLegalEntityService = { main: vi.fn() };
   let config: Record<string, unknown>;
   let worker: BusinessPartnerPortalSupplierDocumentExtractionWorker;
   let stored: ReturnType<typeof storedDocument>;
@@ -89,6 +90,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     ocr.analyze.mockResolvedValue(ocrResult(true, 0.95));
     invoiceCreator.main.mockResolvedValue(INVOICE_ID);
     completion.main.mockResolvedValue(undefined);
+    findLegalEntityService.main.mockResolvedValue(null);
     worker = new BusinessPartnerPortalSupplierDocumentExtractionWorker(
       findByIdService as never,
       updateByIdService as never,
@@ -98,6 +100,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       invoiceCreator as never,
       completion as never,
       customFieldDefinitions as never,
+      findLegalEntityService as never,
     );
   });
 
@@ -260,6 +263,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(ocr.analyze).toHaveBeenCalledWith({
         content: FILE_BYTES,
         extraFieldNames: ['PO Number', 'Delivery Note', 'Locator'],
+        legalEntityTin: null,
       });
     });
 
@@ -276,7 +280,11 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
       await worker.extract(DOCUMENT_ID);
 
-      expect(ocr.analyze).toHaveBeenCalledWith({ content: FILE_BYTES, extraFieldNames: [] });
+      expect(ocr.analyze).toHaveBeenCalledWith({
+        content: FILE_BYTES,
+        extraFieldNames: [],
+        legalEntityTin: null,
+      });
       expect(invoiceCreator.main).toHaveBeenCalledTimes(1);
     });
 
@@ -290,6 +298,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(ocr.analyze).toHaveBeenLastCalledWith({
         content: FILE_BYTES,
         extraFieldNames: ['PO Number', 'Locator'],
+        legalEntityTin: null,
       });
     });
 
@@ -360,6 +369,43 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
         expect(ocr.analyze).not.toHaveBeenCalled();
       },
     );
+  });
+
+  describe('legal entity tin handed to the OCR (BR-BPP-SUPPLIER-DOCUMENT-025)', () => {
+    const LEGAL_ENTITY_ID = '44444444-4444-4444-8444-444444444444';
+
+    it('passes the tin of the document legal entity', async () => {
+      stored = storedDocument({ legalEntityId: LEGAL_ENTITY_ID });
+      findLegalEntityService.main.mockResolvedValue({ id: LEGAL_ENTITY_ID, tin: 'A70000021' });
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(findLegalEntityService.main).toHaveBeenCalledWith(LEGAL_ENTITY_ID);
+      expect(ocr.analyze).toHaveBeenCalledWith(
+        expect.objectContaining({ legalEntityTin: 'A70000021' }),
+      );
+    });
+
+    it('passes null, without reading any legal entity, when the document has none', async () => {
+      stored = storedDocument({ legalEntityId: null });
+      findLegalEntityService.main.mockResolvedValue({ id: 'other', tin: 'A70000021' });
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(findLegalEntityService.main).not.toHaveBeenCalled();
+      expect(ocr.analyze).toHaveBeenCalledWith(expect.objectContaining({ legalEntityTin: null }));
+    });
+
+    it('passes null and still runs the OCR when the legal entity no longer exists', async () => {
+      stored = storedDocument({ legalEntityId: LEGAL_ENTITY_ID });
+      findLegalEntityService.main.mockResolvedValue(null);
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(ocr.analyze).toHaveBeenCalledTimes(1);
+      expect(ocr.analyze).toHaveBeenCalledWith(expect.objectContaining({ legalEntityTin: null }));
+      expect(invoiceCreator.main).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('configuration read failures', () => {

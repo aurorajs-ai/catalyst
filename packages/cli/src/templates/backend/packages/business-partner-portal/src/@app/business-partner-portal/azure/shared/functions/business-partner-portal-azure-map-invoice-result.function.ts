@@ -28,11 +28,12 @@ export interface BusinessPartnerPortalAzureMappedInvoiceResult {
 export function businessPartnerPortalAzureMapInvoiceResult(
   analyzeResult: BusinessPartnerPortalAzureAnalyzeResult,
   extraFieldNames: readonly string[],
+  legalEntityTin: string | null,
 ): BusinessPartnerPortalAzureMappedInvoiceResult {
   const fields: AzureFields = analyzeResult.documents?.[0]?.fields ?? {};
 
   return {
-    header: mapHeader(fields, analyzeResult.content),
+    header: mapHeader(fields, analyzeResult.content, legalEntityTin),
     lines: mapLines(fields.Items),
     taxes: mapTaxes(fields.TaxDetails),
     extraFields: mapExtraFields(fields, extraFieldNames),
@@ -42,18 +43,21 @@ export function businessPartnerPortalAzureMapInvoiceResult(
 
 /**
  * `supplierTaxId` is the `VendorTaxId` field; only when Azure read none, it is taken from the full
- * document text, and then its confidence is null (the mapping computed it, it was not read).
+ * document text, and then its confidence is null (the mapping computed it, it was not read). The
+ * customer id read and the tin of the document's legal entity are never taken from the text.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-023
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-025
  */
 function mapHeader(
   fields: AzureFields,
   content: string | undefined,
+  legalEntityTin: string | null,
 ): BusinessPartnerPortalInvoiceOcrHeader {
   const vendorTaxId = readString(fields.VendorTaxId);
   const customerTaxId = readString(fields.CustomerTaxId);
   const supplierTaxId =
-    vendorTaxId ?? businessPartnerPortalAzureTaxIdFromContent(content, customerTaxId);
+    vendorTaxId ??
+    businessPartnerPortalAzureTaxIdFromContent(content, [customerTaxId, legalEntityTin]);
   const supplierName = readString(fields.VendorName);
   const supplierAddress = readAddress(fields.VendorAddress);
   const invoiceNumber = readString(fields.InvoiceId);
