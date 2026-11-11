@@ -3,7 +3,7 @@ bounded_contexts:
   - tools
 aggregates:
   - tools/assistant-usage
-last_updated: 2026-11-03
+last_updated: 2026-11-11
 keywords:
   - uso del asistente
   - assistant usage
@@ -25,6 +25,9 @@ paths:
   - backend/src/@api/tools/assistant-usage/**
   - backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts
   - frontend/src/app/domains/admin/apps/tools/assistant/**
+  - frontend/src/@aurora/modules/assisted-form/**
+  - frontend/src/@aurora/modules/guided-action/**
+  - scripts/manual/compile.ts
 ---
 
 # Reglas de Uso del asistente
@@ -96,7 +99,7 @@ Toda llamada al proveedor consume los tokens que reporta y los registra en el li
 
 | Campo      | Valor                                                                                                   |
 | ---------- | ------------------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                                |
+| Estado     | `derogated`                                                                                                |
 | Severidad  | `blocking`                                                                                              |
 | Origen     | openspec/changes/archive/2026-11-03-add-help-center-assistant/proposal.md                               |
 
@@ -128,8 +131,8 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops chosen actions that were never offered, and repeated ones'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'never offers an action the reader filtered out for the principal'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'gives a null tour to an action that declares none'`
-- `frontend/src/@aurora/modules/manual/guided-action-runner.service.spec.ts:'starts no tour unless the caller asks for it'`
-- `frontend/src/@aurora/modules/manual/guided-action-runner.service.spec.ts:'sends no mutation and no query, whatever the action and options'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'starts no tour unless the caller asks for it'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'sends no mutation and no query, whatever the action and options'`
 - `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'reports the opened action on the turn only when the runner resolves true'`
 - `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'sends no mutation other than the two reports when running an action'`
 
@@ -139,6 +142,9 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 
 ---
 
+### Derogación
+
+Derogada el 2026-11-11 a partir del cambio archivado `openspec/changes/archive/2026-11-11-add-guided-action-prefill/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-TOOLS-ASSISTANT-USAGE-003 — El asistente envía al modelo, como contexto, solo la pregunta y la respuesta de los últimos turnos de la conversación
 
 | Campo     | Valor                                                                           |
@@ -181,3 +187,166 @@ Los turnos se leen siempre filtrados por la cuenta del token (nunca la del paylo
 
 - **BR-TOOLS-ASSISTANT-CONVERSATION-001** — gobierna la API de lectura de turnos; esta lectura interna queda acotada por la cuenta del token.
 - **BR-TOOLS-ASSISTANT-USAGE-002** — comparte el handler; aquella acota las acciones ofrecidas, esta el contexto de la conversación.
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-004 — El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir; al ejecutarlas navega, abre el formulario de alta, lanza el recorrido y rellena solo los campos de su `prefill` compilado con valores que están entre las opciones del formulario abierto; nunca envía ni guarda un formulario
+
+| Campo     | Valor                                                                       |
+| --------- | --------------------------------------------------------------------------- |
+| Estado    | `active`                                                                    |
+| Severidad | `blocking`                                                                  |
+| Origen    | `openspec/changes/archive/2026-11-11-add-guided-action-prefill/proposal.md` |
+
+### Enunciado
+
+El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actions.yaml` y solo las de pantallas que la cuenta tiene permiso de abrir; en una acción `create` solo puede proponer valores para los campos de su `prefill` compilado desde el YAML del módulo, y el backend descarta cualquier otro. Ejecutar una acción navega, abre el formulario de alta, rellena únicamente los valores que figuran entre las opciones del formulario abierto y, si el usuario lo elige, lanza el recorrido: nunca envía ni guarda un formulario.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                                               | Resultado                                                                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | La pantalla no declara acciones                                                                                         | La sección no aporta ninguna acción; el framework no las infiere de rutas, formularios ni recorridos                                             |
+| 2   | La acción es de una pantalla cuyo permiso la cuenta no tiene                                                            | No se envía al modelo y no se ofrece                                                                                                             |
+| 3   | La acción es de un capítulo general (sin permiso) o de una pantalla con permiso concedido                               | Se envía al modelo y puede ofrecerse                                                                                                             |
+| 4   | El modelo elige un identificador de acción que no se le envió                                                           | Se descarta; la respuesta se devuelve con el resto                                                                                               |
+| 5   | El modelo elige la misma acción varias veces                                                                            | Se ofrece una sola vez                                                                                                                           |
+| 6   | El modelo nombra un recorrido distinto del que declara la acción                                                        | Se ignora lo que dice el modelo: rige el recorrido declarado, o ninguno si no declara                                                            |
+| 7   | El `prefill` compilado de una acción `create`: el módulo declara `hasAssistant: true` y la propiedad es `enum` con opciones o `boolean`, no `readOnly` y sin `hasAssistant: false` | La propiedad entra como `{ field, options }`; las opciones de un `boolean` son `true` y `false`                      |
+| 8   | La propiedad es `password`, `encrypted`, texto, relación, `readOnly`, `hasAssistant: false` o un `enum` sin opciones declaradas, o el módulo no declara `hasAssistant: true`, o la acción es `open`, o la ruta no tiene YAML de módulo | No entra en el `prefill`; el `prefill` queda vacío cuando no hay ninguna propiedad apta |
+| 9   | El modelo propone un valor para un campo que no está en el `prefill` de esa acción                                      | El backend lo descarta; la acción se devuelve igualmente con los valores que sí son de su `prefill`                                              |
+| 10  | La acción tiene `prefill` vacío                                                                                         | Se devuelve sin valores, aunque el modelo haya propuesto alguno                                                                                  |
+| 11  | El backend recibe un valor de un campo del `prefill`                                                                    | No valida el valor contra las opciones: lo hace el formulario abierto al escribir                                                                |
+| 12  | La cuenta ejecuta una acción `open`                                                                                     | Navega a la ruta declarada                                                                                                                       |
+| 13  | La cuenta ejecuta una acción `create`                                                                                   | Navega y pulsa el control de alta de la lista para abrir el formulario vacío                                                                     |
+| 14  | La acción `create` lleva valores y el formulario se registra antes de `CREATE_CONTROL_TIMEOUT_MS`                       | Se escribe el `prefill` con el parche validado del registro; el formulario queda sin guardar                                                     |
+| 15  | El formulario no se registra antes de `CREATE_CONTROL_TIMEOUT_MS`                                                       | No se escribe nada, se emite un único `console.warn` con el identificador de la acción y no se reintenta                                         |
+| 16  | Un valor del `prefill` no es una opción del formulario abierto, o su campo está deshabilitado o no existe en él          | El registro lo descarta; los demás valores válidos se escriben                                                                                   |
+| 17  | La cuenta elige la guía de una acción con recorrido declarado                                                           | Además de lo anterior, arranca el recorrido declarado                                                                                            |
+| 18  | La cuenta ejecuta una acción sin elegir la guía                                                                         | Navega, abre el formulario y rellena si es `create`, sin arrancar ningún recorrido                                                               |
+| 19  | La paleta de comandos ejecuta una acción                                                                                | Navega y abre el formulario sin `prefill`: no espera, no escribe y no avisa                                                                      |
+| 20  | Cualquier ejecución                                                                                                     | La única mutación que se envía son los informes del turno (telemetría); ninguna escritura de negocio ni guardado del formulario                  |
+
+### Tests
+
+- `backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.spec.ts:'returns with each section the actions of its chapter whose permission the principal holds'`
+- `backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.spec.ts:'returns the actions of every permission the principal holds, in declaration order'`
+- `backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.spec.ts:'keeps the prefill fields with their options on a readable action and still hides the permission'`
+- `scripts/manual/compile.test.ts:'lists enum and boolean properties in declaration order and skips the other types'`
+- `scripts/manual/compile.test.ts:'lists the enum options in declaration order and not an enum that declares none'`
+- `scripts/manual/compile.test.ts:'gives a boolean the wire values true and false'`
+- `scripts/manual/compile.test.ts:'excludes a property that declares hasAssistant false and a read-only one'`
+- `scripts/manual/compile.test.ts:'lists nothing for a module that does not declare the flag or declares it false'`
+- `scripts/manual/compile.test.ts:'lists nothing for an open action even when the module opts in'`
+- `scripts/manual/compile.test.ts:'lists nothing for a create action whose route has no module YAML'`
+- `scripts/manual/compile.test.ts:'never lists a password or an encrypted property'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'sends the sections and the allowed actions the reader returned, once each'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops chosen actions that were never offered, and repeated ones'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'never offers an action the reader filtered out for the principal'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'gives a null tour to an action that declares none'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'keeps the values of the fields the action declares and drops the others, still returning the action'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops every value of an action that declares no prefill field, and keeps the action'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'does not check the value itself: the open form does it when it writes'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'lists, in each offered action, its prefill fields with their options'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'lists no prefill for an action that declares none'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'starts no tour unless the caller asks for it'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'sends no mutation and no query, whatever the action and options'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'waits for the form to register, then patches it with the action prefill'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'patches right away when the form is already registered'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'writes nothing and warns once with the action id when no form ever registers'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'does not retry the patch after giving up'`
+- `frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'the palette path passes no prefill: it never waits, patches or warns'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'drops a value outside the options and keeps the previous one'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'drops a disabled field, keeps its value and does not report it as written'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'passes the prefill of the action to the runner'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'reports the opened action on the turn only when the runner resolves true'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'sends no mutation other than the two reports when running an action'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-002** — derogada por esta regla: su «como máximo navega, abre el formulario de alta y lanza el recorrido» dejó de ser cierto cuando la acción empezó a rellenar su `prefill`.
+- **BR-TOOLS-ASSISTANT-USAGE-001** — comparte el handler de la pregunta; esta regla acota lo que se ofrece, aquella lo que se gasta.
+- **BR-TOOLS-ASSISTANT-USAGE-005** — gobierna las escrituras que el asistente hace en un formulario ya abierto; esta, las del `prefill` de una acción de alta.
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-005 — Dentro de un formulario abierto, el asistente recibe su foto sin el valor de los campos `password`, `encrypted` ni de los que declaran `hasAssistant: false`, no la guarda en el turno, explica cualquier campo y solo escribe selectores de opciones fijas cuando el usuario lo pide, resaltando el campo y anunciándolo; nunca escribe texto ni relaciones ni guarda
+
+| Campo     | Valor                                                                       |
+| --------- | --------------------------------------------------------------------------- |
+| Estado    | `active`                                                                    |
+| Severidad | `blocking`                                                                  |
+| Origen    | `openspec/changes/archive/2026-11-11-add-guided-action-prefill/proposal.md` |
+
+### Enunciado
+
+Con cada pregunta hecha desde un formulario abierto, el chat envía una foto del formulario (valores, errores y obligatorios vacíos); de los campos `password`, `encrypted` y de los que declaran `hasAssistant: false` solo viaja su estado, nunca su valor ni sus opciones, y la foto no se guarda en el turno. El asistente explica cualquier campo y solo escribe selectores `enum` o `boolean` cuando el usuario lo pide, sin enmascarar y habilitados, con una opción exacta, y solo si el formulario sigue siendo el mismo; nunca escribe texto ni relaciones ni guarda el formulario.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                                       | Resultado                                                                                                                                         |
+| --- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Pregunta hecha con un formulario abierto                                                                        | La pregunta lleva la foto: formulario, modo y, por campo, tipo, valor, opciones, errores, obligatorio, vacío y deshabilitado; se toma al enviar la pregunta, no al escribirla |
+| 2   | Pregunta hecha sin formulario abierto                                                                           | No lleva foto: el campo `form` se omite y el modelo no recibe bloque de formulario                                                                |
+| 3   | Campo `password`, `encrypted` o con `hasAssistant: false`                                                       | Viaja marcado como enmascarado, solo con su estado (obligatorio, vacío, deshabilitado, errores); nunca su valor ni sus opciones, aunque el usuario haya escrito algo |
+| 4   | Campo deshabilitado                                                                                             | La foto lo informa como deshabilitado                                                                                                             |
+| 5   | El módulo no declara `hasAssistant: true`                                                                       | Su formulario no se registra y no viaja foto                                                                                                      |
+| 6   | Se guarda el turno                                                                                              | La foto no forma parte del turno ni se registra en el log; una pregunta posterior no la reenvía                                                   |
+| 7   | La foto no llega con la forma esperada                                                                          | Se rechaza como entrada inválida antes del proveedor                                                                                              |
+| 8   | La pregunta pide explicar un campo                                                                              | El asistente lo explica con la foto y las secciones, y nombra el campo; el campo `enum` o `boolean` se resalta y cualquier otro recibe el foco, sin escribir |
+| 9   | El modelo nombra un campo para escribir o enfocar que no está en la foto                                        | El backend descarta la escritura y el foco                                                                                                        |
+| 10  | El usuario pide un valor para un selector `enum` o `boolean` no enmascarado y habilitado, con una opción exacta  | Se escribe, el campo queda sucio, se resalta y el chat anuncia el campo y la opción leídos del formulario tras escribir, no del texto del modelo  |
+| 11  | El modelo propone una escritura que el usuario no pidió                                                         | La instrucción al modelo lo prohíbe; el registro no distingue quién pidió, así que la garantía descansa en esa instrucción (fuera de esta lista de casos verificables en código) |
+| 12  | El valor no es una opción exacta del campo, o el campo está enmascarado o deshabilitado                         | El registro lo descarta y no se anuncia                                                                                                           |
+| 13  | El usuario pide escribir un campo de texto o de relación                                                        | No se escribe nunca; el asistente le indica que lo rellene él                                                                                     |
+| 14  | La respuesta llega cuando el formulario abierto ya no es el que envió la pregunta (otro formulario, otro registro del mismo formulario o cerrado) | Se muestra solo el texto: no se escribe, no se enfoca ni se anuncia                                                          |
+| 15  | La respuesta llega con el mismo formulario aún abierto                                                          | Se aplican las escrituras, el foco y los anuncios                                                                                                 |
+| 16  | El modelo repite un campo con valores distintos                                                                 | El anuncio refleja el valor que el formulario guarda, no la lista del modelo                                                                      |
+| 17  | Con el campo resaltado: cambia su valor, se resalta otro campo, se hace otra pregunta o se cierra el formulario | El resaltado se retira; nunca lo retira un temporizador                                                                                           |
+| 18  | Con el campo resaltado: cambia otro campo, o pasa el tiempo                                                     | El resaltado se mantiene                                                                                                                          |
+| 19  | Cualquier caso anterior                                                                                         | El asistente nunca guarda ni envía el formulario                                                                                                  |
+
+### Tests
+
+- `packages/cli/test/codegen/frontend/assisted-form-registration.test.ts:'marks password, encrypted and hasAssistant: false properties as masked, and nothing else'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'reports mode, live values, translated labels, options, errors and empty required fields'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'reports a disabled field as disabled and an enabled one as enabled'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'carries no value or options for masked fields, whatever the user typed'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'writes an exact enum option and reports it as written'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'marks the written field, and so the form, dirty'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'drops a value outside the options and keeps the previous one'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'never writes text, relation or masked fields'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'highlights a fixed-option selector without moving the focus'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'is removed when the value of the highlighted field changes'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'is kept when another field changes'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'moves to another field, leaving only the second highlighted'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'is removed when the form closes'`
+- `frontend/src/@aurora/modules/assisted-form/assisted-form.service.spec.ts:'is not removed by the passing of time'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'clears the highlight before sending the question'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'sends the snapshot of the open form with the question'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'omits the form entirely when no form is open'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'patches the writes of the answer, then announces each written field with its option label'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'never announces a value the registry dropped'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'announces the value the form holds when the model proposed another one for the same field'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'never patches nor announces when the answer only explains'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'writes, focuses and announces nothing when another form is open when the answer arrives'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'treats another record of the same formId as another form'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'writes nothing when the form was closed before the answer'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'applies the answer when the same form is still open'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'focuses the field of the answer after writing'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'sends the snapshot to the model, and null when the question carries none'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'keeps a write and a focus on a field of the snapshot'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops writes and focus for a field the snapshot does not hold'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'drops writes and focus when the question carried no snapshot'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'stores and logs nothing of the snapshot'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'sends no form block when the question is not asked from a form'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'shows a masked field by state only, never its value or options'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'shows a disabled field as disabled, and an enabled one never'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'tells the model when and what it may write, and not to announce the write'`
+- `backend/src/@app/tools/anthropic/shared/functions/tools-anthropic-build-assistant-request.function.spec.ts:'never puts a form block in a previous turn'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-003** — gobierna la ventana de turnos previos; la foto pertenece a la pregunta actual y no se guarda en el turno, así que nunca entra en esa ventana (caso 6).
+- **BR-TOOLS-ASSISTANT-CONVERSATION-001** — la retención y la lectura de turnos no cambian: la foto no es parte del turno.
+- **BR-TOOLS-ASSISTANT-USAGE-004** — el `prefill` de una acción de alta escribe a través del mismo parche validado del registro.

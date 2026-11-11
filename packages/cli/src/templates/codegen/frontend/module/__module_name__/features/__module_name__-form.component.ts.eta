@@ -258,6 +258,33 @@
      own Signal Form now OWNS the customFieldValues record (D1) — the
      component is a presentational leaf. */
   const hasCustomFields = Boolean(it.schema.hasCustomFields);
+
+  /* add-guided-action-prefill (design D6): the form registers with the
+     assisted-form registry ONLY when THIS module's YAML declares
+     `hasAssistant: true` — strict literal, so a parent's flag never reaches
+     a child and nothing is inferred. A property with `hasAssistant: false`,
+     and every password / encrypted property, is registered as masked: the
+     registry then sends no value and no options for it. */
+  const hasAssistant = it.schema.hasAssistant === true;
+  const assistedBcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const assistedModKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  // The fields the form RENDERS (emittedFormFields), not the model's: the primary key and other
+  // hidden members of the model have no bound control the assistant could point at.
+  const assistedFields = hasAssistant
+    ? emittedFormFields.map((property) => {
+        const kind = it.predicates.getAssistedFieldKind(property);
+        const labelKey = assistedBcKebab + '.' + assistedModKebab + '.' + it.fmt.toPascalCase(it.mappers.getPropertyName(property));
+        let options = null;
+        if (kind === 'enum') {
+          const enumKeyPrefix = assistedBcKebab + '.' + assistedModKebab + '.' + it.fmt.toPascalCase(property.name);
+          options = (property.enumOptions ?? []).map((option) => `{ value: '${option}', labelKey: '${enumKeyPrefix}.${option}' }`);
+        } else if (kind === 'boolean') {
+          options = ["{ value: 'true' }", "{ value: 'false' }"];
+        }
+        const isMasked = it.predicates.isMaskedReadProperty(property) || property.hasAssistant === false;
+        return { name: it.fmt.toCamelCase(it.mappers.getPropertyName(property)), kind, labelKey, options, isMasked };
+      })
+    : [];
   /* While a translator is editing a non-base locale (disableNotI18nFields()), custom-field values are
      untranslatable data — the section is disabled via the schema's
      disabled() rule (D2) and the save payload must not carry
@@ -286,10 +313,8 @@
   // ================================================================
   const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
   if (hasAnyTabs) angularCoreItems.push('computed', 'signal');
-  if (hasCustomFields) {
-    angularCoreItems.push('inject');
-    if (!hasAnyTabs) angularCoreItems.push('computed');
-  }
+  if (hasCustomFields || hasAssistant) angularCoreItems.push('inject');
+  if (hasCustomFields && !hasAnyTabs) angularCoreItems.push('computed');
 
   // Signal Forms validators used across this form's controls (required,
   // maxLength, minLength) — added to the @angular/forms/signals import. Mirrors
@@ -347,6 +372,7 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
+  if (hasAssistant) auroraImports.push('AssistedFormService');
   if (hasPasswordField || hasEncryptedField) auroraImports.push('AuroraPasswordInput');
   if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
   if (hasSelectField) auroraImports.push('itemLabelOf');
@@ -779,6 +805,31 @@ export class <%= modPascal %>FormComponent {
   });
 <% } else { -%>
   readonly signalForm = form(this.model);
+<% } -%>
+<% if (hasAssistant) { -%>
+
+  // Registers with the assisted-form registry; `mode` is passed as the signal because
+  // reading the required input during construction throws NG0950.
+  constructor() {
+    inject(AssistedFormService).register({
+      formId: '<%= assistedBcKebab %>.<%= assistedModKebab %>',
+      mode: this.mode,
+      form: this.signalForm,
+      fields: [
+<% for (const field of assistedFields) { -%>
+        {
+          name: '<%= field.name %>',
+          kind: '<%= field.kind %>',
+          labelKey: '<%= field.labelKey %>',
+<% if (field.options) { -%>
+          options: [<%~ field.options.join(', ') %>],
+<% } -%>
+          isMasked: <%= field.isMasked %>,
+        },
+<% } -%>
+      ],
+    });
+  }
 <% } -%>
 <% if (hasPasswordField) { -%>
   protected readonly passwordRules = { minLength: 8, digit: true, specialCharacter: true, lowerCase: true, upperCase: true };

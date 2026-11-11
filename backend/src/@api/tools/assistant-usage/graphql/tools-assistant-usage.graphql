@@ -64,11 +64,41 @@ input ToolsUpdateAssistantUsagesInput {
   outputTokens: GraphQLInt
 }
 # AI customization: dedicated input and output of the assistant operations
+input ToolsAssistantFormOptionInput {
+  value: GraphQLString!
+  label: GraphQLString!
+}
+
+input ToolsAssistantFormFieldInput {
+  name: GraphQLString!
+  label: GraphQLString!
+  kind: GraphQLString!
+  options: [ToolsAssistantFormOptionInput!]!
+  value: JSON
+  isMasked: Boolean!
+  isDisabled: Boolean!
+  isRequired: Boolean!
+  isEmpty: Boolean!
+  errors: [GraphQLString!]!
+}
+
+input ToolsAssistantFormSnapshotInput {
+  formId: GraphQLString!
+  mode: GraphQLString!
+  fields: [ToolsAssistantFormFieldInput!]!
+}
+
 input ToolsAskAssistantInput {
   lang: GraphQLString!
   conversationId: ID!
   question: GraphQLString!
   sectionIds: [GraphQLString!]!
+  form: ToolsAssistantFormSnapshotInput
+}
+
+type ToolsAssistantFieldValue {
+  field: GraphQLString!
+  value: GraphQLString!
 }
 
 type ToolsAssistantCitation {
@@ -83,6 +113,7 @@ type ToolsAssistantAction {
   route: GraphQLString!
   kind: GraphQLString!
   tourId: GraphQLString
+  prefill: [ToolsAssistantFieldValue!]!
 }
 
 type ToolsAssistantAnswer {
@@ -91,6 +122,8 @@ type ToolsAssistantAnswer {
   coverage: ToolsAssistantConversationCoverageEnum!
   citations: [ToolsAssistantCitation!]!
   actions: [ToolsAssistantAction!]!
+  formWrites: [ToolsAssistantFieldValue!]!
+  focusField: GraphQLString
 }
 
 type ToolsAssistantStatus {

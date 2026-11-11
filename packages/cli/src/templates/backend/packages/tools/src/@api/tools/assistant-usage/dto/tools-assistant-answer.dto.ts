@@ -7,12 +7,18 @@ export class ToolsAssistantCitationDto {
   @ApiProperty({ type: String }) title: string;
 }
 
+export class ToolsAssistantFieldValueDto {
+  @ApiProperty({ type: String }) field: string;
+  @ApiProperty({ type: String }) value: string;
+}
+
 export class ToolsAssistantActionDto {
   @ApiProperty({ type: String }) actionId: string;
   @ApiProperty({ type: String }) label: string;
   @ApiProperty({ type: String }) route: string;
   @ApiProperty({ enum: ['open', 'create'] }) kind: 'open' | 'create';
   @ApiProperty({ type: String, nullable: true }) tourId: string | null;
+  @ApiProperty({ type: [ToolsAssistantFieldValueDto] }) prefill: ToolsAssistantFieldValueDto[];
 }
 
 export class ToolsAssistantAnswerDto {
@@ -27,4 +33,8 @@ export class ToolsAssistantAnswerDto {
   @ApiProperty({ type: [ToolsAssistantCitationDto] }) citations: ToolsAssistantCitationDto[];
 
   @ApiProperty({ type: [ToolsAssistantActionDto] }) actions: ToolsAssistantActionDto[];
+
+  @ApiProperty({ type: [ToolsAssistantFieldValueDto] }) formWrites: ToolsAssistantFieldValueDto[];
+
+  @ApiProperty({ type: String, nullable: true }) focusField: string | null;
 }

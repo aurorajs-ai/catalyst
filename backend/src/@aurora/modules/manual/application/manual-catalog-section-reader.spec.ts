@@ -1,13 +1,18 @@
 import type { ManualLanguage, ManualLink } from '../domain/index.js';
 import { ManualCatalogSectionReader } from './manual-catalog-section-reader.js';
 
-const action = (id: string, permission: string | null) => ({
+const action = (
+  id: string,
+  permission: string | null,
+  prefill: { field: string; options: string[] }[] = [],
+  kind: 'open' | 'create' = 'open',
+) => ({
   id,
   route: `/${id}`,
-  kind: 'open' as const,
+  kind,
   label: `Label ${id}`,
   permission,
-  prefill: [],
+  prefill,
 });
 
 const section = (
@@ -35,6 +40,17 @@ const language: ManualLanguage = {
       action('open-accounts', 'iam.account.get'),
       action('open-roles', 'iam.role.get'),
       action('open-help', null),
+    ]),
+    section('orders', 'sales.order.get', [
+      action(
+        'create-order',
+        'sales.order.get',
+        [
+          { field: 'priority', options: ['NORMAL', 'EXPRESS'] },
+          { field: 'isUrgent', options: ['true', 'false'] },
+        ],
+        'create',
+      ),
     ]),
     section('roles', 'iam.role.get'),
   ],
@@ -70,6 +86,27 @@ describe('ManualCatalogSectionReader', () => {
     ]);
   });
 
+  it('keeps the prefill fields with their options on a readable action and still hides the permission', async () => {
+    const [orders] = await reader.read({
+      lang: 'es',
+      sectionIds: ['orders'],
+      permissions: ['sales.order.get'],
+    });
+
+    expect(orders.actions).toEqual([
+      {
+        id: 'create-order',
+        route: '/create-order',
+        kind: 'create',
+        label: 'Label create-order',
+        prefill: [
+          { field: 'priority', options: ['NORMAL', 'EXPRESS'] },
+          { field: 'isUrgent', options: ['true', 'false'] },
+        ],
+      },
+    ]);
+  });
+
   it('returns with each section the actions of its chapter whose permission the principal holds', async () => {
     const [accounts] = await reader.read({
       lang: 'es',
@@ -83,6 +120,7 @@ describe('ManualCatalogSectionReader', () => {
       route: '/open-accounts',
       kind: 'open',
       label: 'Label open-accounts',
+      prefill: [],
     });
   });
 

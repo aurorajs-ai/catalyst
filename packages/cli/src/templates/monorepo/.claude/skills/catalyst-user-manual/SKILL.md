@@ -341,12 +341,14 @@ screen does not wait for a person to write it:
 
 ### `prefill`
 
-The compile writes `prefill` on every compiled action: the names of the fields the assistant may fill
-in the creation form. A person never declares it. For a `create` action on `/<bc>/<module>` it is
-computed from `cliter/<bc>/<module>.module.yaml`: the `enum` and `boolean` properties, in declaration
-order, of a module that declares `hasAssistant: true`, minus the `readOnly` ones and those declaring
-`hasAssistant: false`. It is `[]` for an `open` action, for a module without the flag and for a route
-with no module YAML. The module flag is the opt-in; see `catalyst-schema`, "hasAssistant".
+The compile writes `prefill` on every compiled action: a list of `{ field, options }`, one per field
+the assistant may fill in the creation form, with the values it accepts. A person never declares it.
+For a `create` action on `/<bc>/<module>` it is computed from `cliter/<bc>/<module>.module.yaml`: the
+`enum` and `boolean` properties, in declaration order, of a module that declares `hasAssistant: true`,
+minus the `readOnly` ones and those declaring `hasAssistant: false`. An enum lists its `enumOptions`
+in declaration order (an enum with none is not listed); a boolean lists `['true', 'false']`. The model
+gets the options because no form is open when it proposes the action. It is `[]` for an `open` action,
+for a module without the flag and for a route with no module YAML. The module flag is the opt-in; see `catalyst-schema`, "hasAssistant".
 
 ## The three stages
 

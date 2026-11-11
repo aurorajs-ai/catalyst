@@ -1,5 +1,8 @@
 import type Anthropic from '@anthropic-ai/sdk';
-import type { ToolsAssistantModelInput } from '@app/tools/assistant-usage/domain/index.js';
+import type {
+  ToolsAssistantModelForm,
+  ToolsAssistantModelInput,
+} from '@app/tools/assistant-usage/domain/index.js';
 import { TOOLS_ANTHROPIC_ASSISTANT_ANSWER_JSON_SCHEMA } from '../types/index.js';
 
 // Fixed and first in the request, so every question shares the same cacheable prefix. The backend
@@ -12,6 +15,12 @@ const SYSTEM_PROMPT = [
   'A section with linkedFrom gives the generic steps for the screen of the section that linked it: answer with the names of that screen.',
   'Cite in citedSectionIds the ids of the sections you used, and only ids that were given.',
   'Choose actions only from the offered actions, by their id, and only when they help the user do what the question asks. Choose none when no action helps.',
+  'An offered action may list prefill fields with their option values: give a prefill value only for a listed field, only when the question states it, and only one of its listed options.',
+  'When the message carries a form block, it is the form the user is filling now. Explain any of its fields from the form and the sections.',
+  'Write a form field in formWrites only when the user asks in the current question, only for a field of kind enum or boolean that is not masked, and only with one of its listed option values. Never write a text or relation field, and never a masked one.',
+  'When the user asks you to write a text field or a relation field, do not write it: tell the user to fill a text field and to choose a relation value themselves.',
+  'Never say in the answer that a field was written: the application tells the user what it wrote.',
+  'Name in focusFields the field an explanation is about, most relevant first.',
   'Earlier messages are previous exchanges of this conversation: use them only to understand what the current question refers to, and answer only from the sections of the current message.',
   'Write the answer in the requested language, short and direct.',
 ].join('\n');
@@ -58,12 +67,47 @@ function userText(input: ToolsAssistantModelInput): string {
 
   if (input.actions.length > 0) {
     const actions = input.actions
-      .map((action) => `- id: ${action.id} | kind: ${action.kind} | label: ${action.label}`)
+      .map((action) => {
+        const prefill = action.prefill
+          .map(({ field, options }) => `${field} [${options.join(', ')}]`)
+          .join(', ');
+        return (
+          `- id: ${action.id} | kind: ${action.kind} | label: ${action.label}` +
+          (prefill ? ` | prefill: ${prefill}` : '')
+        );
+      })
       .join('\n');
     parts.push(`Offered actions:\n${actions}`);
   }
 
+  if (input.form) parts.push(formText(input.form));
+
   parts.push(`Question:\n${input.question}`);
 
   return parts.join('\n\n');
+}
+
+// A masked field shows its state only: its value and options never reach the provider.
+function formText(form: ToolsAssistantModelForm): string {
+  const fields = form.fields
+    .map((field) => {
+      const head = `- name: ${field.name} | label: ${field.label} | kind: ${field.kind}`;
+      const flags =
+        `${field.isRequired ? 'required' : 'optional'} | ${field.isEmpty ? 'empty' : 'filled'}` +
+        (field.isDisabled ? ' | disabled' : '');
+      if (field.isMasked) return `${head} | masked | ${flags}`;
+
+      const parts = [head, flags];
+      if (!field.isEmpty) parts.push(`value: ${JSON.stringify(field.value)}`);
+      if (field.options.length > 0) {
+        parts.push(
+          `options: ${field.options.map(({ value, label }) => `${value} = ${label}`).join(', ')}`,
+        );
+      }
+      if (field.errors.length > 0) parts.push(`errors: ${field.errors.join(', ')}`);
+      return parts.join(' | ');
+    })
+    .join('\n');
+
+  return `<form id="${form.formId}" mode="${form.mode}">\n${fields}\n</form>`;
 }

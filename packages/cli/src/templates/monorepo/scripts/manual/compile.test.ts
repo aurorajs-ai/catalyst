@@ -888,7 +888,7 @@ export const navigationData = () => ({
     const moduleYaml = (header: string[], properties: string[]): string =>
       ['moduleName: widget', ...header, 'aggregateProperties:', ...properties, ''].join('\n');
 
-    const prefillOf = async (lang: 'en' | 'es' = 'en', id = 'create-widget'): Promise<string[] | undefined> => {
+    const prefillOf = async (lang: 'en' | 'es' = 'en', id = 'create-widget'): Promise<{ field: string; options: string[] }[] | undefined> => {
       const compiled = await compileManual(roots);
       return compiled[lang].sections.flatMap((section) => section.actions).find((action) => action.id === id)?.prefill;
     };
@@ -900,14 +900,36 @@ export const navigationData = () => ({
           ['hasAssistant: true'],
           [
             '  - { name: reference, type: varchar }',
-            '  - { name: priority, type: enum }',
+            '  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }',
             '  - { name: quantity, type: int }',
             '  - { name: isUrgent, type: boolean }',
           ],
         ),
       );
 
-      assert.deepEqual(await prefillOf(), ['priority', 'isUrgent']);
+      assert.deepEqual(await prefillOf(), [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }, { field: 'isUrgent', options: ['true', 'false'] }]);
+    });
+
+    it('lists the enum options in declaration order and not an enum that declares none', async () => {
+      write(
+        modulePath,
+        moduleYaml(
+          ['hasAssistant: true'],
+          [
+            '  - { name: channel, type: enum, enumOptions: [PHONE, MAIL, CHAT] }',
+            '  - { name: bare, type: enum }',
+            '  - { name: empty, type: enum, enumOptions: [] }',
+          ],
+        ),
+      );
+
+      assert.deepEqual(await prefillOf(), [{ field: 'channel', options: ['PHONE', 'MAIL', 'CHAT'] }]);
+    });
+
+    it('gives a boolean the wire values true and false', async () => {
+      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: isUrgent, type: boolean }']));
+
+      assert.deepEqual(await prefillOf(), [{ field: 'isUrgent', options: ['true', 'false'] }]);
     });
 
     it('excludes a property that declares hasAssistant false and a read-only one', async () => {
@@ -916,27 +938,27 @@ export const navigationData = () => ({
         moduleYaml(
           ['hasAssistant: true'],
           [
-            '  - { name: priority, type: enum }',
-            '  - { name: status, type: enum, hasAssistant: false }',
+            '  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }',
+            '  - { name: status, type: enum, enumOptions: [OPEN, CLOSED], hasAssistant: false }',
             '  - { name: isLocked, type: boolean, readOnly: true }',
             '  - { name: isUrgent, type: boolean, hasAssistant: true }',
           ],
         ),
       );
 
-      assert.deepEqual(await prefillOf(), ['priority', 'isUrgent']);
+      assert.deepEqual(await prefillOf(), [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }, { field: 'isUrgent', options: ['true', 'false'] }]);
     });
 
     it('lists nothing for a module that does not declare the flag or declares it false', async () => {
-      write(modulePath, moduleYaml([], ['  - { name: priority, type: enum }']));
+      write(modulePath, moduleYaml([], ['  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }']));
       assert.deepEqual(await prefillOf(), []);
 
-      write(modulePath, moduleYaml(['hasAssistant: false'], ['  - { name: priority, type: enum }']));
+      write(modulePath, moduleYaml(['hasAssistant: false'], ['  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }']));
       assert.deepEqual(await prefillOf(), []);
     });
 
     it('lists nothing for an open action even when the module opts in', async () => {
-      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum }']));
+      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }']));
       write(actionsPath, '- { id: open-widgets, route: /alpha/widget, kind: open, label: { es: X, en: X } }\n');
 
       assert.deepEqual(await prefillOf('en', 'open-widgets'), []);
@@ -954,35 +976,35 @@ export const navigationData = () => ({
           [
             '  - { name: secret, type: password }',
             '  - { name: token, type: encrypted }',
-            '  - { name: priority, type: enum }',
+            '  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }',
           ],
         ),
       );
 
-      assert.deepEqual(await prefillOf(), ['priority']);
+      assert.deepEqual(await prefillOf(), [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }]);
     });
 
     it('lists a new enum without touching the catalog', async () => {
-      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum }']));
+      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }']));
       const catalogBefore = readFileSync(join(root, actionsPath), 'utf8');
-      assert.deepEqual(await prefillOf(), ['priority']);
+      assert.deepEqual(await prefillOf(), [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }]);
 
       write(
         modulePath,
-        moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum }', '  - { name: channel, type: enum }']),
+        moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }', '  - { name: channel, type: enum, enumOptions: [MAIL, PHONE] }']),
       );
 
-      assert.deepEqual(await prefillOf(), ['priority', 'channel']);
+      assert.deepEqual(await prefillOf(), [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }, { field: 'channel', options: ['MAIL', 'PHONE'] }]);
       assert.equal(readFileSync(join(root, actionsPath), 'utf8'), catalogBefore);
     });
 
     it('carries the same list in every language and writes it to the index output', async () => {
-      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum }']));
+      write(modulePath, moduleYaml(['hasAssistant: true'], ['  - { name: priority, type: enum, enumOptions: [NORMAL, EXPRESS] }']));
 
       const compiled = await compileManual(roots);
 
-      assert.deepEqual(compiled.es.index.find((entry) => entry.id === 'alpha.widget')?.actions[0].prefill, ['priority']);
-      assert.deepEqual(compiled.en.index.find((entry) => entry.id === 'alpha.widget')?.actions[0].prefill, ['priority']);
+      assert.deepEqual(compiled.es.index.find((entry) => entry.id === 'alpha.widget')?.actions[0].prefill, [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }]);
+      assert.deepEqual(compiled.en.index.find((entry) => entry.id === 'alpha.widget')?.actions[0].prefill, [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }]);
     });
 
     it('still fails when the catalog declares a prefill key', async () => {
