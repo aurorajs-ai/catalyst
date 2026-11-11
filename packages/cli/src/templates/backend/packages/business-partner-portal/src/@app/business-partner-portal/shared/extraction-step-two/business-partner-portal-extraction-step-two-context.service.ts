@@ -20,6 +20,7 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } fro
 import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from './business-partner-portal-extraction-step-two-current-values.service.js';
 import { BusinessPartnerPortalExtractionStepTwoDecisionService } from './business-partner-portal-extraction-step-two-decision.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoDecisionField } from './business-partner-portal-extraction-step-two-decision.types.js';
+import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES } from './business-partner-portal-extraction-step-two-field-values.function.js';
 import { BusinessPartnerPortalExtractionStepTwoUnrecoverableError } from './business-partner-portal-extraction-step-two-unrecoverable.error.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_VALUE_TYPE as VALUE_TYPE,
@@ -31,6 +32,7 @@ import {
 import type {
   BusinessPartnerPortalExtractionStepTwoPosition,
   BusinessPartnerPortalExtractionStepTwoRequest,
+  BusinessPartnerPortalExtractionStepTwoRequestedField,
 } from './business-partner-portal-extraction-step-two.types.js';
 
 const { HEADER } = BusinessPartnerPortalExtractionFieldScopeEnum;
@@ -55,7 +57,8 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
   /** What the model receives. With no requested field the document is not even read. */
   request: BusinessPartnerPortalExtractionStepTwoRequest;
   /** The fields to read, with their choices set; the same list as `request.requestedFields`. */
-  requestedFields: BusinessPartnerPortalExtractionStepTwoDecisionField[];
+  requestedFields: (BusinessPartnerPortalExtractionStepTwoDecisionField &
+    Pick<BusinessPartnerPortalExtractionStepTwoRequestedField, 'valueType'>)[];
   current: BusinessPartnerPortalExtractionStepTwoCurrentValues;
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   /** The active custom field definitions, keyed `SCOPE:code`. */
@@ -112,6 +115,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     const requestedFields = decision.requestedFields.map((field) => ({
       ...field,
       choices: this.choicesOf(field, customFields),
+      valueType: this.valueTypeOf(field, customFields),
     }));
 
     return {
@@ -217,5 +221,21 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     }
 
     return null;
+  }
+
+  private valueTypeOf(
+    field: BusinessPartnerPortalExtractionStepTwoDecisionField,
+    customFields: Map<string, BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition>,
+  ): BusinessPartnerPortalExtractionStepTwoValueType {
+    const scopeKey = field.scope === HEADER ? 'HEADER' : 'LINE';
+
+    if (field.origin === CUSTOM) {
+      return customFields.get(`${scopeKey}:${field.code}`)?.type ?? VALUE_TYPE.UNSUPPORTED;
+    }
+
+    return (
+      BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES[scopeKey][field.code] ??
+      VALUE_TYPE.UNSUPPORTED
+    );
   }
 }

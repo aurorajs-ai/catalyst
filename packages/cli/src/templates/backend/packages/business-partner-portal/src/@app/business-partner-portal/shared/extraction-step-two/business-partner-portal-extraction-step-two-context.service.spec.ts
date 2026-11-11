@@ -180,6 +180,45 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     });
   });
 
+  it('resolves the value type of a fixed field from the fixed catalog', async () => {
+    const { request } = await service.main('inv-1');
+
+    expect(
+      request.requestedFields.find((requested) => requested.code === 'invoiceDate')?.valueType,
+    ).toBe('DATE');
+  });
+
+  it('resolves the value type of a custom field from its definition', async () => {
+    const { request } = await service.main('inv-1');
+    const typeOf = (code: string) =>
+      request.requestedFields.find((requested) => requested.code === code)?.valueType;
+
+    expect(typeOf('agencyCode')).toBe('TEXT');
+    expect(typeOf('cabinClass')).toBe('SELECT');
+    expect(typeOf('services')).toBe('MULTISELECT');
+  });
+
+  it('resolves UNSUPPORTED for a field no catalog or definition knows', async () => {
+    decisionService.main.mockResolvedValue({
+      decision: {
+        isNeeded: true,
+        requestedFields: [
+          field(Scope.HEADER, Origin.FIXED, 'unknownFixed'),
+          field(Scope.HEADER, Origin.CUSTOM, 'unknownCustom'),
+        ],
+        reasons: [],
+      },
+      snapshot,
+    });
+
+    const { request } = await service.main('inv-1');
+
+    expect(request.requestedFields.map((requested) => requested.valueType)).toEqual([
+      'UNSUPPORTED',
+      'UNSUPPORTED',
+    ]);
+  });
+
   it('gives every other field no choices', async () => {
     const { request } = await service.main('inv-1');
 
