@@ -20,8 +20,8 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmSelectImports,
     HlmSwitchImports,
+    HlmSelectImports,
     AuroraPasswordInput,
     HlmPasswordStrength,
   ],
@@ -78,7 +78,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('o-auth.application.TokenEndpointAuthMethod') }}
             <span
@@ -117,34 +117,31 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <!-- #region customizations -->
-        @if (mode() === 'new') {
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('o-auth.application.Secret') }}
-            </label>
-            <aurora-password-input
-              [inputId]="'secret'"
-              [formField]="signalForm.secret"
-              [showPasswordLabel]="t('ShowPassword')"
-              [hidePasswordLabel]="t('HidePassword')"
-              [generatePasswordLabel]="t('GeneratePassword')"
-            />
-            @for (error of signalForm.secret().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <div class="col-span-12 md:col-span-6">
-            <au-hlm-password-strength
-              [password]="signalForm.secret().value()"
-              [rules]="passwordRules"
-            />
-          </div>
-        }
-        <!-- #endregion customizations -->
-        <hlm-field class="col-span-12 pt-9 md:col-span-6">
+
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label hlmFieldLabel>
+            {{ t('o-auth.application.Secret') }}
+          </label>
+          <aurora-password-input
+            [inputId]="'secret'"
+            [formField]="signalForm.secret"
+            [showPasswordLabel]="t('ShowPassword')"
+            [hidePasswordLabel]="t('HidePassword')"
+            [generatePasswordLabel]="t('GeneratePassword')"
+          />
+          @for (error of signalForm.secret().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <div class="col-span-12 md:col-span-6">
+          <au-hlm-password-strength
+            [password]="signalForm.secret().value()"
+            [rules]="passwordRules"
+          />
+        </div>
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                it via closest(label). A static 'for' would WIN over that binding and could
@@ -228,8 +225,11 @@ export class ApplicationFormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
-      const { secret: _omitted, ...valueWithoutSecret } = this.model();
-      this.save.emit(valueWithoutSecret as OAuthApplication);
+      const payload: Record<string, unknown> = { ...this.model() };
+      if (!payload['secret']) {
+        delete payload['secret'];
+      }
+      this.save.emit(payload as unknown as OAuthApplication);
     });
   }
 }

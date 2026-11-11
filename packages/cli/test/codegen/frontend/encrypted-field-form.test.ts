@@ -27,6 +27,7 @@ import { expect } from 'chai';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
@@ -83,6 +84,32 @@ function extractComponentImports(rendered: string): string {
   const match = rendered.match(/@Component\(\{[\s\S]*?imports:\s*\[([\s\S]*?)\]/);
   expect(match, "@Component imports block must be present in the rendered output").to.not.equal(null);
   return match![1];
+}
+
+/**
+ * Runs the emitted omission guard against a payload, as the browser would:
+ * the guard condition is evaluated in a sandbox whose `ctx` exposes only the
+ * mode accessors the generated code reads through `this`.
+ */
+function runOmission(
+  rendered: string,
+  field: string,
+  mode: 'edit' | 'new',
+  payload: Record<string, unknown>,
+): Record<string, unknown> {
+  const guards = [
+    ...rendered.matchAll(
+      new RegExp(`if \\(([^\\n]*payload\\['${field}'\\])\\) \\{\\s*delete payload\\['${field}'\\];\\s*\\}`, 'g'),
+    ),
+  ];
+  expect(guards, `omission guard for ${field}`).to.have.lengthOf(1);
+  const condition = guards[0][1].replaceAll('this.', 'ctx.');
+  const ctx = { mode: () => mode, transportMode: () => null };
+  if (runInNewContext(condition, { ctx, payload })) {
+    delete payload[field];
+  }
+
+  return payload;
 }
 
 describe('encrypted property — form widget', () => {
@@ -211,7 +238,56 @@ describe('encrypted property — form widget', () => {
     });
   });
 
-  describe('regression — a password-only fixture is byte-identical to the pre-change template', () => {
+  describe('password property — empty value is omitted from the payload in BOTH modes', () => {
+    for (const [label, template, name] of [
+      ['standalone form', TEMPLATE_FORM, 'credential'],
+      ['form-embed', TEMPLATE_FORM_EMBED, 'credential-embed'],
+    ] as const) {
+      describe(label, () => {
+        const schema = withFixturesCwd(() => loadSchema('iam', name));
+        const out = withFixturesCwd(() => render(template, buildTemplateData(schema)));
+
+        it('deletes an empty password in new mode', () => {
+          const result = runOmission(out, 'password', 'new', { name: 'a', password: '' });
+          expect(result).to.not.have.property('password');
+        });
+
+        it('deletes an empty password in edit mode', () => {
+          const result = runOmission(out, 'password', 'edit', { name: 'a', password: '' });
+          expect(result).to.not.have.property('password');
+        });
+
+        it('keeps a non-empty password in both modes', () => {
+          for (const mode of ['new', 'edit'] as const) {
+            const result = runOmission(out, 'password', mode, { name: 'a', password: 'S3cret!pass' });
+            expect(result).to.have.property('password', 'S3cret!pass');
+          }
+        });
+      });
+    }
+
+    describe('encrypted rule is unchanged (edit-only)', () => {
+      const schema = withFixturesCwd(() => loadSchema('iam', 'encrypted-form-widget'));
+      const out = withFixturesCwd(() => render(TEMPLATE_FORM, buildTemplateData(schema)));
+
+      it('keeps an empty encrypted value in new mode', () => {
+        const result = runOmission(out, 'apiToken', 'new', { apiToken: '', name: 'a' });
+        expect(result).to.have.property('apiToken', '');
+      });
+
+      it('deletes an empty encrypted value in edit mode', () => {
+        const result = runOmission(out, 'apiToken', 'edit', { apiToken: '', name: 'a' });
+        expect(result).to.not.have.property('apiToken');
+      });
+
+      it('keeps a non-empty encrypted value in edit mode', () => {
+        const result = runOmission(out, 'apiToken', 'edit', { apiToken: 'tok', name: 'a' });
+        expect(result).to.have.property('apiToken', 'tok');
+      });
+    });
+  });
+
+  describe('regression — a password-only fixture renders identically to the captured baseline', () => {
     it('standalone form: iam/credential renders identically to the captured baseline', () => {
       const schema = withFixturesCwd(() => loadSchema('iam', 'credential'));
       const out = withFixturesCwd(() => render(TEMPLATE_FORM, buildTemplateData(schema)));

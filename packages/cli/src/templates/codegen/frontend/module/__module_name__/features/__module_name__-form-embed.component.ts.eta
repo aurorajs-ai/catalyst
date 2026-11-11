@@ -508,8 +508,15 @@ export class <%= modPascal %>FormEmbedComponent {
   /* Same rationale as the standalone form -- an empty encrypted control in
      edit mode means keep the stored value, so its key is omitted from the
      save payload entirely. */
-  const encryptedFields = emittedFields.filter((f) => f.property.type === 'encrypted');
-  const hasEncryptedFields = encryptedFields.length > 0;
+  /* A password control left empty is never sent (the backend password
+     handler rejects an empty string, and an absent key keeps the stored
+     value), in both modes. An encrypted control is omitted only in edit mode:
+     in create mode its required rule decides. `editOnly` carries that
+     difference into the emitted guard. */
+  const omitWhenEmptyFields = emittedFields
+    .filter((f) => f.property.type === 'encrypted' || f.property.type === 'password')
+    .map((f) => ({ ...f, editOnly: f.property.type === 'encrypted' }));
+  const hasOmitWhenEmptyFields = omitWhenEmptyFields.length > 0;
 
   // Embedded i18n fields — same rationale as the main form template: the
   // model keeps the SCALAR control name as the editable field, but its
@@ -737,7 +744,7 @@ export class <%= modPascal %>FormEmbedComponent {
 _%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
-<% if (hasEncryptedFields) { -%>
+<% if (hasOmitWhenEmptyFields) { -%>
       const payload: Record<string, unknown> = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
@@ -750,8 +757,8 @@ _%>
         customFieldValues: <%= customFieldSubmissionExpr %>,
 <% } -%>
       };
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+<% for (const f of omitWhenEmptyFields) { -%>
+      if (<%~ f.editOnly ? "(this.transportMode() ?? this.mode()) === 'edit' && " : '' %>!payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
@@ -772,7 +779,7 @@ _%>
       this.save.emit(payload);
 <% } -%>
 <% } else { -%>
-<% if (hasEncryptedFields) { -%>
+<% if (hasOmitWhenEmptyFields) { -%>
 <% if (embedFkIsCreateOnly) { -%>
       const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) };
 <% } else { -%>
@@ -781,8 +788,8 @@ _%>
 <% if (hasCustomFields) { -%>
       payload.customFieldValues = <%= customFieldSubmissionExpr %>;
 <% } -%>
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+<% for (const f of omitWhenEmptyFields) { -%>
+      if (<%~ f.editOnly ? "(this.transportMode() ?? this.mode()) === 'edit' && " : '' %>!payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
@@ -816,7 +823,7 @@ _%>
 <% } else { -%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = <%= modelRef %>;
-<% if (hasEncryptedFields) { -%>
+<% if (hasOmitWhenEmptyFields) { -%>
       const payload: Record<string, unknown> = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : <%= modelRef %>),
 <% if (embedFkIsCreateOnly) { -%>
@@ -828,8 +835,8 @@ _%>
         customFieldValues: <%= customFieldSubmissionExpr %>,
 <% } -%>
       };
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+<% for (const f of omitWhenEmptyFields) { -%>
+      if (<%~ f.editOnly ? "(this.transportMode() ?? this.mode()) === 'edit' && " : '' %>!payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
@@ -849,7 +856,7 @@ _%>
       this.save.emit(payload);
 <% } -%>
 <% } else { -%>
-<% if (hasEncryptedFields) { -%>
+<% if (hasOmitWhenEmptyFields) { -%>
 <% if (embedFkIsCreateOnly) { -%>
       const payload: Record<string, unknown> = { ...<%= modelRef %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) };
 <% } else { -%>
@@ -858,8 +865,8 @@ _%>
 <% if (hasCustomFields) { -%>
       payload.customFieldValues = <%= customFieldSubmissionExpr %>;
 <% } -%>
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+<% for (const f of omitWhenEmptyFields) { -%>
+      if (<%~ f.editOnly ? "(this.transportMode() ?? this.mode()) === 'edit' && " : '' %>!payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
