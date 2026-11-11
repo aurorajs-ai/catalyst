@@ -280,6 +280,13 @@ export const permissions = [
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
+  // Hand-added (additionalApis accept-review): not generated, re-apply if a regen drops it.
+  {
+    id: '1654d059-5bc2-4466-a965-666a3af6912d',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.acceptReview',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
   // Hand-added (additionalApis release-hold): not generated, re-apply if a regen drops it.
   {
     id: '614b3565-deec-476c-8ed9-38a733b44dd7',
