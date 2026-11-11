@@ -7,7 +7,7 @@
   ],
   "recursive": true,
   "parallel": true,
-  "jobs": 4,
+  "jobs": 2,
   "reporter": "spec",
   "timeout": 60000,
   "node-option": [
