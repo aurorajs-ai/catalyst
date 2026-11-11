@@ -1,10 +1,10 @@
 ---
 id: T-389
 title: Retirar el campo isMaster de las aplicaciones OAuth
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-11T11:48:00Z'
-updated_date: '2026-11-11T11:48:00Z'
+updated_date: '2026-11-11T12:36:00Z'
 labels:
   - tier:medium
   - lane:frontier

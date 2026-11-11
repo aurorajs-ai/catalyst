@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: 2026-09-17 10:53
-updated_date: '2026-11-11T12:31:00Z'
+updated_date: '2026-11-11T12:41:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -36,8 +36,7 @@ LISTAS — sin dependencias abiertas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-360 [To Do] - front.displayField admite rutas anidadas para mostrar la razón social del partner
-  T-388 [In Progress] - Cambiar el secret de una aplicación OAuth desde el panel
+  T-389 [To Do] - Retirar el campo isMaster de las aplicaciones OAuth
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
-  T-389 [To Do] - Retirar el campo isMaster de las aplicaciones OAuth  espera a: T-388
 <!-- SECTION:DESCRIPTION:END -->
