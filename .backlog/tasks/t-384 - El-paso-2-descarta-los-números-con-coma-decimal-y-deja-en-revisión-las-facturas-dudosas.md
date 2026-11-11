@@ -3,10 +3,10 @@ id: T-384
 title: >-
   El paso 2 descarta los números con coma decimal y deja en revisión las
   facturas dudosas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-11T08:51:00Z'
-updated_date: '2026-11-11T09:02:00Z'
+updated_date: '2026-11-11T09:34:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -64,4 +64,27 @@ Evidencia de los criterios (rama task/T-384):
 #4 business-partner-portal-extraction-step-two-field-values.function.ts sin cambios.
 #5 Procesos: sin cambios (processes:validate y manual:compile en verde; el diff no cambia ningún recorrido de pantallas). Reglas: sin cambios (ninguna regla fija el formato de la respuesta del modelo; -027 y -061 intactas).
 Verificación: 155 ficheros / 2267 tests del BC en verde; tsc sin errores en el BC; Prettier limpio; hr:lint-barrels sin hallazgos en los ficheros del diff. judgment-day (1 juez + re-juicio) APPROVED; /code-review medium aplicado.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión interactiva con /task T-384 por el humano
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #682
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-11T09:34:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
