@@ -3,10 +3,10 @@ id: T-386
 title: >-
   El formulario embebido de un módulo con hasAssistant: true se registra en el
   asistente
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-11T10:01:00Z'
-updated_date: '2026-11-11T11:20:00Z'
+updated_date: '2026-11-11T11:44:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -63,4 +63,27 @@ Evidencia (2026-11-11):
 - Juez ciego (judgment-day, 1 juez) + /code-review medium: hallazgo verificado y corregido (test de exclusión de la FK era tautológico). Registro de un solo hueco en AssistedFormService: sin incidente, sin acción.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/687
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #687
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-11T11:44:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
