@@ -252,15 +252,37 @@
     'buildCustomFieldSubmission(this.customFieldDefinitions(), customFieldValues, this.customFieldSeed())';
   const editLangExpr = hasCustomFields ? 'source.editLang' : 'this.editLang()';
 
+  /* add-guided-action-prefill (design D6): same registration as the standalone
+     form, gated on the strict literal `hasAssistant: true` of THIS module. The
+     descriptors come from emittedFormFields, which already leaves out the
+     parent FK: the embed never renders it. Keep this block equal to the one in
+     the standalone form; assisted-form-registration.test.ts compares both. */
+  const hasAssistant = it.schema.hasAssistant === true;
+  const assistedBcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const assistedModKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const assistedFields = hasAssistant
+    ? emittedFormFields.map((property) => {
+        const kind = it.predicates.getAssistedFieldKind(property);
+        const labelKey = assistedBcKebab + '.' + assistedModKebab + '.' + it.fmt.toPascalCase(it.mappers.getPropertyName(property));
+        let options = null;
+        if (kind === 'enum') {
+          const enumKeyPrefix = assistedBcKebab + '.' + assistedModKebab + '.' + it.fmt.toPascalCase(property.name);
+          options = (property.enumOptions ?? []).map((option) => `{ value: '${option}', labelKey: '${enumKeyPrefix}.${option}' }`);
+        } else if (kind === 'boolean') {
+          options = ["{ value: 'true' }", "{ value: 'false' }"];
+        }
+        const isMasked = it.predicates.isMaskedReadProperty(property) || property.hasAssistant === false;
+        return { name: it.fmt.toCamelCase(it.mappers.getPropertyName(property)), kind, labelKey, options, isMasked };
+      })
+    : [];
+
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
   if (useFormTabs) angularCoreItems.push('computed', 'signal');
-  if (hasCustomFields) {
-    angularCoreItems.push('inject');
-    if (!useFormTabs) angularCoreItems.push('computed');
-  }
+  if (hasCustomFields || hasAssistant) angularCoreItems.push('inject');
+  if (hasCustomFields && !useFormTabs) angularCoreItems.push('computed');
 
   // Signal Forms validators used across this form's controls — added to the
   // @angular/forms/signals import. Mirrors the allow gate of the
@@ -299,6 +321,7 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
+  if (hasAssistant) auroraImports.push('AssistedFormService');
   if (hasPasswordField || hasEncryptedField) auroraImports.push('AuroraPasswordInput');
   if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
   if (hasSelectField) auroraImports.push('itemLabelOf');
@@ -677,6 +700,31 @@ export class <%= modPascal %>FormEmbedComponent {
   });
 <% } else { -%>
   readonly signalForm = form(this.model);
+<% } -%>
+<% if (hasAssistant) { -%>
+
+  // Registers with the assisted-form registry; `mode` is passed as the signal because
+  // reading the required input during construction throws NG0950.
+  constructor() {
+    inject(AssistedFormService).register({
+      formId: '<%= assistedBcKebab %>.<%= assistedModKebab %>',
+      mode: this.mode,
+      form: this.signalForm,
+      fields: [
+<% for (const field of assistedFields) { -%>
+        {
+          name: '<%= field.name %>',
+          kind: '<%= field.kind %>',
+          labelKey: '<%= field.labelKey %>',
+<% if (field.options) { -%>
+          options: [<%~ field.options.join(', ') %>],
+<% } -%>
+          isMasked: <%= field.isMasked %>,
+        },
+<% } -%>
+      ],
+    });
+  }
 <% } -%>
 <% if (hasPasswordField) { -%>
   protected readonly passwordRules = { minLength: 8, digit: true, specialCharacter: true, lowerCase: true, upperCase: true };

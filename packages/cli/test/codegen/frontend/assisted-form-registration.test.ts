@@ -8,6 +8,7 @@
  * no reference to it (byte-identity of the flag-off form is pinned by the
  * baseline in `encrypted-field-form.test.ts`). The flag of one module never
  * reaches another (golden rule 1: the YAML declares, the framework never infers).
+ * The embedded form (`*-form-embed.component.ts`) follows the same contract.
  */
 
 import { expect } from 'chai';
@@ -26,16 +27,26 @@ import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/type
 // A select widget resolves its target schema from `cliter/` under the cwd: reuse the shared fixtures.
 const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
 
-const FORM_TEMPLATE = `${getTemplatesDir()}/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta`;
+const FEATURES_DIR = `${getTemplatesDir()}/frontend/module/__module_name__/features`;
+const FORM_TEMPLATE = `${FEATURES_DIR}/__module_name__-form.component.ts.eta`;
+const FORM_EMBED_TEMPLATE = `${FEATURES_DIR}/__module_name__-form-embed.component.ts.eta`;
 
-function renderForm(schema: ModuleDefinitionSchema): string {
+function renderTemplate(template: string, schema: ModuleDefinitionSchema): string {
   const previous = process.cwd();
   process.chdir(FIXTURES_DIR);
   try {
-    return render(FORM_TEMPLATE, buildTemplateData(schema));
+    return render(template, buildTemplateData(schema));
   } finally {
     process.chdir(previous);
   }
+}
+
+function renderForm(schema: ModuleDefinitionSchema): string {
+  return renderTemplate(FORM_TEMPLATE, schema);
+}
+
+function renderFormEmbed(schema: ModuleDefinitionSchema): string {
+  return renderTemplate(FORM_EMBED_TEMPLATE, schema);
 }
 
 function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
@@ -120,6 +131,31 @@ function descriptorsOf(rendered: string): Descriptor[] {
   }
 
   return runInNewContext(`(${rendered.slice(rendered.indexOf('[', start), end + 1)})`) as Descriptor[];
+}
+
+/** The embed variant needs a parent FK: the first many-to-one, which the embed leaves out of its model. */
+function withParentFk(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
+  const [primaryKey, ...rest] = schema.aggregateProperties;
+  const parentFk: Property = {
+    name: 'parentId',
+    nullable: false,
+    relationship: {
+      aggregateName: 'CommonCountry',
+      avoidConstraint: false,
+      field: 'parent',
+      modulePath: 'common/country',
+      type: 'many-to-one',
+    },
+    type: 'id',
+    // A widget makes the FK renderable, so only the embed exclusion keeps it out of the descriptors.
+    widget: { type: 'select' } as Property['widget'],
+  };
+
+  return {
+    ...schema,
+    aggregateProperties: [primaryKey, parentFk, ...rest],
+    front: { embedSupport: true } as ModuleDefinitionSchema['front'],
+  };
 }
 
 describe('frontend codegen — assisted-form registration (hasAssistant)', () => {
@@ -209,5 +245,64 @@ describe('frontend codegen — assisted-form registration (hasAssistant)', () =>
         expect(out).to.not.match(/AssistedForm|assistedForm/);
       });
     }
+  });
+
+  describe('the embedded form (*-form-embed)', () => {
+    const rendered = renderFormEmbed(withParentFk(ASSISTED_SCHEMA));
+
+    it('registers the embedded form with the same formId, mode signal and signalForm', () => {
+      expect(rendered).to.match(/import \{[^}]*AssistedFormService[^}]*\} from '@aurora'/s);
+      expect(rendered).to.match(/import \{[^}]*\binject\b[^}]*\} from '@angular\/core'/s);
+      expect(rendered).to.match(/constructor\(\) \{\s*inject\(AssistedFormService\)\.register\(\{/);
+      expect(rendered).to.contain("formId: 'tools.assisted-sample'");
+      expect(rendered).to.match(/mode: this\.mode,/);
+      expect(rendered).to.match(/form: this\.signalForm,/);
+      expect(rendered.indexOf('readonly signalForm')).to.be.greaterThan(-1);
+      expect(rendered.indexOf('readonly signalForm')).to.be.lessThan(rendered.indexOf('.register({'));
+    });
+
+    it('declares the same descriptors as the normal form, masked ones included', () => {
+      expect(descriptorsOf(rendered)).to.deep.equal(descriptorsOf(renderForm(ASSISTED_SCHEMA)));
+    });
+
+    it('leaves the parent FK out of the descriptors, as it is out of the embedded model', () => {
+      expect(descriptorsOf(rendered).map((d) => d.name)).to.not.include('parentId');
+    });
+
+    it('typechecks with zero diagnostics', () => {
+      // Same exclusions as the normal form: the ambient stubs cover neither the password input nor a
+      // relation select. The parent FK stays, because the embed needs it and never renders it.
+      const typecheckSchema = withParentFk({
+        ...ASSISTED_SCHEMA,
+        aggregateProperties: ASSISTED_SCHEMA.aggregateProperties.filter(
+          (p) => p.type !== 'password' && p.type !== 'encrypted' && !p.relationship,
+        ),
+      });
+      const source = renderFormEmbed(typecheckSchema);
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/assisted-sample-form-embed.component.ts',
+        schema: {
+          aggregateName: typecheckSchema.aggregateName,
+          aggregateProperties: typecheckSchema.aggregateProperties,
+          boundedContextName: typecheckSchema.boundedContextName,
+          i18nStrategy: 'embedded',
+          moduleName: typecheckSchema.moduleName,
+        },
+        source,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    describe('without the flag: no reference to the registry', () => {
+      for (const [label, schema] of [
+        ['a module with no hasAssistant', UNFLAGGED_SCHEMA],
+        ['a module with hasAssistant: false', EXPLICIT_OFF_SCHEMA],
+        ['a child module of a flagged module that does not declare it', CHILD_SCHEMA],
+      ] as const) {
+        it(`${label} generates an embedded form with no reference to the registry`, () => {
+          expect(renderFormEmbed(withParentFk(schema))).to.not.match(/AssistedForm|assistedForm/);
+        });
+      }
+    });
   });
 });
