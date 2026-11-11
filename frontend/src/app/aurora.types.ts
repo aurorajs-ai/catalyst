@@ -7172,8 +7172,6 @@ export type OAuthApplication = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the application. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions. */
-  isMaster: Scalars['GraphQLBoolean']['output'];
   /** Human-readable name for the application. Displayed in authorization prompts and admin interfaces. */
   name: Scalars['GraphQLString']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
@@ -7292,7 +7290,6 @@ export type OAuthCreateApplicationInput = {
   clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
-  isMaster: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
@@ -7498,7 +7495,6 @@ export type OAuthUpdateApplicationByIdInput = {
   clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
   tokenEndpointAuthMethod?: InputMaybe<OAuthApplicationTokenEndpointAuthMethodEnum>;
@@ -7518,7 +7514,6 @@ export type OAuthUpdateApplicationsInput = {
   clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
   tokenEndpointAuthMethod?: InputMaybe<OAuthApplicationTokenEndpointAuthMethodEnum>;
@@ -31904,7 +31899,6 @@ export type OAuthApplicationFieldsFragment = {
   code: string;
   name: string;
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-  isMaster: boolean;
   createdAt?: string | null;
   updatedAt?: string | null;
   clients?: Array<{
@@ -31947,7 +31941,6 @@ export type OAuthGetApplicationsQuery = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -31981,7 +31974,6 @@ export type OAuthFindApplicationByIdQuery = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -32013,7 +32005,6 @@ export type OAuthCreateApplicationMutation = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -32046,7 +32037,6 @@ export type OAuthUpdateApplicationByIdMutation = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -32079,7 +32069,6 @@ export type OAuthDeleteApplicationByIdMutation = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -32237,7 +32226,6 @@ export type OAuthClientFieldsFragment = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
   } | null> | null;
 };
 
@@ -32280,7 +32268,6 @@ export type OAuthGetClientsQuery = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null>;
 };
@@ -32314,7 +32301,6 @@ export type OAuthFindClientByIdQuery = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null;
 };
@@ -32346,7 +32332,6 @@ export type OAuthCreateClientMutation = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null;
 };
@@ -32379,7 +32364,6 @@ export type OAuthUpdateClientByIdMutation = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null;
 };
@@ -32412,7 +32396,6 @@ export type OAuthDeleteClientByIdMutation = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null;
 };

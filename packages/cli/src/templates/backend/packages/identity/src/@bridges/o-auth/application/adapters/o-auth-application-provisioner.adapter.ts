@@ -105,7 +105,6 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
         // Satellites authenticate through their BFF with the secret returned in the bundle.
         tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
         secret,
-        isMaster: false,
         clientIds: [],
       },
       handlerMeta,
