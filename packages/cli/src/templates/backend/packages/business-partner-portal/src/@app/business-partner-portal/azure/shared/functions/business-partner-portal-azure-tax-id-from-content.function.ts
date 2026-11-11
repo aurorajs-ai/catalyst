@@ -18,14 +18,15 @@ const TAX_ID = new RegExp(
 /**
  * Supplier tax id (CIF, NIF or NIE) found in the full text of the document, for when the OCR did
  * not return one as a field. It is only trusted when exactly ONE distinct id remains after
- * discarding the customer's: with none, or with two or more, which one is the supplier's is a
- * guess, so it returns null. The same id printed twice counts once.
+ * discarding the ids that are known not to be the supplier's (the customer id the OCR read and the
+ * tin of the document's legal entity): with none, or with two or more, which one is the supplier's
+ * is a guess, so it returns null. The same id printed twice counts once.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-023
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-025
  */
 export function businessPartnerPortalAzureTaxIdFromContent(
   content: string | undefined,
-  customerTaxId: string | null,
+  discardedTaxIds: readonly (string | null)[],
 ): string | null {
   if (!content) return null;
 
@@ -34,7 +35,11 @@ export function businessPartnerPortalAzureTaxIdFromContent(
   for (const match of content.toUpperCase().matchAll(TAX_ID)) {
     const candidate = match[1]!.replace(/[-. ]/g, '');
 
-    if (!businessPartnerPortalTinsMatch(candidate, customerTaxId)) candidates.add(candidate);
+    if (
+      !discardedTaxIds.some((discarded) => businessPartnerPortalTinsMatch(candidate, discarded))
+    ) {
+      candidates.add(candidate);
+    }
   }
 
   return candidates.size === 1 ? [...candidates][0]! : null;
