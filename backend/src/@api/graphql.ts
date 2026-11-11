@@ -3802,11 +3802,36 @@ export interface ToolsUpdateAssistantUsagesInput {
     outputTokens?: Nullable<GraphQLInt>;
 }
 
+export interface ToolsAssistantFormOptionInput {
+    value: GraphQLString;
+    label: GraphQLString;
+}
+
+export interface ToolsAssistantFormFieldInput {
+    name: GraphQLString;
+    label: GraphQLString;
+    kind: GraphQLString;
+    options: ToolsAssistantFormOptionInput[];
+    value?: Nullable<JSON>;
+    isMasked: boolean;
+    isDisabled: boolean;
+    isRequired: boolean;
+    isEmpty: boolean;
+    errors: GraphQLString[];
+}
+
+export interface ToolsAssistantFormSnapshotInput {
+    formId: GraphQLString;
+    mode: GraphQLString;
+    fields: ToolsAssistantFormFieldInput[];
+}
+
 export interface ToolsAskAssistantInput {
     lang: GraphQLString;
     conversationId: string;
     question: GraphQLString;
     sectionIds: GraphQLString[];
+    form?: Nullable<ToolsAssistantFormSnapshotInput>;
 }
 
 export interface ToolsCreateCustomFieldDefinitionInput {
@@ -6872,6 +6897,11 @@ export interface ToolsAssistantUsage {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface ToolsAssistantFieldValue {
+    field: GraphQLString;
+    value: GraphQLString;
+}
+
 export interface ToolsAssistantCitation {
     sectionId: GraphQLString;
     chapterId: GraphQLString;
@@ -6884,6 +6914,7 @@ export interface ToolsAssistantAction {
     route: GraphQLString;
     kind: GraphQLString;
     tourId?: Nullable<GraphQLString>;
+    prefill: ToolsAssistantFieldValue[];
 }
 
 export interface ToolsAssistantAnswer {
@@ -6892,6 +6923,8 @@ export interface ToolsAssistantAnswer {
     coverage: ToolsAssistantConversationCoverageEnum;
     citations: ToolsAssistantCitation[];
     actions: ToolsAssistantAction[];
+    formWrites: ToolsAssistantFieldValue[];
+    focusField?: Nullable<GraphQLString>;
 }
 
 export interface ToolsAssistantStatus {

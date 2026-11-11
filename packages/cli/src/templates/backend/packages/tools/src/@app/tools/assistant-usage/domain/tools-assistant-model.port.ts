@@ -23,6 +23,40 @@ export interface ToolsAssistantModelAction {
   id: string;
   label: string;
   kind: 'open' | 'create';
+  /** Fields the model may fill when it opens this action, with the values each accepts. */
+  prefill: { field: string; options: string[] }[];
+}
+
+export interface ToolsAssistantModelFormOption {
+  value: string;
+  label: string;
+}
+
+export interface ToolsAssistantModelFormField {
+  name: string;
+  label: string;
+  kind: string;
+  options: ToolsAssistantModelFormOption[];
+  /** Absent for a masked field. */
+  value?: unknown;
+  isMasked: boolean;
+  /** A disabled field cannot be written: the client drops any write to it. */
+  isDisabled: boolean;
+  isRequired: boolean;
+  isEmpty: boolean;
+  errors: string[];
+}
+
+/** The form the user has open when asking, as the client reports it. Never stored. */
+export interface ToolsAssistantModelForm {
+  formId: string;
+  mode: string;
+  fields: ToolsAssistantModelFormField[];
+}
+
+export interface ToolsAssistantModelFieldValue {
+  field: string;
+  value: string;
 }
 
 export interface ToolsAssistantModelUsage {
@@ -41,6 +75,8 @@ export interface ToolsAssistantModelInput {
   lang: string;
   sections: ToolsAssistantModelSection[];
   actions: ToolsAssistantModelAction[];
+  /** `null` when the question is not asked from an open form. */
+  form: ToolsAssistantModelForm | null;
   /** Oldest first; empty for the first question of a conversation. */
   previousTurns: ToolsAssistantModelTurn[];
 }
@@ -49,7 +85,11 @@ export interface ToolsAssistantModelOutput {
   answer: string;
   coverage: AssistantCoverage;
   citedSectionIds: string[];
-  chosenActions: { actionId: string }[];
+  chosenActions: { actionId: string; prefill: ToolsAssistantModelFieldValue[] }[];
+  /** Fields of the open form the model asks to write; the handler keeps those the snapshot holds. */
+  formWrites: ToolsAssistantModelFieldValue[];
+  /** Fields the answer is about, most relevant first; the handler keeps the first the snapshot holds. */
+  focusFields: string[];
   usage: ToolsAssistantModelUsage;
 }
 

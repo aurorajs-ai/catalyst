@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-11-11T10:04:35.613Z`
-- Reglas totales: **337**
-  - Activas: 240
-  - Derogadas: 97
+- Generado: `2026-11-11T10:28:56.923Z`
+- Reglas totales: **339**
+  - Activas: 241
+  - Derogadas: 98
   - Propuestas: 0
 - Archivos: 46
 
@@ -323,9 +323,11 @@
 | `BR-SAP-PULL-SOURCE-002` | El filtro delta incluye los registros nunca modificados por su fecha y hora de creación y relee un solape de ventana antes de la marca | sap-integration | sap-pull-source | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-source.md) |
 | `BR-SAP-PULL-SOURCE-003` | Dos extracciones de la misma fuente nunca corren a la vez | sap-integration | sap-pull-source | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-source.md) |
 | `BR-TOOLS-ASSISTANT-CONVERSATION-001` | Los turnos se borran de forma definitiva al superar la retención configurada, y leerlos exige un permiso propio | tools | assistant-conversation | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-conversation.md) |
-| `BR-TOOLS-ASSISTANT-USAGE-001` | Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama | tools | assistant-usage | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
-| `BR-TOOLS-ASSISTANT-USAGE-002` | El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir, y nunca envía ni guarda un formulario | tools | assistant-usage | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
-| `BR-TOOLS-ASSISTANT-USAGE-003` | El asistente envía al modelo, como contexto, solo la pregunta y la respuesta de los últimos turnos de la conversación | tools | assistant-usage | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-001` | Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-002` | El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir, y nunca envía ni guarda un formulario | tools | assistant-usage | `derogated` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-003` | El asistente envía al modelo, como contexto, solo la pregunta y la respuesta de los últimos turnos de la conversación | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-004` | El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir; al ejecutarlas navega, abre el formulario de alta, lanza el recorrido y rellena solo los campos de su `prefill` compilado con valores que están entre las opciones del formulario abierto; nunca envía ni guarda un formulario | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
+| `BR-TOOLS-ASSISTANT-USAGE-005` | Dentro de un formulario abierto, el asistente recibe su foto sin el valor de los campos `password`, `encrypted` ni de los que declaran `hasAssistant: false`, no la guarda en el turno, explica cualquier campo y solo escribe selectores de opciones fijas cuando el usuario lo pide, resaltando el campo y anunciándolo; nunca escribe texto ni relaciones ni guarda | tools | assistant-usage | `active` | `blocking` | 2026-11-11 | [link](../../cliter/tools/business-rules/assistant-usage.md) |
 | `BR-TOOLS-ASSISTANT-USAGE-POLICY-001` | El límite mensual de una cuenta es el mayor entre las políticas de sus roles | tools | assistant-usage-policy | `active` | `blocking` | 2026-11-03 | [link](../../cliter/tools/business-rules/assistant-usage-policy.md) |
 | `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-004` | Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed) | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-11-01 | [link](../../cliter/tools/business-rules/custom-field.md) |

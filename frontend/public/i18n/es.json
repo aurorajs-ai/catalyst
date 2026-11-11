@@ -52,6 +52,7 @@
     "F": "Nueva",
     "M": "Nuevo"
   },
+  "No": "No",
   "NoCandidates": "Sin candidatos",
   "NoLinkedItems": "Sin elementos vinculados",
   "NoResults": "Sin resultados",
@@ -81,6 +82,7 @@
     "F": "Actualizada",
     "M": "Actualizado"
   },
+  "Yes": "Sí",
   "SearchPlaceholder": "Filtrar...",
   "Select": "Seleccionar",
   "SelectedOptions": "Opciones seleccionadas",

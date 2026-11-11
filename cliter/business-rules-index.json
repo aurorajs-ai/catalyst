@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-11T10:04:35.613Z",
+  "generatedAt": "2026-11-11T10:28:56.923Z",
   "totalFiles": 46,
-  "totalRules": 337,
-  "activeRules": 240,
-  "derogatedRules": 97,
+  "totalRules": 339,
+  "activeRules": 241,
+  "derogatedRules": 98,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -22841,7 +22841,10 @@
         "backend/src/@app/tools/assistant-usage/**",
         "backend/src/@api/tools/assistant-usage/**",
         "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
-        "frontend/src/app/domains/admin/apps/tools/assistant/**"
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
       ],
       "keywords": [
         "uso del asistente",
@@ -22861,7 +22864,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-11-11"
     },
     "BR-TOOLS-ASSISTANT-USAGE-002": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-002",
@@ -22878,7 +22881,10 @@
         "backend/src/@app/tools/assistant-usage/**",
         "backend/src/@api/tools/assistant-usage/**",
         "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
-        "frontend/src/app/domains/admin/apps/tools/assistant/**"
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
       ],
       "keywords": [
         "uso del asistente",
@@ -22896,9 +22902,9 @@
         "proveedor",
         "provider"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-11-11"
     },
     "BR-TOOLS-ASSISTANT-USAGE-003": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-003",
@@ -22915,7 +22921,10 @@
         "backend/src/@app/tools/assistant-usage/**",
         "backend/src/@api/tools/assistant-usage/**",
         "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
-        "frontend/src/app/domains/admin/apps/tools/assistant/**"
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
       ],
       "keywords": [
         "uso del asistente",
@@ -22935,7 +22944,87 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-11-11"
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-004": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-004",
+      "title": "El asistente solo ofrece acciones declaradas por la pantalla, a pantallas que la cuenta puede abrir; al ejecutarlas navega, abre el formulario de alta, lanza el recorrido y rellena solo los campos de su `prefill` compilado con valores que están entre las opciones del formulario abierto; nunca envía ni guarda un formulario",
+      "filePath": "cliter/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage.module.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "tope global",
+        "global cap",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-11"
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-005": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-005",
+      "title": "Dentro de un formulario abierto, el asistente recibe su foto sin el valor de los campos `password`, `encrypted` ni de los que declaran `hasAssistant: false`, no la guarda en el turno, explica cualquier campo y solo escribe selectores de opciones fijas cuando el usuario lo pide, resaltando el campo y anunciándolo; nunca escribe texto ni relaciones ni guarda",
+      "filePath": "cliter/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "cliter/tools/assistant-usage.module.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "tope global",
+        "global cap",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-11"
     },
     "BR-TOOLS-CUSTOM-FIELD-001": {
       "id": "BR-TOOLS-CUSTOM-FIELD-001",
@@ -24250,6 +24339,8 @@
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
       "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005",
       "BR-TOOLS-CUSTOM-FIELD-001",
       "BR-TOOLS-CUSTOM-FIELD-004",
       "BR-TOOLS-CUSTOM-FIELD-005",
@@ -25315,7 +25406,9 @@
     "tools/assistant-usage": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "tools/custom-field-definition": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -26021,7 +26114,9 @@
       "BR-BPP-002",
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "iam tenant provisioning": [
       "BR-BPP-001",
@@ -39003,13 +39098,17 @@
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "global cap": [
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "rol sin política": [
       "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
@@ -39020,57 +39119,79 @@
     "uso del asistente": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "assistant usage": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "registro de tokens": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "token ledger": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "cuota": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "quota": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "límite de la cuenta": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "account limit": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "acciones guiadas": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "guided actions": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "provider": [
       "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-002",
-      "BR-TOOLS-ASSISTANT-USAGE-003"
+      "BR-TOOLS-ASSISTANT-USAGE-003",
+      "BR-TOOLS-ASSISTANT-USAGE-004",
+      "BR-TOOLS-ASSISTANT-USAGE-005"
     ],
     "campos personalizados": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -45388,7 +45509,9 @@
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-002",
-        "BR-TOOLS-ASSISTANT-USAGE-003"
+        "BR-TOOLS-ASSISTANT-USAGE-003",
+        "BR-TOOLS-ASSISTANT-USAGE-004",
+        "BR-TOOLS-ASSISTANT-USAGE-005"
       ]
     },
     {
@@ -45396,7 +45519,9 @@
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-002",
-        "BR-TOOLS-ASSISTANT-USAGE-003"
+        "BR-TOOLS-ASSISTANT-USAGE-003",
+        "BR-TOOLS-ASSISTANT-USAGE-004",
+        "BR-TOOLS-ASSISTANT-USAGE-005"
       ]
     },
     {
@@ -45404,7 +45529,9 @@
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-002",
-        "BR-TOOLS-ASSISTANT-USAGE-003"
+        "BR-TOOLS-ASSISTANT-USAGE-003",
+        "BR-TOOLS-ASSISTANT-USAGE-004",
+        "BR-TOOLS-ASSISTANT-USAGE-005"
       ]
     },
     {
@@ -45412,7 +45539,9 @@
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-002",
-        "BR-TOOLS-ASSISTANT-USAGE-003"
+        "BR-TOOLS-ASSISTANT-USAGE-003",
+        "BR-TOOLS-ASSISTANT-USAGE-004",
+        "BR-TOOLS-ASSISTANT-USAGE-005"
       ]
     },
     {
@@ -45420,7 +45549,39 @@
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-002",
-        "BR-TOOLS-ASSISTANT-USAGE-003"
+        "BR-TOOLS-ASSISTANT-USAGE-003",
+        "BR-TOOLS-ASSISTANT-USAGE-004",
+        "BR-TOOLS-ASSISTANT-USAGE-005"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/modules/assisted-form/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-001",
+        "BR-TOOLS-ASSISTANT-USAGE-002",
+        "BR-TOOLS-ASSISTANT-USAGE-003",
+        "BR-TOOLS-ASSISTANT-USAGE-004",
+        "BR-TOOLS-ASSISTANT-USAGE-005"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/modules/guided-action/**",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-001",
+        "BR-TOOLS-ASSISTANT-USAGE-002",
+        "BR-TOOLS-ASSISTANT-USAGE-003",
+        "BR-TOOLS-ASSISTANT-USAGE-004",
+        "BR-TOOLS-ASSISTANT-USAGE-005"
+      ]
+    },
+    {
+      "pattern": "scripts/manual/compile.ts",
+      "ruleIds": [
+        "BR-TOOLS-ASSISTANT-USAGE-001",
+        "BR-TOOLS-ASSISTANT-USAGE-002",
+        "BR-TOOLS-ASSISTANT-USAGE-003",
+        "BR-TOOLS-ASSISTANT-USAGE-004",
+        "BR-TOOLS-ASSISTANT-USAGE-005"
       ]
     },
     {

@@ -211,6 +211,17 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                     >
                                       <div hlmBubbleContent>{{ message.text }}</div>
                                     </hlm-bubble>
+                                    @if (message.announcements.length > 0) {
+                                      <!-- What the assistant really wrote into the open form, one line per field. -->
+                                      <ul
+                                        data-testid="assistant-announcements"
+                                        class="text-muted-foreground list-none text-xs"
+                                      >
+                                        @for (line of message.announcements; track line) {
+                                          <li data-testid="assistant-announcement">{{ line }}</li>
+                                        }
+                                      </ul>
+                                    }
                                     @if (message.turnId) {
                                       <hlm-message-footer class="flex-wrap">
                                         @if (message.citations.length > 0) {

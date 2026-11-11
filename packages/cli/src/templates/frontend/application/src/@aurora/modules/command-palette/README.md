@@ -8,18 +8,18 @@ the trigger share `CommandPaletteService`.
 
 The palette composes a **closed set of four groups**, in this order, from its own inputs:
 
-| Group | Source |
-| --- | --- |
-| Actions | Guided actions of `ManualService.actions()` (declared in `cliter/<bc>/actions.yaml`), run with `GuidedActionRunner` and no tour |
-| Go to | `CommandPaletteNavigation` port: the translated, permission-filtered navigation tree |
-| Manual | `manualSearchQuery` with `isFailureLogged: false` (no telemetry), debounced, latest request wins |
-| Assistant | `CommandPaletteAssistant` port: one row that opens the chat and asks the typed text |
+| Group     | Source                                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions   | Guided actions of `ManualService.actions()` (declared in `cliter/<bc>/actions.yaml`), run with `GuidedActionRunner` (module `guided-action`) and no tour |
+| Go to     | `CommandPaletteNavigation` port: the translated, permission-filtered navigation tree                                                                     |
+| Manual    | `manualSearchQuery` with `isFailureLogged: false` (no telemetry), debounced, latest request wins                                                         |
+| Assistant | `CommandPaletteAssistant` port: one row that opens the chat and asks the typed text                                                                      |
 
 With no text, the palette shows "On this screen": the manual chapter of the current route and its
 actions.
 
-- `normalizeForMatch` / `matchesAllWords`: an entry matches when its label contains every typed word,
-  ignoring case and diacritics. Declaration order is kept; there is no ranking.
+- `normalizeForMatch` / `matchesAllWords`: an entry matches when its label contains every typed
+  word, ignoring case and diacritics. Declaration order is kept; there is no ranking.
 - Labels live in the `command-palette` i18n scope.
 
 ## The two ports
@@ -27,10 +27,10 @@ actions.
 `@aurora` cannot import the app layer or a package (HR-PORTS-001), so both groups that need them go
 through a port:
 
-| Port | Binding | Required |
-| --- | --- | --- |
-| `CommandPaletteNavigation` | `SidebarCommandPaletteNavigation` in the scaffold's `aurora.provider.ts` | Yes: every application binds it |
-| `CommandPaletteAssistant` | `ToolsCommandPaletteAssistant`, through `frontend.bindings` of the `tools` manifest (rendered into `aurora-port.providers.ts`) | No: without a binding there is no assistant row |
+| Port                       | Binding                                                                                                                        | Required                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| `CommandPaletteNavigation` | `SidebarCommandPaletteNavigation` in the scaffold's `aurora.provider.ts`                                                       | Yes: every application binds it                 |
+| `CommandPaletteAssistant`  | `ToolsCommandPaletteAssistant`, through `frontend.bindings` of the `tools` manifest (rendered into `aurora-port.providers.ts`) | No: without a binding there is no assistant row |
 
 Constraint for any adapter bound in a manifest: it must never reach a feature service through a
 static import. Bindings sit in the root providers, and generated resolvers import the root `@aurora`

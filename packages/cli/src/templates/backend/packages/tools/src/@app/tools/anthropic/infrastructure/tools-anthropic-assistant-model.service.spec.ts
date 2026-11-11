@@ -16,7 +16,9 @@ const ANSWER = {
   answer: 'Press New.',
   coverage: 'ANSWERED',
   citedSectionIds: ['sec-1'],
-  chosenActionIds: ['act-1'],
+  chosenActions: [{ actionId: 'act-1', prefill: [{ field: 'priority', value: 'EXPRESS' }] }],
+  formWrites: [{ field: 'isUrgent', value: 'true' }],
+  focusFields: ['isUrgent'],
 };
 
 const message = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -42,7 +44,15 @@ const input = {
       linkedFrom: null,
     },
   ],
-  actions: [{ id: 'act-1', label: 'Create invoice', kind: 'create' as const }],
+  actions: [
+    {
+      id: 'act-1',
+      label: 'Create invoice',
+      kind: 'create' as const,
+      prefill: [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }],
+    },
+  ],
+  form: null,
   previousTurns: [],
 };
 
@@ -87,7 +97,9 @@ describe('ToolsAnthropicAssistantModelService', () => {
       answer: 'Press New.',
       coverage: 'ANSWERED',
       citedSectionIds: ['sec-1'],
-      chosenActions: [{ actionId: 'act-1' }],
+      chosenActions: [{ actionId: 'act-1', prefill: [{ field: 'priority', value: 'EXPRESS' }] }],
+      formWrites: [{ field: 'isUrgent', value: 'true' }],
+      focusFields: ['isUrgent'],
       usage: { inputTokens: 120, outputTokens: 30 },
     });
   });
@@ -102,7 +114,9 @@ describe('ToolsAnthropicAssistantModelService', () => {
               ...ANSWER,
               coverage: 'NOT_FOUND',
               citedSectionIds: [],
-              chosenActionIds: [],
+              chosenActions: [],
+              formWrites: [],
+              focusFields: [],
             }),
           },
         ],

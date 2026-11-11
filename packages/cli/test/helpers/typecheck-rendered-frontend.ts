@@ -456,10 +456,29 @@ declare module '@spartan-ng/brain/sonner' {
  */
 const AURORA_AMBIENT = `
 declare module '@aurora' {
+  import type { Signal } from '@angular/core';
   import type { FieldTree } from '@angular/forms/signals';
   import type { TypedDocumentNode } from '@apollo/client/core';
   import type { CoreLang } from '@src/src/app/aurora.types';
   import type { Observable } from 'rxjs';
+
+  // add-guided-action-prefill (design D2/D6): the registry the generated form registers with
+  // when its module declares \`hasAssistant: true\`.
+  export interface AssistedFieldDescriptor {
+    name: string;
+    kind: 'boolean' | 'enum' | 'other' | 'relation' | 'text';
+    labelKey: string;
+    options?: { value: string; labelKey?: string }[];
+    isMasked: boolean;
+  }
+  export declare class AssistedFormService {
+    register(registration: {
+      formId: string;
+      mode: Signal<'new' | 'edit'>;
+      form: unknown;
+      fields: AssistedFieldDescriptor[];
+    }): void;
+  }
 
   export declare class LangService {
     panel(): CoreLang[];
