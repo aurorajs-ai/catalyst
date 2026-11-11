@@ -943,6 +943,14 @@ export type AutomationUpdateStateMachineTransitionsInput = {
   toStateId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+/**
+ * Payload of the accept-review operation: the invoice in review with a doubtful document whose
+ * reviewer confirms the key fields (supplier invoice number, date and total amount) as read.
+ */
+export type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput = {
+  id: Scalars['ID']['input'];
+};
+
 export type BusinessPartnerPortalArchivingStatus = {
   __typename?: 'BusinessPartnerPortalArchivingStatus';
   /** True when the installation archives the invoices that the ERP confirmed. False when the archive adapter is the empty one of the product: nothing is archived and the screen offers no connection test. */
@@ -5006,6 +5014,7 @@ export type Mutation = {
   automationUpdateStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
   automationUpdateStateMachineTransitionRoleById?: Maybe<AutomationStateMachineTransitionRole>;
   automationUpdateStateMachineTransitionRoles: Array<Maybe<AutomationStateMachineTransitionRole>>;
+  businessPartnerPortalAcceptReviewPurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalCreateBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalCreateBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalCreateBusinessPartnersLegalEntities: Scalars['Boolean']['output'];
@@ -5483,6 +5492,10 @@ export type MutationAutomationUpdateStateMachineTransitionRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: AutomationUpdateStateMachineTransitionRolesInput;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationBusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderArgs = {
+  payload: BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput;
 };
 
 export type MutationBusinessPartnerPortalCreateBusinessPartnerArgs = {
@@ -22549,6 +22562,191 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutationVari
 export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
   __typename?: 'Mutation';
   businessPartnerPortalForceDuplicatePurchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    businessPartnerId?: string | null;
+    legalEntityId?: string | null;
+    fiscalPositionId?: string | null;
+    supplierLegalName?: string | null;
+    supplierTin?: string | null;
+    supplierAddressLine1?: string | null;
+    supplierAddressLine2?: string | null;
+    supplierCity?: string | null;
+    supplierPostalCode?: string | null;
+    supplierProvince?: string | null;
+    supplierCountryCode?: string | null;
+    legalEntityLegalName?: string | null;
+    legalEntityTin?: string | null;
+    invoiceDate?: string | null;
+    registrationDate?: string | null;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    stateId: string;
+    erpStatusId?: string | null;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
+    subtotal: number;
+    taxAmount: number;
+    hasManualTaxAmounts: boolean;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode?: string | null;
+    paymentMethodLabel?: string | null;
+    paymentMethodId?: string | null;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    extractedData?: any | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    legalEntity?: {
+      __typename?: 'BusinessPartnerPortalLegalEntity';
+      id: string;
+      rowId: number;
+      code: string;
+      externalId?: string | null;
+      name: string;
+      legalName?: string | null;
+      tin: string;
+      registrationNumber?: string | null;
+      addressLine1?: string | null;
+      addressLine2?: string | null;
+      city?: string | null;
+      postalCode?: string | null;
+      sendWithUnmatchedTaxes: boolean;
+      rowAmountTolerance: number;
+      totalAmountTolerance: number;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    fiscalPosition?: {
+      __typename?: 'FiscalPosition';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      description?: string | null;
+      isActive: boolean;
+    } | null;
+    state?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+      category?: {
+        __typename?: 'AutomationStateMachineCategory';
+        id: string;
+        code: string;
+        label: string;
+      } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+    } | null;
+    paymentMethod?: {
+      __typename?: 'BusinessPartnerPortalPaymentMethod';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentMethodTypeEnum;
+      direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutationVariables = Exact<{
+  payload: BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput;
+}>;
+
+export type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalAcceptReviewPurchaseInvoiceHeader?: {
     __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
     rowId: number;
     invoiceNumber: string;
