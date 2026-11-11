@@ -3,10 +3,10 @@ id: T-385
 title: >-
   Aceptar revisión de una factura con documento dudoso que el paso 2 no puede
   confirmar
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-11T08:54:00Z'
-updated_date: '2026-11-11T09:07:00Z'
+updated_date: '2026-11-11T09:11:00Z'
 labels:
   - tier:medium
   - lane:frontier
