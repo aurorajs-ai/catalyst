@@ -3,10 +3,10 @@ id: T-390
 title: >-
   Descartar el CIF de la sociedad del documento al tomar del texto el CIF del
   proveedor
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-11T17:23:00Z'
-updated_date: '2026-11-11T17:57:00Z'
+updated_date: '2026-11-11T18:33:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -94,3 +94,15 @@ Rondas de judgment-day (experimento T-351, doc-14): ronda 1 — 0 hallazgos grav
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #694
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-11-11T18:33:00Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
